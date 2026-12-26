@@ -1,5 +1,5 @@
 //! Group 14h (events, schedules, spawns), plan Task 14 Steps 5-6 (`docs/data/tables/` spawn_*, event_*,
-//! zone_spawn_group, character_event_room, character_event_ban, character_dungeon_entry; approved
+//! zone_spawn_group, character_event_room, event_room_run (K226), character_event_ban, character_dungeon_entry; approved
 //! 2026-12-07, K64, K69). No table of the group is imported: ten are `server_owned` (filled by the seed
 //! command `level_spawner` and by operators, both outside this task), five are `dynamic`. So there is no
 //! parity and no sample row; instead the migrations (`archive/content/0008_events_spawns.sql`,
@@ -38,7 +38,7 @@ use sqlx::AssertSqlSafe;
 use tempfile::TempDir;
 
 /// The mappings of the group, in approval order (`_approvals.md`, group 14h).
-const GROUP: [&str; 15] = [
+const GROUP: [&str; 16] = [
     "spawn_group",
     "spawn_point",
     "spawn_point_entry",
@@ -50,6 +50,7 @@ const GROUP: [&str; 15] = [
     "event_spawn",
     "event_completion_reward",
     "event_run",
+    "event_room_run",
     "character_event_room",
     "event_state",
     "character_event_ban",
@@ -168,8 +169,8 @@ async fn the_mappings_are_not_imported_and_promise_no_checked_reference() {
         assert!(m.references.is_empty(), "{name}: {:?}", m.references);
         kinds.push(m.kind);
     }
-    // vacuum guard: all 15 approved tables, game.spawn_state not among them (decision 4 A)
-    assert_eq!(kinds.len(), 15);
+    // vacuum guard: the 15 tables of K64 and event_room_run (K226), game.spawn_state not among them (decision 4 A)
+    assert_eq!(kinds.len(), 16);
     assert!(
         !repository()
             .join("docs/data/mapping/spawn_state.toml")
@@ -180,15 +181,28 @@ async fn the_mappings_are_not_imported_and_promise_no_checked_reference() {
 /// No table of the group holds rows after the migrations, except the two rows content 0037 writes
 /// (K161): Death Valley's level group (switched on by content 0111, K219) and its zone 6000 link,
 /// which the seed then finds "same", and the rows of Dorion's two event NPCs that content 0240 writes
-/// (Phase 5 Task 15a: their group, its zone 7000 link, two server points and their entries). The seed
+/// (Phase 5 Task 15a: their group, its zone 7000 link, two server points and their entries), and Phase 7's events
+/// with their schedules and the New Year's group link. The seed
 /// command and the operators fill the content tables, the server the game tables.
 /// `game.spawn_state` is not created (decision 4 A).
 async fn the_group_tables_are_created_empty(pool: &PgPool) {
     for name in GROUP {
         let table = mapping(name).target.to_string();
         let migrated = match name {
-            "spawn_group" | "zone_spawn_group" => 1 + 1,
+            // Death Valley's level group of content 0037, the event NPCs' group of 0240, the New Year's of 0542
+            // (no zone link: only its event brings it), the skill book bosses' of 0547 (K302 (4)) and Narungard's
+            // 23:00 group of 0552 (K331; no zone link either)
+            "spawn_group" => 1 + 1 + 1 + 1 + 1,
+            "zone_spawn_group" => 1 + 1 + 1,
+            // the two event NPCs of 0240 (Ayaz Ata has no point of 0542, K308 (3))
             "spawn_point" | "spawn_point_entry" => 2,
+            // Phase 7's events written by migrations: the five bonus events of 0360, the seven of the New Year (0542)
+            // and the weekly hunting race (0544); the Death Match's row of 0542 waits for the seed's event
+            "event_definition" => 5 + 7 + 1,
+            // the two Santa hours of 0542 and the hunting race's week of 0544
+            "event_schedule" => 2 + 1,
+            // the New Year's group of 0542 and Narungard's 23:00 group of 0552
+            "event_spawn" => 1 + 1,
             _ => 0,
         };
         assert_eq!(count(pool, &table).await, migrated, "{table}");

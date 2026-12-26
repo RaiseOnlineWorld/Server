@@ -818,6 +818,57 @@ fn a_chest_without_a_candidate_that_takes_part_is_refused_and_kept() {
     );
 }
 
+/// K294 (every opening gives exactly one reward; Phase 5 close audit D-13): a drawn group lot whose
+/// member cannot be drawn refuses the opening and keeps the chest, where the opening used it up for
+/// nothing before. A member of weight 0 makes one: the content's load refuses it
+/// (`exchange_reward_group_item_weight_check`), so only a server fault reaches this.
+#[test]
+fn a_drawn_lot_that_gives_nothing_refuses_the_opening_and_keeps_the_chest() {
+    const BROKEN_GROUP: DropGroupId = DropGroupId(43);
+    let content = super::item_content(|b| {
+        b.chest_group(
+            BROKEN_GROUP,
+            vec![DropMember {
+                weight: 0,
+                ..member(POTION, 2)
+            }],
+        )
+        .chest_lot(
+            CHEST,
+            lot(
+                1,
+                DropReward::Group(BROKEN_GROUP),
+                None,
+                Some(ChestChance::Weight(5)),
+            ),
+        )
+    });
+    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+    player.weight.maximum = 5000;
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    player
+        .inventory
+        .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
+        .unwrap();
+    let mut drawn = 0;
+    let refused = ro_game::loot::chest::opening(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || {
+            drawn += 1;
+            1
+        },
+    );
+    assert_eq!(drawn, 1, "vacuum guard: the lot took part and was drawn");
+    assert!(
+        matches!(refused, Err(TxnError::NoReward(chest)) if chest == CHEST),
+        "the chest is used up without a reward: {refused:?}"
+    );
+}
+
 /// `Mega health potion`: a single item that counts its uses in its duration (`Kind` 255).
 const PACK: ItemId = ItemId(810_410_700);
 

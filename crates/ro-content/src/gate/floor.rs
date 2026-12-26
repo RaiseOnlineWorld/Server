@@ -100,6 +100,10 @@ impl GateTable {
                         level_path: actor.level_path.clone(),
                         actor_name: name.clone(),
                     };
+                    self.floors
+                        .entry(actor.level_path.clone())
+                        .or_default()
+                        .push(point.clone());
                     (own_zone, arrival)
                 } else {
                     (ZoneId(target.zone_number), Arrival::ZoneStart)
@@ -133,28 +137,14 @@ impl GateTable {
     }
 
     /// The start points the level's floor gates lead to; a floor two gates lead to comes twice. Empty for
-    /// a level without floors.
-    pub fn floor_points<'z>(
-        &'z self,
-        zones: &'z ZoneTable,
-        level_path: &'z str,
-    ) -> impl Iterator<Item = &'z StartPoint> + 'z {
-        self.destinations
-            .iter()
-            .filter_map(move |destination| match &destination.arrival {
-                Arrival::Floor {
-                    level_path: level,
-                    actor_name,
-                } if level == level_path => point(zones, level, actor_name),
-                _ => None,
-            })
+    /// a level without floors. Kept at load, so a lookup per client move scans nothing (R-RUST-7).
+    pub fn floor_points(&self, level_path: &str) -> impl Iterator<Item = &StartPoint> {
+        self.floors.get(level_path).into_iter().flatten()
     }
 
     /// Whether the level has floors (a floor gate leads to one).
     pub fn has_floors(&self, level_path: &str) -> bool {
-        self.destinations.iter().any(|destination| {
-            matches!(&destination.arrival, Arrival::Floor { level_path: level, .. } if level == level_path)
-        })
+        self.floors.contains_key(level_path)
     }
 
     /// Number of floor gates (`content.map_floor_gate`).
@@ -186,6 +176,7 @@ mod tests {
             maximum_level: levels.1,
             level_number,
             gate_name: String::new(),
+            player_level_cap: 0,
         }
     }
 
@@ -274,7 +265,7 @@ mod tests {
         assert_eq!((out.minimum_level, out.maximum_level), (1, 85));
         assert!(table.has_floors(TOWER));
         assert!(!table.has_floors("/Game/Maps/Dorion/L_Dorion"));
-        assert_eq!(table.floor_points(&zones, TOWER).count(), 2);
+        assert_eq!(table.floor_points(TOWER).count(), 2);
         // The counts of content.map_gate stay its own.
         assert_eq!(
             (
@@ -284,6 +275,36 @@ mod tests {
             ),
             (0, 0, 2)
         );
+    }
+
+    /// The Phase 5 close audit B-11: a client move asks for the floors of its level, so the floor levels
+    /// and their points are kept once at load and looked up, not searched in every gate destination of
+    /// every level. The points outlive the zone table they were read from.
+    #[test]
+    fn the_floor_points_are_kept_at_load() {
+        let mut table = GateTable::default();
+        {
+            let zones = zones();
+            table
+                .add_floor_gates(
+                    vec![
+                        gate("Gate1", &[("Floor2", 0), ("PlayerTown_2", 7000)]),
+                        gate("Gate2", &[("HumanTown", 0), ("Floor2", 0)]),
+                    ],
+                    &[way_in(85)],
+                    &zones,
+                )
+                .unwrap();
+        }
+        let names: Vec<&str> = table
+            .floor_points(TOWER)
+            .map(|p| p.actor_name.as_str())
+            .collect();
+        // One entry per floor destination, as before: a floor two gates lead to comes twice.
+        assert_eq!(names, ["Floor2", "HumanTown", "Floor2"]);
+        assert!(table.has_floors(TOWER));
+        assert!(!table.has_floors("/Game/Maps/Dorion/L_Dorion"));
+        assert_eq!(table.floor_points("/Game/Maps/Dorion/L_Dorion").count(), 0);
     }
 
     #[test]

@@ -325,6 +325,12 @@ pub struct UnitReport {
 /// caller: no secret in it.
 #[derive(Debug, Clone, Copy, PartialEq, thiserror::Error)]
 pub enum GmRefusal {
+    /// The event service does not start the bonus event.
+    #[error(transparent)]
+    BonusEvent(crate::world::event::director::StartRefusal),
+    /// The catalog has no event for the kind of bonus.
+    #[error("no event is set up for this bonus")]
+    NoBonusEvent,
     /// The NPC has no combat-ready stat row, so no body of it can spawn.
     #[error("npc {0} has no combat values: nothing spawns")]
     NotSpawnable(i32),

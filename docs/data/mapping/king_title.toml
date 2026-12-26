@@ -1,0 +1,31 @@
+target = "content.king_title"
+kind = "server_owned"
+status = "guessed"
+basis = "the list is the client's (KingTitleOwnerInfo, EExternalTitleTag); the conditions are the operator's (Phase 7 Task 26)"
+origin = "SDK KingTitleOwnerInfo (16 places a nation)"
+
+[[column]]
+target = "title_id"
+ty = "smallint"
+original = "EExternalTitleTag"
+status = "verified"
+basis = "enum EExternalTitleTag 1 to 15 and the order of KingTitleOwnerInfo (docs/phase-7/re-events.md 7-05); 16 = Foolish, which has no tag"
+
+[[column]]
+target = "title_name"
+ty = "text"
+note = "the English name, for logs; never sent"
+
+[[column]]
+target = "required_class"
+ty = "smallint"
+nullable = true
+enum = "ClassType"
+note = "only a character of this class line may hold it, 1 to 4; NULL = any"
+
+[[column]]
+target = "required_gender"
+ty = "smallint"
+nullable = true
+enum = "ECharacterGender"
+note = "only a character of this gender may hold it, 1 or 2; NULL = any"

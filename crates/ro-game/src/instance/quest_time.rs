@@ -20,7 +20,7 @@ use jiff::Timestamp;
 use ro_db::{AccountQuestReset, DailyQuestReset, QuestChange};
 
 use super::Instance;
-use crate::game_day::{DAILY_RESET_MINUTE_UTC, game_day};
+use crate::game_day::game_day;
 use crate::quest::schedule;
 use crate::quest::wire::QuestCall;
 use crate::unit::PlayerId;
@@ -70,6 +70,7 @@ impl Instance {
     /// Starts the daily reset of player `id` when it is due and nothing holds one of its quests.
     fn daily_quest_reset(&mut self, id: PlayerId, now: Timestamp) {
         let content = Arc::clone(&self.session.content);
+        let reset_minute = self.quest_settings.daily_reset_minute_utc;
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };
@@ -78,7 +79,7 @@ impl Instance {
             &content.quests,
             &placed.quest_resets,
             now,
-            DAILY_RESET_MINUTE_UTC,
+            reset_minute,
         );
         if due.is_empty() || placed.quest_jobs.iter().any(|job| job.is_daily()) {
             return;
@@ -95,7 +96,7 @@ impl Instance {
             return;
         }
         let account = placed.player.account;
-        let today = game_day(now, DAILY_RESET_MINUTE_UTC).starts_at(DAILY_RESET_MINUTE_UTC);
+        let today = game_day(now, reset_minute).starts_at(reset_minute);
         let reset = DailyQuestReset {
             quests: plan.quests.clone(),
             at: now,

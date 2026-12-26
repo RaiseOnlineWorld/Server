@@ -390,6 +390,7 @@ async fn snapshot_roundtrips_zone_position_and_appearance() {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     };
     repo.save_snapshot(&snap).await.unwrap();
     let loaded = repo.load(row.id).await.unwrap().unwrap();
@@ -491,6 +492,7 @@ async fn deleted_character_frees_its_name() {
             auto_loot: None,
             points: None,
             quests: ro_db::QuestSave::default(),
+            settled_rewards: Vec::new(),
         })
         .await,
         Err(DbError::NoSuchRow(_))
@@ -1019,6 +1021,7 @@ async fn the_channel_is_stored_and_loaded() {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     })
     .await
     .unwrap();

@@ -28,10 +28,11 @@ const BUILD: &str = "2026-12-04";
 
 /// The quest tables with what they refer to (items, skills, monsters), the placed NPCs, and the
 /// premiums that every load needs.
-const MAPPINGS: [&str; 22] = [
+const MAPPINGS: [&str; 23] = [
     "premium_type",
     "premium_exp",
     "item",
+    "item_base",
     "magic",
     "npc_template",
     "map_replicated_actor",
@@ -287,16 +288,22 @@ async fn the_sponsor_quests_stay_off_with_npc_8100_on() {
 }
 
 /// The rows the import command writes after the import ([`seed_quest_decisions`]): 42 start rows of
-/// the 33 sponsor quests (K230 (2), K236 (2)), 10 of the New Year quests, which this build does not
-/// offer anyway, and the 2 weekly quests (K228 (3)).
+/// the 33 sponsor quests (K230 (2), K236 (2)) and the 2 weekly quests (K228 (3)); the New Year quests follow the
+/// build (K342 (1)), and no switch says the opposite of this build's registrations but the sponsors'.
 #[tokio::test]
 async fn the_decided_rows_switch_the_sponsor_quests_off() {
     let (_mapping_dir, options) = import_options();
     let db = ro_import::test_support::imported(&options).await;
     ro_import::test_support::serve_levels_of_2026_12_04(&db).await;
     let seeded = seed_quest_decisions(db.pool()).await.unwrap();
-    assert_eq!((seeded.switches, seeded.overrides), (52, 2));
+    assert_eq!((seeded.switches, seeded.overrides), (42, 2));
     assert_eq!(seeded.unknown, Vec::<String>::new());
+    assert_eq!(
+        seeded.contrary.len(),
+        42,
+        "the sponsors' rows, which this build offers"
+    );
+    assert!(seeded.contrary.iter().all(|row| !row.4));
     let c = load_content(db.pool()).await.unwrap();
     let q = &c.quests;
     assert_eq!(q.offered_count(), 516 - 33);
@@ -308,6 +315,19 @@ async fn the_decided_rows_switch_the_sponsor_quests_off() {
     ];
     let mut sponsors = of_the_placed_npc.iter().chain(&of_the_event_npc);
     assert!(sponsors.all(|id| !q.is_offered(QuestId(*id))));
+    // K342 (1): a switch against this build's registrations is one of the sponsors' rows, and off.
+    let sponsor_ids: Vec<i32> = of_the_placed_npc
+        .iter()
+        .chain(&of_the_event_npc)
+        .copied()
+        .collect();
+    assert!(
+        !seeded.contrary.is_empty(),
+        "vacuum guard: the sponsors' rows"
+    );
+    for row in &seeded.contrary {
+        assert!(sponsor_ids.contains(&row.0) && !row.4, "{row:?}");
+    }
     assert_eq!(q.offered_by(NpcId(8100), ZoneId(7000)), []);
     assert_eq!(c.quests.notices().count(), 3, "every row has its effect");
 }

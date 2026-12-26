@@ -39,6 +39,12 @@ fn units_needed(count: usize, unit_size: usize, field: &'static str) -> Result<u
         .ok_or(DecodeError::InvalidLength { field })
 }
 
+impl From<&str> for FString {
+    fn from(text: &str) -> Self {
+        Self::new(text)
+    }
+}
+
 impl FString {
     /// The string as Unreal writes it: empty as count 0, pure ASCII as ANSI, anything else as
     /// UTF-16, both with a terminator.

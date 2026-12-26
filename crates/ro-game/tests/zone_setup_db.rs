@@ -31,13 +31,14 @@ const BUILD: &str = "2026-12-17";
 
 /// The mappings of the tables the content loader reads (as `level_actors_content.rs`); the zone
 /// definitions and levels are server-owned rows of the content migrations.
-const MAPPINGS: [&str; 12] = [
+const MAPPINGS: [&str; 13] = [
     "premium_type",
     "premium_exp",
     "level_exp",
     "class_coefficient",
     "class_start",
     "item",
+    "item_base",
     "npc_template",
     "map_start_point",
     "race_appearance_option",
@@ -50,7 +51,7 @@ const MAPPINGS: [&str; 12] = [
 /// Haddar and Hagard: Phase 5 Task 5, content migration 0110; the renewed nation levels of client build
 /// 2026-12-17: content migration 0171; Arden Valley and Narungard: Task 5b, their baseline rows; the closed
 /// dungeons and arenas: Phase 5 Task 5b, content 0312 gives 18000 its default).
-const DEFAULT_LEVELS: [(i32, &str); 24] = [
+const DEFAULT_LEVELS: [(i32, &str); 26] = [
     (1000, "REMAKE/ProteanKingdom/L_ProteanKingdomNew"),
     (2000, "REMAKE/LunaskarKingdom/L_LunaskarKingdomNew"),
     (2500, "L_ClanBoss_5v5"),
@@ -69,11 +70,14 @@ const DEFAULT_LEVELS: [(i32, &str); 24] = [
     (11_000, "L_MountRace"),
     (12_000, "L_InfernoTemple"),
     (13_000, "L_8v8Arena"),
-    (16_000, "L_SoloDungeon"),
+    (15_000, "L_SoloDungeon"),
+    (15_500, "ClanDungeon/L_ClanDungeon"),
     (16_500, "L_LavaDungeon"),
     (17_000, "L_SwampDungeon"),
     (17_500, "L_AbondenersCaveDungeon"),
     (18_000, "L_DeathMatch"),
+    // K349 (content 0553): the Snowball War's own zone, its row channel 6
+    (18_501, "Deathmatch/MAP/L_SnowBall"),
     (19_000, "L_NarunTower"),
 ];
 
@@ -184,9 +188,9 @@ async fn level_actors_load_for_each_served_zone() {
             }
         }
     }
-    // vacuum guard: twenty-four zones built, each with its placed actors (L_Dorion's 49 besides its
+    // vacuum guard: twenty-six zones built, each with its placed actors (L_Dorion's 49 besides its
     // WorldSettings in build 2026-12-17: 48 NPC_C, AgathaQuest_0 the new one, and ChatAreaMaradon_2)
-    assert_eq!(actors.len(), 24);
+    assert_eq!(actors.len(), 26);
     assert_eq!(actors[&7000], 49);
 }
 

@@ -51,8 +51,15 @@ pub enum Effect {
     /// The zone's channel list World sent becomes the game state's `zoneChannelInfo`
     /// ([`crate::instance::InstanceInput::ChannelList`]).
     ChannelList(ChannelListUpdate),
+    /// The titles of a character ([`crate::instance::InstanceInput::Titles`], Phase 7 Task 26).
+    Titles(Box<crate::world::ranking::title::TitleUpdate>),
+    /// The bonus events World sent ([`crate::instance::InstanceInput::Bonuses`], Phase 7 Task 24).
+    Bonuses(crate::event::bonus::BonusUpdate),
     /// A party input of World or a client's party request (Phase 5 Task 7, [`crate::party`]).
     Party(crate::party::PartyEffect),
+    /// A message of the event director or a client's request about an event (Phase 7 Task 6,
+    /// [`crate::event`]).
+    Event(crate::instance::EventEffect),
     /// A client's request about its clan (Phase 6 Task 10, [`crate::social::clan`]).
     Clan {
         /// The player.
@@ -965,6 +972,17 @@ pub enum Effect {
         target: Option<UnitRef>,
         /// The location carried (the zero point but at an area spell's landing).
         location: Vec3,
+    },
+    /// `Mark the Weakling` (type 18 action 255, K344, guessed): s2c 0x19 of the effecting phase with `target`, sent to
+    /// the caster alone, which draws the skill's target effect on the marked player. Its party is not told: the
+    /// record that shows them the mark is not known.
+    MarkTarget {
+        /// The caster.
+        caster: PlayerId,
+        /// The skill.
+        magic: ro_content::MagicId,
+        /// The marked player.
+        target: UnitRef,
     },
     /// s2c 0x20, the result of a cast, to a player caster; the last record of the cast (Task 25).
     CastResult {

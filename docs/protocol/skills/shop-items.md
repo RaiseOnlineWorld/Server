@@ -4,19 +4,15 @@
 
 Part of the [skill matrix](../skill-matrix.md). Every item of a product with its uses, as the functions that carry them out answer (`ro_game::audit::item_uses`). The state is that of the use: a skill's own, `implemented` for a use outside the magic engine, `none` for an item nothing uses. An item can still have a purpose no use shows: a material, or the price of a service.
 
-490 items; 12 have no use or one that does nothing, 12 of them on sale.
+490 items; 8 have no use or one that does nothing, 8 of them on sale.
 
 ## Without a use, or with one that does nothing
 
 | Item | Name | Products | Uses | State |
 | --- | --- | --- | --- | --- |
-| 379258000 | Lucky Charm | 328, 474 | **none found** | none |
 | 389041000 | Redemption Scroll | 321 | **none found** | none |
-| 389046000 | Skill Recovery Scroll | 315, 486 | **none found** | none |
 | 391010101 | Quiver of Eternity | 287 | **none found** | none |
-| 508150105 | Tome of Destruction | 336, 475 | **none found** | none |
 | 620011001 | Relic (+1) | 330 | **none found** | none |
-| 810411200 | Arcana Scroll | 304, 333, 473, 504 | **none found** | none |
 | 810412000 | Export Character Scroll | 263, 500 | **none found** | none |
 | 810413100 | Regalia of Apex Predator | 308, 492 | **none found** | none |
 | 810413200 | Regalia of Peace | 291 | **none found** | none |
@@ -28,6 +24,8 @@ Part of the [skill matrix](../skill-matrix.md). Every item of a product with its
 | Item | Name | Products | Uses | State |
 | --- | --- | --- | --- | --- |
 | 379129000 | Movement Speed Boost | 169 | skill 30028284 Dash Scroll (tested), skill 30028519 Dash(Alpha) (tested) | tested |
+| 379258000 | Lucky Charm | 328, 474 | upgrade booster | implemented |
+| 389046000 | Skill Recovery Scroll | 315, 486 | skill transfer | implemented |
 | 508149200 | Kitty (Siamese) | 54 | mount or pet 30076602 Kitty Type6 (tested) | tested |
 | 508149210 | Kitty (Burmilla) | 205 | mount or pet 30076601 Kitty Type7 (tested) | tested |
 | 508149220 | Dalmation | 47 | mount or pet 30076600 Doggo (tested) | tested |
@@ -35,6 +33,7 @@ Part of the [skill matrix](../skill-matrix.md). Every item of a product with its
 | 508149290 | Puppy (Domino) | 42 | mount or pet 30076591 Puppy (Domino) (tested) | tested |
 | 508149370 | Beavae | 41 | mount or pet 30076584 Beavae (tested) | tested |
 | 508149400 | Otto | 44 | mount or pet 30076581 Otto (tested) | tested |
+| 508150105 | Tome of Destruction | 336, 475 | rune socket | implemented |
 | 700011001 | Bag Expansion | 283, 499 | bag expansion | implemented |
 | 700012001 | Material Bag | 329, 507 | bag expansion | implemented |
 | 800010000 | 250 Defense Increase | 162 | skill 30028257 250 DEF (tested) | tested |
@@ -88,6 +87,7 @@ Part of the [skill matrix](../skill-matrix.md). Every item of a product with its
 | 810410700 | Mega health potion | 305, 306, 326, 480, 505, 506 | skill 30075584 Mega health potion (tested) | tested |
 | 810410800 | Mega mana potion | 305, 306, 325, 481, 505, 506 | skill 30075642 Mega mana potion (implemented) | implemented |
 | 810411000 | Power Up | 306, 334, 477, 506 | assistant time 3 h | implemented |
+| 810411200 | Arcana Scroll | 304, 333, 473, 504 | upgrade booster | implemented |
 | 810411300 | Common XP Boost | 182 | skill 30028688 Common XP Boost (tested) | tested |
 | 810411400 | Rare XP Boost | 183 | skill 30028687 Rare XP Boost (tested) | tested |
 | 810411500 | Epic XP Boost | 184 | skill 30028686 Epic XP Boost (tested) | tested |

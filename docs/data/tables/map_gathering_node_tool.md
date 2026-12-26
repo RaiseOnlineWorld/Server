@@ -37,7 +37,7 @@ None.
 | `equipment_asset` | `EquipItemID` | text | tool asset that must be equipped (FK gathering_equipment); NULL in 172 entries (gathering without a tool) | — | — | yes | verified | 49 distinct, 172 NULL |
 | `use_item_id` | `UseItemID` | integer | item needed in the inventory; 0 (none) in all 17,221 entries -> NULL | — | — | yes | verified | all NULL |
 | `gain_experience` | `GainXP` | bigint | profession experience per turn (int32 in Rise, bigint by N-16) | — | — | no | verified | 0 .. 4800, 21 distinct, 0 NULL |
-| `drop_time` | `DropTime` | double precision | time of one gathering turn with this tool (Rise double: 2 .. 36, shorter for better tools: Kazma3 15, Kazma4 12 on the same node) | unresolved | — | no | verified | 2.0 .. 36.0, 18 distinct, 0 NULL |
+| `drop_time` | `DropTime` | double precision | time of one gathering turn with this tool (Rise double: 2 .. 36, shorter for better tools: Kazma3 15, Kazma4 12 on the same node); seconds (`guessed`: a timed official turn fits seconds, [`re-gathering.md` section 1d](../../phase-5/re-gathering.md); register "P5 T15b") | s | — | no | verified | 2.0 .. 36.0, 18 distinct, 0 NULL |
 
 ### 2a. Guessed columns
 
@@ -69,7 +69,7 @@ None.
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
 | 1 | Do upgraded tools (+1..+10, other item ids) count as their +0 asset? | tool check of Phase 4 | observation |
-| 2 | Unit of drop_time (seconds?) and how DropSpeedBonus shortens it | unit unresolved | observation |
+| 2 | Unit of drop_time (seconds?) and how DropSpeedBonus shortens it | **answered as guessed 2026-12-22** ([`re-gathering.md` section 1d](../../phase-5/re-gathering.md)): seconds, twice that without a premium, divided by 1 + the sum of the speed percents; a turn of another node class, timed, would settle it | observation |
 
 ## 6. Verification
 

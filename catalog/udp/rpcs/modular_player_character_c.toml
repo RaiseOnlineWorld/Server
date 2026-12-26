@@ -1190,7 +1190,7 @@ value_source = "character:achievementTitleBonus"
 class = "ModularPlayerCharacter_C"
 name = "ClientGetDungoenRemainingEntrance"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1200,12 +1200,20 @@ status = "verified"
 [[rpc.params]]
 name = "CanOpen?"
 type = "bool"
-meaning = ""
+meaning = "whether the number belongs to a dungeon"
+unit = "bool"
+range = "0 or 1"
+value_source = "content.dungeon"
+status = "verified"
 
 [[rpc.params]]
 name = "Remaining"
 type = "i32"
-meaning = ""
+meaning = "the entries the account has left today"
+unit = "count"
+range = "0 or more"
+value_source = "game.account_dungeon_entry and the dungeon's daily limit"
+status = "verified"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2569,19 +2577,21 @@ value_source = "server: the character's quest state"
 class = "ModularPlayerCharacter_C"
 name = "ClinetUpdateAngerGauge"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMO_Native_Player.ClinetUpdateAngerGauge, flags 0x1020C40, net NetClient Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the anger gauge is Phase 7 with the rankings and wars (K132 Q1); 0 calls in the RPC counts of the 15 sessions, the Death Valley stream included."
+source = "class-net-field-tables.json: MMO_Native_Player.ClinetUpdateAngerGauge, flags 0x1020C40, net NetClient Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the anger gauge is Phase 7 with the rankings and wars (K132 Q1); 0 calls in the RPC counts of the 15 sessions, the Death Valley stream included. Phase 7 Task 20 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "byAngerGauge"
 type = "u8"
-meaning = ""
+meaning = "the steps of the anger gauge"
+unit = "count"
+range = "0..=5"
 status = "verified"
-note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.Enum null) in client 17.0.0, live read_class calibrated on Server_JoinChannelID.ChannelType (docs/phase-4/re-c2-enum-widths.md); the parameter is the same in 2026-12-04"
+note = "the property parameters of the native function hold no enum (EnumFunc 0 in FBytePropertyParams of the unpacked image, with ClientTravelInternal.TravelType = ETravelType as the control): a plain byte of 8 bits; the gauge ends at 5 (guessed), the byte could hold 255"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3652,28 +3662,33 @@ value_source = "server: the pawn's corrected transform"
 class = "ModularPlayerCharacter_C"
 name = "MulticatCommandModeStop"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: MMO_Native_Player.MulticatCommandModeStop, flags 0x24C40, net NetMulticast"
+source = "class-net-field-tables.json: MMO_Native_Player.MulticatCommandModeStop, flags 0x24C40, net NetMulticast Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "WinnerPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn of the winner"
+status = "verified"
 
 [[rpc.params]]
 name = "LostPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn of the loser; not sent when it left"
+status = "verified"
 
 [[rpc.params]]
 name = "WinnerMode"
 type = "enum:DualWinnerMode"
 bits = 2
-meaning = ""
+meaning = "how the duel was decided"
+unit = "code"
+range = "DualWinnerMode"
+status = "verified"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4024,7 +4039,7 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 class = "ModularPlayerCharacter_C"
 name = "PvpWaitingUI"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -4035,12 +4050,16 @@ status = "verified"
 name = "EventType"
 type = "enum:ETradeType"
 bits = 3
-meaning = ""
+meaning = "which waiting window opens: 0 to 3 \"Matching\" for 120 s, 4 \"Preparing\" (RE 7-10)"
+unit = "enum"
+range = "an ETradeType value"
 
 [[rpc.params]]
 name = "iResultCode"
 type = "i32"
-meaning = ""
+meaning = "never read by the client (RE 7-10); sent as 0"
+unit = "none"
+range = "0"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4995,7 +5014,7 @@ note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-
 class = "ModularPlayerCharacter_C"
 name = "ServerGetDungoenRemainingEntrance"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5005,7 +5024,11 @@ status = "verified"
 [[rpc.params]]
 name = "dungeonPort"
 type = "i32"
-meaning = ""
+meaning = "the dungeon: its zone number (ZoneMainPort)"
+unit = "zone number"
+range = "a dungeon of content.dungeon; anything else is refused"
+value_source = "the dungeon the window shows"
+status = "verified"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -5093,7 +5116,7 @@ note = "the body removes it from AcceptedQuests, logs type 2 and answers ClinetG
 class = "ModularPlayerCharacter_C"
 name = "ServerGroupDungeonPoolReg"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5103,19 +5126,31 @@ status = "verified"
 [[rpc.params]]
 name = "dungeonPort"
 type = "i32"
-meaning = ""
+meaning = "the dungeon: its zone number (ZoneMainPort)"
+unit = "zone number"
+range = "a dungeon of content.dungeon; anything else is refused"
+value_source = "the dungeon a group is looked for"
+status = "verified"
 
 [[rpc.params]]
 name = "DungeonDifficulty"
-type = "unresolved:EnumProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not name the enum of this EnumProperty"
+type = "enum:EDungeonDifficulty"
+bits = 4
+meaning = "the difficulty"
+unit = "enum"
+range = "an EDungeonDifficulty value"
+value_source = "the choice of the player in the dungeon window"
+status = "verified"
+note = "docs/phase-7/re-dungeons.md 7-06: the Blueprint forwards the call with the enum; width as in ClientGroupDungeonPoolNotify"
 
 [[rpc.params]]
 name = "PlayersCount"
 type = "i32"
-meaning = ""
+meaning = "the players the client counts in its group"
+unit = "count"
+range = "not read: the server counts the party itself"
+value_source = "the client's party"
+status = "verified"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -5669,7 +5704,7 @@ note = "docs/phase-3/task-31-skill-revive.md section 2 and follow-up 1 (peer sta
 class = "ModularPlayerCharacter_C"
 name = "ServerResetGroupDungeon"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -6011,7 +6046,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "Server_Dungeon_Reset_Item"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -6021,7 +6056,11 @@ status = "verified"
 [[rpc.params]]
 name = "ItemId"
 type = "i32"
-meaning = ""
+meaning = "the item that gives an entry back; which items do is not known, so every call is refused and logged (K218)"
+unit = "item number"
+range = "not read"
+value_source = "the client's bag"
+status = "guessed"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -6115,7 +6154,7 @@ note = "element type read live (docs/phase-4/RE.md P4-RE-12)"
 class = "ModularPlayerCharacter_C"
 name = "Server_PvpEscape"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -6126,7 +6165,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "Server_RegisterIntoDungeonMap"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -6136,26 +6175,42 @@ status = "verified"
 [[rpc.params]]
 name = "dungeonPort"
 type = "i32"
-meaning = ""
+meaning = "the dungeon: its zone number (ZoneMainPort)"
+unit = "zone number"
+range = "a dungeon of content.dungeon; anything else is refused"
+value_source = "the dungeon the player enters"
+status = "verified"
 
 [[rpc.params]]
 name = "DungeonType"
-type = "unresolved:EnumProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not name the enum of this EnumProperty"
+type = "enum:EDungeonType"
+bits = 3
+meaning = "alone, as a party, as a clan or as a raid"
+unit = "enum"
+range = "an EDungeonType value"
+value_source = "the choice of the player in the dungeon window"
+status = "verified"
+note = "docs/phase-7/re-dungeons.md 7-06: the Blueprint forwards the call with the enum; 3 bits: the largest value is _MAX 4 (engine rule)"
 
 [[rpc.params]]
 name = "DungeonDifficulty"
-type = "unresolved:EnumProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not name the enum of this EnumProperty"
+type = "enum:EDungeonDifficulty"
+bits = 4
+meaning = "the difficulty"
+unit = "enum"
+range = "an EDungeonDifficulty value"
+value_source = "the choice of the player in the dungeon window"
+status = "verified"
+note = "docs/phase-7/re-dungeons.md 7-06: the Blueprint forwards the call with the enum; width as in ClientGroupDungeonPoolNotify"
 
 [[rpc.params]]
 name = "PlayersCounter"
 type = "i32"
-meaning = ""
+meaning = "the players the client counts in its group"
+unit = "count"
+range = "not read: the server counts the party itself"
+value_source = "the client's party"
+status = "verified"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -7116,7 +7171,9 @@ status = "verified"
 [[rpc.params]]
 name = "JobID"
 type = "i32"
-meaning = ""
+meaning = "the job of the prepared character (DeathMatchCharacterData.JobID, content.deathmatch_character_data.job_id)"
+status = "guessed"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK); the gender value is not settled"
 
 [[rpc.params]]
 name = "gender"

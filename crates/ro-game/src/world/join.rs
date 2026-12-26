@@ -4,6 +4,7 @@
 use super::credential::CredentialKind;
 use super::credential::{Ticket, new_guid_hash};
 use super::presence::{Presence, PresenceUpdate};
+use super::room_moves::wall_time;
 use super::routing::EndpointId;
 use super::session::InGame;
 use super::{
@@ -90,9 +91,24 @@ impl<C: CharacterRepo + 'static> World<C> {
         joining.stage = Stage::Loading;
         let admission = joining.admission;
         let character = joining.ticket.character;
+        let instance = joining.ticket.instance;
+        // Into a room (Phase 7 Task 4a): the arrival is in the database before the room gets the player,
+        // so an entry is never used and given back.
+        let arrival = self.begin_arrival(instance, character);
+        let ledger = self.rooms.ledger();
+        let at = wall_time(&*self.clock);
         let repo = Arc::clone(&self.characters);
         let loads = self.loads_tx.clone();
         tokio::spawn(async move {
+            if let Some(run) = arrival {
+                let result = ledger.arrived(run, character, at).await;
+                let written = Loaded::RoomArrival {
+                    character,
+                    run,
+                    result,
+                };
+                let _ = loads.send(written).await;
+            }
             let entry = repo.load_entry(character).await;
             let _ = loads
                 .send(Loaded::Join {
@@ -148,6 +164,10 @@ impl<C: CharacterRepo + 'static> World<C> {
                 admissions.push((account, admission));
             }
             let mut entered = None;
+            let is_room = self
+                .registry
+                .rooms()
+                .any(|room| room.handle.id == ticket.instance);
             if let Some(registered) = self.registry.get(ticket.instance) {
                 entered = Some(registered.key());
                 self.announce(PresenceUpdate {
@@ -161,7 +181,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 });
             }
             if let Some(channel) = entered {
-                self.party_entered(admitted.character, channel, now);
+                self.party_entered(admitted.character, channel, is_room, now);
             }
         }
         if reply.send(result).is_err() {
@@ -200,6 +220,8 @@ impl<C: CharacterRepo + 'static> World<C> {
             quests,
             quest_resets,
             unlocked_skills,
+            sign_ins,
+            bingo,
             next_wheel_spin,
         } = entry?
             .filter(|e| e.row.account == account)
@@ -219,9 +241,24 @@ impl<C: CharacterRepo + 'static> World<C> {
             .registry
             .get(ticket.instance)
             .ok_or(WorldError::InstanceGone)?;
-        if ZoneId(row.zone_id) != registered.zone() {
+        let mut row = row;
+        let room = if self.is_room(ticket.instance) {
+            // The row enters with the room's zone and start place; the seat keeps the stored ones.
+            let seat = self
+                .take_room_seat(ticket.instance, character, &mut row)
+                .ok_or(WorldError::InstanceGone)?;
+            Some(seat)
+        } else if self
+            .rooms
+            .take_return(character, registered.zone(), &mut row)
+        {
+            // Sent home from its room: the way home names zone and place (P9-282).
+            None
+        } else if ZoneId(row.zone_id) != registered.zone() {
             return Err(WorldError::ZoneChanged(character));
-        }
+        } else {
+            None
+        };
         let instance = registered.handle.clone();
         let guid_hash = self.draw(CredentialKind::GuidHash, new_guid_hash, |w, g| {
             w.guid_hashes.contains(g, now)
@@ -237,6 +274,9 @@ impl<C: CharacterRepo + 'static> World<C> {
                 instance: ticket.instance,
             },
         );
+        if let Some(seat) = &room {
+            self.room_joined(character, seat.home);
+        }
 
         tracing::info!(
             account_id = account.0,
@@ -255,6 +295,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             instance,
             guid_hash,
             row,
+            room,
             bank_money: Gold(bank_money),
             seal_password,
             premiums,
@@ -269,6 +310,9 @@ impl<C: CharacterRepo + 'static> World<C> {
             quests,
             quest_resets,
             unlocked_skills,
+            sign_ins,
+            bingo,
+            is_fresh_entry: ticket.is_fresh_entry,
             next_wheel_spin,
             last_premium_switch: self.sessions.last_premium_switch(account),
             last_job_change: self.sessions.last_job_change(character),

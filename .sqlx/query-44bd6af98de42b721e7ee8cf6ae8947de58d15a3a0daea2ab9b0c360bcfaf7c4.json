@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account_bingo_row AS r\n                 SET rewarded_at = TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'\n                 FROM game.account_bingo_ticket AS t, game.character AS c\n                 WHERE c.character_id = $1 AND c.deleted_at IS NULL AND t.account_id = c.account_id\n                   AND t.bingo_event_id = $2 AND r.bingo_ticket_id = t.bingo_ticket_id\n                   AND r.row_number = $3 AND r.rewarded_at IS NULL\n                   AND NOT EXISTS (SELECT 1 FROM game.account_bingo_number AS n\n                                   WHERE n.bingo_ticket_id = t.bingo_ticket_id AND n.row_number = $3\n                                     AND n.registered_at IS NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "44bd6af98de42b721e7ee8cf6ae8947de58d15a3a0daea2ab9b0c360bcfaf7c4"
+}

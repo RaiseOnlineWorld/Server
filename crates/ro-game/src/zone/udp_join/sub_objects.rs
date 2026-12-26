@@ -2,13 +2,16 @@
 
 use std::time::Instant;
 
+use super::events::is_social_event_rpc;
 use super::helper::HELPER_CLASS;
 use super::options::unsent;
 use super::{
     ActorKey, Call, Received, Reply, Stage, UdpSession, decode_call, sub_object_class, violation,
 };
+use crate::daily::bingo::BingoRpc;
+use crate::daily::sign_in::rpc_name as sign_in_rpc_name;
 use crate::gm::decode_gm_call;
-use crate::instance::InboundRpc;
+use crate::instance::{EventRpc, InboundRpc};
 use crate::item::inbound::rpc_name as item_rpc_name;
 use crate::progression::rpc_name as progression_rpc_name;
 use crate::shop::rpc_name as shop_rpc_name;
@@ -123,6 +126,14 @@ impl UdpSession {
                     &params,
                     received,
                 );
+                continue;
+            }
+            if let Some(which) = sign_in_rpc_name(class.name, info.name) {
+                self.on_sign_in_sub_call(which, class, info.name, field.index, &params, received);
+                continue;
+            }
+            if is_social_event_rpc(class.name, info.name) {
+                self.on_event_sub_call(class, info.name, field.index, &params, received);
                 continue;
             }
             if super::companions::is_companion_rpc(class.name, info.name) {
@@ -400,6 +411,13 @@ impl UdpSession {
                 "GM client keepalive (no reply, R-14 #2)"
             ),
             Call::GetEventStatusMap => self.replies.push(Reply::EventStatusMap),
+            // The client asks for the card three times in a row (dev server, 2026-12-24): one answer per tick.
+            Call::Bingo(BingoRpc::Fetch)
+                if received
+                    .rpcs
+                    .iter()
+                    .any(|rpc| matches!(rpc, InboundRpc::Bingo(BingoRpc::Fetch))) => {}
+            Call::Bingo(request) => received.rpcs.push(InboundRpc::Bingo(request)),
             // One answer per tick carries the same lists, and they can be 60 KB long.
             Call::GetServerQuest if self.replies.contains(&Reply::QuestState) => {}
             Call::GetServerQuest => {
@@ -413,6 +431,7 @@ impl UdpSession {
             Call::Shop(request) => received.rpcs.push(InboundRpc::Shop(request)),
             Call::Upgrade(request) => received.rpcs.push(InboundRpc::Upgrade(request)),
             Call::Trade(request) => received.rpcs.push(InboundRpc::Trade(request)),
+            Call::Duel(request) => received.rpcs.push(InboundRpc::Duel(request)),
             Call::Stall(request) => received.rpcs.push(InboundRpc::Stall(request)),
             Call::Revive(request) => received.rpcs.push(InboundRpc::Revive(request)),
             Call::Loot(request) => received.rpcs.push(InboundRpc::Loot(request)),
@@ -437,6 +456,15 @@ impl UdpSession {
             Call::Appearance(request) => received.rpcs.push(InboundRpc::Appearance(request)),
             Call::Companion(request) => received.rpcs.push(InboundRpc::Companion(request)),
             Call::Quest(request) => received.rpcs.push(InboundRpc::Quest(request)),
+            Call::Event(request) => {
+                // U5 (RE b7c09dcca): the client asks for the zone's events when it enters; the status map answers it,
+                // once per tick, and the instance shows the state of a room the player belongs to.
+                if request == EventRpc::State && !self.replies.contains(&Reply::EventStatusMap) {
+                    self.replies.push(Reply::EventStatusMap);
+                }
+                received.rpcs.push(InboundRpc::Event(request));
+            }
+            Call::Dungeon(request) => received.rpcs.push(InboundRpc::Dungeon(request)),
             Call::Clan(request) => received.rpcs.push(InboundRpc::Clan(request)),
             Call::Meter(request) => received.rpcs.push(InboundRpc::Meter(request)),
             Call::AutoParty => received.rpcs.push(InboundRpc::AutoParty),

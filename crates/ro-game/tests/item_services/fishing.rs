@@ -6,8 +6,9 @@ use glam::Vec3;
 use ro_content::fishing::{Fish, FishingArea, FishingRod, FishingTable};
 use ro_content::profession::{ProfessionLevel, ProfessionRows};
 use ro_content::test_support::ContentBuilder;
-use ro_content::{ChannelRule, Item, ItemBase, ItemDef};
+use ro_content::{BonusKind, ChannelRule, Item, ItemBase, ItemDef};
 use ro_game::item::{Container, ItemInstance, SlotRef};
+use ro_game::persist::PersistJob;
 use ro_protocol::FString;
 use ro_protocol::enums::{CraftSytemType, MmoFishingState, PlayerResHpType};
 use ro_protocol::rpcs::social_system_component_c as social;
@@ -392,7 +393,7 @@ async fn a_slot_is_refused_with_the_text_of_the_first_check_that_fails() {
             CATCH,
             vec![(hand(), rod)],
             same,
-            "bait not found",
+            "Bait not found.",
         ),
         (
             "too far",
@@ -475,6 +476,31 @@ async fn a_pull_waits_for_the_catch_before_it() {
     );
 }
 
+/// A bonus event for gathering raises the experience of a catch, also beyond the 100 % that end the body's
+/// own shares (Phase 7 Task 24).
+#[tokio::test]
+async fn a_bonus_event_raises_the_experience_of_a_catch() {
+    let mut s = at_the_shore().await;
+    s.start_bonus(BonusKind::GatheringExperience, 150);
+    s.social_rpc(&ask(CATCH));
+    wait(&mut s, 11);
+    wait(&mut s, 6);
+    while let Ok(job) = s.jobs.try_recv() {
+        if let PersistJob::ItemTxn(job) = job {
+            job.done.send(Ok(())).unwrap();
+        }
+    }
+    s.h.tick();
+    let gained = s
+        .player()
+        .professions
+        .get(CraftSytemType::FishCraft)
+        .unwrap()
+        .experience;
+    // 100, the rod's 10 % and the event's 150 %, or twice that on the one roll in 10,001.
+    assert!(gained == 260 || gained == 520, "{gained}");
+}
+
 /// The rod of [`fishing_rows`]: a wait of 10 s, 25 % speed, 10 % experience, no catch bonus.
 fn test_rod() -> FishingRod {
     FishingRod {
@@ -524,10 +550,12 @@ fn measured(s: &Services) -> (f64, Vec<i64>, usize) {
     (wait_s, taught, caught)
 }
 
+// covers-skill: buff-194 buff-195 buff-196 buff-206
 /// The three fishing foods (Phase 5, after Task 15b): the speed food joins the speed percents (10 s /
 /// (1 + 25 % + 75 %) = 5 s), the experience food adds its percent of the fish's (100 + 10 + 50), and the
 /// success food adds its percent of the fish's rate (40 + 20 %), each beside what was there. A gathering
 /// speed scroll leaves fishing alone.
+// covers-skill: buff-194 buff-195 buff-196
 #[tokio::test]
 async fn the_fishing_foods_speed_up_teach_more_and_catch_more() {
     use ro_game::buff::BuffType;

@@ -41,6 +41,10 @@
 //!   [`LeaveReporter`] reports `Failed` only after a fence job
 //!   ([`crate::persist::PersistJob::Barrier`]) queued behind them has been answered, so the next
 //!   admission's load comes after every write the lost instance queued (final review B I-1).
+//! - **Rooms** (`room.rs`, `room_moves.rs`, Phase 7 Task 4a): instances of event and dungeon zones,
+//!   opened and closed while the server runs. They are no channels; World keeps their members, leads a
+//!   member back after a lost connection and home at the end. The records in the database are kept by
+//!   [`event::RoomKeeper`], which World tells what happened ([`RoomNotice`]).
 //! - **Presence** (`presence.rs`, Phase 2 Task 30): every admission to a channel and every leave is
 //!   announced on a broadcast channel ([`WorldHandle::subscribe_presence`]) without waiting.
 //! - **Parties** (`party.rs`, Phase 5 Task 7): World owns every party of the server and tells each
@@ -52,6 +56,7 @@ mod admission;
 pub mod channel_change;
 mod channels;
 mod credential;
+pub mod event;
 mod handle;
 mod identity;
 mod join;
@@ -61,7 +66,10 @@ mod party;
 mod placement;
 mod presence;
 mod punished;
+pub mod ranking;
 mod requests;
+pub mod room;
+mod room_moves;
 mod routing;
 mod select;
 mod session;
@@ -75,8 +83,14 @@ pub use channels::{
 };
 pub use credential::CredentialKind;
 pub use handle::{WorldDropLimits, WorldHandle, WorldRequest};
-pub use overview::{InstanceView, PeerCharacter, SessionCharacter, SessionView, WorldOverview};
+pub use overview::{
+    InstancePlace, InstanceView, PeerCharacter, SessionCharacter, SessionView, WorldOverview,
+};
 pub use presence::{Presence, PresenceUpdate};
+pub use room::{
+    HomePlace, RoomEntrant, RoomKey, RoomLimits, RoomNotice, RoomOpen, RoomOrder, RoomPlace,
+    RoomRefusal, RoomRoll, RoomSeat, RoomStep, RoomView,
+};
 pub use routing::{EndpointId, Selection};
 pub use session::SessionAccount;
 pub use transfer::{
@@ -239,7 +253,15 @@ pub struct SpawnedWorld {
 /// Metric of the leaves whose final save failed (R-RUST-8: `ro_` prefix).
 const FAILED_FINAL_SAVES: &str = "ro_world_failed_final_saves_total";
 
-/// Starts the World task with the default party rules.
+/// What World's rooms need (Phase 7 Task 4a).
+pub struct RoomDeps {
+    /// Their limits.
+    pub limits: RoomLimits,
+    /// Where an arrival is written before the room gets the player.
+    pub ledger: Arc<dyn event::RoomLedger>,
+}
+
+/// Starts the World task with the default party rules and without rooms.
 pub fn spawn_world<C>(config: WorldConfig, deps: WorldDeps<C>) -> SpawnedWorld
 where
     C: CharacterRepo + 'static,
@@ -247,7 +269,7 @@ where
     spawn_world_with(config, deps, PartyRules::default())
 }
 
-/// Starts the World task.
+/// Starts the World task without rooms: a room opened there admits nobody ([`event::NoRooms`]).
 pub fn spawn_world_with<C>(
     config: WorldConfig,
     deps: WorldDeps<C>,
@@ -256,6 +278,26 @@ pub fn spawn_world_with<C>(
 where
     C: CharacterRepo + 'static,
 {
+    let rooms = RoomDeps {
+        limits: RoomLimits::default(),
+        ledger: Arc::new(event::NoRooms),
+    };
+    spawn_world_with_rooms(config, deps, party_rules, rooms).0
+}
+
+/// Starts the World task. The receiver is the keeper's ([`event::RoomKeeper::serve`]): what happened to
+/// the members and the rooms, in order. Unbounded, since World never waits; at most a few notices come per
+/// member and room.
+pub fn spawn_world_with_rooms<C>(
+    config: WorldConfig,
+    deps: WorldDeps<C>,
+    party_rules: PartyRules,
+    rooms: RoomDeps,
+) -> (SpawnedWorld, mpsc::UnboundedReceiver<RoomNotice>)
+where
+    C: CharacterRepo + 'static,
+{
+    let (notices, room_notices) = mpsc::unbounded_channel();
     let capacity = config.queue_capacity.get();
     let (tx, requests) = mpsc::channel(capacity);
     let (instance_closed, closed) = mpsc::channel(capacity);
@@ -276,6 +318,7 @@ where
         guid_hashes: CredentialStore::new(credential_ttl),
         teleport_hashes: CredentialStore::new(credential_ttl),
         registry: Registry::default(),
+        rooms: room_moves::Rooms::new(rooms.limits, rooms.ledger, notices),
         in_game: HashMap::new(),
         joining: HashMap::new(),
         punishment_readings: HashMap::new(),
@@ -293,11 +336,12 @@ where
         clan_hints: HashMap::new(),
     };
     let task = tokio::spawn(world.run(requests, closed, loads, leaves));
-    SpawnedWorld {
+    let spawned = SpawnedWorld {
         handle: WorldHandle::new(tx, leaves_tx, presence, party_updates),
         instance_closed,
         task,
-    }
+    };
+    (spawned, room_notices)
 }
 
 /// A fresh credential value is drawn again while it collides with a live one. With 80 or 128 random
@@ -328,6 +372,13 @@ enum Loaded {
         account: AccountId,
         admission: AdmissionId,
         entry: Box<Result<Option<CharacterEntry>, DbError>>,
+    },
+    /// The arrival of a room member was written (Phase 7 Task 4a); always sent before the
+    /// [`Self::Join`] of the same admission.
+    RoomArrival {
+        character: CharacterId,
+        run: ro_db::EventRoomRunId,
+        result: Result<bool, DbError>,
     },
     /// The punishments of an account after a GM's change (Phase 6 Task 19).
     Punishments {
@@ -410,6 +461,8 @@ struct World<C> {
     /// destination instance; one per account.
     teleport_hashes: CredentialStore<TeleportHash>,
     registry: Registry,
+    /// The open rooms and their members (Phase 7 Task 4a).
+    rooms: room_moves::Rooms,
     in_game: HashMap<AccountId, InGame>,
     joining: HashMap<AccountId, Joining>,
     /// The last reading of an account's punishments that was started, by account.

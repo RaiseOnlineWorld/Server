@@ -1,6 +1,6 @@
 # Build 17.0.0 — live reflection globals + the premium clock (2026-12-23)
 
-Source: UE5CEDumper attached live to the running build-17 client (pid 26868, `RiseOnline-Win64-Shipping.exe`, DLL build **3794**, UE **5.8** / version 508, module_base **0x140000000**, 187,397 objects, scan done). The native code addresses below are module-relative (base 0x140000000) and therefore STABLE across runs and **map 1:1 onto the Ghidra build-17 exe** (confirmed: each decompiles to a sensible body). The `0x7FE8…` UObject addresses are this session's heap allocations — **session-only, not stable** (re-resolve by name each run). This answers the peer's HIGH clock question and documents the globals the user asked for.
+Source: UE5CEDumper attached live to the running build-17 client. The native code addresses below are module-relative (base 0x140000000) and therefore STABLE across runs and **map 1:1 onto the Ghidra build-17 exe** (confirmed: each decompiles to a sensible body). The `0x7FE8…` UObject addresses are this session's heap allocations — **session-only, not stable** (re-resolve by name each run). This answers the peer's HIGH clock question and documents the globals the user asked for.
 
 ## Engine globals (stable, module-relative — from read_status)
 | Global | Address | How found |
@@ -14,7 +14,7 @@ Source: UE5CEDumper attached live to the running build-17 client (pid 26868, `Ri
 Item layout: `unpacked57`, item_size 24, obj_offset 8, packed=false. pe_hash `30C4855313F42000`.
 
 ## Premium / server-time UFunctions (native code addr = Ghidra address)
-Outer classes (session UObject addrs): time/premium helper lib `0x7FE8DDFC3B10`; premium-info manager `0x7FE8DDFB7720`; player-controller-ish `0x7FE8DDFC8FA0`; `0x7FE8DDFCC330`.
+Outer classes (session UObject addrs): time/premium helper lib; premium-info manager; player-controller-ish;.
 
 | UFunction | native code addr (Ghidra) | notes |
 |---|---|---|
@@ -38,7 +38,7 @@ Other server-time UFunctions seen: GetCachedServerTime, Client_GetServerTime, On
 Open (needs the premium-active comparison site): confirm the premium end-time is compared against GetCachedServerTime (expected) and in the same tick/zone basis; find any caller passing a nonzero hour-offset.
 
 ## MMO_Native_Player native address map (build-17, via live dumper → Ghidra)
-The native player base class (this session UObject `0x7FE8DDFC4560`) declares the combat/skill/market native UFunctions. Native code addresses (stable, = Ghidra):
+The native player base class (this session UObject) declares the combat/skill/market native UFunctions. Native code addresses (stable, = Ghidra):
 | UFunction | native code addr | status |
 |---|---|---|
 | ServerPazarKurNative | `0x1455B1FC0` | exec thunk reads (bool, array) → calls vtable `+0xBD8` (kontrol; 0 → error UNK_149ffcc28) then vtable `+0xBE0` (the actual stall set-up). **PazarType 1/2/3 routing lives in the +0xBD8/+0xBE0 vtable methods** — resolve those next. |
@@ -92,7 +92,7 @@ My first B1 pass analysed GetCachedServerTime (server-anchored) and concluded "n
 - `premiumType = player[0xBA8]` (byte, out param2); `premiumEnd = player[0xBAC]` (int = Unix seconds since 1970); it builds the end FDateTime as `epoch1970 + premiumEnd*1e7` ticks.
 - "now" = `RO_FDateTimeNow_FromSystemTime` (0x141468BB0) → `RO_PlatformTime_SystemTimeComponents` (0x1414EB6B0), which fills a Windows **SYSTEMTIME** (wYear..wMilliseconds) via a kernel32 time import and builds an FDateTime. This is the FPlatformTime::SystemTime / FDateTime shape — NOT GetCachedServerTime.
 - Return = `nowSeconds(since 1970) < premiumEnd` → premium is active while now < end.
-**So the premium clock is the PC's own clock, not the server time.** Whether that SYSTEMTIME is LOCAL (GetLocalTime) or UTC (GetSystemTime) is obfuscated by Themida at the call site (`call 0xbf866e0` resolves through a VM stub; not statically decidable, and Ghidra can't name the slot). UE's `FDateTime::Now()` = FPlatformTime::SystemTime = **GetLocalTime (LOCAL)**, and this code uses the Now/SystemTime shape rather than the Utc path — so **LOCAL time is the strong indication**.
+**So the premium clock is the PC's own clock, not the server time.** Whether that SYSTEMTIME is LOCAL (GetLocalTime) or UTC (GetSystemTime) is obfuscated by Themida at the call site (`call 0xbf866e0` resolves through a VM stub; not statically decidable, and Ghidra can't name the slot). UE's `FDateTime::Now` = FPlatformTime::SystemTime = **GetLocalTime (LOCAL)**, and this code uses the Now/SystemTime shape rather than the Utc path — so **LOCAL time is the strong indication**.
 **Consequence (the peer's exact concern): if it is GetLocalTime, a TR player (UTC+3) whose premiumEnd was stored as a UTC Unix timestamp sees premium expire ~3 hours EARLY.** This supersedes the earlier "no bug" note. To confirm the last bit: a live break-on-GetLocalTime (or a live read of the resolved IAT slot) while the client runs, or compare the client's displayed premium countdown against a known UTC end. GetCachedServerTime (server-anchored) is used elsewhere (e.g. respawn/world timers), but NOT for premium expiry.
 
 ## B8 GiftVer — client UFunction is parameter-marshalling + cleanup only (2026-12-23, static)

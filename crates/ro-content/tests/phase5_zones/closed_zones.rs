@@ -31,7 +31,6 @@ const fn prepared(zone: i32, level: &'static str, points: usize, spawnable: usiz
 
 /// Packages 3 (dungeons), 4 (arenas) and 6 (provisional numbers), in zone order.
 const PREPARED: [Prepared; 17] = [
-    prepared(-5, "/Game/Maps/ClanDungeon/L_ClanDungeon", 39, 0),
     prepared(-4, "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar", 0, 0),
     prepared(-2, "/Game/Maps/Deathmatch/MAP/L_MageTournement", 8, 0),
     prepared(-1, "/Game/Maps/BloodValley/L_BloodValley", 45, 0),
@@ -49,7 +48,9 @@ const PREPARED: [Prepared; 17] = [
     prepared(11_000, "/Game/Maps/MountRace/L_MountRace", 0, 0),
     prepared(12_000, "/Game/Maps/Inferno/L_InfernoTemple", 9, 0),
     prepared(13_000, "/Game/Maps/8v8/L_8v8Arena", 1, 0),
-    prepared(16_000, "/Game/Maps/L_SoloDungeon", 33, 0),
+    // K316 (content 0550): Land of Despair and Dragon's Lair on their guessed levels
+    prepared(15_000, "/Game/Maps/L_SoloDungeon", 33, 0),
+    prepared(15_500, "/Game/Maps/ClanDungeon/L_ClanDungeon", 39, 0),
     prepared(16_500, "/Game/Maps/LavaDungeon/L_LavaDungeon", 4, 0),
     prepared(17_000, "/Game/Maps/SwampDungeon/L_SwampDungeon", 83, 0),
     prepared(
@@ -126,15 +127,17 @@ async fn the_closed_zones_are_the_planned_ones() {
         .map(|z| (z.zone_id.0, z.opened_by.as_str()))
         .collect();
     let mut planned: BTreeSet<i32> = PREPARED.iter().map(|p| p.zone).collect();
-    planned.extend([-3, 5500, 7500]);
+    // K349: the Snowball War's own zone (content 0553).
+    planned.extend([-3, 5500, 7500, 18_501]);
     assert_eq!(closed.keys().copied().collect::<BTreeSet<_>>(), planned);
     assert!(closed.values().all(|by| !by.is_empty()));
     assert_eq!(closed[&17_500], "Phase 7 Task 11a");
     assert_eq!(closed[&18_000], "Phase 7 Task 17");
+    assert_eq!(closed[&18_501], "Phase 7 Task 17");
     for open in [1000, 2000, 3000, 4000, 6000, 7000, 19_000] {
         assert!(!c.zones.is_entry_closed(ZoneId(open)), "{open}");
     }
-    assert_eq!(closed.len(), 20);
+    assert_eq!(closed.len(), 21);
 }
 
 /// Package 6: a provisional number has its zone row and level, but no development row serves it (the database and
@@ -147,7 +150,8 @@ async fn a_provisional_zone_is_prepared_and_never_served() {
         .map(|p| p.zone)
         .filter(|&z| ZoneId(z).is_provisional())
         .collect();
-    assert_eq!(provisional, [-5, -4, -2, -1]);
+    // -5, Dragon's Lair's provisional number, keeps its row but no level since K316 (content 0550)
+    assert_eq!(provisional, [-4, -2, -1]);
     for zone in &provisional {
         assert!(c.zones.default_level(ZoneId(*zone)).is_some(), "{zone}");
     }
@@ -162,5 +166,5 @@ async fn a_provisional_zone_is_prepared_and_never_served() {
         .iter()
         .filter(|p| p.zone > 0 && served.contains(&p.zone))
         .count();
-    assert_eq!(closed_served, 13);
+    assert_eq!(closed_served, 14);
 }

@@ -155,6 +155,7 @@ fn snapshot(row: &CharacterRow, version: i32) -> CharacterSnapshot {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     }
 }
 
@@ -326,6 +327,7 @@ async fn unreachable_server_is_retried_until_the_drain_deadline() {
                 auto_loot: None,
                 points: None,
                 quests: ro_db::QuestSave::default(),
+                settled_rewards: Vec::new(),
             },
             done,
         })

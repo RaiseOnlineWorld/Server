@@ -431,3 +431,25 @@ async fn wait_for_n_logs(part: &str, count: usize) {
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
 }
+
+/// Phase 6 T5's `a_changed_clan_checks_the_binding_again` (carried as A-9, P9-413, to Phase 7 Task 1): after a
+/// clan change the registration is judged against the clan World reports now. A client that still names its
+/// old clan binds nothing and counts a mismatch; naming the new clan binds it.
+#[tokio::test]
+async fn a_changed_clan_checks_the_binding_again() {
+    let ali = identity(1801, "Ali", DORION);
+    let chat = directory(std::slice::from_ref(&ali));
+    let server = start_chat(chat.clone(), ROOMY).await;
+    // Ali joins clan 12: World's identity says so from now on.
+    let joined = ChatIdentity {
+        clan_id: 12,
+        ..ali.clone()
+    };
+    chat.set(&ali.name, joined.clone());
+    let mut old = connect(&server, &ali.name, "t").await;
+    register(&mut old, ali.clan_id, DORION).await;
+    wait_for_log(&["kind=\"binding_mismatch\"", "detail=\"clan\""]).await;
+    let mut new = connect(&server, &joined.name, "t").await;
+    register(&mut new, joined.clan_id, DORION).await;
+    is_bound(joined.character).await;
+}

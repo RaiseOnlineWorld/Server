@@ -719,3 +719,31 @@ where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
 client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, items"
+
+# Phase 5 close audit D-3 (P9-314): the checks of 2026-12-22 that the code has answered since.
+[[fixed]]
+ids = [
+    30028172, 30028181, 30028182, 30028183, 30028184, 30028186, 30028187, 30028189, 30028190,
+    30028257, 30028480, 30028482,
+]
+date = "2026-12-22"
+evidence = "f2b4fd54a: every used item asks its levels at the cast (magic/cast.rs, buff::gains::level_admits, CastRefusal::ItemLevel); test an_item_is_used_only_inside_its_levels"
+
+[[fixed]]
+ids = [
+    30024814, 30028425, 30028426, 30028427, 30028428, 30028430, 30028431, 30028432, 30028433,
+    30028434, 30029190, 30029201, 30029300, 30029250, 30029191, 30029202, 30029303, 30029251,
+    30029199, 30029212, 30029203, 30029204, 30029205, 30029211, 30029260, 30029261,
+]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 33, 165, 214, 219, 223, 224, 226 to 232, 234 and 244 reach the calculation (buff::kinds); tests every_kind_writes_the_numbers_of_its_text, weapon_defences_go_into_the_skill_row_and_fragility_halves_a_monsters_own, the_magic_barrier_stops_magic_damage, attack_against_monsters_raises_the_hit_on_a_monster_alone"
+
+[[fixed]]
+ids = [30028429]
+date = "2026-12-23"
+evidence = "0fb387c97: BuffType 233 (staff defence) reaches the fields (buff::kinds); test the_staff_defence_scroll_has_an_effect_and_reaches_the_fields"
+
+[[fixed]]
+ids = [30029189, 30029194, 30029195]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 33 and 244 reach the calculation (buff::kinds); test every_kind_writes_the_numbers_of_its_text; the text-against-data remark stays for the re-check"

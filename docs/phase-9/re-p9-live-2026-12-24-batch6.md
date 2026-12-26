@@ -1,6 +1,6 @@
 # Phase-9 live batch 6 (2026-12-24): B2/B3/B12 answered from reads + enums (no triggering needed)
 
-Still in-world (our dev server, client 17.0.0, DLL build 3794, pid 2216). The held-state user-action rows
+Still in-world (our dev server, client 17.0.0, DLL build 3794). The held-state user-action rows
 resolved **without equipping/sitting** — the architecture + enums give the answers directly (the user asked
 me to proceed without waiting). Passive reads only. No player/character name or id committed.
 
@@ -50,6 +50,6 @@ capture, not a field read).
 
 ---
 Rows ticked: P9-091 (B2, server-driven — G-P4-64 closed), P9-092 (B3, full slot map), P9-101 (B12, cape
-fields). Evidence: live `read_instance`/`read_list_enums`/`read_search_properties` on pid 2216 (build 3794) +
+fields). Evidence: live `read_instance`/`read_list_enums`/`read_search_properties` on (build 3794) +
 the OnResHpType/isSitDown function set. Game data only (enum/offset/field names, item ids); no player or
 character name/id, no network addresses, no keys.

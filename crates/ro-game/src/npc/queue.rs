@@ -80,6 +80,17 @@ impl Wake {
     }
 }
 
+/// What [`WakeQueue::retire`] found of a body that must not come back.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Retired {
+    /// It is alive: it stays until it is killed.
+    Alive,
+    /// It is a corpse: it is removed when its corpse time ends.
+    Corpse,
+    /// It is gone and waited for its respawn: nothing is left to see of it.
+    Waiting,
+}
+
 /// The wakes by (due time, insertion number): time order, then insertion order.
 #[derive(Debug, Default)]
 pub(super) struct WakeQueue {
@@ -120,6 +131,46 @@ impl WakeQueue {
     /// Drops every wake that names `npc`.
     pub(super) fn forget(&mut self, npc: NpcKey) {
         self.wakes.retain(|_, wake| wake.npc() != Some(npc));
+    }
+
+    /// Drops the first spawns of the bodies that `matches`.
+    pub(super) fn drop_spawns(&mut self, matches: impl Fn(&Body) -> bool) {
+        self.wakes
+            .retain(|_, wake| !matches!(wake, Wake::Spawn { body, .. } if matches(body)));
+    }
+
+    /// Number of bodies whose first spawn is scheduled: each still needs an actor id.
+    pub(super) fn first_spawns(&self) -> usize {
+        self.wakes
+            .values()
+            .filter(|wake| matches!(wake, Wake::Spawn { .. }))
+            .count()
+    }
+
+    /// Whether a wake names `npc`: a body is named from its death to its respawn, never while it lives.
+    pub(super) fn names(&self, npc: NpcKey) -> bool {
+        self.wakes.values().any(|wake| wake.npc() == Some(npc))
+    }
+
+    /// `npc` must not come back: its respawn is dropped, and the end of its corpse becomes its removal.
+    pub(super) fn retire(&mut self, npc: NpcKey) -> Retired {
+        let corpse_end = self
+            .wakes
+            .iter()
+            .find(|(_, wake)| {
+                matches!(wake, Wake::CorpseEnd { npc: n, .. } | Wake::Despawn { npc: n } if *n == npc)
+            })
+            .map(|(key, _)| *key);
+        if let Some(key) = corpse_end {
+            self.forget(npc);
+            self.wakes.insert(key, Wake::Despawn { npc });
+            return Retired::Corpse;
+        }
+        if self.names(npc) {
+            self.forget(npc);
+            return Retired::Waiting;
+        }
+        Retired::Alive
     }
 
     /// When the next wake is due, if any.
@@ -200,6 +251,57 @@ mod tests {
         queue.begin_apply();
         assert_eq!(queue.claim(now, is_spawn), Some(spawn(2)));
         assert_eq!(queue.claim(now, is_spawn), None);
+    }
+
+    #[test]
+    fn a_retired_body_never_comes_back() {
+        let now = Instant::now();
+        let later = now + Duration::from_secs(20);
+        let mut keys: SlotMap<NpcKey, ()> = SlotMap::with_key();
+        let (alive, corpse, waiting) = (keys.insert(()), keys.insert(()), keys.insert(()));
+        let respawn = |npc| Wake::Respawn {
+            npc,
+            placement: Placement {
+                location_cm: Vec3::ZERO,
+                rotation: Rotation {
+                    pitch_deg: 0.0,
+                    yaw_deg: 0.0,
+                    roll_deg: 0.0,
+                },
+            },
+        };
+        let mut queue = WakeQueue::default();
+        queue.push(
+            now,
+            Wake::CorpseEnd {
+                npc: corpse,
+                respawn_at: later,
+            },
+        );
+        queue.push(later, respawn(corpse));
+        queue.push(later, respawn(waiting));
+        assert_eq!(queue.retire(alive), Retired::Alive);
+        assert_eq!(queue.retire(corpse), Retired::Corpse);
+        assert_eq!(queue.retire(waiting), Retired::Waiting);
+        let left: Vec<&Wake> = queue.due(later).collect();
+        assert_eq!(left, [&Wake::Despawn { npc: corpse }]);
+        assert_eq!(queue.next_due_at(), Some(now), "the corpse keeps its time");
+        // Again: the same answer, nothing changes.
+        assert_eq!(queue.retire(corpse), Retired::Corpse);
+        assert_eq!(queue.len(), 1);
+    }
+
+    #[test]
+    fn dropping_first_spawns_leaves_the_other_bodies() {
+        let now = Instant::now();
+        let mut queue = WakeQueue::default();
+        queue.push(now, spawn(1));
+        queue.push(now, spawn(2));
+        queue.push(now, spawn(1));
+        assert_eq!(queue.first_spawns(), 3);
+        queue.drop_spawns(|body| body.point == 1);
+        assert_eq!(queue.first_spawns(), 1);
+        assert_eq!(queue.due(now).collect::<Vec<_>>(), [&spawn(2)]);
     }
 
     #[test]

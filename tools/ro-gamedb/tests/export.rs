@@ -241,27 +241,44 @@ fn a_damaged_database_is_refused_without_a_panic() {
     assert!(matches!(decrypt(cut, &key()), Err(Error::FileSize(_))));
 }
 
-/// The client's real game database (`RO_GAMEDB_KEY` and `RO_CLIENT_PAKS_DIR`, environment or `.env`): our
-/// deciphering gives the same bytes as the RE peer's tool (`C:/riseonlinepoc/data/sqlite-extracted`), and
-/// every table reads. Fails without the key or the files (no soft skip).
+/// The client build the test deciphers (K341: the installed client is 17.0.1).
+const PEER_BUILD: &str = "2026-12-23";
+
+/// The RE peer's deciphered copy of [`PEER_BUILD`], below the Node prototype checkout.
+const PEER_COPY: &str = "data/sqlite-extracted/pakchunk0-game-2026-12-23.decrypted.sqlite";
+
+/// The SHA-256 of the deciphered database of [`PEER_BUILD`], as `ro-gamedb export --build 2026-12-23` printed it
+/// (2026-12-25, docs/tools/build-diff.md).
+const PLAIN_SHA256: &str = "28791a9e381870419942ab51648ebba2db980e16cad03799e28dc4fc22536f5a";
+
+/// The client's real game database of build 2026-12-23 (`RO_GAMEDB_KEY`, and the client of
+/// `RO_CLIENT_PAKS_DIR_2026_12_23`, else of `RO_CLIENT_PAKS_DIR` when its program is of that build;
+/// `ro_gamedb::client`, K337, K341; environment or `.env`): our deciphering gives the bytes of the first export
+/// and of the RE peer's tool (`C:/riseonlinepoc/data/sqlite-extracted`), and every table reads. Fails without the
+/// key or the files, and when no client of the build is configured (no soft skip).
 #[test]
-#[ignore = "full: the installed client, the key in .env and the Node prototype checkout"]
+#[ignore = "full: a client of build 2026-12-23, the key in .env and the Node prototype checkout"]
 fn the_client_database_deciphers_as_the_peers_tool_does() {
     let _ = dotenvy::dotenv();
     let text =
         std::env::var("RO_GAMEDB_KEY").expect("RO_GAMEDB_KEY must be set (environment or .env)");
     let key = Key::from_hex(&text).expect("RO_GAMEDB_KEY is 32 hex digits");
-    let paks = std::env::var("RO_CLIENT_PAKS_DIR").expect("RO_CLIENT_PAKS_DIR must be set");
-    let pak = Path::new(&paks).join("../Database/pakchunk0-game.pak");
-    let enciphered = fs::read(&pak).expect("the client's game database");
+    let client = ro_gamedb::client::paks_dir_from_env(PEER_BUILD).unwrap_or_else(|e| panic!("{e}"));
+    let pak = client.paks_dir.join("../Database/pakchunk0-game.pak");
+    let enciphered = fs::read(&pak).unwrap_or_else(|e| {
+        panic!(
+            "the game database of client build {PEER_BUILD} below {}: {e}",
+            client.variable
+        )
+    });
     let legacy = std::env::var("RO_LEGACY_ROOT").unwrap_or_else(|_| "C:/riseonlinepoc".to_owned());
-    let peer =
-        fs::read(Path::new(&legacy).join("data/sqlite-extracted/pakchunk0-game.decrypted.sqlite"))
-            .expect("the peer's deciphered database");
+    let peer = fs::read(Path::new(&legacy).join(PEER_COPY))
+        .unwrap_or_else(|e| panic!("the peer's deciphered database {PEER_COPY}: {e}"));
     let plain = decrypt(&enciphered, &key).expect("the key opens the database");
+    assert_eq!(sha256(&plain), PLAIN_SHA256);
     assert_eq!(sha256(&plain), sha256(&peer));
     let tables = ro_gamedb::sqlite::read_tables(&plain).expect("every table reads");
-    assert_eq!(tables.len(), 87, "the tables of build 2026-12-17");
+    assert_eq!(tables.len(), 87, "the tables of build 2026-12-23");
     assert_eq!(
         tables
             .iter()

@@ -22,11 +22,14 @@ use ro_content::quest::{Quest, QuestCatalog};
 use ro_util::{NpcId, ZoneId};
 
 use super::log::{CompletedQuest, LogRefusal};
+use super::wheel::WheelSettings;
+use crate::game_day::DAILY_RESET_MINUTE_UTC;
 use crate::item::{Container, SlotRef};
 use crate::player::Player;
 
-/// The rules of our own; every value is `guessed`. The server takes them from the section `[quest]` of its
-/// settings (P9-294); the default is what the committed settings hold.
+/// The quest rules of an instance. The server takes them from its settings: `[quest]` (our own rules, every
+/// value `guessed`, P9-294), `[quest_wheel]` (K227 (4)) and `daily_reset_minute_utc` (K219 (5), P9-355); the
+/// default is what the committed settings hold.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct QuestSettings {
     /// The most accepted quests. No client code enforces a limit, but the quest list has the text "You can
@@ -34,6 +37,11 @@ pub struct QuestSettings {
     pub maximum_accepted: usize,
     /// How long an accept waits for the scripts of an instance that has no script time left.
     pub script_wait: Duration,
+    /// The daily reset, in minutes after midnight UTC ([`crate::game_day`]): the quests' daily reset and the
+    /// helper's day.
+    pub daily_reset_minute_utc: u16,
+    /// The rules of the quest wheel.
+    pub wheel: WheelSettings,
 }
 
 impl Default for QuestSettings {
@@ -41,6 +49,8 @@ impl Default for QuestSettings {
         Self {
             maximum_accepted: 5,
             script_wait: Duration::from_secs(2),
+            daily_reset_minute_utc: DAILY_RESET_MINUTE_UTC,
+            wheel: WheelSettings::default(),
         }
     }
 }

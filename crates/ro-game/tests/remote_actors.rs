@@ -446,7 +446,8 @@ async fn always_relevant_actors_open_at_join() {
 
 #[tokio::test]
 async fn level_npcs_open_by_distance_not_at_join() {
-    let mut h = Harness::new(level_setup(), &tuning(128, 0)).await;
+    // The placed form of client build 2026-12-04 (the spawned form: `with_spawned_npcs`).
+    let mut h = Harness::with_placed_npcs(level_setup(), &tuning(128, 0)).await;
     assert!(opens_named(&h, NEAR_NPC).is_empty(), "not at the join");
     h.update();
     let near = opens_named(&h, NEAR_NPC);
@@ -606,7 +607,8 @@ async fn a_spawned_level_npc_without_a_place_is_refused() {
 /// bunch (`Client::process` asserts it), and a reopen exports what the client lacks.
 #[tokio::test]
 async fn no_reference_to_unexported_guid() {
-    let mut h = Harness::new(level_setup(), &tuning(128, 0)).await;
+    // The placed form of client build 2026-12-04 (the spawned form: `with_spawned_npcs`).
+    let mut h = Harness::with_placed_npcs(level_setup(), &tuning(128, 0)).await;
     let (b, ids) = h.subject(h.viewer_at() + Vec3::X * 1000.0);
     h.update();
     h.move_to(b, h.viewer_at() + Vec3::X * 9000.0);

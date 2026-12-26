@@ -652,8 +652,8 @@ async fn checked_references_reproduce_the_documented_counts(group: &ImportedGrou
         counts,
         [
             ("content.awake_level_required_item", 0),
-            // 15500 (Dragon's Lair) is seeded by 14f as provisional zone -5
-            ("content.dungeon", 1),
+            // 15500 (Dragon's Lair) has its zone row since K316 (content 0550)
+            ("content.dungeon", 0),
             ("content.dungeon_displayed_drop", 0),
             ("content.event_calendar_reward", 0),
             // composite key of the reward; the operator table has no rows yet

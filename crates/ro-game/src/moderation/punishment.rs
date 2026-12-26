@@ -8,7 +8,10 @@
 //! | 1 | the login |
 //! | 2 | every chat line; 3 only whispers; 4 every line but whispers |
 //! | 6 | trades and the merchant; 7 only trades; 8 only the merchant |
+//! | 20 | the gifts of events |
 //! | 21 | to join or form a party |
+//! | 25, 26 | dungeons alone, dungeons with others |
+//! | 27, 29 | the Castle Defence War, Sevenfold |
 //! | 24 | everything but the login (`guessed`: the client's name is `PunishmentAll`, a ban is kind 1) |
 //! | others | the one thing they name |
 //!
@@ -165,6 +168,19 @@ pub enum Forbidden {
     Merchant,
     /// To join or form a party.
     Party,
+    /// To spin the spin board (Phase 7 Task 28).
+    Spin,
+    /// To get the gifts of events: of a room that ended, and by a ticket of the lucky draw or a kill for the hunting
+    /// race. What a dungeon pays belongs to the dungeon (`guessed`).
+    EventGift,
+    /// To enter a dungeon alone.
+    SoloDungeon,
+    /// To enter a dungeon with a party, by the pool or with the clan (the clan is `guessed`).
+    GroupDungeon,
+    /// To enter the Castle Defence War.
+    CastleWar,
+    /// To enter Sevenfold.
+    Sevenfold,
     /// To use a bank: the account's and the Clan Bank (`PunishmentWarehouseBlock`).
     Warehouse,
 }
@@ -179,6 +195,12 @@ impl Forbidden {
             Self::Trade => Kind::TradePunishment,
             Self::Merchant => Kind::MerchantPunishment,
             Self::Party => Kind::JoinOrCreatePartyPunishment,
+            Self::Spin => Kind::SpinPunishment,
+            Self::EventGift => Kind::EarnEventGiftPunishment,
+            Self::SoloDungeon => Kind::PunishmentSoloDungeon,
+            Self::GroupDungeon => Kind::PunishmentGroupDungeon,
+            Self::CastleWar => Kind::PunishmentCastleDefenseWar,
+            Self::Sevenfold => Kind::PunishmentSevenFold,
             Self::Warehouse => Kind::PunishmentWarehouseBlock,
         }
     }

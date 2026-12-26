@@ -44,6 +44,9 @@ pub const AURA: i32 = 29_951_237;
 pub const ANIM_83: i32 = 30_040_832;
 /// The free page of the caster's class (Paladin), for a synthetic skill of its own.
 pub const PALADIN_PAGE: i32 = 1120;
+/// A page of class 108, a class that has `Mark the Weakling` (skill matrix: classes 108 and 208): a skill of page 0
+/// without an item is no player's.
+pub const MARK_WEAKLING_PAGE: i32 = 1080;
 /// The free page of the Warlord.
 pub const WARLORD_PAGE: i32 = 1060;
 /// `UseItem` of `Sigil of Monster Summon`.
@@ -51,6 +54,8 @@ pub const MONSTER_SUMMON_USE: i32 = 800_028_000;
 pub const DINO_MOUNT: i32 = 30_076_815;
 pub const RAE_PET: i32 = 30_076_197;
 pub const MONSTER_SUMMON: i32 = 30_076_814;
+/// `Mark the Weakling` (MAGIC 30161359).
+pub const MARK_WEAKLING: i32 = 30_161_359;
 /// The one type-6 row (`Harpy Queen`), named by no skill.
 pub const TRANSFORM_ROW: i32 = 30_056_957;
 /// `Lightning Meteor` of page 1107: an enemy area of type 3 (fix round 1 I-3).
@@ -447,6 +452,24 @@ pub fn monster_summon() -> Skill {
         0,
     );
     (b, vec![actor(MONSTER_SUMMON, 1, 10, 0.0)])
+}
+
+/// `Mark the Weakling` 30161359: type 18 action 255 (`skillID` 108816), self, no item for the test (K344).
+pub fn mark_the_weakling() -> Skill {
+    let b = base(
+        MARK_WEAKLING,
+        MARK_WEAKLING_PAGE,
+        0,
+        0,
+        0,
+        0.0,
+        2.0,
+        0.0,
+        SkillMoral::MoralSelf,
+        (18, 0),
+        0,
+    );
+    (b, vec![actor(MARK_WEAKLING, 108_816, 255, 0.0)])
 }
 
 /// A synthetic self skill naming the one type-6 row (no Rise skill names it).

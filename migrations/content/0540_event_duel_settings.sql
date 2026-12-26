@@ -1,0 +1,40 @@
+-- Phase 7 (join of the ahead tasks): the server's own numbers of the events and the duels, until now defaults in
+-- the code. The table is the approved content.mechanic_setting (K133); no column changes. The keys, units and
+-- ranges are EventSettingKey (crates/ro-content/src/mechanic/event.rs), a test compares the two. An operator
+-- changes a value with SQL and a restart.
+
+INSERT INTO content.mechanic_setting (setting_key, value, unit, status, source, note) VALUES
+    ('EventMaximumOpenRooms', 100, 'count', 'guessed', 'ours (Phase 7): no source names a value', 'Rooms open at once on this server'),
+    ('EventEmptyRoomGraceMs', 120000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long a room stays open with nobody inside'),
+    ('EventRoomCloseForceMs', 30000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long a closing room waits for its players to go home'),
+    ('EventAwayMs', 60000, 'ms', 'guessed', 'user decisions K223 (3), K226 (3)', 'How long a member of a war event may be away after a lost connection (K223 (3), K226 (3))'),
+    ('EventRoomStartWaitMs', 60000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long a room waits for its last player before the preparation begins'),
+    ('EventResultMs', 10000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long the result stands before a room sends its players home'),
+    ('EventResumeCountdownMs', 5000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'The countdown before a paused fight goes on'),
+    ('EventPlayerKillPoints', 1, 'count', 'verified', 'KillPlayerPoints 1 of the room actor placed in every event level (level-actors.jsonl)', 'The points of a killed player in a team war'),
+    ('EventBossCorpseMs', 60000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long the corpse of an event''s boss lies that has no time of its own'),
+    ('EventRegistrationLeadMinutes', 10, 'count', 'guessed', 'ours (Phase 7): no source names a value', 'The registration of an event with rooms opens so long before its start'),
+    ('EventTeamSize', 8, 'count', 'guessed', 'ours (Phase 7): no source names a value', 'The most players of a team where the event names no number'),
+    ('EventMinimumTeamSize', 2, 'count', 'guessed', 'ours (Phase 7): no source names a value', 'The fewest players of a team where the event names no number; with fewer the event is cancelled'),
+    ('EventFreeForAllPlayers', 50, 'count', 'guessed', 'ours (Phase 7): no source names a value', 'The most players of a room of everybody against everybody where the event names no number'),
+    ('EventStartOnTimeMs', 60000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'A start noticed no later than this is on time'),
+    ('EventCloseWaitMs', 60000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'A start waits so long for the run before it to be closed'),
+    ('EventDungeonResetMinuteUtc', 540, 'count', 'verified', 'user decision K226 (1): 12:00 Turkish time, like the official game', 'The dungeon entries renew at this minute of the day in UTC: 12:00 Turkish time (K226 (1))'),
+    ('EventDungeonEntryNeedsPremium', 1, 'count', 'verified', 'official dungeon text (docs/research/web)', '1 = a dungeon entry needs an active premium (official)'),
+    ('EventDungeonLingerMs', 120000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long a finished dungeon stays open for the loot; never shorter than the time a player without a connection has to come back'),
+    ('EventSurrenderEarliestMs', 300000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'The first vote to give up comes so long after the start of the fight'),
+    ('EventSurrenderVoteMs', 30000, 'ms', 'guessed', 'the client draws the bar of the window for 30 seconds; the screenshot of PN 14.0.0 (16 Jul 2026, https://www.riseonlineworld.com/en/patch-notes/14-0-0-patch-notes) shows 24 s left with the bar part-way down, and silence counts as No', 'How long a vote to give up is open'),
+    ('EventSurrenderAgainMs', 180000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'The next vote to give up comes so long after a lost one'),
+    ('EventInactiveAfterMs', 60000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'A player without input for so long may be voted out'),
+    ('EventInactiveVoteMs', 30000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long a vote against an inactive player is open'),
+    ('EventInactiveAgainMs', 180000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'No new vote against the same player for so long'),
+    ('DuelMinimumHealth', 100, 'count', 'verified', 'client text of PvpDualHPLimit (docs/phase-7/re-duel.md)', 'The HP each side of a duel needs ("You need to have at least 100 hp to duel.", client text)'),
+    ('DuelRingRadiusCm', 2600, 'cm', 'guessed', 'client: DualFxActor_C.Radius 52 as the scale of a sphere of 50 cm (docs/phase-7/re-duel.md)', 'The radius of the ring of a duel, as the client draws it'),
+    ('DuelAskRangeCm', 1000, 'cm', 'guessed', 'ours (Phase 7): no source names a value', 'How far apart the two may stand until the duel starts'),
+    ('DuelQuestionMs', 30000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long a challenge waits for its answer'),
+    ('DuelAskCooldownMs', 3000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'The time between two challenges of one player'),
+    ('DuelCalmMs', 10000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long a player must have been out of any fight before a duel'),
+    ('DuelCountdownMs', 3000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'The time between the start of a duel and the first hit that counts'),
+    ('DuelOutsideMs', 5000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long a duellist may stay outside the ring'),
+    ('DuelMaximumMs', 300000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'The longest duel'),
+    ('DuelTruceMs', 10000, 'ms', 'guessed', 'ours (Phase 7): no source names a value', 'How long the two cannot harm each other after a duel');

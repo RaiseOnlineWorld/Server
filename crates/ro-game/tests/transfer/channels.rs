@@ -372,6 +372,7 @@ async fn a_summon_across_channels_lands_at_the_gms_position_on_the_gms_channel()
         transfer: Arc::new(NoZoneTransfer),
         development: true,
         notices: None,
+        events: None,
     };
     let gm_at = Vec3::new(5_000.0, 6_000.0, 700.0);
     let kaan_at = Vec3::new(-1_000.0, 2_000.0, 300.0);

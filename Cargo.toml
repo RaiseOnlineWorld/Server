@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ro-util", "crates/ro-bitstream", "crates/ro-zlib", "crates/ro-db", "crates/ro-admin", "crates/ro-protocol", "crates/ro-net-ue", "crates/ro-net-tcp", "crates/ro-server", "crates/ro-content", "tools/ro-codegen", "crates/ro-script", "tools/ro-build-diff", "tools/ro-pcap", "tools/ro-import", "tools/ro-skill-matrix", "tools/ro-ramtables", "tools/ro-gamedb", "crates/ro-game", "crates/ro-social", "crates/ro-login"]
+members = ["crates/ro-util", "crates/ro-bitstream", "crates/ro-zlib", "crates/ro-db", "crates/ro-admin", "crates/ro-protocol", "crates/ro-net-ue", "crates/ro-net-tcp", "crates/ro-server", "crates/ro-content", "tools/ro-codegen", "tools/ro-build-diff", "tools/ro-pcap", "tools/ro-import", "tools/ro-ramtables", "tools/ro-gamedb", "crates/ro-game", "crates/ro-social", "crates/ro-login", "crates/ro-script", "tools/ro-skill-matrix"]
 
 [workspace.package]
 edition = "2024"

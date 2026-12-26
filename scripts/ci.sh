@@ -2,12 +2,16 @@
 # CI gate. Stops at the first failing step.
 #
 # Usage: ./scripts/ci.sh [--scope <name>[,<name>...]] [--base <git ref>] [--no-dependents] [--dry-run]
-#   Scopes (docs/tools/ci.md): quick, db, heavy, golden, codegen, deny, full, parity, ciscripts, all (default), affected.
+#   Scopes (docs/tools/ci.md): quick, db, heavy, golden, codegen, deny, full, parity, build-2026-12-04, ciscripts,
+#   all (default), affected.
 #   `ciscripts` runs the tests of the `affected` mapping of this script (scripts/tests/test_ci_affected.py,
 #   its ci.sh half; ci.ps1 runs both halves).
 #   `heavy` (DB tests that import the real build snapshot, K109) runs in `all` and on its own, never in `affected`.
 #   `parity` (the pre-registered parity tests that wait for their samples, Phase 3 Task 34) runs only on its own,
 #   at a phase acceptance: never in `all`, `affected` or `full`.
+#   `build-2026-12-04` (the goldens of the recordings of client build 2026-12-04, K272 (2)) generates the protocol
+#   code for 2026-12-04, runs them (with `full`, their ignored tests too) and generates the served build's code
+#   again, so the tree is left as committed: never in `all`, `affected` or `full`.
 #   --base is the ref `affected` diffs against (default phase-3-combat).
 #   --dry-run (with affected): print the mapping and what would run, then stop; builds and tests nothing.
 #   --no-dependents (with affected, K315): test only the changed crates, without their reverse dependencies
@@ -29,14 +33,20 @@ cd "$(dirname "$0")/.."
 unset DATABASE_URL
 export SQLX_OFFLINE=true
 
-KNOWN_SCOPES="quick db heavy golden codegen deny full parity ciscripts all affected"
+KNOWN_SCOPES="quick db heavy golden codegen deny full parity build-2026-12-04 ciscripts all affected"
+# The category of the goldens of client build 2026-12-04 (K272 (2), docs/tools/switch-build.md section 5): they
+# decode with the code generated for that build, so they run only in their own scope, around a generation.
+OLDER_BUILD="2026-12-04"
+OLDER_BUILD_CATEGORY="build-$OLDER_BUILD"
 # Test categories that are nextest profiles; together they must cover every non-ignored test.
-TEST_CATEGORIES="quick db heavy golden parity"
+TEST_CATEGORIES="quick db heavy golden parity $OLDER_BUILD_CATEGORY"
 # Categories that `affected` never runs for the affected crates (K109): `heavy` runs in `all` and `--scope heavy`;
-# `parity` only with `--scope parity` (the default profile leaves it out of `all` and `full`).
-NOT_AFFECTED_CATEGORIES="heavy parity"
-# Categories that need the test database; their tests select the `db-tests` test group.
-DB_CATEGORIES="db heavy parity"
+# `parity` only with `--scope parity` (the default profile leaves it out of `all` and `full`); build-2026-12-04
+# only with `--scope build-2026-12-04` (the code of the served build cannot decode its recordings).
+NOT_AFFECTED_CATEGORIES="heavy parity $OLDER_BUILD_CATEGORY"
+# Categories that need the test database; their tests select the `db-tests` test group. build-2026-12-04 holds
+# one DB test (ro-game::level_actors_content).
+DB_CATEGORIES="db heavy parity $OLDER_BUILD_CATEGORY"
 # The full-data tests read the Node prototype checkout named by RO_LEGACY_ROOT, by default
 # C:/riseonlinepoc (G-P8-04; tools/ro-codegen/tests/common/mod.rs `legacy_root`). Exported so the
 # tests read the same checkout this script checks.
@@ -173,6 +183,8 @@ note_uexport_full() {
     echo "==> ro-uexport full tests: NOT run by ci.sh (.NET, Windows client needed); scripts/ci.ps1 -Scope full runs them"
 }
 
+# Category `<name>-ignored` runs the ignored tests of profile `<name>` (`--run-ignored only`;
+# build-2026-12-04 with full).
 run_tests() {
     local cat="$1" allow_empty="$2" profile ignored where name start count code=0
     shift 2
@@ -188,6 +200,7 @@ run_tests() {
     case "$cat" in
         all) profile=default; ignored=default ;;
         full) profile=default; ignored=only ;;
+        *-ignored) profile="${cat%-ignored}"; ignored=only ;;
         *) profile="$cat"; ignored=default ;;
     esac
     name="tests: $cat ($where)"
@@ -203,8 +216,8 @@ run_tests() {
         add_result "$name" FAILED $((SECONDS - start)) "selected no test"
         stop_ci "$name selected no test (vacuum guard, R-TEST-3)" 1
     fi
-    case " $DB_CATEGORIES " in *" $cat "*) assert_test_db_configured ;; esac
-    if [ "$cat" = full ]; then assert_legacy_root; assert_wire_log; fi
+    case " $DB_CATEGORIES " in *" $profile "*) assert_test_db_configured ;; esac
+    if [ "$ignored" = only ]; then assert_legacy_root; assert_wire_log; fi
     if { [ "$cat" = heavy ] || [ "$cat" = all ]; } && [ $# -eq 0 ]; then
         # K130: build the snapshot templates first, one test per content-consumer binary, so that no
         # test thread of the run below waits for another test's template build.
@@ -222,7 +235,7 @@ run_tests() {
     fi
     add_result "$name" ok $((SECONDS - start)) "$count tests"
     TOTAL_TESTS=$((TOTAL_TESTS + count))
-    [ "$cat" = all ] || add_category "$cat"
+    [ "$cat" = all ] || add_category "${cat%-ignored}"
 }
 
 # The binary-id alternatives of one `key = """ ... """` filterset in `section` of .config/nextest.toml
@@ -281,13 +294,13 @@ read_filter() { # section key
     [ -n "$FILTER_ALTS" ] || stop_ci "category guard: the $2 of $1 is empty" 1
 }
 
-# Every non-ignored test must be in exactly one of the quick/db/heavy/golden/parity profiles (ignored
+# Every non-ignored test must be in exactly one of the quick/db/heavy/golden/parity/build-2026-12-04 profiles (ignored
 # tests are the `full` category). Fails on a test binary in no category or in two. Lists the workspace
 # ONCE (default profile without its default-filter, which leaves out the parity category) and
 # evaluates the profiles' default-filters itself: one `nextest list` per
 # profile executes every test binary each time (minutes). The `db-tests` test group (connection
-# budget, docs/tools/ci.md) selects the db, heavy and parity binaries with an override filter that must
-# hold exactly the alternatives of those profiles' lists; that is checked here too.
+# budget, docs/tools/ci.md) selects the db, heavy, parity and build-2026-12-04 binaries with an override
+# filter that must hold exactly the alternatives of those profiles' lists; that is checked here too.
 category_guard() {
     echo "==> category guard"
     local LC_ALL=C
@@ -308,8 +321,8 @@ category_guard() {
         echo "    [[profile.default.overrides]] must have test-group = 'db-tests' (found '${FILTER_GROUP:-none}')"; problems=$((problems + 1))
     fi
     if [ "$FILTER_ALTS" != "$db_alts" ]; then
-        echo "    the filter of [[profile.default.overrides]] (test group db-tests) differs from the default-filters of [profile.db], [profile.heavy] and [profile.parity]:"
-        diff <(printf '%s\n' "$db_alts") <(printf '%s\n' "$FILTER_ALTS") | sed -n 's/^</      only in profile db, heavy or parity: /p;s/^>/      only in the override: /p'
+        echo "    the filter of [[profile.default.overrides]] (test group db-tests) differs from the default-filters of [profile.db], [profile.heavy], [profile.parity] and [profile.$OLDER_BUILD_CATEGORY]:"
+        diff <(printf '%s\n' "$db_alts") <(printf '%s\n' "$FILTER_ALTS") | sed -n "s/^</      only in profile db, heavy, parity or $OLDER_BUILD_CATEGORY: /p;s/^>/      only in the override: /p"
         problems=$((problems + 1))
     fi
     listing="$(test_list default default --ignore-default-filter --workspace)"
@@ -562,6 +575,7 @@ plan_affected() {
         [ -n "$path" ] || continue
         any=1; add=""; wide=""; all=0; note=""
         case "$path" in
+            tools/gathering-stats/* | tools/capture-content/*) wide="codegen" ;; # Python generators (audit C-4)
             crates/*/* | tools/*/*)
                 dir="$(printf '%s' "$path" | cut -d/ -f1-2)"
                 name="$(printf '%s\n' "$graph" | awk -v d="$dir" '$2 == d { print $1 }')"
@@ -570,6 +584,7 @@ plan_affected() {
                     case "$dir" in crates/ro-protocol | crates/ro-db | tools/ro-codegen | tools/ro-import) wide="codegen" ;; esac
                 fi ;;
             catalog/*) wide="codegen golden"; add="ro-codegen ro-net-ue" ;;
+            migrations/content/9[0-9][0-9][0-9]_*) wide="db codegen"; add="ro-db" ;; # the generators' block
             migrations/*) wide="db"; add="ro-db" ;;
             .sqlx/*) wide="codegen"; add="ro-db ro-import ro-content" ;;
             docs/data/mapping/*) wide="codegen"; add="ro-import" ;;
@@ -577,6 +592,7 @@ plan_affected() {
             tests/golden/*) wide="golden" ;;
             config/*) add="ro-server" ;;
             data/builds/*) wide="codegen"; add="ro-import" ;;
+            data/official-values/*) wide="codegen" ;; # the generators' tracked values
             deny.toml) wide="deny" ;;
             .config/nextest.toml) ;; # a new test binary: its crate is affected and the category guard runs
             scripts/ci.ps1 | scripts/ci.sh | scripts/tests/test_ci_affected.py)
@@ -654,16 +670,56 @@ ci_script_tests() {
     run_step "ci script tests" "$py" scripts/tests/test_ci_affected.py ShAffected
     add_category ciscripts
 }
+# The client build we serve: the one setting is client_build in config/*.toml.
+served_build() { sed -n 's/^client_build = "\(.*\)".*/\1/p' config/production.toml; }
 codegen_checks() {
-    # The client build we serve: the one setting is client_build in config/*.toml.
     local build
-    build=$(sed -n 's/^client_build = "\(.*\)".*/\1/p' config/production.toml)
+    build="$(served_build)"
     run_step "ro-codegen validate" cargo run -p ro-codegen -- validate --catalog catalog --build "$build"
     # Generated code and documents must match the catalog (R-PROTO-4).
     run_step "ro-codegen check" cargo run -p ro-codegen -- check --catalog catalog --build "$build"
     # Every mapping file obeys docs/data/mapping/_format.md, and every source file it names is in the
     # committed manifest of the snapshot (files of the asset exporter, Task 14E, are listed as pending).
     run_step "ro-import check-mappings" cargo run -p ro-import -- check-mappings --build "$build"
+    # The generators of the official values (K288, audit C-4): their tests, and `--check` that the tracked
+    # files and migrations are what a run would write (gathering-stats reads the build snapshot).
+    local py
+    py="$(find_python)"
+    run_step "gathering-stats tests" "$py" -m unittest discover -s tools/gathering-stats
+    run_step "gathering-stats check" "$py" tools/gathering-stats/generate.py --check
+    run_step "capture-content tests" "$py" -m unittest discover -s tools/capture-content
+    run_step "capture-content check" "$py" tools/capture-content/generate.py --check
+}
+
+# The goldens of the recordings of client build 2026-12-04 (K272 (2), docs/tools/switch-build.md section 5): the
+# protocol code is generated for 2026-12-04, the category runs (with `full` also its ignored tests), and the
+# served build's code is generated again, so the tree is left as committed (also when a step fails: the EXIT
+# trap). Refused while the generated folders hold changes, which the generation would overwrite.
+RESTORE_BUILD=""
+restore_generated() {
+    [ -n "$RESTORE_BUILD" ] || return 0
+    local back="$RESTORE_BUILD"
+    RESTORE_BUILD=""
+    echo "==> ro-codegen generate (back to $back)"
+    cargo run -q -p ro-codegen -- generate --catalog catalog --build "$back" ||
+        echo "    the code of $back was NOT generated again: run ro-codegen generate --catalog catalog --build $back"
+}
+older_build_goldens() {
+    local served dirty left
+    served="$(served_build)"
+    [ "$served" != "$OLDER_BUILD" ] || stop_ci "--scope $OLDER_BUILD_CATEGORY: config/production.toml serves $OLDER_BUILD already; run --scope golden" 2
+    dirty="$(git status --porcelain -- crates/ro-protocol/src/generated docs/protocol)" || stop_ci "git status failed" 1
+    [ -z "$dirty" ] || stop_ci "--scope $OLDER_BUILD_CATEGORY: crates/ro-protocol/src/generated or docs/protocol has changes the generation would overwrite: $dirty" 1
+    RESTORE_BUILD="$served"
+    trap restore_generated EXIT
+    run_step "ro-codegen generate ($OLDER_BUILD)" cargo run -q -p ro-codegen -- generate --catalog catalog --build "$OLDER_BUILD"
+    run_tests "$OLDER_BUILD_CATEGORY" 0
+    if want full; then run_tests "$OLDER_BUILD_CATEGORY-ignored" 0; fi
+    RESTORE_BUILD=""
+    trap - EXIT
+    run_step "ro-codegen generate ($served)" cargo run -q -p ro-codegen -- generate --catalog catalog --build "$served"
+    left="$(git status --porcelain -- crates/ro-protocol/src/generated docs/protocol)" || stop_ci "git status failed" 1
+    [ -z "$left" ] || stop_ci "the generated folders differ from the commit after the generation of $served: $left" 1
 }
 
 # ---------------------------------------------------------------- main
@@ -701,6 +757,8 @@ if want all; then
     # `all` leaves out the parity category (the default profile's filter); a requested `parity`
     # still runs, after `full`: never dropped silently (R-TEST-2; acceptance: --scope all,full,parity).
     want parity && run_tests parity 0
+    # Likewise the goldens of 2026-12-04 (the default profile leaves them out too).
+    if want "$OLDER_BUILD_CATEGORY"; then older_build_goldens; fi
     write_summary OK
     exit 0
 fi
@@ -712,6 +770,7 @@ runs_tests=0
 if want quick || want db || want heavy || want golden || [ ${#AFFECTED_PACKAGES[@]} -gt 0 ]; then runs_tests=1; fi
 if want quick || { want affected && [ "$runs_tests" = 1 ]; }; then category_guard; fi
 for cat in $TEST_CATEGORIES; do
+    [ "$cat" != "$OLDER_BUILD_CATEGORY" ] || continue # its own step below, around a generation
     if want "$cat"; then run_tests "$cat" 0
     elif [ ${#AFFECTED_PACKAGES[@]} -gt 0 ]; then
         case " $NOT_AFFECTED_CATEGORIES " in
@@ -721,6 +780,7 @@ for cat in $TEST_CATEGORIES; do
     fi
 done
 if want full; then run_tests full 0; note_uexport_full; fi
+if want "$OLDER_BUILD_CATEGORY"; then older_build_goldens; fi
 if want deny; then deny_step; fi
 if want codegen; then codegen_checks; add_category codegen; fi
 if want ciscripts; then ci_script_tests; fi

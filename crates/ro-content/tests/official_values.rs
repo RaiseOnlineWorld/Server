@@ -51,8 +51,8 @@ async fn run(pool: &PgPool, sql: &str) {
     tx.commit().await.unwrap();
 }
 
-/// A measured value carries K238 (or the rule of K244) in its basis, a decided one (decided-values.csv,
-/// K268) its decision.
+/// A measured value carries K238 (or the rule of K244, or a family estimate of K355) in its basis, a decided one
+/// (decided-values.csv, K268, K362) its decision.
 #[tokio::test]
 async fn a_migrated_database_holds_every_official_monster_value_with_its_evidence() {
     let db = TestDb::pooled().await;
@@ -68,7 +68,7 @@ async fn a_migrated_database_holds_every_official_monster_value_with_its_evidenc
             db.pool(),
             &format!(
                 "SELECT ((to_jsonb(s) ->> '{column}')::numeric = {value}) || ' ' || v.value_status || ' ' \
-                     || (v.value_basis ~ '^(K2(38|44) |decided: K2)') \
+                     || (v.value_basis ~ '^(K2(38|44) |K355 |decided: K[23][0-9]{{2}}:)') \
                  FROM content.npc_stat s JOIN content.npc_stat_value_status v USING (npc_id) \
                  WHERE npc_id = {npc} AND v.column_name = '{column}'"
             ),
@@ -215,10 +215,9 @@ fn operator_rate(old: &str, new: &str) -> i32 {
 /// the build's own and the slot still holds the copy's chance, and a whole measured group's weights.
 #[tokio::test]
 async fn the_measured_list_chances_change_only_the_builds_own_rows_that_hold_the_copys_value() {
-    let sql = fs::read_to_string(
-        repository().join("migrations/build-2026-12-17/content/9004_measured_list_chances.sql"),
-    )
-    .unwrap();
+    let sql =
+        fs::read_to_string(repository().join("migrations/content/9004_measured_list_chances.sql"))
+            .unwrap();
     let rows = generated_rows(&sql, "measured_list_chance");
     let weights = generated_rows(&sql, "measured_member_weight");
     let measured: Vec<&Vec<String>> = rows

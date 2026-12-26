@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                       SELECT 1 FROM game.character_event_room\n                       WHERE character_id = $1 AND event_room_run_id = $2 AND arrived_at IS NOT NULL\n                   ) AS \"stands!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "stands!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "57a89b6934a23bddd7f29203c7a998bba85f8d595bea5a8cdef69cede6e6b94b"
+}

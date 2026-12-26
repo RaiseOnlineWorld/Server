@@ -8,7 +8,9 @@
 //!
 //! **The lists have a limit.** A bunch of more than 64 KiB is refused by both ends, and a refused list would
 //! close the connection at every login. [`MAXIMUM_LISTED`] entries always fit; no nation is offered more
-//! than 294 quests that stay finished (build 2026-12-04).
+//! than 294 quests that stay finished in build 2026-12-04, and 210 in build 2026-12-17 (offered here, neither
+//! repeatable nor timed, of the nation or of both: 163 Lunaskar, 162 Protean and 47 of both, counted from the
+//! snapshot and `docs/phase-5/quest-coverage-17.csv`; wheel quests included, so the bound is an upper one).
 
 use std::collections::BTreeMap;
 

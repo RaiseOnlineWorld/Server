@@ -195,6 +195,11 @@ pub enum ClanNote {
         /// When.
         at: Timestamp,
     },
+    /// The castle war began or ended ([`ClanCommand::CastleWar`]).
+    CastleWar {
+        /// Whether it runs now.
+        running: bool,
+    },
     /// An invitation is refused: nothing is written.
     Declined {
         /// Who refused.
@@ -280,6 +285,9 @@ pub struct Clans<R> {
     news: broadcast::Sender<ClanNews>,
     /// Who holds the boxes the refunds go into.
     boxes: Option<Arc<dyn BoxKeeper>>,
+    /// A castle war runs ([`ClanCommand::CastleWar`]): alliances do not change. Memory only; a start of the
+    /// server ends a war (`world/event/restart.rs`).
+    castle_war: bool,
 }
 
 impl<R: ClanRepo + 'static> Clans<R> {
@@ -307,6 +315,7 @@ impl<R: ClanRepo + 'static> Clans<R> {
             playing: BTreeSet::new(),
             news: broadcast::channel(NEWS).0,
             boxes: None,
+            castle_war: false,
         };
         for state in states {
             clans.put(state);
@@ -453,6 +462,7 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             | ClanCommand::Applications
             | ClanCommand::Seen { .. }
             | ClanCommand::Gone
+            | ClanCommand::CastleWar { .. }
             | ClanCommand::BankClose
             | ClanCommand::BankLook
             | ClanCommand::EndBankSessions
@@ -592,6 +602,9 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             }),
             ClanCommand::Gone => Ok(Step::Remember {
                 note: ClanNote::Gone { who: by, at },
+            }),
+            ClanCommand::CastleWar { running } => Ok(Step::Remember {
+                note: ClanNote::CastleWar { running },
             }),
             ClanCommand::ReadAgain => Ok(Step::Reread(ClanAnswer::Done)),
             ClanCommand::LeftWithNation(clan) => Ok(self.left_with_nation(by, clan, at)),

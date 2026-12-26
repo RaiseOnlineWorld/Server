@@ -51,13 +51,15 @@ const HADDAR_OLD_LEVEL: &str = "/Game/Maps/HaddarLighlands/L_HaddarLighlands";
 const HAGARD_OLD_LEVEL: &str = "/Game/Maps/HagardCastle/L_HagardCastle";
 
 /// The tables of the loader these tests read, the quests, and those the spawn seed needs.
-const MAPPINGS: [&str; 29] = [
+const MAPPINGS: [&str; 30] = [
     "premium_type",
     "premium_exp",
     "level_exp",
     "class_coefficient",
     "class_start",
     "item",
+    // The items of the lucky draws and the spin board (Phase 7, content 0543) are known by their base.
+    "item_base",
     "npc_template",
     "npc_template_variant",
     "npc_ai_setting",

@@ -1178,10 +1178,9 @@ async fn the_chances_hold_over_the_real_chain_onto_the_lists_of_build_2026_12_17
     let report = copy(pool, false).await;
     assert!(report.matches(), "a fresh copy writes every row");
 
-    let sql = fs::read_to_string(
-        repository().join("migrations/build-2026-12-17/content/9004_measured_list_chances.sql"),
-    )
-    .unwrap();
+    let sql =
+        fs::read_to_string(repository().join("migrations/content/9004_measured_list_chances.sql"))
+            .unwrap();
     let rows = measured_list_rows(&sql);
     let slot = |row: &[String]| {
         format!(
@@ -1343,10 +1342,9 @@ async fn a_switched_database_holds_each_moved_chance_on_one_slot() {
     let operator = "SELECT count(*) FROM content.monster_drop_slot \
                     WHERE (drop_table_id, slot_number) IN ((30001, 9), (30013, 8)) AND item_id = 379101000";
     assert_eq!(number(pool, operator).await, 2);
-    let sql = fs::read_to_string(
-        repository().join("migrations/build-2026-12-17/content/9004_measured_list_chances.sql"),
-    )
-    .unwrap();
+    let sql =
+        fs::read_to_string(repository().join("migrations/content/9004_measured_list_chances.sql"))
+            .unwrap();
     let mut after = Vec::new();
     for run in 0..2 {
         sqlx::raw_sql(sqlx::AssertSqlSafe(sql.clone()))

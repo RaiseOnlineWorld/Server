@@ -67,6 +67,8 @@ impl OpenCast {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Cooldowns {
     ready_at: BTreeMap<MagicId, Instant>,
+    /// How many skills were stamped so far.
+    stamps: u32,
 }
 
 impl Cooldowns {
@@ -78,6 +80,12 @@ impl Cooldowns {
     /// Stamps `magic` ready again at `at`.
     pub fn stamp(&mut self, magic: MagicId, at: Instant) {
         self.ready_at.insert(magic, at);
+        self.stamps = self.stamps.wrapping_add(1);
+    }
+
+    /// How many skills were stamped so far; it changes with every one the unit uses.
+    pub fn stamps(&self) -> u32 {
+        self.stamps
     }
 
     /// Whether a cooldown of a skill `of` accepts runs at `now` (the potion locks,

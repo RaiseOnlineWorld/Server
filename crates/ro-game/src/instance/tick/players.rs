@@ -118,6 +118,9 @@ impl Instance {
         );
         placed.last_premium_switch_at = handed.last_premium_switch;
         placed.last_job_change_at = handed.last_job_change;
+        if handed.is_fresh_entry {
+            placed.sign_in_pace.entered_fresh();
+        }
         // Gathering waits after a channel change too (Phase 5 Task 15b).
         placed.gathering.channel_change_at = handed.last_channel_change;
         placed.quest_resets = handed.quest_resets;

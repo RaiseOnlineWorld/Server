@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE content.event_definition SET minimum_level = coalesce($2, minimum_level), maximum_level = coalesce($3, maximum_level), minimum_battle_point = coalesce($4, minimum_battle_point), duration_minutes = coalesce($5, duration_minutes), preparation_minutes = coalesce($6, preparation_minutes), winning_score = coalesce($7, winning_score), configuration = configuration || coalesce($8::text::jsonb, '{}'::jsonb), row_status = 'guessed', row_basis = CASE WHEN strpos(row_basis, $9) > 0 THEN row_basis ELSE row_basis || $9 END WHERE code = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7359bf348c5db626f02d289f346141e3cff936c0fff10539bb3c18d8ee0274d8"
+}

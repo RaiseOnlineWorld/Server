@@ -30,6 +30,8 @@
 | [tools/ci.md](tools/ci.md) | CI scopes and test categories (K72): `quick`, `db`, `golden`, `codegen`, `deny`, `full`, `all`, `affected`; every test binary's category |
 | [tools/skill-matrix.md](tools/skill-matrix.md) | The skill matrix tool: where its answers come from, how to write it anew and how to tick off a skill |
 | [tools/logging.md](tools/logging.md) | Reading the server logs (K95): console/file/ring outputs, the human and JSON line formats, subsystem prefixes, `GET /logs/tail`, the development wire log (`log.wire_dump`) |
+| [tools/event-script-functions.md](tools/event-script-functions.md) | The functions an event script may call: arguments, hooks, results (generated from `ro-script`) |
+| [tools/event-scripts.md](tools/event-scripts.md) | Event scripts (Phase 7): registering an event in Luau, hooks, texts and their languages, rules |
 | [tools/script-functions.md](tools/script-functions.md) | The functions a quest script may call: arguments, hooks, results (generated from `ro-script`) |
 | [tools/wire-dump.md](tools/wire-dump.md) | The development wire log experiment (Task 41): switch on `log.wire_dump`, play, grep one RPC (RPC 95 `AntiCheatMessageToServer`, clean versus Cheat Engine) |
 | [tools/game-servers.md](tools/game-servers.md) | Game-server tables (K116): server list, listeners, zone endpoints, boot checks, development seed, admin view and commands, SQL template |
@@ -62,6 +64,7 @@
 | [research/web/2026-12-22-quests.md](research/web/2026-12-22-quests.md) | Quests and quest skills on the public web: skill books, skill transfer, the 55 open quests, repeat and party rules |
 | [research/web/2026-12-22-chest-chances.md](research/web/2026-12-22-chest-chances.md) | Chances of chest rewards and quest items on the public web: official numbers, players' counts, videos to count |
 | [research/web/tables/README.md](research/web/tables/README.md) | Public value tables in full (clan buildings, ranking, runes, events, dungeons, daily systems, premium), one CSV per table |
+| [research/monster-stats/2026-12-26-family-estimates.md](research/monster-stats/2026-12-26-family-estimates.md) | K355, K357: HP, attack, defence and skills of the guessed monsters estimated per family; the tool, the fit, the boss comparison, the recording adapter; applied by content 9009 |
 | [superpowers/plans/future-phase-row-coverage.md](superpowers/plans/future-phase-row-coverage.md) | Coverage scan 2026-12-21: the K112 matrix rows of phases 5–8 grouped by system, checked against the roadmap, with the rows proposed for another phase |
 | [phase-1/character-values.md](phase-1/character-values.md) | Level-1 character values per race/class, name rule and pawn movement speed base from client RE (K93) |
 | [phase-1/guessed-values.md](phase-1/guessed-values.md) | Register of every guessed value Phase 1 uses (R-PROTO-10), presented at the Phase 1 acceptance |
@@ -184,6 +187,7 @@
 | [phase-5/quest-coverage.md](phase-5/quest-coverage.md) | All 727 quests: needs, target and where it is, reward, verdict |
 | [phase-5/quest-coverage-17.md](phase-5/quest-coverage-17.md) | All 853 quests of client 17.0.0: zone, state, script; the drop slots their items need |
 | [phase-5/build-17-comparison.md](phase-5/build-17-comparison.md) | Client snapshots 2026-12-04 and 2026-12-17 (17.0.0) old against new: quests, monsters, drops, maps, items, with counts (P4-C1) |
+| [phase-9/build-17.0.1-comparison.md](phase-9/build-17.0.1-comparison.md) | Client 17.0.0 against 17.0.1 (2026-12-23): the build-diff report in short, its Breaks list and what was done (K339, K340) |
 | [phase-5/quests-17-diff.md](phase-5/quests-17-diff.md) | Quests of client 17.0.0 against 2026-12-04: new, changed, open points; one CSV row per quest |
 | [phase-5/quests-17-recording-checklist.md](phase-5/quests-17-recording-checklist.md) | Quest NPCs to open on the official server, with map and position |
 | [phase-5/re-slot-teleport.md](phase-5/re-slot-teleport.md) | The quest window's teleport on the official server, from the capture of 11 requests |
@@ -197,11 +201,15 @@
 | [phase-6/re-market.md](phase-6/re-market.md) | Phase 6 stall and auction house (full pass) |
 | [phase-6/re-mail.md](phase-6/re-mail.md) | The client has no mail or delivery box |
 | [phase-6/client-texts.md](phase-6/client-texts.md) | Texts of the client the Phase 6 plan relies on, with asset and key |
+| [phase-7/acceptance-report.md](phase-7/acceptance-report.md) | Phase 7 gate report (draft): runs, acceptance lines, done, carried, the next phase |
+| [phase-7/closing-scan.md](phase-7/closing-scan.md) | Phase 7 closing scan (K215, draft): the matrix rows still none or stub, ids P7-C1 to P7-C16, what blocks K112 |
 | [phase-7/re-events.md](phase-7/re-events.md) | Phase 7 events: registration, rooms, scores, squad matching (full pass) |
 | [phase-7/re-dungeons.md](phase-7/re-dungeons.md) | Phase 7 dungeons (full pass) |
 | [phase-7/re-titles.md](phase-7/re-titles.md) | Phase 7 titles: the king title, ranking and national title bonuses, NPC titles |
 | [phase-7/re-pvp.md](phase-7/re-pvp.md) | Phase 7 PvP: the duel, castle war, the special skill area (full pass) |
 | [phase-7/re-daily.md](phase-7/re-daily.md) | Phase 7 daily sign-in, bingo, spin board and lucky draw (full pass) |
+| [phase-7/research-event-reward-bracket.md](phase-7/research-event-reward-bracket.md) | Which gear and level decide the bracket of an event reward, and when they are read (K252 (4)) |
+| [phase-7/web-values-2026-12-23.md](phase-7/web-values-2026-12-23.md) | Phase 7 values checked against the official patch notes and forum: what changed, what is confirmed, what is contradictory |
 | [phase-7/sign-in-rewards.csv](phase-7/sign-in-rewards.csv) | The 28 daily sign-in rewards of the official capture |
 | [phase-8/re-gm.md](phase-8/re-gm.md) | Phase 8 GM calls: every GM RPC with its parameters and meaning; upgrade captcha and macro checks |
 | [phase-8/re-nft.md](phase-8/re-nft.md) | Phase 8 NFT records (K206 (4)) |
@@ -271,6 +279,15 @@
 | [data/tables/account_premium.md](data/tables/account_premium.md) | The premiums an account owns (K189) |
 | [data/tables/character_animal.md](data/tables/character_animal.md) | The registered mounts and pets of a character (K202) |
 | [data/tables/character_auto_loot.md](data/tables/character_auto_loot.md) | The auto-loot filter of a character (K210) |
+| [data/tables/bingo_event.md](data/tables/bingo_event.md) | A bingo season (K309 (1)) |
+| [data/tables/bingo_reward.md](data/tables/bingo_reward.md) | The rewards of the rows of a bingo card (K309 (1)) |
+| [data/tables/bingo_number_source.md](data/tables/bingo_number_source.md) | Which monsters drop the chips of a bingo (K309 (1)) |
+| [data/tables/account_bingo_ticket.md](data/tables/account_bingo_ticket.md) | The bingo card of an account in one season (K309 (1)) |
+| [data/tables/account_bingo_number.md](data/tables/account_bingo_number.md) | A number of a bingo card (K309 (1)) |
+| [data/tables/account_bingo_row.md](data/tables/account_bingo_row.md) | A row of a bingo card and its reward (K309 (1)) |
+| [data/tables/sign_in_event.md](data/tables/sign_in_event.md) | The daily sign-in events (K217) |
+| [data/tables/sign_in_reward.md](data/tables/sign_in_reward.md) | The gifts of a daily sign-in event (K217) |
+| [data/tables/account_sign_in.md](data/tables/account_sign_in.md) | An account's place in a daily sign-in list (K217, K250) |
 | [data/tables/cash_shop_order.md](data/tables/cash_shop_order.md) | The web shop orders, with delivery and gifts (K204, K212) |
 | [data/tables/pet.md](data/tables/pet.md) | The NPC a pet item brings out (Phase 4 Task 13) |
 | [data/tables/costume_rune.md](data/tables/costume_rune.md) | The costume coupons and their bonuses (K210) |
@@ -291,6 +308,16 @@
 | [data/tables/magic.md](data/tables/magic.md) | Group 14c, skills and magic: `content.magic` with the shared facts (skill numbers, classes, effect types, KO as behavior reference) and links to its 11 tables `magic_type_*`, `magic_trigger` and the 5 operator tables `*_server_setting` |
 | [data/tables/magic_effect_row_copy.md](data/tables/magic_effect_row_copy.md) | The effect rows that stand in for skills without one (K244) |
 | [data/event-spawn-model.md](data/event-spawn-model.md) | Group 14h: events, schedules, spawn points, bosses and their runtime state; Rise inventory, HDKO comparison, cases and integrity rules (K44) |
+| [data/event-configuration.md](data/event-configuration.md) | Settings of the events: keys, values with sources, what each event still lacks (Phase 7) |
+| [data/new-year-event.md](data/new-year-event.md) | New Year event 2027: what is seeded and switched off, how the operator starts it, what needs a new part (Phase 7) |
+| [phase-7/client-event-assets.md](phase-7/client-event-assets.md) | Spin groups, the example collection race, mount race level and skill area from the client (Phase 7 Task 2) |
+| [data/tables/spin_board_group.md](data/tables/spin_board_group.md) | The wheels of the spin board (with `spin_board_item`, `character_spin_count`; Phase 7 Task 28) |
+| [data/tables/lucky_draw.md](data/tables/lucky_draw.md) | The kinds of lucky draw (with `lucky_draw_cost`, `lucky_draw_reward`; Phase 7 Task 30a) |
+| [data/tables/lucky_draw_round.md](data/tables/lucky_draw_round.md) | The rounds of the lucky draw and their tickets (with `lucky_draw_ticket`; Phase 7 Task 30a) |
+| [data/tables/hunting_race_score.md](data/tables/hunting_race_score.md) | The scores of the weekly hunting race (Phase 7 Task 31, K233) |
+| [data/tables/king_title.md](data/tables/king_title.md) | The titles a king gives (with `king_title_bonus`, `king_title_holder`; Phase 7 Task 26) |
+| [data/tables/ranking_period.md](data/tables/ranking_period.md) | The seasons of the battle points and their places (with `ranking_result`; Phase 7 Task 25) |
+| [data/tables/king_election.md](data/tables/king_election.md) | The kings' election (with `king_candidate`, `king_vote`; Phase 7 Task 36) |
 | [data/pak-datatable-classification.md](data/pak-datatable-classification.md) | Group 14g: the 154 pak DataTables classified (server-required, covered, doubtful, client-only) |
 | [data/pak-datatable-extractor.md](data/pak-datatable-extractor.md) | Contract of the generic `ro-import` extractor `pak_datatable` (10 parameters, value decoding, errors) used by every pak DataTable mapping |
 | [data/profession-sources.md](data/profession-sources.md) | Group 14i (professions: crafting, gathering, fishing, dismantling): sources, exports, extractors and the 25 tables (`data/tables/`, `data/mapping/`) |

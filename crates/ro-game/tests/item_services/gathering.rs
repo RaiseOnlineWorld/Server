@@ -69,7 +69,7 @@ const WANDERERS_POINT: Vec3 = Vec3::new(-90_000.0, 60_000.0, -300.0);
 /// A tree of the New Year event.
 const XMAS_TREE: &str = "XmasTree_C_1";
 /// A node that also takes the bare hands.
-const BRANCHES: &str = "Branches_C_1";
+pub const BRANCHES: &str = "Branches_C_1";
 
 /// `EGiveItemType::ObjectDrop`.
 pub const GIVE: i16 = 7;
@@ -222,6 +222,7 @@ pub fn gathering_rows(
         rules: Vec::new(),
         drops: Vec::new(),
         tool_bonuses: vec![(PICK_3, PICK_3_BONUS)],
+        quest_items: Vec::new(),
     })
 }
 
@@ -337,8 +338,9 @@ async fn a_turn_takes_the_tools_time() {
     assert_eq!(experience(&s, MINE), 0, "nothing before the commit");
     let job = s.next_item_job();
     let given = rows(&job.record).0;
+    // 1 to 3 pieces (K298 (2)), or twice that on the roll for the double.
     assert!(
-        matches!(given[..], [(item, 1 | 2, GIVE)] if item == ORE.0),
+        matches!(given[..], [(item, 1..=6, GIVE)] if item == ORE.0),
         "{given:?}"
     );
     job.done.send(Ok(())).unwrap();
@@ -370,8 +372,10 @@ async fn an_upgraded_tool_is_quicker() {
     s.next_item_job();
 }
 
+// covers-skill: buff-183 buff-189 buff-206
 /// The speed foods and scrolls join the speed percents: the tool's 25, a mining soup's 35 and a gathering
 /// speed scroll's 40 make 100 %, 20 s / 2 = 10 s. A woodcutting soup does nothing for a pickaxe.
+// covers-skill: buff-189 buff-206
 #[tokio::test]
 async fn the_speed_foods_shorten_a_turn() {
     let mut s = at_the_quarry().await;
@@ -392,8 +396,10 @@ async fn the_speed_foods_shorten_a_turn() {
     s.next_item_job();
 }
 
+// covers-skill: buff-188 buff-203
 /// An experience food adds its percent of the entry's experience beside the tool's: 100 + 10 + 15. A
 /// herbalism food does nothing for mining.
+// covers-skill: buff-188
 #[tokio::test]
 async fn an_experience_food_raises_what_a_turn_teaches() {
     let mut s = at_the_quarry().await;
@@ -577,7 +583,8 @@ async fn two_players_on_the_last_turn_get_one_item() {
     assert_eq!(shown(&s, COPPER).1, 0);
 }
 
-/// What a quest asks for: the node lists one item, so every turn gives it, with the flag of the list.
+/// A node that lists one ordinary item gives it every turn, with the flag of the list (K298 (2); a quest item
+/// comes by a chance instead, `gathering::yields`).
 #[tokio::test]
 async fn a_node_with_one_item_gives_it_every_turn() {
     let mut s = at_the_quarry().await;
@@ -848,6 +855,34 @@ async fn a_teleport_skill_makes_the_player_wait() {
     }
 }
 
+/// A player that changed the channel a moment ago waits before it gathers (`0x1457CB380`); its join takes the
+/// time of the change from the admission (`tick::players`), which the hook stands in for here.
+#[tokio::test]
+async fn a_channel_change_makes_the_player_wait() {
+    let mut s = at_the_quarry().await;
+    let now = s.h.clock.now();
+    let viewer = s.h.viewer;
+    assert!(s.h.instance.set_channel_change_at(viewer, Some(now)));
+    s.lines().await;
+    let mark = s.mark();
+    s.social_rpc(&ask(COPPER));
+    assert_eq!(codes(&s, mark), [], "the wait has a line of its own");
+    let lines = s.lines().await;
+    assert!(
+        matches!(&lines[..], [(text, false)]
+            if text.starts_with("You changed the channel.") && text.contains(" 120 sec ")),
+        "{lines:?}"
+    );
+    assert_eq!(posture(&s), PlayerResHpType::PlayerUserStanding);
+    wait(&mut s, 119);
+    let mark = s.mark();
+    s.social_rpc(&ask(COPPER));
+    assert_eq!(codes(&s, mark), [], "one second is left");
+    wait(&mut s, 1);
+    s.social_rpc(&ask(COPPER));
+    assert_eq!(codes(&s, mark), [Code::SuccessPosses]);
+}
+
 /// A refused Exchange gives the turn back to the node, also the last one, and teaches nothing.
 #[tokio::test]
 async fn a_refused_exchange_gives_the_turn_back() {
@@ -865,6 +900,77 @@ async fn a_refused_exchange_gives_the_turn_back() {
     s.h.tick();
     assert_eq!(shown(&s, COPPER), (MmoObjeStatus::WaitPosses, 1));
     assert_eq!((experience(&s, MINE), pieces(&s, ORE)), (learned, held));
+}
+
+/// A turn whose Exchange is refused gave nothing, so it does not wear the tool either; a committed turn does.
+#[tokio::test]
+async fn a_refused_turn_does_not_wear_the_tool() {
+    let mut s = at_the_quarry().await;
+    s.social_rpc(&ask(COPPER));
+    wait(&mut s, TURN_S + 1);
+    assert_eq!(
+        s.item(pick_slot()).unwrap().duration,
+        TOOL_DURATION,
+        "nothing before the answer"
+    );
+    let job = s.next_item_job();
+    job.done.send(Err(ItemTxnFailure::Conflict)).unwrap();
+    s.h.tick();
+    assert_eq!(s.item(pick_slot()).unwrap().duration, TOOL_DURATION);
+    // The turn given back is taken again, and this time committed.
+    wait(&mut s, TURN_S + 1);
+    s.next_item_job().done.send(Ok(())).unwrap();
+    s.h.tick();
+    let worn = TOOL_DURATION - s.item(pick_slot()).unwrap().duration;
+    assert!((6..=7).contains(&worn), "{worn}");
+}
+
+/// The hook of the gathering tasks (`Instance::gathered`; Phase 7 raises `Effect::Gathered` there) runs once per
+/// commit, never on a refusal or an unknown outcome. Its debug line is the proof that it ran.
+#[tokio::test]
+async fn a_gathered_item_raises_the_hook_once() {
+    use crate::log_lines::LogLines;
+    const HOOK: [&str; 2] = ["DEBUG", "item gathered"];
+    for (answer, raised) in [
+        (Ok(()), 1),
+        (Err(ItemTxnFailure::Conflict), 0),
+        (Err(ItemTxnFailure::OutcomeUnknown), 0),
+    ] {
+        let lines = LogLines::default();
+        let guard = lines.install();
+        let mut s = at_the_quarry().await;
+        s.social_rpc(&ask(COPPER));
+        wait(&mut s, TURN_S + 1);
+        assert_eq!(lines.count(&HOOK), 0, "nothing before the answer");
+        s.next_item_job().done.send(answer).unwrap();
+        s.h.tick();
+        s.h.tick();
+        drop(guard);
+        assert_eq!(lines.count(&HOOK), raised, "{answer:?}");
+    }
+}
+
+/// Every refusal of a request and every end of a gathering leaves a debug line with its reason: on 17.0.1 a misread
+/// index made gathering fail without any (controller note 2026-12-25).
+#[tokio::test]
+async fn a_refused_or_ended_gathering_leaves_a_debug_line() {
+    use crate::log_lines::LogLines;
+    const REFUSED: [&str; 3] = ["DEBUG", "gathering refused", "UnknownNode"];
+    const ENDED: [&str; 3] = ["DEBUG", "gathering ended", "Ended"];
+    let lines = LogLines::default();
+    let guard = lines.install();
+    let mut s = at_the_quarry().await;
+    s.social_rpc(&social::ServerPossesObjectParams {
+        posses_object: None,
+    });
+    assert_eq!(lines.count(&REFUSED), 1);
+    s.social_rpc(&ask(COPPER));
+    wait(&mut s, 2);
+    // The player walks away from the node.
+    s.player_mut().unit.position = QUARRY + Vec3::new(5_000.0, 0.0, 0.0);
+    wait(&mut s, 1);
+    drop(guard);
+    assert_eq!(lines.count(&ENDED), 1);
 }
 
 /// The database may hold the item: the player goes, and the node keeps the turn taken.

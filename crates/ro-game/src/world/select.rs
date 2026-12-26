@@ -195,6 +195,11 @@ impl<C: CharacterRepo + 'static> World<C> {
                     self.finish_join(account, admission, *entry, now);
                 }
             }
+            Loaded::RoomArrival {
+                character,
+                run,
+                result,
+            } => self.arrival_written(character, run, result),
             Loaded::Punishments {
                 account,
                 reading,
@@ -246,6 +251,10 @@ impl<C: CharacterRepo + 'static> World<C> {
         // when it is refused below; a zone transfer's unused TeleportHash goes with it.
         self.tickets.remove(key);
         self.teleport_hashes.remove_account(account);
+        // A character with a place in an open room goes back there (Phase 7 Task 4a, D5).
+        if let Some(selection) = self.select_room(&session, key, character, now) {
+            return Ok(selection);
+        }
         let zone = ZoneId(row.zone_id);
         if !self.registry.hosts(zone) {
             return Err(WorldError::ZoneNotServed { zone });
@@ -270,6 +279,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 character,
                 instance,
                 admission: None,
+                is_fresh_entry: true,
             },
             now,
         );

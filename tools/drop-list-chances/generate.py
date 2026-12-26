@@ -16,15 +16,15 @@ Writes, for build B (K238, K239, K242 (5); data/official-values/README.md):
                                                         data/official-values/drop-chances.csv on their new slots, and
                                                         the measured rows; `ro-import copy-drops` reads it after the
                                                         build switch
-    migrations/build-B/content/9004_measured_list_chances.sql
+    migrations/content/9004_measured_list_chances.sql
 
 Only measured values are written (good: observed; rough: guessed, with its interval); an entry that was seen
 once or never keeps no chance. The migration changes a slot only where the database's list is build B's (the
 imported RATE_INFO_MONSTER row has the entry's id, monster and item) and the slot still holds what the copy gave
 it; anything else is an operator's own and is named in a WARNING. A chance decided with a source of its own
 (data/official-values/decided-chances.csv) wins over a measurement, except a quest item's placeholder (K239 (2)).
-The migration lies in migrations/build-B/ and moves to migrations/content with the build switch, as content 0171
-does; until then no database runs it, so the old build's rows stay untouched.
+The migration lies in migrations/content since the switch to build B (K272 (2), K335); on a database that holds the
+older lists its joins on the imported list rows leave every row untouched.
 
 Re-keying (K266 (3)): a chance of data/official-values/drop-chances.csv names a slot of the older list (--old-build).
 Where build B's list moved the item or group to another slot, the chance follows it (the n-th entry naming it in the
@@ -245,7 +245,7 @@ def plan(root, summary, build, old_build=OLD_BUILD):
         "%s/not-in-lists.csv" % folder: text_of(OUTSIDE_COLUMNS, outside),
         "%s/drop-chances.csv" % folder: text_of(DROP_COLUMNS, chance_file(kept, rekeyed, entries, build)),
         "%s/last-run.md" % folder: report(build, entries, members, outside, monsters, lists, rekeyed, lost),
-        "migrations/build-%s/content/%s" % (build, NAME): migration(build, entries, members, boxes, rekeyed,
+        "migrations/content/%s" % NAME: migration(build, entries, members, boxes, rekeyed,
                                                                    old_slots(old_lists, lists)),
     }
     return {"files": files, "entries": entries, "members": members, "outside": outside, "monsters": monsters,
@@ -410,8 +410,8 @@ def migration(build, entries, members, boxes, rekeyed, stale=()):
             len(stale), OLD_BUILD),
         "Each row carries its sample: kills and looted boxes of the monster, the boxes that could show the entry,",
         "the finds, and the pooled boxes and finds where one chance is shared by several monsters.",
-        "NOT in migrations/content: it moves there with the switch to client build %s; until then every database" % build,
-        "holds the older lists, and the joins on the imported list rows leave those untouched.",
+        "In migrations/content since the switch to client build %s (K272 (2), K335); a database that holds the" % build,
+        "older lists keeps them: the joins on the imported list rows leave those untouched.",
     ]
     out = [GENERATED + "; not edited by hand (data/official-values/README.md).\n--\n",
            "".join("-- %s\n" % line for line in header), "\n"]
@@ -446,7 +446,7 @@ def report(build, entries, members, outside, monsters, lists, rekeyed, lost):
 
     out = ["# Measured chances of the lists of client build %s: the last run\n" % build,
            "Written by `tools/drop-list-chances/generate.py`; never edited by hand. Migration: "
-           "`migrations/build-%s/content/%s`. All chances without premium.\n" % (build, NAME),
+           "`migrations/content/%s`. All chances without premium.\n" % NAME,
            "## Per monster\n",
            "| Monster | Kills | Behind the level gate | Boxes | Boxes with items | Gold (boxes, min / mean / max) | "
            "Items seen | Entries | Measured | Seen once | Not seen |",

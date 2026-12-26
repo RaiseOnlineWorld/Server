@@ -33,7 +33,7 @@ use crate::party::{
     PartyRefusal, PartyRequest, PartyRules, PartyState, PartyUpdate, PartyView, PartyVitals,
 };
 use crate::unit::{PlayerId, UnitRef};
-use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
+use crate::violation::{Severity, ViolationKind};
 use crate::zone::UdpLinkId;
 
 mod pass;
@@ -160,9 +160,10 @@ impl Instance {
         }
     }
 
-    /// `autoParty` of the player `id`: the group search, whose queue (TCP 0x41) and answer
-    /// (`ClientShowMatchMakingWidget`) are Phase 7's (`docs/phase-6/re-party.md` P6-R5 (a)). Counted with the
-    /// party requests, so a flood is one violation; otherwise logged and left to Phase 7.
+    /// `autoParty` of the player `id`: a bare trigger (no parameter on the wire) of the automatic group search,
+    /// which picks from the seeking pool (`docs/phase-9/re-p7-t14-autoparty-seeking.md`). Its queue (TCP 0x41) and
+    /// answer (`ClientShowMatchMakingWidget`) are not settled (`docs/phase-6/re-party.md` P6-R5 (a)), so nothing is
+    /// served (R-PROTO-1). Counted with the party requests, so a flood is one violation; otherwise logged.
     pub(super) fn on_auto_party(&mut self, id: PlayerId) {
         let now = self.tick_at;
         let Some(character) = self.players.get(id).map(|placed| placed.player.character) else {
@@ -171,21 +172,18 @@ impl Instance {
         let asked = self.parties.count_request(character, now);
         if asked > REQUESTS_PER_WINDOW {
             if asked == REQUESTS_PER_WINDOW + 1 {
-                self.record_violation(&Violation {
-                    kind: ViolationKind::FloodRate,
-                    severity: Severity::Low,
-                    context: ViolationContext {
-                        character: Some(character),
-                        opcode: None,
-                        detail: "group search requests too fast",
-                    },
-                });
+                self.record_client_violation(
+                    id,
+                    ViolationKind::FloodRate,
+                    Severity::Low,
+                    "group search requests too fast",
+                );
             }
             return;
         }
         tracing::info!(
             character_id = character.0,
-            "group search asked: its queue is not built before Phase 7"
+            "group search asked: its answer is not settled, nothing is served"
         );
     }
 
@@ -237,15 +235,12 @@ impl Instance {
         if asked > REQUESTS_PER_WINDOW {
             // One line per window, however many follow.
             if asked == REQUESTS_PER_WINDOW + 1 {
-                self.record_violation(&Violation {
-                    kind: ViolationKind::FloodRate,
-                    severity: Severity::Low,
-                    context: ViolationContext {
-                        character: Some(character),
-                        opcode: None,
-                        detail: "party requests too fast",
-                    },
-                });
+                self.record_client_violation(
+                    id,
+                    ViolationKind::FloodRate,
+                    Severity::Low,
+                    "party requests too fast",
+                );
             }
             return;
         }

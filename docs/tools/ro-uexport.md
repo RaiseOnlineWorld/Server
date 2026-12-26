@@ -31,6 +31,27 @@ Three variables, read from the process environment first, then from the first `.
 
 The key and the usmap path are never accepted on the command line, never printed (the configuration's string form shows neither), never written to an output or the report; configuration errors name the variable, never its value. Every error message is scrubbed of the key before it is printed (CUE4Parse quotes a failing key in its own messages). A key that mounts no container stops the run ("does not decrypt any container ... (value not shown)").
 
+### 2a. The client of one build: the full tests (K337)
+
+The installed client follows the official patches; on 2026-12-23 it moved to 17.0.1 (build `2026-12-23`: the launcher rewrote every `*_0_P` patch container, `docs/tools/build-diff.md`). The full tests (section 10e, 11d) re-export the committed files of build 2026-12-23 (K341: they moved from 2026-12-17 with the client), so they read a client of that build (`ExportConfig.LoadForBuild`, `ClientPaths`):
+
+| Variable | Meaning |
+|---|---|
+| `RO_CLIENT_PAKS_DIR_2026_12_23` | the pak directory of a kept copy of client 17.0.1. Taken as it is when set |
+| `RO_USMAP_PATH_2026_12_23` | the usmap of 17.0.1; without it `RO_USMAP_PATH`. The tests compare its SHA-256 with the one in the committed manifest |
+
+The per-build name is the general one with `_` and the build name upper-cased, every character other than a letter or digit as `_`. Without `RO_CLIENT_PAKS_DIR_2026_12_23`, `RO_CLIENT_PAKS_DIR` is taken only when its client is verified to be build 2026-12-23: the program `../../Binaries/Win64/RiseOnline-Win64-Shipping.exe` from the pak directory must have the size of that build's official program. Otherwise the tests fail with a message that names the variable to set (R-TEST-2: never skipped). `RO_PAK_AES_KEY` is the same for both builds (17.0.1 mounts with it, `docs/tools/build-diff.md`).
+
+| Build | Client | Size of `RiseOnline-Win64-Shipping.exe` (bytes) |
+|---|---|---:|
+| `2026-12-04` | before 17.0.0 | 96,514,976 |
+| `2026-12-17` | 17.0.0 | 99,312,032 |
+| `2026-12-23` | 17.0.1 | 96,463,264 |
+
+The sizes are those of the official programs the launcher installed; the three differ, so the size names the build. A changed or unpacked program has another size and is refused; a kept copy without `Binaries` is fine under the per-build name. Error messages name variables and sizes, never a path. The commands of section 3 still read the three variables of section 2 as they are. The same rule is in `ro-gamedb` ([ro-gamedb.md](ro-gamedb.md) section 6). Unit tests: `tests/RoUexport.Tests/ClientPathsTests.cs` (scope `uexport`).
+
+A kept copy is the whole `Paks` directory of the build (about 23 GB) and, for `ro-gamedb`, `Content/Database/pakchunk0-game.pak` beside it (`Paks/../Database`). Make it a real copy, not hard links of the installed files: whether the launcher rewrites a container in place is not known, and a rewrite in place would change the copy too.
+
 ## 3. Commands
 
 ```
@@ -174,6 +195,8 @@ For build 2026-12-04 the numbers change only `AnimType` of the gathering nodes a
 
 **Export v7 (2026-12-24, K297).** Every export of a level line carries `package` (section 4d): the level's own package or the World Partition cell it is stored in. Before v7 nothing in the output named a cell: `ObjectPath`s into a cell are rewritten into the level, `ObjectName` starts at the cell's world (`L_Dorion:PersistentLevel...`), and the report counts the cells without their names, so the cell of an actor could not be derived from an export of v6. Only `data/levels/level-actors.jsonl` changes, by that one field; every other file is byte-identical to v6. The import reads it for `content.map_anvil.cell` (client 17.0.0 puts `DorionAnvil_2` into a cell of L_Dorion). The snapshot of build 2026-12-17 takes it from the export root `2026-12-17-v7`; build 2026-12-04 stays on v6 (no level of that build has cells, so its anvil has no cell).
 
+**Export v8 (written 2026-12-22 as v7, not run; Phase 7 Task 2; renumbered after K297's v7).** Two selections grow: the assets export also takes `SpinBoard/SpinGroupInfo/` (3 packages) and `CollectionRace/CRAssets/` (1 package), and the levels export maps `MountRace_StartPoint_C` and `MountRace_EndPoint_C`. Expected: `pak_data_assets.jsonl` 1953 → 1957 packages; in `level-actors.jsonl` two more actors in L_MountRace with their components, and their class-default lines. Every other file stays byte-identical to v7. Anything else is a finding. Until it runs, the values stand in `docs/phase-7/client-event-assets.md`.
+
 **Selection change (2026-12-25, Z1, RE 4290f1cee; not exported yet).** The levels export also selects `Bdv_MapV001.umap` wherever the pak stores it (`PackageExport.Levels`): the level of zone 15000 "Land of Despair" (`DT_DungeonInfoDB`), which no package under `Maps/` holds, so no export up to v7 has it. The next export of build 2026-12-17 brings its actors; until then zone 15000 keeps its definition row with no spawns or ground (open list, Phase 9). The ground grids (`heightmap`, section 10) still take the levels under `Maps/` only: once the package's path is known from that export, extend `HeightmapExporter.LevelRoot` handling to it, or the zone stays without ground.
 
 ## 10. Ground heights (`heightmap`, Phase 4 Task 4a, K178, K182)
@@ -247,7 +270,8 @@ keys. A compressor change shows as a changed `sha256` with an unchanged `payload
 - Full tests (`tests/RoUexport.FullTests`, scope `full`, `scripts/ci.ps1` only; not in the solution): a
   re-export compared byte for byte with `data/zones/<build>/`, every `content.zone_map` level has a grid, and
   the Dorion spawn points lie on a ground layer (tolerance derived in `docs/phase-4/ground-height.md`
-  section 6). They need the client configuration of section 2 and the build snapshot and fail without them.
+  section 6). They need the client configuration of sections 2 and 2a (a client of build 2026-12-23) and the
+  build snapshot and fail without them.
 
 ## 11. Navmesh (`navmesh`, Phase 8 Task 9, K18, K178)
 

@@ -8,6 +8,7 @@
 
 use super::*;
 use crate::log_lines::LogLines;
+use ro_net_ue::NetGuid;
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::npc_c as npc;
 use ro_protocol::tcp::ActorFlagUpdate;

@@ -9,8 +9,7 @@
 > 47). **Blind (`m_bIsBlinded` @ 0x1590) is NOT read by CanAttack** — blind does not gate the
 > basic attack here. Thanks to the rizeonline server session for catching this against the SDK.
 
-Resolved the client-side basic-attack gate via a live pawn vtable read on trial-17 (pid 13552,
-in zone): pawn `ModularPlayerCharacter_C` → vtable slot **+0xFF0** = `CanAttack` impl
+Resolved the client-side basic-attack gate via a live pawn vtable read on trial-17: pawn `ModularPlayerCharacter_C` → vtable slot **+0xFF0** = `CanAttack` impl
 **0x14580B200** (renamed `RO_CanAttack_impl` in Ghidra), confirmed by Ghidra decompile.
 
 ## `RO_CanAttack_impl(self, target, bForce)` → bool  [verified against SDK offsets]
@@ -25,7 +24,7 @@ false (no attack) when any of:
   (`self+0x315` lock → base `self+0x31A`, stride 0x28, type at entry `[0]`, `[4]` = next-index
   link) looking for a buff whose type == **0x16 (22) = BUFF_TYPE_FREEZE**; if the attacker is
   frozen, attack is refused.
-* dead/invalid: virtual `self->vtable+0x10B0`() (IsDead) and the same on target; `self[0x2B2]`,
+* dead/invalid: virtual `self->vtable+0x10B0` (IsDead) and the same on target; `self[0x2B2]`,
   `self+0xEE6==4`, `target+0xEE6==4` (GM/spectator states); `target+0xEEC` (+ bForce).
 * PvP/nation gating: `target+0x1EA`, `target+0x201==4`, `DAT_14c0b7854 / DAT_14c0b7856==7`
   (pvp-zone rules), `target+0x15E4` (safe-zone).

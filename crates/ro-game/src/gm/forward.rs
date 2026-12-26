@@ -6,7 +6,10 @@
 
 use super::command::check_position;
 use super::execute::{move_into, order, playing};
-use super::{GmAction, GmClientCall, GmCommand, GmContext, GmError, GmOutcome, execute};
+use super::{GmAction, GmClientCall, GmCommand, GmContext, GmError, GmOutcome, GmRefusal, execute};
+use crate::event::bonus::{BonusCommand, BonusRefusal};
+use crate::world::event::director::RunScope;
+use crate::world::event::service::EventCommandError;
 use ro_util::CharacterId;
 
 /// A GM panel call whose target is not in the GM's instance: the instance hands it to World
@@ -144,6 +147,12 @@ pub async fn execute_call(ctx: &GmContext, forward: GmForward) -> Result<GmOutco
             }
             return Ok(outcome);
         }
+        GmCall::BonusEvent {
+            kind,
+            percent,
+            minutes,
+            global,
+        } => return bonus_event(ctx, forward.gm, (kind, percent, minutes), global).await,
         GmCall::GetUserInfo { .. }
         | GmCall::ChangeGmMode(_)
         | GmCall::Unserved(_)
@@ -155,6 +164,42 @@ pub async fn execute_call(ctx: &GmContext, forward: GmForward) -> Result<GmOutco
     };
     resolved(forward.gm, &command);
     execute(ctx, command).await
+}
+
+/// The bonus events of the server page: on the whole server, or in the channel the game master stands in.
+async fn bonus_event(
+    ctx: &GmContext,
+    gm: CharacterId,
+    (kind, percent, minutes): (Option<ro_content::BonusKind>, i32, i32),
+    global: bool,
+) -> Result<GmOutcome, GmError> {
+    let Some(events) = &ctx.events else {
+        return Err(GmError::NotServed("a bonus event (no event director runs)"));
+    };
+    let command = BonusCommand::read(kind, percent, minutes).map_err(|refusal| match refusal {
+        BonusRefusal::Percent => GmError::OutOfRange("rate"),
+        BonusRefusal::Minutes => GmError::OutOfRange("minutes"),
+    })?;
+    let scope = if global {
+        RunScope::SERVER
+    } else {
+        let here = playing(ctx, gm).await?.instance;
+        let places = ctx.world.places().await?;
+        let place = places
+            .iter()
+            .find(|place| place.handle.id == here && place.room.is_none())
+            .ok_or(GmError::NoScope)?;
+        RunScope::channel(place.zone, place.channel)
+    };
+    events
+        .bonus(command, scope, &format!("character:{}", gm.0))
+        .await
+        .map_err(|error| match error {
+            EventCommandError::Gone => GmError::Unavailable(error.to_string()),
+            EventCommandError::Refused(why) => GmError::Refused(GmRefusal::BonusEvent(why)),
+            _ => GmError::Refused(GmRefusal::NoBonusEvent),
+        })?;
+    Ok(GmOutcome::Accepted)
 }
 
 /// The line of a forwarded call once its target was resolved: ids only, never the name the GM

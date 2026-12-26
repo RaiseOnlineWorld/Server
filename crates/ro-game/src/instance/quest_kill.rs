@@ -3,8 +3,8 @@
 //! `OnDeathNative_Implementation` (0x1457A2840) decides it:
 //!
 //! - **A monster:** its top damager, who is its loot owner ([`Instance::loot_owner`]), not the last hitter;
-//!   without one the last player that hit it. A monster whose `quest_task_up_type` is `EveryDamagedUser`
-//!   credits everyone in its damage ledger. The ledger names the player whatever hit for it: a swing, a
+//!   without one the last player that hit it. A monster whose `quest_task_up_type` is `EveryDamagedUser`,
+//!   and every monster of Death Valley ([`credits_every_damager`]), credits everyone in its damage ledger. The ledger names the player whatever hit for it: a swing, a
 //!   skill, an over-time effect of a caster that died meanwhile, or the assistant, which plays with the
 //!   client's own requests.
 //! - **A player:** the attacker, unless the same victim was killed too often in a row
@@ -40,7 +40,7 @@ use crate::quest::context::script_context;
 use crate::quest::log::QuestLog;
 use crate::quest::progress::{
     CreditPlace, CreditReason, MEMBER_RANGE_M, Progress, QuestCredit, QuestLogs, Victim,
-    add_credit, credit,
+    add_credit, credit, credits_every_damager,
 };
 use crate::quest::script::{QuestAction, QuestHook, QuestScriptError, ScriptAnswer};
 use crate::quest::wire::QuestCall;
@@ -100,10 +100,13 @@ impl Instance {
         let Some(npc) = self.npcs.get(key) else {
             return;
         };
-        let credits_everyone = content
+        let task_up = content
             .npc_stats
             .get(template)
-            .is_some_and(|stat| stat.quest_task_up() == EQuestTaskUpValueTypes::EveryDamagedUser);
+            .map_or(EQuestTaskUpValueTypes::DefaultTaskUp, |stat| {
+                stat.quest_task_up()
+            });
+        let credits_everyone = credits_every_damager(self.def.zone, task_up);
         let damagers = npc.ledger.entries().filter_map(|entry| match entry.by {
             UnitRef::Player(id) if self.players.contains_key(id) => Some((id, entry.last_hit.at)),
             _ => None,
@@ -183,10 +186,13 @@ impl Instance {
             .find_map(|(id, _)| self.players.get(*id))
             .map_or_else(ServerZone::default, |placed| placed.player.server_zone);
         let content = Arc::clone(&self.session.content);
-        let level = content.zones.default_level(self.def.zone);
+        // The level the instance runs, an event or rotation level too (Phase 4 audit C-7).
+        let level = self.player_level().map(str::to_owned);
         let place = CreditPlace {
             zone: self.def.zone,
-            areas: level.map_or(&[], |level| content.quest_areas.areas_in(&level.level_path)),
+            areas: level
+                .as_deref()
+                .map_or(&[], |path| content.quest_areas.areas_in(path)),
             now,
             hour: server_hour(now, zone),
         };

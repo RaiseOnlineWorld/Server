@@ -21,6 +21,7 @@ Tests (plain Python): `python -m unittest discover -s tools/capture-content`. In
 
 | File | Written by | Holds |
 |---|---|---|
+| `family-estimates.csv` | `tools/monster-family/estimate.py` | the K355 estimates of the guessed values nobody measured (K357 (1)): HP, attack and defence by monster family; they stand in front of the rule of K244 (3) and behind any measurement |
 | `decided-values.csv` | hand | monster values with a source other than a measurement (K268): the M1 fit of K267. A decided value stands in front of a measurement, the outdated rule and the filling rule |
 | `decided-chances.csv` | hand | chances with a source other than a count of looted boxes: the Skill Book (K236, patch notes), the publisher's lists for the Snowman and Ayaz Ata (patch 17.0.0, forum), Aarvad Essence at 15 % everywhere (K243 (3)), and the quest item slots (`last-run.md` counts them) that keep the 50 % of K172 (`placeholder`) |
 | `measured-chances.csv`, `measured-values.csv` | generator | every measurement kept so far, the better one where two exist |
@@ -45,6 +46,7 @@ Tests (plain Python): `python -m unittest discover -s tools/capture-content`. In
 - **Two slots of one monster that give the same** cannot be told apart in a box: refused.
 - **A decided value** (`decided-values.csv`, K268) wins over a measurement, over the outdated rule and over the rule of K244 (3). It needs a source and a status (`observed`, `verified` or `guessed`) and a monster we have a row of; its basis in the migration is `decided: <source>`. The measurement stays in `measured-values.csv`.
 - **Attack and defence nobody measured** follow the rule of K244 (3), `tools/capture-content/rules.py`: `confidence` `rule`, status `guessed`. A measurement replaces it.
+- **A family estimate** (K355, K357 (1); `family-estimates.csv`) stands in front of that rule, for HP (rule r2) too: `confidence` `family`, status `guessed`, its basis starting with `K355`, dated 2026-12-26. Run `python tools/monster-family/estimate.py` before this generator; a measurement, a decided value and a value with a source of its own win over an estimate (`docs/research/monster-stats/2026-12-26-family-estimates.md`).
 - **A gold level limit** is written only when the measured range refutes ours; the general rule (none from 31 levels above) is in code.
 - **No private data:** the generator refuses a text with an address, a file name or a key.
 
@@ -70,7 +72,7 @@ python tools/drop-list-chances/generate.py --summary tools/drop-list-chances/out
 | `renamed-targets.csv` | hand-kept, with a source: entries whose item itself changed in the new list (the Snowman's slot 7: 800653000 became 800655000, K266 (3)) |
 | `last-run.md` | the readable report, with the moved chances and the entries that most need more recording |
 
-The migration `migrations/build-2026-12-17/content/9004_measured_list_chances.sql` changes a slot only where the
+The migration `migrations/content/9004_measured_list_chances.sql` (moved from `migrations/build-2026-12-17/content` with the build switch, K272 (2), K335) changes a slot only where the
 imported list row is the build's own (id, monster, item) and the slot still holds what the copy gave it, and a
 group member only where it still holds the copy's placeholder; it moves to `migrations/content` with the build switch
 (as content 0171). It also sets the evidence columns of content 0174 (K266 (1): `measured_kills`, `measured_boxes`,

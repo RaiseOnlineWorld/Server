@@ -208,6 +208,7 @@ impl Ground {
                 maximum_level: 85,
                 level_number: 0,
                 gate_name: "Orc Camp".to_owned(),
+                player_level_cap: 0,
             });
         }
         let content = Arc::new(builder.build().unwrap());

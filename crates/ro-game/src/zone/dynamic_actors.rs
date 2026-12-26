@@ -11,9 +11,8 @@
 //! opens, updates and closes every kind alike (`zone::udp_join`, `ActorKey::Dynamic`). Spawned
 //! NPCs (`UnitRef::Npc`, `BP_NPC_Base_C`) are the first kind; the loot box (`UnitRef::LootBox`,
 //! `DropBox_C`, Phase 3 Task 30) the second, a hired merchant and the figure of a player's orders in the
-//! marketplace (`UnitRef::Merchant`, Phase 6 Tasks 16b and 17) the third and fourth; they close as a loot box
-//! does (`guessed`).
-//! A summoned pet (`UnitRef::Pet`, `Pet_C`, Phase 4 Task 13) is one more.
+//! marketplace (`UnitRef::Merchant`, Phase 6 Tasks 16b and 17) the third and fourth, a summoned pet (`UnitRef::Pet`,
+//! `Pet_C`, Phase 4 Task 13) the fifth; they close as a loot box does (`guessed`; the pet observed).
 //!
 //! A loot box's channel closes with `Destroyed` when its life ends (the box is removed) and with
 //! `Relevancy` when it leaves the viewer (official session 2026-12-12, `official-session-mining.md`
@@ -122,9 +121,10 @@ impl DynamicKind {
         match (self, reason) {
             // A pet that is called back: `Destroyed`, as the actor it is ends (observed: three
             // closes of the recording of 2026-12-22).
-            (Self::Pet, DisappearReason::Left | DisappearReason::Removed) => {
-                EChannelCloseReason::Destroyed
-            }
+            (
+                Self::LootBox | Self::Hired | Self::Orders | Self::Pet,
+                DisappearReason::Left | DisappearReason::Removed,
+            ) => EChannelCloseReason::Destroyed,
             (
                 Self::Npc,
                 DisappearReason::OutOfRange | DisappearReason::Left | DisappearReason::Removed,
@@ -133,10 +133,6 @@ impl DynamicKind {
                 Self::LootBox | Self::Hired | Self::Orders | Self::Pet,
                 DisappearReason::OutOfRange,
             ) => EChannelCloseReason::Relevancy,
-            (
-                Self::LootBox | Self::Hired | Self::Orders,
-                DisappearReason::Left | DisappearReason::Removed,
-            ) => EChannelCloseReason::Destroyed,
         }
     }
 }

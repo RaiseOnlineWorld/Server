@@ -1,0 +1,33 @@
+target = "content.king_title_bonus"
+kind = "server_owned"
+status = "guessed"
+basis = "the form is the client's (ExternalTitleBonuses, ExtraBonusInfo); no source of the repository gives a value (Phase 7 Task 26)"
+origin = "SDK ExternalTitleBonuses"
+
+[[column]]
+target = "title_id"
+ty = "smallint"
+note = "the title (foreign key)"
+
+[[column]]
+target = "bonus_type"
+ty = "integer"
+original = "Tag"
+enum = "EExternalBonusTypes"
+status = "verified"
+basis = "SDK ExtraBonusInfo.Tag"
+
+[[column]]
+target = "value"
+ty = "integer"
+original = "Value"
+status = "verified"
+basis = "SDK ExtraBonusInfo.Value"
+note = "percent points when is_percent, else an amount; bounded by content.bonus_clamp_limit. For the kinds 36, 37, 45 and 46 a value above 0 switches the privilege on"
+
+[[column]]
+target = "is_percent"
+ty = "boolean"
+original = "IsPercent"
+status = "verified"
+basis = "SDK ExtraBonusInfo.IsPercent"

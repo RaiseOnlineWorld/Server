@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT lucky_draw_id, group_number, line_number, item_id, item_count FROM content.lucky_draw_reward ORDER BY lucky_draw_id, group_number, line_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lucky_draw_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw_reward",
+            "name": "lucky_draw_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "group_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw_reward",
+            "name": "group_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "line_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw_reward",
+            "name": "line_number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw_reward",
+            "name": "item_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9b0d2e033f5784ab82d541e2b3c010205635205ac8ffbf5301bac3eeaa9286c6"
+}

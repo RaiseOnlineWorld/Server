@@ -244,6 +244,40 @@ fn local_texts() {
     }
 }
 
+/// The fish message of client 17.0.1 as the official server sends it (`docs/phase-9/re-1701-ftext-rpc-net-serialization.md`,
+/// the official capture of 2026-12-25): history type `Base`, namespace `MMOFishingArea`, the key `PossesPlayer_Log<NN>`,
+/// the English source.
+#[test]
+fn localized_texts() {
+    // An ANSI FString as written: the count with the terminator, the letters, the terminator.
+    fn ansi(text: &str) -> Vec<u8> {
+        let count = u32::try_from(text.len() + 1).unwrap();
+        [&count.to_le_bytes()[..], text.as_bytes(), &[0]].concat()
+    }
+    let text = SourceText::localized("MMOFishingArea", "PossesPlayer_Log13", "Start Fishing Mode");
+    // The flags 8 (IMMUTABLE) and the history type 0 (Base), then namespace, key and source.
+    let wire = [
+        &[8, 0, 0, 0, 0][..],
+        &ansi("MMOFishingArea"),
+        &ansi("PossesPlayer_Log13"),
+        &ansi("Start Fishing Mode"),
+    ]
+    .concat();
+    assert_wire(&text, &wire);
+    assert_eq!(text.to_text().unwrap(), "Start Fishing Mode");
+    // The text of a build that sends an FString, made by the same call (K248).
+    let string = <crate::FString as LocalizedText>::localized(
+        "MMOFishingArea",
+        "PossesPlayer_Log13",
+        "Start Fishing Mode",
+    );
+    assert_eq!(string, crate::FString::new("Start Fishing Mode"));
+    // Cut anywhere, it never panics and is never a text.
+    for end in 0..wire.len() {
+        assert!(decode::<SourceText>(&wire[..end]).is_err(), "{end}");
+    }
+}
+
 #[test]
 fn level_visibility_infos() {
     let request = LevelVisibilityTransactionId {

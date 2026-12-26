@@ -1,0 +1,52 @@
+target = "content.spin_board_item"
+kind = "server_owned"
+status = "guessed"
+basis = "server: new (Phase 7 Task 28)"
+origin = "SDK SpinBoardEvent item list"
+
+[[column]]
+target = "group_type"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "the wheel (foreign key)"
+
+[[column]]
+target = "item_number"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "place on the wheel, from 1"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+original = "ItemNum"
+status = "verified"
+basis = "SDK SpinBoardEvent, asset SpinGroupInfo"
+note = "item, or the pseudo item of an amount (gold, experience, points)"
+
+[[column]]
+target = "item_count"
+ty = "integer"
+original = "Amount"
+status = "verified"
+basis = "SDK SpinBoardEvent, asset SpinGroupInfo"
+note = "pieces, or the amount of a pseudo item"
+
+[[column]]
+target = "duration"
+ty = "integer"
+original = "Duration"
+nullable = true
+status = "guessed"
+basis = "the asset holds 1 in every field; what 1 means for armour is not known, so the seed leaves it NULL"
+note = "`Duration` of the created item; NULL = as its item row says"
+
+[[column]]
+target = "drop_weight"
+ty = "integer"
+original = "Droprate"
+status = "guessed"
+basis = "value verified (1000 in every field); that it is a weight is guessed"
+note = "weight of the draw; the chance is weight / sum of the wheel"

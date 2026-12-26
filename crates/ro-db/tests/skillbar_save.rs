@@ -161,6 +161,7 @@ fn snapshot(row: &CharacterRow, shortcuts: Option<Vec<CharacterShortcut>>) -> Ch
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     }
 }
 

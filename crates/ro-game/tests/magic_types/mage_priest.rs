@@ -172,6 +172,86 @@ fn escape_goes_to_the_chosen_point_or_the_town() {
     }
 }
 
+/// The level an event runs in Dorion (test values): another map than the zone's default level.
+const EVENT_LEVEL: &str = "/Game/Maps/Dorion/L_Dorion_Event_Test";
+/// The Karus town point of [`EVENT_LEVEL`] (test values), far from every town of the default level.
+const EVENT_TOWN: glam::Vec3 = glam::Vec3::new(50_000.0, 60_000.0, 100.0);
+const EVENT_TOWN_RADIUS: f32 = 100.0;
+
+/// The zone net of Dorion running `level_path`, as World sets it up (`ro_game::zone::world_actors`).
+fn running(level_path: &str) -> ro_game::zone::world_actors::ZoneSetup {
+    ro_game::zone::world_actors::ZoneSetup {
+        zone: ro_util::ZoneId(crate::common::DORION),
+        zone_name: "Dorion".to_owned(),
+        channel: 1,
+        channel_rules: ro_game::world::ChannelRules::default(),
+        is_event_zone: false,
+        level_path: level_path.to_owned(),
+        world_settings: Some("WorldSettings_1".to_owned()),
+        level_actors: Vec::new(),
+        npc_actor_ids: ro_game::instance::ActorIdRange {
+            first: 257,
+            last: 999,
+        },
+        spawned_actor_ids: ro_game::instance::ActorIdRange {
+            first: 1_000_000,
+            last: 1_000_999,
+        },
+        game_state: ro_protocol::udp::SocialGameStateCRep::default(),
+        game_state_fields: ro_protocol::rep::FieldMask::empty(),
+        world_time_at_start_s: 0.0,
+        elapsed_at_start_s: 0,
+        netguids: ro_net_ue::NetGuidCache::new(),
+    }
+}
+
+/// Phase 4 audit C-7 (T24): `Escape` goes to the town of the level the instance runs, not to the one of its
+/// zone's default level, which is another map once an event or rotation level runs.
+#[test]
+fn escape_goes_to_the_town_of_the_level_the_instance_runs() {
+    let skill: Skill = (
+        free(ESCAPE, 30, SkillMoral::MoralSelf, (8, 0), 30),
+        vec![rows::warp(ESCAPE, 1, 50_008)],
+    );
+    let mut t = Types::with_content(vec![skill], None, |builder| {
+        builder
+            .zone_level(ro_content::ZoneLevel {
+                zone_id: ro_util::ZoneId(crate::common::DORION),
+                level_path: EVENT_LEVEL.to_owned(),
+                map_name: None,
+                level_selection: ro_content::LevelSelection::Event,
+                is_default: false,
+                landing_level_number: None,
+                row_status: ro_content::ValueStatus::Guessed,
+            })
+            .start_point(ro_content::StartPoint {
+                level_path: EVENT_LEVEL.to_owned(),
+                actor_name: "EventTown_Test".to_owned(),
+                location_cm: EVENT_TOWN,
+                rotation_pitch_deg: 0.0,
+                rotation_yaw_deg: 0.0,
+                rotation_roll_deg: 0.0,
+                town_nation: ro_content::Nation::Karus,
+                random_radius_cm: EVENT_TOWN_RADIUS,
+                nation: ro_content::Nation::Karus,
+                minimum_level: 1,
+                maximum_level: 85,
+                level_number: crate::common::DORION,
+                gate_name: String::new(),
+                player_level_cap: 0,
+            })
+    });
+    t.w.instance.set_zone(running(EVENT_LEVEL)).unwrap();
+    t.send(on_self(CASTING, ESCAPE));
+    let away = (t.me().position - EVENT_TOWN).truncate().length();
+    assert!(
+        away <= EVENT_TOWN_RADIUS + 1.0,
+        "{away} cm from the event level's town"
+    );
+    // vacuum guard: the default level's town is elsewhere.
+    assert!((KARUS_TOWN - EVENT_TOWN).truncate().length() > 10_000.0);
+}
+
 /// "HP Drain works on players only" (`Fire Release`); `Burning Ray` drains from every enemy.
 #[test]
 fn fire_release_drains_hp_from_players_only() {

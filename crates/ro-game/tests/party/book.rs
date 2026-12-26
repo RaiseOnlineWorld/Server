@@ -242,21 +242,32 @@ fn the_last_member_ends_the_party() {
     );
 }
 
+/// K357 (the user's official play; Phase 6 T7's `party_survives_a_zone_change`, carried as A-9): all members play
+/// in one zone and channel. A member that comes into another zone or channel is no member any more (the leader
+/// too: the lead passes on); one that comes back into the channel it left keeps its place, and a room of an event
+/// or a dungeon, which the party enters together, is no change.
 #[test]
-fn a_zone_change_keeps_the_party() {
+fn a_zone_or_channel_change_removes_the_member_from_the_party() {
     let (mut b, _) = Book::of(3);
-    // The leader changes the zone: it keeps the lead and its place.
     let updates = b.book.left(id(1), b.now);
     assert_eq!(causes(&updates), [(PartyCause::Moved, id(1))]);
     assert_eq!(b.view(2).unwrap().members[0].channel, None);
     b.later(20 * SECOND);
     let updates = b.book.entered(id(1), channel_of(LUNASKAR));
-    assert_eq!(causes(&updates), [(PartyCause::Moved, id(1))]);
-    b.later(60 * SECOND);
-    assert_eq!(b.book.sweep(b.now), []);
-    let view = b.view(2).unwrap();
-    assert_eq!((view.leader, view.members.len()), (id(1), 3));
-    assert_eq!(view.members[0].channel, Some(channel_of(LUNASKAR)));
+    assert_eq!(causes(&updates), [(PartyCause::Left, id(1))]);
+    assert_eq!((b.leader(2), b.members(2)), (id(2), vec![2, 3]));
+    assert!(b.view(1).is_none());
+    // Back into the same channel: the place is kept.
+    b.book.left(id(2), b.now);
+    let updates = b.book.entered(id(2), channel_of(DORION));
+    assert_eq!(causes(&updates), [(PartyCause::Moved, id(2))]);
+    assert_eq!(b.members(3), [2, 3]);
+    // A room and the way home from it into the old channel: the place is kept.
+    b.book.left(id(3), b.now);
+    b.book.entered_room(id(3), channel_of(LUNASKAR));
+    b.book.left(id(3), b.now);
+    b.book.entered(id(3), channel_of(DORION));
+    assert_eq!(b.members(2), [2, 3]);
 }
 
 #[test]
@@ -441,14 +452,17 @@ fn every_change_raises_the_version() {
     let (mut b, _) = Book::of(3);
     let mut last = b.view(1).unwrap().version;
     let mut raised = 0;
+    // The refresh names another channel than World's: the book keeps World's.
     let higher = PartyMember {
         level: 61,
+        channel: Some(channel_of(LUNASKAR)),
         ..member(2)
     };
     for step in 0..4 {
         let updates = match step {
             0 => b.book.left(id(2), b.now),
-            1 => b.book.entered(id(2), channel_of(LUNASKAR)),
+            // Back on the channel it left: another one would take it out of the party (K357).
+            1 => b.book.entered(id(2), channel_of(DORION)),
             2 => b.book.apply(&higher, PartyCommand::Refresh, b.now).unwrap(),
             _ => b.run(1, PartyCommand::Promote(id(2))).unwrap(),
         };
@@ -468,7 +482,7 @@ fn every_change_raises_the_version() {
     let member = b.view(1).unwrap().member(id(2)).unwrap().clone();
     assert_eq!(
         (member.level, member.channel),
-        (61, Some(channel_of(LUNASKAR))),
+        (61, Some(channel_of(DORION))),
         "the channel is World's, not the sender's"
     );
 }

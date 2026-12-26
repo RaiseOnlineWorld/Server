@@ -41,10 +41,14 @@ use zone_join::{TICK_HZ, TcpClient};
 
 #[path = "udp_join/channels.rs"]
 mod channels;
+#[path = "udp_join/holders.rs"]
+mod holders;
 #[path = "udp_join/interest.rs"]
 mod interest;
 #[path = "udp_join/join.rs"]
 mod join;
+#[path = "udp_join/rooms.rs"]
+mod rooms;
 #[path = "udp_join/session.rs"]
 mod session;
 #[path = "udp_join/streaming.rs"]

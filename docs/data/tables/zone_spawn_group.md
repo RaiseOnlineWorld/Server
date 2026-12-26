@@ -36,7 +36,7 @@ Which source wins: the level export and the blueprint bytecode decide structure 
 | `zone_id` | — | integer | Zone definition (with level_path: foreign key to 14f zone_map) | — | — | no | guessed | server: new |
 | `spawn_group_code` | — | text | Group (foreign key) | — | — | no | guessed | server: new |
 | `level_path` | — | text | Level package the point stands in, as 14f `content.zone_map.level_path` (`/Game/Maps/Dorion/L_Dorion`) | — | — | no | verified | level package of the actor |
-| `channel_number` | — | smallint | Restrict this default to one channel; NULL = as the group says | — | — | yes | guessed | server: new |
+| `channel_number` | — | smallint | Restrict this default to one channel; NULL = as the group says. The loader refuses a number below 1 | — | — | yes | guessed | server: new |
 | `row_status` | — | text | Provenance status of this row's values: verified, observed or guessed (R-PROTO-10) | — | — | no | guessed | server: new; same column as in the 14f tables |
 | `row_basis` | — | text | Evidence for the row status (source file and actor, or the reason of the guess); never empty | — | — | no | guessed | server: new |
 

@@ -88,6 +88,7 @@ fn town(actor: &str, nation: Nation) -> StartPoint {
         maximum_level: 83,
         level_number: 7000,
         gate_name: "Dorion".to_owned(),
+        player_level_cap: 0,
     }
 }
 

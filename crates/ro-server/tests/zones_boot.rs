@@ -18,6 +18,8 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use ro_content::event::EventRows;
+use ro_content::event::definition::EventDefinitionRow;
 use ro_content::{Content, LevelActor, LevelSelection, ValueStatus, ZoneDefinition, ZoneLevel};
 use ro_db::{
     CharacterRepo, GameServerNetwork, ListenerRow, MemAccountRepo, MemCharacterRepo, NewGameServer,
@@ -26,15 +28,17 @@ use ro_db::{
 use ro_game::player::tcp_out::{ServerEvents, SocialPorts};
 use ro_game::player::{Player, PlayerEntry, PlayerSession};
 use ro_game::unit::ActorId;
+use ro_game::world::EndpointId;
 use ro_game::zone::world_actors::{ZoneNet, ZoneSetupError};
 use ro_game::zone::{TcpEndpoint, UdpEndpoint};
 use ro_import::seed::development_game_server;
 use ro_server::boot::BootError;
 use ro_server::config::{Config, Mode, ZoneEndpointLimits, load_config};
 use ro_server::network::{Network, build_network};
+use ro_server::rooms::{ClosedEvent, closed_events, room_endpoints, room_zones};
 use ro_server::wiring::{PlannedInstance, plan_instances};
 use ro_util::credential::SessionKey;
-use ro_util::{Clock, Gold, ManualClock, ZoneId};
+use ro_util::{Clock, EventId, Gold, ManualClock, ZoneId};
 
 const LUNASKAR: ZoneId = ZoneId(2000);
 const PROTEAN: ZoneId = ZoneId(1000);
@@ -50,7 +54,7 @@ const WORLD_SETTINGS: &str = "WorldSettings_1";
 /// The zones besides Dorion: number, name, package name, default level (in-memory, the levels of client
 /// build 2026-12-17, content 0171; the imported ones are checked by `ro-game::zone_setup_db`) and the player-kill flag (a value that
 /// differs from Dorion's, so the 0x35 check cannot pass on Dorion's row).
-const OTHER_ZONES: [(ZoneId, &str, &str, &str, bool); 23] = [
+const OTHER_ZONES: [(ZoneId, &str, &str, &str, bool); 24] = [
     (
         LUNASKAR,
         "Lunaskar Kingdom",
@@ -179,11 +183,19 @@ const OTHER_ZONES: [(ZoneId, &str, &str, &str, bool); 23] = [
         "/Game/Maps/8v8/L_8v8Arena",
         true,
     ),
+    // K316 (content 0550): Land of Despair and Dragon's Lair on their guessed levels.
     (
-        ZoneId(16_000),
-        "MonsterStone3",
-        "Bdv_Zone3",
+        ZoneId(15_000),
+        "Land of Despair",
+        "Bdv_MapV001",
         "/Game/Maps/L_SoloDungeon",
+        true,
+    ),
+    (
+        ZoneId(15_500),
+        "Dragon's Lair",
+        "Dungeon_Final",
+        "/Game/Maps/ClanDungeon/L_ClanDungeon",
         true,
     ),
     (
@@ -225,10 +237,44 @@ fn world_settings() -> LevelActor {
     }
 }
 
-/// Dorion of the common content plus [`OTHER_ZONES`]; `protean_level` and
+/// The Snowball War's zone (K349): its single endpoint row is channel 6, which only a zone of rooms may have
+/// (`check_lone_channels`).
+const SNOW_WAR: ZoneId = ZoneId(18_501);
+
+/// An event of `zone` that runs in rooms.
+fn room_event(id: i32, zone: ZoneId) -> EventDefinitionRow {
+    EventDefinitionRow {
+        event: EventId(id),
+        code: format!("event_{}", id.unsigned_abs()),
+        name: "An event".to_owned(),
+        module: "dungeon".to_owned(),
+        room_type: Some(101),
+        zone: Some(zone),
+        run_mode: "instance".to_owned(),
+        minimum_level: None,
+        maximum_level: None,
+        minimum_battle_point: None,
+        duration_minutes: None,
+        preparation_minutes: None,
+        pause_minutes: None,
+        winning_score: None,
+        priority: 0,
+        exclusive_group: None,
+        rule_override: "{}".to_owned(),
+        configuration: r#"{"entry": {"daily": 1}, "minimum_players": 1}"#.to_owned(),
+        configuration_version: 1,
+        is_enabled: true,
+        row_status: ValueStatus::Guessed,
+    }
+}
+
+/// Dorion of the common content plus [`OTHER_ZONES`] and the Snowball War's room event; `protean_level` and
 /// `protean_actors` say whether Protean has its default level and its level actors.
 fn content_with(protean_level: bool, protean_actors: bool) -> Content {
-    let mut builder = common::content_builder();
+    let mut builder = common::content_builder().events(EventRows {
+        definitions: vec![room_event(-12, SNOW_WAR)],
+        ..EventRows::default()
+    });
     for (zone, name, packet, level, pk) in OTHER_ZONES {
         builder = builder.zone(ZoneDefinition {
             zone_id: zone,
@@ -325,9 +371,9 @@ fn plans() -> Vec<PlannedInstance> {
     let plans = plan(&content()).unwrap();
     assert_eq!(
         plans.len(),
-        25,
+        26,
         "Dorion 1 and 2, Lunaskar, Protean, Haddar, Arden Valley, Hagard, Narungard, Death Valley, Narun Tower and \
-         the 15 closed zones"
+         the 16 closed zones (K316: Land of Despair and Dragon's Lair); SnowWar (K349) is a zone of rooms"
     );
     plans
 }
@@ -358,7 +404,7 @@ async fn boot_opens_every_configured_channel_endpoint() {
         };
     }
     let network = network_of(&rows);
-    assert_eq!(network.zone_endpoints.len(), 25);
+    assert_eq!(network.zone_endpoints.len(), 27);
     // Every endpoint binds its TCP and UDP socket, all at once.
     let mut open = Vec::new();
     for endpoint in &network.zone_endpoints {
@@ -413,7 +459,8 @@ async fn boot_opens_every_configured_channel_endpoint() {
             (29, 11_000, 1, "Mount Race 1", 500),
             (30, 12_000, 1, "Chateau Of Malignant 1", 500),
             (31, 13_000, 1, "PartyArena 1", 500),
-            (24, 16_000, 1, "MonsterStone3 1", 500),
+            (24, 15_000, 1, "Land of Despair 1", 500),
+            (33, 15_500, 1, "Dragon's Lair 1", 500),
             (25, 16_500, 1, "Arachne's Den 1", 500),
             (26, 17_000, 1, "Darkness Cavern 1", 500),
             (27, 17_500, 1, "Abandoners Cave 1", 500),
@@ -435,8 +482,8 @@ fn each_instance_uses_its_zone_default_level() {
         assert_eq!(plan.setup.world_settings.as_deref(), Some(WORLD_SETTINGS));
         levels.insert(expected);
     }
-    // vacuum guard: twenty-four zones, twenty-four levels (both Dorion channels share L_Dorion)
-    assert_eq!(levels.len(), 24);
+    // vacuum guard: twenty-five zones, twenty-five levels (both Dorion channels share L_Dorion)
+    assert_eq!(levels.len(), 25);
     assert!(levels.contains(common::LEVEL_PATH));
 }
 
@@ -505,6 +552,8 @@ async fn zone_info_matches_the_zone_row_and_channel() {
         helper: ro_db::CharacterHelper::default(),
         auto_loot: None,
         quests: Vec::new(),
+        sign_ins: Vec::new(),
+        bingo: Vec::new(),
     };
     let player = Player::from_row(&row, entry, &content).unwrap();
     let social = SocialPorts {
@@ -550,7 +599,9 @@ async fn zone_info_matches_the_zone_row_and_channel() {
             (11_000, "Mount Race 1".to_owned(), true),
             (12_000, "Chateau Of Malignant 1".to_owned(), true),
             (13_000, "PartyArena 1".to_owned(), true),
-            (16_000, "MonsterStone3 1".to_owned(), true),
+            // K316 (content 0550): Land of Despair and Dragon's Lair on their guessed levels.
+            (15_000, "Land of Despair 1".to_owned(), true),
+            (15_500, "Dragon's Lair 1".to_owned(), true),
             (16_500, "Arachne's Den 1".to_owned(), true),
             (17_000, "Darkness Cavern 1".to_owned(), true),
             (17_500, "Abandoners Cave 1".to_owned(), true),
@@ -585,4 +636,93 @@ fn boot_refuses_a_zone_without_level_actors() {
         ),
         other => panic!("expected the refusal of zone 1000, got {other:?}"),
     }
+}
+
+/// Protean as the zone of an event that runs in rooms, and two more such events: one in a zone no endpoint
+/// serves, one in a zone with a provisional number (Phase 7 Task 4a).
+fn content_with_rooms() -> Content {
+    // A zone without an endpoint in the development rows (17000 has one since Phase 5 Task 5b).
+    let unserved = ZoneId(14_500);
+    let provisional = ZoneId(-1);
+    let mut builder = common::content_builder().events(EventRows {
+        definitions: vec![
+            room_event(-1, PROTEAN),
+            room_event(-2, unserved),
+            room_event(-3, provisional),
+            room_event(-12, SNOW_WAR),
+        ],
+        ..EventRows::default()
+    });
+    let rooms = [(unserved, "Cavern"), (provisional, "Valley")];
+    for (zone, name, level) in OTHER_ZONES
+        .iter()
+        .map(|&(zone, name, _, level, _)| (zone, name, level))
+        .chain(rooms.map(|(zone, name)| (zone, name, "/Game/Maps/Room/L_Room")))
+    {
+        builder = builder
+            .zone(ZoneDefinition {
+                zone_id: zone,
+                zone_name: name.to_owned(),
+                zone_packet_name: name.to_owned(),
+                general_chat_id: zone.0,
+                trade_chat_id: zone.0,
+                ..common::dorion()
+            })
+            .zone_level(ZoneLevel {
+                zone_id: zone,
+                level_path: level.to_owned(),
+                map_name: None,
+                level_selection: LevelSelection::Only,
+                is_default: true,
+                landing_level_number: None,
+                row_status: ValueStatus::Observed,
+            })
+            .level_actor(level, world_settings());
+    }
+    builder.build().unwrap()
+}
+
+#[test]
+fn a_zone_of_rooms_opens_no_channel_and_names_the_endpoint_of_its_rooms() {
+    let content = content_with_rooms();
+    let network = network_of(&development_game_server());
+    let zones: Vec<i32> = plan(&content)
+        .unwrap()
+        .iter()
+        .map(|plan| plan.def.zone.0)
+        .collect();
+    // Every other zone of the development rows keeps its channels (Phase 5 added the maps and closed zones);
+    // Protean opens none.
+    assert!(
+        !zones.contains(&PROTEAN.0),
+        "Protean is a zone of rooms: {zones:?}"
+    );
+    assert_eq!(
+        zones.iter().filter(|zone| **zone == 7000).count(),
+        2,
+        "vacuum guard: Dorion's two channels"
+    );
+    let endpoints = room_endpoints(&network, &room_zones(&content));
+    assert_eq!(
+        endpoints.into_iter().collect::<Vec<_>>(),
+        [(PROTEAN, EndpointId(4)), (SNOW_WAR, EndpointId(34))]
+    );
+}
+
+#[test]
+fn the_boot_names_the_events_that_can_open_no_room() {
+    let content = content_with_rooms();
+    let network = network_of(&development_game_server());
+    let endpoints = room_endpoints(&network, &room_zones(&content));
+    let closed: Vec<(i32, ClosedEvent)> = closed_events(&content, &endpoints)
+        .into_iter()
+        .map(|(event, why)| (event.id.0, why))
+        .collect();
+    assert_eq!(
+        closed,
+        [
+            (-3, ClosedEvent::NoWireNumber),
+            (-2, ClosedEvent::NoEndpoint)
+        ]
+    );
 }

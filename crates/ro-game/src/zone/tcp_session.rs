@@ -32,6 +32,7 @@
 //! | 0x12 weight report | none: compared with the server's weights, a mismatch logged at `debug` (K99, never trusted) |
 //! | 0x19 skill cast | the magic engine (Phase 3 Task 25, [`crate::magic::flow`]): a cast-bar skill opens on phase 1 and lands on phase 3, an instant skill lands on its only request; s2c 0x19, 0x08/0x01, the effect records and s2c 0x20 last; a type-4 row lands as a buff entry ([`Effect::ApplyBuff`], Phase 3 Task 28), a speed buff through the unit's speed slot (K96); an unknown or off-bar magic id is one Low `UnexpectedMessage` and an s2c 0x20 refusal |
 //! | 0x16 skill lock release | s2c 0x16 to the player and its observers ([`crate::magic::on_remove_skill_lock`], Phase 4 Task 23); it closes no cast, and a landing later than one state interval after it is refused |
+//! | 0x37 `event_register`, `event_unregister` and 0x41 squad request | none at once: they go to the event service ([`crate::event::registration`], Phase 7 Task 14) |
 //! | 0x27 party request (0x01, 0x03 to 0x05, 0x07 to 0x09) | none at once: it goes to World ([`crate::party`], Phase 5 Task 7), whose answer brings the party records of [`crate::party::wire`], or s2c 0x27/0x15 with the refusal's text; more than ten in a second are a `FloodRate` violation |
 //! | 0x40/0x01 rune socket request | s2c 0x40: the changed socket after the commit, or the refusal's code ([`crate::item::rune`], Phase 5 Task 3) |
 //! | any other decoded c2s message | none in Phase 1; logged at `debug` |
@@ -44,6 +45,7 @@
 //! `UnknownOpcode` violation at `warn`, drops the frame and keeps the connection (K91 item 3).
 
 use crate::effect::Effect;
+use crate::event::registration::{RegistrationRpc, Squad};
 use crate::instance::{InboundTcp, Instance, InstanceDef, dispatch_tcp};
 use crate::movement::{MovementConfig, SpeedCheckConfig};
 use crate::party::PartyRequest;
@@ -56,6 +58,7 @@ use crate::server_zone::ServerZone;
 use crate::unit::ActorId;
 use crate::world::{AdmissionId, TcpAdmission, TransferPort};
 use ro_content::Content;
+use ro_content::event::definition::EventModuleKind;
 use ro_net_tcp::Framing;
 use ro_protocol::tcp::{
     ActorStateFlag00, ActorStateFlag01, ClientCleanStatusReport, PingForegroundProcessWatchdog,
@@ -181,6 +184,8 @@ pub(crate) fn enter(
         helper: admission.helper,
         auto_loot: admission.auto_loot.clone(),
         quests: admission.quests.clone(),
+        sign_ins: admission.sign_ins.clone(),
+        bingo: admission.bingo.clone(),
     };
     let mut player = Player::from_row(&admission.row, entry, &deps.content)?;
     // Before the recalc, which projects the registered animals.
@@ -202,6 +207,22 @@ pub(crate) fn enter(
     player.recalc_at_entry(&deps.content, ids.now_unix_s)?;
     // the player is on this instance's channel; it is saved with the character (K127)
     player.channel = def.channel;
+    // a member of a room knows where it came from and its team (Phase 7 Task 4a)
+    player.room = admission.room;
+    // Among prepared characters nothing of the stay may reach the stored one, from its first moment on: also of
+    // a player that never chooses a character (Phase 7 Task 17).
+    let plays_prepared = admission.room.is_some_and(|seat| {
+        deps.content
+            .events
+            .definition(seat.event)
+            .is_some_and(|event| event.module == EventModuleKind::Deathmatch)
+    });
+    if plays_prepared {
+        player.detach();
+    }
+    if let Some(team) = admission.room.and_then(|seat| seat.team) {
+        player.activity.team = team.get();
+    }
     let burst = login_burst(
         &player,
         &BurstContext {
@@ -226,6 +247,7 @@ pub(crate) fn framing(msg: &TcpMessage) -> Option<Framing> {
             .or_else(|| crate::buff::records::framing(other))
             .or_else(|| crate::npc::tcp_out::framing(other))
             .or_else(|| crate::party::wire::framing(other))
+            .or_else(|| crate::event::notice::framing(other))
             .or_else(|| crate::social::clan::wire::framing(other))
             .or_else(|| player_framing(other)),
     }
@@ -335,6 +357,18 @@ pub fn inbound(msg: &TcpMessage) -> Option<InboundTcp<'_>> {
         TcpMessage::SendUnequipItem(request) => InboundTcp::Unequip(request),
         TcpMessage::PlayerChangeMountRequest(request) => InboundTcp::ChangeMount(request),
         TcpMessage::RuneSocketRequest(request) => InboundTcp::RuneSocket(request),
+        // The number decides; the name beside it is the client's own text and is not read.
+        TcpMessage::EventRegister(r) => InboundTcp::Registration(RegistrationRpc::Register {
+            event: r.event_id,
+            accept_unbalanced: r.accept_unbalanced_party,
+        }),
+        TcpMessage::EventUnregister(_) | TcpMessage::SquadGameCancelFindMatch(_) => {
+            InboundTcp::Registration(RegistrationRpc::Unregister)
+        }
+        TcpMessage::SquadGameFindMatch(r) => {
+            let players = r.players.iter().map(|p| (p.player_id, p.player_role));
+            InboundTcp::Registration(RegistrationRpc::Squad(Squad::of(players)))
+        }
         TcpMessage::PartyInvite(r) => InboundTcp::Party(PartyRequest::Invite(r.user_id)),
         TcpMessage::PartyInviteAccept(r) => {
             InboundTcp::Party(PartyRequest::Accept(r.invite_part_id))

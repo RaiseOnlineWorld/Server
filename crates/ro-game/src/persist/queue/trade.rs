@@ -99,6 +99,9 @@ mod tests {
             occurred_at: jiff::Timestamp::UNIX_EPOCH,
             shop_order: None,
             skill_unlock: None,
+            sign_in: None,
+            bingo: None,
+            reward: None,
             quest: None,
         }
     }

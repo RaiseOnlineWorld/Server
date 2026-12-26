@@ -1,6 +1,6 @@
 # Phase-9 P9-084 (G-P3-104) — the client usable-flag test is a stub; the reset's check is server-side (2026-12-24)
 
-Live read on the running client (build 3794, pid 16084) + Ghidra. No player data.
+Live read on the running client (build 3794) + Ghidra. No player data.
 
 ## Finding
 `MMO_Native_Player.CanUseItem` (the native item-use eligibility check) is the exec thunk at code

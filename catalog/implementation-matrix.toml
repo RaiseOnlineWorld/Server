@@ -5,7 +5,7 @@
 # must be `impl = "implemented"` and carry a coverage marker in a registered test binary; the test
 # `ro-codegen::implementation_matrix` `closed_phase_records_are_implemented_and_tested` fails
 # otherwise. Raise it at each phase acceptance (Phase 1: Task 39b; Phase 2: Task 34 of its plan).
-closed_phase = 4
+closed_phase = 5
 
 # The client the rows are checked against (K254): the one place a new patch changes. The proofs are in
 # verified-on.toml, written by tools/capture-inventory/mark_verified.py; docs/tools/capture-inventory.md

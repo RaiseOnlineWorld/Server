@@ -253,6 +253,78 @@ client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, mage-priest"
 
+# P9-314 (Phase 5 close audit D-3): findings the engine answers since the check, by the generated pages of
+# 2026-12-24 and the code.
+[[fixed]]
+ids = [30147200, 30154897, 30154907, 30154949, 30154952, 30154964, 30154980, 30154992, 30154996, 30154998, 30155004, 30161168, 30162051, 30162060, 30162072, 30162076, 30162078, 30162148, 30162157, 30162160, 30162172, 30162280, 30312480, 30318768, 30319108, 30319117, 30319120, 30319132, 30319139, 30319148, 30319160, 30319164, 30319166, 30319752, 30320132, 30320144, 30320148, 30320150, 30320156, 30320177, 30320187, 30320229, 30320232, 30320244]
+date = "2026-12-22"
+evidence = "34812bc51: a slow slows a monster's step as a player's (ai::chase::step_speed); test a_slow_changes_a_monsters_step_exactly_when_the_audit_says_so"
+
+[[fixed]]
+ids = [30154889, 30320169]
+date = "2026-12-23"
+evidence = "f241270b9: placed actors are built (magic::skill_actor fields and trails); Freezing Aura slows the enemies in its sphere; test a_freezing_aura_slows_the_enemies_in_its_sphere_and_stays_where_it_was_cast"
+
+[[fixed]]
+ids = [30154890, 30320170]
+date = "2026-12-22"
+evidence = "34812bc51: a slow lands with the skill's success rate (magic::debuff) and slows a monster's step as a player's (ai::chase::step_speed); test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says"
+
+[[fixed]]
+ids = [30154892, 30162736, 30320172, 30320208]
+date = "2026-12-22"
+evidence = "08e44f6b5: BuffType 25 returns a share of a hit to its attacker; test a_reflecting_shield_sends_the_first_hit_of_a_player_back"
+
+[[fixed]]
+ids = [30154893, 30320173]
+date = "2026-12-23"
+evidence = "f241270b9: placed actors are built (magic::skill_actor fields and trails); Icy Trail slows along its length; test a_trap_line_slows_along_its_length_and_not_before_it"
+
+[[fixed]]
+ids = [30154896, 30320176]
+date = "2026-12-22"
+evidence = "34812bc51: a slow slows a monster's step as a player's (ai::chase::step_speed); test a_slow_changes_a_monsters_step_exactly_when_the_audit_says_so"
+
+[[fixed]]
+ids = [30154900, 30162744, 30320180, 30320216]
+date = "2026-12-23"
+evidence = "2a9686670: a fired charge trigger clears the target's charges and casts its executed skill (magic::trigger); test a_clearing_trigger_takes_the_charges_of_a_player"
+
+[[fixed]]
+ids = [30154910, 30162054, 30319142, 30320190]
+date = "2026-12-22"
+evidence = "34812bc51: a slow slows a monster's step as a player's (ai::chase::step_speed); test a_slow_changes_a_monsters_step_exactly_when_the_audit_says_so; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30154958, 30162166, 30319126, 30320238]
+date = "2026-12-22"
+evidence = "34812bc51: a slow lands with the skill's success rate (magic::debuff) and slows a monster's step as a player's (ai::chase::step_speed); test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says"
+
+[[fixed]]
+ids = [30154986, 30320138]
+date = "2026-12-22"
+evidence = "34812bc51: a slow slows a monster's step as a player's (ai::chase::step_speed); test a_slow_changes_a_monsters_step_exactly_when_the_audit_says_so; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30161160, 30162272, 30318760, 30319744]
+date = "2026-12-22"
+evidence = "d1f7f8ef0, e6c80cec3: Escape goes to the chosen point or the town, and in combat it is refused before any charge; test escape_goes_to_the_chosen_point_or_the_town, escape_in_combat_costs_nothing"
+
+[[fixed]]
+ids = [30161709, 30162693, 30319181, 30320293]
+date = "2026-12-22"
+evidence = "12b60467c: Fire Release and Vampiric Shock drain from players only (magic::type3); test fire_release_drains_hp_from_players_only"
+
+[[fixed]]
+ids = [30162066, 30319154]
+date = "2026-12-22"
+evidence = "34812bc51: a slow slows a monster's step as a player's (ai::chase::step_speed); test a_slow_changes_a_monsters_step_exactly_when_the_audit_says_so; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30249182]
+date = "2026-12-23"
+evidence = "2ce899e80: the skill takes the type-3 row of its Protean twin (content.magic_effect_row_copy, 0134, guessed); test a_skill_without_its_effect_row_takes_its_twins"
+
 [[fixed]]
 ids = [30161204, 30162188, 30318676, 30319788]
 date = "2026-12-25"

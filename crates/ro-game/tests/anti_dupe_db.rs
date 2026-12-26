@@ -303,6 +303,7 @@ fn server(pool: &PgPool, n: u32, content: &Arc<Content>, clock: &Arc<ManualClock
                 permissive_equip: false,
                 seal_desk: None,
                 shop_key: None,
+                rewards: None,
             },
         },
         rx,

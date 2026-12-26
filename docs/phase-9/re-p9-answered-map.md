@@ -10,11 +10,11 @@ per-row status for the peer to tick there. Status: **DONE** (answered this sessi
 - P9-002 DONE — CreateNftCharter fill (PlayerID←GetPlayerId, Wallet←GameNftInfo, Password←text field) — `252de0d8a`.
 - P9-004 DONE — FlySkillConsume: arrow item usable-flag(+0x1c) + quiver decrement by count — `90d734f6e` (batch4).
 - P9-006 DONE — MultiCastAlanEmiter BP (ArenaLocation[], TriggerNotifyFx); USER_STATUS_BLACK=4 (cited) — `5818d1427`.
-- P9-007 DONE(core)/partial — AllSkillPointChangeClinet(u8,u8)/SkillPointChangeClinet(bool,u8,u8,u8)/SendSkillPoint BP — `10dbb3140`; the "+"-gates/reset codes = skill-window BP (next kismet) → BLOCKED(kismet WBP_Skill).
+- P9-007 DONE — wire (`10dbb3140`) + UI gates/preset kismet'd on WBP_MasterHLM_C (re-p9-007-skill-gates.md): "+" gate = points-available (server balance), preset = ProfileSaveSkill bar load/save. Reset **codes/cost are server-side** (ResetStatPointsCallback), not client. [map was stale — skill window already done]
 - P9-011 CAPTURE — CFW/Inferno reward bracket per-team-or-player → a room-end recording.
 - P9-012/013/014/016 CITED — level-actor rows RESOLVED (client .umap = placement shells, win-condition server-spawned) — batches 7/10/11/12.
 - P9-018 DONE — ServerSendWebShop(int32,FString,FString); HASH = variable FString, no cap — `5818d1427`.
-- P9-019 BLOCKED — GM rounding: the GM-panel WBP was not in the ShopItem/GM/NFT kismet export (different package name); settle = kismet the GM-panel widget by its real name, or a live save of an untouched page.
+- P9-019 DONE — GM rounding: GM panel = WBP_RAP_* (GameRAP); WBP_RAP_SkillEditor has no Round/Truncate/Floor/Ceil on the fill path → an untouched page saves unchanged, no silent edit (re-p9-019-106-gm-panel-rap.md). [map was stale]
 - P9-020 DONE — Client_UpdateSkillType1-18 = GM skill-editor (SocialSystemNativeComponet); player uses Client_UpdateSkillCooldownReduceOrAdd — `10dbb3140`.
 - P9-021 DONE — iItem/sPercent/RuinType = TArray<int32> (ledger R; corrected `eb749bd8d`).
 - P9-022 DONE — ChangeDamageOverrideByClassToClass = 1 bool → vtable+0x9f8 — `5818d1427`.
@@ -88,12 +88,21 @@ per-row status for the peer to tick there. Status: **DONE** (answered this sessi
 
 ## Raised by the phase agents today
 - P8-17d ticket badge/URL DONE — GetURLToBrowserByType = event-page/shop launcher (plaintext URLs), NOT the ticket URL; ticket = WebTicketSystem (separate); badge = Client_UpdateClientTicketCount is the lucky-draw count — `9ea4a9ca9` (correction). The support-ticket badge widget + WebTicketSystem URL = kismet the ticket widget → BLOCKED(kismet WebTicketSystem).
-- P9-007 rest BLOCKED — skill-window gates/reset codes = kismet the skill window.
-- P9-019 BLOCKED — GM panel package (find the real WBP name).
-- P9-106 category map BLOCKED — GM-panel BP (iRewardType value→gold/Cash/item).
+- P9-007 rest DONE — skill window kismet'd (WBP_MasterHLM_C): gates/preset done, reset codes/cost are server-side not client (re-p9-007-skill-gates.md). [was stale]
+- P9-019 DONE — GM panel = WBP_RAP_*; WBP_RAP_SkillEditor does not round the fill path (re-p9-019-106-gm-panel-rap.md). [was stale]
+- P9-106 DONE(category)/micro-residual — GM panel = WBP_RAP_UserPage; categories Item/Gold/Cash/Coin; iRewardType byte domain {1,2,3,4} (`d6eec6b58`). Only open: exact byte↔category pairing (button-trace or a GM-give write, user-grant-gated).
 - batch17 0x31 registry DONE(send)/partial — native send writes [0x27][0x31][i32] verbatim (`2a798c2d5`); the receiver-side registry (AIRep vs PlayerRep) = the s2c 0x31 receiver decompile → BLOCKED(0x31 receiver decompile / capture).
 - P9-048/083 narrower target DONE(target written) — focused damage-function / buff-apply decompile named — `f61bec1be`.
 
 ## Tally
 DONE this session: ~40 rows. CITED (existing docs): ~25. BLOCKED w/ exact settle: ~20. CAPTURE: ~14.
 Every row is accounted for. open-list.md (peer branch) to be ticked from this map.
+
+## 2026-12-25 reconciliation
+Several BLOCKED entries above were **stale** — the rows were already resolved in sibling docs on
+2026-12-24 but not back-propagated here. Corrected: **P9-007** (skill window done; reset codes/cost
+server-side), **P9-019** (no rounding), **P9-106** (categories Item/Gold/Cash/Coin + byte domain
+{1,2,3,4}, pairing micro-residual). Net: the static client-side RE is effectively complete; the genuine
+remainders are CAPTURE rows (recordings/GM sessions on the dev server) and the focused-decompile rows
+(Ghidra wall) — both externally gated, not static-solvable from here. P9-342 s2c replies + the 17.0.1
+FText row also closed this day (re-p9-342…, re-1701-ftext…).

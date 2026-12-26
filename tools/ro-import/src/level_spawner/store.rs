@@ -132,8 +132,8 @@ pub async fn tables(conn: &mut PgConnection) -> Result<Tables, SeedError> {
 
 async fn groups(conn: &mut PgConnection) -> Result<Vec<SpawnGroup>, SeedError> {
     let rows = sqlx::query!(
-        "SELECT spawn_group_code, level_path, description, channel_number, is_enabled, row_status, row_basis \
-         FROM content.spawn_group"
+        "SELECT spawn_group_code, level_path, description, channel_number, maximum_channel_number, is_enabled, \
+         row_status, row_basis FROM content.spawn_group"
     )
     .fetch_all(&mut *conn)
     .await?;
@@ -145,6 +145,7 @@ async fn groups(conn: &mut PgConnection) -> Result<Vec<SpawnGroup>, SeedError> {
                 level_path: r.level_path,
                 description: r.description,
                 channel_number: r.channel_number,
+                maximum_channel_number: r.maximum_channel_number,
                 is_enabled: r.is_enabled,
             })
         })

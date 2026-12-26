@@ -143,6 +143,10 @@ impl<R> Clans<R> {
                 self.invitations.remove(&(by, from));
                 Some(Vec::new())
             }
+            ClanNote::CastleWar { running } => {
+                self.castle_war = running;
+                Some(Vec::new())
+            }
         }
     }
 
@@ -442,6 +446,7 @@ impl<R> Clans<R> {
             | ClanNote::AllyAsked { .. }
             | ClanNote::Seen { .. }
             | ClanNote::Gone { .. }
+            | ClanNote::CastleWar { .. }
             | ClanNote::Invited { .. } => Vec::new(),
         }
     }

@@ -18,6 +18,7 @@ use glam::Vec3;
 use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
 use remote::{Harness, VIEWER, tuning};
 use ro_bitstream::BitWriter;
+use ro_content::BonusKind;
 use ro_game::gm::{
     GmAction, GmCall, GmCommand, GmContext, GmError, GmForward, GmNoticeScope, GmOrder, GmOutcome,
     GmReply, GmTarget, MAX_COORDINATE_CM, MAX_NOTICE_CHARS, decode_gm_call, execute, execute_call,
@@ -28,7 +29,7 @@ use ro_game::teleport::TeleportKind;
 use ro_game::unit::{PlayerId, UnitRef};
 use ro_net_ue::Bits;
 use ro_net_ue::replication::ContentObject;
-use ro_protocol::enums::EGmModeType;
+use ro_protocol::enums::{EGmModeType, GmBonusEventTypes};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::tcp::ActorInitTransform;
@@ -693,6 +694,7 @@ async fn notice_reaches_every_player_of_the_scope() {
 
     let ctx = GmContext {
         notices: Some(notices_tx.clone()),
+        events: None,
         ..h.gm_context()
     };
     let task = tokio::spawn(async move {
@@ -892,6 +894,7 @@ async fn gm_mode_change_is_set_and_multicast() {
 /// that is not finite is refused; an unserved `Server_Gm*` RPC is `Unserved`; another class's RPC
 /// and a call of the class that is no GM call are not GM calls.
 // covers: rpc:SocialSystemComponent_C.Server_GmGetUserInfo
+// covers: rpc:SocialSystemComponent_C.Server_GmActiveGameBonusEvent
 #[test]
 fn gm_rpcs_round_trip_and_malformed_ones_are_refused() {
     let params = |w: BitWriter| -> Bits {
@@ -998,6 +1001,40 @@ fn gm_rpcs_round_trip_and_malformed_ones_are_refused() {
             ),
             social::ServerGmChangeGmModeParams::NAME,
             GmCall::ChangeGmMode(EGmModeType::FxGmMode),
+        ),
+        (
+            call(
+                &social::ServerGmActiveGameBonusEventParams {
+                    e_bonus_type: Some(GmBonusEventTypes::GmbonuseventCoin),
+                    i_bonus_rate: Some(150),
+                    i_minute_delay: Some(60),
+                },
+                component(),
+            ),
+            social::ServerGmActiveGameBonusEventParams::NAME,
+            GmCall::BonusEvent {
+                kind: Some(BonusKind::Gold),
+                percent: 150,
+                minutes: 60,
+                global: false,
+            },
+        ),
+        (
+            call(
+                &social::ServerGmGlobalActiveGameBonusEventParams {
+                    e_bonus_type: Some(GmBonusEventTypes::GmbonuseventNone),
+                    i_bonus_rate: Some(-1),
+                    i_minute_delay: Some(5),
+                },
+                component(),
+            ),
+            social::ServerGmGlobalActiveGameBonusEventParams::NAME,
+            GmCall::BonusEvent {
+                kind: None,
+                percent: -1,
+                minutes: 5,
+                global: true,
+            },
         ),
     ];
     let class = component().name;
@@ -1197,6 +1234,7 @@ async fn a_global_notice_from_the_panel_reaches_every_player() {
     let (banner_tx, mut banners) = mpsc::channel(4);
     let ctx = GmContext {
         notices: Some(banner_tx),
+        events: None,
         ..h.gm_context()
     };
     let task = tokio::spawn(async move { execute_call(&ctx, forward).await });
@@ -1210,6 +1248,126 @@ async fn a_global_notice_from_the_panel_reaches_every_player() {
     assert!(banners.try_recv().is_err(), "once");
     assert_no_gm_message(drain(&mut a.tcp).await, "a");
     assert_no_gm_message(drain(&mut h.tcp).await, "the GM");
+}
+
+/// Phase 7 Task 24: the bonus events of the panel's server page go to World once they are within the
+/// bounds; "Close All Bonus Events" (the kind 0) needs none. A call out of them does nothing and is no
+/// violation. `UpdateZoneBonusByZoneID`, which the client never calls, is only logged.
+// covers: rpc:SocialSystemComponent_C.Server_GmGlobalActiveGameBonusEvent
+// covers: rpc:SocialSystemComponent_C.UpdateZoneBonusByZoneID
+#[tokio::test]
+async fn a_bonus_event_of_the_panel_goes_to_world_within_its_bounds() {
+    let (mut h, metrics) = gm_harness(Authority::AuthorityGameMaster).await;
+    let (tx, mut rx) = mpsc::channel(8);
+    h.instance.set_gm_forward(tx);
+    let start = |kind, percent, minutes| {
+        call(
+            &social::ServerGmGlobalActiveGameBonusEventParams {
+                e_bonus_type: Some(kind),
+                i_bonus_rate: Some(percent),
+                i_minute_delay: Some(minutes),
+            },
+            component(),
+        )
+    };
+    let experience = GmBonusEventTypes::GmbonuseventExperience;
+    gm_calls(
+        &mut h,
+        &[
+            start(experience, 0, 60),
+            start(experience, 1001, 60),
+            start(experience, 100, 1441),
+            call(
+                &social::UpdateZoneBonusByZoneIdParams {
+                    zone_id: Some(7000),
+                    e_bonus_type: Some(experience),
+                    i_bonus_rate: Some(100),
+                },
+                component(),
+            ),
+            start(experience, 100, 60),
+            start(GmBonusEventTypes::GmbonuseventNone, 0, 0),
+        ],
+    );
+    let expected = [(Some(BonusKind::Experience), 100, 60), (None, 0, 0)];
+    for (kind, percent, minutes) in expected {
+        let forward = rx.try_recv().expect("forwarded to World");
+        assert_eq!(
+            forward.call,
+            GmCall::BonusEvent {
+                kind,
+                percent,
+                minutes,
+                global: true,
+            }
+        );
+    }
+    assert!(rx.try_recv().is_err(), "the refused ones stay here");
+    assert_eq!(violations(&metrics, "unauthorized_gm"), 0.0);
+}
+
+/// Who is no full GM and sends the bonus calls gets nothing but a violation for each (K240 (5)): the server
+/// asks the account's authority, at every call.
+#[tokio::test]
+async fn non_gm_is_refused() {
+    bonus_calls_are_refused(Authority::AuthorityPlayer).await;
+}
+
+#[tokio::test]
+async fn a_limited_gm_gives_no_bonus() {
+    bonus_calls_are_refused(Authority::AuthorityLimitedGameMaster).await;
+}
+
+async fn bonus_calls_are_refused(authority: Authority) {
+    let (mut h, metrics) = gm_harness(authority).await;
+    let (tx, mut rx) = mpsc::channel(8);
+    h.instance.set_gm_forward(tx);
+    let kind = Some(GmBonusEventTypes::GmbonuseventExperience);
+    gm_calls(
+        &mut h,
+        &[
+            call(
+                &social::ServerGmActiveGameBonusEventParams {
+                    e_bonus_type: kind,
+                    i_bonus_rate: Some(100),
+                    i_minute_delay: Some(60),
+                },
+                component(),
+            ),
+            call(
+                &social::ServerGmGlobalActiveGameBonusEventParams {
+                    e_bonus_type: kind,
+                    i_bonus_rate: Some(100),
+                    i_minute_delay: Some(60),
+                },
+                component(),
+            ),
+            call(
+                &social::UpdateZoneBonusByZoneIdParams {
+                    zone_id: Some(7000),
+                    e_bonus_type: kind,
+                    i_bonus_rate: Some(100),
+                },
+                component(),
+            ),
+            call(&social::ServerLuckyDrawOpenParams {}, component()),
+            call(
+                &social::ServerLuckyDrawCloseParams {
+                    is_roll_and_close: true,
+                },
+                component(),
+            ),
+        ],
+    );
+    assert!(
+        rx.try_recv().is_err(),
+        "{authority:?}: nothing reaches World"
+    );
+    assert_eq!(
+        violations(&metrics, "unauthorized_gm"),
+        5.0,
+        "{authority:?}: one per call"
+    );
 }
 
 /// Review M-1: both carriers share the bounds: a position finite and within the world bound, a

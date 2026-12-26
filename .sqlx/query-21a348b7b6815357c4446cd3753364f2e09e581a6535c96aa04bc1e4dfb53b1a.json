@@ -1,0 +1,67 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT escape_count, ban_count, banned_after_run_id,\n                      (EXTRACT(EPOCH FROM last_escape_at) * 1000000)::int8 AS \"last_escape_us?\",\n                      (EXTRACT(EPOCH FROM last_operation_at) * 1000000)::int8 AS \"last_operation_us!\"\n               FROM game.character_event_ban WHERE character_id = $1 AND zone_id = $2 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "escape_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_ban",
+            "name": "escape_count"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ban_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_ban",
+            "name": "ban_count"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "banned_after_run_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_ban",
+            "name": "banned_after_run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "last_escape_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "last_operation_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "21a348b7b6815357c4446cd3753364f2e09e581a6535c96aa04bc1e4dfb53b1a"
+}

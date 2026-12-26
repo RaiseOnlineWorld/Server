@@ -195,3 +195,114 @@ fn the_regeneration_values_end_with_the_item() {
     wear(&mut w, p, &[]);
     assert_eq!(values(&w), (0, 0));
 }
+
+/// Phase 7 Task 38 (RE `re-p7-t38-set-proc-resolved.md`): the damage procs of a worn set are its row's
+/// `ReceiveDamageSkill*` and `CauseDamageSkill*` with their rates, each kept with the side it fires on; they end
+/// with the item. (Red Dragon Breath 30028737 at +7 has the rate 100 of 10,000.)
+#[test]
+fn the_damage_procs_come_from_the_worn_sets() {
+    use ro_game::player::stats::{DamageProc, ProcOn};
+    let row = SetBonus {
+        receive_damage_skill_player: 30_028_737,
+        receive_damage_success_rate_player: 100,
+        cause_damage_skill_monster: 30_000_001,
+        cause_damage_success_rate_monster: 800,
+        // A skill without a rate is no proc.
+        cause_damage_skill_player: 30_000_002,
+        ..SetBonus::default()
+    };
+    let (mut w, p) = crate::flow::world_with(row);
+    let procs = |w: &World| {
+        player(w, p)
+            .derived
+            .gear
+            .set
+            .damage_procs
+            .iter()
+            .copied()
+            .filter(|proc| proc.on != ProcOn::Never)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(procs(&w), [], "nothing worn yet");
+    wear(&mut w, p, &[(6, instance(2, &crate::flow::weapon(), 100))]);
+    assert_eq!(
+        procs(&w),
+        [
+            DamageProc {
+                on: ProcOn::HitByPlayer,
+                skill: 30_028_737,
+                rate: 100,
+            },
+            DamageProc {
+                on: ProcOn::HittingMonster,
+                skill: 30_000_001,
+                rate: 800,
+            },
+        ]
+    );
+    w.instance.player_mut(p).unwrap().inventory = Inventory::new();
+    wear(&mut w, p, &[]);
+    assert_eq!(procs(&w), []);
+}
+
+/// A proc skill of a pool's test rows: a 30 s cooldown, so that its stamp shows it was cast.
+fn proc_magic(id: i32) -> ro_content::MagicBase {
+    use ro_content::{CastRange, RawCastTime, RawItemGroup, RawSuccessRate};
+    use ro_protocol::enums::{EMagicEtcTypes, SkillMoral};
+    ro_content::MagicBase {
+        magic_id: MagicId(id),
+        english_name: String::new(),
+        skill_page_id: 0,
+        class: None,
+        category: None,
+        required_skill_points: 0,
+        needs_unlock: false,
+        mana_cost: 0,
+        required_item: None,
+        cast_time: RawCastTime(0.0),
+        cooldown: Duration::from_secs(30),
+        cast_range: CastRange::SelfOrWeapon,
+        target: SkillMoral::MoralEnemy,
+        special_type: EMagicEtcTypes::None,
+        first_effect_type: 3,
+        second_effect_type: 0,
+        success_rate: RawSuccessRate(100),
+        item_group: RawItemGroup(9),
+        setting: ro_content::MagicServerSetting::default(),
+    }
+}
+
+/// Phase 7 Task 38 (RE `re-p7-t38-followup2-trigger-pools.md`): a proc column below the skills' numbers names a
+/// pool of `DT_TriggerSkillPoolWithItem`; when it fires it casts ONE skill of the pool, drawn by the shares. A
+/// skill whose share is 0 is never drawn; the drawn one waits its cooldown.
+#[test]
+fn a_proc_of_a_pool_casts_a_skill_drawn_from_it() {
+    const POOL: i32 = 4;
+    const NEVER: i32 = 30_028_714;
+    const DRAWN: i32 = 30_028_726;
+    let row = SetBonus {
+        receive_damage_skill_monster: POOL,
+        receive_damage_success_rate_monster: 10_000,
+        ..SetBonus::default()
+    };
+    let (mut w, p) = crate::flow::world_with_rows(row, |builder| {
+        builder
+            .magic_def(proc_magic(NEVER), [])
+            .magic_def(proc_magic(DRAWN), [])
+            .trigger_pool_skill(POOL, 0, MagicId(NEVER), 0)
+            .trigger_pool_skill(POOL, 1, MagicId(DRAWN), 10_000)
+    });
+    wear(&mut w, p, &[(6, instance(2, &crate::flow::weapon(), 100))]);
+    let waits = |w: &World, magic: i32| {
+        player(w, p)
+            .unit
+            .combat
+            .cooldowns
+            .until(MagicId(magic), w.clock.now())
+            .is_some()
+    };
+    assert!(!waits(&w, DRAWN), "vacuum guard: nothing cast yet");
+    hit(&mut w, p, 10);
+    assert!(waits(&w, DRAWN), "the pool's skill was cast");
+    assert!(!waits(&w, NEVER), "a share of 0 is never drawn");
+}

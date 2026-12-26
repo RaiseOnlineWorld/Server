@@ -98,6 +98,8 @@ impl Instance {
             item_deps: deps.items,
             next_txn_id: 0,
             shop_purchases: Vec::new(),
+            dungeons: super::dungeon::DungeonSide::default(),
+            spins: super::spin::Spins::default(),
             npcs: NpcArena::default(),
             spawns: SpawnManager::empty(),
             tick_at: started,
@@ -108,6 +110,9 @@ impl Instance {
             parties: super::party::Parties::default(),
             quest_scripts: super::quest_scripts::ScriptHost::default(),
             quest_settings: crate::quest::rules::QuestSettings::default(),
+            duels: crate::duel::DuelBook::default(),
+            events: super::event::Events::default(),
+            bonuses: crate::event::bonus::BonusUpdate::default(),
             stalls: super::stall::Stalls::default(),
             wheel,
             killed_scripts: super::quest_kill::KilledScripts::default(),
@@ -482,6 +487,7 @@ impl Instance {
         self.start_regen_clock(UnitRef::Player(id), now);
         self.by_character.insert(character, id);
         self.parties.entered(character);
+        self.events.note_entry(character);
         self.metrics.set_players(self.players.len());
         self.file_player(id);
         Ok(id)
@@ -492,17 +498,21 @@ impl Instance {
     pub(super) fn remove_player(&mut self, id: PlayerId, reason: LeaveReason) {
         // A trade it is part of ends first, while the partner is told (Phase 4 Task 10).
         self.trade_left(id);
+        // So does a duel, while its winner can be told (Phase 7 Task 19).
+        self.duel_left(id);
         // Its pet goes with it (Phase 4 Task 13).
         self.pet_back(id);
         let Some(mut removed) = self.players.remove(id) else {
             return;
         };
+        removed.save_alive_after_the_room(reason);
         self.serials.leave(id, &removed.player.inventory);
         // Its pick-ups still waiting for their answers are settled when the answers arrive.
         self.keep_pending_pick_ups(&mut removed);
         let character = removed.character();
         self.drop_shop_purchases(character);
         self.party_player_left(&removed.player, reason);
+        self.events.note_leave(character, reason);
         self.by_character.remove(&character);
         self.metrics.set_players(self.players.len());
         // It disappears for every observer in this tick (Task 14).

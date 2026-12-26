@@ -185,7 +185,7 @@ impl Instance {
         let mut weights = [0u32; 2];
         for (own, txn) in txns.iter().enumerate() {
             let placed = self.players.get(sides[own]).ok_or(ItemTxnFailure::Stale)?;
-            if placed.is_leaving() {
+            if placed.is_leaving() || placed.player.is_detached() {
                 return Err(ItemTxnFailure::Unavailable);
             }
             let given_singles = txn.ops().iter().any(|op| {

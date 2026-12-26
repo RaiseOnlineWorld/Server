@@ -73,6 +73,9 @@ impl UdpSession {
         for call in std::mem::take(&mut self.option_calls) {
             match call {
                 OptionCall::AutoLoot(p) => self.write_controller_call(&p, zone)?,
+                OptionCall::ExternalBonus(p) => {
+                    self.write_progression_on(PawnTarget::Own, p.as_ref(), zone)?;
+                }
                 OptionCall::WalkStyle(on, p) => self.write_progression_on(on, &p, zone)?,
                 OptionCall::SystemLine(p) => self.write_social_call(&p, zone)?,
                 OptionCall::Forbidden(p) => {

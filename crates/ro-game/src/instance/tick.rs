@@ -63,10 +63,15 @@ impl Instance {
         self.pending_volleys.clear();
         self.pending_executions.clear();
         self.begin_zone_tick(now);
+        self.refresh_area_rates(now);
         self.apply(&mut effects);
         self.tell_helpers();
         self.finish_expiry_sweep(now);
+        self.serve_rewards(now);
+        self.serve_dungeons(now);
+        self.serve_spins();
         self.show_walk_styles(now);
+        self.show_sign_ins(now);
         self.show_appearances(now);
         self.show_trades();
         self.violations.flush(now);

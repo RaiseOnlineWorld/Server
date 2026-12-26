@@ -2,6 +2,8 @@
 
 K219 (2), 2026-12-22: all maps are opened. Stage 1 opened Haddar and Hagard and switched on Death Valley's monsters. This file is the preparation of stage 2: every other level of `content.zone_map`, what it has, what it lacks to be served as a plain zone, and an order. Checked on the snapshot of build 2026-12-04 and content migrations up to 0111. Dungeon and event rules stay in Phase 7; here a level only becomes servable.
 
+**Client 17.0.0 (Phase 5 Task 1c, K248, K261).** Sections 1 to 5 describe build 2026-12-04. Since content 0171 the kingdoms and castles load the renewed levels of build 2026-12-17: 1000 `L_ProteanKingdomNew` (observed), 2000 `L_LunaskarKingdomNew` (verified), 3000 `L_HaddarLighlandsNew` (verified; landing 4000 by content 0331, section 7) and 4000 `L_HagardCastleNew` (guessed, K263 (2)), all under `/Game/Maps/REMAKE/`; the older levels stay `candidate` rows without a default. Six 17.0.0 maps are World Partition levels whose cells the client streams and reports (`docs/data/tables/map_sublevel.md`). The slot and body counts of section 1 and the costs of section 5 were not counted or measured again on 17.0.0 (gap G-P5-24).
+
 ## 1. Served now
 
 | Zone | Level | Ports UDP / TCP | Monsters that spawn | Way in |
@@ -14,6 +16,8 @@ K219 (2), 2026-12-22: all maps are opened. Stage 1 opened Haddar and Hagard and 
 | 4000 Hagard Castle (new; number verified, rules guessed) | `L_HagardCastle` | 4000 / 24000 | 133, 432 | gate of Protean and Dorion, Elmorad, 59–85, 12,000 gold |
 | 5000 Narungard (T5b package 1) | `L_Narungard` | 5000 / 25000 | 0 (its one boss slot is the seasonal Santa Claus, without a row) | gate of Dorion, both nations, 1–85, 10,000 gold |
 | 3500 Arden Valley (T5b package 2) | `L_ArdenValley` | 3500 / 23500 | 7, 33 | none: a GM only |
+
+Build 2026-12-04 levels; on 17.0.0 the levels of 1000 to 4000 are the renewed ones (note at the top). Also served since this table was written: Narun Tower 19000 (`L_NarunTower`, UDP 19000 / TCP 39000, Task 5c), and closed, GM only: Exile Island 5500 and Sevenfold 7500 (endpoints 11 and 12, K271 (2) and K326) and the dungeons and arenas of section 8.
 
 Not spawned there, Phase 7: towers, portals, monuments, time bosses, the dead-spawner slots.
 
@@ -107,22 +111,22 @@ Measured on the development boot of this branch (job p5maps-green-mutants, build
 
 Two more zones add about **4 MB working set and 8 MB private memory** and schedule 432 + 432 monster bodies. The boot time is dominated by the content import (its own variance, 24 to 42 s between runs, is larger than the delta the two zones add), so opening these zones does not lengthen the boot in a measurable way. The figures come from `GetProcess` 20 s after the field slots spawned; the CPU was 16 to 31 % of one core at idle, the same with and without the two zones. Every opened zone also costs one TCP and one UDP port pair (section 1).
 
-These numbers are of the 2026-12-04 build; the 17.0.0 maps are larger (the renewed castles' grids grow, section "what to regenerate" of the report), so re-measure after the move.
+These numbers are of the 2026-12-04 build; the 17.0.0 maps are larger (the renewed castles' grids grow, section "what to regenerate" of the report), so re-measure after the move. Not re-measured yet: carried as gap G-P5-24.
 
 ## 6. Packages 0 to 2 (Task 5b, branch `phase-5/maps-stage2a`, 2026-12-23)
 
 Written, not built or run. Migrations content 0300 to 0304; endpoints in `tools/ro-import/src/seed.rs` and `docs/tools/game-servers.md`.
 
-**Package 0, the landing rule.** New column `content.zone_map.landing_level_number` (integer, NULL = the zone's own number; content 0300, `zone_map.md` decision 8, awaiting the user's approval of the column). `ZoneTable::town_points` and the start point take the points whose `LevelNumber` is the landing number of a zone that loads the level, and whose nation is the player's **or 0**. Every served zone keeps NULL and lands as before. The values are set by the package of each zone; the dungeons and arenas (packages 3 and 4) are branch `phase-5/maps-stage2b`'s. The named gate arrivals (`gate_arrival_points`) keep the exact nation.
+**Package 0, the landing rule.** New column `content.zone_map.landing_level_number` (integer, NULL = the zone's own number; content 0300, `zone_map.md` decision 8; the column approved with K270 (1)). `ZoneTable::town_points` and the start point take the points whose `LevelNumber` is the landing number of a zone that loads the level, and whose nation is the player's **or 0**. Every served zone keeps NULL and lands as before. The values are set by the package of each zone; the dungeons and arenas (packages 3 and 4) are branch `phase-5/maps-stage2b`'s. The named gate arrivals (`gate_arrival_points`) keep the exact nation.
 
 | Level | Open | Default level, zone row | Landing | Ground under the landing | Gates | Spawns and monster rows | Endpoint | Guessed | Opened for players by |
 |---|---|---|---|---|---|---|---|---|---|
 | `L_Narungard` 5000 | **yes** | baseline, verified; levels 1–85 by the gate table (0301) | own number 5000, one point per nation | every spot; `PlayerTown_2` (El Morad) is lifted, terrain up to 57 cm above it | in: both Dorion gates (1–85, 10,000 gold); out: 5 gates, to Dorion (4), the own kingdom (2) and Narun Tower (3) | none spawn: the seasonal Santa Claus 62005 keeps no row until his event | 8, UDP 5000 / TCP 25000 | port; levels 1–85; the level's rules (fight of the nations, player kill zone) | open now |
 | `L_ArdenValley` 3500 | **yes**, GM only | baseline, verified; levels 50–65 by the gate table (0302) | 21 (0302) | every spot; the points lie 4 to 7 m above the ground | none in; out: 2 gates, to Dorion and the own kingdom | 7 field slots, 33 bodies, rows of content 0037; 26 towers and the monument (Nation Crystal 65001) stay off | 9, UDP 3500 / TCP 23500 | port; levels; landing; the level's rules | a gate somewhere: none in the client (the official way in is unknown) |
-| `L_JailIsland` 5500 Exile Island | no (closed) | baseline, guessed number | 21 (0303) | every spot | none in or out | none | none; 11 (K271 (2)), UDP 5500 / TCP 25500 | number; landing; port | Phase 8 Q15 (the GM's jail) |
-| `L_SevenFold` 7500 | no (closed) | baseline, verified | 21 (0304); its four Death Valley copies (6000) are not used | every spot | none in; out: 2 gates, to Dorion and the own kingdom | 47 field slots, 47 bodies once served; 8 new rows 84001–84008 (0304, `npc_stat.md` §9, level 88 by rule r1z); 37 towers stay off | none; 12 (K271 (2)), UDP 7500 / TCP 27500 | all monster values; landing; port | Phase 7 (the world event) |
+| `L_JailIsland` 5500 Exile Island | no (closed) | baseline, guessed number | 21 (0303) | every spot | none in or out | none | none; 11 (K271 (2), K326), UDP 5500 / TCP 25500 | number; landing; port | Phase 8 Q15 (the GM's jail) |
+| `L_SevenFold` 7500 | no (closed) | baseline, verified | 21 (0304); its four Death Valley copies (6000) are not used | every spot | none in; out: 2 gates, to Dorion and the own kingdom | 47 field slots, 47 bodies once served; 8 new rows 84001–84008 (0304, `npc_stat.md` §9, level 88 by rule r1z); 37 towers stay off | none; 12 (K271 (2), K326), UDP 7500 / TCP 27500 | all monster values; landing; port | Phase 7 (the world event) |
 
-**Tests** (written, never run): `ro-content::phase5_zones` module `maps` (default levels, the levels of the gate table, `narungard_and_arden_valley_are_open`, the landing numbers, `every_package_level_boots_with_ground_and_its_spawns`, ground under every landing spot, the gates in and out, Sevenfold's rows recomputed); `ro-content` unit tests of the landing rule (`zone.rs`); `ro-game::zone_setup_db` (Narungard and Arden Valley among the served zones, `the_closed_zones_build_their_world`); `ro-server::zones_boot` (ten endpoints); `ro-import::game_server_seed` (seed rows 8 and 9, the documented rows of both sections); `ro-import::group_14f` (the new column). The plan's `a_closed_zone_refuses_a_gate_and_a_teleport`, `a_gm_reaches_a_closed_zone` and `a_provisional_zone_number_never_reaches_the_wire` belong to stage 2b, which owns the closed-zone switch.
+**Tests** (written, never run): `ro-content::phase5_zones` module `maps` (default levels, the levels of the gate table, `narungard_and_arden_valley_are_open`, the landing numbers, `every_package_level_boots_with_ground_and_its_spawns`, ground under every landing spot, the gates in and out, Sevenfold's rows recomputed); `ro-content` unit tests of the landing rule (`zone.rs`); `ro-game::zone_setup_db` (Narungard and Arden Valley among the served zones, `the_closed_zones_build_their_world`); `ro-server::zones_boot` (ten endpoints); `ro-import::game_server_seed` (seed rows 8 and 9, the documented rows of both sections); `ro-import::group_14f` (the new column). The plan's `a_closed_zone_refuses_a_gate_and_a_teleport` (written as `a_closed_zone_refuses_a_gate`: the gate is the only player-made cross-zone move so far), `a_gm_reaches_a_closed_zone` and `a_provisional_zone_number_never_reaches_the_wire` belong to stage 2b, which owns the closed-zone switch.
 
 ## 7. Client 17.0.0 (build 2026-12-17) for these four levels
 
@@ -176,9 +180,11 @@ Written, not built (K225). Packages 0 to 2 are on `phase-5/maps-stage2a`; the sp
 
 Sevenfold 7500 and Exile Island 5500 are package 2's, but their rows of `zone_entry_closed` are in content 0310 (Phase 7 Task 22 and Phase 8 Q15).
 
+**Exile Island and Sevenfold are served (K326, 2026-12-25).** The applied migrations 0303 and 0304 say the two zones "get no endpoint in the development rows"; that comment is superseded: the seed serves them, closed, on the development endpoints 11 and 12, and K271 (2), which names "the 13 closed zones", is read as covering them too. The migrations stay as they are (R-DATA-3).
+
 **Provisional numbers (package 6).** `ZoneId::is_provisional` (negative); `wire_zone_number` returns `None` for one, so no 0x35, channel list or transfer can carry it; `ZoneSetup::from_content` refuses one (`ZoneSetupError::Provisional`); the boot refuses an endpoint row naming a zone below 1 (the database did already). The landing values are written so that the zone works as soon as it is renumbered.
 
 **Monster stats.** Only Balrog spawns, so only Balrog gets a row (content 0311, the rule of `npc_stat.md` §7 with K244's attack and defence). The monsters of the dungeon and event-room spawners get theirs with the difficulty rule of Phase 7 Task 11a: their level is the difficulty's, which one row cannot hold (G-P5-20). Drops need no migration: `ro-import copy-drops` gives every monster its client list with the K172 placeholder chances.
 
-**Package 5, Narun Tower after T5c (level streaming leftovers).** The catalog rows of the three visibility messages are `impl = "implemented"` (T5c's `zone/streaming.rs`); the three streaming orders stay `impl = "none"` with the reason in their source until the `never_sent` key of `phase-8/t3-login-limits` exists. Still open (G-P5-22): the floor gates are a seed, not an import (export v7); no off-ground list of the tower; no capture of the tower. Nothing of T5c is duplicated here.
+**Package 5, Narun Tower after T5c (level streaming leftovers).** The catalog rows of the three visibility messages are `impl = "implemented"` (T5c's `zone/streaming.rs`); the three streaming orders stay `impl = "none"` with the reason in their source until the `never_sent` key of `phase-8/t3-login-limits` exists. Still open (G-P5-22): the floor gates are a seed, not an import, and were not checked against the 17.0.0 level file; the tower's off-ground rows (b931a778d) were computed by a script and never confirmed by a run; no capture of the tower. Nothing of T5c is duplicated here.
 

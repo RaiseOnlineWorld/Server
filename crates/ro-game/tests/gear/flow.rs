@@ -82,7 +82,15 @@ pub fn world() -> (World, PlayerId) {
 
 /// [`world`] whose weapon carries `row`.
 pub fn world_with(row: SetBonus) -> (World, PlayerId) {
-    let mut w = World::new(builder_with(row), 7);
+    world_with_rows(row, |builder| builder)
+}
+
+/// [`world_with`] with the rows `rows` adds to the content.
+pub fn world_with_rows(
+    row: SetBonus,
+    rows: impl FnOnce(ContentBuilder) -> ContentBuilder,
+) -> (World, PlayerId) {
+    let mut w = World::new(rows(builder_with(row)), 7);
     let p = w.add_player(ME, 300.0);
     (w, p)
 }

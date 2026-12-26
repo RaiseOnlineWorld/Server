@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT event_run_id FROM game.lucky_draw_round\n         WHERE event_run_id = $1 AND sales_closed_at IS NULL FOR SHARE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_run_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.lucky_draw_round",
+            "name": "event_run_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "60ebc6abc72604fb009ba63d7b5bc081cebcfa3fcd2abf76b794c89a10281410"
+}

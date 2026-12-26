@@ -487,8 +487,8 @@ fn a_turn_gives_its_item_once_however_it_ends() {
         let of = items.iter().filter(|(_, item, _)| *item == HERB);
         let gathered = of.map(|(_, _, n)| *n).sum::<u32>();
         assert_eq!(gathered == 0, nothing, "{end:?}: {gathered}");
-        // One turn, and two pieces of it on the one roll in 10,001.
-        assert!(gathered <= 2, "{end:?}: {gathered}");
+        // One turn: 1 to 3 pieces (K298 (2)), twice that on the one roll in 10,001.
+        assert!(gathered <= 6, "{end:?}: {gathered}");
         cases += 1;
     }
     assert_eq!(cases, 7, "vacuum guard");

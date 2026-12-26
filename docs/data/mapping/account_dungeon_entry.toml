@@ -1,0 +1,32 @@
+target = "game.account_dungeon_entry"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new. The official text counts dungeon entries per account (K229 (1)); the client's struct Dungeon_Characters_Info has the zone and the counter, not the day (Phase 7 plan P2)"
+origin = "SDK Dungeon_Characters_Info (PlayerControllerNative.DungeonCharacterInfoDb)"
+
+[[column]]
+target = "account_id"
+ty = "bigint"
+note = "Whose entries (foreign key to game.account)"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+original = "ZonePort"
+note = "Dungeon (foreign key to content.dungeon)"
+
+[[column]]
+target = "counted_day"
+ty = "integer"
+note = "The dungeon day of the last entry, days since 1970-01-01; a day begins at the dungeon reset (12:00 Turkish time, K226 (1)). Never goes back"
+
+[[column]]
+target = "entry_count"
+ty = "integer"
+original = "counter"
+note = "Entries used on that day. Basis: meaning inferred, as in character_dungeon_entry"
+
+[[column]]
+target = "updated_at"
+ty = "timestamptz"
+note = "When the last entry was taken or given back"

@@ -143,3 +143,7 @@ By name the official server opens three actors of a World Partition level: `Chat
 3. `AreaTypeIdentity` of the fishing areas has no column; the new `FISH_*` tables need a design and the approval of the user once a dump shows them.
 4. Tests with the old level paths: `ro-content` (`gate.rs`, `phase2_zones.rs`, `phase3_npc_magic_real.rs`, `phase5_zones.rs`), `ro-game` (`tests/common/mod.rs`, `zone_setup_db.rs`), `ro-server` (`zones_boot.rs`): changed with the move of 0171 (Phase 5 Task 1c).
 5. Gathering nodes open as spawned actors under 17.0.0 (fact `udp.gathering_node.placed_is_spawned`, archetype `Default__<X>_C` of the node's class in `/Game/MMO/MMOObje/MineObjects`), built in Phase 5 Task 1c (`docs/phase-5/re-gathering.md` section 1a).
+
+## Dungeon levels (2026-12-25)
+
+The dungeon window reads `DT_DungeonInfoDB`; the port is the zone number and the difficulty does not change it. The levels each port loads, read live from the 17.0.0 client, are in `docs/phase-9/re-p9-dungeon-window-zone-level.md`: 17000 `L_SwampDungeon`, 8500 `L_Svaland`, 16500 `L_LavaDungeon`, 17500 `L_AbondenersCaveDungeon`, 9000 `L_KalebDungeon`, 8000 `L_ClanBoss`, 2500 `L_ClanBoss_5v5`. 15000 Land of Despair and 15500 Dragon's Lair have no cooked level in the client paks (P9-340).

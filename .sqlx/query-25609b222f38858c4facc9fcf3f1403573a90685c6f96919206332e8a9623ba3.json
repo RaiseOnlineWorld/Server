@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.nation, c.name,\n                      (extract(epoch FROM e.reign_ends_at) * 1000000)::int8 AS \"until!\"\n               FROM game.king_election e\n               JOIN game.character c ON c.character_id = e.elected_character_id\n               WHERE e.closed_at IS NOT NULL AND c.deleted_at IS NULL\n               ORDER BY e.reign_starts_at DESC, e.nation LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.king_election",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "until!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "25609b222f38858c4facc9fcf3f1403573a90685c6f96919206332e8a9623ba3"
+}

@@ -30,8 +30,8 @@ Both are client→server exec-thunks (the **bodies run server-side / behind the 
 ## The two vtable bodies — RESOLVED (vtables read live, 2026-12-21)
 
 RTTI is Themida-stripped (no class-name strings), so the C++ vtable base came from a **live read of an instance's first qword** (fixed `0x149Exxxxx` addresses; module base is fixed `0x140000000`):
-- **`MMOPlayerController_C` (→ `PlayerControllerNative`) C++ vtable = `0x149EC3460`** (read from live PC @0x7FF33F246800).
-- **`SocialSystemNativeComponet` C++ vtable = `0x149F099A8`** (read from `Default__SocialSystemNativeComponet` @0x7FE8DE7CF940; CDO vtable = class vtable).
+- **`MMOPlayerController_C` (→ `PlayerControllerNative`) C++ vtable = `0x149EC3460`** (read from live PC).
+- **`SocialSystemNativeComponet` C++ vtable = `0x149F099A8`** (read from `Default__SocialSystemNativeComponet`; CDO vtable = class vtable).
 
 (Note: the RPC exec-thunks also appear in a separate `.rdata` **native-function registration table** of (code,data) pairs around `0x149EB8xxx`/`0x149F0Axxx` — that is *not* the C++ vtable; don't confuse the two.)
 

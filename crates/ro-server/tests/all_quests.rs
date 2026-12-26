@@ -38,7 +38,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use ro_server::quest_scripts::load_quest_scripts;
-use ro_util::SystemClock;
+use ro_util::{ItemId, SystemClock};
 use verdict::{CHRISTMAS, DUNGEONS, EVENT_NPC};
 
 /// The build, its scripts and what its data holds. Client 17.0.0 has its own test: `all_quests_17.rs`.
@@ -109,6 +109,49 @@ async fn every_quest_pays_once_from_the_accept_to_a_relog() {
         failures.join("\n")
     );
     assert_eq!((finished, refused), (QUESTS - 1, 1), "every quest ran");
+}
+
+/// K298 (2): an item that a quest asks for and nothing else uses comes from gathering by a chance. In the nodes
+/// of the build these are the herbs, shells and mushrooms of the collecting quests; the cooking materials, the
+/// worm and the stone of the same nodes are ordinary items (`docs/data/quest-item-sources.md` section 3).
+#[tokio::test]
+async fn the_gathered_quest_items_are_the_herbs_of_the_collecting_quests() {
+    let (_db, content) = content::official(&BUILD).await;
+    let gathered: BTreeSet<ItemId> = content
+        .gathering
+        .all_nodes()
+        .flat_map(|(_, node)| node.tools.iter())
+        .flat_map(|entry| entry.drops.iter().filter_map(|drop| drop.item))
+        .collect();
+    let quest: BTreeSet<i32> = gathered
+        .iter()
+        .filter(|item| content.gathering.is_quest_item(**item))
+        .map(|item| item.0)
+        .collect();
+    let herbs = [
+        616_100_000,
+        616_200_000,
+        616_300_000,
+        616_400_000,
+        616_500_000,
+        616_600_000,
+        616_800_000,
+        616_900_000,
+        617_000_000,
+    ];
+    assert_eq!(quest, BTreeSet::from(herbs));
+    // Potato, Tomato, Carrot, Meat, Worm, Stone.
+    for item in [
+        650_005_020,
+        650_005_030,
+        650_005_040,
+        650_008_010,
+        650_007_010,
+        389_043_000,
+    ] {
+        assert!(gathered.contains(&ItemId(item)), "{item} is gathered");
+        assert!(!content.gathering.is_quest_item(ItemId(item)), "{item}");
+    }
 }
 
 /// An offered quest that nobody can finish fails here, and so does an entry of the list that waits for

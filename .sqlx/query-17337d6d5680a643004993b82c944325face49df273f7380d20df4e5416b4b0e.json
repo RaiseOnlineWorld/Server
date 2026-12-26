@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.character_id FROM game.character_event_reward AS r\n                 WHERE r.event_room_run_id = $1 AND NOT EXISTS (\n                     SELECT FROM game.pending_reward AS p\n                     WHERE p.character_id = r.character_id AND p.source_kind = 'event_room'\n                       AND p.source_id = $1 AND p.held_until IS NOT NULL)\n                 ORDER BY r.character_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_reward",
+            "name": "character_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "17337d6d5680a643004993b82c944325face49df273f7380d20df4e5416b4b0e"
+}

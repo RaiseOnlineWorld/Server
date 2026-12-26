@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT h.nation, h.character_id, h.note AS \"note!\"\n             FROM game.king_title_holder h\n             JOIN game.character c ON c.character_id = h.character_id\n             WHERE h.title_id = $1 AND h.note IS NOT NULL\n               AND c.deleted_at IS NULL AND c.nation = h.nation\n             ORDER BY h.nation",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.king_title_holder",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.king_title_holder",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "note!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.king_title_holder",
+            "name": "note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int2"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "a7181d7a4c77deca2842a3820f7ece657c033dcc986f99fa95c17977a6109e3c"
+}

@@ -168,6 +168,100 @@ fn a_level_without_teleport_skills_refuses_the_jump_to_a_friend_and_allows_a_bli
     }
 }
 
+/// The Phase 5 close audit B-13: the ban reads the level the instance serves (its zone net's, K306), not
+/// the zone's default level. Here the zone's default level is L_Dorion, which allows teleport skills, and
+/// the instance serves another level of the zone that forbids them (as zone 18000 will serve `L_SnowBall`,
+/// Phase 7 Task 17).
+#[test]
+fn the_ban_reads_the_level_the_instance_serves_not_the_zones_default() {
+    const SERVED: &str = "/Game/Maps/Deathmatch/MAP/L_SnowBall";
+    for (served, refused) in [(SERVED, true), (crate::common::DORION_LEVEL, false)] {
+        let mut t = Types::with_content(vec![rows::friend_teleport()], None, |builder| {
+            builder.level_without_teleport_skills("L_SnowBall")
+        });
+        let friend = t.friend(8, 5000.0);
+        t.w.instance.set_zone(served_setup(served)).unwrap();
+        t.give(0, rows::FRIEND_TELEPORT_USE, 1);
+        let from = t.me().position;
+        let actor = t.player(friend).actor_id.get();
+        t.send(targeted(
+            CASTING,
+            rows::FRIEND_TELEPORT,
+            actor,
+            ReplicationType::PlayerRep,
+        ));
+        if refused {
+            assert_eq!(t.me().position, from, "no jump in {served}");
+            assert_eq!(t.count(rows::FRIEND_TELEPORT_USE), 1, "nothing charged");
+        } else {
+            assert_eq!(
+                t.me().position,
+                t.player(friend).unit.position,
+                "vacuum guard: the default level allows it"
+            );
+        }
+    }
+}
+
+/// K350 (the user's official play): Friend Teleport works on every ordinary PvP and PvE map and is refused only
+/// in a special event zone (the zone's event flag, `is_event_zone`, guessed as the switch), before any charge.
+#[test]
+fn friend_teleport_is_refused_only_in_an_event_zone() {
+    for event_zone in [true, false] {
+        let mut t = Types::with_content(vec![rows::friend_teleport()], None, |builder| builder);
+        let friend = t.friend(8, 5000.0);
+        let mut setup = served_setup(crate::common::DORION_LEVEL);
+        setup.is_event_zone = event_zone;
+        t.w.instance.set_zone(setup).unwrap();
+        t.give(0, rows::FRIEND_TELEPORT_USE, 1);
+        let from = t.me().position;
+        let actor = t.player(friend).actor_id.get();
+        t.send(targeted(
+            CASTING,
+            rows::FRIEND_TELEPORT,
+            actor,
+            ReplicationType::PlayerRep,
+        ));
+        if event_zone {
+            assert_eq!(t.me().position, from, "no jump in an event zone");
+            assert_eq!(t.count(rows::FRIEND_TELEPORT_USE), 1, "nothing charged");
+        } else {
+            assert_eq!(
+                t.me().position,
+                t.player(friend).unit.position,
+                "vacuum guard: an ordinary zone allows it"
+            );
+        }
+    }
+}
+
+/// A zone net of Dorion's zone that serves the level `level_path`.
+fn served_setup(level_path: &str) -> ro_game::zone::world_actors::ZoneSetup {
+    ro_game::zone::world_actors::ZoneSetup {
+        zone: ro_util::ZoneId(crate::common::DORION),
+        zone_name: "Dorion".to_owned(),
+        channel: 1,
+        channel_rules: ro_game::world::ChannelRules::default(),
+        is_event_zone: false,
+        level_path: level_path.to_owned(),
+        world_settings: None,
+        level_actors: Vec::new(),
+        npc_actor_ids: ro_game::instance::ActorIdRange {
+            first: 257,
+            last: 999,
+        },
+        spawned_actor_ids: ro_game::instance::ActorIdRange {
+            first: 1_000_000,
+            last: 1_000_999,
+        },
+        game_state: ro_protocol::udp::SocialGameStateCRep::default(),
+        game_state_fields: ro_protocol::rep::FieldMask::empty(),
+        world_time_at_start_s: 0.0,
+        elapsed_at_start_s: 0,
+        netguids: ro_net_ue::NetGuidCache::new(),
+    }
+}
+
 /// The party warps (Phase 6 Task 7b) without another member of the party: `Recall` has nobody to send,
 /// `Teleport` at the caster itself nobody to bring. Both are refused before any charge, the cast bar does
 /// not open, and the refusal names its reason. (With a party: `party.rs`.)

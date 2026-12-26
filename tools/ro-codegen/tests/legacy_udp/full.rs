@@ -23,23 +23,26 @@ fn full_counts() {
     let c = load_after_full_import();
     assert_eq!(
         c.rpcs.iter().filter(|r| r.direction == Dir::C2S).count(),
-        359 + 7 // seven of the calls of client build 2026-12-17
+        359 + 7 + 1 // seven of the calls of client build 2026-12-17, Server_PossesRiverSlot of 2026-12-23
     );
     assert_eq!(c.rpcs.iter().filter(|r| r.implemented_in_node).count(), 31);
     // 847 RPCs of the class net caches, plus the one ChatAreaMaradon_C takes from its parent, plus
     // the two server-to-portal beacon records written by hand in Phase 2 Task 16b
     // (`rpcs/mmo_online_beacon_client_server.toml`), which have no net cache index.
     // Client build 2026-12-17 brought 17 more, written by hand; this build has no index for them. Phase 6
-    // Task 17 wrote the hired merchant's own call, MerchantProxy_C.MultiCastPazarPreview
-    // (`rpcs/merchant_proxy_c.toml`), whose index this build's layer derives.
-    assert_eq!(c.rpcs.len(), 850 + 17 + 1);
+    // Task 17 wrote the one RPC of the hired merchant's own class, MerchantProxy_C.MultiCastPazarPreview, from
+    // the client file (commit ea87eb0ee); its index in this build is derived from its parent's net cache.
+    // Client build 2026-12-23 (17.0.1) brought two more, written by hand from its object dump:
+    // Client_PossesRiverMessage and Server_PossesRiverSlot.
+    assert_eq!(c.rpcs.len(), 850 + 17 + 1 + 2);
     let (beacon, cached): (Vec<_>, Vec<_>) = c
         .rpcs
         .iter()
         .partition(|r| r.class == "MMOOnlineBeaconClientServer");
     assert_eq!(beacon.len(), 2);
     assert!(beacon.iter().all(|r| r.index.is_none()));
-    assert_eq!(cached.iter().filter(|r| r.index.is_none()).count(), 17);
+    // The 17 of 2026-12-17 and the 2 of 2026-12-23 have no index in this build.
+    assert_eq!(cached.iter().filter(|r| r.index.is_none()).count(), 17 + 2);
     // 11 imported classes and the 11 written by hand (see HAND_WRITTEN): in Phase 1 the generic
     // `Actor` RepLayout (G-P1-02) and the four classes the server exports by path (G-P1-06), in
     // Phase 3 Task 17 the spawned NPCs' `BP_NPC_Base_C` and the loot box `DropBox_C`, in Phase 4
@@ -151,9 +154,11 @@ fn full_counts() {
     // which leaves 29. Phase 5 typed AddInfoLogWindow.LogString as ftext_source (its bytes are in the
     // engine source, commit 7262cd0b), which leaves 28, and Phase 5 Task 1 typed
     // UpdateCompletedQuestInfo.CompletedQuestsData as array:struct:QuestStatusCPP (commit 1f43e2c9),
-    // which leaves 27. Phase 6 typed eight more (the array element types of Task 2 for the party, friend,
-    // clan, server list and damage meter calls, from the SDK; commit 3a8d36b93), which leaves 19.
-    assert_eq!(untyped_bp.len(), 19, "{untyped_bp:#?}");
+    // which leaves 27. Phases 6 and 7 typed the parameters of their records since (the parties, the clans, the
+    // market, the events), which leaves the nine of p7-test14: SendSkillPoint.SkillPoint,
+    // ClientPartyListTarget.Level, ServerPartyListTarget.Level, GlobalMessageClinet.MessageLog, LootError.Failed,
+    // UpdateInventoryBanka.ItemsArray, GiftWidget.Gift and RoomType, Update_DM_LeaderBoard.LeaderBoard.
+    assert_eq!(untyped_bp.len(), 9, "{untyped_bp:#?}");
     // The engine declares the movement bytes uint8: plain and established (udp-fixes.toml).
     let mv = c
         .rpcs
@@ -170,8 +175,8 @@ fn full_counts() {
         (RepTy::Int(ro_codegen::model::IntTy::U8), None)
     );
     // Build values are no constants (R-PROTO-11): the constants importer finds none, so its file
-    // holds no record. The 98 constants of the catalog are written by hand: 44 of the UDP packet
-    // layer (catalog/udp/packet.toml, Phase 1 Task 8, commit e0cc9c0) and the 54 TCP frame kinds
+    // holds no record. The 101 constants of the catalog are written by hand: 44 of the UDP packet
+    // layer (catalog/udp/packet.toml, Phase 1 Task 8, commit e0cc9c0) and the 57 TCP frame kinds
     // (catalog/tcp/frame_types.toml, K94 P3; Phase 2 added s2c 0x38, commit 6473578, Task 25,
     // s2c 0x24, commit 9eebb93, Task 23, and s2c 0x27/0x27, Task 29; Phase 3 Task 19 added s2c
     // 0x30/0x01 and 0x30/0x00, commit b3b1636; Phase 3 Task 22 added s2c 0x29/0x01, 0x29/0x03,
@@ -179,14 +184,11 @@ fn full_counts() {
     // 0x81/0x03, Task 28 s2c 0x23, 0x11 and 0x08/0x03, Task 25b s2c 0x21, the final review s2c 0x26,
     // commit 519716ce; Phase 4 Task 23 added s2c 0x10 and 0x16, Task 13 s2c 0x33,
     // Task 35 s2c 0x27/0x29, Task 33 s2c 0x83, commit 5374f8155, Task 38c s2c 0x25/0x02, commit
-    // fcbd5d0e5; Phase 5 Task 7 added TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET, commit 4592c4c78, and Task 3
-    // TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE and _SUCCESS, s2c 0x40/0x00 and 0x40/0x01, commit
-    // 206edcf91; Phase 6 Task 10 added TCP_FRAME_TYPE_CLAN_MEMBERSHIP_SET, s2c 0x27/0x17, commit 2f979327d,
-    // Task 8 TCP_FRAME_TYPE_PARTY_SEEKING_SET, s2c 0x27/0x30, commit a7a6b3ef7, Task 14
-    // TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE, s2c 0x84/0x06, commit 582f698af, and Task 7
-    // TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL, s2c 0x08/0x04, commit f7222567f, and
-    // TCP_FRAME_TYPE_PARTY_TARGET_SET, s2c 0x27/0x31, commit 56349f543); a value that varies by build is
-    // `per_build` and lives in the build layer (validated below).
+    // fcbd5d0e5); Phase 5 Task 7 the party's s2c 0x27 membership and seeking records (commit 4592c4c78) and Task 3
+    // the two rune socket results (206edcf91), Phase 6 the clan's membership record (2f979327d), the merchant
+    // state 0x84/0x06 (fef75ae50) and Task 7 the party's 0x08/0x04 member skill removal (f7222567f) and 0x27/0x31
+    // target (56349f543), Phase 7 the event notice, its score and the squad signal (71b08c571, aeaf1621a): 57; a
+    // value that varies by build is `per_build` and lives in the build layer (validated below).
     let constants_file = std::fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog/udp/constants.toml"),
     )
@@ -195,7 +197,7 @@ fn full_counts() {
         !constants_file.contains("[[constant]]"),
         "build values are no constants (R-PROTO-11)"
     );
-    assert_eq!(c.constants.len(), 44 + 54);
+    assert_eq!(c.constants.len(), 44 + 57);
     let errors: Vec<_> = validate(&c)
         .into_iter()
         .filter(|f| f.severity() == Severity::Error)
@@ -228,7 +230,7 @@ const HAND_WRITTEN: [&str; 15] = [
     "classes/pet_c.toml",
     // The gathering nodes (Phase 5 Task 15b): in no table of the prototype.
     "classes/native_object_base_actor_c.toml",
-    // The hired merchant (Phase 6 Task 17): in no capture either.
+    // The hired merchant (Phase 6 Task 17): in no table of the prototype either.
     "classes/merchant_proxy_c.toml",
     "rpcs/merchant_proxy_c.toml",
 ];

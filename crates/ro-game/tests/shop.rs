@@ -354,15 +354,9 @@ impl Shop {
 
     /// The NetGUID of the level actor `name` in the instance's cache.
     fn guid_of(&self, name: &str) -> NetGuid {
-        let cache = self.h.instance.zone().unwrap().netguids();
-        (1..=100_000u64)
-            .map(NetGuid)
-            .find(|guid| {
-                cache
-                    .lookup(*guid)
-                    .and_then(|object| object.path.as_ref())
-                    .is_some_and(|path| path.name.to_text().ok().as_deref() == Some(name))
-            })
+        // Its NetGUID: a dynamic one where the build spawns the level's NPCs (client 17.0.0).
+        let zone = self.h.instance.zone().unwrap();
+        zone.level_actor_guid(name)
             .unwrap_or_else(|| panic!("{name} is not in the cache"))
     }
 

@@ -15,7 +15,7 @@ use ro_protocol::enums::{PlayerResHpType, ReplicationType};
 use ro_protocol::matrix::{self, Impl};
 use ro_protocol::nmt::{ActorChannelFailure, NmtMessage};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
-use ro_protocol::rpcs::mmo_player_state_c as ps;
+use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::tcp::{ActorResHpTypeUpdate, PingKeepalive};
 use ro_protocol::wire_dump::{
     Body, Flow, HEX_CAP, Outcome, Peer, RpcObject, WireDump, WireEvent, WireReceiver, WireTap,
@@ -184,22 +184,28 @@ fn a_stub_reply_is_one_rpc_out_line() {
     assert_eq!(line, expected);
 }
 
-/// K120: the event status map's struct has a field naming players, and its OUT line still carries
-/// its parameters and hex (nothing is held back).
+/// K120: the death notice names players, and its OUT line still carries its parameters and hex (nothing is
+/// held back). It is not built yet (phase 8): an implemented record is not logged at all, as the event status
+/// map, this test's record until Phase 7 built it, is not any more.
 #[test]
 fn a_reply_that_may_name_other_players_carries_its_hex() {
     let (tap, rx) = tap();
     let (data, bits) = bits_of(|w| {
-        ps::ClientRecvEventStatusMapParams {
-            client_events_status: Some(Vec::new()),
+        pawn::ClinetDeatNoticeParams {
+            deat_player_name: Some(FString::new("Dead")),
+            killer_actor: Some(FString::new("Killer")),
+            location: None,
+            deat_nation: None,
+            killer_nation: None,
+            dead_notice_type: None,
         }
         .encode(w)
         .unwrap();
     });
     tap.rpc(
         Flow::Out,
-        "MMOPlayerState_C",
-        "ClientRecvEventStatusMap",
+        "ModularPlayerCharacter_C",
+        "ClinetDeatNotice",
         None,
         RpcObject::Actor,
         Outcome::Sent,
@@ -209,12 +215,12 @@ fn a_reply_that_may_name_other_players_carries_its_hex() {
     let line = format_event(&only_event(&rx));
     assert!(
         line.starts_with(
-            "[RPC-OUT rec=rpc:MMOPlayerState_C.ClientRecvEventStatusMap impl=stub phase=7 "
+            "[RPC-OUT rec=rpc:ModularPlayerCharacter_C.ClinetDeatNotice impl=none phase=8 "
         ),
         "{line}"
     );
     assert!(
-        line.contains(" outcome=sent class=MMOPlayerState_C object=actor "),
+        line.contains(" outcome=sent class=ModularPlayerCharacter_C object=actor "),
         "{line}"
     );
     assert!(line.contains(" params="), "{line}");

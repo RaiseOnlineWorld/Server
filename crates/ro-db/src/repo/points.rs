@@ -11,6 +11,10 @@
 //! adds, a delta of an earlier period is dropped, so a late save cannot bring last month back. A delta
 //! without action points leaves them and their day alone, unless it says that the month began
 //! ([`PointDelta::brings_month`]): then what is stored of an earlier month ends with it.
+//!
+//! **The battle points of the month** belong to a season (`game.ranking_period`, Phase 7 Task 25), whose end
+//! sets them to 0. A delta of an earlier season leaves them alone, so a save from before the end cannot bring
+//! them back ([`PointDelta::season`]).
 
 use jiff::civil::Date;
 use ro_util::CharacterId;
@@ -49,6 +53,9 @@ pub struct PointDelta {
     pub period: PointPeriod,
     /// The stored action points are brought into `period` even when none were earned.
     pub brings_month: bool,
+    /// The season `battle_points_monthly` was earned in (`game.ranking_period`); `None` = not known: added to
+    /// whatever season is stored.
+    pub season: Option<i64>,
 }
 
 impl PointDelta {
@@ -60,6 +67,7 @@ impl PointDelta {
             action_points: 0,
             period,
             brings_month: false,
+            season: None,
         }
     }
 
@@ -79,14 +87,41 @@ impl PointDelta {
     pub fn then(self, newer: Self) -> Self {
         let same_month = self.period.starts == newer.period.starts;
         let action_points = if same_month { self.action_points } else { 0 };
+        let is_older_season = self.season.is_some() && self.season < newer.season;
+        let monthly = if is_older_season {
+            0
+        } else {
+            self.battle_points_monthly
+        };
         Self {
             battle_points: self.battle_points.saturating_add(newer.battle_points),
-            battle_points_monthly: self
-                .battle_points_monthly
-                .saturating_add(newer.battle_points_monthly),
+            battle_points_monthly: monthly.saturating_add(newer.battle_points_monthly),
             action_points: action_points.saturating_add(newer.action_points),
             period: newer.period,
             brings_month: self.brings_month || newer.brings_month,
+            season: self.season.max(newer.season),
+        }
+    }
+
+    /// The monthly battle points of a row that holds `points` of the season `stored` after this delta: those of
+    /// an earlier season are gone, and a delta of an earlier season adds none. The rule of [`add`] for the memory
+    /// repository.
+    pub(super) fn monthly_after(&self, points: i64, stored: Option<i64>) -> i64 {
+        let given = self.battle_points_monthly;
+        match self.season.zip(stored) {
+            _ if given == 0 => points,
+            Some((mine, held)) if mine < held => points,
+            Some((mine, held)) if mine > held => given.max(0),
+            _ => points.saturating_add(given).max(0),
+        }
+    }
+
+    /// The season of the row after this delta.
+    pub(super) fn season_after(&self, stored: Option<i64>) -> Option<i64> {
+        if self.battle_points_monthly == 0 {
+            stored
+        } else {
+            stored.max(self.season)
         }
     }
 
@@ -161,7 +196,13 @@ async fn write(
     sqlx::query!(
         "UPDATE game.character SET
              loyalty = GREATEST(loyalty + $2::int8, 0),
-             loyalty_monthly = GREATEST(loyalty_monthly + $3::int8, 0),
+             loyalty_monthly = CASE
+                 WHEN $3::int8 = 0 OR $9::int8 < loyalty_period_id THEN loyalty_monthly
+                 WHEN $9 > loyalty_period_id THEN GREATEST($3, 0)
+                 ELSE GREATEST(loyalty_monthly + $3, 0) END,
+             loyalty_period_id = CASE
+                 WHEN $3::int8 = 0 THEN loyalty_period_id
+                 ELSE GREATEST(loyalty_period_id, $9::int8) END,
              action_points = CASE
                  WHEN NOT $8::bool THEN action_points
                  WHEN action_points_reset_day >= $7::text::date THEN action_points
@@ -179,6 +220,7 @@ async fn write(
         delta.period.starts.to_string(),
         delta.period.ends.to_string(),
         in_month,
+        delta.season,
     )
     .execute(tx)
     .await
@@ -252,6 +294,7 @@ mod tests {
             action_points: 8,
             period: december(30),
             brings_month: false,
+            season: Some(3),
         };
         let newer = PointDelta {
             battle_points: -30,
@@ -264,6 +307,7 @@ mod tests {
             action_points: 12,
             period: december(31),
             brings_month: false,
+            season: Some(3),
         };
         assert_eq!(older.then(newer), both);
         let (starts, ends) = (date(2027, 1, 1), date(2027, 2, 1));
@@ -282,6 +326,33 @@ mod tests {
             ..PointDelta::none(january)
         };
         assert!(!began.is_empty() && began.then(PointDelta::none(january)).brings_month);
+    }
+
+    #[test]
+    fn monthly_points_belong_to_one_season() {
+        let of = |season, monthly| PointDelta {
+            battle_points: monthly,
+            battle_points_monthly: monthly,
+            season,
+            ..PointDelta::none(december(10))
+        };
+        assert_eq!(of(Some(3), 5).monthly_after(50, Some(3)), 55);
+        assert_eq!(of(Some(3), -60).monthly_after(50, Some(3)), 0);
+        assert_eq!(of(Some(3), 5).monthly_after(50, None), 55);
+        assert_eq!(of(None, 5).monthly_after(50, Some(3)), 55);
+        assert_eq!(of(Some(2), 5).monthly_after(50, Some(3)), 50);
+        // What a late save of the last season left does not go on into this one.
+        assert_eq!(of(Some(4), 5).monthly_after(50, Some(3)), 5);
+        assert_eq!(of(Some(4), 0).monthly_after(50, Some(3)), 50);
+        assert_eq!(of(Some(4), 5).season_after(Some(3)), Some(4));
+        assert_eq!(of(Some(4), 0).season_after(Some(3)), Some(3));
+        // Two in one: what the earlier season gave counts overall only.
+        let both = of(Some(3), 20).then(of(Some(4), 1));
+        assert_eq!(
+            (both.battle_points, both.battle_points_monthly, both.season),
+            (21, 1, Some(4))
+        );
+        assert_eq!(of(None, 20).then(of(Some(4), 1)).battle_points_monthly, 21);
     }
 
     #[test]

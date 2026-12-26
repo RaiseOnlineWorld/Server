@@ -21,6 +21,7 @@ use std::time::{Duration, Instant};
 
 use ro_bitstream::{BitReader, BitWriter};
 use ro_db::{AccountPremium, CharacterHelper, CharacterHelperSave, HelperCharge};
+use ro_game::game_day::DAILY_RESET_MINUTE_UTC;
 use ro_game::helper::item::time_of;
 use ro_game::helper::{
     HelperRefusal, HelperRun, HelperTime, MAGIC_PUPPET_DAILY_S, POWER_UP_DAILY_S, free_time_s,
@@ -39,6 +40,8 @@ use ro_util::ItemId;
 const COMPONENT: &str = "CharacterHelperComponent_C";
 const HOUR: u32 = 3600;
 const DAY_MS: i64 = 86_400_000;
+/// The daily reset of the committed settings.
+const RESET: u16 = DAILY_RESET_MINUTE_UTC;
 /// 2026-12-22 18:59:59.999 UTC, the last instant of a period (22:00 at UTC+3, K219 (5)).
 const PERIOD_END_MS: i64 = 1_797_965_999_999;
 
@@ -137,21 +140,21 @@ fn bought(magic_puppet_s: i64, power_up_s: i64) -> HelperTime {
 
 #[test]
 fn a_period_starts_at_22_00_server_time_and_gives_the_free_time_once() {
-    let start = period_start(PERIOD_END_MS);
+    let start = period_start(PERIOD_END_MS, RESET);
     assert_eq!(start, PERIOD_END_MS + 1 - DAY_MS);
-    assert_eq!(period_start(PERIOD_END_MS + 1), PERIOD_END_MS + 1);
+    assert_eq!(period_start(PERIOD_END_MS + 1, RESET), PERIOD_END_MS + 1);
     let mut time = HelperTime::default();
-    time.enter_period(PERIOD_END_MS, 100);
+    time.enter_period(PERIOD_END_MS, 100, RESET);
     assert_eq!((time.period_start_ms, time.free_left_s), (Some(start), 100));
     assert_eq!(time.magic_puppet_day_left_s, 18 * HOUR);
     assert_eq!(time.power_up_day_left_s, 6 * HOUR);
     time.spend(40);
     // The same period again, and a clock that went back: nothing is given.
     for now in [PERIOD_END_MS, PERIOD_END_MS - 3 * DAY_MS] {
-        time.enter_period(now, 100);
+        time.enter_period(now, 100, RESET);
         assert_eq!((time.free_left_s, time.used_today_s), (60, 40));
     }
-    time.enter_period(PERIOD_END_MS + 1, 100);
+    time.enter_period(PERIOD_END_MS + 1, 100, RESET);
     assert_eq!((time.free_left_s, time.used_today_s), (100, 0));
 }
 
@@ -159,7 +162,7 @@ fn a_period_starts_at_22_00_server_time_and_gives_the_free_time_once() {
 /// numbers up to the next reset, which is entered once; the bought time never changes.
 #[test]
 fn a_period_saved_with_the_old_hour_neither_gains_nor_loses_time() {
-    let new_start = period_start(PERIOD_END_MS);
+    let new_start = period_start(PERIOD_END_MS, RESET);
     let stored = |started_ms: i64| {
         HelperTime::from_stored(&CharacterHelper {
             magic_puppet_bought_s: 25_200,
@@ -178,7 +181,7 @@ fn a_period_saved_with_the_old_hour_neither_gains_nor_loses_time() {
     let old_start = new_start + 3 * 3_600_000;
     let mut time = stored(old_start);
     for now in [old_start + 1, PERIOD_END_MS] {
-        time.enter_period(now, 0);
+        time.enter_period(now, 0, RESET);
         assert_eq!(time, stored(old_start), "nothing to save");
     }
     let reset = |time: &HelperTime| {
@@ -189,14 +192,14 @@ fn a_period_saved_with_the_old_hour_neither_gains_nor_loses_time() {
             time.magic_puppet.left_s(),
         )
     };
-    time.enter_period(PERIOD_END_MS + 1, 0);
+    time.enter_period(PERIOD_END_MS + 1, 0, RESET);
     assert_eq!(reset(&time), (0, 0, MAGIC_PUPPET_DAILY_S, 25_000));
     // Started the day before: the reset is due now, and the old hour gives no second one.
     let mut time = stored(old_start - DAY_MS);
-    time.enter_period(new_start + 1, 0);
+    time.enter_period(new_start + 1, 0, RESET);
     time.spend(100);
     let after = time;
-    time.enter_period(old_start + 1, 0);
+    time.enter_period(old_start + 1, 0, RESET);
     assert_eq!(time, after);
     assert_eq!(reset(&time), (0, 100, MAGIC_PUPPET_DAILY_S - 100, 24_900));
 }
@@ -206,25 +209,28 @@ fn a_period_saved_with_the_old_hour_neither_gains_nor_loses_time() {
 #[test]
 fn a_period_more_than_a_day_ahead_becomes_the_current_one() {
     let mut time = HelperTime::default();
-    time.enter_period(PERIOD_END_MS + 7 * DAY_MS, 100);
+    time.enter_period(PERIOD_END_MS + 7 * DAY_MS, 100, RESET);
     time.spend(40);
-    time.enter_period(PERIOD_END_MS, 100);
-    assert_eq!(time.period_start_ms, Some(period_start(PERIOD_END_MS)));
+    time.enter_period(PERIOD_END_MS, 100, RESET);
+    assert_eq!(
+        time.period_start_ms,
+        Some(period_start(PERIOD_END_MS, RESET))
+    );
     assert_eq!((time.free_left_s, time.used_today_s), (60, 40));
-    time.enter_period(PERIOD_END_MS + 1, 100);
+    time.enter_period(PERIOD_END_MS + 1, 100, RESET);
     assert_eq!((time.free_left_s, time.used_today_s), (100, 0));
     // One day ahead is a clock that crossed the reset and went back: it waits, so the reset it crosses
     // again gives nothing more.
     time.spend(40);
-    time.enter_period(PERIOD_END_MS, 100);
-    time.enter_period(PERIOD_END_MS + 1, 100);
+    time.enter_period(PERIOD_END_MS, 100, RESET);
+    time.enter_period(PERIOD_END_MS + 1, 100, RESET);
     assert_eq!((time.free_left_s, time.used_today_s), (60, 40));
 }
 
 #[test]
 fn free_time_runs_first_then_magic_puppet_then_power_up() {
     let mut time = bought(30, 20);
-    time.enter_period(PERIOD_END_MS, 10);
+    time.enter_period(PERIOD_END_MS, 10, RESET);
     assert_eq!(time.mode(), Some(Mode::FreeMode));
     time.spend(15);
     assert_eq!(time.mode(), Some(Mode::PremiumMode));
@@ -253,13 +259,13 @@ fn free_time_runs_first_then_magic_puppet_then_power_up() {
 fn bought_time_stops_at_its_daily_limit_and_goes_on_the_next_day() {
     let more = i64::from(MAGIC_PUPPET_DAILY_S) + 50;
     let mut time = bought(more, 0);
-    time.enter_period(PERIOD_END_MS, 0);
+    time.enter_period(PERIOD_END_MS, 0, RESET);
     time.spend(MAGIC_PUPPET_DAILY_S + 10);
     assert_eq!((time.mode(), time.magic_puppet.left_s()), (None, 50));
-    time.enter_period(PERIOD_END_MS + 1, 0);
+    time.enter_period(PERIOD_END_MS + 1, 0, RESET);
     assert_eq!(time.mode(), Some(Mode::PremiumMode));
     let mut time = bought(0, i64::from(POWER_UP_DAILY_S) + 7);
-    time.enter_period(PERIOD_END_MS, 0);
+    time.enter_period(PERIOD_END_MS, 0, RESET);
     time.spend(u32::MAX);
     assert_eq!((time.mode(), time.power_up.left_s()), (None, 7));
 }
@@ -278,7 +284,7 @@ fn a_save_carries_the_used_time_only_once_it_changed_and_never_the_bought() {
         None,
         "the item transaction wrote what was bought"
     );
-    time.enter_period(PERIOD_END_MS, 0);
+    time.enter_period(PERIOD_END_MS, 0, RESET);
     time.spend(30);
     assert_eq!(time.save().unwrap().magic_puppet_used_s, 30);
     assert!(time.save().is_some(), "every later save carries it");

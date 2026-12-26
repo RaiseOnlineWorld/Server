@@ -76,6 +76,9 @@ WAITING_LEVELS = {
 # The content migrations of every build, then those that come with this build (content 0171, 0173).
 MIGRATIONS = [ROOT / "migrations/content", ROOT / f"migrations/build-{BUILD}/content"]
 WAITING_ZONES = {7500: "Sevenfold 7500: Phase 7 Task 6"}
+# Monsters that stand only while their event runs (the seed's SEASONS, content 0542): no source of an item until then.
+SEASONAL_MONSTERS = {62002, 62006}
+NEW_YEAR = "the Snowmen stand only while the New Year event runs: Phase 7 Task 6"
 # The event NPCs that are not switched on (K219 (4)).
 EVENT_NPCS = {8100: "K219 (4)", 8325: "K219 (4)"}
 # The two kinds of player a kill task can ask for (`KillTarget::LunaskarPlayer`, `ProteanPlayer`).
@@ -109,8 +112,10 @@ def decisions(text: str) -> set[tuple[str, int, int, int]]:
     for name, npcs in re.findall(r'\("([^"]+)", &\[([^\]]*)\]\)', block("SPONSOR_QUESTS")):
         for npc in npcs.split(","):
             rows.add((f"DorionQuest/Chat/{name}", start, constants[npc.strip()], zone))
-    for name in re.findall(r'"([^"]+)"', block("NEW_YEAR_QUESTS")):
-        rows.add((f"DorionQuest/Chat/Xmass/{name}", start, constants["NEW_YEAR_NPC"], zone))
+    # The New Year quests follow the build since K342 (1); an older file still names them.
+    if "const NEW_YEAR_QUESTS" in text:
+        for name in re.findall(r'"([^"]+)"', block("NEW_YEAR_QUESTS")):
+            rows.add((f"DorionQuest/Chat/Xmass/{name}", start, constants["NEW_YEAR_NPC"], zone))
     return rows
 
 
@@ -119,7 +124,8 @@ def switched_on_zones(text: str) -> set[int]:
     constants = {name: int(value.replace("_", "")) for name, value in re.findall(r"const (\w+): i\d+ = ([\d_]+);", text)}
     found = re.search(r"const SWITCHED_ON_ZONES: [^=]+= \[([^\]]*)\];", text)
     if not found:
-        raise ValueError("quest_decisions.rs: no list SWITCHED_ON_ZONES")
+        # Since K342 (1) every zone follows the build's registrations.
+        return set()
     return {constants[name.strip()] for name in found.group(1).split(",") if name.strip()}
 
 
@@ -158,7 +164,7 @@ class World:
 
     def spawns(self, npc: int) -> set[int]:
         """The served zones the monster spawns in and can fight."""
-        if npc not in self.ready:
+        if npc not in self.ready or npc in SEASONAL_MONSTERS:
             return set()
         npcs = {npc} | ({level_data.PLACED_AS[npc]} if npc in level_data.PLACED_AS else set())
         return {zone for zone, level in SERVED.items() if npcs & self.levels.monsters.get(level, set())}
@@ -348,6 +354,11 @@ def obstacles(world: World, quest: Quest) -> tuple[list[str], list[str], list[st
             for item in missing:
                 droppers = {monster for monster, _, _ in world.drops.get(item, [])}
                 zones += world.waiting_levels(droppers)
+                # Dropped by a seasonal monster, or crafted from what one drops (the New Year's Snowman 650005200).
+                made_from = {need for needs, gives in world.recipes if item in gives for need in needs}
+                seasonal = {monster for need in made_from for monster, _, _ in world.drops.get(need, [])}
+                if (droppers | seasonal) & SEASONAL_MONSTERS:
+                    zones.append(NEW_YEAR)
                 zones += sorted({WAITING_LEVELS[level] for level, there in world.gathered.items()
                                  if level in WAITING_LEVELS and item in there})
     return found, zones, npcs

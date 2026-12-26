@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.character_event_room AS c USING game.event_room_run AS r\n             WHERE c.character_id = $1 AND c.event_room_run_id = $2 AND c.arrived_at IS NOT NULL\n               AND r.event_room_run_id = c.event_room_run_id AND r.ended_at IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e4f104d63ca938f21088f6c741a61087639035ae27889ebf2988af1416cbc75a"
+}

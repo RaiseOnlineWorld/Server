@@ -78,10 +78,10 @@ Static kismet of the cooked widgets (`C:\riseonlinepoc\zendecoded\Content\MMO`).
 
 Window = `Blueprints/UserInterface/AwakeningLevel/WBP_AwakeningLevel` (an aggregate "god widget"; the awakening-specific logic is below). Children: `WBP_AwakeningList` (the level/bonus table), `WBP_AwakeningBonusText`. Data table `DT_PlayerAwakening` + icons `DT_AwakeLevelIcons`.
 
-**What it sends (verified):** the confirm button `BConfirmButton` (bound-event → ubergraph m0016a7) does `GetPlayerController → Cast<PlayerControllerNative> → Server_UpgradeAwakeLevel()` (ubergraph m00170c) — a **no-argument server RPC**. There is **no client-side requirement gate on the send**: pressing Confirm always fires `Server_UpgradeAwakeLevel()`; the level/item/XP checks are **server-authoritative**. (A confirm `DialogshowDialog` may precede on some paths.)
+**What it sends (verified):** the confirm button `BConfirmButton` (bound-event → ubergraph m0016a7) does `GetPlayerController → Cast<PlayerControllerNative> → Server_UpgradeAwakeLevel` (ubergraph m00170c) — a **no-argument server RPC**. There is **no client-side requirement gate on the send**: pressing Confirm always fires `Server_UpgradeAwakeLevel`; the level/item/XP checks are **server-authoritative**. (A confirm `DialogshowDialog` may precede on some paths.)
 
 **Each answer (bound events → ubergraph entry):**
-- `BConfirmButton` (5799 = 0x16A7) → `Server_UpgradeAwakeLevel()`.
+- `BConfirmButton` (5799 = 0x16A7) → `Server_UpgradeAwakeLevel`.
 - `BCancel` (5716) and `ButtonCloseStyle` (5794) → close the window.
 - `BBack` (6939) → back / previous panel.
 - `BLTable` (6855) → the awakening level/bonus table (`WBP_AwakeningList`).
@@ -116,7 +116,7 @@ Native map (`data/ufunction-native-map.json`): `MMO_Native_Player.GetPlayerAwake
 
 So the three tables fully back the window; the only non-table facts are server-authoritative: the XP/level after-effect of `Server_UpgradeAwakeLevel` and whether `MaxAwakeLevel` is ever force-capped below the table max (`level.ForcedMaxAwakeLevel` client var exists but the window uses the server-sent byte).
 
-**A7 — LIVE READ (2026-12-21, local server, read-only).** Read `DT_PlayerAwakening` (`0x7FEC3DEC9EE0`) and the live pawn.
+**A7 — LIVE READ (2026-12-21, local server, read-only).** Read `DT_PlayerAwakening`  and the live pawn.
 
 - **The table has 30 rows** — `Awake_I` … `Awake_XXX`, `DescriptionText` = "Awake Level 1" … "Awake Level 30". Row struct = `CharacterAwakeLevelDT{ StrProperty DescriptionText@8, StructProperty CharacterAwakeData@24 (`CharacterAwakeLevel`, 120 B) }`, stride 24.
 - **`CharacterAwakeData` (120 B) decoded:** `+0 int AwakeCharacterLevel` (= 1…30, the row index), `+4 int MainCharacterLevel` (**= 0x55 = 85 for every row** → awakening is tied to character level 85), `+8 int64 NeedMaxXP` (an XP **threshold value**, not a bool: ~8.92e9 at level 1 and rising monotonically to level 30 — so the static "NeedMaxXP flag" is really the required accumulated XP amount), `+16 int IsActive`, `+20 int IsResetQuest`, then **six `TArray`s** = `RequiredItemList`, `BonusData`, `WarriorBonusData`, `RogueBonusData`, `MageBonusData`, `PriestBonusData`.

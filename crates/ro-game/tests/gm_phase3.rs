@@ -81,6 +81,8 @@ mod identity;
 mod quests;
 #[path = "gm_phase3/rpcs.rs"]
 mod rpcs;
+#[path = "gm_phase3/spawn_ids.rs"]
+mod spawn_ids;
 
 use calls::every_phase3_call;
 
@@ -142,6 +144,7 @@ fn content() -> ContentBuilder {
     };
     common::content_builder(common::dorion())
         .spawn_point(world::slot(VIEWER + Vec3::X * 300.0))
+        .spawn_point(spawn_ids::event_slot())
         // The monster gives experience, gold and a sure potion in a shared box, so a kill's
         // credit shows (review m-3, re-review m-B).
         .npc_stat(NpcStat {

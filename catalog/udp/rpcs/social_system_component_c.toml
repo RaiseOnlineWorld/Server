@@ -872,7 +872,7 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "SocialSystemComponent_C"
 name = "Client_GetBingoTicketData"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -882,13 +882,15 @@ status = "verified"
 [[rpc.params]]
 name = "BingoResultInfo"
 type = "struct:BingoEventTicketGenerateResultInfo"
-meaning = ""
+meaning = "the player's bingo card and the result of its request (Server_GetBingoTicketInformation, Server_RegisterBingoNumberCoupon, Server_BuyDrawTicketAfterBingo)"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23; the official answer of 2026-12-22 to Server_GetBingoTicketInformation (docs/phase-7/new-year-official-20261222.md section 3)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_GetDailySignInRewardItemResult"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -899,7 +901,8 @@ status = "verified"
 name = "ResultCode"
 type = "enum:ESequentialRetCodeFromNodeServer"
 bits = 7
-meaning = ""
+meaning = "how the claim ended; the client writes one line for it and changes nothing in its window"
+value_source = "server: 0 given, 101 no event, 102 wrong gift, 103 too early, 104 busy, 105 no room, 106 taken before, 109 failed, 110 too many requests"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1329,7 +1332,7 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Client_LuckyDrawResult"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1340,7 +1343,8 @@ status = "verified"
 name = "resultType"
 type = "enum:LuckyDrawResultType"
 bits = 5
-meaning = ""
+meaning = "what became of the player's request for a ticket (names of LuckyDrawResultType)"
+status = "guessed"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1509,6 +1513,7 @@ status = "verified"
 name = "MessageFish"
 type = "fstring"
 meaning = "the answer to a slot request, or why the fishing ended; an English text shown as it is"
+note = "an FString up to client 17.0.0; client 17.0.1 sends a localized FText (ftext_source in the layer of 2026-12-23): namespace MMOFishingArea, key PossesPlayer_Log<NN>, the English source (official capture, docs/phase-9/re-1701-ftext-rpc-net-serialization.md)"
 unit = "text"
 range = "a text of the server bodies"
 value_source = "the outcome of the request"
@@ -1823,7 +1828,7 @@ note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): 
 class = "SocialSystemComponent_C"
 name = "Client_UpdateClientTicketCount"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1894,11 +1899,11 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Client_UpdateSequentialDetails"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateSequentialDetails, flags 0x1020CC0, net NetReliable|NetClient; rpc-value-matrix.json: Daily sign-in (sequential reward) calendar of the character. Owning phase 7 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 does not send it (the social sub-object is not modelled); sequential (daily) rewards are events (Phase 7, G-P1-23).; recorded on 2026-12-22 (official, build 2026-12-17): 1 time, 19833 bits, first at 20:11:32"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateSequentialDetails, flags 0x1020CC0, net NetReliable|NetClient; rpc-value-matrix.json: Daily sign-in (sequential reward) calendar of the character. Owning phase 7 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 did not send it; sequential (daily) rewards are Phase 7 (G-P1-23, Task 27).; recorded on 2026-12-22 (official, build 2026-12-17): 1 time, 19833 bits, first at 20:11:32"
 status = "verified"
 
 [[rpc.params]]
@@ -2157,7 +2162,7 @@ note = "the meaning: docs/phase-4/re-p6-clan-structs-rights.md (P6-R6; G-P6-03).
 class = "SocialSystemComponent_C"
 name = "ClinetGetPlayerRank"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2166,27 +2171,27 @@ status = "verified"
 
 [[rpc.params]]
 name = "USER_RANKINGHuman"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:USER_RANKING"
+meaning = "the best of the Protean nation, first place first (by the name: the client's Human is El Morad)"
+note = "element type: inner property of the array in the client blueprints, docs/phase-7/re-events.md 7-20"
 
 [[rpc.params]]
 name = "USER_RANKINGOrc"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:USER_RANKING"
+meaning = "the best of the Lunaskar nation, first place first (by the name: the client's Orc is Karus)"
+note = "element type: inner property of the array in the client blueprints, docs/phase-7/re-events.md 7-20"
 
 [[rpc.params]]
 name = "rank"
 type = "i32"
-meaning = ""
+meaning = "the player's own place, from 1; 0 = none"
+status = "guessed"
 
 [[rpc.params]]
 name = "NextRankRefreshTime"
 type = "f64"
-meaning = ""
+meaning = "when the ranking starts again: Unix seconds; 0 = not shown"
+unit = "s"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2434,7 +2439,7 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "ServerGetPlayerRank"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2652,8 +2657,15 @@ impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_CraftingStart, flags 0x4220CC0, net NetReliable|NetServer Owning phase 4 (Phase 4 Task 32): server body 0x1456CD3D0: stores the start time and answers Client_CraftingProcessStatusChange(true); no parameter, no check (docs/phase-4/re-professions-server.md)"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_CraftingStart, flags 0x4220CC0, net NetReliable|NetServer Owning phase 4 (Phase 4 Task 32): server body 0x1456CD3D0: stores the start time and answers Client_CraftingProcessStatusChange(true); no parameter, no check (docs/phase-4/re-professions-server.md). Client 17.0.1 adds the parameter CraftingExchangeInfo (object dump of 17.0.1, 2026-12-25); the layers of 2026-12-04 and 2026-12-17 remove it"
 status = "verified"
+
+[[rpc.params]]
+name = "CraftingExchangeInfo"
+type = "object"
+meaning = "an object reference of class CraftingExchangeAsset (the class the object dump of client 17.0.1 gives the parameter)"
+status = "guessed"
+note = "new in client 17.0.1; what the server body does with it is not read yet (R-PROTO-1): the handler reads it and does not use it"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2917,7 +2929,7 @@ meaning = "name of the player who is asked"
 class = "SocialSystemComponent_C"
 name = "Server_GetDailySignInRewardData"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2928,7 +2940,7 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "Server_GetDailySignInRewardItem"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2938,7 +2950,8 @@ status = "verified"
 [[rpc.params]]
 name = "RewardID"
 type = "i32"
-meaning = ""
+meaning = "the index of the gift in the list, from 0 (day - 1); not trusted"
+value_source = "client: WBP_SignInRewardItem.DayID"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -3052,7 +3065,7 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "Server_GmActiveGameBonusEvent"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3063,7 +3076,7 @@ status = "verified"
 name = "eBonusType"
 type = "enum:GMBonusEventTypes"
 bits = 3
-meaning = "the bonus event type started (GMBonusEventTypes)"
+meaning = "the bonus event type started (GMBonusEventTypes); 0 = \"Close All Bonus Events\", the first line of the panel's list"
 value_source = "client: the GM panel's bonus choice"
 
 [[rpc.params]]
@@ -3072,19 +3085,18 @@ type = "i32"
 meaning = "the bonus rate"
 unit = "percent"
 range = "i32"
-value_source = "client: the GM panel"
+value_source = "client: the GM panel, field \"Rate :\""
 status = "guessed"
-note = "meaning read from the parameter name only (docs/phase-2/guessed-values.md, Server_Gm* row)"
+note = "that it is a percentage on top (100 = double) is guessed: the client sends the number as typed (docs/phase-7/re-events.md 7-19)"
 
 [[rpc.params]]
 name = "iMinuteDelay"
 type = "i32"
-meaning = "the minutes until the bonus event starts"
+meaning = "how long the bonus event runs"
 unit = "min"
 range = "i32"
-value_source = "client: the GM panel"
-status = "guessed"
-note = "meaning read from the parameter name only (docs/phase-2/guessed-values.md, Server_Gm* row)"
+value_source = "client: the GM panel, field \"Duration :\""
+note = "WBP_RAP_ServerPage (build 2026-12-04): the field is named txtBonusDelay, its label is \"Duration :\" beside \"Rate :\"; no other parameter holds a length (Phase 7 Task 24)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -3420,7 +3432,7 @@ note = "Renamed: next to ItemId, iRewardCount, RuneSlotData, iRewardDuration, Ex
 class = "SocialSystemComponent_C"
 name = "Server_GmGlobalActiveGameBonusEvent"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3431,7 +3443,7 @@ status = "verified"
 name = "eBonusType"
 type = "enum:GMBonusEventTypes"
 bits = 3
-meaning = "the bonus event type started on every zone (GMBonusEventTypes)"
+meaning = "the bonus event type started on every zone (GMBonusEventTypes); 0 = \"Close All Bonus Events\", the first line of the panel's list"
 value_source = "client: the GM panel's bonus choice"
 
 [[rpc.params]]
@@ -3440,19 +3452,18 @@ type = "i32"
 meaning = "the bonus rate"
 unit = "percent"
 range = "i32"
-value_source = "client: the GM panel"
+value_source = "client: the GM panel, field \"Rate :\""
 status = "guessed"
-note = "meaning read from the parameter name only (docs/phase-2/guessed-values.md, Server_Gm* row)"
+note = "that it is a percentage on top (100 = double) is guessed: the client sends the number as typed (docs/phase-7/re-events.md 7-19)"
 
 [[rpc.params]]
 name = "iMinuteDelay"
 type = "i32"
-meaning = "the minutes until the bonus event starts"
+meaning = "how long the bonus event runs"
 unit = "min"
 range = "i32"
-value_source = "client: the GM panel"
-status = "guessed"
-note = "meaning read from the parameter name only (docs/phase-2/guessed-values.md, Server_Gm* row)"
+value_source = "client: the GM panel, field \"Duration :\""
+note = "WBP_RAP_ServerPage (build 2026-12-04): the field is named txtBonusDelay, its label is \"Duration :\" beside \"Rate :\"; no other parameter holds a length (Phase 7 Task 24)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -3963,7 +3974,7 @@ note = "8 bits: a ByteProperty without an enum in the cooked SocialSystemCompone
 class = "SocialSystemComponent_C"
 name = "Server_RankReset"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -4040,7 +4051,7 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Server_RegisterLuckyDrawEvent"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -4050,17 +4061,20 @@ status = "verified"
 [[rpc.params]]
 name = "ItemId"
 type = "i32"
-meaning = ""
+meaning = "the item the client offers for the ticket (name); not used, the price is the server's"
+status = "guessed"
 
 [[rpc.params]]
 name = "itemslot"
 type = "i32"
-meaning = ""
+meaning = "the slot of that item (name); not used"
+status = "guessed"
 
 [[rpc.params]]
 name = "ItemAmount"
 type = "i32"
-meaning = ""
+meaning = "pieces of that item (name); not used"
+status = "guessed"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -4979,7 +4993,7 @@ secret = true
 class = "SocialSystemComponent_C"
 name = "UpdateZoneBonusByZoneID"
 phase = 7
-impl = "none"
+impl = "stub"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -4989,7 +5003,10 @@ status = "verified"
 [[rpc.params]]
 name = "ZoneID"
 type = "i32"
-meaning = ""
+meaning = "the zone whose bonus changes; no caller in the client"
+value_source = "client: no caller found"
+status = "guessed"
+note = "read from the parameter name only; the server decodes no parameter of this call"
 
 [[rpc.params]]
 name = "eBonusType"
@@ -5020,3 +5037,39 @@ meaning = "the NPC the GM kills"
 value_source = "client: the GM's target"
 status = "guessed"
 note = "meaning read from the parameter name and type only (dump); no body, capture or live read gives it"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_PossesRiverMessage"
+phase = 8
+impl = "none"
+direction = "s2c"
+kind = "client"
+reliable = true
+source = "object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Client_PossesRiverMessage, flags 0x5020CC0, net NetReliable|NetClient; new in 17.0.1 (river fishing, beside the non-net OnPossesRiverMessage); not in 17.0.0; never recorded"
+status = "verified"
+
+[[rpc.params]]
+name = "MessageRiver"
+type = "ftext_source"
+meaning = ""
+status = "guessed"
+note = "an FText; typed as the fish message of the same component, which the official server sends as a localized text (history Base); never recorded itself; what the text says is not known (R-PROTO-1)"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_PossesRiverSlot"
+phase = 8
+impl = "none"
+direction = "c2s"
+kind = "server"
+reliable = true
+source = "object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Server_PossesRiverSlot, flags 0x4220CC0, net NetReliable|NetServer; new in 17.0.1 (river fishing, the counterpart of Server_PossesFishSlot); not in 17.0.0; never recorded"
+status = "verified"
+
+[[rpc.params]]
+name = "PossesObject"
+type = "object"
+meaning = ""
+status = "guessed"
+note = "ObjectProperty of class MMORiverArea in the object dump of 17.0.1; which actor and when the client sends it is not known (R-PROTO-1)"

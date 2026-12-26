@@ -1,0 +1,51 @@
+target = "content.bingo_reward"
+kind = "server_owned"
+status = "observed"
+basis = "the official card of 2026-12-22 (docs/phase-7/new-year-official-20261222.md section 3); row n gives reward n (RE B4)"
+origin = "BingoEventTicketGenerateResultInfo.rewards, ExchangeRewardItemInfo"
+
+[[column]]
+target = "bingo_event_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "content.bingo_event"
+
+[[column]]
+target = "row_number"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "1 to 3: the row that gives it; 0 = what a draw ticket gives"
+
+[[column]]
+target = "line_number"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "the reward's place within its row"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+original = "ItemNum"
+
+[[column]]
+target = "item_count"
+ty = "integer"
+original = "Amount"
+
+[[column]]
+target = "duration"
+ty = "integer"
+original = "Duration"
+
+[[column]]
+target = "flag"
+ty = "smallint"
+original = "bFlag"
+
+[[column]]
+target = "drop_rate"
+ty = "integer"
+original = "Droprate"

@@ -204,8 +204,8 @@ async fn the_spawn_tables_refuse_what_the_documents_forbid() {
         Some(RESTRICT),
     )
     .await;
-    // vacuum guard: the accepted rows are there
-    // and the two event NPCs of content migration 0240
+    // vacuum guard: the accepted rows are there and the two event NPCs of content migration 0240 (Ayaz Ata stands
+    // in the level, K308 (3): content/0542 writes no point for him)
     assert_eq!(count(pool, "content.spawn_point").await, 3 + 2);
     assert_eq!(count(pool, "content.spawn_point_entry").await, 3 + 2);
 }
@@ -783,11 +783,12 @@ async fn the_event_tables_refuse_what_the_documents_forbid() {
             "event_schedule_zone_id_fkey",
         ),
         (
-            "UPDATE content.event_definition SET zone_id = 15000 WHERE event_id = -1".to_owned(),
+            // 16000, the old number of L_SoloDungeon, holds no level since K316 (content 0550)
+            "UPDATE content.event_definition SET zone_id = 16000 WHERE event_id = -1".to_owned(),
             "",
         ),
         (
-            "DELETE FROM content.zone_definition WHERE zone_id = 15000".to_owned(),
+            "DELETE FROM content.zone_definition WHERE zone_id = 16000".to_owned(),
             "event_definition_zone_id_fkey",
         ),
     ];
@@ -795,11 +796,13 @@ async fn the_event_tables_refuse_what_the_documents_forbid() {
         let expected = (!constraint.is_empty()).then_some(*constraint);
         assert_eq!(violated(pool, sql).await.as_deref(), expected, "{sql}");
     }
-    // vacuum guard: the accepted example rows
-    assert_eq!(count(pool, "content.event_definition").await, 6);
-    assert_eq!(count(pool, "content.event_schedule").await, 9);
+    // vacuum guard: the accepted example rows, the 5 bonus events of migration content/0360, the 7 New Year
+    // events of content/0542 (with 2 schedules and 1 spawn) and the weekly hunting race of content/0544 (1
+    // schedule; its prizes need imported items)
+    assert_eq!(count(pool, "content.event_definition").await, 6 + 5 + 7 + 1);
+    assert_eq!(count(pool, "content.event_schedule").await, 9 + 2 + 1);
     assert_eq!(count(pool, "content.event_stage").await, 4);
-    assert_eq!(count(pool, "content.event_spawn").await, 4);
+    assert_eq!(count(pool, "content.event_spawn").await, 4 + 1 + 1);
 }
 
 /// A reward of event −101; `set` = `column = value` pairs over a win row without bracket.

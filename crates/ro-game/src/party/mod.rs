@@ -372,6 +372,9 @@ pub enum PartyRefusal {
     /// The invited player belongs to the other nation.
     #[error("the player belongs to the other nation")]
     OtherNation,
+    /// The other player plays in another zone or channel: a party plays in one (K357 (4)).
+    #[error("the player plays in another zone or channel")]
+    OtherChannel,
     /// The party has no free place; open invites count at an invite.
     #[error("the party is full")]
     PartyFull,
@@ -410,6 +413,8 @@ impl PartyRefusal {
             Self::TargetInParty => "The player is already in a party.",
             Self::TargetInvited => "The player already has a party invitation.",
             Self::OtherNation => "You cannot invite a player of the other nation.",
+            // Our own words: no official text is known (guessed).
+            Self::OtherChannel => "The player is in another zone or channel.",
             Self::PartyFull => "The party is full.",
             Self::NotLeader => "Only the party leader can do that.",
             Self::NotInParty => "You are not in a party.",

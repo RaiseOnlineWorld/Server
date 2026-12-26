@@ -983,7 +983,7 @@ values = [
 
 [[enum]]
 name = "PlayerResHpType"
-source = "dump-20261204-193545-Ingame.jsonl; value names Player_USER_IS_FARM_1, Player_USER_IS_FARM_2, Player_USER_IS_FARM_3, Player_USER_IS_FARM_4, Player_USER_IS_FARM_5 restored from the UHT enum table at 0x149dfd8b0 in the client image (the dump drops FName numbers)"
+source = "dump-20261204-193545-Ingame.jsonl; value names Player_USER_IS_FARM_1, Player_USER_IS_FARM_2, Player_USER_IS_FARM_3, Player_USER_IS_FARM_4, Player_USER_IS_FARM_5 restored from the UHT enum table at 0x149dfd8b0 in the client image (the dump drops FName numbers); values 11 to 23 (filling water, crafting) and _MAX 24 from the object dump of client 17.0.1 (2026-12-25); the layers of 2026-12-04 and 2026-12-17 remove them and keep _MAX 11"
 status = "verified"
 values = [
     { name = "PlayerResHpType::Player_USER_STANDING", value = 0 },
@@ -997,7 +997,20 @@ values = [
     { name = "PlayerResHpType::Player_USER_IS_FARM_3", value = 8 },
     { name = "PlayerResHpType::Player_USER_IS_FARM_4", value = 9 },
     { name = "PlayerResHpType::Player_USER_IS_FARM_5", value = 10 },
-    { name = "PlayerResHpType::Player_USER_MAX", value = 11 },
+    { name = "PlayerResHpType::Player_USER_IS_FILL_WATER_SMALL", value = 11 },
+    { name = "PlayerResHpType::Player_USER_IS_FILL_WATER_MEDIUM", value = 12 },
+    { name = "PlayerResHpType::Player_USER_IS_FILL_WATER_BIG", value = 13 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_STONEMASONRY", value = 14 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_ALCHEMY", value = 15 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_ARMORSMITHING", value = 16 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_BLACKSMITHING", value = 17 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_CARPENTRY", value = 18 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_COOKING", value = 19 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_JEWELCRAFTING", value = 20 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_TAILORING", value = 21 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_WEAPONCRAFTING", value = 22 },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_LEATHERWORKING", value = 23 },
+    { name = "PlayerResHpType::Player_USER_MAX", value = 24 },
 ]
 
 [[enum]]

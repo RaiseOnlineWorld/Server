@@ -6,13 +6,14 @@ use sqlx::PgConnection;
 use super::enum_value;
 use crate::ContentError;
 use crate::character::{BonusLimitTable, ClassReduceTable};
-use crate::mechanic::{MechanicRow, MechanicSettings};
+use crate::mechanic::{EventSettingKey, EventSettings, MechanicRow, MechanicSettings};
 
-/// Every row of `content.mechanic_setting`, checked against [`crate::MechanicKey`]: a missing key,
+/// Every row of `content.mechanic_setting`, checked against [`crate::MechanicKey`] and
+/// [`EventSettingKey`]: a missing key,
 /// an unknown key, a wrong unit or a value outside its range stops the boot.
 pub(super) async fn read_mechanics(
     conn: &mut PgConnection,
-) -> Result<MechanicSettings, ContentError> {
+) -> Result<(MechanicSettings, EventSettings), ContentError> {
     let rows: Vec<MechanicRow> = sqlx::query!(
         "SELECT setting_key, value::text AS \"value!\", unit, status \
          FROM content.mechanic_setting ORDER BY setting_key"
@@ -27,8 +28,14 @@ pub(super) async fn read_mechanics(
         status: r.status,
     })
     .collect();
-    MechanicSettings::from_rows(&rows)
-        .map_err(|(key, problem)| ContentError::MechanicSetting { key, problem })
+    let (events, mechanics): (Vec<MechanicRow>, Vec<MechanicRow>) = rows
+        .into_iter()
+        .partition(|row| EventSettingKey::parse(&row.key).is_some());
+    let refused = |(key, problem)| ContentError::MechanicSetting { key, problem };
+    Ok((
+        MechanicSettings::from_rows(&mechanics).map_err(refused)?,
+        EventSettings::from_rows(&events).map_err(refused)?,
+    ))
 }
 
 /// `content.class_reduce`, keyed by `CharacterClass` (`class_reduce.md` 2c).

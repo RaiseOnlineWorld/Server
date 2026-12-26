@@ -5,7 +5,8 @@
 //! [`super::ClanRules::invite_lifetime`]. What a client sends back with its answer is only where to look: the
 //! ranks and both clans are judged again when it answers, and the database does it once more.
 //!
-//! A war of the castles, which forbids it, is Phase 7's.
+//! While a castle war runs no alliance is formed, accepted or ended (Phase 6 T13, carried as B-2 to Phase 7 Task
+//! 23a; the director says when, [`super::ClanCommand::CastleWar`]).
 
 use std::sync::Arc;
 
@@ -44,6 +45,15 @@ impl<R> Clans<R> {
                 .clans
                 .values()
                 .find(|other| other.clan.alliance_parent == Some(state.clan.id)),
+        }
+    }
+
+    /// No alliance changes while a castle war runs.
+    fn no_war(&self) -> Result<(), SocialRefusal> {
+        if self.castle_war {
+            Err(SocialRefusal::CastleWarRuns)
+        } else {
+            Ok(())
         }
     }
 
@@ -90,6 +100,7 @@ impl<R> Clans<R> {
         at: Timestamp,
     ) -> Result<Judged, SocialRefusal> {
         let own = self.with_right(by, ClanRight::Alliance)?;
+        self.no_war()?;
         let other = self.own(to).map_err(|_| SocialRefusal::NotALeader)?;
         if other.clan.id == own.clan.id {
             return Err(SocialRefusal::Invalid);
@@ -140,6 +151,7 @@ impl<R> Clans<R> {
                 note: ClanNote::AllyDenied { parent, child },
             });
         }
+        self.no_war()?;
         let lead = self.clans.get(&parent).ok_or(SocialRefusal::NoSuchClan)?;
         // Who asked still speaks for its clan.
         if lead.clan.leader != request.by {
@@ -163,6 +175,7 @@ impl<R> Clans<R> {
         at: Timestamp,
     ) -> Result<Judged, SocialRefusal> {
         let own = self.with_right(by, ClanRight::Alliance)?;
+        self.no_war()?;
         let ally = self.ally(own).ok_or(SocialRefusal::NoAlly)?;
         let (own, other) = (own.clan.id, ally.clan.id);
         if with.is_some_and(|with| with != other) {

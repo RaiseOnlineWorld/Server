@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id FROM game.character\n               WHERE lower(name COLLATE \"C\") = lower($1::text COLLATE \"C\") AND deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "character_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "07fdedc99fbe465f87e12fb732dc289e2b826ff6113bb4c2bdf6f872c8d9114a"
+}

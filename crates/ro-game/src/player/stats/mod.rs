@@ -40,10 +40,12 @@ mod usable;
 mod vitals;
 
 pub use clan::{ClanBonuses, RunningBonus};
-pub use gear::{GearBonuses, MAGIC_SLOTS, RuneBonuses, SetBonuses, SlotBonus};
+pub use gear::{
+    DAMAGE_PROCS, DamageProc, GearBonuses, MAGIC_SLOTS, ProcOn, RuneBonuses, SetBonuses, SlotBonus,
+};
 pub use items::{LEFT_HAND, RIGHT_HAND};
 pub use terms::{DebuffBlock, NO_RANK, NO_TITLE, RecalcInput, RecalcTerms, WornItem};
-pub use titles::title_bonuses;
+pub use titles::{title_bonuses, title_members};
 pub use usable::{Requirement, SHIELD_KIND, Wearer, is_shield, race_fits, usable, usable_refusal};
 
 use super::{PlayerError, Resistances, Stats, WeaponMasteries};

@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT counted_day, spin_count FROM game.character_spin_count\n             WHERE character_id = $1 AND group_type = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "counted_day",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_spin_count",
+            "name": "counted_day"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "spin_count",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_spin_count",
+            "name": "spin_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "ecab6a0e4feb4bfe7d51696227ac5cb38d47bffcf36e58c104842b540217fc81"
+}

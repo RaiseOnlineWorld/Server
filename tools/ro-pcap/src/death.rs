@@ -438,7 +438,12 @@ mod tests {
         let original = notice("Victim", "TheKiller");
         let captured = field(&original, PAWN, PAWN);
         let row = convert(&captured).unwrap();
-        assert_eq!((row.rpc, row.field_index), ("ClinetNativeDeatNotice", 107));
+        // The index of the served build (107 in 2026-12-04, 113 since 2026-12-17).
+        let index = <pawn::ClinetNativeDeatNoticeParams as ro_protocol::rep::Rpc>::INFO.index;
+        assert_eq!(
+            (row.rpc, Some(row.field_index)),
+            ("ClinetNativeDeatNotice", index.map(u32::from))
+        );
         assert_eq!(row.replaced, ["DeatPlayerName", "KillerActor"]);
         assert_eq!(row.bits, captured.bits);
         assert_ne!(row.hex, hex::encode(&captured.bytes));

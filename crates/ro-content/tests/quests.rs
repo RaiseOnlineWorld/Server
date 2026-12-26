@@ -448,10 +448,13 @@ fn a_disabled_registration_offers_nothing() {
     assert_eq!(ids(c.quests.offered_by(GIVER, DORION)), [0; 0]);
     for quest in [1, 2] {
         assert!(!c.quests.is_offered(QuestId(quest)));
-        assert!(!c.quests.ends_at(QuestId(quest), GIVER, DORION));
         // Loaded all the same (K214 (2), K219 (3)).
         assert!(c.quests.quest(QuestId(quest)).is_some());
     }
+    // K330 (2): a quest switched off after it was accepted can still be turned in at its NPC; a row of
+    // single servers is none of ours.
+    assert!(c.quests.ends_at(QuestId(1), GIVER, DORION));
+    assert!(!c.quests.ends_at(QuestId(2), GIVER, DORION));
 }
 
 #[test]
@@ -597,7 +600,8 @@ fn a_switch_row_offers_the_quest_at_its_npc() {
         [true, true, false, true]
     );
     assert!(q.ends_at(QuestId(2), OTHER, DORION));
-    assert!(!q.ends_at(QuestId(3), GIVER, DORION));
+    // K330 (2): switched off, it is offered no more, but one accepted before is still turned in at its NPC.
+    assert!(q.ends_at(QuestId(3), GIVER, DORION));
     assert!(q.ends_at(QuestId(4), OTHER, DORION));
     assert!(!q.ends_at(QuestId(4), GIVER, DORION));
     assert_eq!(q.notices().count(), 0);

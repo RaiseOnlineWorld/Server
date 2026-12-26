@@ -20,7 +20,7 @@ use glam::Vec3;
 use jiff::Timestamp;
 use ro_content::quest::{KillTarget, Quest, QuestCatalog, TaskIndex};
 use ro_content::{Nation, QuestArea};
-use ro_protocol::enums::{EQuestAreaType, EQuestSystemType};
+use ro_protocol::enums::{EQuestAreaType, EQuestSystemType, EQuestTaskUpValueTypes};
 use ro_util::{NpcId, QuestId, ZoneId};
 
 use super::log::{AcceptedQuest, QuestLog, TurnInState};
@@ -32,6 +32,18 @@ use crate::unit::PlayerId;
 pub const MEMBER_RANGE_M: f32 = 60.0;
 /// The same in a dungeon room (`CurrentRomType` 4). No instance is one before Phase 7.
 pub const MEMBER_RANGE_IN_A_DUNGEON_M: f32 = 100.0;
+
+/// Death Valley: the zone of the level `L_IsleOfConquest_Revize` (`content.zone` 6000).
+pub const DEATH_VALLEY: ZoneId = ZoneId(6_000);
+
+/// Whether a monster of a zone `zone` instance whose row says `task_up` credits everyone in its damage
+/// ledger, not only its top damager. `EveryDamagedUser` does everywhere; in Death Valley every monster does,
+/// since patch notes 10.0.0 (25 Dec 2024, official): "in Death Valley one hit before the monster dies is
+/// enough for quest credit" (P9-353). The monster rows of Death Valley leave `quest_task_up_type` empty, so
+/// the zone decides; that the note means every monster of the zone is our reading.
+pub fn credits_every_damager(zone: ZoneId, task_up: EQuestTaskUpValueTypes) -> bool {
+    task_up == EQuestTaskUpValueTypes::EveryDamagedUser || zone == DEATH_VALLEY
+}
 
 /// Who died.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

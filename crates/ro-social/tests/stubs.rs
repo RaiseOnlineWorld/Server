@@ -171,9 +171,8 @@ async fn unknown_event_is_logged_not_fatal() {
     let server = start().await;
     let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
     client.emit("noSuchEventForTest", json!({"a": 1})).await;
-    client
-        .emit("kingdom", json!({"action": "servers", "self": ""}))
-        .await;
+    // A known event the server does not model (Phase 7 modelled `kingdom`, which stood here before).
+    client.emit("item-failed-pool", json!({})).await;
     client.emit("get-server", json!({})).await;
     let (event, data) = client.next_event().await;
     assert_eq!(
@@ -186,7 +185,12 @@ async fn unknown_event_is_logged_not_fatal() {
         "event ignored",
     ])
     .await;
-    wait_for_log(&["event=kingdom", "kind=\"not modeled\"", "event ignored"]).await;
+    wait_for_log(&[
+        "event=item-failed-pool",
+        "kind=\"not modeled\"",
+        "event ignored",
+    ])
+    .await;
 
     let mut events = SioClient::connect(server.game_events, GAME_EVENTS, None, "").await;
     events.emit("Server_AnythingForTest", json!({})).await;
@@ -282,6 +286,38 @@ async fn malformed_payload_does_not_disconnect_the_service() {
         .emit("pazarMessage", json!({"MessageType": 1, "PazarType": 1}))
         .await;
     assert_eq!(again.next_event().await.0, "pazarMessage");
+}
+
+/// The stub of the draw's session: the session request is answered with success, no reward and its own keys; the
+/// clean request with `cleaned` (Node `luckydraw-socket-server.js:103-108`).
+// covers: socketio:subevent.c2s.lucky_draw_session socketio:subevent.s2c.lucky_draw_session_reply
+// covers: socketio:subevent.c2s.lucky_draw_clean_session socketio:subevent.s2c.lucky_draw_clean_reply
+#[tokio::test]
+async fn the_draw_session_and_its_clean_are_answered() {
+    let server = start().await;
+    let mut subevent = SioClient::connect(server.subevent, SUBEVENT, Some(&server.cert), "").await;
+    assert_eq!(subevent.next_event().await.0, "Client_SubEventAuthResult");
+    assert_eq!(subevent.next_event().await.0, "Client_SubEventList");
+    subevent
+        .emit("Server_LuckyDrawSession", json!({"drawId": 3}))
+        .await;
+    assert_eq!(
+        subevent.next_event().await,
+        (
+            "Client_LuckyDrawResult".to_owned(),
+            json!({"success": true, "rewards": [], "drawId": 3})
+        )
+    );
+    subevent
+        .emit("Server_LuckyDrawCleanSession", json!({}))
+        .await;
+    assert_eq!(
+        subevent.next_event().await,
+        (
+            "Client_LuckyDrawResult".to_owned(),
+            json!({"cleaned": true})
+        )
+    );
 }
 
 // covers: socketio:subevent.c2s.sub_event_auth socketio:subevent.s2c.sub_event_auth_result

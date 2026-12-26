@@ -238,6 +238,8 @@ pub struct CharacterRow {
     pub gold: i64,
     pub loyalty: i64,
     pub loyalty_monthly: i64,
+    /// The season [`Self::loyalty_monthly`] belongs to (`game.ranking_period`); `None` = saved in none yet.
+    pub loyalty_period: Option<i64>,
     pub verify_rank: i16,
     pub zone_id: i32,
     /// The channel of `zone_id` the character was last saved on (K127); `None` = never saved on a
@@ -299,6 +301,11 @@ pub struct CharacterEntry {
     /// The quest skills the character has unlocked (`game.character_skill_quest`, Phase 5 Task 16), of every
     /// class and nation it ever had, by number. Rows that cannot be read fail the whole entry.
     pub unlocked_skills: Vec<super::skill_unlock::SkillUnlock>,
+    /// The account's places in the daily sign-in lists (`game.account_sign_in`, Phase 7 Task 27),
+    /// by event; empty before its first gift (K250).
+    pub sign_ins: Vec<super::sign_in::AccountSignIn>,
+    /// The account's bingo cards (`game.account_bingo_*`, Phase 7 Task 29), by event; empty before its first.
+    pub bingo: Vec<super::bingo::StoredBingoCard>,
     /// The earliest next spin of the quest wheel (`game.player_event_timing`, Phase 5 Task 14); `None`
     /// before the first one.
     pub next_wheel_spin: Option<Timestamp>,
@@ -396,6 +403,12 @@ pub struct CharacterSnapshot {
     /// The quest part (Phase 5 Task 8, [`super::quest`]): every accepted quest that changed and every
     /// owed value that was given, since the last save whose [`SaveReport`] came back.
     pub quests: super::quest::QuestSave,
+    /// The waiting rewards whose experience or battle points are in this save's values
+    /// (`game.pending_reward`, Phase 7 Task 7): marked delivered in the save's transaction, each once. Every
+    /// later save of the entry names them again, so a coalesced or dropped save loses nothing. A battle
+    /// point row stands here only when the save writes the battle points; experience is settled only where
+    /// the save writes it too ([`Self::progress`]).
+    pub settled_rewards: Vec<i64>,
 }
 
 /// One item duration a save writes ([`CharacterSnapshot::item_durations`]).
@@ -719,6 +732,7 @@ struct RawCharacter {
     gold: i64,
     loyalty: i64,
     loyalty_monthly: i64,
+    loyalty_period_id: Option<i64>,
     verify_rank: i16,
     zone_id: i32,
     channel: Option<i16>,
@@ -783,6 +797,7 @@ impl TryFrom<RawCharacter> for CharacterRow {
             gold: r.gold,
             loyalty: r.loyalty,
             loyalty_monthly: r.loyalty_monthly,
+            loyalty_period: r.loyalty_period_id,
             verify_rank: r.verify_rank,
             zone_id: r.zone_id,
             channel: r
@@ -830,7 +845,7 @@ async fn fetch_by_account(pool: &PgPool, account: i64) -> Result<Vec<CharacterRo
                      skill_point10] AS "skill_points!",
                awake_level, action_points,
                action_points_reset_day::text AS action_points_reset_day,
-               gold, loyalty, loyalty_monthly, verify_rank,
+               gold, loyalty, loyalty_monthly, loyalty_period_id, verify_rank,
                zone_id, channel, resurrection_gate_name, position_x, position_y, position_z, rotation_yaw,
                skin_color_index, eye_index, hair_index, hair_color, eye_color, lip_edge_color,
                lip_center_color, eye_shadow_color, eyelash_color, head_tattoo_image_index,
@@ -861,7 +876,7 @@ async fn fetch_by_id<'e>(
                      skill_point10] AS "skill_points!",
                awake_level, action_points,
                action_points_reset_day::text AS action_points_reset_day,
-               gold, loyalty, loyalty_monthly, verify_rank,
+               gold, loyalty, loyalty_monthly, loyalty_period_id, verify_rank,
                zone_id, channel, resurrection_gate_name, position_x, position_y, position_z, rotation_yaw,
                skin_color_index, eye_index, hair_index, hair_color, eye_color, lip_edge_color,
                lip_center_color, eye_shadow_color, eyelash_color, head_tattoo_image_index,
@@ -1513,6 +1528,8 @@ impl CharacterRepo for PgCharacterRepo {
             let quests = super::quest::fetch(&mut tx, id.0).await?;
             let quest_resets = super::quest_reset::fetch(&mut tx, id.0, row.account.0).await?;
             let unlocked_skills = super::skill_unlock::fetch(&mut tx, id.0).await?;
+            let sign_ins = super::sign_in::fetch(&mut tx, row.account.0).await?;
+            let bingo = super::bingo::fetch(&mut tx, row.account.0).await?;
             let next_wheel_spin = super::quest_txn::next_spin(&mut tx, id.0).await?;
             tx.commit().await?;
             Ok(Some(CharacterEntry {
@@ -1531,6 +1548,8 @@ impl CharacterRepo for PgCharacterRepo {
                 quests,
                 quest_resets,
                 unlocked_skills,
+                sign_ins,
+                bingo,
                 next_wheel_spin,
             }))
         }
@@ -1658,6 +1677,10 @@ impl CharacterRepo for PgCharacterRepo {
             }
             if let Some(points) = &s.points {
                 super::points::save(&mut tx, s.id, points).await?;
+            }
+            if !s.settled_rewards.is_empty() {
+                let awake = s.progress.map(|p| p.awake_level);
+                super::pending_reward::settle(&mut tx, s.id.0, &s.settled_rewards, awake).await?;
             }
             if let Some(shortcuts) = s.shortcuts.as_ref().filter(|_| keeps_class) {
                 replace_shortcuts(&mut tx, s.id.0, shortcuts).await?;

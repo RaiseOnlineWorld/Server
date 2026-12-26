@@ -1,4 +1,4 @@
-//! Behaviour of the game-table constraints of group 14h (section 3 of `event_run.md`,
+//! Behaviour of the game-table constraints of group 14h (section 3 of `event_run.md`, `event_room_run.md`,
 //! `character_event_room.md`, `event_state.md`, `character_event_ban.md`, `character_dungeon_entry.md`).
 //! The keys to `game.character` (14a) are real; a character needs the 14a content tables, imported from
 //! the real snapshot, and a dungeon entry the 14g `content.dungeon` (cross-group migration game 0010,
@@ -152,17 +152,91 @@ async fn runs_refuse_what_the_documents_forbid(pool: &PgPool) {
     );
 }
 
+/// The active occurrence of Blood Valley (`runs_refuse_what_the_documents_forbid` leaves one).
+const OCCURRENCE: &str =
+    "(SELECT event_run_id FROM game.event_run WHERE event_id = -101 AND ended_at IS NULL)";
+
+/// A room; `set` = `column = value` pairs over room 1 of the active occurrence of Blood Valley.
+fn room_run(set: &[(&str, &str)]) -> String {
+    let columns: Vec<(&str, String)> = vec![
+        ("event_run_id", OCCURRENCE.to_owned()),
+        ("event_id", "-101".to_owned()),
+        ("zone_id", "18000".to_owned()),
+        ("room_id", "1".to_owned()),
+        ("opened_by", "'match'".to_owned()),
+        ("state", "0".to_owned()),
+    ];
+    insert("game.event_room_run", columns, set)
+}
+
+async fn rooms_refuse_what_the_documents_forbid(pool: &PgPool) {
+    // two rooms of one occurrence, and two rooms of players without one
+    expect(pool, &room_run(&[]), None).await;
+    expect(pool, &room_run(&[("room_id", "2")]), None).await;
+    for number in ["1", "2"] {
+        let opened = [
+            ("event_run_id", "NULL"),
+            ("event_id", "-103"),
+            ("zone_id", "9000"),
+            ("room_id", number),
+            ("difficulty", "1"),
+            ("opened_by", "'player'"),
+        ];
+        expect(pool, &room_run(&opened), None).await;
+    }
+    // the number of an open room is taken; it is free again when the room has ended
+    expect(pool, &room_run(&[("room_id", "2")]), Some(UNIQUE)).await;
+    exec(
+        pool,
+        "UPDATE game.event_room_run SET ended_at = now(), end_reason = 'server_stop' WHERE zone_id = 18000 AND room_id = 2",
+    )
+    .await;
+    expect(pool, &room_run(&[("room_id", "2")]), None).await;
+    let refused: Vec<(Vec<(&str, &str)>, &str)> = vec![
+        (vec![("room_id", "3"), ("opened_by", "'schedule'")], CHECK),
+        (vec![("room_id", "3"), ("difficulty", "-1")], CHECK),
+        (vec![("room_id", "3"), ("ended_at", "now()")], CHECK),
+        (vec![("room_id", "3"), ("end_reason", "'stopped'")], CHECK),
+        (
+            vec![
+                ("room_id", "3"),
+                ("started_at", "'2026-12-09T22:00:00Z'"),
+                ("ended_at", "'2026-12-09T21:00:00Z'"),
+                ("end_reason", "'completed'"),
+            ],
+            CHECK,
+        ),
+        // the occurrence is one of another event; an unknown event, zone
+        (vec![("room_id", "3"), ("event_id", "-103")], FOREIGN_KEY),
+        (
+            vec![
+                ("room_id", "3"),
+                ("event_run_id", "NULL"),
+                ("event_id", "-999"),
+            ],
+            FOREIGN_KEY,
+        ),
+        (vec![("room_id", "3"), ("zone_id", "21")], FOREIGN_KEY),
+        (vec![("event_room_run_id", "77")], GENERATED_ALWAYS),
+    ];
+    // vacuum guard: every refusal case of the list runs
+    assert_eq!(refused.len(), 9);
+    for (set, code) in &refused {
+        expect(pool, &room_run(set), Some(code)).await;
+    }
+}
+
 fn room(character: &str, run_event: i32, event: i32) -> String {
     format!(
-        "INSERT INTO game.character_event_room (character_id, event_run_id, old_zone_id, room_id, event_id, room_type, \
-         team_number, pvp_gold, entered_at) VALUES ({character}, (SELECT event_run_id FROM game.event_run \
-         WHERE event_id = {run_event} AND ended_at IS NULL ORDER BY event_run_id LIMIT 1), 7000, 1, {event}, 3, 1, 0, now())"
+        "INSERT INTO game.character_event_room (character_id, event_room_run_id, old_zone_id, room_id, event_id, room_type, \
+         team_number, pvp_gold, entered_at, entry_charge) VALUES ({character}, (SELECT event_room_run_id FROM game.event_room_run \
+         WHERE event_id = {run_event} AND ended_at IS NULL ORDER BY event_room_run_id LIMIT 1), 7000, 1, {event}, 3, 1, 0, now(), 'free')"
     )
 }
 
 async fn event_rooms_refuse_what_the_documents_forbid(pool: &PgPool) {
     expect(pool, &room(HERO, -101, -101), None).await;
-    // one room per character; the event of the record is the event of its run; a real character
+    // one room per character; the event of the record is the event of its room; a real character
     expect(pool, &room(HERO, -101, -101), Some(UNIQUE)).await;
     expect(pool, &room(OTHER, -101, -103), Some(FOREIGN_KEY)).await;
     expect(pool, &room(NOBODY, -101, -101), Some(FOREIGN_KEY)).await;
@@ -170,6 +244,57 @@ async fn event_rooms_refuse_what_the_documents_forbid(pool: &PgPool) {
         pool,
         &format!("UPDATE game.character_event_room SET pvp_gold = -1 WHERE character_id = {HERO}"),
         Some(CHECK),
+    )
+    .await;
+    // what was paid is complete, and nothing else stands beside it (game 0320)
+    let charges = [
+        "entry_charge = 'gold'",
+        "entry_charge = 'count'",
+        "charge_day = 20000",
+        "entry_charge = 'item'",
+        "entry_charge = 'item', charge_item_count = 1",
+        "charge_item_count = 1",
+    ];
+    assert_eq!(charges.len(), 6);
+    for set in charges {
+        expect(
+            pool,
+            &format!("UPDATE game.character_event_room SET {set}"),
+            Some(CHECK),
+        )
+        .await;
+    }
+    expect(
+        pool,
+        "UPDATE game.character_event_room SET entry_charge = 'count', charge_day = 20000",
+        None,
+    )
+    .await;
+    expect(
+        pool,
+        "UPDATE game.character_event_room SET entry_charge = 'free', charge_day = NULL",
+        None,
+    )
+    .await;
+    // on the way until the moment of arrival, which is never before the entry
+    assert_eq!(
+        texts(
+            pool,
+            "SELECT (arrived_at IS NULL)::text FROM game.character_event_room"
+        )
+        .await,
+        ["true"]
+    );
+    expect(
+        pool,
+        "UPDATE game.character_event_room SET arrived_at = entered_at - interval '1 second'",
+        Some(CHECK),
+    )
+    .await;
+    expect(
+        pool,
+        "UPDATE game.character_event_room SET arrived_at = entered_at",
+        None,
     )
     .await;
     // the zone the character came from is a zone of content.zone_definition (game 0010, P64)
@@ -182,7 +307,13 @@ async fn event_rooms_refuse_what_the_documents_forbid(pool: &PgPool) {
         .as_deref(),
         Some("character_event_room_old_zone_id_fkey")
     );
-    // the run and the character of a record cannot be deleted
+    // the room and the character of a record cannot be deleted, nor the occurrence of a room
+    expect(
+        pool,
+        "DELETE FROM game.event_room_run WHERE event_id = -101 AND ended_at IS NULL AND room_id = 1",
+        Some(RESTRICT),
+    )
+    .await;
     expect(
         pool,
         "DELETE FROM game.event_run WHERE event_id = -101 AND ended_at IS NULL",
@@ -290,10 +421,12 @@ async fn the_game_tables_refuse_what_the_documents_forbid() {
     let db = prepared().await;
     let pool = db.pool();
     runs_refuse_what_the_documents_forbid(pool).await;
+    rooms_refuse_what_the_documents_forbid(pool).await;
     event_rooms_refuse_what_the_documents_forbid(pool).await;
     states_bans_and_dungeon_entries_refuse_what_the_documents_forbid(pool).await;
     // vacuum guard: the accepted rows
     assert_eq!(count(pool, "game.event_run").await, 4);
+    assert_eq!(count(pool, "game.event_room_run").await, 5);
     assert_eq!(count(pool, "game.character_event_room").await, 1);
     assert_eq!(count(pool, "game.event_state").await, 1);
     assert_eq!(count(pool, "game.character_event_ban").await, 1);

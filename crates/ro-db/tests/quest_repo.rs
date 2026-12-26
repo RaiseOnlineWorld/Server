@@ -234,6 +234,7 @@ fn save(
         auto_loot: None,
         points: None,
         quests,
+        settled_rewards: Vec::new(),
     }
 }
 
@@ -794,6 +795,9 @@ fn txn(character: CharacterId, gold: Option<i64>, change: SkillUnlockChange) -> 
         counterpart: None,
         occurred_at: at(300),
         shop_order: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
     }
 }
 

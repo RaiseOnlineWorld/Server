@@ -72,6 +72,7 @@ fn context(development: bool) -> (GmContext, Arc<MemAccountRepo>) {
             transfer: Arc::new(NoZoneTransfer),
             development,
             notices: None,
+            events: None,
         },
         accounts,
     )
@@ -420,6 +421,7 @@ impl Fixture {
                 transfer: Arc::new(NoZoneTransfer),
                 development,
                 notices: None,
+                events: None,
             },
             accounts,
             characters,
@@ -1333,6 +1335,7 @@ async fn a_zone_change_is_no_end_of_the_shops_session() {
             auto_loot: None,
             points: None,
             quests: ro_db::QuestSave::default(),
+            settled_rewards: Vec::new(),
         })
         .await
         .unwrap();

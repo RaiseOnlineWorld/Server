@@ -12,9 +12,10 @@ def days(changes):
 def header(changes):
     dates, builds = days(changes)
     chances = changes["chances"]
-    values = [c for c in changes["values"] if c[0]["confidence"] not in ("rule", "decision")]
+    values = [c for c in changes["values"] if c[0]["confidence"] not in ("rule", "decision", "family")]
     decided = [c for c in changes["values"] if c[0]["confidence"] == "decision"]
-    ruled = len(changes["values"]) - len(values) - len(decided)
+    family = [c for c in changes["values"] if c[0]["confidence"] == "family"]
+    ruled = len(changes["values"]) - len(values) - len(decided) - len(family)
     measured = [r for r, _ in chances if r["status"] in ("observed", "guessed") and r.get("times_dropped")]
     out = ["Official values from recordings (K238), all WITHOUT premium.",
            "Recorded: %s; client build: %s." % (", ".join(dates) or "nothing new", ", ".join(builds) or "none"),
@@ -27,6 +28,9 @@ def header(changes):
             len(decided), "; ".join("%d %s %s (%s)" % (r["npc_id"], r["column_name"], r["value"], r["basis"]) for r, _ in decided)))
     if ruled:
         out.append("%d attack and defence value(s) of monsters nobody measured follow the rule of K244 (3), guessed." % ruled)
+    if family:
+        out.append("%d HP, attack and defence value(s) of %d monster(s) nobody measured follow the family estimates of K355 "
+                   "(family-estimates.csv, tools/monster-family), guessed." % (len(family), len({r["npc_id"] for r, _ in family})))
     if changes["first"]:
         out.append("The first of its kind: every slot at the K172 placeholder that is not named here goes to 0.")
     out += ["A row counts only while it holds the value the repository wrote before; any other value is an operator's",
@@ -78,7 +82,7 @@ def page(changes, name):
     out += ["## Monster values", "", "### Changed in this run", ""]
     out += table(("Monster", "Value", "Before", "After", "Status", "Interval", "Observations"), [
         (r["npc_id"], r["column_name"], old, r["value"], r["status"], "" if str(r["low"]) == str(r["high"]) else "%s to %s" % (r["low"], r["high"]),
-         r["observations"]) for r, old in changes["values"] if r["confidence"] != "rule"])
+         r["observations"]) for r, old in changes["values"] if r["confidence"] not in ("rule", "family")])
     ruled = {}
     for r, old in changes["values"]:
         if r["confidence"] == "rule":
@@ -86,6 +90,9 @@ def page(changes, name):
     out += ["### Never measured: attack and defence by the rule of K244 (3)", ""]
     out += table(("Monster", "Level", "Attack before", "Attack after", "Defence before", "Defence after"), [
         (npc, next(iter(c.values()))[2], *c.get("damage", ("", ""))[:2], *c.get("defense", ("", ""))[:2]) for npc, c in sorted(ruled.items())])
+    out += ["### Never measured: HP, attack and defence by the family estimates of K355", ""]
+    out += table(("Monster", "Value", "Before", "After", "Basis"), [
+        (r["npc_id"], r["column_name"], old, r["value"], r["basis"]) for r, old in changes["values"] if r["confidence"] == "family"])
     out += ["### Seen too rarely: the rule stands, but this is what was seen", ""]
     out += table(("Monster", "Value", "By the rule", "Seen", "Interval", "Observations", "The rule"), [
         (r["npc_id"], r["column_name"], r["value"], r["seen"]["value"], "%s to %s" % (r["seen"]["low"], r["seen"]["high"]), r["seen"]["observations"],

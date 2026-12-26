@@ -68,7 +68,7 @@ internal sealed class PinnedProvider : IDisposable
         var mountedWithKey = provider.SubmitKey(new FGuid(), new FAesKey(config.AesKey));
         if (mountedWithKey == 0)
         {
-            throw new ExportException($"{ExportConfig.AesKeyVariable} does not decrypt any container of {ExportConfig.PaksDirVariable} (value not shown)");
+            throw new ExportException($"{ExportConfig.AesKeyVariable} does not decrypt any container of {config.PaksDirSource} (value not shown)");
         }
 
         var unmounted = provider.UnloadedVfs.Count;

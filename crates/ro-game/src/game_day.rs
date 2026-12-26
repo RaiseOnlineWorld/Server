@@ -1,6 +1,7 @@
 //! The server's day (Phase 5 Task 13): the game day changes at the daily reset, not at midnight (K219 (5)).
-//! **The one place that knows the reset hour and the server's zone**: the assistant, the daily reset of the
-//! quests, the daily sign-in and the daily limits of Phases 6 and 7 ask here. What has an hour of its own
+//! **The one place that computes the day**: the assistant, the daily reset of the quests, the daily sign-in
+//! and the daily limits of Phases 6 and 7 ask here, with the reset minute of the settings
+//! (`daily_reset_minute_utc`, default [`DAILY_RESET_MINUTE_UTC`]). What has an hour of its own
 //! (the dungeon entries, K226 (1)) passes that hour to the same functions.
 //!
 //! A counter that is worth something keeps the day it was last used on and opens again only on a
@@ -16,12 +17,13 @@ const SECONDS_PER_DAY: i64 = 86_400;
 const SECONDS_PER_HOUR: i64 = 3_600;
 const SECONDS_PER_MINUTE: i64 = 60;
 
-/// The daily reset, in minutes after midnight UTC: 22:00 Turkish time (UTC+3, K219 (5)). It becomes the
-/// setting `daily_reset_minute_utc` with the next change of the mechanics keys.
+/// The daily reset, in minutes after midnight UTC: 22:00 Turkish time (UTC+3, K219 (5)). The default of the
+/// setting `daily_reset_minute_utc` (P9-355, [`crate::quest::rules::QuestSettings`]), which the instance
+/// passes to the functions here.
 pub const DAILY_RESET_MINUTE_UTC: u16 = 1_140;
 
 /// A game day, in days since 1970-01-01: the UTC date on which it begins.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
 pub struct GameDay(pub i32);
 
 impl GameDay {

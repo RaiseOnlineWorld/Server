@@ -60,13 +60,14 @@ use ue_client::AnyRefs;
 const BUILD: &str = "2026-12-04";
 
 /// The mappings of the tables the content loader reads (as `ro-content/tests/load.rs`).
-const MAPPINGS: [&str; 12] = [
+const MAPPINGS: [&str; 13] = [
     "premium_type",
     "premium_exp",
     "level_exp",
     "class_coefficient",
     "class_start",
     "item",
+    "item_base",
     "npc_template",
     "map_start_point",
     "race_appearance_option",

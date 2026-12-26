@@ -190,6 +190,45 @@ Compiled tunables of the ported bodies (K141 porting rule 6), seeded with their 
 | Key | Value | Unit | Status | Source | Task |
 |---|---|---|---|---|---|
 | `ExternalTitleBonusesOn` | 1 | count (a switch, 0..=1) | guessed | the client's compiled tunable `0x14BEEB692` (`formulas-attack-defence.md` §0.4, §1.8); approved by the user (K150); migration `content/0028` | 22 |
+
+Keys of the events and duels (Phase 7, migration `content/0540`; the code enum is `EventSettingKey`, `crates/ro-content/src/mechanic/event.rs`):
+
+| Key | Value | Unit | Status | Meaning | Source |
+|---|---|---|---|---|---|
+| `EventMaximumOpenRooms` | 100 | `count` | guessed | Rooms open at once on this server | ours: no source names a value |
+| `EventEmptyRoomGraceMs` | 120000 | `ms` | guessed | How long a room stays open with nobody inside | ours: no source names a value |
+| `EventRoomCloseForceMs` | 30000 | `ms` | guessed | How long a closing room waits for its players to go home | ours: no source names a value |
+| `EventAwayMs` | 60000 | `ms` | guessed | How long a member of a war event may be away after a lost connection (K223 (3), K226 (3)) | user decisions K223 (3), K226 (3) |
+| `EventRoomStartWaitMs` | 60000 | `ms` | guessed | How long a room waits for its last player before the preparation begins | ours: no source names a value |
+| `EventResultMs` | 10000 | `ms` | guessed | How long the result stands before a room sends its players home | ours: no source names a value |
+| `EventResumeCountdownMs` | 5000 | `ms` | guessed | The countdown before a paused fight goes on | ours: no source names a value |
+| `EventPlayerKillPoints` | 1 | `count` | verified | The points of a killed player in a team war | ours: no source names a value |
+| `EventBossCorpseMs` | 60000 | `ms` | guessed | How long the corpse of an event's boss lies that has no time of its own | ours: no source names a value |
+| `EventRegistrationLeadMinutes` | 10 | `count` | guessed | The registration of an event with rooms opens so long before its start | ours: no source names a value |
+| `EventTeamSize` | 8 | `count` | guessed | The most players of a team where the event names no number | ours (Phase 7): no source names a value |
+| `EventMinimumTeamSize` | 2 | `count` | guessed | The fewest players of a team where the event names no number; with fewer the event is cancelled | user decision K303 (3) (no official source names a value; content 0548) |
+| `EventFreeForAllPlayers` | 50 | `count` | guessed | The most players of a room of everybody against everybody where the event names no number | ours (Phase 7): no source names a value |
+| `EventStartOnTimeMs` | 60000 | `ms` | guessed | A start noticed no later than this is on time | ours: no source names a value |
+| `EventCloseWaitMs` | 60000 | `ms` | guessed | A start waits so long for the run before it to be closed | ours: no source names a value |
+| `EventDungeonResetMinuteUtc` | 540 | `count` | verified | The dungeon entries renew at this minute of the day in UTC: 12:00 Turkish time (K226 (1)) | user decision K226 (1): 12:00 Turkish time, like the official game |
+| `EventDungeonEntryNeedsPremium` | 1 | `count` | verified | 1 = a dungeon entry needs an active premium (official) | official dungeon text (docs/research/web) |
+| `EventDungeonLingerMs` | 120000 | `ms` | guessed | How long a finished dungeon stays open for the loot; never shorter than the time a player without a connection has to come back | ours: no source names a value |
+| `EventSurrenderEarliestMs` | 300000 | `ms` | guessed | The first vote to give up comes so long after the start of the fight | ours: no source names a value |
+| `EventSurrenderVoteMs` | 30000 | `ms` | guessed | How long a vote to give up is open | the client draws the bar of the window for 30 seconds |
+| `EventSurrenderAgainMs` | 180000 | `ms` | guessed | The next vote to give up comes so long after a lost one | ours: no source names a value |
+| `EventInactiveAfterMs` | 60000 | `ms` | guessed | A player without input for so long may be voted out | ours: no source names a value |
+| `EventInactiveVoteMs` | 30000 | `ms` | guessed | How long a vote against an inactive player is open | ours: no source names a value |
+| `EventInactiveAgainMs` | 180000 | `ms` | guessed | No new vote against the same player for so long | ours: no source names a value |
+| `DuelMinimumHealth` | 100 | `count` | verified | The HP each side of a duel needs ("You need to have at least 100 hp to duel.", client text) | client text of PvpDualHPLimit (docs/phase-7/re-duel.md) |
+| `DuelRingRadiusCm` | 2600 | `cm` | guessed | The radius of the ring of a duel, as the client draws it | client: DualFxActor_C.Radius 52 as the scale of a sphere of 50 cm (docs/phase-7/re-duel.md) |
+| `DuelAskRangeCm` | 1000 | `cm` | guessed | How far apart the two may stand until the duel starts | ours: no source names a value |
+| `DuelQuestionMs` | 30000 | `ms` | guessed | How long a challenge waits for its answer | ours: no source names a value |
+| `DuelAskCooldownMs` | 3000 | `ms` | guessed | The time between two challenges of one player | ours: no source names a value |
+| `DuelCalmMs` | 10000 | `ms` | guessed | How long a player must have been out of any fight before a duel | ours: no source names a value |
+| `DuelCountdownMs` | 3000 | `ms` | guessed | The time between the start of a duel and the first hit that counts | ours: no source names a value |
+| `DuelOutsideMs` | 5000 | `ms` | guessed | How long a duellist may stay outside the ring | ours: no source names a value |
+| `DuelMaximumMs` | 300000 | `ms` | guessed | The longest duel | ours: no source names a value |
+| `DuelTruceMs` | 10000 | `ms` | guessed | How long the two cannot harm each other after a duel | ours: no source names a value |
 | `HpRegenProcOn`, `MpRegenProcOn` | 1, 1 | count (switches, 0..=1) | guessed | the client's compiled tunables `0x14BEEB69D`, `0x14BEEB69E` (`fpl` §0.4, §4.1); K151; migration `content/0034` | 29 |
 | `LowHp10TriggerOn`, `LowHp20TriggerOn` | 1, 1 | count (switches, 0..=1) | guessed | `0x14BEEB6A3`, `0x14BEEB6A5` (`fpl` §0.4, §4.3); K151; migration `content/0034` | 29 |
 | `LowHp20TriggerChance`, `LowHp10TriggerChance` | 5000, 10000 | count (of 10000) | guessed | `0x14BEEB6A8`, `0x14BEEB6AC` (`fpl` §0.4, §4.3); K151; migration `content/0034` | 29 |

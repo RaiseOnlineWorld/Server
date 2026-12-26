@@ -28,7 +28,32 @@ pub struct BonusClamp {
     pub percent: (i32, i32),
 }
 
-/// The titles' bonuses by ranking and place.
+/// The bounds by the number of their kind.
+pub(crate) fn clamps_by_kind(
+    clamps: impl IntoIterator<Item = (EExternalBonusTypes, BonusClamp)>,
+) -> BTreeMap<u8, BonusClamp> {
+    clamps
+        .into_iter()
+        .map(|(kind, clamp)| (u8::from(kind), clamp))
+        .collect()
+}
+
+/// `bonus` within the bounds of its kind; `None` for a kind without bounds: the client's store
+/// (`0x145742A60`) drops it.
+pub(crate) fn bounded(bonus: TitleBonus, clamps: &BTreeMap<u8, BonusClamp>) -> Option<TitleBonus> {
+    let clamp = clamps.get(&u8::from(bonus.kind))?;
+    let (lowest, highest) = if bonus.is_percent {
+        clamp.percent
+    } else {
+        clamp.flat
+    };
+    Some(TitleBonus {
+        value: bonus.value.min(highest).max(lowest),
+        ..bonus
+    })
+}
+
+/// The titles' bonuses by ranking and grade.
 #[derive(Debug, Clone, Default)]
 pub struct TitleBonusTable {
     titles: BTreeMap<(u8, i32), Vec<TitleBonus>>,
@@ -41,30 +66,18 @@ impl TitleBonusTable {
         titles: impl IntoIterator<Item = (EPlayerRankingGroups, i32, TitleBonus)>,
         clamps: impl IntoIterator<Item = (EExternalBonusTypes, BonusClamp)>,
     ) -> Self {
-        let clamps: BTreeMap<u8, BonusClamp> = clamps
-            .into_iter()
-            .map(|(kind, clamp)| (u8::from(kind), clamp))
-            .collect();
+        let clamps = clamps_by_kind(clamps);
         let mut table = Self::default();
         for (ranking, place, bonus) in titles {
             let held = table.titles.entry((u8::from(ranking), place)).or_default();
-            let Some(clamp) = clamps.get(&u8::from(bonus.kind)) else {
-                continue;
-            };
-            let (lowest, highest) = if bonus.is_percent {
-                clamp.percent
-            } else {
-                clamp.flat
-            };
-            held.push(TitleBonus {
-                value: bonus.value.min(highest).max(lowest),
-                ..bonus
-            });
+            held.extend(bounded(bonus, &clamps));
         }
         table
     }
 
-    /// The bonuses of the title at `place` of `ranking` (1 = best); empty without such a title.
+    /// The bonuses of the title of grade `place` in `ranking` (1 = best); empty without such a title. The
+    /// grades of the two battle-point rankings are Legend, Champion, Epic, Master and Rookie, not the places
+    /// 1 to 50; those of the clan ranking are the places 1 to 5.
     pub fn title(&self, ranking: EPlayerRankingGroups, place: i32) -> &[TitleBonus] {
         self.titles
             .get(&(u8::from(ranking), place))

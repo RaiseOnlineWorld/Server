@@ -139,9 +139,15 @@ impl ZoneLevel {
     }
 }
 
+/// The camp of each nation in L_Dorion, by the gate destination that arrives there (K343, guessed: the recordings
+/// show `ProteanTown1` for nation 2 below level 49; `LunaskarTown1` by symmetry): where a player below the castle
+/// town's `PlayerLevelCap` lands.
+pub const CAMP_GATES: [(Nation, &str); 2] =
+    [(Nation::Karus, "OrcCamp"), (Nation::Elmorad, "HumanCamp")];
+
 /// A player start, respawn or gate arrival point placed in a level (`content.map_start_point`,
-/// `PlayerTown_C : MMOPlayerStart`). `PlayerLevelCap` and `IsZoneOwnerArea` are not loaded: their
-/// meaning is inferred from the name only (map_start_point.md 2a).
+/// `PlayerTown_C : MMOPlayerStart`). `IsZoneOwnerArea` is not loaded: its meaning is inferred from the name only
+/// (map_start_point.md 2a). `PlayerLevelCap` is, for the level rule of K343.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StartPoint {
     /// Package of the level the point is placed in.
@@ -171,6 +177,9 @@ pub struct StartPoint {
     pub level_number: i32,
     /// Gate destination name that arrives here.
     pub gate_name: String,
+    /// `MMOPlayerStart.PlayerLevelCap`: the lowest level that lands here (25 on the castle town of L_Dorion, 0 =
+    /// every level; K343, guessed: the meaning is read from the data and the recordings, not from code).
+    pub player_level_cap: i32,
 }
 
 /// A zone whose entry is closed (`content.zone_entry_closed`, Phase 5 Task 5b): its level is prepared and can
@@ -314,6 +323,31 @@ impl ZoneTable {
             .collect()
     }
 
+    /// The town points of `nation` in the level for a player of `level` (K343, guessed): those of [`Self::town_points`]
+    /// whose `PlayerLevelCap` the player has reached; below the cap of all of them, the nation's camp: the first
+    /// arrival point (by actor name) of the camp gate ([`CAMP_GATES`]: `LunaskarTown1`, `ProteanTown1`). A level
+    /// without a camp keeps its town points.
+    pub fn town_points_at(&self, level_path: &str, nation: Nation, level: i32) -> Vec<&StartPoint> {
+        let towns = self.town_points(level_path, nation);
+        let reached: Vec<&StartPoint> = towns
+            .iter()
+            .copied()
+            .filter(|p| p.player_level_cap <= level)
+            .collect();
+        if !reached.is_empty() {
+            return reached;
+        }
+        let camp = CAMP_GATES
+            .iter()
+            .filter(|(of, _)| *of == nation)
+            .find_map(|(_, gate)| {
+                self.gate_arrival_points(level_path, nation, gate)
+                    .into_iter()
+                    .next()
+            });
+        camp.map_or(towns, |point| vec![point])
+    }
+
     /// The arrival points of a gate destination inside the level's own zone (`teleport_gate.zone_id`
     /// 0): the points of the level whose `gate_name` equals `destination` ignoring case and spaces
     /// (map_gate.md decision 1: "OrcCamp" arrives at the points named `OrcCamp`, "DarkValley2" at
@@ -439,6 +473,7 @@ mod tests {
             maximum_level: 83,
             level_number,
             gate_name: "Dorion".to_owned(),
+            player_level_cap: 0,
         }
     }
 
@@ -655,6 +690,51 @@ mod tests {
             [ZoneId(7000)]
         );
         assert_eq!(table.zones_of_level("/Game/Maps/Other").count(), 0);
+    }
+
+    /// K343: the castle town's points carry `PlayerLevelCap` 25: a player below it lands, revives and starts at its
+    /// nation's camp (`LunaskarTown1`, `ProteanTown1`, the first arrival of the camp gate), from it at the castle town.
+    #[test]
+    fn a_player_below_the_cap_lands_at_the_camp() {
+        let castle = |actor: &str, nation| {
+            let mut town = point(actor, nation, 7000);
+            town.player_level_cap = 25;
+            town
+        };
+        let camp = |actor: &str, nation, gate: &str| {
+            let mut town = point(actor, nation, 0);
+            town.gate_name = gate.to_owned();
+            town
+        };
+        let table = ZoneTable::new(
+            vec![],
+            vec![level(7000, true)],
+            vec![
+                castle("LunaskarCastleTown1_0", Nation::Karus),
+                castle("ProteanCastleTown1_1", Nation::Elmorad),
+                camp("LunaskarTown1", Nation::Karus, "OrcCamp"),
+                camp("LunaskarTown2", Nation::Karus, "OrcCamp"),
+                camp("ProteanTown1", Nation::Elmorad, "HumanCamp"),
+            ],
+        );
+        let names = |points: Vec<&StartPoint>| -> Vec<String> {
+            points.into_iter().map(|p| p.actor_name.clone()).collect()
+        };
+        for (nation, low, high) in [
+            (Nation::Karus, "LunaskarTown1", "LunaskarCastleTown1_0"),
+            (Nation::Elmorad, "ProteanTown1", "ProteanCastleTown1_1"),
+        ] {
+            assert_eq!(names(table.town_points_at(LEVEL, nation, 1)), [low]);
+            assert_eq!(names(table.town_points_at(LEVEL, nation, 24)), [low]);
+            assert_eq!(names(table.town_points_at(LEVEL, nation, 25)), [high]);
+            assert_eq!(names(table.town_points_at(LEVEL, nation, 85)), [high]);
+        }
+        // A level without a camp keeps its town points for every level.
+        let arden = arden(Some(21));
+        assert_eq!(
+            names(arden.town_points_at(LEVEL, Nation::Karus, 1)),
+            names(arden.town_points(LEVEL, Nation::Karus))
+        );
     }
 
     #[test]

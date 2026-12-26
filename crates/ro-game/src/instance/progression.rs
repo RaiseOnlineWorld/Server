@@ -27,10 +27,9 @@ impl Instance {
     /// The experience part of the kill credit of the dead monster `key` of `template` (Task 26's
     /// funnel, D-4 point 1): one [`Effect::GainExp`] per damager the kept gates of
     /// `RecvUserExpServer` let through, each with its share ([`exp::for_kill`]) less the cut of a
-    /// monster far below it ([`exp::by_level`]) and the percent of
-    /// its premium ([`crate::premium::modifiers`]), its worn gear and its experience boost
-    /// ([`crate::buff::gains`]). The damagers of one party make one share, which its members here
-    /// split ([`Instance::party_experience`], Phase 6 Task 6, `guessed`).
+    /// monster far below it ([`exp::by_level`]) and its own bonuses ([`crate::gain`]). The damagers of one
+    /// party make one share, which its members here split ([`Instance::party_experience`], Phase 6 Task 6,
+    /// `guessed`).
     pub(super) fn kill_credit_experience(&mut self, key: NpcKey, template: NpcId) {
         let content = Arc::clone(&self.session.content);
         let Some(stat) = content.npc_stats.get(template) else {
@@ -41,7 +40,9 @@ impl Instance {
         };
         let at = npc.unit.position;
         let total = saturated_i32(npc.ledger.total());
+        let (dungeon_percent, _) = self.dungeon_percents();
         let mut gains = Vec::new();
+        let mut hunters = Vec::new();
         // The damage of each party here, added up, and the member it was first seen with (Phase 6 Task 6).
         let mut parties: Vec<(PartyId, CharacterId, i64)> = Vec::new();
         for entry in npc.ledger.entries() {
@@ -52,16 +53,21 @@ impl Instance {
                 continue;
             };
             let character = placed.player.character;
+            let damage = saturated_i32(entry.sum);
+            let distance = distance_m(placed.player.unit.position, at);
+            let eligible = exp::eligible(&placed.player, stat, damage, total, distance);
             if let Some(party) = self.party_of(character) {
+                // A party member's own damage counts for a hunting race as a solo player's does (guessed).
+                if eligible {
+                    hunters.push(id);
+                }
                 match parties.iter_mut().find(|(seen, _, _)| *seen == party.id) {
                     Some((_, _, sum)) => *sum = sum.saturating_add(entry.sum),
                     None => parties.push((party.id, character, entry.sum)),
                 }
                 continue;
             }
-            let damage = saturated_i32(entry.sum);
-            let distance = distance_m(placed.player.unit.position, at);
-            if !exp::eligible(&placed.player, stat, damage, total, distance) {
+            if !eligible {
                 tracing::debug!(
                     character_id = placed.player.character.0,
                     npc_id = template.0,
@@ -72,10 +78,15 @@ impl Instance {
                 );
                 continue;
             }
+            hunters.push(id);
             let share = exp::for_kill(stat, damage, total);
             // By the level before the level-up this kill may bring (observed).
             let share = exp::by_level(share, placed.player.level, stat);
-            let amount = exp::raised(share, &placed.player, &content);
+            // The difficulty of a dungeon changes what the kill is worth before the player's own bonuses
+            // (Phase 7 Task 11a; the order is guessed); every bonus of the killer raises its own share then
+            // ([`crate::gain`]).
+            let worth = super::dungeon::at_percent(share.0, dungeon_percent);
+            let amount = placed.player.monster_experience(Exp(worth), &content);
             if amount.0 > 0 {
                 gains.push((id, amount));
             }
@@ -93,6 +104,7 @@ impl Instance {
             );
             gains.extend(shares);
         }
+        self.hunt_credit(key, stat, &hunters);
         for (player, amount) in gains {
             self.apply_effect(Effect::GainExp {
                 player,

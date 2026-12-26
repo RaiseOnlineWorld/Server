@@ -110,7 +110,7 @@ This corrects `re-bags.md` QB-3, which names the first writer only and gives a w
 
 ## A3 — LIVE READ: own stats baseline (2026-12-21, local server, read-only)
 
-Read off the live pawn (`ModularPlayerCharacter_C` @`0x72760000`, the test character, lightly geared). This is the **baseline** snapshot; the with/without-one-gear-piece delta still needs an equip/unequip action (see the action list).
+Read off the live pawn (`ModularPlayerCharacter_C` @, the test character, lightly geared). This is the **baseline** snapshot; the with/without-one-gear-piece delta still needs an equip/unequip action (see the action list).
 
 | Stat | Field | Offset | Live value |
 |---|---|---|---|
@@ -336,7 +336,7 @@ This disagrees with the data: `SuccessRate` is 10000 in every row of `content.ru
 This corrects the section "Costume rune" above: the request is an RPC of its own, not 0x40, and `ClinetKostumRuneItem` carries nothing.
 - A right-click on a coupon opens the window `CosplayRune` (`Inventoryv2.IsCosplayRune`). It takes a coupon of kind 130 that `DT_SpesificItemBonusDB` lists, and an item `IsValidItemForSpesicifBonus` accepts (the row's `UseableItemKind`, 252, or its `UseableItemList`, empty in every row).
 - The confirm button sends `ServerKostumRuneItem(itemslot = the costume's slot, ScrolSlot = the coupon's slot)` (0x14AE) and switches the window's buttons.
-- `ClinetKostumRuneItem()` runs the window's `ShowUI` (`MMOPlayerController` 0x1AAA2, `CosplayRune` 0xD3B): it empties both slots, reads the inventory again, closes the question and gives the buttons back. So it is the end of a request, done or refused.
+- `ClinetKostumRuneItem` runs the window's `ShowUI` (`MMOPlayerController` 0x1AAA2, `CosplayRune` 0xD3B): it empties both slots, reads the inventory again, closes the question and gives the buttons back. So it is the end of a request, done or refused.
 - The server body is an empty stub in the client (`PlayerControllerNative` vtable +0x10C8 → 0x1412B41B0). Which rune slot the bonus goes into, and what happens to a bonus already there, is not in the client. Searched: the call is named by the package `CosplayRune` alone, so no Blueprint carries a server body; the window clears its one rune slot widget and never reads `Slot1` to `Slot4` of the costume; the coupon's `SlotType` (`ESpesificRuneBonusType`: Primary, Secondary, Tertiary, Quaternary) is copied with the table row (`GetSpesificRuneStoneInfo`, 0x1455C6A10) and used by nothing found. The server takes these four places for the four rune slots (guessed, G-P4-170).
 
 ## L2 — EquipmentArray index == EquipmentType (verified) + correction to the costume-slot labels (2026-12-22)
@@ -351,7 +351,7 @@ Earlier text framed the c2s rune packet as `SendRuneSystem_0x40(op, slot, select
 
 ## L3 — LIVE: native AutoLootSettings struct offsets + runtime values (2026-12-22, PID 16084, build 3794, local server, read-only)
 
-The last needs-live piece of L3 (the native `AutoLootSettings` struct byte-offsets + runtime defaults) is **RESOLVED** from a live `read_instance` + `read_memory` of the own `MMOPlayerController_C` (addr 0x7FF33F24C800). Live == Ghidra addresses.
+The last needs-live piece of L3 (the native `AutoLootSettings` struct byte-offsets + runtime defaults) is **RESOLVED** from a live `read_instance` + `read_memory` of the own `MMOPlayerController_C` (addr). Live == Ghidra addresses.
 
 **Controller field offsets** (`MMOPlayerController_C`, props_size 6096):
 - `AutoLootSettings` : StructProperty, **offset 4984 = 0x1378**, size 40
@@ -367,7 +367,7 @@ The last needs-live piece of L3 (the native `AutoLootSettings` struct byte-offse
 This confirms the static L3 field set (ItemKindList int[], ItemClassList int[], IsCounteableLoot bool, MinSellPrice int — built in `WBP_ItemLootLimit.SendLootOptions`, sent via `Server_SetAutoLootingOptions`@0x145567FA0, filtered per-loot by `CheckLootOptions`@0x145677830) and pins the exact offsets. No separate auto-gold field exists (confirmed: struct is exactly 40 B, two int-arrays + bool + MinSellPrice). The array *element* contents (the 13 kind-ids / 10 class-ids the user had configured) were not captured — the dumper pipe dropped on the follow-up read; they are per-account savegame values, not a protocol fact.
 
 ### B6a — vtable base captured (resolution still one read short)
-Live C++ vtable ptr of `MMOPlayerController_C` (object+0x00) = **0x149EC3460**. `Server_UpgradeAwakeLevel` body = the slot at **vtable+0xFF8 → 0x149EC4458** (read the 8-byte fn ptr there, then open it in Ghidra). The slot read itself failed — pipe dropped before it returned — so B6a still needs **one** more live read (8 bytes @ 0x149EC4458), plus the pet-upgrade slot at SocialSystem vtable+0x838 (CDO `Default__SocialSystemNativeComponet`@0x7FE8DE7CF940 is a valid vtable source — object+0x00). Next in-world session closes it.
+Live C++ vtable ptr of `MMOPlayerController_C` (object+0x00) = **0x149EC3460**. `Server_UpgradeAwakeLevel` body = the slot at **vtable+0xFF8 → 0x149EC4458** (read the 8-byte fn ptr there, then open it in Ghidra). The slot read itself failed — pipe dropped before it returned — so B6a still needs **one** more live read (8 bytes @ 0x149EC4458), plus the pet-upgrade slot at SocialSystem vtable+0x838 (CDO `Default__SocialSystemNativeComponet` is a valid vtable source — object+0x00). Next in-world session closes it.
 
 ## A6 (partial) — controller vtable slots +0xFF8 / +0x1088 are empty client stubs (static, from the live vtable base, 2026-12-22)
 

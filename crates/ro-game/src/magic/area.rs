@@ -72,12 +72,7 @@ pub fn targets(
     // A radius of the content is below 10 km: exact in f32.
     let radius = radius_cm as f32;
     let side = side(def);
-    let rules = view
-        .content()
-        .zones
-        .definition(view.def().zone)
-        .map(ZoneRules::of)
-        .unwrap_or_default();
+    let rules = view.zone_rules();
     units
         .into_iter()
         .filter(|unit| {
@@ -89,6 +84,30 @@ pub fn targets(
         .filter(|unit| {
             view.unit(*unit)
                 .is_some_and(|u| u.position.distance(center) <= radius)
+        })
+        .filter(|unit| takes(caster, *unit, side, &rules, view))
+        .collect()
+}
+
+/// The enemy players of `caster` within `radius_cm` of it that an area of enemies would take (`Mark the
+/// Weakling`, K344), in arena order.
+pub fn enemy_players_within(
+    caster: &Caster<'_>,
+    radius_cm: f32,
+    view: &InstanceView<'_>,
+) -> Vec<UnitRef> {
+    let rules = view.zone_rules();
+    let center = caster.unit.position;
+    let side = Side::Enemies {
+        players: true,
+        monsters: false,
+    };
+    view.players()
+        .map(|(id, _)| UnitRef::Player(id))
+        .filter(|unit| *unit != caster.who)
+        .filter(|unit| {
+            view.unit(*unit)
+                .is_some_and(|u| u.position.distance(center) <= radius_cm)
         })
         .filter(|unit| takes(caster, *unit, side, &rules, view))
         .collect()
@@ -110,7 +129,11 @@ fn takes(
     }
     match side {
         Side::Friends => match unit {
-            UnitRef::Player(_) => unit == caster.who || u.faction == caster.unit.faction,
+            UnitRef::Player(_) => {
+                unit == caster.who
+                    || (u.faction == caster.unit.faction
+                        && crate::duel::may_help((caster.who, caster.unit), (unit, u)))
+            }
             _ => false,
         },
         Side::Enemies { players, monsters } => {

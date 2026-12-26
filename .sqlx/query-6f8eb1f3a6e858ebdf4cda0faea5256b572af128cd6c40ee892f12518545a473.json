@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.lucky_draw_ticket AS t\n             (event_run_id, character_id, ticket_count, paid_gold, paid_items)\n         VALUES ($1, $2, $3, $4,\n                 (SELECT COALESCE(jsonb_object_agg(i.item::text, i.pieces), '{}'::jsonb)\n                  FROM unnest($5::int4[], $6::int8[]) AS i(item, pieces)))\n         ON CONFLICT (event_run_id, character_id) DO UPDATE\n         SET ticket_count = t.ticket_count + excluded.ticket_count,\n             paid_gold = t.paid_gold + excluded.paid_gold,\n             paid_items = COALESCE((\n                 SELECT jsonb_object_agg(paid.item, paid.pieces)\n                 FROM (SELECT line.key AS item, sum(line.value::bigint) AS pieces\n                       FROM (SELECT * FROM jsonb_each_text(t.paid_items)\n                             UNION ALL\n                             SELECT * FROM jsonb_each_text(excluded.paid_items)) AS line\n                       GROUP BY line.key) AS paid), '{}'::jsonb)\n         WHERE t.ticket_count::int4 + excluded.ticket_count <= $7::int4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2",
+        "Int8",
+        "Int4Array",
+        "Int8Array",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6f8eb1f3a6e858ebdf4cda0faea5256b572af128cd6c40ee892f12518545a473"
+}

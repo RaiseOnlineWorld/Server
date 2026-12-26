@@ -384,6 +384,14 @@ status = "guessed"
 basis = "new (K231, game migration 0235, Phase 6 Task 3): the game day the stored action points belong to; the monthly reset compares it"
 note = "NULL = never written with a day: the first write of the points sets it and takes nothing"
 
+[[column]]
+target = "loyalty_period_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Phase 7 Task 25 (K244 (4)): the season loyalty_monthly belongs to, so a save from before its end cannot bring the points back; NULL = saved in none yet"
+
 [[reference]]
 from = "awake_level"
 to = "content.awake_level(awake_level)"

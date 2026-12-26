@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_spin_count AS c (character_id, group_type, counted_day, spin_count)\n         VALUES ($1, $2, $3, $4)\n         ON CONFLICT (character_id, group_type) DO UPDATE\n         SET spin_count = CASE WHEN c.counted_day < excluded.counted_day THEN excluded.spin_count\n                               ELSE c.spin_count + excluded.spin_count END,\n             counted_day = GREATEST(c.counted_day, excluded.counted_day)\n         WHERE $5::int2 IS NULL OR c.counted_day < excluded.counted_day\n            OR c.spin_count::int4 + excluded.spin_count <= $5::int2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int4",
+        "Int2",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c1012fc1c3daa231bc49f28c81ee0576f8222d87ab708825a634321d9b564441"
+}

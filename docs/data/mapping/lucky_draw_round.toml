@@ -1,0 +1,59 @@
+target = "game.lucky_draw_round"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 30a)"
+origin = "none"
+
+[[column]]
+target = "event_run_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "key; the occurrence (foreign key); the client sees it as `id`"
+
+[[column]]
+target = "lucky_draw_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "the kind of draw (foreign key)"
+
+[[column]]
+target = "sales_closed_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "end of the sale; from here on no ticket is written"
+
+[[column]]
+target = "finished_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "drawn or paid back"
+
+[[column]]
+target = "result"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "'drawn', 'too_few_players' or 'stopped'; set together with finished_at"
+
+[[column]]
+target = "draw_method"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "number of the calculation (`ro_game::fair_draw::DRAW_METHOD`); only for a draw"
+
+[[column]]
+target = "draw_seed"
+ty = "bytea"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "the 32 random bytes of the draw; only for a draw"

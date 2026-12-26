@@ -1,6 +1,6 @@
 # Phase-9 live batch 2 (2026-12-24): clan-bank enums, zone array, chat-command split, browser URLs
 
-Same live sitting (our dev server, client 17.0.0, DLL build 3794, pid 22396, in-world Dorion, test
+Same live sitting (our dev server, client 17.0.0, DLL build 3794, in-world Dorion, test
 char authority 0). Passive live reads (`read_list_enums`, `read_class`, `read_instance`,
 `read_function_props`) + Ghidra decompile of live `code_addr`s. No writes, no dev-DB writes, no
 player/character names/ids. Domains below are game infrastructure already present in committed docs.
@@ -70,6 +70,6 @@ batch conflated the two; the ticket URL still needs its own function (or a live 
 
 ---
 Rows ticked: P9-107 (full), P9-090 (client-empty + struct), P9-001 (full); ticket-URL correction.
-Evidence: live `read_list_enums`/`read_class`/`read_instance`/`read_function_props` on pid 22396 (build
+Evidence: live `read_list_enums`/`read_class`/`read_instance`/`read_function_props` on (build
 3794) + Ghidra decompile/inspect at the returned addresses. No network addresses, no player/character
 data, no keys; domains are game infrastructure.

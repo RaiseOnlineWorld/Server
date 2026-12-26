@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.king_title_holder WHERE nation = $1 OR character_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "34b8d93ed8248d0e6bfda1567f21db4769ec267bb552c6eebab063f1931388af"
+}

@@ -99,6 +99,10 @@ pub enum ItemCall {
     WebShopAnswer(pc::ClinetSendWebShopParams),
     /// A trade record (Phase 4 Task 10, [`crate::trade::wire`]).
     Trade(Box<crate::trade::wire::TradeCall>),
+    /// A duel record (Phase 7 Task 19, [`crate::duel::wire`]).
+    Duel(Box<crate::duel::wire::DuelCall>),
+    /// A record of an event (Phase 7 Task 6, [`crate::event::notice`]).
+    Event(Box<crate::event::notice::EventCall>),
     /// A stall record (Phase 6 Task 16a, [`crate::stall::wire`]).
     Stall(Box<crate::stall::wire::StallCall>),
     /// The mirror of a hide flag on the own or an observed pawn (Phase 4 Task 31,
@@ -122,6 +126,13 @@ pub enum ItemCall {
     /// `SendClientActionPointsChange(NewiActionPoints)`: the Action Points after a web shop purchase
     /// (Phase 4 Task 28).
     ActionPoints(pawn::SendClientActionPointsChangeParams),
+    /// A daily sign-in record on the controller's `SocialSystemComponent` (Phase 7 Task 27).
+    SignIn(Box<crate::daily::sign_in::SignInCall>),
+    /// `Client_GetBingoTicketData`: the bingo card and the result of its request (Phase 7 Task 29), on the
+    /// controller's `SocialSystemComponent`.
+    Bingo(Box<social::ClientGetBingoTicketDataParams>),
+    /// A dungeon record on the pawn or the PlayerState (Phase 7 Task 10).
+    Dungeon(Box<crate::event::dungeon::wire::DungeonCall>),
     /// `Client_ResetPointCallback(ePointType)`: the action points of a month ended (Phase 6 Task 18).
     PointReset(pawn::ClientResetPointCallbackParams),
     /// `Client_TeleportBlockStatusRep(bStatus)`: `TP Block` landed on the player or ended (P9-152).
@@ -160,10 +171,13 @@ impl ItemCall {
             Self::Protection(_) => pc::ClientProtectionItemResultParams::NAME,
             Self::CrossExchange(_) => social::ClientCrossExchangeResultParams::NAME,
             Self::ChestResult(_) => social::ClientExchangeItemRunResultParams::NAME,
+            Self::Bingo(_) => social::ClientGetBingoTicketDataParams::NAME,
             Self::AnimalsInfo(_) => pawn::ClientReciveAnimalsInfoParams::NAME,
             Self::AnimalAdded(_) => pc::ClientUpdateAnimalParams::NAME,
             Self::WebShopAnswer(_) => pc::ClinetSendWebShopParams::NAME,
             Self::Trade(call) => call.name(),
+            Self::Duel(call) => call.name(),
+            Self::Event(call) => call.name(),
             Self::Stall(call) => call.name(),
             Self::Appearance(call) => call.name(),
             Self::AwakeWindow(_) => pc::ClientCanAwakeLevelcHangeParams::NAME,
@@ -173,6 +187,8 @@ impl ItemCall {
             Self::CostumeRuneEnd => pc::ClinetKostumRuneItemParams::NAME,
             Self::Craft(call) => call.name(),
             Self::ActionPoints(_) => pawn::SendClientActionPointsChangeParams::NAME,
+            Self::SignIn(call) => call.name(),
+            Self::Dungeon(call) => call.name(),
             Self::PointReset(_) => pawn::ClientResetPointCallbackParams::NAME,
             Self::TeleportBlock(_) => pawn::ClientTeleportBlockStatusRepParams::NAME,
         }

@@ -403,6 +403,7 @@ fn snapshot(id: CharacterId, version: i32) -> CharacterSnapshot {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     }
 }
 
@@ -641,6 +642,9 @@ async fn potion_stacks(repo: &Flaky, id: CharacterId, base: i64) {
             occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
             shop_order: None,
             skill_unlock: None,
+            sign_in: None,
+            bingo: None,
+            reward: None,
             quest: None,
         })
         .await
@@ -1213,6 +1217,9 @@ fn item_job(
         occurred_at: jiff::Timestamp::from_second(i64::from(mark)).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     (

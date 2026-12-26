@@ -1,8 +1,8 @@
 //! Type 18 (`magst` §3.10): a placed actor lives until its deadline, inherits its owner's side,
 //! takes no id of the spawned NPCs' range while no record carries it (fix round 1 I-1, G-P3-135) and
 //! respects the caster's live cap; an emote lands without an effect; a mount or pet skill without its
-//! registered entry is refused (the rest is `tests/animals`, Phase 4 Task 13), the monster summon and
-//! action 255 are not built.
+//! registered entry is refused (the rest is `tests/animals`, Phase 4 Task 13), the monster summon is not
+//! built; action 255, `Mark the Weakling`, marks the weakest enemy for the caster alone (K344).
 
 use std::time::Duration;
 
@@ -12,9 +12,10 @@ use ro_game::effect::Effect;
 use ro_game::magic::type18::{
     ActorKind, PLACED_ACTOR_MAX_LIVE_PER_CASTER, PlannedActor, SKILL_ACTOR_RADIUS_UNIT_CM,
 };
+use ro_game::player::AbnormalType;
 use ro_game::unit::{Faction, UnitRef};
 
-use crate::harness::{CASTING, Types, at_point, capture_logs, lands, on_self, result_of};
+use crate::harness::{CASTING, Types, at_point, capture_logs, flatten, lands, on_self, result_of};
 use crate::rows;
 
 /// The number of ids of the spawned NPCs' range of the tests' instance (K148: 1024..=4095).
@@ -190,4 +191,39 @@ fn mount_and_pet_skills_without_their_entry_and_the_summon_are_refused() {
     assert!(t.me().combat.cooldowns.is_empty(), "nothing charged");
     assert_eq!(t.player(t.p).activity.mount_item, 0);
     // An emote whose item is registered lands: `ro-game::animals`.
+}
+
+/// K344 (guessed): `Mark the Weakling` (type 18 action 255) picks the enemy player with the lowest physical defence
+/// within 20 m of the caster and shows the mark (its target effect) to the caster alone; without an enemy there it
+/// is refused before any charge.
+// covers-skill: action-255
+#[test]
+fn mark_the_weakling_marks_the_weakest_enemy_near_the_caster_for_it_alone() {
+    let mut t = Types::new(vec![rows::mark_the_weakling()], None);
+    t.as_class_of(rows::MARK_WEAKLING_PAGE);
+    let effects = t.judge(&on_self(CASTING, rows::MARK_WEAKLING));
+    assert!(
+        matches!(result_of(&effects), Some(Some(_))),
+        "no enemy within 20 m: refused"
+    );
+    let strong = t.enemy(41, 300.0);
+    let weak = t.enemy(42, 600.0);
+    let far = t.enemy(43, 5_000.0);
+    let friend = t.friend(44, 400.0);
+    // Out of their spawn protection: a blinking player is no one's target.
+    for (id, defense) in [(strong, 500), (weak, 100), (far, 10), (friend, 1)] {
+        t.player_mut(id).combat.defense = defense;
+        t.player_mut(id).abnormal_type = AbnormalType::Normal;
+    }
+    let effects = flatten(&t.judge(&on_self(CASTING, rows::MARK_WEAKLING)));
+    // With an enemy near the cast is taken: the refusal, if any, names what stops it.
+    assert_eq!(result_of(&effects), Some(None), "{effects:?}");
+    let marked: Vec<_> = effects
+        .iter()
+        .filter_map(|e| match e {
+            Effect::MarkTarget { caster, target, .. } => Some((*caster, *target)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(marked, [(t.p, UnitRef::Player(weak))]);
 }

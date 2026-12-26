@@ -17,7 +17,7 @@ snowball) live read of the preset.
 These are the **client's own helper checks** in `AutomaticAttack_C` / the helper component /
 `UMMOPerformanceEngineSubsystem` (the anti-cheat/engine subsystem that owns the helper, per anticheat-surface).
 The broad export did not expose a `CanCraft`/`<50% HP`/`StopHelper` branch by name. ⇒ Settle: a targeted
-decompile of the helper's tick/gate in Ghidra (the `AutomaticAttack_C` native base, class `0x7FE8DDFC4560`
+decompile of the helper's tick/gate in Ghidra (the `AutomaticAttack_C` native base, class
 MMO_Native_Player helper funcs) or a live read while the assistant runs — client-decidable, needs the specific
 function, not a broad scan.
 

@@ -14,9 +14,12 @@ async fn mechanic_keys_are_the_seeded_ones() {
             .await
             .unwrap();
     let mut known: Vec<&str> = MechanicKey::ALL.iter().map(|k| k.name()).collect();
+    known.extend(EventSettingKey::all().map(EventSettingKey::name));
     known.sort_unstable();
     assert_eq!(keys, known);
     let c = load_content(pool).await.unwrap();
+    // Phase 7, content 0540: every seeded value is the one the code names.
+    assert_eq!(c.event_settings, EventSettings::seeded());
     let m = &c.mechanics;
     assert_eq!(m.ms(MsKey::CombatRecentDamageWindowMs), 3000);
     assert_eq!(

@@ -15,17 +15,22 @@
 //! offers the F key again only when it is standing, so every end stands the player up. The node itself
 //! replicates its state and the turns it still holds ([`node::NodeShow`]).
 //!
+//! **What a turn gives** ([`yields`], K298 (2)): always something, in a random number of pieces; a quest item
+//! by a chance that can miss.
+//!
 //! **A turn** takes the tool's time. It is taken from the node first, then its item is given in one
 //! Exchange with the reason [`crate::item::txn::EconomyReason::GATHERING`]; a refused Exchange gives the
-//! turn back, one with an unknown outcome does not. The experience follows the commit.
+//! turn back, one with an unknown outcome does not. The experience and the wear of the tool follow the
+//! commit.
 //! `docs/phase-3/guessed-values.md` holds what is guessed (rows "P5 T15b").
 
 pub mod node;
 pub mod place;
 pub mod rules;
+pub mod yields;
 
 use ro_protocol::enums::CraftSytemType;
-use ro_util::ItemId;
+use ro_util::{ItemId, ItemSerial};
 
 use crate::unit::PlayerId;
 
@@ -44,6 +49,9 @@ pub struct GatherNotice {
     pub item: ItemId,
     /// The pieces given.
     pub count: u32,
+    /// The tool the turn wears and by how much, applied with the commit: a refused turn gave nothing and
+    /// wears nothing (audit C-6).
+    pub wear: Option<(ItemSerial, i32)>,
 }
 
 /// An item was gathered: raised once, after its commit (the hook of the gathering tasks of Phase 7).

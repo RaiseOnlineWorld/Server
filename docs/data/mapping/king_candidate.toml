@@ -1,0 +1,48 @@
+target = "game.king_candidate"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 36)"
+origin = "none"
+
+[[column]]
+target = "king_election_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the election (foreign key)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the candidate (foreign key)"
+
+[[column]]
+target = "clan_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "the clan behind the candidate"
+
+[[column]]
+target = "nominated_by_character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the leader who named them (foreign key)"
+
+[[column]]
+target = "created_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "when"
+
+[[column]]
+target = "note"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "server: new (K258 (1))"
+note = "the candidate's note: written by the leader with the nomination, changed by the candidate until the count; NULL = none, never empty; at most 255 characters (guessed); a muted player writes none"

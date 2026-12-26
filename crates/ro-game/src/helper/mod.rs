@@ -31,7 +31,7 @@ use ro_db::{CharacterHelper, CharacterHelperSave, HelperCharge};
 use ro_protocol::enums::{EPremiumType, FmmoPlayerHelperStartMode as Mode};
 use ro_protocol::facts;
 
-use crate::game_day::{DAILY_RESET_MINUTE_UTC, game_day};
+use crate::game_day::game_day;
 use crate::premium::Premiums;
 
 pub use pace::HelperPace;
@@ -120,12 +120,12 @@ pub fn premium_allows(premiums: &Premiums) -> bool {
 }
 
 /// The start of the daily period `now_ms` lies in (both Unix milliseconds): the game day
-/// ([`crate::game_day`]).
-pub fn period_start(now_ms: i64) -> i64 {
+/// ([`crate::game_day`]) of the reset minute `reset_minute_utc`.
+pub fn period_start(now_ms: i64, reset_minute_utc: u16) -> i64 {
     // No clock leaves the calendar; the end of it is as good as any day there.
     let now = jiff::Timestamp::from_millisecond(now_ms).unwrap_or(jiff::Timestamp::MAX);
-    game_day(now, DAILY_RESET_MINUTE_UTC)
-        .starts_at(DAILY_RESET_MINUTE_UTC)
+    game_day(now, reset_minute_utc)
+        .starts_at(reset_minute_utc)
         .as_millisecond()
 }
 
@@ -213,14 +213,15 @@ impl HelperTime {
         })
     }
 
-    /// Enters the period of `now_ms`: a new one gets `free_s` free time and the daily limits. A clock
-    /// that went back starts no period, so the free time is never given twice.
+    /// Enters the period of `now_ms` (days begin `reset_minute_utc` minutes after midnight UTC): a new one
+    /// gets `free_s` free time and the daily limits. A clock that went back starts no period, so the free
+    /// time is never given twice.
     ///
     /// A held period more than one day ahead was entered by a clock that ran ahead: it becomes the
     /// current one with the numbers it has (`true`), so that it does not block the days up to it. One
     /// day ahead can be a clock that went back over the reset, and waits.
-    pub fn enter_period(&mut self, now_ms: i64, free_s: u32) -> bool {
-        let start = period_start(now_ms);
+    pub fn enter_period(&mut self, now_ms: i64, free_s: u32, reset_minute_utc: u16) -> bool {
+        let start = period_start(now_ms, reset_minute_utc);
         if let Some(held) = self.period_start_ms
             && held >= start
         {

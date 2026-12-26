@@ -34,28 +34,31 @@ use tempfile::TempDir;
 /// The imported tables the seed checks NPCs and items against and takes the calendar from.
 const IMPORTED: [&str; 3] = ["npc_template", "item", "event_calendar"];
 
-/// The tables the seed writes, in write order, and their rows after the first run: 29 level groups +
+/// The tables the seed writes, in write order, and their rows after the first run: 28 level groups +
 /// 5 time-boss groups + 3 hour-window groups; 2,257 spawners + 237 towers; 3,224 spawner entries + 237
 /// tower entries; 2,368 pointList entries of 97 spawners; one zone link per level with spawners;
 /// events −1 … −4 with 5 + 1 schedules and 5 + 3 links; the K77/K82 events −5 … −15 with the 21
 /// calendar schedules and all 121 room rewards (K88/K90: the 9 class-default rune rows read through
-/// their icon), the K83 events −16 … −23 with one dated start and no reward (G-P7-10).
+/// their icon), the K83 events −16 … −23 with one dated start and no reward (G-P7-10); the
+/// three prizes of the hunting race, whose event is migration content/0544's.
 const FIRST_RUN: [(&str, usize); 9] = [
+    // Narungard has no level group since K331: its one spawner stands in the 23:00 event's group (content 0552)
     ("content.spawn_group", 37),
     ("content.spawn_point", 2494),
     ("content.spawn_point_entry", 3461),
     ("content.spawn_point_location", 2368),
     ("content.zone_spawn_group", 29),
     ("content.event_definition", 23),
-    ("content.event_schedule", 28),
+    ("content.event_schedule", 29),
     ("content.event_spawn", 8),
-    ("content.event_completion_reward", 121),
+    ("content.event_completion_reward", 124),
 ];
 
 /// The rows content migration 0037 (K161) writes before the seed runs: Death Valley's level group
-/// (switched on by content 0111, K219) and its zone 6000 link. The seed finds both "same" (it compares a group and a link by
-/// `level_path` only and never switches a group's `is_enabled`) and adds the group's points.
-const MIGRATED: [(&str, usize); 2] = [("content.spawn_group", 1), ("content.zone_spawn_group", 1)];
+/// (switched on by content 0111, K219) and its zone 6000 link; and content 0547 (K302 (4)) the group of its four
+/// skill book bosses with its link. The seed finds them "same" (it compares a group and a link by `level_path`
+/// only and never switches a group's `is_enabled`) and adds the groups' points.
+const MIGRATED: [(&str, usize); 2] = [("content.spawn_group", 2), ("content.zone_spawn_group", 2)];
 
 /// The rows of content migration 0240 (K219 (4)), which are the server's own: Dorion's two event NPCs, each a
 /// point with one entry, in one group with one link. No seed row is like them, and no run touches them.
@@ -78,6 +81,23 @@ fn migrated(table: &str) -> usize {
         .iter()
         .find(|(t, _)| *t == table)
         .map_or(0, |(_, n)| *n)
+}
+
+/// The rows of `table` that a migration writes and the seed does not know: the five bonus events of content
+/// migration 0360 (Phase 7 Task 24); the New Year of content/0542 (seven events, two schedules, one spawn, and Ayaz
+/// Ata's group with its point and entry); the weekly hunting race of content/0544 (an event and its schedule; its
+/// prizes need imported items, which the migration finds none of here: the seed writes them); Narungard's 23:00
+/// group of content/0552 and its event link (K331; the seed puts the point there). The seed keeps them as additions.
+fn beside_the_seed(table: &str) -> i64 {
+    match table {
+        "content.event_definition" => 5 + 7 + 1,
+        "content.event_schedule" => 2 + 1,
+        "content.event_spawn" => 1 + 1,
+        // the New Year's group (it has no point of its own since K308 (3): Ayaz Ata stands in the level) and
+        // Narungard's 23:00 group (K331)
+        "content.spawn_group" => 1 + 1,
+        _ => 0,
+    }
 }
 
 /// Every row could be written.
@@ -185,7 +205,7 @@ async fn first_run(pool: &PgPool) {
     for (table, _) in FIRST_RUN {
         assert_eq!(
             number(pool, &format!("SELECT count(*) FROM {table}")).await,
-            i64::try_from(migrated(table)).unwrap() + event_npcs(table),
+            i64::try_from(migrated(table)).unwrap() + beside_the_seed(table) + event_npcs(table),
             "{table}"
         );
     }
@@ -225,13 +245,14 @@ async fn first_run(pool: &PgPool) {
             "SELECT count(*) FROM content.spawn_point p JOIN content.spawn_group g              USING (spawn_group_code) WHERE g.spawn_group_code = 'L_IsleOfConquest_Revize/level'              AND g.is_enabled AND p.spawner_class IN ('BP_SpawnerSlot_C', 'bossSpawner_C')"
         )
         .await,
-        92 + 15
+        // the four skill book bosses stand in their own group (K302 (4))
+        92 + 11
     );
     assert!(report.tables.iter().all(TableOutcome::matches));
     // no difference: the command exits 0 on this build
     assert!(report.matches(), "{report}");
     for (table, rows) in FIRST_RUN {
-        let rows = i64::try_from(rows).unwrap() + event_npcs(table);
+        let rows = i64::try_from(rows).unwrap() + beside_the_seed(table) + event_npcs(table);
         assert_eq!(
             number(pool, &format!("SELECT count(*) FROM {table}")).await,
             rows,
@@ -429,16 +450,30 @@ async fn events(pool: &PgPool) {
         number(pool, "SELECT count(*) FROM content.event_spawn WHERE event_id = -4 AND spawn_group_code LIKE '%/hour_window'").await,
         3
     );
-    // time-boss and hour-window groups have no zone link; every level group has one
+    // time-boss and hour-window groups have no zone link; every level group has one, and so has the group of
+    // Death Valley's skill book bosses, on channels 1 and 2 (K302 (4))
     assert_eq!(
         number(pool, "SELECT count(*) FROM content.zone_spawn_group WHERE spawn_group_code NOT LIKE '%/level' AND spawn_group_code <> 'L_Dorion/event_npc'").await,
-        0
+        1
+    );
+    assert_eq!(
+        texts(
+            pool,
+            "SELECT concat_ws(' ', g.maximum_channel_number, count(*), min(e.respawn_time_seconds), \
+                 max(e.maximum_respawn_time_seconds), max(e.disappear_time_seconds)) \
+             FROM content.spawn_group g JOIN content.spawn_point p USING (spawn_group_code, level_path) \
+             JOIN content.spawn_point_entry e USING (level_path, slot_object_name) \
+             WHERE g.spawn_group_code = 'L_IsleOfConquest_Revize/skill_book' GROUP BY g.maximum_channel_number"
+        )
+        .await,
+        ["2 4 240 240 10"]
     );
 }
 
 async fn room_events(pool: &PgPool) {
-    let cases: [(&str, &[&str]); 4] = [
-        // the approved lists (K82, K83): number, code, room type, zone, levels, duration, score, configuration
+    let cases: [(&str, &[&str]); 5] = [
+        // the approved lists (K82, K83): number, code, room type, zone, levels, duration, preparation, score
+        // and configuration (the room's pool draws and settings.rs; jsonb orders keys by length)
         (
             "SELECT concat_ws(' ', event_id, code, module, run_mode, coalesce(room_type::text, '-'), \
                  coalesce(zone_id::text, '-'), coalesce(minimum_level::text, '-'), coalesce(maximum_level::text, '-'), \
@@ -446,42 +481,66 @@ async fn room_events(pool: &PgPool) {
                  coalesce(winning_score::text, '-'), configuration::text, row_status) \
              FROM content.event_definition WHERE event_id <= -5 ORDER BY event_id DESC",
             &[
-                r#"-5 crystal_fortress_war team_war instance 4 10000 60 85 30 - 50 {"completion_reward_count": 3} guessed"#,
-                "-6 blood_valley team_war instance 3 -1 70 85 20 - 750 {} guessed",
+                r#"-5 crystal_fortress_war team_war instance 4 10000 60 85 30 - 50 {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_groups": [{"group": 1, "maximum_level": 69, "minimum_level": 60}, {"group": 2, "maximum_level": 79, "minimum_level": 70}, {"group": 3, "maximum_level": 85, "minimum_level": 80}], "match_groups": [{"maximum_level": 69, "minimum_level": 60}, {"maximum_level": 79, "minimum_level": 70}, {"maximum_level": 85, "minimum_level": 80}], "draw_minimum_score": 25, "is_surrender_allowed": true, "completion_reward_count": 3, "loser_minimum_winner_percent": 50} guessed"#,
+                r#"-6 blood_valley team_war instance 3 -1 70 85 20 - 750 {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "match_groups": [{"maximum_level": 69, "minimum_level": 60}, {"maximum_level": 79, "minimum_level": 70}, {"maximum_level": 85, "minimum_level": 80}], "is_nation_war": true, "draw_minimum_score": 375, "loser_minimum_score": 375, "reward_minimum_share_percent": 5} guessed"#,
                 "-7 lucky_draw lucky_draw attach - - 1 85 - - - {} guessed",
-                r#"-8 mount_race mount_race instance 2 11000 60 85 30 - - {"completion_reward_count": 3} guessed"#,
-                r#"-9 inferno_temple team_war instance 5 12000 79 85 40 - 50 {"completion_reward_count": 3} guessed"#,
-                r#"-10 deathmatch deathmatch instance 6 18000 70 85 15 - 1000 {"completion_reward_count": 3} guessed"#,
-                "-11 sevenfold sevenfold attach - 7500 84 85 - - - {} guessed",
-                r#"-12 snowball_war deathmatch instance 7 18000 - - 15 - 1000 {"completion_reward_count": 3} guessed"#,
-                "-13 abandoners_cave_dungeon dungeon instance 101 17500 - - 30 - - {} guessed",
-                "-14 lava_dungeon dungeon instance 101 16500 - - 30 - - {} guessed",
-                "-15 swamp_dungeon dungeon instance 101 17000 - - 60 - - {} guessed",
+                r#"-8 mount_race mount_race instance 2 11000 60 85 30 - - {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "completion_reward_count": 3} guessed"#,
+                r#"-9 inferno_temple team_war instance 5 12000 79 85 40 - 50 {"party": {"minimum_mages": 1, "minimum_priests": 1, "maximum_per_class": 2}, "leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_groups": [{"group": 1, "maximum_level": 81, "minimum_level": 79}, {"group": 2, "maximum_level": 83, "minimum_level": 82}, {"group": 3, "maximum_level": 85, "minimum_level": 84}], "premium_types": [3, 4, 5, 6], "minimum_gear_score": 3000, "is_surrender_allowed": true, "door_interval_minutes": 10, "completion_reward_count": 3} guessed"#,
+                r#"-10 deathmatch deathmatch instance 6 18000 70 85 15 1 1000 {"level_path": "/Game/Maps/Deathmatch/MAP/L_DeathMatch", "character_level": 85, "maximum_players": 50, "schedule_levels": [{"character_level": 65, "schedule_number": 2}], "pool_minimum_kills": 10, "expelled_after_leaves": 3, "completion_reward_count": 3} guessed"#,
+                r#"-11 sevenfold sevenfold attach - 7500 84 85 120 - - {"monument_minutes": 30, "owner_clan_minutes": 5, "owner_nation_minutes": 5, "nation_excess_percent": 20} guessed"#,
+                r#"-12 snowball_war deathmatch instance 7 18501 - - 15 - 1000 {"level_path": "/Game/Maps/Deathmatch/MAP/L_SnowBall", "completion_reward_count": 3} guessed"#,
+                r#"-13 abandoners_cave_dungeon dungeon instance 101 17500 - - 30 - - {"entry": {"key": {"price_gold": 10000000}}, "minimum_players": 1} guessed"#,
+                r#"-14 lava_dungeon dungeon instance 101 16500 - - 30 - - {"entry": {"key": {"price_gold": 15000000}}, "minimum_players": 1} guessed"#,
+                r#"-15 swamp_dungeon dungeon instance 101 17000 - - 60 - - {"entry": {"daily": 1}, "minimum_players": 1} guessed"#,
                 "-16 party_arena_8v8 team_war instance - 13000 - - 10 - 100 {} guessed",
-                "-17 clan_boss dungeon instance 201 8000 - - 30 - - {} guessed",
-                "-18 clan_dungeon dungeon instance 105 -5 - - 60 - - {} guessed",
-                "-19 kaleb_dungeon dungeon instance 104 9000 80 - 60 - - {} guessed",
-                "-20 solo_dungeon dungeon instance 101 16000 55 - 30 - - {} guessed",
-                "-21 svaland_dungeon dungeon instance 103 8500 80 - 30 - - {} guessed",
+                r#"-17 clan_boss dungeon instance 201 8000 - - 30 - - {"entry": {"daily": 1}, "minimum_players": 8} guessed"#,
+                r#"-18 clan_dungeon dungeon instance 105 15500 - - 60 - - {"entry": {"daily": 1}, "minimum_players": 8} guessed"#,
+                r#"-19 kaleb_dungeon dungeon instance 104 9000 80 - 60 - - {"entry": {"daily": 1}, "minimum_players": 8} guessed"#,
+                r#"-20 solo_dungeon dungeon instance 101 15000 55 - 30 - - {"entry": {"daily": 1}, "minimum_players": 1} guessed"#,
+                r#"-21 svaland_dungeon dungeon instance 103 8500 80 - 30 - - {"entry": {"daily": 1}, "minimum_players": 1} guessed"#,
                 "-22 mage_tournament team_war instance - -2 - - 30 - 100 {} guessed",
-                "-23 castle_defence_war castle_war attach 1 -4 - - 60 10 - {} guessed",
+                r#"-23 castle_defence_war castle_war attach 1 -4 - - 60 10 - {"clan_seats": 30, "hold_minutes": 30, "maximum_clans": 15, "maximum_players": 500, "tax_share_percent": 3} guessed"#,
+                // Phase 7: the closed Christmas rows, the bonus events (t24) and the weekly hunting race
+                r#"-24 christmas seasonal attach - 7000 - - - - - {"gathering_nodes": ["Lv_1_XmasTree_C"], "basic_attack_only": [62002, 62006], "basic_attack_damage": 20} guessed"#,
+                "-25 santa_death_valley boss_time attach - 6000 - - - - - {} guessed",
+                "-26 santa_narungard boss_time attach - 5000 - - - - - {} guessed",
+                r#"-27 new_year_experience bonus attach - - - - 36000 - - {"bonus_rate": 300, "bonus_type": 1} guessed"#,
+                r#"-28 new_year_battle_points bonus attach - - - - 36000 - - {"bonus_rate": 15, "bonus_type": 3} guessed"#,
+                r#"-29 new_year_gathering bonus attach - - - - 36000 - - {"bonus_rate": 20, "bonus_type": 4} guessed"#,
+                r#"-30 new_year_crafting bonus attach - - - - 36000 - - {"bonus_rate": 10, "bonus_type": 5} guessed"#,
+                r#"-31 bonus_experience bonus attach - - - - 60 - - {"bonus_rate": 100, "bonus_type": 1} guessed"#,
+                r#"-32 bonus_gold bonus attach - - - - 60 - - {"bonus_rate": 100, "bonus_type": 2} guessed"#,
+                r#"-33 bonus_battle_points bonus attach - - - - 60 - - {"bonus_rate": 100, "bonus_type": 3} guessed"#,
+                r#"-34 bonus_gathering_experience bonus attach - - - - 60 - - {"bonus_rate": 100, "bonus_type": 4} guessed"#,
+                r#"-35 bonus_crafting_experience bonus attach - - - - 60 - - {"bonus_rate": 100, "bonus_type": 5} guessed"#,
+                r#"-36 weekly_hunting_race hunting_race attach - - - - 10070 - - {"levels_below": 10, "minimum_kills": 500, "minimum_level": 60} guessed"#,
             ],
         ),
-        // the 21 calendar rows: disabled, one per row; weekday bit = EventDay − 1
+        // battle points to register: Blood Valley alone (client calendar text)
+        (
+            "SELECT concat_ws(' ', event_id, minimum_battle_point) FROM content.event_definition \
+             WHERE minimum_battle_point IS NOT NULL",
+            &["-6 10000"],
+        ),
+        // the 21 calendar rows: disabled but the four of the lucky draw (K247 (1)), one per row; weekday bit = EventDay − 1
         (
             "SELECT concat_ws(' ', count(*), count(*) FILTER (WHERE NOT is_enabled), count(DISTINCT calendar_event_key)) \
              FROM content.event_schedule WHERE calendar_event_key IS NOT NULL",
-            &["21 21 21"],
+            &["21 17 21"],
         ),
         (
             "SELECT concat_ws(' ', event_id, schedule_number, kind, coalesce(weekday_mask::text, '-'), \
                  coalesce(start_minute_of_day::text, '-'), coalesce(extract(epoch FROM start_at)::bigint::text, '-'), \
                  calendar_event_key, is_enabled::text) \
-             FROM content.event_schedule WHERE event_id IN (-6, -11) ORDER BY event_id DESC, schedule_number",
+             FROM content.event_schedule WHERE event_id IN (-6, -7, -11) ORDER BY event_id DESC, schedule_number",
             &[
                 "-6 1 weekly 4 1320 - BloodValley false",
                 "-6 2 weekly 16 1320 - BloodValley_0 false",
                 "-6 3 weekly 64 1320 - BloodValley_1 false",
+                "-7 1 daily - 840 - LuckyEvent true",
+                "-7 2 daily - 1140 - LuckyEvent_0 true",
+                "-7 3 daily - 1260 - LuckyEvent_1 true",
+                "-7 4 daily - 60 - LuckyEvent_2 true",
                 "-11 1 weekly 2 1320 - Sevenfold false",
                 "-11 2 weekly 32 0 - Sevenfold2 false",
             ],
@@ -519,6 +578,7 @@ async fn rewards(pool: &PgPool) {
             "-13:3:3:0:0",
             "-14:3:3:0:0",
             "-15:3:3:0:0",
+            "-36:3:0:3:0",
         ]
     );
     let cases: [(&str, &[&str]); 5] = [
@@ -603,7 +663,8 @@ async fn the_guides_rows_leave_a_seeded_database(pool: &PgPool) {
     assert_eq!(
         number(
             pool,
-            "SELECT count(*) FROM content.event_completion_reward WHERE event_id <= -16"
+            // the K83 events -16 to -23; the hunting race (-36) has prizes of its own (K247 (3))
+            "SELECT count(*) FROM content.event_completion_reward WHERE event_id BETWEEN -23 AND -16"
         )
         .await,
         20,
@@ -611,10 +672,15 @@ async fn the_guides_rows_leave_a_seeded_database(pool: &PgPool) {
     );
     exec(
         pool,
+        // The old seed's text stood where the source stands now, before the settings' text: the four researched
+        // events had it in place of their source, 8v8 and the clan boss at the end of a K83 text.
         "UPDATE content.event_definition SET row_basis = \
-             regexp_replace(regexp_replace(row_basis, '^K77/K82: ', 'K83: '), '; researched .*$', '') \
-                 || '; researched (guessed): riserehberi page, drop list' \
-             WHERE code IN ('party_arena_8v8', 'clan_boss', 'kaleb_dungeon', 'solo_dungeon', 'svaland_dungeon', 'castle_defence_war'); \
+             regexp_replace(row_basis, '; researched \\(guessed\\): .*?(?=; settings:|$)', \
+                            '; researched (guessed): riserehberi page, drop list') \
+             WHERE code IN ('kaleb_dungeon', 'solo_dungeon', 'svaland_dungeon', 'castle_defence_war'); \
+         UPDATE content.event_definition SET row_basis = \
+             regexp_replace(row_basis, '^K77/K82: ', 'K83: ') || '; researched (guessed): riserehberi page, drop list' \
+             WHERE code IN ('party_arena_8v8', 'clan_boss'); \
          UPDATE content.event_schedule SET row_basis = \
              regexp_replace(row_basis, 'seeded disabled; .*$', 'seeded disabled; riserehberi page') WHERE kind = 'once';",
     )
@@ -623,8 +689,9 @@ async fn the_guides_rows_leave_a_seeded_database(pool: &PgPool) {
     assert_eq!(
         texts(
             pool,
+            // The K83 events only: the hunting race (-36) keeps prizes of its own (K247 (3)).
             "SELECT concat_ws(' ', event_id, reward_number) FROM content.event_completion_reward \
-             WHERE event_id <= -16 ORDER BY event_id DESC, reward_number",
+             WHERE event_id BETWEEN -23 AND -16 ORDER BY event_id DESC, reward_number",
         )
         .await,
         ["-19 1", "-19 2", "-19 3", "-19 4"],
@@ -687,8 +754,8 @@ async fn operator_edits_survive_and_are_reported(pool: &PgPool) {
     exec(
         pool,
         "INSERT INTO content.spawn_group (spawn_group_code, level_path, description, row_status, row_basis) \
-             VALUES ('L_Narungard/santa', '/Game/Maps/Narungard/L_Narungard', 'Christmas', 'guessed', 'operator'); \
-         UPDATE content.spawn_point SET spawn_group_code = 'L_Narungard/santa' \
+             VALUES ('L_Narungard/operator', '/Game/Maps/Narungard/L_Narungard', 'Christmas', 'guessed', 'operator'); \
+         UPDATE content.spawn_point SET spawn_group_code = 'L_Narungard/operator' \
              WHERE level_path = '/Game/Maps/Narungard/L_Narungard' AND slot_object_name = 'BossBloodspiller_0'; \
          UPDATE content.spawn_point_entry SET announce_spawn = true \
              WHERE level_path = '/Game/Maps/Narungard/L_Narungard' AND slot_object_name = 'BossBloodspiller_0'; \
@@ -760,7 +827,7 @@ async fn the_seed_refuses_a_database_without_the_imported_npc_list() {
     for (table, _) in FIRST_RUN {
         assert_eq!(
             number(db.pool(), &format!("SELECT count(*) FROM {table}")).await,
-            i64::try_from(migrated(table)).unwrap() + event_npcs(table),
+            i64::try_from(migrated(table)).unwrap() + beside_the_seed(table) + event_npcs(table),
             "{table}"
         );
     }

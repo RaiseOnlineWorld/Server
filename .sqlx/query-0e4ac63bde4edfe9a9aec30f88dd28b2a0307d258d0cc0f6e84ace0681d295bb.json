@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE content.king_title SET required_class = $2, required_gender = $3 WHERE title_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int2",
+        "Int2",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0e4ac63bde4edfe9a9aec30f88dd28b2a0307d258d0cc0f6e84ace0681d295bb"
+}

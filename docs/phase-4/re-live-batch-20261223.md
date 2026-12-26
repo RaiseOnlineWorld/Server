@@ -1,6 +1,6 @@
 # Live batch on trial-17 (2026-12-23) — C5, C6 eBonusType, P8-Q3 params, C7 code_addrs
 
-Live reads on our own trial-17 server (client pid 28084, build 3794, in zone 7000), via
+Live reads on our own trial-17 server (client, build 3794, in zone 7000), via
 UE5CEDumper `read_class` / `read_function_code`. Code addresses are module-relative
 (base 0x140000000), stable and 1:1 with the Ghidra image.
 
@@ -47,5 +47,5 @@ and the SkillRangeDebug draw; and the native +0x12AA (craft-exp byte) writer. Bl
 (UserStatusBlind) and HasActivePremium are non-reflected native — no read_function_code; they
 need a Ghidra string/vtable hunt.
 
-Evidence: UE5CEDumper read_class / read_function_code on trial-17 pid 28084; Ghidra decompiles
+Evidence: UE5CEDumper read_class / read_function_code on trial-17; Ghidra decompiles
 at the listed code_addrs. No network addresses / player data / keys.

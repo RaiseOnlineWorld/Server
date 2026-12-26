@@ -327,6 +327,9 @@ async fn a_service_is_written_with_its_payment_or_not_at_all() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     let refill = || async {
@@ -505,6 +508,9 @@ async fn a_nation_change_waits_for_the_quests_of_the_other_characters() {
         shop_order: None,
         skill_unlock: None,
         quest: None,
+        reward: None,
+        sign_in: None,
+        bingo: None,
     };
     let of = |nation, race, class| StoredIdentity {
         nation,
@@ -577,6 +583,9 @@ async fn battle_points_are_written_with_their_gold_or_not_at_all() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
     };
     let stored = |id| {
         let repo = &repo;
@@ -650,6 +659,9 @@ async fn a_coupons_premium_is_written_with_its_payment_or_not_at_all() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     let stored = || async { repo.load_entry(warrior.id).await.unwrap().unwrap().premiums };
@@ -706,6 +718,7 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
             ..PointDelta::none(december())
         }),
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     };
     let stored = || async {
         let r = repo.load(row.id).await.unwrap().unwrap();
@@ -753,6 +766,9 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     PgItemRepo::new(db.pool().clone())
@@ -916,6 +932,7 @@ fn snapshot(row: &CharacterRow, class: i32) -> CharacterSnapshot {
             class,
         }),
         points: None,
+        settled_rewards: Vec::new(),
         quests: ro_db::QuestSave::default(),
         item_durations: Vec::new(),
         item_decrements: Vec::new(),

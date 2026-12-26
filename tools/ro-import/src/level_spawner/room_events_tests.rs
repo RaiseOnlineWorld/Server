@@ -9,10 +9,11 @@ use serde_json::json;
 use super::events::RUN_MODE_ATTACH;
 use super::export::LevelSpawners;
 use super::rewards::{RewardOutcome, rewards};
-use super::room_events::{BASE, CalendarRow, EventSpec, room_events};
+use super::room_events::{BASE, CalendarRow, EVENTS, EventSpec, room_events};
 use super::rooms::{EventRoom, GearGifts, Gift, GiftList, LevelGifts};
 use super::rows::{EventReward, RowStatus};
 use super::seed::Context;
+use super::settings::Settings;
 
 const VALLEY: &str = "/Game/Maps/BloodValley/L_BloodValley";
 
@@ -168,6 +169,18 @@ type ScheduleSummary<'a> = (
     Option<&'a str>,
 );
 
+/// The weekly hunting race (content/0544): its prizes are seeded beside every room's rows (K247 (3)).
+const HUNTING_RACE: i32 = -36;
+
+/// The rows of the rooms, without the hunting race's prizes.
+fn rooms_only(rewards: &[EventReward]) -> Vec<EventReward> {
+    rewards
+        .iter()
+        .filter(|r| r.event_id != HUNTING_RACE)
+        .cloned()
+        .collect()
+}
+
 fn summary(rows: &[EventReward]) -> Vec<RewardSummary<'_>> {
     rows.iter()
         .map(|r| {
@@ -259,7 +272,8 @@ fn an_event_takes_zone_room_values_and_calendar_levels_and_its_rows_are_disabled
                 false,
                 Some("BloodValley_0")
             ),
-            (-7, 1, "daily", None, Some(870), false, Some("LuckyEvent")),
+            // K302 (4): the first Lucky Draw is at 14:00, not at the client's 14:30
+            (-7, 1, "daily", None, Some(840), false, Some("LuckyEvent")),
         ]
     );
     assert!(
@@ -268,7 +282,7 @@ fn an_event_takes_zone_room_values_and_calendar_levels_and_its_rows_are_disabled
             .all(|s| s.channel_scope == "all" && s.missed_start == "skip")
     );
     assert_eq!(
-        summary(&seed.rewards),
+        summary(&rooms_only(&seed.rewards)),
         [
             (1, "win", None, None, None, 385_054_000, 2),
             (2, "win", None, None, None, 900_004_000, 100),
@@ -482,9 +496,26 @@ fn a_researched_event_gets_its_fixed_values_and_a_disabled_once_start_but_no_rew
         ),
         ("once", Some(1_767_465_000), None, false)
     );
-    // its room gives nothing, so nothing is invented (K220 (4))
+    // its room gives nothing, so nothing is invented (K220 (4)); the hunting race's prizes come beside it
     assert!(errors.is_empty(), "{errors:?}");
-    assert!(seed.rewards.is_empty(), "{:?}", seed.rewards);
+    let rooms = rooms_only(&seed.rewards);
+    assert!(rooms.is_empty(), "{rooms:?}");
+    let hunting: Vec<_> = seed
+        .rewards
+        .iter()
+        .filter(|r| r.event_id == HUNTING_RACE)
+        .map(|r| (r.minimum_rank, r.item_id, r.amount, r.flag))
+        .collect();
+    // K304 (4): the prizes cannot be traded (ItemFlag 6, NotTrade)
+    assert_eq!(
+        hunting,
+        [
+            (Some(1), 385_054_000, 3, 6),
+            (Some(2), 385_054_000, 2, 6),
+            (Some(3), 385_054_000, 1, 6)
+        ],
+        "K247 (3)"
+    );
 }
 
 #[test]
@@ -560,4 +591,110 @@ fn icon_numbers_become_the_one_item_with_that_icon_or_of_the_family_kind() {
         outcome.errors[0]
             .contains("reward 2 (LostGift[0]): item 701100300 is not in content.item; not seeded")
     );
+}
+
+static VALLEY_SETTINGS: Settings = Settings {
+    configuration: r#"{"loser_minimum_score": 750}"#,
+    winning_score: Some(1500),
+    minimum_battle_point: Some(10_000),
+    duration_minutes: Some(99),
+    preparation_minutes: Some(1),
+    basis: "settings: a test",
+};
+
+static WITH_SETTINGS: [EventSpec; 1] = [EventSpec {
+    event_id: -6,
+    code: "blood_valley",
+    module: "team_war",
+    level: Some(VALLEY),
+    has_room: true,
+    duration_from_room: true,
+    score_from_room: true,
+    settings: Some(&VALLEY_SETTINGS),
+    ..BASE
+}];
+
+#[test]
+fn settings_add_to_the_room_and_replace_only_its_score() {
+    let mut placed = valley_room();
+    placed.pool = Some(list(vec![pool_gift(3)], true));
+    placed.pool_draws = Some(3);
+    let context = Context {
+        room_events: &WITH_SETTINGS,
+        ..context(vec![])
+    };
+    let (seed, errors) = room_events(&levels(vec![placed]), &context);
+    let [valley] = seed.definitions.as_slice() else {
+        panic!("{errors:?}")
+    };
+    // The room gives the running time (20), so the 99 of the settings is not taken.
+    assert_eq!(
+        (
+            valley.winning_score,
+            valley.minimum_battle_point,
+            valley.duration_minutes,
+            valley.preparation_minutes
+        ),
+        (Some(1500), Some(10_000), Some(20), Some(1))
+    );
+    assert_eq!(
+        serde_json::Value::Object(valley.configuration.clone()),
+        json!({"loser_minimum_score": 750, "completion_reward_count": 3})
+    );
+    assert!(valley.provenance.basis.ends_with("; settings: a test"));
+}
+
+/// A database that was seeded before gets the settings from the migration, a new one from the seed:
+/// both must say the same.
+#[test]
+fn the_migration_holds_the_settings_of_the_seed() {
+    const MIGRATION: &str = include_str!("../../../../migrations/content/0321_event_settings.sql");
+    let mut compared = 0;
+    for spec in &EVENTS {
+        let Some(settings) = spec.settings else {
+            assert!(
+                !MIGRATION.contains(&format!("WHERE code = '{}';", spec.code)),
+                "{}",
+                spec.code
+            );
+            continue;
+        };
+        compared += 1;
+        let end = format!("WHERE code = '{}';", spec.code);
+        let statement = MIGRATION
+            .split_inclusive(";\n")
+            .find(|s| s.contains(&end))
+            .unwrap_or_else(|| panic!("{} is not in the migration", spec.code));
+        let configuration = format!(
+            "configuration = '{}'::jsonb || configuration",
+            settings.configuration
+        );
+        assert!(statement.contains(&configuration), "{}", spec.code);
+        let basis = format!(
+            "row_basis = row_basis || '; {}'",
+            settings.basis.replace('\'', "''")
+        );
+        assert!(statement.contains(&basis), "{}", spec.code);
+        for (column, value) in [
+            ("winning_score", settings.winning_score),
+            ("minimum_battle_point", settings.minimum_battle_point),
+            ("duration_minutes", settings.duration_minutes),
+            ("preparation_minutes", settings.preparation_minutes),
+        ] {
+            match value {
+                Some(value) => assert!(
+                    statement.contains(&format!("THEN {value} ELSE {column} END")),
+                    "{} {column}",
+                    spec.code
+                ),
+                None => assert!(
+                    !statement.contains(&format!("{column} = CASE")),
+                    "{} {column}",
+                    spec.code
+                ),
+            }
+        }
+    }
+    assert_eq!(compared, 16);
+    assert_eq!(MIGRATION.matches("UPDATE ").count(), compared);
 }

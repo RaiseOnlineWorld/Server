@@ -302,6 +302,9 @@ pub fn txn(character: CharacterId, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         counterpart: None,
         occurred_at: at(0),
         shop_order: None,
+        reward: None,
+        sign_in: None,
+        bingo: None,
         skill_unlock: None,
         quest: None,
     }

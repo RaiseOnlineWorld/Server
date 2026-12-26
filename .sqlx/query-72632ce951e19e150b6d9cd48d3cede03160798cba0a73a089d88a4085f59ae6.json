@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.ranking_period\n               SET ends_at = COALESCE(ends_at, TIMESTAMPTZ 'epoch' + $1::int8 * INTERVAL '1 microsecond')\n               WHERE closed_at IS NULL\n               RETURNING ranking_period_id,\n                         (extract(epoch FROM ends_at) * 1000000)::bigint AS ends_micros",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ranking_period_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.ranking_period",
+            "name": "ranking_period_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ends_micros",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "72632ce951e19e150b6d9cd48d3cede03160798cba0a73a089d88a4085f59ae6"
+}

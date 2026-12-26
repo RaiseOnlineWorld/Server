@@ -10,7 +10,7 @@ use ro_protocol::enums::EGmModeType;
 
 impl Instance {
     /// Records one `UnauthorizedGm` violation (High) per call of `calls` from player `gm`.
-    pub(super) fn refuse_gm_calls(&mut self, gm: PlayerId, calls: &[GmCall]) {
+    pub(in crate::instance) fn refuse_gm_calls(&mut self, gm: PlayerId, calls: &[GmCall]) {
         for call in calls {
             self.record_client_violation(
                 gm,

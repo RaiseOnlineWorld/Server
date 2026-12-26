@@ -1,0 +1,66 @@
+target = "content.bingo_event"
+kind = "server_owned"
+status = "guessed"
+basis = "server: new (K309 (1)); the client has the window, no content"
+origin = "server: new; the card colour is BingoEventTicketGenerateResultInfo.TicketBGColor"
+
+[[column]]
+target = "bingo_event_id"
+ty = "integer"
+note = "surrogate key; an account's card is kept under it, so a new season is a new row"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+nullable = true
+note = "content.event_definition: the event while which the bingo runs; NULL = it waits for none"
+
+[[column]]
+target = "starts_at"
+ty = "timestamptz"
+nullable = true
+note = "NULL = from always"
+
+[[column]]
+target = "ends_at"
+ty = "timestamptz"
+nullable = true
+note = "NULL = for ever"
+
+[[column]]
+target = "number_max"
+ty = "smallint"
+note = "the highest number of a card (90: nine columns of ten)"
+
+[[column]]
+target = "draw_ticket_price"
+ty = "bigint"
+note = "gold of a draw ticket, above 0 (guessed)"
+
+[[column]]
+target = "chip_item_id"
+ty = "integer"
+status = "verified"
+basis = "docs/phase-9/re-p9-bingo-coupon-register.md Q3: the client's IsActiveYearBingoCoupon tests one exact item id"
+note = "the chip that registers on this card (800655000 for 2027); the chips of older years do not"
+
+[[column]]
+target = "background_r"
+ty = "real"
+original = "TicketBGColor.R"
+note = "the card's colour, one per theme (RE B1)"
+
+[[column]]
+target = "background_g"
+ty = "real"
+original = "TicketBGColor.G"
+
+[[column]]
+target = "background_b"
+ty = "real"
+original = "TicketBGColor.B"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+note = "a bingo that is off never runs"

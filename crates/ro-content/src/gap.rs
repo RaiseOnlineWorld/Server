@@ -58,6 +58,17 @@ impl Content {
                 problem: "the scroll is no item",
                 rows: numbers(self.upgrades.unknown_enchant_scrolls().iter().copied()),
             },
+            ContentGap {
+                table: "sign_in_event",
+                problem: "it does not run: its list holds an item that cannot be given",
+                rows: self
+                    .sign_ins
+                    .events()
+                    .iter()
+                    .filter(|event| !event.unusable_items().is_empty())
+                    .map(|event| event.id.to_string())
+                    .collect(),
+            },
         ];
         gaps.retain(|gap| !gap.rows.is_empty());
         gaps.extend(self.quest_gaps());

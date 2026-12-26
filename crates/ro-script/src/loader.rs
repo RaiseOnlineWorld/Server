@@ -3,7 +3,7 @@
 //! The result, a [`ScriptSet`], is immutable and shared by all instances. It holds the bytecode and
 //! what the files registered; an instance's VM holds no script.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
@@ -168,40 +168,18 @@ impl ScriptSet {
         let stage = Arc::new(StageCell::default());
         let vm = Vm::new(limits.vm_bytes, clock, &stage)
             .map_err(|error| ScriptError::Host(error.to_string()))?;
-        let compiler = Compiler::new();
-        let budget = RunBudget {
-            steps: limits.load_steps,
-            backstop: limits.load_backstop,
-            // A file must also run inside an instance.
-            bytes: limits.call_bytes,
-        };
-
-        let mut files = Vec::with_capacity(sources.files.len());
-        let mut found = Vec::new();
-        for (path, text) in &sources.files {
-            let bytecode = compiler
-                .compile(text)
-                .map_err(|error| compile_error(&error, path))?;
-            stage.replace(Stage::Registering(Vec::new()));
-            let (used, result) = vm.run(path, budget, |vm| vm.execute(path, &bytecode));
-            let registered = stage.replace(Stage::Idle);
-            result.map_err(|failure| failure.into_error(path))?;
-            // The file runs again at every accept and turn-in of its quests, next to a hook.
-            if used.steps > limits.call_steps / 2 {
-                return Err(bad(
-                    path,
-                    &"the file does too much at its top: split it, or move the work into a hook",
-                ));
-            }
-            if let Stage::Registering(registrations) = registered {
-                let file = files.len();
-                found.extend(registrations.into_iter().map(|one| (file, one)));
-            }
-            files.push(ScriptFile {
-                path: path.clone(),
-                bytecode,
-            });
-        }
+        let (files, found) = run_files(
+            sources,
+            &limits,
+            &vm,
+            || {
+                stage.replace(Stage::Registering(Vec::new()));
+            },
+            || match stage.replace(Stage::Idle) {
+                Stage::Registering(registrations) => registrations,
+                _ => Vec::new(),
+            },
+        )?;
         let entries = entries(&files, found, &index)?;
         Ok(Arc::new(Self {
             files,
@@ -230,6 +208,92 @@ impl ScriptSet {
     }
 }
 
+/// The compiled files, and each registration with its file's place.
+type Registered<R> = (Vec<ScriptFile>, Vec<(usize, R)>);
+
+/// Compiles every file and runs it once in `vm`: `begin` before each run, `registered` after it takes what
+/// the file registered. Each registration comes with its file's place.
+///
+/// # Errors
+/// The first broken file with its line.
+pub(crate) fn run_files<R>(
+    sources: &ScriptSources,
+    limits: &ScriptLimits,
+    vm: &Vm,
+    mut begin: impl FnMut(),
+    mut registered: impl FnMut() -> Vec<R>,
+) -> Result<Registered<R>, ScriptError> {
+    let compiler = Compiler::new();
+    let budget = RunBudget {
+        steps: limits.load_steps,
+        backstop: limits.load_backstop,
+        // A file must also run inside an instance.
+        bytes: limits.call_bytes,
+    };
+    let mut files = Vec::with_capacity(sources.files.len());
+    let mut found = Vec::new();
+    for (path, text) in &sources.files {
+        let bytecode = compiler
+            .compile(text)
+            .map_err(|error| compile_error(&error, path))?;
+        begin();
+        let (used, result) = vm.run(path, budget, |vm| vm.execute(path, &bytecode));
+        let registrations = registered();
+        result.map_err(|failure| failure.into_error(path))?;
+        // The file runs again at every accept and turn-in of its quests and at every hook of its events.
+        if used.steps > limits.call_steps / 2 {
+            return Err(bad(
+                path,
+                &"the file does too much at its top: split it, or move the work into a hook",
+            ));
+        }
+        let file = files.len();
+        found.extend(registrations.into_iter().map(|one| (file, one)));
+        files.push(ScriptFile {
+            path: path.clone(),
+            bytecode,
+        });
+    }
+    Ok((files, found))
+}
+
+/// Checks that every key of `wanted` is registered exactly once and nothing else is.
+///
+/// # Errors
+/// [`ScriptError::Registrations`] with every problem at once.
+pub(crate) fn check_registrations<'a>(
+    files: &[ScriptFile],
+    found: impl Iterator<Item = (usize, &'a str)>,
+    wanted: &BTreeSet<&str>,
+) -> Result<(), ScriptError> {
+    let path = |file: usize| files.get(file).map_or("", |file| file.path.as_str());
+    let mut places: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    for (file, key) in found {
+        places.entry(key).or_default().push(file);
+    }
+    let mut problems = RegistrationProblems::default();
+    for (key, at) in &places {
+        if at.len() > 1 {
+            let at = at.iter().map(|file| path(*file).to_owned()).collect();
+            problems.duplicate.push(((*key).to_owned(), at));
+        }
+        if !wanted.contains(key) {
+            let first = at.first().map_or("", |file| path(*file));
+            problems.unknown.push(((*key).to_owned(), first.to_owned()));
+        }
+    }
+    problems.missing = wanted
+        .iter()
+        .filter(|key| !places.contains_key(*key))
+        .map(|key| (*key).to_owned())
+        .collect();
+    if problems.is_empty() {
+        Ok(())
+    } else {
+        Err(ScriptError::Registrations(problems))
+    }
+}
+
 /// Matches the registrations with the catalog.
 fn entries(
     files: &[ScriptFile],
@@ -238,30 +302,10 @@ fn entries(
 ) -> Result<HashMap<QuestId, QuestEntry>, ScriptError> {
     let path = |file: usize| files.get(file).map_or("", |file| file.path.as_str());
 
-    let mut places: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
-    for (file, registration) in &found {
-        places.entry(&registration.key).or_default().push(*file);
-    }
-    let mut problems = RegistrationProblems::default();
-    for (key, at) in &places {
-        if at.len() > 1 {
-            let at = at.iter().map(|file| path(*file).to_owned()).collect();
-            problems.duplicate.push(((*key).to_owned(), at));
-        }
-        if index.quest(key).is_none() {
-            let first = at.first().map_or("", |file| path(*file));
-            problems.unknown.push(((*key).to_owned(), first.to_owned()));
-        }
-    }
-    problems.missing = index
-        .keys()
-        .filter(|key| !places.contains_key(key))
-        .map(str::to_owned)
-        .collect();
-    problems.missing.sort_unstable();
-    if !problems.is_empty() {
-        return Err(ScriptError::Registrations(problems));
-    }
+    let registered = found
+        .iter()
+        .map(|(file, registration)| (*file, registration.key.as_str()));
+    check_registrations(files, registered, &index.keys().collect())?;
 
     let mut entries = HashMap::with_capacity(found.len());
     for (file, Registration { key, special }) in found {

@@ -1,0 +1,314 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT deathmatch_preset_id, job_id, preset_name, level, awake_level, skill_point_0,\n             skill_point_1, skill_point_2, skill_point_3, skill_point_4, skill_point_5, skill_point_6,\n             skill_point_7, skill_point_8, skill_point_9, skill_point_10, strength, stamina, dexterity,\n             intelligence, charisma, skill_bar_data, inventory_slots, equipment_slots, bag_slots\n         FROM content.deathmatch_character_data ORDER BY deathmatch_preset_id, job_id, level",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "deathmatch_preset_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "deathmatch_preset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "job_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "job_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "preset_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "preset_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "level"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "awake_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "awake_level"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "skill_point_0",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_0"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "skill_point_1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_1"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "skill_point_2",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_2"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "skill_point_3",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_3"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "skill_point_4",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_4"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "skill_point_5",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_5"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "skill_point_6",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_6"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "skill_point_7",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_7"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "skill_point_8",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_8"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "skill_point_9",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_9"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "skill_point_10",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_point_10"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "strength",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "strength"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "stamina",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "stamina"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "dexterity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "dexterity"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "intelligence",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "intelligence"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "charisma",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "charisma"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "skill_bar_data",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "skill_bar_data"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "inventory_slots",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "inventory_slots"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "equipment_slots",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "equipment_slots"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "bag_slots",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.deathmatch_character_data",
+            "name": "bag_slots"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d962ca4b2840ef8927091685c14b1efa1ae87663b98ad06eb78e7a387bb722bb"
+}

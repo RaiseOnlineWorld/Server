@@ -12,7 +12,8 @@ note = "Event. Basis: server: new"
 [[column]]
 target = "zone_id"
 ty = "integer"
-note = "Zone the state belongs to. Basis: server: new"
+nullable = true
+note = "Zone the state belongs to; NULL = the whole server (K289, game migration 0542). Basis: server: new"
 
 [[column]]
 target = "channel_number"

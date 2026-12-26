@@ -286,6 +286,26 @@ impl SourceText {
         }
     }
 
+    /// A text of a C++ `NSLOCTEXT` (namespace, key, source) with the flags of every literal. The fish messages
+    /// of client 17.0.1 come so: flags 8, history Base, namespace `MMOFishingArea` (official capture of
+    /// 2026-12-25, RE f5df6da3c and e5461f251).
+    pub fn localized(namespace: &str, key: &str, source: &str) -> Self {
+        Self {
+            flags: Self::IMMUTABLE,
+            namespace: Self::key_string(namespace),
+            key: Self::key_string(key),
+            source: crate::FString::new(source),
+        }
+    }
+
+    /// The source, as `Conv_TextToString` shows it.
+    ///
+    /// # Errors
+    /// The UTF-16 units do not form a string.
+    pub fn to_text(&self) -> Result<String, crate::FStringError> {
+        self.source.to_text()
+    }
+
     /// A key as `SaveKeyString` writes it: an `FString` that has its terminator also when it is empty
     /// (`TextKey.cpp:612`).
     fn key_string(text: &str) -> crate::FString {
@@ -328,6 +348,25 @@ impl BitCodec for SourceText {
         }
         w.append(&out);
         Ok(())
+    }
+}
+
+/// A text that one build sends as an `FText` (a [`SourceText`]) and another as an `FString`: the same call
+/// makes either (K248), so code that sends it compiles for every build.
+pub trait LocalizedText: Sized {
+    /// The text `NSLOCTEXT(namespace, key, source)` gives; as an `FString` only the source.
+    fn localized(namespace: &str, key: &str, source: &str) -> Self;
+}
+
+impl LocalizedText for SourceText {
+    fn localized(namespace: &str, key: &str, source: &str) -> Self {
+        SourceText::localized(namespace, key, source)
+    }
+}
+
+impl LocalizedText for crate::FString {
+    fn localized(_namespace: &str, _key: &str, source: &str) -> Self {
+        crate::FString::new(source)
     }
 }
 

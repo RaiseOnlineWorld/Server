@@ -5,22 +5,36 @@
 mod account;
 mod animal;
 mod auto_loot;
+mod bingo;
+mod bonus_rate;
 pub mod cash_shop;
 mod character;
 mod chat_report;
 pub mod clan;
 mod delete;
+pub mod dungeon_entry;
 pub mod economy_log;
+pub mod event_ban;
+pub mod event_reward;
+pub mod event_room;
+pub mod event_room_run;
+pub mod event_run;
+pub mod event_state;
 pub mod friend;
 mod game_server;
 mod helper;
+mod hunting_race;
 mod identity;
 pub mod item;
 mod item_owner;
 mod item_pg;
+mod king_election;
+mod king_title;
+mod lucky_draw;
 pub mod market;
 mod memory;
 pub mod moderation;
+pub mod pending_reward;
 mod pieces;
 pub mod points;
 mod premium;
@@ -28,11 +42,14 @@ mod profession;
 mod quest;
 mod quest_reset;
 mod quest_txn;
+mod ranking;
 mod saved_skill;
 mod service;
 mod shop_box;
+mod sign_in;
 mod skill_unlock;
 mod social;
+mod spin;
 pub mod trade;
 
 pub use account::{
@@ -40,6 +57,8 @@ pub use account::{
 };
 pub use animal::CharacterAnimal;
 pub use auto_loot::CharacterAutoLoot;
+pub use bingo::{BingoCell, BingoWrite, NewBingoCard, StoredBingoCard};
+pub use bonus_rate::{BonusPlace, BonusRateRepo};
 pub use cash_shop::{
     CashLine, CashPurchase, CashShopError, GiftCandidate, GiftRecipient, ORDER_PAGE_LIMIT,
     PgCashShop, ShopGift, ShopOrderRow,
@@ -56,8 +75,28 @@ pub use character::{
 pub use chat_report::{ChatReport, PgChatReports};
 pub use clan::{ClanRepo, PgClanRepo};
 pub use delete::PgCharacterDeletion;
+pub use dungeon_entry::{DungeonCharges, DungeonEntryRepo, DungeonPrices, UsedEntries};
 pub use economy_log::{
     EconomyLogEntry, EconomyLogRow, LogCounterpart, LoggedCurrency, PgEconomyLog, ReasonCode,
+};
+pub use event_ban::{EventBanRepo, EventLeaves, LeaveChange, LeavesOf};
+pub use event_reward::{
+    EventKey, EventPayment, EventRewardRepo, FinishRoom, Paid, RewardBasis, RoomFinish,
+};
+pub use event_room::{
+    ChargeBook, ChargedEntry, EnterBatch, EnterError, EnteringCharacter, EntryCharge,
+    EventRoomRepo, NoCharges, Release, ReleasedEntry,
+};
+pub use event_room_run::{
+    EventRoomRunId, EventRoomRunRepo, NewRoomRun, OpenRoomRun, OpenRoomRunError, RoomEnd,
+    RoomOpener,
+};
+pub use event_run::{
+    EndReason, EventRunId, EventRunRepo, LatestStart, NewEventRun, OpenEventRun, OpenRunError,
+    RunStart,
+};
+pub use event_state::{
+    CastleState, EventStateKey, EventStateRepo, OwnerChange, RunMemory, TaxDeposit, withdraw_tax,
 };
 pub use friend::{FriendChange, FriendRepo, FriendRow, PgFriendRepo};
 pub use game_server::{
@@ -66,16 +105,30 @@ pub use game_server::{
     PgGameServerRepo, ZoneEndpointRow,
 };
 pub use helper::{CharacterHelper, CharacterHelperSave, HelperCharge};
+pub use hunting_race::{HuntScoreRow, HuntingRaceRepo};
 pub use identity::{
     CharacterIdentity, IdentityChange, IdentityError, RaceMapping, ResetPoints, SkillTreeMapping,
 };
 pub use item::{
     AwakeChange, GoldChange, ItemDecrement, ItemOpRecord, ItemRepo, ItemRepoError, ItemTxnRecord,
-    NewItemRow, PgItemRepo, Place, ShopOrderDelivery, ShopOrderPurchase, ShopOrderWrite,
+    NewItemRow, PgItemRepo, Place, RewardWrite, ShopOrderDelivery, ShopOrderPurchase,
+    ShopOrderWrite,
+};
+pub use king_election::{
+    KingElectionRepo, PastKing, StoredCandidate, StoredElection, StoredElectionTimes, StoredVote,
+};
+pub use king_title::{KingNote, KingTitleHolder, KingTitleRepo};
+pub use lucky_draw::{
+    FinishRound, LuckyDrawRepo, LuckyResult, LuckyTicket, OpenRound, SoldTicket, StoredRound,
+    TicketRow,
 };
 pub use market::{MarketRepo, PgMarketRepo};
 pub use memory::{
     MemAccountRepo, MemCharacterRepo, MemClanRepo, MemFriendRepo, MemMarketRepo, TxnFault,
+};
+pub use pending_reward::{
+    PendingReward, PendingRewardRepo, PgPendingRewardRepo, RewardContent, RewardItem,
+    RewardLineRow, RewardSource,
 };
 pub use points::{CASH_REFUSED, POINTS_REFUSED, PointChange, PointDelta, PointPeriod};
 pub use premium::{AccountPremium, AccountPremiumSave, PremiumKey};
@@ -86,14 +139,17 @@ pub use quest::{
 };
 pub use quest_reset::{AccountQuestReset, DailyQuestReset, QuestResets};
 pub use quest_txn::{QUEST_REFUSED, QuestCompletion, QuestWrite, WheelSpin};
+pub use ranking::{RankingRepo, SeasonPlace, StoredScore, StoredSeason};
 pub use saved_skill::SavedSkill;
 pub use service::{ServiceChange, StoredIdentity};
 pub use shop_box::{OrderGiftError, OrderGiftRecord, ShopWallet};
+pub use sign_in::{AccountSignIn, SignInClaim};
 pub use skill_unlock::{
     SKILL_NOT_UNLOCKED, SKILL_UNLOCKED, SkillMove, SkillUnlock, SkillUnlockChange,
     SkillUnlockSource,
 };
 pub use social::SocialRepoError;
+pub use spin::{PastSpin, SpinCount, SpinRepo};
 pub use trade::TradeRecord;
 
 use crate::DbError;

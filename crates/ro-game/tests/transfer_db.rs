@@ -546,6 +546,7 @@ async fn a_gm_teleport_into_another_zone_moves_the_player_there() {
         transfer: Arc::new(WorldTransfers::new(run.world.clone(), [DORION, LUNASKAR])),
         development: false,
         notices: None,
+        events: None,
     };
     let command = GmCommand::Teleport {
         character,

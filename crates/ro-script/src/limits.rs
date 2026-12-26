@@ -7,6 +7,11 @@ use ro_util::Clock;
 
 use crate::error::ScriptError;
 
+/// The hooks one request asks at most: `CanAccept` and `Accepted` for an accept, `CanTurnIn` and `TurnedIn`
+/// for a turn-in. The instance reserves the steps of all of them before the first call, so a tick must hold
+/// them together.
+pub const HOOKS_PER_REQUEST: u64 = 2;
+
 /// The limits of the script host. Every value is `guessed` (ours, not a value of the game).
 ///
 /// **Steps limit a script, the clock does not.** A step is one interrupt of Luau: a function call, a
@@ -67,6 +72,12 @@ impl ScriptLimits {
         if self.call_steps > self.tick_steps {
             return Err(ScriptError::Limits(
                 "one call may take more steps than a tick has: no call could ever start",
+            ));
+        }
+        if self.call_steps.saturating_mul(HOOKS_PER_REQUEST) > self.tick_steps {
+            return Err(ScriptError::Limits(
+                "the hooks of one request do not fit into a tick: an accept or a turn-in with two \
+                 hooks could never start",
             ));
         }
         if self.tick_time.is_zero() || self.call_backstop.is_zero() || self.load_backstop.is_zero()
@@ -222,6 +233,10 @@ mod tests {
             },
             ScriptLimits {
                 call_steps: good.tick_steps + 1,
+                ..good
+            },
+            ScriptLimits {
+                call_steps: good.tick_steps / HOOKS_PER_REQUEST + 1,
                 ..good
             },
             ScriptLimits {

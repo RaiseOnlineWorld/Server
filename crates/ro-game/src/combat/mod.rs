@@ -9,6 +9,7 @@
 //! Everything here is pure or compute-only: the instance's apply (`instance::combat`) writes the
 //! results (R-ARCH-2).
 
+pub mod anger;
 pub mod arith;
 pub mod attack;
 mod chain;

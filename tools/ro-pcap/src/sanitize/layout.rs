@@ -141,9 +141,15 @@ pub(super) fn login_request(msg: &[u8]) -> Result<Plan, LayoutError> {
 
 /// s2c 0x01 LOGIN_RESULT: opcode, resultCode, session GUID short string.
 pub(super) fn login_result(msg: &[u8]) -> Result<Plan, LayoutError> {
+    either_form(msg, login_result_of)
+}
+
+fn login_result_of(msg: &[u8], added: usize) -> Result<Plan, LayoutError> {
     let mut c = Cursor::new(msg, 2);
     let mut plan = Plan::default();
     text(&mut plan, c.short_string()?, Kind::SessionGuid);
+    // `trailing_null`, one zero byte, since client build 2026-12-17.
+    c.skip(added)?;
     c.finish()?;
     Ok(plan)
 }
@@ -174,7 +180,23 @@ fn skip_body(c: &mut Cursor<'_>) -> Result<(), LayoutError> {
 }
 
 /// s2c 0x03 sub 1: ACTOR_SPAWN_SELF_COMPACT (opKind != 1) or ACTOR_SPAWN_SELF_FULL (opKind 1).
+/// The byte client build 2026-12-17 added at the end of the login result (`trailing_null`), of the own spawn and
+/// of each remote-list entry (`is_clan_premium`): one since 2026-12-17, none before
+/// (`catalog/builds/2026-12-04/tcp/messages.toml` removes or marks them absent). A recording may be of either
+/// build, so each of these layouts reads the form without the byte and, failing that, the form with it; the two
+/// differ in length, so at most one fits.
+fn either_form(
+    msg: &[u8],
+    layout: fn(&[u8], usize) -> Result<Plan, LayoutError>,
+) -> Result<Plan, LayoutError> {
+    layout(msg, 0).or_else(|_| layout(msg, 1))
+}
+
 pub(super) fn self_spawn(msg: &[u8]) -> Result<Plan, LayoutError> {
+    either_form(msg, self_spawn_of)
+}
+
+fn self_spawn_of(msg: &[u8], added: usize) -> Result<Plan, LayoutError> {
     let mut c = Cursor::new(msg, 2);
     let mut plan = Plan::default();
     if c.u8()? == 1 {
@@ -189,6 +211,7 @@ pub(super) fn self_spawn(msg: &[u8]) -> Result<Plan, LayoutError> {
         plan.ids.push(c.pos);
         c.skip(4)?; // playerCharacterId
         c.skip(5 + 4)?; // five flags, clanAllianceId
+        c.skip(added)?; // isClanPremium, since 2026-12-17
     }
     c.finish()?;
     Ok(plan)
@@ -229,6 +252,10 @@ pub(super) fn full_list(msg: &[u8]) -> Result<Plan, LayoutError> {
 
 /// s2c 0x03 sub 6 ACTOR_SPAWN_COMPACT_REMOTE_LIST.
 pub(super) fn remote_list(msg: &[u8]) -> Result<Plan, LayoutError> {
+    either_form(msg, remote_list_of)
+}
+
+fn remote_list_of(msg: &[u8], added: usize) -> Result<Plan, LayoutError> {
     let mut c = Cursor::new(msg, 2);
     let mut plan = Plan::default();
     for _ in 0..c.count(1)? {
@@ -240,6 +267,7 @@ pub(super) fn remote_list(msg: &[u8]) -> Result<Plan, LayoutError> {
         plan.ids.push(c.pos);
         c.skip(4)?; // playerCharacterId
         c.skip(5 + 4)?; // five flags, clanAllianceId
+        c.skip(added)?; // isClanPremium, since 2026-12-17
     }
     c.finish()?;
     Ok(plan)

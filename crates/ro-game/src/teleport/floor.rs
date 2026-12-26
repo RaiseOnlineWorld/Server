@@ -60,8 +60,10 @@ fn within_floor(point: &StartPoint, disk: TownPoint, content: &Content) -> TownP
     TownPoint { radius_cm, ..disk }
 }
 
-/// The start of the floor that a body at `position` fell from: `None` in a level without floors or
-/// ground data, and for a position that is not below all ground of the level.
+/// The start of the floor that a body at `position` fell from: the nearest floor start with ground
+/// under it, so that the catch always has a landing disk (a start without one would put the player
+/// nowhere and be tried again at every move). `None` in a level without floors or ground data, for a
+/// position that is not below all ground of the level, and when no floor start has ground.
 fn floor_fallen_from<'c>(
     content: &'c Content,
     level_path: &'c str,
@@ -77,7 +79,8 @@ fn floor_fallen_from<'c>(
     let away = |point: &StartPoint| (point.location_cm - position).truncate().length_squared();
     content
         .gates
-        .floor_points(&content.zones, level_path)
+        .floor_points(level_path)
+        .filter(|point| !landing_disks([*point], content).is_empty())
         .min_by(|a, b| away(a).total_cmp(&away(b)))
 }
 
@@ -115,6 +118,11 @@ pub(crate) fn catch_fall(
     if caught || is_full_gm(placed.player.authority) {
         return;
     }
+    let points = landing_disks([start], content);
+    if points.is_empty() {
+        // `floor_fallen_from` keeps only grounded starts; nothing to land on is no catch.
+        return;
+    }
     tracing::info!(
         character_id = placed.player.character.0,
         floor = start.actor_name,
@@ -122,7 +130,7 @@ pub(crate) fn catch_fall(
     );
     out.push(Effect::GateTeleport {
         unit,
-        points: landing_disks([start], content),
+        points,
         at: now,
         cost: Gold(0),
     });
@@ -155,11 +163,17 @@ mod tests {
             maximum_level: 70,
             level_number: 0,
             gate_name: String::new(),
+            player_level_cap: 0,
         }
     }
 
     /// Two floors 6000 cm apart, 2000 cm wide, the second with a pit at -960; between them no ground.
     fn content(with_gates: bool) -> Content {
+        content_with(with_gates, &[])
+    }
+
+    /// [`content`] with the floor starts `extra` (name, x) that the gate leads to as well.
+    fn content_with(with_gates: bool, extra: &[(&str, f32)]) -> Content {
         let mut builder = ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
             .zone_level(ZoneLevel {
                 zone_id: ZoneId(19000),
@@ -172,6 +186,9 @@ mod tests {
             })
             .start_point(floor("Floor1", 0.0))
             .start_point(floor("Floor2", 6000.0));
+        for (name, x) in extra {
+            builder = builder.start_point(floor(name, *x));
+        }
         if with_gates {
             builder = builder.floor_gate(FloorGateActor {
                 level_path: TOWER.to_owned(),
@@ -181,11 +198,13 @@ mod tests {
                 nation: Nation::All,
                 click_distance_cm: 2000.0,
                 targets: ["Floor1", "Floor2"]
+                    .into_iter()
+                    .chain(extra.iter().map(|(name, _)| *name))
                     .map(|name| FloorTarget {
                         start_point_name: name.to_owned(),
                         zone_number: 0,
                     })
-                    .to_vec(),
+                    .collect(),
             });
         }
         let mut content = builder.build().unwrap();
@@ -232,6 +251,32 @@ mod tests {
         assert_eq!(from(700.0, -500.0), None);
         assert_eq!(from(6900.0, -960.0), None);
         assert_eq!(from(0.0, 95.0), None);
+    }
+
+    /// The Phase 5 close audit B-12: a floor start with no ground under it has no landing disk, so a
+    /// catch that took it would put the player nowhere and log again at every move. A body that fell
+    /// nearest such a start goes back to the nearest floor start that has ground.
+    #[test]
+    fn a_fall_nearest_a_floor_start_without_ground_goes_to_the_nearest_grounded_one() {
+        // Floor3 at x = 2500 lies over the gap (no ground from x = 400 to 5000).
+        let content = content_with(true, &[("Floor3", 2500.0)]);
+        let bare = floor("Floor3", 2500.0);
+        assert!(
+            landing_disks([&bare], &content).is_empty(),
+            "vacuum guard: Floor3 has no ground"
+        );
+        let from = |x: f32| {
+            floor_fallen_from(&content, TOWER, Vec3::new(x, 0.0, -5000.0))
+                .map(|p| p.actor_name.as_str())
+        };
+        assert_eq!(
+            from(2400.0),
+            Some("Floor1"),
+            "Floor3 is nearer, Floor1 has ground"
+        );
+        assert_eq!(from(3600.0), Some("Floor2"));
+        let start = floor_fallen_from(&content, TOWER, Vec3::new(2400.0, 0.0, -5000.0)).unwrap();
+        assert_eq!(landing_disks([start], &content).len(), 1, "a landing");
     }
 
     #[test]

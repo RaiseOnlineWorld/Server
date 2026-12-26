@@ -93,6 +93,92 @@ fn level(path: &str, spawners: Vec<Spawner>) -> LevelSpawners {
     }
 }
 
+/// The New Year monsters of Dorion stand there only with their event; a slot they share with another monster
+/// and the same monsters in another level stay in the group of the level.
+#[test]
+fn the_monsters_of_a_season_go_to_the_group_of_its_event() {
+    let field = |level, name, npcs: &[i32]| {
+        let list = npcs.iter().map(|npc| member(*npc, 60.0, 0.0)).collect();
+        spawner(level, SpawnerClass::FieldSlot, name, vec![list])
+    };
+    let seed = seed(
+        &[
+            level(
+                DORION,
+                vec![
+                    field(DORION, "Snowman", &[62002]),
+                    field(DORION, "Chestmunch", &[62006]),
+                    field(DORION, "Mixed", &[62002, 52021]),
+                ],
+            ),
+            level(ISLE, vec![field(ISLE, "Snowman", &[62002])]),
+        ],
+        &context(&[52021, 62002, 62006]),
+    );
+    assert!(seed.errors.is_empty(), "{:?}", seed.errors);
+    let groups: Vec<&str> = seed
+        .points
+        .iter()
+        .map(|p| p.spawn_group_code.as_str())
+        .collect();
+    assert_eq!(
+        groups,
+        [
+            "L_Dorion/christmas",
+            "L_Dorion/christmas",
+            "L_Dorion/level",
+            "L_IsleOfConquest_Revize/level",
+        ]
+    );
+    // The migration of the event owns the group, and no zone has it by itself.
+    assert!(
+        seed.groups
+            .iter()
+            .all(|g| g.spawn_group_code != "L_Dorion/christmas")
+    );
+    assert!(
+        seed.zone_groups
+            .iter()
+            .all(|z| z.spawn_group_code != "L_Dorion/christmas")
+    );
+}
+
+/// K331: Narungard's boss point waits for the 23:00 event in the event's group, with Ayaz Ata 62018 in place of the
+/// level's Santa Claus 62005 (`guessed`); the times stay the level's.
+#[test]
+fn narungards_santa_waits_for_its_event_as_ayaz_ata() {
+    const NARUNGARD: &str = "/Game/Maps/Narungard/L_Narungard";
+    let boss = spawner(
+        NARUNGARD,
+        SpawnerClass::Boss,
+        "BossBloodspiller_0",
+        vec![vec![member(62005, 28_800.0, 28_900.0)]],
+    );
+    let mut context = context(&[62005, 62018]);
+    context
+        .zone_levels
+        .insert(NARUNGARD.to_owned(), BTreeSet::from([5000]));
+    let seed = seed(&[level(NARUNGARD, vec![boss])], &context);
+    assert!(seed.errors.is_empty(), "{:?}", seed.errors);
+    let groups: Vec<&str> = seed
+        .points
+        .iter()
+        .map(|p| p.spawn_group_code.as_str())
+        .collect();
+    assert_eq!(groups, ["L_Narungard/santa"]);
+    let entries: Vec<(i32, Option<f32>, RowStatus)> = seed
+        .entries
+        .iter()
+        .map(|e| (e.npc_id, e.respawn_time_seconds, e.provenance.status))
+        .collect();
+    assert_eq!(entries, [(62018, Some(28_800.0), RowStatus::Guessed)]);
+    assert!(
+        seed.groups
+            .iter()
+            .all(|g| g.spawn_group_code != "L_Narungard/santa")
+    );
+}
+
 #[test]
 fn every_level_gets_one_group_attached_to_its_zones() {
     let seed = seed(

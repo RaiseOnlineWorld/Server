@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character SET loyalty_period_id = $1\n             WHERE loyalty_period_id IS NULL AND loyalty_monthly > 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "71a0714eed76eea6ed195882497aefbff67200a398752b54893cc0b393c4afd7"
+}

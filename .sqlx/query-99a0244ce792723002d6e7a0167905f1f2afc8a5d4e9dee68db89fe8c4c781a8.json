@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character_event_room\n             SET arrived_at = COALESCE(arrived_at,\n                 GREATEST(entered_at, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'))\n             WHERE character_id = $1 AND event_room_run_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99a0244ce792723002d6e7a0167905f1f2afc8a5d4e9dee68db89fe8c4c781a8"
+}

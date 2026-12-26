@@ -69,12 +69,10 @@ pub(super) fn ground_near(grids: &GroundGrids, level: &str, center: Vec3, spot: 
 }
 
 impl Instance {
-    /// The path of the level the instance's NPCs populate: its zone's default level.
+    /// The path of the level the instance runs, whose ground its NPCs stand on (Phase 4 audit C-7): the level
+    /// its zone net was set up with, an event or rotation level too, else its zone's default level.
     pub(super) fn ground_level(&self) -> Option<&str> {
-        let zones = &self.session.content.zones;
-        zones
-            .default_level(self.def.zone)
-            .map(|level| level.level_path.as_str())
+        self.player_level()
     }
 
     /// The path of the level the instance's players stand in (K306): the level its zone net was set
@@ -83,7 +81,13 @@ impl Instance {
         self.zone
             .as_deref()
             .map(|zone| zone.level_path.as_str())
-            .or_else(|| self.ground_level())
+            .or_else(|| {
+                self.session
+                    .content
+                    .zones
+                    .default_level(self.def.zone)
+                    .map(|level| level.level_path.as_str())
+            })
     }
 
     /// The half height of `template`'s bodies; 0 for an NPC without a template.

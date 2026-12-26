@@ -1,0 +1,40 @@
+target = "game.king_vote"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 36)"
+origin = "none"
+
+[[column]]
+target = "king_election_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the election (foreign key)"
+
+[[column]]
+target = "account_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the voting account (foreign key)"
+
+[[column]]
+target = "voter_character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the character that voted (foreign key)"
+
+[[column]]
+target = "candidate_character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the candidate (foreign key with the election)"
+
+[[column]]
+target = "created_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "when"

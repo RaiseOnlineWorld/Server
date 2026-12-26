@@ -2,9 +2,9 @@
 //! `spawn_point_location`, `zone_spawn_group`; `docs/data/event-spawn-model.md`) and the Phase 3
 //! selection of what spawns (D-10 as ruled 2026-12-12, [`SpawnTable::spawnable`]).
 //!
-//! A point stands in a level (its group's level); the zone an instance serves picks its groups
-//! through `zone_spawn_group` ("level groups"). Groups without such a row are event groups (the time
-//! bosses and the hour-window bosses, switched on by events in Phase 7).
+//! A point stands in a level (its group's level); the zone and channel an instance serves pick its
+//! groups through `zone_spawn_group` ("level groups", `spawn_select.rs`). Groups without such a row are
+//! event groups (the time bosses and the hour-window bosses, switched on by events in Phase 7).
 //!
 //! Units are converted once, here (R-RUST-4): the entry times of the tables are seconds, the
 //! definitions hold milliseconds. The respawn delay is one-sided (Rise `BP_NPC_Base` `LoadMonsterInfo`,
@@ -20,6 +20,7 @@ use ro_util::NpcId;
 use crate::npc::Placement;
 use crate::npc_stat::NpcStatTable;
 use crate::spawn_report::{SpawnableReport, level_report};
+use crate::spawn_select::SpawnRules;
 
 /// A spawn point: its level and its actor name in the level (`spawn_point_pkey`).
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -226,6 +227,8 @@ pub struct NamedSlot {
 #[derive(Debug, Clone, Default)]
 pub struct SpawnTable {
     levels: BTreeMap<String, Vec<SpawnPointDef>>,
+    /// Which zone and channel spawns which group (`spawn_select.rs`).
+    pub(crate) rules: Option<SpawnRules>,
     named: BTreeMap<String, Vec<NamedSlot>>,
 }
 
@@ -241,6 +244,7 @@ impl SpawnTable {
         }
         Self {
             levels,
+            rules: None,
             named: BTreeMap::new(),
         }
     }
@@ -322,18 +326,6 @@ impl SpawnTable {
                 .insert(level.clone(), level_report(points, stats));
         }
         report
-    }
-
-    /// The spawn report of one level ([`SpawnTable::spawnable`] for `level_path` only); `None` for a
-    /// level without points. An instance populates its level with it at start.
-    pub fn spawnable_level(
-        &self,
-        level_path: &str,
-        stats: &NpcStatTable,
-    ) -> Option<crate::spawn_report::LevelSpawnReport> {
-        self.levels
-            .get(level_path)
-            .map(|points| level_report(points, stats))
     }
 }
 

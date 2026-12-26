@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.pending_reward\n         SET delivered_at = GREATEST(created_at, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond')\n         WHERE character_id = $1 AND pending_reward_id = ANY($2::int8[]) AND delivered_at IS NULL\n           AND held_until IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2789525bf794db1d729026c69dbc8503ae63f26f03d29817345a3fa8406f6858"
+}

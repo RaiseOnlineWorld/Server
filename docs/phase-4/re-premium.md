@@ -1,6 +1,6 @@
 # T14 — Premium
 
-Live read (dumper pid 36176, in-world, local-only, read-only) + static. No PII, no PAK key.
+Live read (dumper, in-world, local-only, read-only) + static. No PII, no PAK key.
 
 ## Q14-1 — `PREMIUM_MAININFO` layout + the login carrier
 `PREMIUM_MAININFO` (`/Script/RiseOnline/PREMIUM_MAININFO`, 16 B) via live `read_class`:
@@ -10,7 +10,7 @@ Live read (dumper pid 36176, in-world, local-only, read-only) + static. No PII, 
 | `ActiveServer` | 1 | u8 | which server this premium is active on |
 | `ExpirationDate` | 8 | `FDateTime` (8 B) | when it expires |
 
-`PremiumInfoAll` = `TArray<PREMIUM_MAININFO>` (one entry per owned premium). It is carried by **`Client_SwitchPremiumResult`** (`ResultCode:ESwitchPremiumResultCode, PremiumType:u8, PremiumTime:i32, PremiumInfoAll:TArray<PREMIUM_MAININFO>`, @func 0x7FE8DE51F338) and **`Client_PremiumStateChange`**; the **login** premium state rides the 0x31 player-info block (the premium fields there) plus a `PremiumStateChange`/`SwitchPremiumResult` on login. `PREMIUM_INFOEX` (the extended record) members Type/PremiumType/PremiumTag/bIsActive/IPAddress are the admin/ex view — layout flagged for a follow-up read_class if needed.
+`PremiumInfoAll` = `TArray<PREMIUM_MAININFO>` (one entry per owned premium). It is carried by **`Client_SwitchPremiumResult`** (`ResultCode:ESwitchPremiumResultCode, PremiumType:u8, PremiumTime:i32, PremiumInfoAll:TArray<PREMIUM_MAININFO>`, @func) and **`Client_PremiumStateChange`**; the **login** premium state rides the 0x31 player-info block (the premium fields there) plus a `PremiumStateChange`/`SwitchPremiumResult` on login. `PREMIUM_INFOEX` (the extended record) members Type/PremiumType/PremiumTag/bIsActive/IPAddress are the admin/ex view — layout flagged for a follow-up read_class if needed.
 
 ## Q14-2 — premium modifiers per `EPremiumType`
 The per-type modifiers (experience, drop, sell price, repair discount, clan premium) are **not in a UDataTable** — the upgrade/premium data is **SQLite-backed** (the client uses `SqlLiteBlueprintFunctionLibrary`). The premium multipliers are read through the premium-check path (`FUN_14568c440` gates premium; the `g_PREMIUM_ITEM_TSet` table @ the premium-item set holds per-premium-type flags/values, indexed by the player's premium type `player+0x106e`). **To import the exact per-type modifier values, read the client SQLite premium table / `g_PREMIUM_ITEM_TSet` rows** (live `read_memory` over that set, or the extracted SQLite DB). Flagged for the data read — the structure (per-type row with the free-reset flags at [0xD]/[0xE], seen in the reset-cost functions) is confirmed; the modifier columns need the row dump.
@@ -110,7 +110,7 @@ i.e. the web shop is authenticated by **two query params, `session_key` and `use
 
 So for our own shop, either repoint `shop.riseonlineworld.com` (DNS/hosts) or patch that string; the client will not read a URL from anywhere else.
 
-**Live (read-only, game 34732, shop open on screen):** `WebShopWidget_C` is instantiated (`0x7FF03E6B4660`) and loading the type-4 base; the live loaded URL carries `?session_key=…&user_id=…` (session values — deliberately not read/recorded).
+**Live (read-only, game 34732, shop open on screen):** `WebShopWidget_C` is instantiated  and loading the type-4 base; the live loaded URL carries `?session_key=…&user_id=…` (session values — deliberately not read/recorded).
 
 **The browser↔game bridge (kismet, `Blueprints/UserInterface/WebShop/WebShopWidget`).** The embedded browser is the `ShopWebInterface` component (CEF + VaRest). It drives the widget through **three bound delegates**, not URL-scraping:
 - **`OnInterfaceEvent(Name, Data)`** — the **JS→native message bridge** (the page posts a message). The widget routes on **`Name`** and decodes **`Data`** as a VaRest JSON object (`ConstructVaRestJsonObject`→`DecodeJson`):

@@ -1,6 +1,8 @@
-//! The committed quest scripts against the imported catalog of build 2026-12-04 (Phase 5 Task 12b): the boot
-//! accepts them, so every one of the 727 quests is registered exactly once by its own key, quests with a
-//! known mistake included. `RO_TEST_DB_URL` is mandatory (heavy category, never skipped).
+//! The committed quest scripts of the served build 2026-12-23 (`scripts/lua/quests-2026-12-23`, K339) against
+//! the imported catalog of that build (Phase 5 Task 12b): the boot accepts them, so every one of the 855 quests is
+//! registered exactly once by its own key, quests with a known mistake included. The scripts of 2026-12-04
+//! (`scripts/lua/quests`) are checked against their build by `ro-server::all_quests`. `RO_TEST_DB_URL` is mandatory
+//! (heavy category, never skipped).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::path::PathBuf;
@@ -13,14 +15,20 @@ use ro_import::registry::RegistrySteps;
 use ro_server::quest_scripts::load_quest_scripts;
 use ro_util::{ClientBuild, SystemClock};
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-23";
+/// The script folder of [`BUILD`], from the repository root.
+const SCRIPTS: &str = "scripts/lua/quests-2026-12-23";
+/// The quests of the build's packages: the 853 of 2026-12-17 (`ro-server::all_quests_17`,
+/// `docs/phase-5/quests-17-diff.md`) and the two `HolyWeaponsI` of 17.0.1 (`docs/phase-9/build-17.0.1-comparison.md`).
+const QUESTS: usize = 855;
 
 /// The quest tables with what they refer to, and the premiums that every load needs: the list of
 /// `crates/ro-content/tests/phase5_quests_real.rs`.
-const MAPPINGS: [&str; 20] = [
+const MAPPINGS: [&str; 21] = [
     "premium_type",
     "premium_exp",
     "item",
+    "item_base",
     "magic",
     "npc_template",
     "map_replicated_actor",
@@ -63,10 +71,10 @@ async fn every_catalog_quest_is_registered_once() {
     };
     let db = ro_import::test_support::imported(&options).await;
     let content = load_content(db.pool()).await.unwrap();
-    assert_eq!(content.quests.len(), 727, "vacuum guard");
-    let folder = repository_root().join("scripts/lua/quests");
+    assert_eq!(content.quests.len(), QUESTS, "vacuum guard");
+    let folder = repository_root().join(SCRIPTS);
     let desk = load_quest_scripts(folder, Arc::new(content), Arc::new(SystemClock))
         .await
         .unwrap_or_else(|error| panic!("{error}"));
-    assert_eq!(desk.report().quests, 727);
+    assert_eq!(desk.report().quests, QUESTS);
 }

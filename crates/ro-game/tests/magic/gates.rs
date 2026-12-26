@@ -6,7 +6,8 @@ use std::time::Duration;
 
 use glam::Vec3;
 use ro_content::{
-    CharacterClass, MagicId, PlayerClass, RawSuccessRate, Rotation, SkillArea, SkillRuleList,
+    CharacterClass, MagicId, PlayerClass, RawSuccessRate, Rotation, SkillArea, SkillAreaRegion,
+    SkillRuleList,
 };
 use ro_game::effect::Effect;
 use ro_game::magic::{CastRefusal, CastStage, CastTarget, Caster, validate};
@@ -350,9 +351,7 @@ fn castle_defence_area(level_path: &str) -> SkillArea {
             .map(MagicId)
             .to_vec(),
     );
-    SkillArea {
-        level_path: level_path.to_owned(),
-        actor_name: "BP_SpecialSkillArea_C_1".to_owned(),
+    let region = SkillAreaRegion {
         location_cm: Vec3::new(-21_170.0, 17_530.0, 2120.0),
         rotation: Rotation {
             pitch_deg: 0.0,
@@ -361,40 +360,14 @@ fn castle_defence_area(level_path: &str) -> SkillArea {
         },
         scale: Vec3::new(500.0, 517.427_06, 100.0),
         outline_cm: Vec::new(),
+    };
+    SkillArea::new(
+        level_path.to_owned(),
+        "BP_SpecialSkillArea_C_1".to_owned(),
+        region,
         rules,
-    }
-}
-
-/// G-P3-34: the area's world box is X [-21170, 28830], Y [-8341, 43401], Z [-2880, 7120].
-#[test]
-fn special_skill_area_is_the_scaled_box_of_the_level_asset() {
-    let area = castle_defence_area("/Game/Maps/L_CastleDefenceWar");
-    assert_eq!(area.contains(Vec3::new(0.0, 17_530.0, 2120.0)), Some(true));
-    assert_eq!(
-        area.contains(Vec3::new(-21_170.0, -8341.0, -2880.0)),
-        Some(true)
-    );
-    assert_eq!(
-        area.contains(Vec3::new(28_830.0, 43_401.0, 7120.0)),
-        Some(true)
-    );
-    assert_eq!(
-        area.contains(Vec3::new(-21_171.0, 17_530.0, 2120.0)),
-        Some(false)
-    );
-    assert_eq!(
-        area.contains(Vec3::new(28_831.0, 17_530.0, 2120.0)),
-        Some(false)
-    );
-    assert_eq!(area.contains(Vec3::new(0.0, 43_402.0, 2120.0)), Some(false));
-    assert_eq!(area.contains(Vec3::new(0.0, 17_530.0, 7121.0)), Some(false));
-    let mut rotated = area;
-    rotated.rotation.yaw_deg = 90.0;
-    assert_eq!(
-        rotated.contains(Vec3::ZERO),
-        None,
-        "a shape the test does not model"
-    );
+    )
+    .unwrap()
 }
 
 /// K140 U-3: a skill on the blocked list of the caster's class inside the special skill area is
@@ -458,6 +431,15 @@ fn area_skill_rule_refuses_a_blocked_skill_inside_the_area() {
         result_of(&judge(&w)),
         Some(Some(SkillFailedType::UnknowFailed))
     );
+    // Its west face belongs to it; one centimetre further the skill lands again.
+    for (x, expected) in [
+        (-21_170.0, Some(Some(SkillFailedType::UnknowFailed))),
+        (-21_171.0, Some(None)),
+    ] {
+        w.instance.player_mut(p).unwrap().unit.position = Vec3::new(x, 17_530.0, 2120.0);
+        assert_eq!(result_of(&judge(&w)), expected, "x = {x}");
+    }
+    w.instance.player_mut(p).unwrap().unit.position = Vec3::new(0.0, 17_530.0, 2120.0);
     // The rule is per class: a Paladin inside the area casts its own skill (no priest list).
     w.instance.player_mut(p).unwrap().class = PlayerClass::Paladin;
     let placed = w.instance.player(p).unwrap();

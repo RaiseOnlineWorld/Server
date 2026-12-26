@@ -57,6 +57,8 @@ pub struct SpawnGroup {
     pub level_path: String,
     pub description: String,
     pub channel_number: Option<i16>,
+    /// The highest channel the group spawns on (content 0340); `None` = no limit.
+    pub maximum_channel_number: Option<i16>,
     pub is_enabled: bool,
     pub provenance: Provenance,
 }

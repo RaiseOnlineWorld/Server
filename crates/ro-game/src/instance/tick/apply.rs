@@ -40,6 +40,7 @@ impl Instance {
         self.leaves_in_tick = self.leaves_among(effects);
         self.quest_pass();
         self.leaves_in_tick = LeavesInTick::default();
+        self.duel_pass();
         for effect in effects.drain(..) {
             self.apply_effect(effect);
         }
@@ -55,6 +56,8 @@ impl Instance {
         // After the joins: who is banned leaves at once (Phase 6 Task 19).
         self.punishment_pass();
         self.tell_sits();
+        // After every hit, death, entry and leave of the tick (Phase 7 Task 6).
+        self.event_pass();
         self.dispatch_visibility();
         self.party_pass();
     }
@@ -384,6 +387,8 @@ impl Instance {
                     );
                 }
             }
+            Effect::Titles(update) => self.set_titles(&update),
+            Effect::Bonuses(update) => self.set_bonuses(update),
             Effect::Party(effect) => self.apply_party(effect),
             Effect::Clan { player, request } => self.on_clan_request(player, *request),
             Effect::Quest { player, effect } => self.apply_quest(player, effect),
@@ -466,6 +471,7 @@ impl Instance {
             Effect::RespawnNpc { npc, placement } => self.respawn_npc(npc, placement),
             Effect::NpcCorpseEnd { npc } => self.npc_corpse_end(npc),
             Effect::DespawnNpc { npc } => self.despawn_npc(npc),
+            Effect::Event(effect) => self.apply_event(effect),
             Effect::Kill { unit, killer } => self.kill(unit, killer),
             Effect::KillCredit {
                 npc,
@@ -493,7 +499,18 @@ impl Instance {
                 kind,
                 magic,
             } => {
-                let _changed = self.apply_damage(from, to, amount, kind, magic);
+                let changed = self.apply_damage(from, to, amount, kind, magic);
+                // The procs of the worn sets on a hit (Phase 7 Task 38).
+                if changed
+                    && amount > 0
+                    && matches!(
+                        kind,
+                        crate::combat::hp_change::DamageKind::Basic
+                            | crate::combat::hp_change::DamageKind::Skill
+                    )
+                {
+                    self.set_procs_on_hit(from, to);
+                }
             }
             Effect::BasicSwing {
                 attacker,
@@ -560,6 +577,7 @@ impl Instance {
             | Effect::CloseCast { .. }
             | Effect::CastLanding(_)
             | Effect::AnnounceCast { .. }
+            | Effect::MarkTarget { .. }
             | Effect::CastResult { .. }
             | Effect::SendOwnMana { .. }
             | Effect::StartCooldown { .. }

@@ -1779,7 +1779,7 @@ sub_id = 0x02
 direction = "c2s"
 name = "event_register"
 phase = 7
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: EVENT_REGISTER (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x145665680. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -1811,7 +1811,7 @@ sub_id = 0x03
 direction = "c2s"
 name = "event_unregister"
 phase = 7
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: EVENT_UNREGISTER (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x145665680. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -1827,7 +1827,7 @@ sub_id = 0x01
 direction = "s2c"
 name = "event_notify"
 phase = 7
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: EVENT_NOTIFY (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x14563CEB0. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -1859,8 +1859,8 @@ sub_id = 0x02
 direction = "s2c"
 name = "event_score_update"
 phase = 7
-impl = "none"
-source = "tcp-field-matrix.json: EVENT_SCORE_UPDATE (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x14563CEB0. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone.; recorded on 2026-12-22 (official, build 2026-12-17): 215 times, 14 bytes, first at 20:30:08"
+impl = "implemented"
+source = "tcp-field-matrix.json: EVENT_SCORE_UPDATE (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x14563CEB0. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -1897,7 +1897,7 @@ direction = "c2s"
 when = "squad_action == 2"
 name = "squad_game_cancel_find_match"
 phase = 7
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: SQUAD_GAME_CANCEL_FIND_MATCH (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x145668C90. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -1915,7 +1915,7 @@ direction = "c2s"
 when = "squad_action == 1"
 name = "squad_game_find_match"
 phase = 7
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: SQUAD_GAME_FIND_MATCH (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x145668E10. Status: never captured (D1); client disassembly at the handler address, 8/8 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -1970,6 +1970,6 @@ note = "Evidence (captured values removed): sender FUN_145668E10 (caller exec MM
 direction = "s2c"
 name = "squad_game_signal"
 phase = 7
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: SQUAD_GAME_SIGNAL (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x14563EC46. Status: never captured (D1); client disassembly at the handler address, 1/1 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Bodyless server signal: the dispatcher case 0x14563EC46 reads no payload, resolves the local MMO_Native_Player and posts a game-thread task (GI+0x240->+0x78->+0x240 +0xF190 via 0x145636E00) whose callable 0x145633E90 only re-validates the pawn weak pointer (GUObjectArray flag test) and returns — the shipping client performs no action for it. Named after the c2s 0x41 squad-game matchmaking senders (MMOClinetObjectMng.SendSquadGameFindMatch / SendSquadGameCancelFindMatch) that share the opcode."
 status = "guessed"

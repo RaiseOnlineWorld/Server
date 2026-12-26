@@ -102,6 +102,8 @@ pub enum InboundTcp<'m> {
     /// c2s 0x27/0x01, 0x03 to 0x05 and 0x07 to 0x09: a party request (Phase 5 Task 7,
     /// [`crate::party`]).
     Party(crate::party::PartyRequest),
+    /// c2s 0x37 and 0x41: a registration for an event (Phase 7 Task 14, [`crate::event::registration`]).
+    Registration(crate::event::registration::RegistrationRpc),
     /// c2s 0x27/0x16, 0x18 to 0x26: a clan request (Phase 6 Task 10,
     /// [`crate::social::clan::wire::ClanRequest::of_tcp`]).
     /// c2s 0x27/0x31: the party's target, the low 32 bits of the selected pawn's IRep (Phase 6 Task 7).
@@ -135,8 +137,14 @@ pub enum InboundRpc {
     SwitchPremium(u8),
     /// A request of the client's player helper (Phase 4 Task 33, [`crate::helper`]).
     Helper(crate::helper::HelperRpc),
+    /// A daily sign-in request (Phase 7 Task 27, [`crate::daily::sign_in`]).
+    SignIn(crate::daily::sign_in::SignInRpc),
+    /// A bingo request (Phase 7 Task 29, [`crate::daily::bingo`]).
+    Bingo(crate::daily::bingo::BingoRpc),
     /// A trade request (Phase 4 Task 10, [`crate::trade`]).
     Trade(crate::trade::TradeRpc),
+    /// A duel request (Phase 7 Task 19, [`crate::duel`]).
+    Duel(crate::duel::DuelRpc),
     /// A stall request (Phase 6 Task 16a, [`crate::stall`]).
     Stall(crate::stall::StallRpc),
     /// A settings request (Phase 4 Task 35, [`crate::options`]).
@@ -148,6 +156,10 @@ pub enum InboundRpc {
     Companion(crate::social::companions::CompanionRpc),
     /// A quest request (Phase 5 Task 9a, [`crate::quest`]).
     Quest(crate::quest::QuestRpc),
+    /// A request about an event (Phase 7 Task 6, [`crate::event`]).
+    Event(super::EventRpc),
+    /// A dungeon request (Phase 7 Task 10, [`crate::event::dungeon`]).
+    Dungeon(crate::event::dungeon::wire::DungeonRpc),
     /// A clan request (Phase 6 Task 10, [`crate::social::clan`]).
     Clan(crate::social::clan::wire::ClanRequest),
     /// A request of the damage meter window (Phase 6 Task 9, [`crate::party::meter`]).
@@ -294,6 +306,12 @@ pub(crate) fn dispatch_tcp(
                 request,
             }));
         }
+        InboundTcp::Registration(request) => {
+            out.push(Effect::Event(super::EventEffect::Request {
+                player: id,
+                request: super::EventRpc::Registration(request),
+            }));
+        }
         InboundTcp::PartyTarget(target_id) => {
             out.push(Effect::Party(crate::party::PartyEffect::Target {
                 player: id,
@@ -411,12 +429,22 @@ impl Instance {
                 InboundRpc::Revive(request) => self.on_revive_rpc(id, request, now),
                 InboundRpc::Loot(request) => self.on_loot_rpc(id, request),
                 InboundRpc::Trade(request) => self.on_trade_rpc(id, request),
+                InboundRpc::Duel(request) => self.on_duel_rpc(id, request),
                 InboundRpc::Stall(request) => self.on_stall_rpc(id, request),
                 InboundRpc::Options(request) => self.on_option_rpc(id, request),
                 InboundRpc::Appearance(request) => self.on_appearance_rpc(id, &request),
                 InboundRpc::Helper(request) => self.on_helper_rpc(id, request),
                 InboundRpc::Companion(request) => self.on_companion_rpc(id, request),
                 InboundRpc::Quest(request) => self.on_quest_rpc(id, request),
+                InboundRpc::Event(request) => {
+                    self.apply_effect(Effect::Event(super::EventEffect::Request {
+                        player: id,
+                        request,
+                    }));
+                }
+                InboundRpc::SignIn(request) => self.on_sign_in_rpc(id, request),
+                InboundRpc::Bingo(request) => self.on_bingo_rpc(id, request),
+                InboundRpc::Dungeon(request) => self.on_dungeon_rpc(id, request),
                 InboundRpc::Clan(request) => self.on_clan_request(id, request),
                 InboundRpc::Meter(request) => self.on_meter_request(id, request),
                 InboundRpc::AutoParty => self.on_auto_party(id),

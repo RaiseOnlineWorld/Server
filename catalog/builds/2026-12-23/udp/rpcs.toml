@@ -1,0 +1,6035 @@
+# Build layer (R-PROTO-11): RPC field indices of client build 2026-12-23.
+# Written by tools/build-layer/derive_rpcs.py from tools/build-layer/cache-2026-12-23.json; do not edit by hand.
+
+[[rpc]]
+class = "CharacterHelperComponent_C"
+name = "ClinetGetStatus"
+index = 2
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "CharacterHelperComponent_C"
+name = "ServerGetStatus"
+index = 3
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "CharacterHelperComponent_C"
+name = "SetParytTargetServer"
+index = 4
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "CharacterHelperComponent_C"
+name = "StartHelperClinet"
+index = 5
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "CharacterHelperComponent_C"
+name = "StartHelperServer"
+index = 6
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "CharacterHelperComponent_C"
+name = "TownForce"
+index = 7
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ChatArea_Base_C"
+name = "ReloadZoneClinet"
+index = 10
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ChatAreaMaradon_C"
+name = "ReloadZoneClinet"
+index = 10
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MerchantProxy_C"
+name = "MultiCastPazarPreview"
+index = 197
+source = "derived (K272 (2)) as for 2026-12-17: the class net cache of MerchantProxy_C is that of BP_NPC_Base_C in client build 2026-12-23 (tools/build-layer/cache-2026-12-23.json) and its own two fields in name order, as in every captured class"
+status = "guessed"
+
+[[rpc]]
+class = "MerchantProxyLite_C"
+name = "UpdatePazarPreview"
+index = 15
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "AntiCheatMessageToClient"
+index = 94
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "AntiCheatMessageToServer"
+index = 95
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "AuthorizeEnterGame"
+index = 187
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "B9C2B9E"
+index = 188
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "BeginClientSetSpectatorCamera"
+index = 97
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientAckTimeDilation"
+index = 16
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientAckUpdateLevelVisibility"
+index = 17
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientAddTextureStreamingLoc"
+index = 18
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientCancelPendingMapChange"
+index = 19
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientCapBandwidth"
+index = 20
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientClearCameraLensEffects"
+index = 21
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientCommitMapChange"
+index = 22
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientEnableNetworkVoice"
+index = 23
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientEndOnlineSession"
+index = 24
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientFlushLevelStreaming"
+index = 25
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientForceGarbageCollection"
+index = 26
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientForceUpgradeCaptcha"
+index = 115
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientGameEnded"
+index = 27
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientGotoState"
+index = 28
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientIgnoreLookInput"
+index = 29
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientIgnoreMoveInput"
+index = 30
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientMessage"
+index = 31
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientMutePlayer"
+index = 32
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientPlayForceFeedback_Internal"
+index = 33
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientPlaySound"
+index = 34
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientPlaySoundAtLocation"
+index = 35
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientPrepareMapChange"
+index = 36
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientPrestreamTextures"
+index = 37
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientReceiveLocalizedMessage"
+index = 38
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientReceiveMacroReporting"
+index = 190
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientRepObjRef"
+index = 39
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientReset"
+index = 40
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientRestart"
+index = 41
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientRetryClientRestart"
+index = 42
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientReturnToMainMenuWithTextReason"
+index = 43
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetBlockOnAsyncLoading"
+index = 44
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetCameraFade"
+index = 45
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetCameraMode"
+index = 46
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetCinematicMode"
+index = 47
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetForceMipLevelsToBeResident"
+index = 48
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetHUD"
+index = 49
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetLocation"
+index = 12
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetRotation"
+index = 13
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetSpectatorWaiting"
+index = 50
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetViewTarget"
+index = 52
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetupNetworkPhysicsTimestamp"
+index = 51
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSpawnCameraLensEffect"
+index = 53
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSpawnGenericCameraLensEffect"
+index = 54
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientStartCameraShake"
+index = 55
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientStartOnlineSession"
+index = 56
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientStopCameraShake"
+index = 57
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientStopForceFeedback"
+index = 58
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientTeamMessage"
+index = 59
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientTravelInternal"
+index = 60
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientUnmutePlayer"
+index = 61
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientUnmutePlayers"
+index = 62
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientUpdateAnimal"
+index = 116
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientUpdateLevelStreamingStatus"
+index = 63
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientUpdateMultipleLevelsStreamingStatus"
+index = 64
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientUpdatePremiumInfoNotice"
+index = 117
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientVoiceHandshakeComplete"
+index = 65
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientWasKicked"
+index = 66
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_CanAwakeLevelcHange"
+index = 98
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_CanSpinRandomDynamicQuestStatus"
+index = 99
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_CastleDefenseWarStatusUpdate"
+index = 100
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_ChangeStateSurrenderVoteEnable"
+index = 101
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_ForceCaptchaReason"
+index = 102
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_GetPlayerRanking"
+index = 105
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_GetRandomDynamicQuestRequest"
+index = 106
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_LoadPlayer"
+index = 189
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_ProtectionItemResult"
+index = 107
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_SetAutoLootingOptionsResult"
+index = 108
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_SevenFoldStatusUpdate"
+index = 109
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_StartSurrenderVote"
+index = 110
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_SurrenderVoteComplete"
+index = 112
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_SwitchPremiumResult"
+index = 113
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_UpdateServerTime"
+index = 114
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetCommandModeCancel"
+index = 118
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetCommandModeIsAgree"
+index = 119
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetCommandModePvpTradeOkey"
+index = 120
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetCommandModeStart"
+index = 121
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetCommandStop"
+index = 122
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetGameEventEnter"
+index = 123
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetKostumRuneItem"
+index = 124
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetLoginPlayerController"
+index = 125
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetOpenServerRemovePlayer"
+index = 126
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetOpenServerState"
+index = 127
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetPvPCommandModeStartBeginUI"
+index = 128
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetPvPCommandModeStartUI"
+index = 129
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetSendDeleteNft"
+index = 130
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetSendMessageType"
+index = 131
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetSendNft"
+index = 132
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetSendWebShop"
+index = 133
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClinetTravelZone"
+index = 134
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "CreateNftCharter"
+index = 135
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "E106F975E"
+index = 191
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "InitNpcClinet"
+index = 136
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ItemBoxRec"
+index = 192
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "JailEscape"
+index = 193
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "NativeServerNftEquip"
+index = 137
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "NativeServerNftUnEquip"
+index = 138
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "NativeServerNftUnEquipBySlot"
+index = 139
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "NativeServerPlayerSkillQuest"
+index = 140
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "OnClientRandomMacroCaptcha"
+index = 141
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "OnServerStartedVisualLogger"
+index = 67
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "OpenClinetPlayerSkillQuest"
+index = 142
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "PlayerPostBegin"
+index = 194
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerAcknowledgePossession"
+index = 68
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerBlockPlayer"
+index = 69
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerCamera"
+index = 70
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerCaptchaSystemLog"
+index = 195
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerChangeName"
+index = 71
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerCheckClientPossession"
+index = 72
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerCheckClientPossessionReliable"
+index = 73
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerCommandModeAccept"
+index = 170
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerCommandModeCancel"
+index = 171
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerCommandModeIsAgree"
+index = 172
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerCommandModePvpTradeOkey"
+index = 173
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerCommandModePvpTradeReady"
+index = 174
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerExecRPC"
+index = 74
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerGetNpcClinet"
+index = 175
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerKostumRuneItem"
+index = 176
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerMutePlayer"
+index = 75
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerNotifyLoadedWorld"
+index = 76
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerOpenSystemRemovePlayer"
+index = 177
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerPause"
+index = 77
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerPlayerAnFx"
+index = 178
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerPlayerAnimalExchange"
+index = 179
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerPlayerHelperUpdate"
+index = 180
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerPlayerRocoItem"
+index = 181
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerPremiumReloadShop"
+index = 182
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerRMC"
+index = 183
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerRandomMacroCaptcha"
+index = 196
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerRecvObjeTrigger"
+index = 197
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerReportingPlayer"
+index = 198
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerRestartPlayer"
+index = 78
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerSendLatestAsyncPhysicsTimestamp"
+index = 79
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerSendPing"
+index = 184
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerSendWebShop"
+index = 185
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerSetSpectatorLocation"
+index = 80
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerSetSpectatorWaiting"
+index = 81
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerShortTimeout"
+index = 82
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerToggleAILogging"
+index = 83
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerUnblockPlayer"
+index = 84
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerUnmutePlayer"
+index = 85
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerUpdateCamera"
+index = 86
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerUpdateContainerVisibility"
+index = 87
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerUpdateLevelVisibility"
+index = 88
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerUpdateMultipleLevelsVisibility"
+index = 89
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerVerifyViewTarget"
+index = 90
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerViewNextPlayer"
+index = 91
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerViewPrevPlayer"
+index = 92
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerViewSelf"
+index = 93
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_ApplySurrenderVote"
+index = 145
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_BuyDrawTicketAfterBingo"
+index = 146
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_CanAwakeLevelChange"
+index = 147
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_CanSpinRandomDynamicQuest"
+index = 148
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_CollectionRacePlusAcceptRequest"
+index = 149
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_CollectionRacePlusComplete"
+index = 150
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_CollectionRacePlusGetStatusAll"
+index = 151
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_ExchangePremiumCoupon"
+index = 152
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_GetBingoTicketInformation"
+index = 153
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_GetPlayerRanking"
+index = 156
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_GetRandomDynamicQuest"
+index = 157
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_ProtectItem"
+index = 158
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_RecoverItem"
+index = 159
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_RegisterBingoNumberCoupon"
+index = 160
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_ResponseCpt"
+index = 161
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_SetAutoLootingOptions"
+index = 162
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_SetMyMacAddressAndHardwareID"
+index = 163
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_SetNFTBonus"
+index = 164
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_StartSurrenderVote"
+index = 165
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_SwitchPremiumType"
+index = 167
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_UpdateDPSMeterRequest"
+index = 168
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_UpgradeAwakeLevel"
+index = 169
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "SetClientType"
+index = 186
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "autoParty"
+index = 96
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "reducePlayerHak"
+index = 143
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "sendDeathMatchReset"
+index = 144
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_GetPlayerEquipmentInformation"
+index = 103
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_GetPlayerEquipmentInformationError"
+index = 104
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Client_StatusChangePlayerEquipmentEnabled"
+index = 111
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_GetPlayerEquipmentInformation"
+index = 154
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_GetPlayerEquipmentInformationByName"
+index = 155
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "Server_StatusChangePlayerEquipmentEnabled"
+index = 166
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClientEventStartNotify"
+index = 49
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClientEventStartNotifyMount"
+index = 50
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClientGiftsWidget"
+index = 25
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClientGroupDungeonPoolNotify"
+index = 26
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClientRecvEventStatusMap"
+index = 27
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClientShowMatchMakingWidget"
+index = 28
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClientUpdateRaceRank"
+index = 51
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClientZehirNotify"
+index = 52
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "Client_KingTitleChange"
+index = 21
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "Client_SyncAllPartySkillDepot"
+index = 22
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "Client_SyncDPSMeter"
+index = 23
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "Client_SyncPartySkillDepot"
+index = 24
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetClanInvite"
+index = 29
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetClanMessagePM"
+index = 30
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetEventPause"
+index = 53
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetEventResumeWaitStatus"
+index = 54
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetRemovePartFrame"
+index = 31
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetSendGameMasterParty"
+index = 33
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetSendInsertPartFrame"
+index = 34
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetSendPartFrame"
+index = 35
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetSendPlayerLevel"
+index = 36
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetSendSeekingPartyStatusUpdate"
+index = 37
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetSendUserStatusUpdate"
+index = 38
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetStatePartyInvite"
+index = 39
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ClinetroomTargetMaster"
+index = 32
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "EventJoinButtonCallback"
+index = 40
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "FireTheLight"
+index = 55
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "GiftWidget"
+index = 56
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "OnClientScoreUpdate"
+index = 59
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "Player_PauseScore"
+index = 41
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "Receive_Team_AFK_Vote"
+index = 42
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ServerChangeSeekParty"
+index = 43
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ServerForceResetAndRefundPVP"
+index = 61
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ServerGetEventStatusMap"
+index = 44
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "ServerStatePartyInviteClan"
+index = 45
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "SetZoneName"
+index = 62
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "TeamNotifierWithWidget"
+index = 47
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "Team_AFK_Vote"
+index = 46
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "TeleportUserSucces"
+index = 48
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "UpdateSwampBigMap"
+index = 64
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "Update_DM_LeaderBoard"
+index = 63
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "kalebWidget"
+index = 57
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "kalebWidgetRemove"
+index = 58
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerState_C"
+name = "removeAllPartyTournement"
+index = 60
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AcceptQuest"
+index = 189
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AddInfoLogWindow"
+index = 190
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AllPointChangeClinet"
+index = 62
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AllSkillPointChangeClinet"
+index = 63
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AllSkillPointPreset"
+index = 64
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AllStatPointPreset"
+index = 65
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AskServerIfPazarCreationAllowed"
+index = 270
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AuctionHouse_Buy_Items"
+index = 66
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AuctionHouse_Give_Items"
+index = 67
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AuctionHouse_Remove_BuyPazar_Items"
+index = 68
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "AuctionHouse_Remove_Items"
+index = 69
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "BankaGoldIslemClinet"
+index = 70
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "BankaGoldIslemServer"
+index = 71
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "BankaToBankaMoveClinet"
+index = 191
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "BuyingError"
+index = 192
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChangeAbilty"
+index = 182
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChangeCapeSkinBonusType"
+index = 75
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChangeExpClinet"
+index = 76
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChangeGoldClinetSend"
+index = 77
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChangePlayerClass"
+index = 183
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChangePlayerHelper"
+index = 78
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChangePlayerLevelMulticast"
+index = 79
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChangePlayerLvlClinet"
+index = 80
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChangePlayerLvlMultiCast"
+index = 81
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ChatWhoResponse"
+index = 193
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClassChangeClinet"
+index = 82
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientAckGoodMove"
+index = 26
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientAdjustPosition"
+index = 27
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientAdjustRootMotionPosition"
+index = 28
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientAdjustRootMotionSourcePosition"
+index = 29
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientBankaToInventory"
+index = 104
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientCheatFly"
+index = 30
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientCheatGhost"
+index = 31
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientCheatWalk"
+index = 32
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientExternalBonusInfo"
+index = 197
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientGetDungoenRemainingEntrance"
+index = 198
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientGetTargetPlayer"
+index = 199
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientMoveResponsePacked"
+index = 33
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientNativeNewOfflineShopItem"
+index = 105
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientNativeOfflineShopInventorty"
+index = 106
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientPartyListTarget"
+index = 200
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientPazarCreationNotAllowed"
+index = 272
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientRandomMacroCaptcha"
+index = 273
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientReceiveAuctionMyOrders"
+index = 107
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientReceiveLoot"
+index = 108
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientReciveAnimalsInfo"
+index = 201
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientReciveCraftInfo"
+index = 202
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientRefreshAuctionHouse"
+index = 109
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientSpyMod"
+index = 110
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientVeryShortAdjustPosition"
+index = 34
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientZblock"
+index = 111
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_AtanPlayerNotify"
+index = 194
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_ClanCapeSkinUpdate"
+index = 87
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_ClanGradeUpdate"
+index = 88
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_ClanInvite"
+index = 195
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_CraftingProcessSpeedChange"
+index = 89
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_GateTeleportCostError"
+index = 90
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_GiveResultEventCompeteMatchReward"
+index = 91
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_JewelryUpgradeResult"
+index = 92
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_ResetPointCallback"
+index = 93
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_RewindableUpgradeResult"
+index = 94
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_SetAreaMaxHPBonusResult"
+index = 98
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_SkillPointPresetResult"
+index = 99
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_TeleportBlockStatusRep"
+index = 100
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_UpdateAcceptedListTarget"
+index = 196
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_UpdateClanBonusses"
+index = 101
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_UpdatePunishment"
+index = 102
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_UpdateSkillCooldownReduceOrAdd"
+index = 103
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_UpgradeResultCallback"
+index = 271
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetBagProcess"
+index = 112
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetCoplateAcceptQuest"
+index = 203
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetDeatNotice"
+index = 274
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetGiveQuest"
+index = 204
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetMonsterLocation"
+index = 205
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetNativeDeatNotice"
+index = 113
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetNewAcceptQuest"
+index = 206
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetPazarItemRecv"
+index = 275
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetPazarSatinAlNativeFailed"
+index = 114
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetPazarSatinAlNativeSuccesItem"
+index = 115
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetPlayerClanDoneteNP"
+index = 116
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetRecvSkillOpen"
+index = 207
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetRegenePlayerWait"
+index = 208
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetTradeBaslatilmadi"
+index = 209
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetTradeItemSuccesOwner"
+index = 117
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetTradeItemSuccesTarget"
+index = 118
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetTradeItemlerVerildi"
+index = 210
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetUpdateAcceptedQuest"
+index = 211
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetUpdateAngerGauge"
+index = 119
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetUprageError"
+index = 276
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetUprageItemPreview"
+index = 277
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClinetUprageItemSonuc"
+index = 278
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "CloseMerhantBakan"
+index = 279
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "CloseMerhantKuran"
+index = 280
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "DeathNotify"
+index = 184
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "DebugDrawCinet"
+index = 185
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "DestroyInventoryStack"
+index = 212
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "DestroyInventoryStackClinet"
+index = 213
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "DropItemSucces"
+index = 214
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "EquipItemRepair"
+index = 281
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ExchangeAgreeTradeClinetSend"
+index = 120
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ExchangeCancelClinetSend"
+index = 121
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ExchangeDecideClinetSend"
+index = 122
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "GMMonsterSpawn"
+index = 284
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "GetPazarOflineServer"
+index = 282
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "GetPazarPlayerServer"
+index = 283
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "GetServerQuest"
+index = 215
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "GlobalMessageClinet"
+index = 216
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "HelmetHidingEquip_Multicast"
+index = 285
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "HelmetHidingEquip_Server"
+index = 286
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "HizliKalk"
+index = 287
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "InventoryFullError"
+index = 217
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "InventoryRepair"
+index = 288
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "InventorySortServer"
+index = 218
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "InventoryYenileServer"
+index = 219
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "LootError"
+index = 220
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "LootItem"
+index = 221
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "LootItemSpecial"
+index = 222
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "LootNotificationMultiCast"
+index = 223
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MoveInventoryStackClinet"
+index = 224
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MoveItemFailed"
+index = 225
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MultiCastAHPazar"
+index = 289
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MultiCastHideArmor"
+index = 290
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MultiCastHideHelmet"
+index = 291
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MultiCastHideWing"
+index = 292
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MultiCastPazarPreview"
+index = 293
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MultiCastWeponDisable"
+index = 294
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Multi_PlayMontage"
+index = 178
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Multi_PlaySound"
+index = 179
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MulticastResetLocation"
+index = 226
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MulticatCommandModeStop"
+index = 123
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "MulticatNewGmMode"
+index = 124
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "NationChangeTest"
+index = 295
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "NotifyAuctionHouseUser"
+index = 296
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "NpcMesafeError"
+index = 227
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "OpenLootContainer"
+index = 228
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PartyLootNotification"
+index = 229
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PazarItemCekilldi"
+index = 298
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PazarItemlerBitti"
+index = 299
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PazarItemlerBittiSatinAlan"
+index = 300
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PazarKurmaFailed"
+index = 301
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PazaraBakiyor"
+index = 297
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PazatKurmaInvYenileme"
+index = 302
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PlayerMultiSetRotation"
+index = 180
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PlayerServerSetRotation"
+index = 181
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PointChangeClinet"
+index = 125
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PointChangeServer"
+index = 126
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "PvpWaitingUI"
+index = 127
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "RaceTest"
+index = 304
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "RandomizeQuestAccept_Client"
+index = 230
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ReadyActivateClinetSend"
+index = 128
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ReadyDecideClinetSend"
+index = 129
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ReceiveLoot"
+index = 231
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "RegeneServer"
+index = 232
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "RespawnClient"
+index = 233
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "RobBagExpansionSlots"
+index = 130
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "RootMotionDebugClientPrintOnScreen"
+index = 35
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SellingError"
+index = 234
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClientActionPointsChange"
+index = 131
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetBankaIslem"
+index = 132
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetCollectionRacePlusAcceptResult"
+index = 133
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetCollectionRacePlusCompleteResult"
+index = 134
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetCollectionRacePlusPartyCountChange"
+index = 135
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetLoyaltyChange"
+index = 136
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetUpdateCollectionRacePlusAll"
+index = 137
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetUpdateCollectionRacePlusFish"
+index = 138
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetUpdateCollectionRacePlusGather"
+index = 139
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetUpdateCollectionRacePlusTask"
+index = 140
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendClinetUpdateQuestTask"
+index = 141
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendMyInfo"
+index = 186
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendServerShopBuying"
+index = 235
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendServerShopSelling"
+index = 236
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendServerTradeBLock"
+index = 237
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendServerTradeTarget"
+index = 238
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SendSkillPoint"
+index = 187
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerBagProcess"
+index = 156
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerBankaIslem"
+index = 157
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerBuyPazarKurNative"
+index = 158
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerChangeItem"
+index = 159
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerChangeItem_v2"
+index = 160
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerGetAuctionMyOrders"
+index = 161
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerGetDungoenRemainingEntrance"
+index = 246
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerGetOfflineInventorySlotItem"
+index = 163
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerGetPazarItem"
+index = 305
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerGetofflineinventory"
+index = 162
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerGiveQuest"
+index = 247
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerGroupDungeonPoolReg"
+index = 248
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerHideArmor"
+index = 306
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerHideHelmet"
+index = 307
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerMove"
+index = 36
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerMoveDual"
+index = 37
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerMoveDualHybridRootMotion"
+index = 38
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerMoveDualNoBase"
+index = 39
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerMoveNoBase"
+index = 40
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerMoveOld"
+index = 41
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerMovePacked"
+index = 42
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerPartyListTarget"
+index = 249
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerPazarKurNative"
+index = 164
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerPazarKurNativeV2"
+index = 165
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerPazarSatinAlNative"
+index = 166
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerRegeneSkillIsOkey"
+index = 250
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerResetGroupDungeon"
+index = 251
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerSaveShortCut"
+index = 309
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerSetRotation"
+index = 252
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerTradeAgree"
+index = 253
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerTradeCancel"
+index = 254
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerTradeCancelWait"
+index = 255
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerTradeDecide"
+index = 256
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerTradeGold"
+index = 167
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerTradeItem"
+index = 168
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerTradeItemFailedClinet"
+index = 169
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerTradeReady"
+index = 257
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerUprageItemBp"
+index = 310
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_ClanInviteAccepted"
+index = 239
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_ClanInviteRejected"
+index = 240
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_ClanMemberRemoved"
+index = 241
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_ClientReviveReady"
+index = 147
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_Dungeon_Reset_Item"
+index = 148
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_GetPartyDPSMetrics"
+index = 149
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_InviteClanMember"
+index = 242
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_JewelryUpgradeRequest"
+index = 150
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_PvpEscape"
+index = 243
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_RegisterIntoDungeonMap"
+index = 244
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_ResetPartyDPSMetrics"
+index = 151
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_RewindableUpgradeRequest"
+index = 152
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_SetAreaMaxHPBonus"
+index = 153
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_SetDisableXPGain"
+index = 155
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_SetDisabledSkillUsage"
+index = 154
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_TeleportQuestSlot"
+index = 245
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ServerhideWing"
+index = 308
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SetFiveClanCrystalClass"
+index = 170
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SetPazarPlayerClinet"
+index = 311
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ShowAnvilFx"
+index = 312
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SkillPointChangeClinet"
+index = 171
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SkillPointChangeServer"
+index = 172
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SkillRangeDebugClient"
+index = 173
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "SpawnMonsterMessage"
+index = 313
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "TeleportFinishServer"
+index = 314
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "TeleportTest"
+index = 315
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "TestRandomizeQuestPool"
+index = 258
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "TradeKabulPencere"
+index = 259
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "TradeRecvGoldChangeSuccesClinet"
+index = 174
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "TryToLootBox"
+index = 260
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "TryToLootBoxSpecialbox"
+index = 261
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "TurnInQuest"
+index = 262
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "TyLooatMagic"
+index = 263
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UcusDurum"
+index = 316
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UpdateAcceptedCompletedQuests"
+index = 264
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UpdateCompletedQuestInfo"
+index = 265
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UpdateExpClinet"
+index = 175
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UpdateInventory"
+index = 266
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UpdateInventoryBanka"
+index = 267
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UpdateInventoryNativeGiveItem"
+index = 176
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UpdateInventoryNativeRobItemClinet"
+index = 177
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UpdateSortInventory"
+index = 268
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "UseItemError"
+index = 317
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ahmedtest"
+index = 61
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "bpf__MultiCast__pf"
+index = 72
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "bpf__RunOnServer__pf"
+index = 74
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "bpf__runOnOwnerClinet__pf"
+index = 73
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "playerAt"
+index = 303
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "sendPlayerDeathMatchInitPacket"
+index = 142
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_ClanBankaChanged"
+index = 83
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_ClanBankaClosedByServer"
+index = 84
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_ClanBankaInUse"
+index = 85
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_ClanBankaIslemResult"
+index = 86
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_SendClanBankaGoldIslem"
+index = 95
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_SendClanBankaIslem"
+index = 96
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Client_SendClanBankaList"
+index = 97
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_ClanBankaClose"
+index = 143
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_ClanBankaGoldIslem"
+index = 144
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_ClanBankaIslem"
+index = 145
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "Server_ClanBankaOpen"
+index = 146
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+# Not in this build; no index, so they cannot be sent. The records stay for the code (K248):
+#   ModularPlayerCharacter_C.AddDeleteItemLogCPP
+#   ModularPlayerCharacter_C.MultiChangeLocamatif
+#   ModularPlayerCharacter_C.ServerChangeLocamatif
+#   ModularPlayerCharacter_C.multiCastRunMontage
+#   ModularPlayerCharacter_C.multiCastSetMovementMode
+#   ModularPlayerCharacter_C.serverRunMontage
+#   ModularPlayerCharacter_C.serverSetMovementMode
+
+[[rpc]]
+class = "NPC_C"
+name = "AIFlyAtack"
+index = 188
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "AllPointChangeClinet"
+index = 62
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "AllSkillPointChangeClinet"
+index = 63
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "AllSkillPointPreset"
+index = 64
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "AllStatPointPreset"
+index = 65
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "AuctionHouse_Buy_Items"
+index = 66
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "AuctionHouse_Give_Items"
+index = 67
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "AuctionHouse_Remove_BuyPazar_Items"
+index = 68
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "AuctionHouse_Remove_Items"
+index = 69
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "BankaGoldIslemClinet"
+index = 70
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "BankaGoldIslemServer"
+index = 71
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ChangeAbilty"
+index = 182
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ChangeCapeSkinBonusType"
+index = 75
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ChangeExpClinet"
+index = 76
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ChangeGoldClinetSend"
+index = 77
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ChangePlayerClass"
+index = 183
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ChangePlayerHelper"
+index = 78
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ChangePlayerLevelMulticast"
+index = 79
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ChangePlayerLvlClinet"
+index = 80
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ChangePlayerLvlMultiCast"
+index = 81
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClassChangeClinet"
+index = 82
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientAckGoodMove"
+index = 26
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientAdjustPosition"
+index = 27
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientAdjustRootMotionPosition"
+index = 28
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientAdjustRootMotionSourcePosition"
+index = 29
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientBankaToInventory"
+index = 104
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientCheatFly"
+index = 30
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientCheatGhost"
+index = 31
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientCheatWalk"
+index = 32
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientMoveResponsePacked"
+index = 33
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientNativeNewOfflineShopItem"
+index = 105
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientNativeOfflineShopInventorty"
+index = 106
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientReceiveAuctionMyOrders"
+index = 107
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientReceiveLoot"
+index = 108
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientRefreshAuctionHouse"
+index = 109
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientSpyMod"
+index = 110
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientVeryShortAdjustPosition"
+index = 34
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClientZblock"
+index = 111
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_ClanCapeSkinUpdate"
+index = 87
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_ClanGradeUpdate"
+index = 88
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_CraftingProcessSpeedChange"
+index = 89
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_GateTeleportCostError"
+index = 90
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_GiveResultEventCompeteMatchReward"
+index = 91
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_JewelryUpgradeResult"
+index = 92
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_ResetPointCallback"
+index = 93
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_RewindableUpgradeResult"
+index = 94
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_SetAreaMaxHPBonusResult"
+index = 98
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_SkillPointPresetResult"
+index = 99
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_TeleportBlockStatusRep"
+index = 100
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_UpdateClanBonusses"
+index = 101
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_UpdatePunishment"
+index = 102
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Client_UpdateSkillCooldownReduceOrAdd"
+index = 103
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClinetBagProcess"
+index = 112
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClinetNativeDeatNotice"
+index = 113
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClinetPazarSatinAlNativeFailed"
+index = 114
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClinetPazarSatinAlNativeSuccesItem"
+index = 115
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClinetPlayerClanDoneteNP"
+index = 116
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClinetTradeItemSuccesOwner"
+index = 117
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClinetTradeItemSuccesTarget"
+index = 118
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ClinetUpdateAngerGauge"
+index = 119
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "DeathNotify"
+index = 184
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "DebugDrawCinet"
+index = 185
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ExchangeAgreeTradeClinetSend"
+index = 120
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ExchangeCancelClinetSend"
+index = 121
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ExchangeDecideClinetSend"
+index = 122
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "MultiCastAgreModePlayAnim"
+index = 194
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "MultiCastAgreeAlanSkill"
+index = 191
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "MultiCastAlanEmiter"
+index = 195
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "MultiCastAlanNiagra"
+index = 196
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Multi_PlayMontage"
+index = 178
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Multi_PlaySound"
+index = 179
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "MulticastAgreeReSpawmEmit"
+index = 192
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "MulticastAgreeReSpawmNiagara"
+index = 193
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "MulticatCommandModeStop"
+index = 123
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "MulticatNewGmMode"
+index = 124
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "PlayerMultiSetRotation"
+index = 180
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "PlayerServerSetRotation"
+index = 181
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "PointChangeClinet"
+index = 125
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "PointChangeServer"
+index = 126
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "PvpWaitingUI"
+index = 127
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ReadyActivateClinetSend"
+index = 128
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ReadyDecideClinetSend"
+index = 129
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "RobBagExpansionSlots"
+index = 130
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "RootMotionDebugClientPrintOnScreen"
+index = 35
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClientActionPointsChange"
+index = 131
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetBankaIslem"
+index = 132
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetCollectionRacePlusAcceptResult"
+index = 133
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetCollectionRacePlusCompleteResult"
+index = 134
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetCollectionRacePlusPartyCountChange"
+index = 135
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetLoyaltyChange"
+index = 136
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetUpdateCollectionRacePlusAll"
+index = 137
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetUpdateCollectionRacePlusFish"
+index = 138
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetUpdateCollectionRacePlusGather"
+index = 139
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetUpdateCollectionRacePlusTask"
+index = 140
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendClinetUpdateQuestTask"
+index = 141
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendMyInfo"
+index = 186
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SendSkillPoint"
+index = 187
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerBagProcess"
+index = 156
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerBankaIslem"
+index = 157
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerBuyPazarKurNative"
+index = 158
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerChangeItem"
+index = 159
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerChangeItem_v2"
+index = 160
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerGetAuctionMyOrders"
+index = 161
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerGetOfflineInventorySlotItem"
+index = 163
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerGetofflineinventory"
+index = 162
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerMove"
+index = 36
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerMoveDual"
+index = 37
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerMoveDualHybridRootMotion"
+index = 38
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerMoveDualNoBase"
+index = 39
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerMoveNoBase"
+index = 40
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerMoveOld"
+index = 41
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerMovePacked"
+index = 42
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerPazarKurNative"
+index = 164
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerPazarKurNativeV2"
+index = 165
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerPazarSatinAlNative"
+index = 166
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerTradeGold"
+index = 167
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerTradeItem"
+index = 168
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ServerTradeItemFailedClinet"
+index = 169
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Server_ClientReviveReady"
+index = 147
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Server_Dungeon_Reset_Item"
+index = 148
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Server_GetPartyDPSMetrics"
+index = 149
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Server_JewelryUpgradeRequest"
+index = 150
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Server_ResetPartyDPSMetrics"
+index = 151
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Server_RewindableUpgradeRequest"
+index = 152
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Server_SetAreaMaxHPBonus"
+index = 153
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Server_SetDisableXPGain"
+index = 155
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "Server_SetDisabledSkillUsage"
+index = 154
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SetFiveClanCrystalClass"
+index = 170
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SkillPointChangeClinet"
+index = 171
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SkillPointChangeServer"
+index = 172
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "SkillRangeDebugClient"
+index = 173
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "TradeRecvGoldChangeSuccesClinet"
+index = 174
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "UpdateExpClinet"
+index = 175
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "UpdateInventoryNativeGiveItem"
+index = 176
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "UpdateInventoryNativeRobItemClinet"
+index = 177
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "ahmedtest"
+index = 61
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "bpf__MultiCast__pf"
+index = 72
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "bpf__RunOnServer__pf"
+index = 74
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "bpf__runOnOwnerClinet__pf"
+index = 73
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "NPC_C"
+name = "sendPlayerDeathMatchInitPacket"
+index = 142
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+# Not in this build; no index, so they cannot be sent. The records stay for the code (K248):
+#   NPC_C.AddDeleteItemLogCPP
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ClientUpdatePlayerAuthorityBp"
+index = 185
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_BuyBattlePointsStatus"
+index = 175
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CharacterJobChangeResult"
+index = 2
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CharacterNFTMintResult"
+index = 5
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CharacterNameChangeResult"
+index = 3
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CharacterNationChangeResult"
+index = 4
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CharacterRaceChangeResult"
+index = 6
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CharacterSkillTransferRequestResult"
+index = 7
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ClanNameChangeInfo"
+index = 8
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ClanNameChangeResult"
+index = 9
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ClearInventoryUser"
+index = 10
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_Client_GetActiveZoneList"
+index = 11
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CommandBan"
+index = 176
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CommandNpcKill"
+index = 177
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CommandPm"
+index = 178
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CommandUnBan"
+index = 179
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CraftExchangeResult"
+index = 12
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CraftSytemXp"
+index = 14
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CraftTimeDurationChange"
+index = 15
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CraftingProcessStatusChange"
+index = 13
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CreateMessage"
+index = 180
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_CrossExchangeResult"
+index = 16
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_DismantleResult"
+index = 17
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_DropTestRequest"
+index = 18
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ExchangeItemRunResult"
+index = 19
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_FriendAddRequest"
+index = 20
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_FriendAddRequestCall"
+index = 21
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_FriendRequestSendStatus"
+index = 22
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GMAddAttackDamageEvent"
+index = 37
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GMForceDamageEvent"
+index = 38
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetBingoTicketData"
+index = 23
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetDailySignInRewardItemResult"
+index = 24
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetFreeShop"
+index = 25
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetItemDataOnServer"
+index = 26
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetItemDropInfoOnServer"
+index = 27
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetItemInfoShoutMsg"
+index = 28
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetNFTBonusChangeMenu"
+index = 29
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetServerList"
+index = 30
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetServerTime"
+index = 31
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetSetItemDataOnServer"
+index = 32
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetSpecificCommandStatus"
+index = 33
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetSpinboardGroups"
+index = 34
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetTargetAttackRateDeffence"
+index = 35
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_GetTargetResistances"
+index = 36
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_LuckyDrawInterplayResult"
+index = 39
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_LuckyDrawResult"
+index = 40
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_LuckyDrawRollingResult"
+index = 41
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_NFTBonusSetResult"
+index = 42
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ObjectEventLogMessage"
+index = 43
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_OutputInventoryDetails"
+index = 44
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_OutputUserInfoDetails"
+index = 45
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_PossesFishMessage"
+index = 46
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+params = [{ name = "MessageFish", type = "ftext_source", status = "verified" }]
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_PremiumStateChange"
+index = 48
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ReceiveLocalMessage"
+index = 181
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ReceiveNetworkMessage"
+index = 182
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ReceivePMMessage"
+index = 183
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ReceiveSystemMessage"
+index = 184
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_ResultUpgradeRequiredDatas"
+index = 49
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_SeekPartyCanYouAddMeRequest"
+index = 50
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_SetLuckyDrawDetails"
+index = 51
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_SpinBoardFailResult"
+index = 52
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_SpinBoardSuccessResult"
+index = 53
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateClanNotice"
+index = 54
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateClanNoticeError"
+index = 55
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateClientTicketCount"
+index = 56
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateFriendList"
+index = 57
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateMagicTrigger"
+index = 58
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdatePlayerAuthority"
+index = 59
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSequentialDetails"
+index = 60
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillMain"
+index = 61
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType1"
+index = 62
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType18"
+index = 63
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType2"
+index = 64
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType3"
+index = 65
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType4"
+index = 66
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType5"
+index = 67
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType6"
+index = 68
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType7"
+index = 69
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType8"
+index = 70
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_UpdateSkillType9"
+index = 71
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_WacthFish"
+index = 72
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ClinetGetGuildMemberInfo"
+index = 186
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ClinetGetPlayerRank"
+index = 187
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ClinetGuiInviteUI"
+index = 188
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ClinetPartyInviteUI"
+index = 189
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ClinetPing"
+index = 190
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "DumpAIKillArr"
+index = 191
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "DumpCheckExistsAIKillArr"
+index = 192
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "GetLuckyDrawDetails"
+index = 73
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "GetTargetAttackRateDeffence"
+index = 74
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "GetTargetResistances"
+index = 75
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "GetUpgradeRequiredDatas_Server"
+index = 76
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "JobChangeRequest"
+index = 193
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ReloadMagicClinet"
+index = 194
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ReportPMChat"
+index = 77
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ServerGetGuildMemberInfo"
+index = 209
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ServerGetPlayerRank"
+index = 210
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ServerOflinePazarClose"
+index = 169
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "ServerPing"
+index = 211
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_BuyBattlePoints"
+index = 78
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_ChangeDamageOverrideByClassToClass"
+index = 79
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CharacterJobChangeRequest"
+index = 80
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CharacterNameChangeRequest"
+index = 81
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CharacterNationChangeRequest"
+index = 82
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CharacterRaceChangeRequest"
+index = 83
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CharacterSkillTransferRequest"
+index = 84
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_ClanNameChangeRequest"
+index = 85
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_ClearMyInventoryRequest"
+index = 86
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CraftingCancel"
+index = 87
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CraftingStart"
+index = 88
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CraftingXPManupulation"
+index = 89
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CreateEmoteMessage"
+index = 196
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CreatePrivateMessage"
+index = 197
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_CrossExchange"
+index = 90
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_DropTestRequest"
+index = 91
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_ExchangeItemRun"
+index = 92
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_ExecutePartyCommand"
+index = 198
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_ExecuteServerCommand"
+index = 199
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_FriendAddRequest"
+index = 93
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetDailySignInRewardData"
+index = 94
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetDailySignInRewardItem"
+index = 95
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetFreeShop"
+index = 96
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetItemDataOnServer"
+index = 97
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetItemDropInfoOnServer"
+index = 98
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetServerList"
+index = 99
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetServerTimes"
+index = 100
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetSetItemDataOnServer"
+index = 101
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetSpecificCommandStatus"
+index = 102
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GetSpinboardGroups"
+index = 103
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmActiveGameBonusEvent"
+index = 104
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmChangeClass"
+index = 105
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmChangeGmMode"
+index = 106
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmChangeLevel"
+index = 107
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmChangeNation"
+index = 108
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmChangeRace"
+index = 109
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmDisconnectPlayer"
+index = 110
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmGetActiveZoneList"
+index = 111
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmGetGameTime"
+index = 112
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmGetUserInfo"
+index = 113
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmGetUserInventory"
+index = 114
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmGiveRewardEx"
+index = 115
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmGiveRewardItem"
+index = 116
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmGlobalActiveGameBonusEvent"
+index = 117
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmKillNpc"
+index = 118
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmKillPlayer"
+index = 119
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmNotice"
+index = 120
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmNoticeGlobal"
+index = 121
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmQuestOperation"
+index = 122
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmResetPlayerStatSkill"
+index = 123
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmSpawnMonster"
+index = 124
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmSummonParty"
+index = 125
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmTeleport"
+index = 126
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmUpdatePlayerAuthority"
+index = 127
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_GmUpdateUserPositionByValue"
+index = 128
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_InsertFriendVerification"
+index = 129
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_JoinChannelID"
+index = 201
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_LuckyDrawCleanSession"
+index = 130
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_LuckyDrawClose"
+index = 131
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_LuckyDrawOpen"
+index = 132
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_LuckyDrawSession"
+index = 133
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_PartyLeaderGetRoll"
+index = 134
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_PossesFishSlot"
+index = 135
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_PossesObject"
+index = 136
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RaceTestCallback"
+index = 202
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RankReset"
+index = 203
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RecastSavedMagic"
+index = 138
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RefreshFriendListRequest"
+index = 139
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RefreshSeekingPartyByFilter"
+index = 204
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RegisterLuckyDrawEvent"
+index = 140
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_ReloadPremiumFromDB"
+index = 141
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RemoveFriend"
+index = 142
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RemoveSeekingParty"
+index = 205
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RunCraftingExchange"
+index = 143
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_RunDismantle"
+index = 144
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_ScanRuneRates"
+index = 145
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_SeekPartyCanYouAddMeRequest"
+index = 146
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_SetItemDataOnServer"
+index = 147
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_SetItemDropInfoOnServer"
+index = 148
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_SetSetItemDataOnServer"
+index = 149
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_SetStatus"
+index = 206
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_SocialCommand_GetMapCount"
+index = 207
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_SocialCommand_ReloadMagic"
+index = 208
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_SocialCommand_ResetPoints"
+index = 150
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_TestCraftingBonusSkill"
+index = 151
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_TestShopGiveRewardItem"
+index = 152
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateClanNotice"
+index = 153
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateForceAttackDamageGMEvent"
+index = 154
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateForceDamageGMEvent"
+index = 155
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateMagicTrigger"
+index = 156
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillMain"
+index = 157
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType1"
+index = 158
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType18"
+index = 159
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType2"
+index = 160
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType3"
+index = 161
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType4"
+index = 162
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType5"
+index = 163
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType6"
+index = 164
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType7"
+index = 165
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType8"
+index = 166
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UpdateSkillType9"
+index = 167
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_UserItemShowWithRegion"
+index = 168
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_isOnline"
+index = 200
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "SetTargetAttackRateDeffence"
+index = 170
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "SetTargetResistances"
+index = 171
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "TestOTPLambdaMethod"
+index = 172
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "UpdateZoneBonusByZoneID"
+index = 173
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "server_CommandNpckill"
+index = 195
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Client_PossesRiverMessage"
+index = 47
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"
+
+[[rpc]]
+class = "SocialSystemComponent_C"
+name = "Server_PossesRiverSlot"
+index = 137
+source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
+status = "verified"

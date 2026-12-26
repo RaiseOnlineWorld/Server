@@ -9,8 +9,8 @@ use ro_game::item::ItemInstance;
 use ro_protocol::enums::{EObjectErrorMessageType as Code, MmoObjeStatus, PlayerResHpType};
 
 use crate::gathering::{
-    COPPER, ORE, PICK, TURN_S, ask, at_the_quarry, codes, fill_bag, fill_weight, pick_slot, pieces,
-    posture, shown, wait,
+    BRANCHES, COPPER, ORE, PICK, TURN_S, ask, at_the_quarry, codes, fill_bag, fill_weight,
+    pick_slot, pieces, posture, shown, wait,
 };
 use crate::{Services, held};
 
@@ -153,6 +153,31 @@ async fn a_tool_that_breaks_ends_the_gathering_after_its_turn() {
         [Code::SuccessPosses, Code::RequiredItemDurationBurned]
     );
     assert_eq!(posture(&s), PlayerResHpType::PlayerUserStanding);
+}
+
+/// At a node that also takes the bare hands, the tool the gathering began with ends it with its own code when it
+/// breaks; it does not become the bare hands, which would end it as a tool that is gone (audit C-5).
+#[tokio::test]
+async fn a_tool_that_breaks_at_a_bare_hand_node_ends_with_its_code() {
+    let mut s = at_the_quarry().await;
+    let last = ItemInstance {
+        duration: 1,
+        ..held(1, PICK, 1)
+    };
+    s.set_items(&[(pick_slot(), last)]);
+    let mark = s.mark();
+    s.social_rpc(&ask(BRANCHES));
+    wait(&mut s, TURN_S + 1);
+    s.next_item_job().done.send(Ok(())).unwrap();
+    s.h.tick();
+    s.h.tick();
+    assert_eq!(s.item(pick_slot()).unwrap().duration, 0);
+    assert_eq!(
+        codes(&s, mark),
+        [Code::SuccessPosses, Code::RequiredItemDurationBurned]
+    );
+    assert_eq!(posture(&s), PlayerResHpType::PlayerUserStanding);
+    s.no_item_job();
 }
 
 /// A bag that filled up meanwhile: the turn goes back to the node, and the player learns nothing.

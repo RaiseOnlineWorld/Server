@@ -6,8 +6,8 @@ use ro_game::quest::script::QuestHook;
 
 use super::{ApiFunction, ApiTable, ParamKind, Returns, constants, functions, hook_name};
 
-/// The first lines of the type file.
-const TYPE_HEAD: &str = "\
+/// The first lines of the type files.
+pub(crate) const TYPE_HEAD: &str = "\
 -- Types of the script API for the editor (luau-lsp). Generated from crates/ro-script/src/api:
 -- cargo run -p ro-script --example script_api_files
 -- The server never loads this file.
@@ -45,6 +45,8 @@ pub fn type_file() -> String {
             let kind = match param.kind {
                 ParamKind::Whole { .. } => "number",
                 ParamKind::Text { .. } => "string",
+                // No quest function takes one.
+                ParamKind::Player => "Who",
             };
             let optional = if param.default.is_some() { "?" } else { "" };
             // Writing to a String cannot fail.

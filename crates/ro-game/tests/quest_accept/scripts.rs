@@ -37,6 +37,9 @@ pub struct Scripts {
     needs: QuestNeeds,
     /// What replaces them after a failure.
     pub next: Arc<Mutex<Option<Scripts>>>,
+    /// How many calls the present tick still has room for, as `QuestScripts::has_room` reports it;
+    /// `None`: any number.
+    room: Arc<Mutex<Option<u64>>>,
 }
 
 impl Scripts {
@@ -50,7 +53,13 @@ impl Scripts {
             handles,
             needs: QuestNeeds::default(),
             next: Arc::default(),
+            room: Arc::default(),
         }
+    }
+
+    /// Lets `has_room` report room for `calls` calls from now on; `None`: any number.
+    pub fn set_room(&self, calls: Option<u64>) {
+        *self.room.lock().unwrap() = calls;
     }
 
     /// The hooks asked so far, with their quests.
@@ -71,6 +80,10 @@ impl QuestScripts for Scripts {
 
     fn needs(&self, _quest: QuestId) -> Option<&QuestNeeds> {
         Some(&self.needs)
+    }
+
+    fn has_room(&self, calls: u64) -> bool {
+        self.room.lock().unwrap().is_none_or(|room| calls <= room)
     }
 
     fn call(&mut self, hook: QuestHook, quest: QuestId, context: &QuestContext) -> Answer {
@@ -197,6 +210,32 @@ async fn an_accept_over_the_budget_runs_in_the_next_tick() {
     assert_eq!(scripts.asked().len(), 3);
     let ticks = scripts.book.lock().unwrap().ticks;
     assert!(ticks >= 4, "the script time comes back every tick: {ticks}");
+}
+
+/// An accept asks each of its hooks once (P9-363): while the tick has no room for both, neither is asked,
+/// so `CanAccept` never runs again because `Accepted` found no script time.
+#[tokio::test]
+async fn an_accept_that_waits_for_script_time_asks_each_hook_once() {
+    let scripts = Scripts::new(WITH_A_SAY, Vec::new());
+    scripts.set_room(Some(1));
+    let mut s = with(&scripts).await;
+    s.accept(&[WOLVES]);
+    assert_eq!(s.accepted(), []);
+    assert_eq!(scripts.asked(), [], "no hook before both fit");
+    scripts.set_room(None);
+    s.h.tick();
+    assert_eq!(
+        s.accepted(),
+        [WOLVES],
+        "vacuum guard: it waited, it was not dropped"
+    );
+    assert_eq!(
+        scripts.asked(),
+        [
+            (QuestHook::CanAccept, WOLVES),
+            (QuestHook::Accepted, WOLVES)
+        ]
+    );
 }
 
 /// The rules are asked again before the script: what changed while the accept waited counts.

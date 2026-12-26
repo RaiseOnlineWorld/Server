@@ -1220,6 +1220,7 @@ async fn the_list_names_the_stored_channel_while_it_is_open() {
             auto_loot: None,
             points: None,
             quests: ro_db::QuestSave::default(),
+            settled_rewards: Vec::new(),
         })
         .await
         .unwrap();

@@ -7,7 +7,7 @@ Mapping: [`../mapping/character_event_ban.toml`](../mapping/character_event_ban.
 | Kind | dynamic |
 | Task group | 14h |
 | Table status | guessed (fields verified (SDK); time unit and the ban rule not proven) |
-| Approval | approved 2026-12-07 (K64); recorded in `_approvals.md` |
+| Approval | approved 2026-12-07 (K64); recorded in `_approvals.md`. `banned_after_run_id` approved 2026-12-22 (K240 (1), migration game 0540) |
 | Extractor | none |
 | Rows | written by the server |
 | Depends on | game.character (14a); 14f content.zone_definition |
@@ -36,6 +36,7 @@ None.
 | `ban_count` | `ban_count` | integer | Bans received for it | — | — | no | guessed | meaning from the name |
 | `last_operation_at` | `last_operation_time` | timestamptz | Last update (Unix seconds in Rise, N-12) | — | — | no | guessed | int32; unit assumed |
 | `last_escape_at` | `last_escape_time` | timestamptz | Last early leave | — | — | yes | guessed | int32; unit assumed |
+| `banned_after_run_id` | — | bigint | The occurrence (`game.event_run`) of the leave that brought the last ban; NULL = never banned | — | — | yes | guessed | server: new |
 
 ### 2a. Guessed columns
 
@@ -45,6 +46,7 @@ None.
 | `ban_count` | meaning from the name |
 | `last_operation_at` | int32; unit assumed |
 | `last_escape_at` | int32; unit assumed |
+| `banned_after_run_id` | server: new |
 
 Columns marked "server: new" have no Rise counterpart; their status is `guessed` because they are design choices, not observed values.
 
@@ -59,8 +61,10 @@ None.
 | Primary key | character_event_ban_pkey | (character_id, zone_id) |  |
 | Foreign key | character_event_ban_character_id_fkey | → game.character ON DELETE RESTRICT | 14a |
 | Foreign key | character_event_ban_zone_id_fkey | zone_id → content.zone_definition ON DELETE RESTRICT | 14f (negative provisional ids allowed there); created by the cross-group migration game 0010 (ruling P64) |
+| Foreign key | character_event_ban_banned_after_run_id_fkey | → game.event_run ON DELETE RESTRICT | decision 2 |
 | Check | character_event_ban_count_check | escape_count >= 0 AND ban_count >= 0 |  |
 | Index | character_event_ban_zone_id_idx | (zone_id) | N-28; game 0010 (P64) |
+| Index | character_event_ban_banned_after_run_id_idx | (banned_after_run_id) | N-28 |
 
 Every column is NOT NULL unless the table in section 2 says otherwise.
 
@@ -69,6 +73,7 @@ Every column is NOT NULL unless the table in section 2 says otherwise.
 | # | Decision | Reason | Source |
 |---|---|---|---|
 | 1 | Owned here, not in 14a | 14a report section 6 hands event data to 14h | 14a report |
+| 2 | `banned_after_run_id` (Phase 7 Task 14, migration game 0540) | the official ban counts events: barred from the next three. The occurrences after this one are counted when the character registers, so nothing is written while a ban runs down; cancelled ones do not count | PN 4.2.0 |
 
 ## 5. Open questions
 

@@ -192,8 +192,9 @@ async fn every_table_and_column_carries_its_rise_name() {
     // vacuum guard: 2 + 16 + 20 + 12 + 61 + 9 + 4 + 3 columns (account and character with the
     // K123 columns of game 0017, the item protection password of game 0047, the K127 channel of
     // game 0019 and the resurrection point of game 0092 (K242 (4), commit d1f7f8ef0), the Rise
-    // Cash of game 0051, and the action points' reset day of game 0235, Phase 6 Task 3)
-    assert_eq!(columns, 129);
+    // Cash of game 0051, the action points' reset day of game 0235, Phase 6 Task 3, and the season of the
+    // loyalty points of game 0541, Phase 7 Task 25)
+    assert_eq!(columns, 130);
 }
 
 #[tokio::test]
@@ -231,8 +232,9 @@ async fn the_tables_have_the_designed_columns_and_the_game_tables_no_rows() {
         };
         assert_eq!(mapping.kind, expected_kind, "{table}");
     }
-    // the same 129 columns (the vacuum guard above; Phase 6 Task 3 added `action_points_reset_day`)
-    assert_eq!(compared, 129);
+    // the same 130 columns (the vacuum guard above; Phase 6 Task 3 added `action_points_reset_day`, Phase 7
+    // Task 25 `loyalty_period_id`)
+    assert_eq!(compared, 130);
     for table in GAME {
         assert_eq!(count(db.pool(), table).await, 0, "{table}");
     }
@@ -391,6 +393,8 @@ async fn game_constraints_and_indexes_are_as_designed() {
         "character_race_nation_class_fkey f content.class_start r immediate".to_owned(),
         // added by the cross-group migration (game 0010, ruling P64)
         "character_zone_id_fkey f content.zone_definition r not-deferrable".to_owned(),
+        // added by game 0541 (Phase 7 Task 25): the season of the points of the month
+        "character_loyalty_period_id_fkey f game.ranking_period r not-deferrable".to_owned(),
         "character_name_check c not-deferrable CHECK ((name ~ '^[A-Za-z0-9_]{3,20}$'::text))"
             .to_owned(),
         "character_slot_check c not-deferrable CHECK (((slot >= 0) AND (slot <= 3)))".to_owned(),
@@ -458,7 +462,7 @@ async fn game_constraints_and_indexes_are_as_designed() {
     }
     expected.sort();
     let stored = constraints(pool, "game.character").await;
-    // vacuum guard: 40 checks (character.md section 3; the 40th of game 0092, commit d1f7f8ef0), four
+    // vacuum guard: 40 checks (character.md section 3; the 40th of game 0092, commit d1f7f8ef0), five
     // foreign keys, the primary key
     assert_eq!(stored.iter().filter(|c| c.contains(" c ")).count(), 40);
     assert_eq!(stored, expected);
@@ -506,6 +510,7 @@ async fn game_constraints_and_indexes_are_as_designed() {
             "character_account_id_nation_idx: CREATE INDEX character_account_id_nation_idx ON game.\"character\" USING btree (account_id, nation)",
             "character_account_id_slot_key: CREATE UNIQUE INDEX character_account_id_slot_key ON game.\"character\" USING btree (account_id, slot) WHERE (deleted_at IS NULL)",
             "character_level_idx: CREATE INDEX character_level_idx ON game.\"character\" USING btree (level)",
+            "character_loyalty_period_id_idx: CREATE INDEX character_loyalty_period_id_idx ON game.\"character\" USING btree (loyalty_period_id)",
             "character_name_idx: CREATE INDEX character_name_idx ON game.\"character\" USING btree (lower((name COLLATE \"C\")))",
             "character_name_key: CREATE UNIQUE INDEX character_name_key ON game.\"character\" USING btree (lower((name COLLATE \"C\"))) WHERE (deleted_at IS NULL)",
             "character_pkey: CREATE UNIQUE INDEX character_pkey ON game.\"character\" USING btree (character_id)",

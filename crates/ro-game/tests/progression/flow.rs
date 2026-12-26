@@ -1,16 +1,25 @@
 //! The flow through a hand-ticked instance (`tests/combat/world.rs`): a kill's experience, the
 //! level-up loop and the cap setting, the death loss and the point requests, checked on the state.
 
+use std::sync::Arc;
+
 use glam::Vec3;
+use jiff::Timestamp;
 use ro_content::test_support::ContentBuilder;
 use ro_content::{MechanicKey, NpcStat, PlayerClass};
+use ro_db::moderation::{PunishmentOwner, PunishmentRow};
 use ro_game::ai::AiState;
 use ro_game::combat::DamageKind;
 use ro_game::effect::Effect;
+use ro_game::event::collection_race::hunt::{HuntRules, shares};
+use ro_game::event::message::{EventInput, EventReport, EventReporter};
+use ro_game::instance::InstanceInput;
+use ro_game::moderation::punishment::Punishments;
 use ro_game::progression::ProgressionRpc;
 use ro_game::unit::{PlayerId, UnitRef};
 use ro_protocol::enums::EExpChangeProcessTye;
-use ro_util::Exp;
+use ro_protocol::enums::EPunishmentTypes as Kind;
+use ro_util::{CharacterId, Exp};
 
 #[allow(
     dead_code,
@@ -98,6 +107,50 @@ fn kill_grants_the_observed_experience() {
     let (mut w, p) = world_with(content_with(monster(4692.0, Some(60))), 82, 4_133_242_321);
     kill(&mut w, p);
     assert_eq!(exp_of(&w, p), 4_133_242_321);
+}
+
+/// The kill counts for the hunting race, but not for a player whose gifts are forbidden; it keeps its experience.
+#[test]
+fn a_player_whose_gifts_are_forbidden_hunts_for_no_place() {
+    for is_punished in [false, true] {
+        let (mut w, p) = world_with(content_with(monster(4692.0, None)), 82, 0);
+        let (service, mut heard) = EventReporter::channel();
+        let rules = HuntRules {
+            minimum_level: 1,
+            levels_below: 100,
+            ..HuntRules::default()
+        };
+        for input in [EventInput::Connect(service), EventInput::Hunt(Some(rules))] {
+            w.inbound.try_send(InstanceInput::Event(input)).unwrap();
+        }
+        w.step();
+        if is_punished {
+            let row = PunishmentRow {
+                id: 1,
+                owner: PunishmentOwner::Character(CharacterId(1)),
+                kind: i16::from(u8::from(Kind::EarnEventGiftPunishment)),
+                starts_at: Timestamp::UNIX_EPOCH,
+                ends_at: None,
+            };
+            let punishments = Punishments::from_rows(&[row]);
+            w.instance.player_mut(p).unwrap().punishments = Arc::new(punishments);
+        }
+        kill(&mut w, p);
+        w.step();
+        assert_eq!(exp_of(&w, p), 4692);
+        let hunted: Vec<_> = std::iter::from_fn(|| heard.try_recv().ok())
+            .filter_map(|report| match report {
+                EventReport::Hunted { points, .. } => Some(points),
+                _ => None,
+            })
+            .collect();
+        let expected = if is_punished {
+            vec![]
+        } else {
+            vec![vec![(CharacterId(1), shares(1))]]
+        };
+        assert_eq!(hunted, expected);
+    }
 }
 
 /// `row` of a monster of `level`.

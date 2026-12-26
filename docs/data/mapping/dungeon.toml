@@ -58,4 +58,4 @@ note = "0 in every row"
 from = "zone_id"
 to = "content.zone_definition(zone_id)"
 kind = "checked"
-expected_violations = 1
+expected_violations = 0

@@ -1,6 +1,6 @@
 # Phase-9 live batch 7 (char services) + blocked-row settle conditions (2026-12-24)
 
-Still in-world (our dev server, client 17.0.0, DLL build 3794, pid 2216). Passive reads. No player data.
+Still in-world (our dev server, client 17.0.0, DLL build 3794). Passive reads. No player data.
 
 ## P9-100 (B11) — character-service request RPCs (fields each window sends)
 All on `SocialSystemNativeComponet`; each request carries only the target value (the window's limits are
@@ -48,5 +48,5 @@ user to close — I am not closing it.
 
 ---
 Rows ticked: P9-100 (B11, full). P9-089/109/114/048/083 marked blocked with the exact settle condition each.
-Evidence: live `read_function_code` on pid 2216 (build 3794) + Ghidra decompile. Game data only; no player
+Evidence: live `read_function_code` on (build 3794) + Ghidra decompile. Game data only; no player
 or character name/id, no network addresses, no keys.

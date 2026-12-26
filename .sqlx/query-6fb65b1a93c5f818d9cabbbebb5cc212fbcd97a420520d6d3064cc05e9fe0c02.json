@@ -1,0 +1,73 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT king_election_id, nation,\n                      (extract(epoch FROM nomination_starts_at) * 1000000)::int8 AS \"nomination!\",\n                      (extract(epoch FROM voting_starts_at) * 1000000)::int8 AS \"voting!\",\n                      (extract(epoch FROM counting_starts_at) * 1000000)::int8 AS \"counting!\",\n                      (extract(epoch FROM reign_starts_at) * 1000000)::int8 AS \"reign!\",\n                      (extract(epoch FROM reign_ends_at) * 1000000)::int8 AS \"reign_end!\"\n               FROM game.king_election WHERE closed_at IS NULL ORDER BY nation",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "king_election_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.king_election",
+            "name": "king_election_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.king_election",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "nomination!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "voting!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "counting!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "reign!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "reign_end!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "6fb65b1a93c5f818d9cabbbebb5cc212fbcd97a420520d6d3064cc05e9fe0c02"
+}

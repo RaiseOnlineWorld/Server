@@ -1,6 +1,6 @@
 # Phase-9 P9-094 — how often the Magical Looter asks (live, 2026-12-25)
 
-Live read on the running client (pid 14232, build 3794, our dev server) with the Magical Looter equipped.
+Live read on the running client with the Magical Looter equipped.
 No player data.
 
 ## Answer: event-driven, not timed — one ask per qualifying drop
@@ -29,5 +29,5 @@ The reflected config proves there is no configured interval; the cadence is the 
 ---
 Row ticked: P9-094 — the Magical Looter is event-driven (one ask per drop matching AutoLootSettings'
 Kind/Class/IsCounteableLoot/MinSellPrice filter), no fixed interval; config via Server_SetAutoLootingOptions.
-Evidence: live AutoLootSettings struct + auto-loot RPCs (pid 14232, our dev server). Game data only; no player
+Evidence: live AutoLootSettings struct + auto-loot RPCs. Game data only; no player
 data, no network addresses, no keys.

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.king_title_holder\n                 (nation, title_id, character_id, assigned_by_character_id, assigned_at)\n             SELECT $1::int4, $2::int2, c.character_id, $4::int8,\n                    TIMESTAMPTZ 'epoch' + $5::int8 * INTERVAL '1 microsecond'\n             FROM game.character c\n             WHERE c.character_id = $3 AND c.deleted_at IS NULL AND c.nation = $1::int4\n             ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "65bc96065754ebc9793289c49bd2ec046ba2965a29c973da80c2c8054ff1dc9d"
+}

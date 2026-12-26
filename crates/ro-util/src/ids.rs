@@ -24,6 +24,13 @@ pub struct ClanId(pub i32);
 #[serde(transparent)]
 pub struct ZoneId(pub i32);
 
+/// Event number (`content.event_definition.event_id`, the number `event_notify` carries). Negative
+/// values are provisional numbers of events whose official number is not known (event_definition.md
+/// decision 7); they never go on the wire.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct EventId(pub i32);
+
 impl ZoneId {
     /// Whether the number is provisional (negative, K62 D5, K64 D7): a zone whose real number is not proven
     /// yet. Such a zone is prepared in the content but never served, and its number never goes on the wire

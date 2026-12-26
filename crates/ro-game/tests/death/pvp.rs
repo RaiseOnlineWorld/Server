@@ -3,16 +3,30 @@
 //! experience loss for the victim, the death's multicast to the observers, and the client's
 //! same-victim kill limit (`OnDeathNative_Implementation` 0x1457A2840, `SameVictimKillLimit` 50).
 
+use std::sync::Arc;
+use std::time::Duration;
+
 use glam::Vec3;
 use ro_content::{MechanicKey, Nation};
 use ro_game::death::pvp::KillStreak;
 use ro_game::effect::Effect;
+use ro_game::event::message::EventInput;
+use ro_game::instance::{EventRpc, InstanceInput};
 use ro_game::unit::{Life, PlayerId, UnitRef};
+use ro_game::world::ranking::RankingPeriodId;
+use ro_game::world::ranking::message::{RankingInput, RankingReport, RankingReporter, SeasonReset};
+use ro_game::zone_ranking::RankingRpc;
+use ro_protocol::enums::{AuthorityTypes, EZoneRankWindowType};
+use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
+use ro_protocol::udp;
 use ro_util::{CharacterId, Clock, Exp};
 
-use super::{apply, content, harness, hit, other_player, other_player_with_ids};
+use super::{
+    apply, content, harness, harness_with, hit, other_player, other_player_with_ids, violations,
+};
 use crate::remote::{Harness, VIEWER};
+use crate::ue_client;
 
 /// The viewer kills `victim` with one hit of its whole HP.
 fn kill(h: &mut Harness, victim: PlayerId) {
@@ -174,4 +188,201 @@ fn the_streak_counts_the_same_victim_in_a_row() {
     assert!(!fifty_one.rewarded(50));
     assert!(fifty_one.rewarded(0), "0 is no limit");
     assert_eq!(KillStreak::after(Some(fifty_one), b).count, 1);
+}
+
+// covers: rpc:MMOPlayerController_C.Server_GetPlayerRanking rpc:MMOPlayerController_C.Client_GetPlayerRanking
+#[tokio::test]
+async fn a_kill_stands_in_the_ranking_of_the_zone() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    let victim = other_player(&mut h, VIEWER + Vec3::X * 200.0, Nation::Elmorad);
+    h.instance.player_mut(victim).unwrap().loyalty = 1_000;
+    kill(&mut h, victim);
+    h.ack();
+    let mut ask = |is_bowl| {
+        // Past the shortest time between two questions.
+        h.clock.advance(Duration::from_secs(2));
+        h.ack();
+        let from = h.client.delivered.len();
+        let window = EZoneRankWindowType::DefaultRank;
+        let viewer = h.viewer;
+        h.instance.event_rpc(
+            viewer,
+            EventRpc::Ranking(RankingRpc::Window { window, is_bowl }),
+        );
+        h.ack();
+        let channel = h.pc_channel();
+        let answers: Vec<pc::ClientGetPlayerRankingParams> = h.client.delivered[from..]
+            .iter()
+            .filter(|d| d.channel == channel && !d.open)
+            .flat_map(|d| ue_client::items(d, &udp::MMO_PLAYER_CONTROLLER_C))
+            .filter_map(|item| match item {
+                ue_client::Item::Rpc(name, params)
+                    if name == pc::ClientGetPlayerRankingParams::NAME =>
+                {
+                    Some(ue_client::decode(&params))
+                }
+                _ => None,
+            })
+            .collect();
+        let [answer] = answers.as_slice() else {
+            panic!("{answers:?}")
+        };
+        answer.clone()
+    };
+    let answer = ask(false);
+    let rows = answer.lunaskar_ranking.unwrap();
+    let [row] = rows.as_slice() else {
+        panic!("{rows:?}")
+    };
+    assert_eq!(
+        (row.m_i_loyalty_daily, row.m_kill_count, row.m_death_count),
+        (50, 1, 0)
+    );
+    assert_eq!(answer.i_self_ranking_index, Some(1));
+    // The victim has a death and no points.
+    assert!(answer.protean_ranking.is_none_or(|rows| rows.is_empty()));
+    // What counts for the bowl is not known: an empty list, and still an answer.
+    let bowl = ask(true);
+    assert!(bowl.lunaskar_ranking.is_none_or(|rows| rows.is_empty()));
+}
+
+/// The rank window (`Server_GetPlayerRank` on the social component) is answered with `ClinetGetPlayerRank`: the
+/// player's own place in the daily ranking of the zone.
+// covers: rpc:SocialSystemComponent_C.ServerGetPlayerRank rpc:SocialSystemComponent_C.ClinetGetPlayerRank
+#[tokio::test]
+async fn the_rank_window_names_the_players_place() {
+    use ro_protocol::rpcs::social_system_component_c as social;
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    // The answer goes on the controller's social component, which the server writes once the client entered.
+    h.authorize_enter_game();
+    let victim = other_player(&mut h, VIEWER + Vec3::X * 200.0, Nation::Elmorad);
+    h.instance.player_mut(victim).unwrap().loyalty = 1_000;
+    kill(&mut h, victim);
+    h.ack();
+    h.clock.advance(Duration::from_secs(2));
+    h.ack();
+    let from = h.client.delivered.len();
+    let viewer = h.viewer;
+    h.instance
+        .event_rpc(viewer, EventRpc::Ranking(RankingRpc::Rank));
+    h.ack();
+    let answers = h.social_calls_since::<social::ClinetGetPlayerRankParams>(from);
+    assert_eq!(answers.len(), 1, "{answers:?}");
+    assert_eq!(answers[0].rank, Some(1), "the killer leads the day");
+}
+
+/// Only a full GM starts the ranking of a zone again: the server asks the account's authority at every call
+/// (K240 (5)); anyone else's call is a violation and the ranking stands.
+// covers: rpc:SocialSystemComponent_C.Server_RankReset
+#[tokio::test]
+async fn only_a_full_gm_resets_the_ranking() {
+    let (mut h, _npc, _jobs, metrics) = harness_with(content(1500), None).await;
+    let victim = other_player(&mut h, VIEWER + Vec3::X * 200.0, Nation::Elmorad);
+    h.instance.player_mut(victim).unwrap().loyalty = 1_000;
+    kill(&mut h, victim);
+    h.ack();
+    let viewer = h.viewer;
+    let mut refused = 0.0;
+    for authority in [
+        AuthorityTypes::AuthorityPlayer,
+        AuthorityTypes::AuthorityLimitedGameMaster,
+    ] {
+        h.instance.player_mut(viewer).unwrap().authority = authority;
+        h.instance
+            .event_rpc(viewer, EventRpc::Ranking(RankingRpc::Reset));
+        h.ack();
+        refused += 1.0;
+        assert_eq!(
+            violations(&metrics, "unauthorized_gm"),
+            refused,
+            "{authority:?}"
+        );
+        assert_eq!(ranked(&mut h), 1, "{authority:?}: the ranking stands");
+    }
+    h.instance.player_mut(viewer).unwrap().authority = AuthorityTypes::AuthorityGameMaster;
+    h.instance
+        .event_rpc(viewer, EventRpc::Ranking(RankingRpc::Reset));
+    h.ack();
+    assert_eq!(violations(&metrics, "unauthorized_gm"), refused);
+    assert_eq!(ranked(&mut h), 0);
+}
+
+/// How many of the viewer's nation the daily ranking of the zone names.
+fn ranked(h: &mut Harness) -> usize {
+    // Past the shortest time between two questions.
+    h.clock.advance(Duration::from_secs(2));
+    h.ack();
+    let from = h.client.delivered.len();
+    let (viewer, channel) = (h.viewer, h.pc_channel());
+    h.instance.event_rpc(
+        viewer,
+        EventRpc::Ranking(RankingRpc::Window {
+            window: EZoneRankWindowType::DefaultRank,
+            is_bowl: false,
+        }),
+    );
+    h.ack();
+    let answer: pc::ClientGetPlayerRankingParams = h.client.delivered[from..]
+        .iter()
+        .filter(|d| d.channel == channel && !d.open)
+        .flat_map(|d| ue_client::items(d, &udp::MMO_PLAYER_CONTROLLER_C))
+        .find_map(|item| match item {
+            ue_client::Item::Rpc(name, params)
+                if name == pc::ClientGetPlayerRankingParams::NAME =>
+            {
+                Some(ue_client::decode(&params))
+            }
+            _ => None,
+        })
+        .expect("an answer");
+    answer.lunaskar_ranking.map_or(0, |rows| rows.len())
+}
+
+#[tokio::test]
+async fn points_between_the_reset_and_its_message_count_for_the_new_season() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    let viewer = h.viewer;
+    {
+        let player = h.instance.player_mut(viewer).unwrap();
+        player.loyalty = 120;
+        player.loyalty_monthly = 120;
+    }
+    let (reports, mut heard) = RankingReporter::channel();
+    let (first, second) = (RankingPeriodId(1), RankingPeriodId(2));
+    h.input(InstanceInput::Event(EventInput::Ranking(
+        RankingInput::Connect {
+            reports,
+            season: first,
+        },
+    )));
+    h.ack();
+    let character = h.character;
+    let mut scores = || {
+        let mut scores = Vec::new();
+        while let Ok(report) = heard.try_recv() {
+            if let RankingReport::Score { score, is_new, .. } = report
+                && score.character == character
+            {
+                scores.push((score.overall, score.season, score.period, is_new));
+            }
+        }
+        scores
+    };
+    assert_eq!(scores(), [(120, 120, first, true)]);
+    // The board held 100 when the season ended.
+    h.input(InstanceInput::Event(EventInput::Ranking(
+        RankingInput::NewSeason(Arc::new(SeasonReset {
+            closed: first,
+            open: second,
+            held: [(character, 100)].into(),
+        })),
+    )));
+    h.ack();
+    assert_eq!(scores(), [(120, 20, second, false)]);
+    let player = &h.instance.player(viewer).unwrap().player;
+    assert_eq!(player.loyalty_period, Some(second));
+    // Nothing changed: nothing is said.
+    h.clock.advance(Duration::from_secs(5));
+    h.ack();
+    assert!(scores().is_empty());
 }

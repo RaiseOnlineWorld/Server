@@ -20,7 +20,7 @@ const SWEEP_INTERVAL: Duration = Duration::from_secs(1);
 /// Whether a removal could be told to the player now: not while it leaves, and for a connected player
 /// not before its UDP join is written. Until then its pawn does not exist on the client and every
 /// record of a removal would be lost, while the client keeps the items of its login records.
-fn can_be_told(placed: &InstancePlayer) -> bool {
+pub(super) fn can_be_told(placed: &InstancePlayer) -> bool {
     !placed.is_leaving()
         && placed
             .conn

@@ -36,7 +36,7 @@ target = "trigger_rate"
 source = "TriggerRate"
 ty = "integer"
 unit = "unresolved"
-note = "SDK int32; 3333/3333/3334 or 5000/5000: every pool sums to 10000 (guess: share out of 10000)"
+note = "SDK int32; 3333/3333/3334 or 5000/5000: every pool sums to 10000; a firing pool casts one skill drawn by these shares (docs/phase-9/re-p7-t38-followup2-trigger-pools.md)"
 
 [[reference]]
 from = "magic_id"

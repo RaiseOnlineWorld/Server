@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.event_state (event_id, zone_id, channel_number, state, data, updated_at)\n             VALUES ($1, $2::int4, $3, $4,\n                     jsonb_build_object('run_memory', jsonb_build_object(\n                         'run', $5::int8, 'stage', $6::int2, 'values', COALESCE(\n                             (SELECT jsonb_object_agg(kept.name, kept.value)\n                              FROM unnest($7::text[], $8::int8[]) AS kept(name, value)),\n                             '{}'::jsonb))),\n                     TIMESTAMPTZ 'epoch' + $9::int8 * INTERVAL '1 microsecond')\n             ON CONFLICT (event_id, zone_id, channel_number) DO UPDATE\n             SET data = event_state.data || EXCLUDED.data, updated_at = EXCLUDED.updated_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int2",
+        "Int2",
+        "Int8",
+        "Int2",
+        "TextArray",
+        "Int8Array",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a5508f7bfb03bff7318d5c146eee7ec4691962074ea7006e7854145d17f18ead"
+}

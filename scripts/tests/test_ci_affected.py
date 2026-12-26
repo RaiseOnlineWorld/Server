@@ -232,6 +232,33 @@ class AffectedCases:
                 p = self.plan(script, no_dependents=False)
                 self.assertEqual(p.workspace, "all")
 
+    # --- the Python generators of the official values and what they write (audit C-4)
+
+    def test_a_generator_or_its_tracked_values_select_codegen(self):
+        for path in (
+            "tools/gathering-stats/generate.py",
+            "tools/capture-content/rules.py",
+            "data/official-values/gathering/respawn.csv",
+            "data/official-values/drop-chances.csv",
+        ):
+            with self.subTest(path=path):
+                self.fixture.reset()
+                p = self.plan(path, no_dependents=True)
+                self.assertEqual(p.workspace, "no")
+                self.assertIn("codegen", p.wide)
+                self.assertEqual(p.crates, set())
+
+    def test_a_generated_migration_selects_codegen_beside_db(self):
+        p = self.plan("migrations/content/9007_gathering_observed.sql", no_dependents=True)
+        self.assertEqual(p.workspace, "no")
+        self.assertLessEqual({"db", "codegen"}, p.wide)
+        self.assertEqual(p.crates, {"ro-db"})
+
+    def test_a_migration_outside_the_generated_block_selects_db_alone(self):
+        p = self.plan("migrations/content/0182_gathering.sql", no_dependents=True)
+        self.assertIn("db", p.wide)
+        self.assertNotIn("codegen", p.wide)
+
     # --- what the switch keeps
 
     def test_wide_categories_stay_with_the_switch(self):

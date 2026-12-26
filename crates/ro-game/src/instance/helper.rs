@@ -158,12 +158,13 @@ impl Instance {
     /// other player stay as they were last left (captured).
     fn enter_helper_period(&mut self, id: PlayerId) {
         let now_ms = self.clock.unix_millis();
+        let reset_minute = self.quest_settings.daily_reset_minute_utc;
         let content = Arc::clone(&self.session.content);
         if let Some(placed) = self.players.get_mut(id) {
             let player = &mut placed.player;
             if premium_allows(&player.premiums) {
                 let free_s = free_time_s(&player.premiums, &content);
-                if player.helper.enter_period(now_ms, free_s) {
+                if player.helper.enter_period(now_ms, free_s, reset_minute) {
                     tracing::warn!(
                         character_id = player.character.0,
                         "helper period of a clock that ran ahead corrected"

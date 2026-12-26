@@ -122,11 +122,16 @@ impl<C: CharacterRepo + 'static> World<C> {
             );
             return;
         };
+        self.moved_elsewhere(character, origin);
         let outcome = match kind {
             TransferKind::Zone => self.issue_transfer(account, character, zone, channel, now),
             TransferKind::ChannelChange | TransferKind::GmChannelMove => {
                 let cooldown = kind == TransferKind::ChannelChange;
                 self.issue_channel_change(account, character, origin, zone, channel, cooldown, now)
+            }
+            // World starts these itself ([`super::room`]); no instance asks for them.
+            TransferKind::RoomEntry | TransferKind::RoomReturn => {
+                Err(TransferRefusal::ZoneNotServed)
             }
         };
         match &outcome {
@@ -284,6 +289,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 character,
                 instance,
                 admission: None,
+                is_fresh_entry: false,
             },
             now,
         );

@@ -1,4 +1,5 @@
-//! `load_content` against a migrated test database: with the real snapshot of build 2026-12-04 imported
+//! `load_content` against a migrated test database: with the real snapshot of build 2026-12-17 imported (the
+//! build the repository serves, K272 (2))
 //! (groups 14a, 14b, 14f, 14g: the tables the loader reads; zone_definition and zone_map are seed rows
 //! of the migration), and with hand-written rows for the reload and the integrity check.
 //! `RO_TEST_DB_URL` is mandatory (db category, never skipped).
@@ -25,19 +26,20 @@ use ro_import::registry::RegistrySteps;
 use ro_util::{ClientBuild, Exp, ItemId, NpcId, ZoneId};
 use sqlx::AssertSqlSafe;
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-17";
 const DORION: &str = "/Game/Maps/Dorion/L_Dorion";
 
 /// The mappings of the tables the loader reads: 14a, 14b (`item`), 14f, 14g, 14j (`map_replicated_actor`;
 /// the `npc_stat` seed is in content migration 0014), 14g (`mount`, Task 36),
 /// `pet` (Phase 4 Task 13).
-const MAPPINGS: [&str; 14] = [
+const MAPPINGS: [&str; 15] = [
     "premium_type",
     "premium_exp",
     "level_exp",
     "class_coefficient",
     "class_start",
     "item",
+    "item_base",
     "npc_template",
     "map_start_point",
     "race_appearance_option",
@@ -165,21 +167,24 @@ async fn every_loaded_table_holds_the_rows_of_the_snapshot() {
     assert_eq!(counts.class_starts, 16);
     assert_eq!(counts.class_coefficients, 30);
     assert_eq!(counts.levels, 100);
-    assert_eq!(counts.zone_definitions, 30);
+    // and Dragon's Lair 15500 of K316 (content 0550), and the Snowball War's 18501 of K349 (content 0553)
+    assert_eq!(counts.zone_definitions, 32);
     // the 34 seed rows and the renewed Lunaskar and Haddar levels of content 0171 (client build 2026-12-17)
     assert_eq!(counts.zone_levels, 36);
-    assert_eq!(counts.start_points, 188);
-    assert_eq!(counts.npc_templates, 1098);
+    // the PlayerTown_C actors of every level and the unsuffixed rows of monster-info.jsonl
+    assert_eq!(counts.start_points, 190);
+    assert_eq!(counts.npc_templates, 1099);
     // 14j: the 31 Dorion NPCs seeded by content migration 0014 and the 72 town NPCs of the other
     // levels of 0039 (npc_init_seed.md), the two event NPCs of 0240, Ayaz Ata of 0330, and the placed actors of
     // every level (map_replicated_actor.md)
     assert_eq!(counts.npc_init_seeds, 31 + 72 + 2 + 1);
-    assert_eq!(counts.level_actors, 492);
-    assert_eq!(counts.items, 27682);
+    assert_eq!(counts.level_actors, 503);
+    assert_eq!(counts.items, 27711);
     assert_eq!(counts.appearance_options, 632);
     assert_eq!(counts.tattoo_options, 162);
     assert_eq!(counts.morph_limits, 224);
-    assert_eq!(counts.mounts, 48);
+    // the 48 rows of mount.md and 810450450 of build 2026-12-17
+    assert_eq!(counts.mounts, 49);
     // The sample row of docs/data/tables/mount.md section 6.
     assert_eq!(c.mounts.speed(ItemId(800_450_010)), Some(900.0));
     assert_eq!(counts.pets, 45);
@@ -230,7 +235,7 @@ async fn snapshot_after_replace_sees_the_new_content_and_old_arcs_stay_valid() {
         db.pool(),
         &format!(
             "INSERT INTO content.build_info VALUES (1, '{BUILD}'); {}",
-            ro_content::test_support::NO_PREMIUM_OVERRIDES
+            ro_content::test_support::NO_IMPORTED_NAMES
         ),
     )
     .await;
@@ -269,7 +274,7 @@ async fn class_start_in_a_zone_without_definition_is_refused() {
         db.pool(),
         &format!(
             "INSERT INTO content.build_info VALUES (1, '{BUILD}'); {} {}",
-            ro_content::test_support::NO_PREMIUM_OVERRIDES,
+            ro_content::test_support::NO_IMPORTED_NAMES,
             warrior_start_sql(99_999)
         ),
     )
@@ -307,7 +312,7 @@ async fn a_status_text_outside_the_three_statuses_is_refused() {
         &format!(
             "INSERT INTO content.build_info VALUES (1, '{BUILD}'); {} {} \
              UPDATE content.class_start SET vital_status = 'probably' WHERE race = 8;",
-            ro_content::test_support::NO_PREMIUM_OVERRIDES,
+            ro_content::test_support::NO_IMPORTED_NAMES,
             warrior_start_sql(7000)
         ),
     )
@@ -372,9 +377,16 @@ async fn dorion_npc_init_seeds_hold_the_capture_values() {
         .into_iter()
         .filter_map(|id| c.npcs.init_seed(NpcId(id)))
         .collect();
-    // the 31 of Dorion (0014), the 72 of the other levels (0039) and the two event NPCs of Dorion (0240, guessed)
-    // ... and Ayaz Ata of 0330 (guessed)
+    // the 31 of Dorion (0014), the 72 of the other levels (0039), the two event NPCs of Dorion (0240, guessed)
+    // and Ayaz Ata 62019 (content 0330, the New Year values of 0542), which the checks below leave out; the Snowmen
+    // 62002 and Chestmunch 62006 have no name, so no init seed
     assert_eq!(seeds.len(), 31 + 72 + 2 + 1);
+    const NEW_YEAR: [i32; 3] = [62_019, 62_002, 62_006];
+    let seeds: Vec<_> = seeds
+        .into_iter()
+        .filter(|s| !NEW_YEAR.contains(&s.npc_id.0))
+        .collect();
+    assert_eq!(seeds.len(), 31 + 72 + 2);
     assert_eq!(
         seeds
             .iter()
@@ -454,7 +466,8 @@ async fn the_town_npc_seeds_hold_the_captured_and_the_guessed_values() {
 }
 
 /// The placed actors of L_Dorion the server opens at join (map_replicated_actor.md section 6), imported
-/// from the level export: 47 `NPC_C`, the chat area and the world settings, with the NPC ids of the
+/// from the level export: 48 `NPC_C` (`AgathaQuest_0`, Ayaz Ata 62019, is new in build 2026-12-17; the other
+/// 47 are those of build 2026-12-04), the chat area and the world settings, with the NPC ids of the
 /// captured opens.
 #[tokio::test]
 async fn dorion_level_actors_are_the_capture_inventory() {
@@ -462,8 +475,8 @@ async fn dorion_level_actors_are_the_capture_inventory() {
     let c = load_content(db.pool()).await.unwrap();
     let actors = c.npcs.level_actors(DORION);
     let of_class = |class: &str| actors.iter().filter(|a| a.actor_class == class).count();
-    assert_eq!(actors.len(), 49);
-    assert_eq!(of_class("NPC_C"), 47);
+    assert_eq!(actors.len(), 50);
+    assert_eq!(of_class("NPC_C"), 48);
     assert_eq!(of_class("ChatAreaMaradon_C"), 1);
     assert_eq!(of_class("WorldSettings"), 1);
     let by_name = |name: &str| actors.iter().find(|a| a.actor_name == name).unwrap();

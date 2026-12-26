@@ -356,6 +356,9 @@ pub(crate) fn moves_pieces_and_gold(txn: &ItemTxnRecord) -> bool {
         && txn.shop_order.is_none()
         && txn.skill_unlock.is_none()
         && txn.quest.is_none()
+        && txn.reward.is_none()
+        && txn.sign_in.is_none()
+        && txn.bingo.is_none()
         && !txn.touches_server_places()
         && txn
             .carried

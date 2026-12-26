@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.character_event_reward\n             WHERE character_id = $1 AND event_room_run_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e70bc01d3d97428b9c38752cb2a5deb3f044a6d30b16409ddeefbf1f5bbf02d8"
+}

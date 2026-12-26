@@ -105,6 +105,9 @@ pub struct ItemDeps {
     /// The key of the web shop's order tokens (Phase 4 Task 28, [`crate::cash_shop::token`]);
     /// `None`: no order is sent into the game.
     pub shop_key: Option<crate::cash_shop::token::ShopKey>,
+    /// The desk that reads the waiting rewards off the tick ([`crate::reward::desk`], Phase 7 Task 7);
+    /// `None`: they stay in the database.
+    pub rewards: Option<crate::reward::desk::RewardDesk>,
 }
 
 impl ItemDeps {
@@ -121,6 +124,7 @@ impl ItemDeps {
             permissive_equip: false,
             seal_desk: None,
             shop_key: None,
+            rewards: None,
         }
     }
 }
@@ -136,6 +140,7 @@ impl std::fmt::Debug for ItemDeps {
             .field("permissive_equip", &self.permissive_equip)
             .field("seal_desk", &self.seal_desk.is_some())
             .field("shop_key", &self.shop_key.is_some())
+            .field("rewards", &self.rewards.is_some())
             .finish()
     }
 }
@@ -154,8 +159,9 @@ pub(super) struct Leaving {
     pub(super) since: Instant,
 }
 
-/// Whether `record` takes action points from the stored value.
-fn takes_action_points(record: &ro_db::ItemTxnRecord) -> bool {
+/// Whether `record` changes the stored action points itself. What the player owes goes there first: the price must
+/// be covered, and a reward that arrives before the save that starts a new month would end with the old one.
+fn writes_action_points(record: &ro_db::ItemTxnRecord) -> bool {
     let awakens = record
         .awake
         .as_ref()
@@ -164,7 +170,11 @@ fn takes_action_points(record: &ro_db::ItemTxnRecord) -> bool {
         record.shop_order.as_deref(),
         Some(ro_db::ShopOrderWrite::Purchase(purchase)) if purchase.action_points.is_some()
     );
-    awakens || buys
+    let delivers = matches!(
+        record.reward.as_deref(),
+        Some(ro_db::RewardWrite::Deliver { action_points, .. }) if *action_points != 0
+    );
+    awakens || buys || delivers
 }
 
 /// Whether `gold` allows the change `delta` beside what the pending exchanges hold back, inside
@@ -322,6 +332,9 @@ impl Instance {
         if placed.leaving.is_some() {
             return Err(ItemTxnFailure::Unavailable);
         }
+        if placed.player.is_detached() {
+            return self.carry_out_detached(player, txn);
+        }
         let period = self.point_period();
         self.assign_serials(player, &mut txn)?;
         let items = &self.session.content.items;
@@ -397,8 +410,18 @@ impl Instance {
             return Err(ItemTxnFailure::Unavailable);
         }
         let mut record = txn.to_record(inventory, items, Some(cap), occurred_at)?;
-        // It takes action points from the stored value: what the player earned goes there first.
-        if takes_action_points(&record) && placed.player.owes_action_points() {
+        // An awakening writes the experience counter as a number, which holds the experience of rewards
+        // given in memory: their lines are settled with it, or a crash before the next save would give them
+        // a second time (Phase 7 Task 7).
+        let given = placed.player.rewards.experience_rows();
+        if record.awake.is_some() && record.reward.is_none() && !given.is_empty() {
+            record.reward = Some(Box::new(ro_db::RewardWrite::Settle {
+                rows: given.to_vec(),
+            }));
+        }
+        if writes_action_points(&record) && placed.player.owes_action_points() {
+            // Whatever the player owes goes to the stored value first, also without a connection.
+            placed.save_due = false;
             let joined_at = placed.conn.as_ref().map(|conn| conn.joined_at);
             let in_game = joined_at.map_or(Duration::ZERO, |at| {
                 self.tick_at.saturating_duration_since(at)

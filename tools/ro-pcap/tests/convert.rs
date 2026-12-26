@@ -747,8 +747,9 @@ fn frames_that_do_not_match_their_layout_or_have_no_text_parser_are_errors() {
         assert!(!out.path().join("tcp-frames.jsonl").exists());
         err
     };
+    // Two bytes: one more is the form of client 17.0.0 and later (`is_clan_premium`), which the layout reads too.
     let mut extra = compact_self(&A).0;
-    extra.push(0);
+    extra.extend([0, 0]);
     assert!(
         matches!(bad(extra), ConvertError::Layout { .. }),
         "bytes left over"

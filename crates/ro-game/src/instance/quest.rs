@@ -272,9 +272,14 @@ impl Instance {
             NotAccepted::NoAnswer(_) | NotAccepted::Request(_) | NotAccepted::Clock => {
                 tracing::error!(character_id, quest_id = ask.quest.0, %refusal, "quest not accepted");
             }
-            // The client has checked the same rules, so a refusal tells it nothing (`guessed`).
+            // The client has checked the same rules, so a refusal tells it nothing (`guessed`); only a player
+            // too far from the NPC hears the client's own line, as at a shop (P9-344). The official body has
+            // no NPC check: until a recording of a journal accept says otherwise, ours stays.
             NotAccepted::Leaving | NotAccepted::Npc(_) | NotAccepted::Rules(_) => {
                 tracing::debug!(character_id, quest_id = ask.quest.0, %refusal, "quest not accepted");
+                if let NotAccepted::Npc(InteractionRefusal::OutOfRange { .. }) = refusal {
+                    self.queue_item_call(id, ItemCall::NpcDistanceError);
+                }
             }
         }
     }
@@ -315,8 +320,13 @@ impl Instance {
 
         let needs = self.quest_scripts.needs(quest.id);
         let context = script_context(player, quest, needs, catalog);
+        let hooks = [QuestHook::CanAccept, QuestHook::Accepted];
+        // Both hooks or none: a hook is never asked twice for one accept (P9-363).
+        if !self.quest_scripts.has_room(quest.id, &hooks) {
+            return Err(NotAccepted::Wait);
+        }
         let mut actions = Vec::new();
-        for hook in [QuestHook::CanAccept, QuestHook::Accepted] {
+        for hook in hooks {
             match self.quest_scripts.ask(hook, quest.id, &context) {
                 Ok(ScriptAnswer::Standard(asked)) => actions.extend(asked),
                 Ok(ScriptAnswer::Refuse(text)) => return Err(NotAccepted::Script(text)),

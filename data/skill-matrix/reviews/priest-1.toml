@@ -309,6 +309,48 @@ client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, mage-priest"
 
+# P9-314 (Phase 5 close audit D-3): findings the engine answers since the check, by the generated pages of
+# 2026-12-24 and the code.
+[[fixed]]
+ids = [30155616, 30156664, 30321280, 30322328]
+date = "2026-12-22"
+evidence = "63a26e931: the additional damage of a weapon skill is added flat (magic::type1); test the_additional_damage_is_flat"
+
+[[fixed]]
+ids = [30155625, 30156609, 30321289, 30322401]
+date = "2026-12-22"
+evidence = "63a26e931: the additional damage of a weapon skill is added flat (magic::type1); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30156902, 30322566]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 252 lowers the weapon defences (buff::kinds); test weapon_defences_go_into_the_skill_row_and_fragility_halves_a_monsters_own"
+
+[[fixed]]
+ids = [30156903, 30322567]
+date = "2026-12-23"
+evidence = "63a26e931, 2a9686670: the additional 100 is added flat, and Keen Strike's charge trigger casts it; test a_clearing_trigger_takes_the_charges_of_a_player; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30156912, 30322576]
+date = "2026-12-22"
+evidence = "63a26e931: the additional damage of a weapon skill is added flat (magic::type1); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30156916, 30322580]
+date = "2026-12-22"
+evidence = "08e44f6b5: a kill makes the holder immortal against players for 5 s; test invincible_starts_with_a_kill_and_holds_players_off"
+
+[[fixed]]
+ids = [30156925, 30322589]
+date = "2026-12-22"
+evidence = "63a26e931: the additional damage of a weapon skill is added flat (magic::type1); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30156927, 30322591]
+date = "2026-12-22"
+evidence = "08e44f6b5: the low-HP passives start at 30 % HP (magic::passive) and give their +20 % defence; test undying_starts_at_thirty_percent"
+
 [[fixed]]
 ids = [30155546, 30155590, 30156638, 30156647, 30156655, 30156658, 30321338, 30321382, 30322311, 30322319, 30322322, 30322430]
 date = "2026-12-25"

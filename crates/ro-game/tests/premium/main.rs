@@ -1,7 +1,7 @@
 //! Premium (plan Phase 4 Task 14; `docs/phase-4/premium-research.md`, `re-premium.md`): the state of an
 //! account's premiums and their end (the port of `HasActivePremium`), the switch and each of its
 //! refusals, every kind's values against the official shop text, the experience bands at every level,
-//! what the active premium changes in the instance, a GM's orders, and the records through the
+//! what the active premium changes in the instance, the bonus events beside it (Phase 7 Task 24), a GM's orders, and the records through the
 //! simulated engine client (`common/remote.rs`). No database, no fixture; the premium rows are the
 //! server's (`ro_content::test_support::server_premiums`: the client build's with K189, proven equal to
 //! a loaded import by `ro-content::phase3_items_real`).
@@ -37,6 +37,7 @@ mod world;
 #[path = "../common/zone_join.rs"]
 mod zone_join;
 
+mod bonus_events;
 mod boosts;
 mod flow;
 mod harness;

@@ -6,7 +6,7 @@ One row per quest, with every old and new value: [quests-17-diff.csv](quests-17-
 |---|---|
 | Old build | `data/builds/2026-12-04` |
 | New build | the quest packages of client 2026-12-17 (17.0.0), `pak_quest_assets.jsonl` of the final `ro-uexport` run, SHA-256 `5e1fd12ae23bb00f83ee7f5d9df6a6f1967810674622353185de5c37373fc9ef` |
-| Status | the quests themselves: `verified`. NPC of a new quest: `guessed` from the name in the quest. On or off in 17.0.0: **not known** |
+| Status | the quests themselves: `verified`. NPC of a quest and whether it is on in 17.0.0: read from `QUEST_MANAGER` of 2026-12-17 ([quest-coverage-17.md](quest-coverage-17.md) §2) |
 
 ## 1. Is the export right?
 
@@ -25,7 +25,7 @@ One row per quest, with every old and new value: [quests-17-diff.csv](quests-17-
 
 ## 3. What is not known
 
-1. **Which NPC offers a quest, and whether it is on** (`QUEST_MANAGER`; what a recording can show: [quests-17-recording-checklist.md](quests-17-recording-checklist.md)). It is only in the client's memory. Until it is read, the 126 new quests have no registration, and it is open whether the 125 older quests of Lunaskar and Protean are off now. If both stay on, a player gets the experience of both lines.
+1. ~~**Which NPC offers a quest, and whether it is on.**~~ **Answered:** `QUEST_MANAGER` of 2026-12-17 was read from the client's memory ([quest-coverage-17.md](quest-coverage-17.md) §2). The 126 new quests have registrations, 92 on and 34 off (17 of each new line); the official server switched the older lines of Lunaskar and Protean off (124 quests), so a player does not get the experience of both lines. A recording can still confirm single NPCs ([quests-17-recording-checklist.md](quests-17-recording-checklist.md)).
 2. **Names of 26 reward items** in 11 quests (jewelry, the weapons of *Defeat Black Mummies*, Santa's Sleigh 810450450). Our import needs the new item table before it can take these quests.
 3. Every monster of a new collecting quest whose item was asked from another monster before has a drop row for it in the drop table of 2026-12-04.
 

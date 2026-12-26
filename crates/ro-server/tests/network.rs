@@ -564,9 +564,10 @@ fn a_gap_among_the_enabled_channels_is_refused_never_renumbered() {
         text.contains("zone 7000 serves channels [1, 3] but not channel 2"),
         "{text}"
     );
-    // Channel 2 without channel 1.
+    // Channels 2 and 3 without channel 1. (A single row of another channel passes here: only a room zone may have
+    // one, which `check_lone_channels` checks against the content, K349.)
     let mut rows = self::rows();
-    rows.zone_endpoints[0].zones = vec![zone(7000, 2)];
+    rows.zone_endpoints[0].zones = vec![zone(7000, 2), zone(7000, 3)];
     let text = refused(&rows, Mode::Development);
     assert!(text.contains("but not channel 1"), "{text}");
     // One channel on two endpoints (the table's unique key refuses it too).

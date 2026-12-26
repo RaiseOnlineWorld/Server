@@ -142,7 +142,8 @@ def plan(root, chances=None, exp_gold=None, monsters=None):
     old_measured = {(r["npc_id"], r["column_name"]): r for r in tracked(root, "measured-values.csv")}
     measured_values = values.merged(old_measured, new)
     written = {(r["npc_id"], r["column_name"]): r for r in tracked(root, "monster-values.csv") if r["status"] in ("observed", "guessed")}
-    value_rows = rules.fill(values.final_values(measured_values, stats, written), stats, ruled)
+    estimates = rules.read_estimates(root / FOLDER / rules.ESTIMATES)  # K355: no file, no estimate
+    value_rows = rules.fill(values.final_values(measured_values, stats, written), stats, ruled, estimates)
     decided_path = root / FOLDER / "decided-values.csv"
     if decided_path.is_file():  # no file: no decided value
         decided_rows = read(decided_path, ("npc_id", "column_name", "value", "status", "source"))

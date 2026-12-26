@@ -61,12 +61,12 @@ where a zone actually has >1 channel). [verified layout / observed empty here]
 `SocialGameState_C.CurrentChannelSpesificRules @offset 5024`; live value this session =
 `{ChannelId=1, IsRowEnable=false, …}` → current channel is **ChannelId 1** (Dorion 1). [verified struct / observed value]
 
-**Change RPC = `MMO_Native_Player.ServerChangeChannel(ChannelNumber:int32)`** @0x7FE8DE50A6B8
+**Change RPC = `MMO_Native_Player.ServerChangeChannel(ChannelNumber:int32)`**
 (native, server exec — FUNC_Net|NetServer|Native, flags 0x04024001). The player picks a
 channel from `zoneChannelInfo` and the client calls this server RPC with the target
 `ChannelNumber` (the `ChannelId`, 1..n — NOT the zone number). [verified it exists + sig]
 
-> **Do NOT confuse with chat channels.** `SocialSystemComponent_C.Server_JoinChannelID(ChannelType:byte, ChannelId:int)` @0x7FEC3E42D7E0 and the whole `SocialSystemComponent_C` channel family (`JoinGlobalChannel`, `GetGlobalChannelInfoByID`→`ChatChannelInfoDT{ID,Name,Type}`, `SetTradeChannelID`, `SetGeneralChannelID`, `GetChannelName`, `CompareChannelTypeID`) are the **EChatChannel** (General/Trade/…) system, not the zone channel. The earlier R-06 ambiguity ("Server_JoinChannelID vs ServerChangeChannel") is resolved: **zone channel = ServerChangeChannel; chat channel = Server_JoinChannelID.** [verified]
+> **Do NOT confuse with chat channels.** `SocialSystemComponent_C.Server_JoinChannelID(ChannelType:byte, ChannelId:int)` and the whole `SocialSystemComponent_C` channel family (`JoinGlobalChannel`, `GetGlobalChannelInfoByID`→`ChatChannelInfoDT{ID,Name,Type}`, `SetTradeChannelID`, `SetGeneralChannelID`, `GetChannelName`, `CompareChannelTypeID`) are the **EChatChannel** (General/Trade/…) system, not the zone channel. The earlier R-06 ambiguity ("Server_JoinChannelID vs ServerChangeChannel") is resolved: **zone channel = ServerChangeChannel; chat channel = Server_JoinChannelID.** [verified]
 
 **Change gate**: `bCanChangeChannelState @149a2f4b8` (client-side flag checked before allowing
 a switch). Exact conditions (combat / cooldown) **[guessed]** → Task 13.
@@ -545,7 +545,7 @@ Server_GmNotice(Message:str, ShowTopNotice:bool)   Server_GmNoticeGlobal(Message
 Server_GmDisconnectPlayer(strPlayerName:str)        Server_GmKillPlayer(strPlayerName:str)
 Server_GmKillNpc(pTarget:MMO_Native_Player*, ForceKill:bool, AllSsid:bool)
 Server_GmGetUserInfo(strPlayerName:str)             Server_GmGetUserInventory(strPlayerName:str)
-Server_GmGetActiveZoneList(ProcessIndex:int)        Server_GmGetGameTime()
+Server_GmGetActiveZoneList(ProcessIndex:int)        Server_GmGetGameTime
 Server_GmChangeLevel(strPlayerName, NewLevel:byte, NewAwakeLevel:byte)
 Server_GmChangeClass(strPlayerName, ClassIndex:int) Server_GmChangeRace(strPlayerName, RaceIndex:int)
 Server_GmChangeNation(strPlayerName, NewNation:enum) Server_GmChangeGmMode(NewGmMode:enum)
@@ -663,7 +663,7 @@ of the completion messages and the 0x38 reason-code values (never captured / BP 
   from 2 zones; none equals any login `TeleportHash`. Server resolves GUID → `map_gate` →
   `map_gate_destination`. [verified]
 - **Live native RPC surface (new today)**: `MMO_Native_Player.ServerPlayerGateTeleport(SelectGateIndex:byte, GateGUID:FString)`
-  @0x7FE8DE50B4B8 (server-exec RPC). This carries BOTH a gate index AND the GUID — richer than the
+  (server-exec RPC). This carries BOTH a gate index AND the GUID — richer than the
   captured TCP 0x05/0x03 (GUID only). **Reconciliation needed [open]:** either (a) the Blueprint calls
   ServerPlayerGateTeleport which then emits the TCP 0x05/0x03 (GUID only) that we captured, with
   SelectGateIndex resolved locally; or (b) a newer client build uses the UDP RPC directly. The
@@ -685,11 +685,11 @@ of the completion messages and the 0x38 reason-code values (never captured / BP 
 
 ### R-05 — cost / block refusals  [live-verified today]
 On `MMO_Native_Player`:
-- `Client_GateTeleportCostError(finalCost:int)` @0x7FE8DE4EC2D8 + `OnClientGateTeleportCostError(finalCost:int)`
-  @0x7FE8DE4FF6D8 — the client-facing refusal for **insufficient gold**; `finalCost` is the gold the gate
+- `Client_GateTeleportCostError(finalCost:int)` + `OnClientGateTeleportCostError(finalCost:int)`
+  — the client-facing refusal for **insufficient gold**; `finalCost` is the gold the gate
   needs (`teleport_gate` cost, e.g. Dorion 10000). [verified RPC + param]
-- `IsBlockedTeleportUsage() -> bool` @0x7FE8DE4F78D8 + `Client_TeleportBlockStatusRep(bStatus:bool)`
-  @0x7FE8DE4EC8F8 — a teleport-block gate (e.g. in combat / blocked area), replicated to the client. [verified]
+- `IsBlockedTeleportUsage -> bool` + `Client_TeleportBlockStatusRep(bStatus:bool)`
+  — a teleport-block gate (e.g. in combat / blocked area), replicated to the client. [verified]
 - `EDoTeleportType` = `{None=0, Channel=1, Gate=2}`. Gate teleport = type 2 (Channel = 1, Task 6). [verified]
 
 ### R-05 — completion sequence + BeaconTeleportUser  [open]
@@ -729,7 +729,7 @@ distance stays **2500 cm [guessed]** (K75) unless a client distance check is fou
 # cat/udp/rpcs
 #   MMO_Native_Player.ServerPlayerGateTeleport(SelectGateIndex:byte, GateGUID:FString)  server-exec
 #   MMO_Native_Player.Client_GateTeleportCostError(finalCost:int) / OnClientGateTeleportCostError(finalCost:int)
-#   MMO_Native_Player.IsBlockedTeleportUsage()->bool / Client_TeleportBlockStatusRep(bStatus:bool)
+#   MMO_Native_Player.IsBlockedTeleportUsage->bool / Client_TeleportBlockStatusRep(bStatus:bool)
 #   CharacterHelperComponent_C.TownForce = c2s RPC 7
 # enum EDoTeleportType None=0 Channel=1 Gate=2
 # cross-zone handoff: reconnect 0x01 LoginType 2 + TeleportHash to destination zone-number port (+20000 cipher).
@@ -750,7 +750,7 @@ distance stays **2500 cm [guessed]** (K75) unless a client distance check is fou
   completion the earlier R-05 marked open.
 - **The clan `teleport-event {action:"servers", self:"gate"}` = a SERVER-LIST request** (PvP-portal gates, e.g.
   Isle of Conquest / Lunaskar — matches the gate GUIDs in those .umaps). Flow [verified net-cache]:
-  1. gate click → clan Socket.IO `teleport-event {action:"servers"}` ⇒ `SocialSystemNativeComponet.Server_GetServerList()` (no params).
+  1. gate click → clan Socket.IO `teleport-event {action:"servers"}` ⇒ `SocialSystemNativeComponet.Server_GetServerList` (no params).
   2. reply ⇒ **`Client_GetServerList(serverList: Array)`** → event **`OnGetServerList(serverList: Array<out>)`** — the open-PvP-server list the UI shows (ServerListInfo entries; `ServerPortalOpenPvpServer OpenServerList` log strings).
   3. the actual gate teleport still goes via **TCP 0x05/0x03** (the client sent it WITHOUT waiting for the list — so for a plain gate the server-list is non-blocking; for a PvP-portal gate it populates the server-pick UI first).
   4. join a PvP event: `clinetPortalTeleportEventJoining(UserId, RoomID, ZoneID, TeamNumber, PvPGold:str)` / `...Multi(EventUserPlayer: Array)`; register `clinetPortalTeleportRegister(UserId, UserSessionIdx, ZoneID, RegisterEvent)`; server side `ServerPortalTeleportUser(UserId, UserSessionIdx, ZoneID, RegisterEvent, TeleportType:enum, IsGM, IsGmJoinPvp)`.
@@ -763,7 +763,7 @@ distance stays **2500 cm [guessed]** (K75) unless a client distance check is fou
 - **Socket.IO reconnect URL [open]**: built at runtime in the VaRest/WebBrowser socket layer (BP/JS), not a net-cache item — needs a live reconnect capture (query string of connect vs reconnect) or the sio-client bytecode.
 - **FClassNetCache numeric indices 216/12 [can't confirm via these tools]**: UE5CEDumper `read_functions` returns param layouts, NOT the FClassNetCache numeric RPC index. The params of ClientAdjustPosition / ClientSetLocation / MulticastResetLocation are verified (above); the numeric index (216/12) is the peer's build-layer derivation and I can't independently confirm it with read_* (would need the net-driver FClassNetCache field-index dump).
 - **Whisper (MessageType 6) [open]**: not sent in the live batch — needs one whisper message to capture its JSON (IRP=target id expected).
-- [ ] still open: 0x05/0x03 sub-opcode bytes (peer decoder gap) + completion-message order; 0x38 reason strings (bytecode); reconnect URL (live); whisper shape (user action); 216/12 numeric index (net-cache dump).
+- [ ] still open: 0x05/0x03 sub-opcode bytes (peer decoder gap) + completion-message order; 0x38 reason strings (bytecode); reconnect URL; whisper shape (user action); 216/12 numeric index (net-cache dump).
 
 ---
 
@@ -886,7 +886,7 @@ Rows exist in `catalog/builds/2026-12-04/udp/rpcs.toml`; fill params+meanings:
 - **ClientSetLocation** — `//Script/Engine/Controller` on `MMOPlayerController_C` (derived idx 12): `NewLocation: Vector(3×f64), NewRotation: Rotator(Pitch,Yaw,Roll 3×f64)`.
 - **ClientAdjustPosition** — `//Script/Engine/Character` on `ModularPlayerCharacter_C` (& `NPC_C`): `Timestamp: f32, NewLoc: Vector(3×f64), NewVel: Vector, NewBase: PrimitiveComponent*, NewBaseBoneName: Name, bHasBase: bool, bBaseRelativePosition: bool, ServerMovementMode: byte`. Standard UE CMC snap-back (owner AutonomousProxy).
 - **MulticastResetLocation** — `MMOPlayerCharacter_C` (BP, pawn multicast, derived idx 216): `SetLocation: Transform{ Rotation: Quat(32B), Translation: Vector(24B), Scale3D: Vector(24B) }`.
-- Status: params **verified** (`read_functions`); **FClassNetCache numeric index (12/216) UNCONFIRMED** (read_functions gives params, not the index ordering) → needs a net-cache INDEX dump (live) or Task 37 (a wrong index just won't execute). Source: `.superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:523-537`.
+- Status: params **verified** (`read_functions`); **FClassNetCache numeric index (12/216) UNCONFIRMED** (read_functions gives params, not the index ordering) → needs a net-cache INDEX dump or Task 37 (a wrong index just won't execute). Source: `.superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:523-537`.
 
 ### C. Server_Gm* — on NATIVE class `SocialSystemNativeComponet` (not BP `SocialSystemComponent_C`); gate on account.authority==0 [verified: net-cache + Ghidra]
 Server-exec param inventory (source `:539-563`):
@@ -895,7 +895,7 @@ Server_GmTeleport(strPlayerName:str, isSummon:bool)   Server_GmUpdateUserPositio
 Server_GmNotice(Message:str, ShowTopNotice:bool)      Server_GmNoticeGlobal(Message:str, ShowTopNotice:bool)
 Server_GmDisconnectPlayer(strPlayerName:str)          Server_GmKillPlayer(strPlayerName:str)
 Server_GmKillNpc(pTarget:MMO_Native_Player*, ForceKill:bool, AllSsid:bool)
-Server_GmGetUserInfo(str)  Server_GmGetUserInventory(str)  Server_GmGetActiveZoneList(ProcessIndex:int)  Server_GmGetGameTime()
+Server_GmGetUserInfo(str)  Server_GmGetUserInventory(str)  Server_GmGetActiveZoneList(ProcessIndex:int)  Server_GmGetGameTime
 Server_GmChangeLevel(str, NewLevel:byte, NewAwakeLevel:byte)  Server_GmChangeClass(str, ClassIndex:int)  Server_GmChangeRace(str, RaceIndex:int)
 Server_GmChangeNation(str, NewNation:enum)  Server_GmChangeGmMode(NewGmMode:enum)  Server_GmUpdatePlayerAuthority(str, NewAuthority:enum)
 Server_GmResetPlayerStatSkill(str, bIsStat:bool)  Server_GmQuestOperation(str, OpType:enum)  Server_GmSummonParty(str)

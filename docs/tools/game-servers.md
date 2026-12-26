@@ -28,6 +28,8 @@ applies at the next start. Nothing is rebound while the server runs.
 | `game.game_server_zone_endpoint` | zone endpoint (ZonePort pair) | `game_server_id`, `endpoint_id`, `listen_ip`, `advertised_ip` (the login API's `ZoneIP`, IPv4), `udp_port` (the `ZonePort`), `max_connections` (TCP), `enabled`, timestamps |
 | `game.game_server_endpoint_zone` | channel an endpoint serves | `game_server_id`, `endpoint_id`, `zone_id` (the content zone *M*), `channel` (*n*, from 1); key `(server, endpoint, zone, channel)`, unique `(server, zone, channel)`: one instance is started per row |
 
+**Zones of rooms (Phase 7 Task 4a).** The zone of an event or dungeon that runs in rooms (`content.event_definition.run_mode` = `instance`) is never opened as a channel: its row here (channel 1) names the endpoint its rooms are reached at, any number of rooms on one endpoint. Without a row the event stays off, and the boot names it with a warning.
+
 Services (`game_server_listener.service`):
 
 | Service | Client protocol (`tls`) | Port (development) | Advertised host |
@@ -104,7 +106,7 @@ advertised as `127.0.0.1` (`tools/ro-import/src/seed.rs`, `DEVELOPMENT_ZONES`):
 | 21 | 8000 Clan Boss | 1 | 8000 / 28000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
 | 22 | 8500 Svaland | 1 | 8500 / 28500 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
 | 23 | 9000 Kaleb's Dungeon | 1 | 9000 / 29000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
-| 24 | 16000 Solo Dungeon | 1 | 16000 / 36000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
+| 24 | 15000 Land of Despair | 1 | 15000 / 35000 | **entry closed** (`content.zone_entry_closed`): the dungeon window enters. Level: L_SoloDungeon, guessed (K316, content 0550; until then this endpoint served the level's own number 16000 on 16000 / 36000, and game 0544 moves such rows); port: the ZonePort rule, not observed |
 | 25 | 16500 Arachne's Den | 1 | 16500 / 36500 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
 | 26 | 17000 Darkness Cavern | 1 | 17000 / 37000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
 | 27 | 17500 Abandoners Cave | 1 | 17500 / 37500 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
@@ -113,6 +115,8 @@ advertised as `127.0.0.1` (`tools/ro-import/src/seed.rs`, `DEVELOPMENT_ZONES`):
 | 30 | 12000 Inferno Temple | 1 | 12000 / 32000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
 | 31 | 13000 8v8 Arena | 1 | 13000 / 33000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
 | 32 | 18000 Death Match | 1 | 18000 / 38000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
+| 33 | 15500 Dragon's Lair | 1 | 15500 / 35500 | **entry closed** (`content.zone_entry_closed`): the dungeon window enters. Level: L_ClanDungeon, guessed and flagged until the RE peer names the shared group host (K316, content 0550; game 0544 adds it to a server that served 16000); port: the ZonePort rule, not observed |
+| 34 | 18501 SnowWar | 6 | 18501 / 38501 | **entry closed** (`content.zone_entry_closed`): the Snowball War's registration enters. Level: L_SnowBall (K349, content 0553; it was zone 18000's second level; game 0546 adds the row to a server that serves 18000). Its row is channel 6, which a room's entry tells the client with the zone's own number 18501 (recorded, RE 76f35af1e); port: the ZonePort rule, not observed |
 
 The official server runs the zones on separate server addresses; locally every zone runs in this
 one process. Each instance opens its zone's default level (`content.zone_map`, Task 9). In
@@ -227,6 +231,10 @@ and a world event (Sevenfold, Phase 7); until then only a GM goes in. Like the o
 development and production (K271 (2), 2026-12-23): in production open UDP 5500 and 7500 and TCP 25500 and 27500 to the
 players, with the block of the production template below.
 
+K326 (2026-12-25) confirms it: both zones are served on the development endpoints 11 and 12, and K271 (2) is read as
+covering them. The comments of content 0303 and 0304 that say they get "no endpoint in the development rows" date from
+before K271 (2); a migration that ran is not edited, so this note corrects them.
+
 ```sql
 BEGIN;
 INSERT INTO game.game_server_zone_endpoint
@@ -255,14 +263,36 @@ INSERT INTO game.game_server_zone_endpoint
     (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port, max_connections, enabled)
 SELECT 1, z.endpoint_id, e.listen_ip, e.advertised_ip, z.udp_port, 4096, true
 FROM game.game_server_zone_endpoint e,
-    (VALUES (20, 2500), (21, 8000), (22, 8500), (23, 9000), (24, 16000), (25, 16500), (26, 17000), (27, 17500),
-            (28, 10000), (29, 11000), (30, 12000), (31, 13000), (32, 18000)) AS z (endpoint_id, udp_port)
+    (VALUES (20, 2500), (21, 8000), (22, 8500), (23, 9000), (24, 15000), (25, 16500), (26, 17000), (27, 17500),
+            (28, 10000), (29, 11000), (30, 12000), (31, 13000), (32, 18000), (33, 15500)) AS z (endpoint_id, udp_port)
 WHERE e.game_server_id = 1 AND e.endpoint_id = 1
 ON CONFLICT (game_server_id, endpoint_id) DO NOTHING;
 INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id, channel)
-VALUES (1, 20, 2500, 1), (1, 21, 8000, 1), (1, 22, 8500, 1), (1, 23, 9000, 1), (1, 24, 16000, 1), (1, 25, 16500, 1),
+VALUES (1, 20, 2500, 1), (1, 21, 8000, 1), (1, 22, 8500, 1), (1, 23, 9000, 1), (1, 24, 15000, 1), (1, 25, 16500, 1),
        (1, 26, 17000, 1), (1, 27, 17500, 1), (1, 28, 10000, 1), (1, 29, 11000, 1), (1, 30, 12000, 1), (1, 31, 13000, 1),
-       (1, 32, 18000, 1)
+       (1, 32, 18000, 1), (1, 33, 15500, 1)
+ON CONFLICT DO NOTHING;
+COMMIT;
+```
+
+
+## The Snowball War in an existing development database
+
+K349 (content 0553): the Snowball War runs in zone 18501 on endpoint 34, whose row is channel 6 as the official
+recording tells the client. Migration game 0546 adds the row to a server that serves 18000 when it runs; a database
+whose 18000 row came later (the block above) takes it with this block. The boot lets a zone of one row name another
+channel than 1 only when it is a room zone (`check_lone_channels`).
+
+```sql
+BEGIN;
+INSERT INTO game.game_server_zone_endpoint
+    (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port, max_connections, enabled)
+SELECT 1, 34, e.listen_ip, e.advertised_ip, 18501, 4096, true
+FROM game.game_server_zone_endpoint e
+WHERE e.game_server_id = 1 AND e.endpoint_id = 1
+ON CONFLICT (game_server_id, endpoint_id) DO NOTHING;
+INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id, channel)
+VALUES (1, 34, 18501, 6)
 ON CONFLICT DO NOTHING;
 COMMIT;
 ```
@@ -384,11 +414,11 @@ COMMIT;
 
 ### The closed zones on a production server (K271)
 
-Phase 5 Task 5b, after the migrations content 0300 to 0319: the 15 zones whose entry is closed
+Phase 5 Task 5b, after the migrations content 0300 to 0319: the 16 zones whose entry is closed
 (`content.zone_entry_closed`) are served in production as in development, on the same endpoint ids (11, 12 and 20 to
-32) and the ZonePort rule (UDP = the zone number, TCP + 20000; guessed, never recorded). Only a full GM goes in until
-the task of each row opens it. Open UDP 2500, 5500, 7500, 8000, 8500, 9000, 10000, 11000, 12000, 13000, 16000, 16500,
-17000, 17500, 18000 and TCP 22500, 25500, 27500, 28000, 28500, 29000, 30000, 31000, 32000, 33000, 36000, 36500, 37000,
+33) and the ZonePort rule (UDP = the zone number, TCP + 20000; guessed, never recorded). Only a full GM goes in until
+the task of each row opens it. Open UDP 2500, 5500, 7500, 8000, 8500, 9000, 10000, 11000, 12000, 13000, 15000, 15500, 16500,
+17000, 17500, 18000 and TCP 22500, 25500, 27500, 28000, 28500, 29000, 30000, 31000, 32000, 33000, 35000, 35500, 36500, 37000,
 37500, 38000 to the players. The addresses are those of endpoint 1; the block may run again (it adds only what is missing).
 
 ```sql
@@ -397,17 +427,17 @@ INSERT INTO game.game_server_zone_endpoint
     (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port, max_connections, enabled)
 SELECT 1, z.endpoint_id, e.listen_ip, e.advertised_ip, z.udp_port, 4096, true
 FROM game.game_server_zone_endpoint e,
-    (VALUES (11, 5500), (12, 7500), (20, 2500), (21, 8000), (22, 8500), (23, 9000), (24, 16000), (25, 16500), (26, 17000), (27, 17500),
-            (28, 10000), (29, 11000), (30, 12000), (31, 13000), (32, 18000)) AS z (endpoint_id, udp_port)
+    (VALUES (11, 5500), (12, 7500), (20, 2500), (21, 8000), (22, 8500), (23, 9000), (24, 15000), (25, 16500), (26, 17000), (27, 17500),
+            (28, 10000), (29, 11000), (30, 12000), (31, 13000), (32, 18000), (33, 15500)) AS z (endpoint_id, udp_port)
 WHERE e.game_server_id = 1 AND e.endpoint_id = 1
 ON CONFLICT (game_server_id, endpoint_id) DO NOTHING;
 INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id, channel)
-VALUES (1, 11, 5500, 1), (1, 12, 7500, 1), (1, 20, 2500, 1), (1, 21, 8000, 1), (1, 22, 8500, 1), (1, 23, 9000, 1), (1, 24, 16000, 1), (1, 25, 16500, 1),
+VALUES (1, 11, 5500, 1), (1, 12, 7500, 1), (1, 20, 2500, 1), (1, 21, 8000, 1), (1, 22, 8500, 1), (1, 23, 9000, 1), (1, 24, 15000, 1), (1, 25, 16500, 1),
        (1, 26, 17000, 1), (1, 27, 17500, 1), (1, 28, 10000, 1), (1, 29, 11000, 1), (1, 30, 12000, 1), (1, 31, 13000, 1),
-       (1, 32, 18000, 1)
+       (1, 32, 18000, 1), (1, 33, 15500, 1)
 ON CONFLICT DO NOTHING;
 COMMIT;
 ```
 
-The same rows in a row file (`ro-import game-server-rows`) are 15 `[[zone_endpoint]]` blocks with these ids, ports and
+The same rows in a row file (`ro-import game-server-rows`) are 16 `[[zone_endpoint]]` blocks with these ids, ports and
 `channels = [{ zone_id = <zone>, channel = 1 }]`.

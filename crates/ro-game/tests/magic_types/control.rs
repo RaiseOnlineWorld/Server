@@ -102,3 +102,26 @@ fn sleeping_monster_makes_no_decision_and_wakes_when_hit() {
     t.send(cast);
     assert!(t.player(enemy).unit.buffs.get(BuffType::SLEEP).is_none());
 }
+
+/// The user's official play and the potions' own text ("Doesn't work on bosses"): a boss of the official action
+/// point list (a dungeon's boss, Thalgor) does not sleep either, whatever its rank says; the potion is refused
+/// and leaves no entry.
+#[test]
+fn a_listed_boss_does_not_sleep() {
+    let mut t = Types::new(vec![rows::sleeping_potion()], Some(aggressive()));
+    let home = t.w.monster().unit.position;
+    t.player_mut(t.p).unit.position = home + glam::Vec3::X * 2000.0;
+    t.give(0, rows::SLEEPING_POTION_USE, 2);
+    let npc = t.w.npc;
+    t.w.instance.npc_mut(npc).unwrap().listed_boss =
+        Some(ro_game::progression::action_points::ListedBoss::Thalgor);
+    t.cast_monster(rows::SLEEPING_POTION);
+    assert!(
+        t.w.monster().unit.buffs.get(BuffType::SLEEP).is_none(),
+        "a listed boss stays awake"
+    );
+    // Vacuum guard: the same monster without the mark sleeps.
+    t.w.instance.npc_mut(npc).unwrap().listed_boss = None;
+    t.cast_monster(rows::SLEEPING_POTION);
+    assert!(t.w.monster().unit.buffs.get(BuffType::SLEEP).is_some());
+}

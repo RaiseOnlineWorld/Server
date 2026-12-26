@@ -3,7 +3,7 @@
 Question (RE-MASTER-QUEUE C2 / enum-widths.md "Still open"): for every still-open byte parameter, is it a plain `uint8` (8 bits on the wire) or a `TEnumAsByte<Enum>` (narrower, enum-dependent)? "No guessed values" — resolved from ground truth, not assumed.
 
 ## Method (ground truth, no guessing)
-Live UE5CEDumper on the running 17.0.0 client (the 2026-12-17 build, pid 18556, module_base 0x140000000). For each UFunction, `read_class` on the UFunction object lists its parameters; a byte parameter backed by an enum shows `enum_name`, a plain `uint8` does not.
+Live UE5CEDumper on the running 17.0.0 client (the 2026-12-17 build, module_base 0x140000000). For each UFunction, `read_class` on the UFunction object lists its parameters; a byte parameter backed by an enum shows `enum_name`, a plain `uint8` does not.
 
 **Calibration (so "no enum_name" provably means plain byte, not a tool blind spot):**
 - `Server_JoinChannelID.ChannelType` (a byte param WITH a known enum) → `read_class` reports `enum_name: "EChannelTypes"`. Reading its `FByteProperty` raw: the `Enum` pointer sits at **offset +0x70** and holds a heap `UEnum*` (0x7F…).

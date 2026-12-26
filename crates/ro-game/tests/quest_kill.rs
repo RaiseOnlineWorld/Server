@@ -12,6 +12,8 @@
     reason = "test code"
 )]
 
+#[path = "quest_kill/basic_only.rs"]
+mod basic_only;
 mod common;
 #[path = "common/remote.rs"]
 mod remote;

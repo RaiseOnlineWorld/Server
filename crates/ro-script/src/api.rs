@@ -10,15 +10,14 @@
 //! [`QuestContext`] copies and the catalog index; what it wants changed it pushes as a request, which the
 //! apply phase checks again. No loop over players, no database, no waiting, no call back into Lua.
 //!
-//! `ctx` is the player of the call, `quest` registers quests. The tables `world` and `event` are
-//! reserved for zones and events (Phase 7, K226): a new [`ApiTable`] variant with its rows, and for the
-//! registration of events a table beside `registration`.
+//! `ctx` is the player of the call, `quest` registers quests. The events have a table and a VM of their own
+//! ([`crate::event`]); `world` is reserved for zones.
 
-mod arguments;
+pub(crate) mod arguments;
 mod bind;
-mod constants;
+pub(crate) mod constants;
 mod ctx;
-mod docs;
+pub(crate) mod docs;
 mod error;
 mod registration;
 
@@ -28,7 +27,7 @@ use ro_game::quest::script::{QuestAction, QuestContext, QuestHook};
 
 use arguments::Args;
 pub use arguments::{Param, ParamKind};
-pub(crate) use bind::install;
+pub(crate) use bind::{add_constants, install};
 pub use docs::{function_page, type_file};
 pub use error::ApiError;
 

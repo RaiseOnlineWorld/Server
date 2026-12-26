@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id, ticket_count, paid_gold,\n                      ARRAY(SELECT key::int4 FROM jsonb_each_text(paid_items) ORDER BY key) AS \"item_ids!\",\n                      ARRAY(SELECT value::int8 FROM jsonb_each_text(paid_items) ORDER BY key) AS \"pieces!\"\n               FROM game.lucky_draw_ticket WHERE event_run_id = $1 ORDER BY character_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.lucky_draw_ticket",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ticket_count",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.lucky_draw_ticket",
+            "name": "ticket_count"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "paid_gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.lucky_draw_ticket",
+            "name": "paid_gold"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_ids!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "pieces!",
+        "type_info": "Int8Array",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "554455eaf48245d5bdfe326d8534ebe14290a764790976ca6e9ea78f0cdad363"
+}

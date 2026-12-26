@@ -9,7 +9,7 @@ Mapping: [`../mapping/event_run.toml`](../mapping/event_run.toml). Group overvie
 | Table status | guessed (columns mirror the Rise room fields; trigger, requested_by and end_reason are server: new) |
 | Approval | approved 2026-12-07 (K64); recorded in `_approvals.md` |
 | Extractor | none |
-| Rows | written by the server: one row per run (also dungeon rooms); never imported |
+| Rows | written by the server: one row per start of an event (occurrence); its rooms have rows of their own in [`event_room_run`](event_room_run.md) (K226 (4)); never imported |
 | Depends on | content.event_definition, content.event_schedule; 14f content.zone_definition |
 
 ## 1. Sources
@@ -95,7 +95,7 @@ Columns marked "server: new" have no Rise counterpart; their status is `guessed`
 | Foreign key | event_run_event_id_schedule_number_fkey | (event_id, schedule_number) → content.event_schedule ON DELETE RESTRICT |  |
 | Foreign key | event_run_zone_id_fkey | zone_id → content.zone_definition ON DELETE RESTRICT | 14f (negative provisional ids allowed there); created by the cross-group migration game 0010 (ruling P64) |
 | Unique | event_run_event_id_schedule_number_planned_start_at_key | (event_id, schedule_number, planned_start_at) WHERE schedule_number IS NOT NULL | one run per occurrence, also after a crash |
-| Unique | event_run_event_run_id_event_id_key | (event_run_id, event_id) | target of the composite foreign key of character_event_room |
+| Unique | event_run_event_run_id_event_id_key | (event_run_id, event_id) | target of the composite foreign key of event_room_run |
 | Unique | event_run_exclusive_group_key | (exclusive_group) WHERE ended_at IS NULL AND exclusive_group IS NOT NULL | two exclusive events never run together |
 | Check | event_run_trigger_check | trigger IN ('schedule','admin','script') AND (trigger = 'schedule') = (schedule_number IS NOT NULL) |  |
 | Check | event_run_end_check | (ended_at IS NULL) = (end_reason IS NULL) AND (ended_at IS NULL OR started_at IS NULL OR ended_at >= started_at) |  |
@@ -110,8 +110,8 @@ Every column is NOT NULL unless the table in section 2 says otherwise.
 | # | Decision | Reason | Source |
 |---|---|---|---|
 | 1 | Persist runs, not participants | a run must not start twice after a crash and its state must be visible to the admin API; registrations and live scores are lost with the instance, as in Rise (BeaconEventList lives in memory) | SDK |
-| 2 | Boot closes open runs | at boot every row with ended_at NULL gets ended_at = boot time, end_reason server_stop, state Completed (10); rooms are not resumed (Rise rooms live only in memory). Then the schedules are evaluated (missed_start) and the characters of closed runs are sent home (character_event_room) | design |
-| 3 | Rows for dungeon rooms too | many concurrent runs of one event are normal (each party its own room); uniqueness applies only to scheduled occurrences and exclusive groups | DungeonsInfoDT, RoomSpamer |
+| 2 | The boot closes or resumes open runs, by module | a run whose event is attached to a zone or the server and whose end lies ahead keeps its open row and goes on (Sevenfold, hour-window bosses, lucky draw; a time boss without an end only while its start would still be made up for). Every other one gets `ended_at` = boot time, `end_reason` server_stop and state Completed (10); a lucky draw whose time has come is drawn first. Table: `crates/ro-game/src/world/event/restart.rs`. Then the schedules are evaluated (missed_start) | Phase 7 plan, D7 |
+| 3 | No rows for rooms (replaces "rows for dungeon rooms too") | a second room of one start would break the unique occurrence and the exclusive group. `room_id`, `room_unique_tag`, scores and winner stay empty for events with rooms | K226 (4) |
 
 ## 5. Open questions
 

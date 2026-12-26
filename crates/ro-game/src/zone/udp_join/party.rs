@@ -35,7 +35,11 @@ impl UdpSession {
     }
 
     /// One RPC on the own PlayerState, reliable as its catalog record says.
-    fn write_state_call<R: Rpc>(&mut self, rpc: &R, zone: &ZoneNet) -> Result<(), SessionError> {
+    pub(super) fn write_state_call<R: Rpc>(
+        &mut self,
+        rpc: &R,
+        zone: &ZoneNet,
+    ) -> Result<(), SessionError> {
         let reliable = R::INFO.reliable.unwrap_or(true);
         let wire = self.wire.clone();
         self.write_calls(ActorKey::State, reliable, zone, |ctx, w| {

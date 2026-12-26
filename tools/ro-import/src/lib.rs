@@ -10,6 +10,7 @@
 //! - [`diff`]: what changed in the client data between two snapshots (`diff`, K36)
 //! - [`drops`]: the drop copy into the operator tables and the report `drop_coverage` (K61, K79)
 //! - [`level_spawner`]: the seed of the 14h spawn and event tables from the level export (K64, K78)
+//! - [`local_values`]: event values the operator keeps outside the repository (K220 (4))
 //! - [`seed`]: the development row set of the game-server tables (K116)
 //! - [`game_server_rows`]: the game-server rows of a TOML file (`game-server-rows`, K116)
 
@@ -24,6 +25,7 @@ pub mod ident;
 mod import;
 mod json;
 pub mod level_spawner;
+pub mod local_values;
 pub mod mapping;
 mod paths;
 mod prepare;

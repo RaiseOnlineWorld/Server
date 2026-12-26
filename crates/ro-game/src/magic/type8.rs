@@ -137,19 +137,39 @@ impl Warp {
             Self::Forward | Self::Swap | Self::StepBack | Self::SwapMember => false,
         }
     }
+
+    /// Whether the warp joins its caster to another player, or brings one: Friend Teleport and the summons,
+    /// which an event zone refuses (K350).
+    fn reaches_another_player(self) -> bool {
+        match self {
+            Self::ToFriend
+            | Self::ToMember
+            | Self::BringMember
+            | Self::RecallParty
+            | Self::BringParty => true,
+            Self::ResurrectionPoint
+            | Self::Forward
+            | Self::Swap
+            | Self::StepBack
+            | Self::SwapMember => false,
+        }
+    }
 }
 
-/// Whether the instance's level allows teleport skills (`content.map_level_setting.is_teleport_skill`).
+/// Whether the instance runs a special event zone (`zone_definition.is_event_zone`): Friend Teleport and the
+/// summons are refused there and nowhere else (K350, the user's official play; the flag as the switch is
+/// guessed).
+fn in_event_zone(view: &InstanceView<'_>) -> bool {
+    view.zone().is_some_and(|zone| zone.is_event_zone)
+}
+
+/// Whether the level the instance serves allows teleport skills
+/// (`content.map_level_setting.is_teleport_skill`): its zone net's level, else its zone's default level
+/// ([`InstanceView::level_path`]; a zone may serve a level that is not its default, zone 18000's `L_SnowBall`).
 fn level_allows(view: &InstanceView<'_>) -> bool {
     let content = view.content();
-    content
-        .zones
-        .default_level(view.def().zone)
-        .is_none_or(|level| {
-            content
-                .level_rules
-                .allows_teleport_skills(&level.level_path)
-        })
+    view.level_path()
+        .is_none_or(|path| content.level_rules.allows_teleport_skills(path))
 }
 
 /// The unit vector of a facing `yaw_deg` on the ground plane (the AI's `atan2(y, x)` convention).
@@ -203,19 +223,6 @@ pub fn teleport_effects(unit: UnitRef, at: Vec3, now: std::time::Instant) -> Vec
     teleport_within_zone(unit, Placement::at(at), TeleportKind::Skill, now)
 }
 
-/// The level the instance's players stand in (K306; `Instance::player_level`): its zone net's level,
-/// else its zone's default level.
-fn player_level<'v>(view: &InstanceView<'v>) -> Option<&'v str> {
-    view.zone()
-        .map(|zone| zone.level_path.as_str())
-        .or_else(|| {
-            view.content()
-                .zones
-                .default_level(view.def().zone)
-                .map(|level| level.level_path.as_str())
-        })
-}
-
 /// Where a step of `who` from `from` to `to` lands (K306): a forward or backward warp, a dash
 /// ([`super::type18`]) or a portal's exit. A player stands on the layer under `to` nearest to its
 /// feet, within `reach_cm` of them (`GroundGrids::player_stepped`; the reach is the step's own
@@ -238,7 +245,7 @@ pub(super) fn grounded_step(
     let feet = from.z - view.half_height_cm(who);
     view.content()
         .ground
-        .player_stepped(player_level(view), to, feet, reach_cm)
+        .player_stepped(view.level_path(), to, feet, reach_cm)
         .ok_or(EffectRefusal::NoDestination)
 }
 
@@ -291,6 +298,9 @@ pub fn effects(
     let caster = inputs.caster;
     let view = inputs.view;
     if warp.leaves_the_place() && !level_allows(view) {
+        return Err(EffectRefusal::TeleportOff);
+    }
+    if warp.reaches_another_player() && in_event_zone(view) {
         return Err(EffectRefusal::TeleportOff);
     }
     let from = caster.unit.position;
@@ -389,11 +399,11 @@ pub(super) fn town_points(
     {
         return Err(EffectRefusal::TownWindow);
     }
-    let points: Vec<TownPoint> = content
-        .zones
-        .default_level(view.def().zone)
-        .map(|level| {
-            let (path, nation) = (&level.level_path, placed.player.nation);
+    // The level the instance runs, an event or rotation level too (Phase 4 audit C-7).
+    let points: Vec<TownPoint> = view
+        .level_path()
+        .map(|path| {
+            let nation = placed.player.nation;
             // The chosen point (K242 (4)), where this level has it; else the town.
             // K306: a point without ground under it is no destination.
             let chosen = placed
@@ -409,7 +419,10 @@ pub(super) fn town_points(
                 .filter(|points| !points.is_empty());
             chosen.unwrap_or_else(|| {
                 crate::teleport::floor::landing_disks(
-                    content.zones.town_points(path, nation),
+                    // K343: below the castle town's level cap, the nation's camp.
+                    content
+                        .zones
+                        .town_points_at(path, nation, placed.player.level),
                     content,
                 )
             })

@@ -245,6 +245,131 @@ The live client is 17.0.0 of 17 December 2026 ([open-rules.md](../research/web/2
 
 If the clan and the quests are not in the report, the snapshot or the type list is not the new client's.
 
+## This patch: 17.0.0 to 17.0.1
+
+Decision K339 (2026-12-25): prepare the move to the official 17.0.1 client. Its build id is `2026-12-23`, the date of the new program (`RiseOnline-Win64-Shipping.exe`, 96,463,264 bytes) and of the new game database (`pakchunk0-game.pak`). The launcher rewrote every `*_0_P` patch container on that day (214 files, 1.4 GB). The base containers of 17 December and `pakchunk0-sub.pak` are unchanged. The work is on branch `build/2026-12-23`.
+
+### State (2026-12-25, evening)
+
+| Step | State |
+|---|---|
+| 1 Name | `2026-12-23` |
+| 2 Type list | done: the object dump of 17.0.1 (UE5DumpUI, taken by the user in Dorion), kept outside the repository |
+| 3 Snapshot | done: `ro-uexport selftest` with the usmap of 17.0.1 (11 files equal over two runs; `CraftingExchangeAsset` and `MMOFishingArea` read right again), `heightmap`, `ro-gamedb export`, `ro-import ram-from-gamedb` (K340, [ro-gamedb.md](ro-gamedb.md) section 6), `ro-import snapshot --build 2026-12-23` (91 files; the snapshot's cross-check: 80 tables, 57,056 rows equal). Not read again: `enum-names.json` and `native-defaults.json` (they need a memory dump; K340 takes none). The export used those of 2026-12-17: no enum with numbered members changed, and the only native class with new members is `MMOFishingArea`, whose new members are UI (`InfoTitle`, `InfoWidgetClass` have no default) |
+| 4 Catalog layer | done from the object dump: call indexes (`cache-2026-12-23.json`, `derive_rpcs.py`), `net_field_count`, the posture width, the crafting start parameter, the FText of the fish message (below). Checksums and handles stay copied and `guessed`: the equal net caches say the replicated properties did not change, but no recording of 17.0.1 shows them yet |
+| 5 Report | done: [../phase-9/build-17.0.1-comparison.md](../phase-9/build-17.0.1-comparison.md) (the 5 MB report stays in `tmp/build-diff/`) |
+| 6 Work through | the Breaks list is dealt with (the comparison page). `ro-import check-mappings --build 2026-12-23`: 0 broken rules, 0 missing files. The content changes come in through the mappings at the import |
+| 7 Switch | done: the repository serves 2026-12-23 ("The switch" below) |
+| 8 to 10 | after the switch |
+
+### The call indexes: the social component moved, the character did not
+
+The object dump of the running 17.0.1 client (UE5DumpUI, 2026-12-25 15:47, kept outside the repository) was read with:
+
+```
+python tools/build-layer/make_cache.py <dump 17.0.1>.jsonl tools/build-layer/cache-2026-12-17.json --check
+python tools/build-layer/make_cache.py <dump 17.0.1>.jsonl tools/build-layer/cache-2026-12-23.json
+python tools/build-layer/derive_rpcs.py tools/build-layer/2026-12-23.toml
+```
+
+Of the 14 replicated classes, 13 have the same net cache as in 17.0.0. Their replicated properties are the same and in the same order, and so are their calls. **`SocialSystemComponent_C` has two net functions more: `Client_PossesRiverMessage` and `Server_PossesRiverSlot`** (owned by `SocialSystemNativeComponet`, with the non-net `OnPossesRiverMessage`; river fishing). The net cache numbers the net functions of a class by name. So 162 calls of the component move: those from index 47 (`Client_PremiumStateChange`) to the old 135 by one, and from the old 136 on by two. Among them:
+
+| Call | 17.0.0 | 17.0.1 |
+|---|---:|---:|
+| `Server_PossesObject` (gathering a node) | 135 | 136 |
+| `Server_PossesFishSlot` | 134 | 135 |
+| `Client_WacthFish` | 71 | 72 |
+| `Server_CraftingStart` | 87 | 88 |
+| `Server_RunCraftingExchange` | 141 | 143 |
+| `Client_CommandBan`, `Client_CommandUnBan` | 174, 177 | 176, 179 |
+
+A 17.0.1 client against a server with the 17.0.0 layer sends `Server_PossesObject` as 136. The server reads that as `Server_RecastSavedMagic`, so gathering does nothing (user, 2026-12-25: tomato, wormwood, oak tree). The server's own calls of the component also reach the client as the wrong function. The two new calls have no record in `catalog/udp/rpcs`: what they carry is not known (R-PROTO-1). `derive_rpcs.py` lists them under NO RECORD.
+
+The function `MMO_Native_Player` gained (751 → 752, RE peer) is `isCareerCrafting`, flags 0x14020401. It is not a net function, so the character's net cache (318) is unchanged; target select (Z) and Stunning Bolt work with 17.0.1. There is no change to "Z block": `ClientZblock` keeps its index. `MMOFishingArea` has three functions and three properties more (`InfoWidgetClass`, `InfoTitle`, `InfoLocalPlayer`). `CraftingExchangeAsset` has one property more, `AssetVersion` (int), and this is why the 17.0.0 usmap misreads them (next section).
+
+The layer: `udp/rpcs.toml` is written by `derive_rpcs.py` from `cache-2026-12-23.json` (status `verified`, the class net cache from the object dump; no recording of 17.0.1 yet). `tools/build-layer/2026-12-23.toml` holds no recorded calls and declares `MerchantProxy_C` derived, as for 2026-12-17. `udp/classes.toml` takes `net_field_count` 212 for the component. Checksums and handles stay the copied, `guessed` values until a recording of 17.0.1 shows them: the equal net caches say the replicated properties did not change.
+
+### The usmap of 17.0.0 does not fit 17.0.1 (resolved by the usmap of 17.0.1)
+
+`ro-uexport selftest --build 2026-12-23` was run with the usmap of 17.0.0 (`RiseOnline-Win64-Shipping-Ingame_17.usmap`) and `native-defaults-2026-12-17.json`. The containers mount with the same AES key (212 mounted, 1 not), and pinning passes. The level step stops: **197 placed actors lost their root component**, all of them `FishArea_C` (native class `MMOFishingArea`). This is section 5a of [ro-uexport.md](ro-uexport.md): the patch added properties to that native class. This fits the new fishing window of 17.0.1 and the two new UI packages `WBP_FishAreaInfo` and `WBP_FishDistributionRow`.
+
+A second native class is misread without an error: `CraftingExchangeAsset`. All 1,485 recipes and some other assets come out "changed" (1,554 data assets in all), with the values shifted by one slot. Example, `Exchanging/Alchemy/SmallHealthPotion`: `Description` moves into `FilterText`, `NeedWeight` 3 becomes 1023, and `NeedItemArray`, `RewardItemArray`, `cType`, `GainCraftingExp` and `SuccesTime` become null. The RE peer saw the same shift with cue4parse. The object dump of 17.0.1 shows why: `CraftingExchangeAsset` has one property more (`AssetVersion`, int), and `MMOFishingArea` has three more (`InfoWidgetClass`, `InfoTitle`, `InfoLocalPlayer`). With the usmap of 17.0.1 the export reads both right; the snapshot is taken with it.
+
+What the export with the old usmap shows anyway. These are the files whose classes did not shift: DataTables, quests and the added and removed packages. They agree with the RE peer's reading (`docs/phase-9/re-datatable-17.0.1-vs-17.0.0.md` on `phase-4-item`). They will be confirmed by the export with the new usmap:
+
+| File | Added | Changed | What |
+|---|---:|---:|---|
+| `pak_mmo_datatables.jsonl` | 0 | 4 | `DT_ArmorGroupData` +5 rows (1518301000 to 1518305000); `DT_QuestAssetDB` +2 rows (the two quests below); `DT_MountInfoDB` 19 rows, only `CharacterSocketData` (dropped by the mapping: rider pose); `DT_TeleportGateInfoDB` 20 rows, only `Name` (`ProteanKingdom` → `Protean Kingdom` and so on) |
+| `pak_quest_assets.jsonl` | 2 | 12 | new `Haddar/Kesme/HolyWeaponsI` and `Haggard/Kesme/HolyWeaponsI` (Holy Weapons I, level 75, kill 70018). `IsAutoCompleteQuest` set on `85Quest/CollectingMaterialsI`, `DefeatingEliteMonstersI` and `II`. `Q57_1_DriveBackThePoisonousRocks` (Lunaskar and Protean) now kills 91033 to 91036 (Lizard Dragon, Land of Despair) instead of 40048 (Cyclops). The other 6 are UI widgets |
+| `pak_data_assets.jsonl` | 35 | (see above) | 20 rods `Enhanced_BigRodLevel3_1..10` and `Enhanced_MiddleRodLevel2_1..10`; 10 level-2 gather objects (`domates2`, `havuc2`, `kabak2`, `limon2`, `BOS_ot2`, `sepet_2`, `kum33`, `copper2`, `tas52`, `tas62`); 3 spin board groups; the 2 fishing UI widgets |
+| `monster-info.jsonl` | 0 | 3 | `ai` of 2 monsters, `isTargetSelectDisabled` of 1 |
+| `worldmap-*` | | changed | not looked at further |
+
+### The game database: 17.0.1 against 17.0.0
+
+Both files were exported with `ro-gamedb`: the new `pakchunk0-game.pak`, and the deciphered 17.0.0 file the RE peer kept from 23 December 06:18 (`--plain`; same size, 8,936,448 bytes). There are 87 tables on both sides, with the same columns, and 80 tables are byte-equal. The 7 that differ:
+
+| Table | Change |
+|---|---|
+| `ITEMEXT_18`, `_19`, `_20`, `_21` | 68 rows: the class gear scores (`GearScoreWarrior`, `GearScoreRogue`, `GearScoreMage`, `GearScorePriest`) set to 0 for one or more classes (items 3101100xx, 3201100xx, 3301500xx, 3401100xx) |
+| `MAGIC` | skill 29961081: `TargetEffect` 603 → 801 |
+| `QUEST_MANAGER` | +2: 1831 (Haddar, NPC 80108, zone 3000) and 1832 (Hagard, NPC 80107, zone 4000), both `HolyWeaponsI`, kind 1, on |
+| `RATE_INFO_MONSTER` | −2: rows 4013 and 4014, monster 70037, items 608700000 and 609200000 |
+
+`ITEMBASE` is unchanged: the new rods are new data assets, not new items.
+
+The 81 `dump_ram_*` files of a snapshot come from a memory dump, and `ro-import snapshot` takes them only from a dump whose inventory names the snapshot's build. 80 of them are tables of this file (all except `MMOCraftInfoLevel_ExpLevel`). On 17.0.0 the two readings were equal for every shared table ([ro-gamedb.md](ro-gamedb.md) section 5).
+
+### Wire changes beyond the call numbers (from the object dump)
+
+| Change | In the catalog |
+|---|---|
+| `PlayerResHpType`: 13 values more (filling water 11 to 13, crafting 14 to 23), `_MAX` 24, so `m_bResHpType` takes 5 bits instead of 4 (docs/phase-4/enum-widths.md) | the base enum has them, `catalog/builds/2026-12-04/enums.toml` and `2026-12-17/enums.toml` remove them; `bits = 5` for `m_bResHpType` in the 2026-12-23 layer (a layer may set any value of an entry; no codegen change was needed) |
+| `Server_CraftingStart` sends `CraftingExchangeInfo` (an object of class `CraftingExchangeAsset`) | a parameter of the base (meaning guessed); removed in the older layers (`derive_rpcs.py` `removed_params` for 2026-12-17) |
+| `Client_PossesFishMessage.MessageFish` is an `FText` | `ftext_source` in the 2026-12-23 layer (`derive_rpcs.py` `param_types`): the official capture shows history Base, namespace `MMOFishingArea`, key `PossesPlayer_Log<NN>` (flags 8 and keys 09, 12, 13 proven; the other keys are guessed until the RE peer reads the `.locres`: the guessed-values register). `ro_protocol::ue::LocalizedText` builds the text for either build |
+| two new calls `Client_PossesRiverMessage` (FText, typed `ftext_source` like the fish message) and `Server_PossesRiverSlot` (an `MMORiverArea`) | records of the base, impl none, phase 8 |
+
+The development server kept 2026-12-17 while the user played 17.0.1. The branch `dev/p5-1701-social` carries the 17.0.1 forms in the 2026-12-17 catalog for a release of it: the social indexes, the posture width and the crafting parameter. It is a stopgap, never merged.
+
+### The patch notes in the snapshot (docs/research/web/2026-12-23-patch-17.0.1-check.md, its (c) rows)
+
+Counted in the snapshot of 2026-12-23 against that of 2026-12-17. The import takes all of these over:
+
+| Note | In the snapshot |
+|---|---|
+| Protean: fishing with Worm | all 21 `FishArea_C` of `L_ProteanKingdomNew` ask for 650007010 (Worm) |
+| Enhanced rods +1 to +10 | each of those areas lists 58 rods in `EquipItem` (38 before) |
+| Lunaskar chickens | `L_LunaskarKingdomNew` has 14 `Chicken*` spawners (none before) |
+| Remote turn-in | `IsAutoCompleteQuest` on `CollectingMaterialsI`, `DefeatingEliteMonstersI` and `II` |
+| Gathering spots | the root of 1,273 `ObjetRandomPoint_C` moved in the four REMAKE kingdoms (Protean 346, Lunaskar 275, Haddar 336, Hagard 316); Lunaskar has 12 fewer (585 → 573) |
+| Svaland, Abandoners Cave | `Slot17` +72.5 cm and `Slot19` +12.5 cm of `L_Svaland`; `Slot8_0..2` of `L_AbondenersCaveDungeon` moved and lowered to 20.3 cm; the ground grid of the cave changed too (`data/zones/2026-12-23`) |
+| Narun Tower gates | the 20 `GateGUID`s of `L_NarunTower` are in a level export for the first time, and all 20 equal the hand seed of `migrations/content/0280_narun_tower.sql` (P9-366: the GUIDs are now proven; positions not compared) |
+| Gate GUIDs of 6 levels | taken over by the import of `map_gate` |
+
+Open beyond this package:
+- Defeat Lizard Dragon (`Q57_1_DriveBackThePoisonousRocks`) needs zone 15000, Land of Despair, which has no level on our server (P9-334).
+- The ground test of P9-368 should take the two dungeons Svaland and Abandoners Cave in once their spawns open.
+- K341: done with the switch (below, item 7).
+
+### The switch (step 7), done on 2026-12-25
+
+1. `client_build = "2026-12-23"` and `quest_scripts_dir = "scripts/lua/quests-2026-12-23"` in `config/development.toml` and `config/production.toml`. The scripts are those of 2026-12-17 regenerated from the 2026-12-23 snapshot (`tools/quest-scripts/generate.py`): beyond comments, only the two `HolyWeaponsI` registrations differ.
+2. Generated code and protocol pages for 2026-12-23. The test literals of `ServerCraftingStartParams` carry the 17.0.1 parameter.
+3. The tests that follow the served build moved: `ro-server::config`, `boot` and `quest_scripts_real` (855 quests).
+4. `ro-import copy-drops`: build 2026-12-23 reads the chance file of 2026-12-17. The display lists are equal, but for monster 70037, which lost two rows that no chance names. `scripts/switch-build.ps1` knows the build (chance file, list chances 9004, quest scripts).
+5. No `build-2026-12-17` scope is needed: no golden decodes a 17.0.0 recording in a form that 17.0.1 changed. `ro-protocol::build17_golden` reads parameters of `ModularPlayerCharacter_C`, whose calls did not change; the posture width matters only for a property bunch, and no 17.0.0 bunch is a golden.
+6. Kept on 2026-12-17 on purpose (K272 (2) style), because their numbers need one heavy run of 2026-12-23 to be read and checked:
+   - `ro-content::load`, `creation_db`, `phase5_zones`;
+   - `ro-game::professions_real` (17.0.1 adds 20 rods and 10 gather objects), `zone_setup_db`;
+   - `ro-server::all_quests_17` (the 853 quests of 17.0.0);
+   - the `ro-import` group tests.
+
+   The snapshot of 2026-12-17 stays.
+7. K341: the full tests that read the installed client moved to 17.0.1. They build on Phase 8's K337 commit 8edee2909, cherry-picked here.
+   - `ro-gamedb` client database: build 2026-12-23. It checks our SHA-256 and the RE peer's copy `data/sqlite-extracted/pakchunk0-game-2026-12-23.decrypted.sqlite`, **which the peer still has to write**.
+   - `ro-uexport` heightmap and navmesh re-export: build 2026-12-23, against `data/zones/2026-12-23` and `data/navmesh/2026-12-23`.
+   - They read `RO_USMAP_PATH_2026_12_23`, else `RO_USMAP_PATH`: the local `.env` must name the usmap of 17.0.1.
+
 ## The single tools
 
 `ro-codegen diff --from <old> --to <new>` and `ro-import diff --from <old> --to <new>` print the bare differences of the catalog and of the snapshots, without danger, places in the code or the type list. Exit code 1 when something differs. They are for scripts and for looking at one part.

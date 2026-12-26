@@ -41,7 +41,7 @@ For each `Server_Character*ChangeRequest`: validate the target (name unique/vali
 
 Read from the cooked Blueprints `SocialSystemComponent`, `WBP_MasterHLM` and `dialog` (`m` = in-memory script offset of the ubergraph), the build's item data and Ghidra. No capture holds these calls.
 
-**Correction.** The parameters are those of `class-net-field-tables.json`: `Server_BuyBattlePoints(BPIndex: i32, pTarget: object)`, not `(amount, cost: int64)`; `Server_CharacterJobChangeRequest(NewCharacterClass: EPlayerClass)`; `Server_CharacterSkillTransferRequest()` without parameters. `Server_ExchangePremiumCoupon(ItemId, itemslot)`: `dialog.UsePremium` passes its `Item ID` and `Index`.
+**Correction.** The parameters are those of `class-net-field-tables.json`: `Server_BuyBattlePoints(BPIndex: i32, pTarget: object)`, not `(amount, cost: int64)`; `Server_CharacterJobChangeRequest(NewCharacterClass: EPlayerClass)`; `Server_CharacterSkillTransferRequest` without parameters. `Server_ExchangePremiumCoupon(ItemId, itemslot)`: `dialog.UsePremium` passes its `Item ID` and `Index`.
 
 ### Result codes and the client's texts
 
@@ -155,8 +155,8 @@ Skill quests per class (`content.skill_quest`): warrior 12, rogue 16, priest 20,
 - **Skill Transfer** (`Server_CharacterSkillTransferRequest`, no params) — **SETTLED by T34 (2026-12-22): it REPLACES the learned quest skills, it is NOT a point reset, and the client DOES use the returned list.** On result **code 0**, `Client_CharacterSkillTransferRequestResult` (`SocialSystemNativeComponet` vtable+0x720 = **0x1456C2F10**) copies the returned **i32 array over `MMO_Native_Player.SkillQuest` (+0x29A0)** — i.e. it overwrites the character's quest-learned skill set with the server's list. `LogSkillTransferInfo` holds **two i32 lists (`bSk` = before, `aSk` = after)** for the log. So the service swaps *which quest skills you have learned* (the server computes the new set and returns it), not a stat/skill-point refund. (My earlier "skill-point reset / result-list-ignored" reading was wrong on both counts — corrected here.)
 
 ## LIVE — authoritative char-service RPC param layouts (#2, read_functions, 2026-12-22)
-From `read_functions` on SocialSystemNativeComponet (@0x7FE8DDFC9E10):
-- **`Server_CharacterSkillTransferRequest()`** — no params (operates on the character's current skill set). Result: **`Client_CharacterSkillTransferRequestResult(iResultCode: int, ResultSkillQuestArr: Array)`** — confirms T34: the client copies `ResultSkillQuestArr` (the returned skill-quest id array) over `MMO_Native_Player.SkillQuest`. It's a REPLACE with the returned list, not a blind reset.
+From `read_functions` on SocialSystemNativeComponet:
+- **`Server_CharacterSkillTransferRequest`** — no params (operates on the character's current skill set). Result: **`Client_CharacterSkillTransferRequestResult(iResultCode: int, ResultSkillQuestArr: Array)`** — confirms T34: the client copies `ResultSkillQuestArr` (the returned skill-quest id array) over `MMO_Native_Player.SkillQuest`. It's a REPLACE with the returned list, not a blind reset.
 - **`Server_BuyBattlePoints(BPIndex: int, pTarget: MMO_Native_Player*)`** — the UFunction param is a plain `int` named `BPIndex`. Per T34's Blueprint read, the purchase-window buttons send the literal values **100 / 250 / 500** (not ordinals 0/1/2 — my earlier 0/1/2 mapping was an unsupported inference; the BP bytecode shows the amounts). Treat `BPIndex` as the battle-point amount. Result: **`OnClient_BuyBattlePointsStatus(iErrCode: int, iNewBP: int, NeedGold: FString)`** — note `NeedGold` is an **FString** (the gold price is sent as a string, i.e. a large/arbitrary-precision number), err codes 5=need gold / 3=need 0 BP.
 
 ## F8 — Battle Point price + BPIndex bytecode (2026-12-22)

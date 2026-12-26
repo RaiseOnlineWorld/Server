@@ -27,9 +27,10 @@ const STAMPED_LEVEL: u8 = 60;
 const UNDER_20: i64 = 20;
 const UNDER_10: i64 = 10;
 
-/// Whether a set-item trigger casts its skill: not built (G-P3-130). The apply asks it before it logs a
-/// fired trigger as unwired, and the skill matrix reads it ([`crate::audit`], K224). The triggers on
-/// damage given and taken (`item_set.cause_damage_skill_*`, `receive_damage_skill_*`) never fire at all.
+/// Whether a low-HP set-item trigger casts its skill: not built (G-P3-130). The apply asks it before it logs a
+/// fired trigger as unwired, and the skill matrix reads it ([`crate::audit`], K224). The procs on damage given
+/// and taken (`item_set.cause_damage_skill_*`, `receive_damage_skill_*`) fire since Phase 7 Task 38
+/// (`instance::triggers`, `set_procs_on_hit`); the matrix still shows every set's skill by this answer.
 pub fn casts_skill() -> bool {
     false
 }

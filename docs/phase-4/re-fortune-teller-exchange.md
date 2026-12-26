@@ -68,5 +68,5 @@ rows as the weighted pool and fill EXCHANGE_ITEM_GROUP.Droprate from the weight 
 the guessed rates in exchange_reward.md.
 
 Evidence: live read_class (Server_ExchangeItemRun, Client_ExchangeItemRunResult,
-EXCHANGE_ITEM_GROUP on trial-17 pid 13552) + decrypted DB RATE_INFO_EXCHANGE. Item ids/rates
+EXCHANGE_ITEM_GROUP on trial-17) + decrypted DB RATE_INFO_EXCHANGE. Item ids/rates
 are game data; no network addresses / player data / keys.

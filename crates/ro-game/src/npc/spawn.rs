@@ -1,11 +1,12 @@
 //! The spawn manager of an instance (plan Phase 3 Task 18): which bodies the level spawns, when,
 //! and where.
 //!
-//! **What spawns.** The points of the instance's level that Task 14's selection keeps
-//! ([`ro_content::SpawnTable::spawnable`], D-10 as ruled): the enabled `BP_SpawnerSlot_C` and
-//! `bossSpawner_C` points of the enabled level groups, each with the entries whose monster has
-//! combat values and times. Time bosses, hour-window bosses, towers, monuments, portals and dungeon
-//! slots never reach the manager (Phase 7, or listed only).
+//! **What spawns.** The points of the instance's level that the selection by zone, level and channel
+//! keeps ([`ro_content::SpawnTable::spawnable_for`], D-10 as ruled, G-P3-40): the enabled
+//! `BP_SpawnerSlot_C` and `bossSpawner_C` points of the enabled level groups, each with the entries
+//! whose monster has combat values and times. Time bosses, hour-window bosses, towers, monuments, portals and dungeon
+//! slots are not among them (Phase 7, or listed only). An event brings its own groups and takes them away
+//! again (`npc::attach`).
 //!
 //! **When.** [`SpawnManager::populate`] at instance start schedules the first spawns instead of
 //! spawning at once: a field slot's bodies `SpawnFirstDelayMs` after the start (15 s, Rise's
@@ -23,7 +24,7 @@
 //! Every draw comes from the instance's seeded RNG (R-ARCH-8) at instance start or in the apply
 //! phase; compute only reads (R-ARCH-2).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::time::Instant;
 
 use glam::Vec3;
@@ -31,9 +32,10 @@ use ro_content::{
     Content, CountKey, MechanicSettings, MsKey, SpawnEntryDef, SpawnPointDef, SpawnPointId,
     SpawnerClass,
 };
-use ro_util::NpcId;
+use ro_util::{NpcId, ZoneId};
 use slotmap::SecondaryMap;
 
+use super::attach::Attachment;
 use super::boss::{self, BossStart};
 use super::placement;
 use super::queue::{Body, Wake, WakeQueue};
@@ -81,7 +83,14 @@ pub struct SpawnManager {
     pub(super) global_main_zone: bool,
     config: Option<NpcConfig>,
     pub(super) settings: Option<SpawnSettings>,
-    /// The level's spawnable points, each with its spawnable entries.
+    /// The level the manager was populated for; empty before.
+    pub(super) level_path: String,
+    /// The groups that spawn now, by code; a group that is not here respawns nothing (`npc::attach`).
+    pub(super) groups: BTreeMap<String, Attachment>,
+    /// When each point of an hour window may spawn again.
+    pub(super) window_waits: BTreeMap<usize, Instant>,
+    /// The spawnable points of the level and of every group an event ever brought, each with its
+    /// spawnable entries. A point is never removed, so a body's position in the list stays valid.
     pub(super) points: Vec<SpawnPointDef>,
     pub(super) by_id: HashMap<SpawnPointId, usize>,
     pub(super) queue: WakeQueue,
@@ -114,6 +123,9 @@ impl SpawnManager {
             global_main_zone: false,
             config: None,
             settings: None,
+            level_path: String::new(),
+            groups: BTreeMap::new(),
+            window_waits: BTreeMap::new(),
             points: Vec::new(),
             by_id: HashMap::new(),
             queue: WakeQueue::default(),
@@ -146,11 +158,13 @@ impl SpawnManager {
         }
     }
 
-    /// Schedules the first spawns of `level_path` at instance start `now` (see the module docs) and
-    /// returns the spawns that happen at once (dungeon bosses), for the caller to apply now. Warns
+    /// Schedules the first spawns of `level_path` at instance start `now` (see the module docs), of the
+    /// groups `zone` spawns there on the manager's channel, and returns the spawns that happen at once
+    /// (dungeon bosses), for the caller to apply now. Warns
     /// when the bodies counted exceed `[npc] max_per_instance` or the actor ids of spawned NPCs.
     pub fn populate(
         &mut self,
+        zone: ZoneId,
         level_path: &str,
         content: &Content,
         rng: &mut impl rand::Rng,
@@ -158,9 +172,23 @@ impl SpawnManager {
     ) -> Vec<Effect> {
         let settings = SpawnSettings::from_mechanics(&content.mechanics);
         self.settings = Some(settings);
-        let Some(level) = content
+        level_path.clone_into(&mut self.level_path);
+        let elsewhere = content
             .spawns
-            .spawnable_level(level_path, &content.npc_stats)
+            .groups_elsewhere(zone, level_path, self.channel);
+        if !elsewhere.is_empty() {
+            tracing::info!(
+                level_path,
+                zone_id = zone.0,
+                channel = self.channel,
+                groups = ?elsewhere,
+                "spawn groups of other zones or channels left out"
+            );
+        }
+        let Some(level) =
+            content
+                .spawns
+                .spawnable_for(zone, level_path, self.channel, &content.npc_stats)
         else {
             tracing::info!(level_path, "level has no spawn point: no NPC spawns");
             return Vec::new();
@@ -171,6 +199,11 @@ impl SpawnManager {
             .iter()
             .enumerate()
             .map(|(index, point)| (point.id.clone(), index))
+            .collect();
+        self.groups = self
+            .points
+            .iter()
+            .map(|point| (point.group.code.clone(), Attachment::LEVEL))
             .collect();
         let mut at_once = Vec::new();
         let mut bodies: u64 = 0;
@@ -215,7 +248,7 @@ impl SpawnManager {
         clippy::too_many_arguments,
         reason = "one body's schedule: slot, class, entry, settings, rng, time and the at-once list"
     )]
-    fn schedule_first(
+    pub(super) fn schedule_first(
         &mut self,
         point: usize,
         entry_index: u16,
@@ -390,6 +423,11 @@ impl SpawnManager {
             .map(|location| location.placement.location_cm)
             .min_by(|a, b| distance(*a).total_cmp(&distance(*b)));
         Some(nearest.unwrap_or(def.placement.location_cm))
+    }
+
+    /// The point `id`, if this instance spawns it.
+    pub(crate) fn point_of(&self, id: &SpawnPointId) -> Option<&SpawnPointDef> {
+        self.points.get(*self.by_id.get(id)?)
     }
 
     /// The channel the manager rolls for.

@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.bingo_event_id, r.row_number,\n                  (extract(epoch FROM r.rewarded_at) * 1000000)::bigint AS \"rewarded_us!\"\n           FROM game.account_bingo_ticket t\n           JOIN game.account_bingo_row r USING (bingo_ticket_id)\n           WHERE t.account_id = $1 AND r.rewarded_at IS NOT NULL\n           ORDER BY t.bingo_event_id, r.row_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "bingo_event_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.account_bingo_ticket",
+            "name": "bingo_event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "row_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.account_bingo_row",
+            "name": "row_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "rewarded_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "973945cf100af60ff2aafb048d64c671619f50cad992cb062d7d1e148f424f35"
+}

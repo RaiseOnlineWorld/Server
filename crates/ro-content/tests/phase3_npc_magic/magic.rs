@@ -351,6 +351,52 @@ async fn magic_triggers_and_skill_pages_load() {
     assert!(c.skill_tree.page(1).is_empty());
 }
 
+/// A set's proc that names a pool casts one of its skills, drawn by the shares in the stored order
+/// (`docs/phase-9/re-p7-t38-followup2-trigger-pools.md`).
+#[tokio::test]
+async fn trigger_pools_load_in_position_order() {
+    let db = empty().await;
+    let pool = db.pool();
+    exec(
+        pool,
+        "INSERT INTO content.trigger_skill_pool VALUES (4, 'Pool 4'); \
+         INSERT INTO content.trigger_skill_pool_skill VALUES (4, 1, 30028726, 5000), (4, 0, 30028714, 5000);",
+    )
+    .await;
+    let c = load_content(pool).await.unwrap();
+    assert_eq!(c.counts().trigger_pools, 1);
+    let pools = &c.trigger_pools;
+    assert_eq!(pools.total(ro_content::TriggerPoolId(4)), Some(10_000));
+    assert_eq!(
+        [5_000, 5_001].map(|roll| pools.pick(ro_content::TriggerPoolId(4), roll)),
+        [Some(MagicId(30_028_714)), Some(MagicId(30_028_726))]
+    );
+}
+
+#[tokio::test]
+async fn a_negative_pool_share_stops_the_boot() {
+    let db = empty().await;
+    let pool = db.pool();
+    exec(
+        pool,
+        "INSERT INTO content.trigger_skill_pool VALUES (4, 'Pool 4'); \
+         INSERT INTO content.trigger_skill_pool_skill VALUES (4, 0, 30028714, -1);",
+    )
+    .await;
+    let err = load_content(pool).await.unwrap_err();
+    assert!(
+        matches!(
+            err,
+            ContentError::InvalidValue {
+                table: "trigger_skill_pool_skill",
+                column: "trigger_rate",
+                ..
+            }
+        ),
+        "{err}"
+    );
+}
+
 #[tokio::test]
 async fn skill_points_beyond_their_type_stop_the_boot() {
     // A class skill whose required points do not fit the points counter must not read as "needs no

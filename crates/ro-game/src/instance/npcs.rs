@@ -39,9 +39,13 @@ impl Instance {
         let now = self.clock.now();
         let global_main_zone = self.is_global_main_zone();
         self.spawns = SpawnManager::new(self.def.channel, global_main_zone, actor_ids, config);
-        let mut effects = self
-            .spawns
-            .populate(&level.level_path, &content, &mut self.rng, now);
+        let mut effects = self.spawns.populate(
+            self.def.zone,
+            &level.level_path,
+            &content,
+            &mut self.rng,
+            now,
+        );
         self.report_monsters_without_attack_delay();
         self.tick_at = now;
         self.apply(&mut effects);
@@ -156,12 +160,16 @@ impl Instance {
             }
             Err(BodyRefused::NoCombatValues) => {
                 tracing::warn!(point = %point, npc_id = npc.0, "npc without combat values: not spawned");
+                self.dungeon_body_gone(point);
             }
-            Err(BodyRefused::NoActorId) => tracing::warn!(
-                point = %point,
-                npc_id = npc.0,
-                "no actor id left for a spawned npc: not spawned"
-            ),
+            Err(BodyRefused::NoActorId) => {
+                tracing::warn!(
+                    point = %point,
+                    npc_id = npc.0,
+                    "no actor id left for a spawned npc: not spawned"
+                );
+                self.dungeon_body_gone(point);
+            }
         }
     }
 
@@ -433,6 +441,11 @@ impl Instance {
                 self.kill_passive(killer);
             }
             self.npc_death_notify(key);
+            let by = match killer {
+                Some(UnitRef::Player(id)) => Some(id),
+                _ => owner,
+            };
+            self.event_unit_died(key, by);
             self.apply_effect(Effect::KillCredit {
                 npc: key,
                 template,

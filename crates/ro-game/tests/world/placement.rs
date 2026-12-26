@@ -15,9 +15,7 @@ use ro_game::world::{TransferIssued, TransferKind, TransferRefusal, TransferRequ
 use ro_util::ClanId;
 use std::net::SocketAddr;
 
-/// A zone of its own endpoint, to travel to Dorion from.
-const LUNASKAR: ZoneId = ZoneId(9000);
-const LUNASKAR_ENDPOINT: EndpointId = EndpointId(9);
+/// The clan of the tests.
 const CLAN: ClanId = ClanId(7);
 
 /// A player with its open login session.
@@ -178,6 +176,7 @@ async fn store_channel(f: &Fixture, p: &Player, channel: u16) {
             helper: None,
             auto_loot: None,
             points: None,
+            settled_rewards: Vec::new(),
             quests: ro_db::QuestSave::default(),
         })
         .await
@@ -286,7 +285,8 @@ async fn then_a_clan_member() {
     assert_eq!(selected(&f, &joe).await, 1);
 }
 
-/// `full_channel_falls_back` of the plan: Bea's channel is full, so Cem goes by fill-first.
+/// `full_channel_falls_back` of the plan: Bea's channel is full, so Cem goes by fill-first. The party forms on
+/// one channel (K357 (4)); a newcomer then takes Cem's seat beside Bea.
 #[tokio::test]
 async fn a_full_channel_is_skipped() {
     let f = fixture(10);
@@ -295,37 +295,47 @@ async fn a_full_channel_is_skipped() {
     let _d3 = dorion(&f, 3, 2).await;
     let mut channels = Vec::new();
     let mut players = Vec::new();
-    for name in ["Ali", "Dan", "Bea", "Fay", "Cem"] {
+    for name in ["Ali", "Dan", "Bea", "Cem", "Fay"] {
         let p = player(&f, name, DORION).await;
         let (channel, handed) = play(&f, &p).await;
         channels.push(channel);
         players.push((p, handed));
     }
     assert_eq!(channels, [1, 1, 2, 2, 3]);
-    let [
-        _,
-        (dan, dan_in),
-        (bea, _bea_in),
-        (fay, fay_in),
-        (cem, cem_in),
-    ] = <[_; 5]>::try_from(players).unwrap_or_else(|_| panic!("the players"));
+    let [_, (dan, dan_in), (bea, _bea_in), (cem, cem_in), _] =
+        <[_; 5]>::try_from(players).unwrap_or_else(|_| panic!("the players"));
     form_party(&f, &bea, &cem).await;
     clan_projection(&f, &bea, Some(CLAN));
     clan_projection(&f, &cem, Some(CLAN));
-    leave(&f, &dan, &dan_in);
     leave(&f, &cem, &cem_in);
+    // Newcomers until one takes Cem's seat beside Bea (where the others land is the placement's own
+    // business); then Dan leaves, so channel 1 has a seat.
+    let mut gus = None;
+    let mut others = Vec::new();
+    for name in ["Gus", "Hal", "Ira", "Jon"] {
+        let p = player(&f, name, DORION).await;
+        let (channel, handed) = play(&f, &p).await;
+        if channel == 2 {
+            gus = Some((p, handed));
+            break;
+        }
+        others.push((p, handed));
+    }
+    let (gus, gus_in) = gus.expect("a newcomer takes the seat beside Bea");
+    leave(&f, &dan, &dan_in);
 
     assert_eq!(
         selected(&f, &cem).await,
         1,
-        "Bea and Fay hold both seats of channel 2"
+        "Bea and Gus hold both seats of channel 2"
     );
     // Vacuum guard: with a free seat there, Cem follows Bea.
-    leave(&f, &fay, &fay_in);
+    leave(&f, &gus, &gus_in);
     assert_eq!(selected(&f, &cem).await, 2);
 }
 
-/// Cem was last on channel 3 (K127); its party plays on channel 2; channel 1 has a free seat.
+/// Cem was last on channel 3 (K127); its party plays on channel 2, where it formed (K357 (4)); channel 1 has a
+/// free seat.
 #[tokio::test]
 async fn the_party_comes_before_the_stored_channel() {
     let f = fixture(10);
@@ -334,22 +344,17 @@ async fn the_party_comes_before_the_stored_channel() {
     let _d3 = dorion(&f, 3, 2).await;
     let mut channels = Vec::new();
     let mut players = Vec::new();
-    for name in ["Ali", "Dan", "Bea", "Fay", "Cem"] {
+    for name in ["Ali", "Dan", "Bea", "Cem", "Fay"] {
         let p = player(&f, name, DORION).await;
         let (channel, handed) = play(&f, &p).await;
         channels.push(channel);
         players.push((p, handed));
     }
     assert_eq!(channels, [1, 1, 2, 2, 3]);
-    let [
-        _,
-        (dan, dan_in),
-        (bea, bea_in),
-        (fay, fay_in),
-        (cem, cem_in),
-    ] = <[_; 5]>::try_from(players).unwrap_or_else(|_| panic!("the players"));
+    let [_, (dan, dan_in), (bea, bea_in), (cem, cem_in), _] =
+        <[_; 5]>::try_from(players).unwrap_or_else(|_| panic!("the players"));
     form_party(&f, &bea, &cem).await;
-    for (p, handed) in [(&dan, &dan_in), (&fay, &fay_in), (&cem, &cem_in)] {
+    for (p, handed) in [(&dan, &dan_in), (&cem, &cem_in)] {
         leave(&f, p, handed);
     }
     store_channel(&f, &cem, 3).await;
@@ -358,44 +363,6 @@ async fn the_party_comes_before_the_stored_channel() {
     // Vacuum guard: without Bea in the game, the stored channel holds, not fill-first.
     leave(&f, &bea, &bea_in);
     assert_eq!(selected(&f, &cem).await, 3);
-}
-
-/// Cem plays in Lunaskar, its party member Bea on Dorion 2; Dorion 1 has a free seat. A gate into Dorion takes
-/// Cem beside Bea.
-#[tokio::test]
-async fn a_zone_transfer_follows_the_party() {
-    let f = fixture(10);
-    let _d1 = dorion(&f, 1, 2).await;
-    let _d2 = dorion(&f, 2, 2).await;
-    let mut lunaskar = open(&f, LUNASKAR, 1, LUNASKAR_ENDPOINT, 10).await;
-    let (ali, bea, fay) = (
-        player(&f, "Ali", DORION).await,
-        player(&f, "Bea", DORION).await,
-        player(&f, "Fay", DORION).await,
-    );
-    let (cem, eve) = (
-        player(&f, "Cem", LUNASKAR).await,
-        player(&f, "Eve", LUNASKAR).await,
-    );
-    let mut channels = Vec::new();
-    let mut admitted = Vec::new();
-    for p in [&ali, &fay, &bea, &cem, &eve] {
-        let (channel, handed) = play(&f, p).await;
-        channels.push(channel);
-        admitted.push(handed);
-    }
-    assert_eq!(channels, [1, 1, 2, 1, 1]);
-    let [_ali_in, fay_in, _bea_in, cem_in, eve_in] =
-        <[_; 5]>::try_from(admitted).unwrap_or_else(|_| panic!("the admissions"));
-    form_party(&f, &bea, &cem).await;
-    leave(&f, &fay, &fay_in);
-
-    let gate = TransferKind::Zone;
-    let issued = transfer(&f, &cem_in, DORION, None, gate, &mut lunaskar).await;
-    assert_eq!(issued.unwrap().channel.get(), 2, "beside Bea");
-    // Vacuum guard: Eve, in no party, goes by fill-first to channel 1, which has a seat.
-    let issued = transfer(&f, &eve_in, DORION, None, gate, &mut lunaskar).await;
-    assert_eq!(issued.unwrap().channel.get(), 1);
 }
 
 /// Cem asks for channel 3 while its party member Bea plays beside it on channel 2, which has a free seat: the

@@ -345,6 +345,16 @@ impl Instance {
             return;
         };
         let character = placed.player.character;
+        if placed.player.rewards.has_battle_points() {
+            // The payment writes the points earned so far without the rewards they came from: a save that marks
+            // those delivered goes first (Phase 7 Task 7).
+            let joined_at = placed.conn.as_ref().map(|conn| conn.joined_at);
+            let in_game = joined_at.map_or(std::time::Duration::ZERO, |at| {
+                self.tick_at.saturating_duration_since(at)
+            });
+            let snapshot = placed.player.snapshot_after(in_game, None);
+            super::tick::queue_snapshot(&self.persist, placed, snapshot, Some(period));
+        }
         self.next_txn_id = self.next_txn_id.saturating_add(1);
         let txn_id = TxnId(self.next_txn_id);
         let mut txn = ItemTxn::without_items(

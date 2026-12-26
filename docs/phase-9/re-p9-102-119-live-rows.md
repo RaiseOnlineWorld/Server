@@ -1,6 +1,6 @@
-# Phase-9 P9-102 / 104 / 105 / 109 / 110 / 119 — open RE(live) rows (2026-12-24)
+# Phase-9 P9-102 / 104 / 105 / 109 / 110 / 119 — open RE rows (2026-12-24)
 
-Resolved from live reflection on the running client (pid 21556, OUR dev server) + the peer catalog + the
+Resolved from live reflection on the running client + the peer catalog + the
 build-17 SDK. No player data, no dev-DB write, no live item consumed.
 
 ## P9-102 (C1) — fishing rod slot  ✅
@@ -10,7 +10,7 @@ expected 6. The fishing **stance** and the **fish shown at the bite** are animat
 live fishing session shows (montage + a server bite notify) → capture-confirmable; the slot (6) is pinned.
 
 ## P9-104 (C3) — Magic Puppet + ROW Assistant Farm premium: remaining time, records, 2nd client  ✅
-- The Magic Puppet HUD widget class is **`AutomaticAttack_C`** (live). Its "balance"/"balanceleft" RichText
+- The Magic Puppet HUD widget class is **`AutomaticAttack_C`**. Its "balance"/"balanceleft" RichText
   blocks show the helper's remaining time.
 - The helper state is **`MMO_Native_Player::IsPlayerHelper` (bool @0x1050)** — "the player runs the player
   helper (ROW Assistant)".
@@ -20,7 +20,7 @@ live fishing session shows (montage + a server bite notify) → capture-confirma
   `premium_begin`(FDateTime strings, server UTC+3, start of the daily period), and
   **`helper_free_current_minutes`(i32) = "Daily free Auto-Attack time left"** (plus the premium-minutes field
   following). This is the HUD "remaining time".
-- The flag update is **`ChangePlayerHelper`** (UDP RPC, native 0x7FE8DE4F7958 / code 0x14555FCF0); it calls the
+- The flag update is **`ChangePlayerHelper`** (UDP RPC, native / code 0x14555FCF0); it calls the
   TCP writer (0x1457B2B00) but that `actor_player_helper_flag_update` **returns at once unless server setting
   0x14C48F1EA is on** and is **not sent by the official server**.
 - **What a second client sees (G-P4-132):** the **UDP `ChangePlayerHelper` + `IsPlayerHelper`** replication —
@@ -44,7 +44,7 @@ The five build-17.0.0 RE deliverables and their status:
    reflection + the minimal-rights `scripts/minidump_full.py` substitute (dumps hold login data, kept off git).
 4. **does the old AES key open the new paks** — ✅ **yes for CUE4Parse** (retoc no) — the key still unpacks the
    build-17 paks (used for every offline kismet/table export this session).
-5. **what the new client needs to reach our server** — ✅ it reaches our server now (in-world, pid 21556):
+5. **what the new client needs to reach our server** — ✅ it reaches our server now (in-world):
    UE network version 508 (UE 5.08) + the build-3794 NetworkChecksum + the login/handshake shim.
 ⇒ 4 of 5 done; #3 is a deliberate skip (user preference; equivalent data via live reflection).
 
@@ -69,5 +69,5 @@ Rows ticked: P9-102 (slot 6 WeaponRight), P9-104 (AutomaticAttack_C + 0x83 playe
 helper_free_current_minutes + UDP ChangePlayerHelper/IsPlayerHelper for observers), P9-105 (inventory item
 record carries remaining uses), P9-109 (4/5 deliverables done; dumps skipped by choice), P9-110 (yes, via
 ClinetNewAcceptQuest struct), P9-119 (RecoveryIsInitItemRecovery carries a JsonObject). Evidence: live enums/
-UFunctions (pid 21556, our dev server) + peer catalog (0x83 player_helper) + SDK. No player data, no network
+UFunctions + peer catalog (0x83 player_helper) + SDK. No player data, no network
 addresses, no keys.

@@ -5,6 +5,10 @@
 //! switch row stands for one registration (quest, type, NPC, zone) and wins over it: `is_offered`
 //! true makes it count whatever its status is, or without any; false takes it away. A delivery that
 //! is switched on takes its disabled end registration with it.
+//!
+//! **Switched off after the accept** (K330 (2)): a quest that the official data or a switch row no longer
+//! offers is still turned in where it would end, so a player who took it before keeps a way to finish it;
+//! new accepts stay closed. Only an end row switched off takes an end away.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -108,6 +112,9 @@ pub(super) struct Offers {
     /// entry of the NPC.
     starts: BTreeMap<(NpcId, ZoneBase), Vec<QuestId>>,
     ends: BTreeSet<(QuestId, NpcId, ZoneBase)>,
+    /// The ends of the quests that are switched off, by their status or by a switch row: only an accepted
+    /// quest is turned in there (K330 (2)).
+    former_ends: BTreeSet<(QuestId, NpcId, ZoneBase)>,
     offered: BTreeSet<QuestId>,
     wheel_solo: Vec<QuestId>,
     wheel_party: Vec<QuestId>,
@@ -189,6 +196,7 @@ impl Offers {
                 offers.ends.insert((row.quest, npc, row.zone));
             }
         }
+        offers.former_ends = former_ends(quests, never, registrations, switches);
         for switch in switches {
             if let (RegistrationType::End, Some(npc)) = (switch.kind, switch.npc)
                 && quests
@@ -198,11 +206,13 @@ impl Offers {
                 let end = (switch.quest, npc, switch.zone);
                 if !switch.is_offered {
                     offers.ends.remove(&end);
+                    offers.former_ends.remove(&end);
                 } else if offers.offered.contains(&switch.quest) {
                     offers.ends.insert(end);
                 }
             }
         }
+        offers.former_ends.retain(|end| !offers.ends.contains(end));
         offers.spread_every_zone();
         offers
     }
@@ -239,7 +249,10 @@ impl Offers {
     pub(super) fn ends(&self, quest: QuestId, npc: NpcId, zone: ZoneId) -> bool {
         [ZoneBase::of(zone), ZoneBase::EVERY_ZONE]
             .into_iter()
-            .any(|base| self.ends.contains(&(quest, npc, base)))
+            .any(|base| {
+                let end = (quest, npc, base);
+                self.ends.contains(&end) || self.former_ends.contains(&end)
+            })
     }
 
     /// The NPCs that start `quest`, with their zones.
@@ -279,6 +292,36 @@ impl Offers {
             &self.wheel_solo
         }
     }
+}
+
+/// Where the quests would end if they were all switched on (K330 (2)): the starting NPC of an ordinary quest,
+/// the end row of a delivery, of every row for every server whatever its status, and of every start a switch
+/// row takes away. A quest of `never` or without data ends nowhere.
+fn former_ends(
+    quests: &BTreeMap<QuestId, Quest>,
+    never: &BTreeSet<QuestId>,
+    registrations: &[QuestRegistration],
+    switches: &[QuestSwitch],
+) -> BTreeSet<(QuestId, NpcId, ZoneBase)> {
+    let rows = registrations
+        .iter()
+        .filter(|row| row.is_every_server)
+        .map(|row| (row.kind, row.npc, row.zone, row.quest));
+    let switched_off = switches
+        .iter()
+        .filter(|switch| !switch.is_offered && switch.kind == RegistrationType::Start)
+        .map(|switch| (switch.kind, switch.npc, switch.zone, switch.quest));
+    rows.chain(switched_off)
+        .filter_map(|(kind, npc, zone, quest)| {
+            let delivery = quests.get(&quest)?.ends_at_other_npc;
+            let ends_here = match kind {
+                RegistrationType::Start => !delivery,
+                RegistrationType::End => delivery,
+                _ => false,
+            };
+            (ends_here && !never.contains(&quest)).then_some((quest, npc?, zone))
+        })
+        .collect()
 }
 
 /// The rows that switch something on and do nothing: they name a quest without data or one that is

@@ -219,6 +219,9 @@ pub enum SocialRefusal {
     /// The clan has no such ally.
     #[error("no such ally")]
     NoAlly,
+    /// A castle war runs: no alliance changes until it ends (Phase 6 T13, B-2).
+    #[error("a castle war runs")]
+    CastleWarRuns,
     /// Nothing is being built there.
     #[error("nothing is being built there")]
     NothingBuilt,
@@ -313,6 +316,8 @@ impl SocialRefusal {
             Self::NotALeader => "This player does not lead a clan.",
             Self::AllyWaits => "A clan must wait 7 days after an alliance.",
             Self::NoAlly => "Your clan has no such ally.",
+            // Our own words: no official text is known (guessed).
+            Self::CastleWarRuns => "Alliances cannot change while the castle war runs.",
             Self::NothingBuilt => "Nothing is being built there.",
             Self::SpeedUpLimit => "This construction cannot be shortened that much.",
             Self::BankNotOpen => "Open the Clan Bank first.",

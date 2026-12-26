@@ -206,7 +206,10 @@ impl NavMesh {
     }
 
     /// The polygon the line goes on in after leaving `polygon` at the share `leaves`. Through a
-    /// corner the line leaves over two edges at once; either may have the link.
+    /// corner the line leaves over two edges at once; either may have the link. Near a corner both
+    /// edges fall within the slack, and the one the line crosses first is taken: the other one's
+    /// neighbour does not hold the line beyond the corner (proptest seed fdad1879 of
+    /// `a_walk_agrees_with_the_squares_it_crosses`).
     fn next_polygon(
         &self,
         polygon: PolyRef,
@@ -215,14 +218,18 @@ impl NavMesh {
         leaves: f64,
     ) -> Option<PolyRef> {
         let at = start + way * leaves;
-        self.portals(polygon).find_map(|portal| {
-            // The body leaves over the portal's edge from its right end to its left end.
-            let (from, to) = (portal.right.truncate(), portal.left.truncate());
-            let crossed = crossing(from, to, start, way)?;
-            let along = (at - from).dot(to - from) / from.distance_squared(to);
-            let open = -SHARE_SLACK..=1.0 + SHARE_SLACK;
-            (crossed <= leaves + SHARE_SLACK && open.contains(&along)).then_some(portal.target)
-        })
+        self.portals(polygon)
+            .filter_map(|portal| {
+                // The body leaves over the portal's edge from its right end to its left end.
+                let (from, to) = (portal.right.truncate(), portal.left.truncate());
+                let crossed = crossing(from, to, start, way)?;
+                let along = (at - from).dot(to - from) / from.distance_squared(to);
+                let open = -SHARE_SLACK..=1.0 + SHARE_SLACK;
+                (crossed <= leaves + SHARE_SLACK && open.contains(&along))
+                    .then_some((crossed, portal.target))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, target)| target)
     }
 
     fn column(&self, x: f64) -> Option<i32> {

@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.spawn_group (spawn_group_code, level_path, description, channel_number, maximum_channel_number, is_enabled, row_status, row_basis) SELECT * FROM UNNEST($1::text[], $2::text[], $3::text[], $4::smallint[], $5::smallint[], $6::boolean[], $7::text[], $8::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Int2Array",
+        "Int2Array",
+        "BoolArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7959dffef504fd43d5971e5446b33901a2cb29ebdd66f44aa6d46c4a5dc6a8bd"
+}

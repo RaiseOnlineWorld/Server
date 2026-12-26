@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.king_election\n             (nation, nomination_starts_at, voting_starts_at, counting_starts_at, reign_starts_at, reign_ends_at)\n         VALUES ($1, TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond',\n                     TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond',\n                     TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond',\n                     TIMESTAMPTZ 'epoch' + $5::int8 * INTERVAL '1 microsecond',\n                     TIMESTAMPTZ 'epoch' + $6::int8 * INTERVAL '1 microsecond')\n         ON CONFLICT DO NOTHING\n         RETURNING king_election_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "king_election_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.king_election",
+            "name": "king_election_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d99af531ee10f61048b4421f7975b89433a2f6e1e491a910e92f8d5d35960899"
+}

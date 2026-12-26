@@ -89,6 +89,8 @@ Every turn in the recording of 2026-12-22 whose node was in view (the premium of
 | Oak, first run | Common Axe, 0 % | 12 | 5 | 6.58 | 82 % | class 5, Craft premium 50, and about 27 not seen |
 | Oak, second run | the same | 12 | 1 | 7.94 | 51 % | class 5, premium 50 (7.74 s); the unseen part is gone, as when a food runs out |
 
+**K269 (2) against these rows (Phase 5 close audit C-2):** the server adds a tool's row of `GATHERING_TOOLBONUS` to its own bonus. The two sickles above hold the same number in both tables, so the sum gives 40 % (11.43 s) for the tomato and 76 % (3.10 s with the Craft premium) for the asparagus, against the 13.40 s and 3.73 s timed. K322 (2026-12-25) keeps the sum until more timed recordings with upgraded tools (a Phase 9 recording row); a reading that fits both is that the row replaces the tool's own bonus.
+
 The first three rows need no unknown and rule the other readings out. Without the doubling no bonus explains the tomato: 13.4 s is more than its whole `DropTime`. With the doubling for everybody the zebra would take 20 s. The class defaults (6 and 5 for the tomato) fit nothing. The last three rows only agree with the model; food, scrolls, sets, runes, titles and awakening add to the sum there. The first turn is not shorter than the others (12 runs). The stance and the clock of the turn begin together; there is no second stage.
 
 ## 1e. The items of a node: the repetition in the list is the chance
@@ -134,7 +136,7 @@ So a turn costs **6, now and then 7**. That is the wear of a fishing rod: `trunc
 | 2 | `RequiredItemDataNotFound` | "class" |
 | 4 | `RequiredUseItemNotFound` | "inventory full" (that is 9 `InventoryFull`, 10 `WeightFull`) |
 | 12 | `AlreadyDroppedItem` | "wrong slot" |
-| 13 | `ObjectLevelError` | "tool level too low" (the body compares a level capped at 50 with `ObjectLevel`, `+0x328`) |
+| 13 | `ObjectLevelError` | "tool level too low" (the body compares a level capped at 50 with `ObjectLevel`, `+0x328`). The server compares the profession level, which is capped at 50 too (`guessed`, audit C-7; RE question: the profession level or the tool's `ItemLevel`) |
 | 16 | `EquipLevelNotInRange` | "wrong tool type" |
 | 17, 18 | `GearScoreNotEnough`, `GearScoreToMuch` | "level" |
 | 19, 20 | `ActionPointsNotEnough`, `ActionPointsToMuch` | – |

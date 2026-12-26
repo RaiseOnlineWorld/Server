@@ -1,6 +1,6 @@
 # Phase-8 RE — Redemption Scroll (389041000) + JailEscape, R1/R2/R3 (2026-12-24)
 
-Static first: kismet of `BP_JailEscape_C` + the `JailEscape` RPC (live client pid 21556, our dev server), the
+Static first: kismet of `BP_JailEscape_C` + the `JailEscape` RPC (live client, our dev server), the
 peer catalog, and the decrypted DB. K312. No player data.
 
 ## The item (authoritative = ITEMEXT_22, Ext 22)

@@ -70,7 +70,7 @@ The command `ro-import copy-drops` (task 14e-copy, K79; section 2f) copies the i
 | monsters without any list (MonsterInfoDb rows) | 350 of 1,104 (344 of 1,098 without variant suffix) |
 | slots naming the missing pools 11008, 11011, 55006 | 5 |
 
-**Official chances:** slot 1 of the drop tables 62010 to 62013 (the Skill Book of the four mini bosses of Death Valley) is **1,500** (K236 (1); patch notes 9.0.4). The copy writes it into new rows, migration content 0250 into rows that still hold the placeholder.
+**Official chances:** slot 1 of the drop tables 62010 to 62013 (the Skill Book of the four mini bosses of Death Valley) is **1,500** (K236 (1); patch notes 9.0.4). The copy writes it into new rows, migration content 0250 into rows that still hold the placeholder. The seven slots of the Snowman (62002) hold the official chances of patch notes 17.0.0 in the same way (migration content 0541; [New Year event](../new-year-event.md)).
 
 ### 2e. Loader report `drop_coverage`
 

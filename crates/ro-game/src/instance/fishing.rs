@@ -19,7 +19,7 @@ use ro_protocol::ue::ObjectRef;
 use ro_util::ItemId;
 
 use super::Instance;
-use crate::craft::fishing::{self, FishingStop, STARTED, STRAY_CM};
+use crate::craft::fishing::{self, FishingStop, STARTED, STARTED_KEY, STRAY_CM};
 use crate::equipment::durability::WearKind;
 use crate::item::request::{Exchange, Receive, TxnAction, TxnError, TxnLimits, TxnRequest};
 use crate::item::txn::{Counterpart, EconomyReason, TxnId};
@@ -54,14 +54,14 @@ pub(super) struct Angler {
 impl Instance {
     /// `Server_PossesFishSlot(PossesObject)`.
     pub(super) fn on_fish_slot(&mut self, id: PlayerId, area: Option<&ObjectRef>) {
-        let text = match self.take_fish_slot(id, area) {
-            Ok(()) => STARTED,
+        let (key, text) = match self.take_fish_slot(id, area) {
+            Ok(()) => (Some(STARTED_KEY), STARTED),
             Err(stop) => {
                 self.record_profession_refusal(id, stop.violation(), "fishing request");
-                stop.text()
+                (stop.key(), stop.text())
             }
         };
-        self.craft_call(id, fishing::message(text));
+        self.craft_call(id, fishing::message(key, text));
     }
 
     fn take_fish_slot(
@@ -128,7 +128,7 @@ impl Instance {
                 Ok(()) => kept.push(angler),
                 Err(stop) => {
                     self.stop_fishing(angler.player);
-                    self.craft_call(angler.player, fishing::message(stop.text()));
+                    self.craft_call(angler.player, fishing::message(stop.key(), stop.text()));
                 }
             }
         }

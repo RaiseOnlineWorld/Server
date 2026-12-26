@@ -1,6 +1,6 @@
 # Phase-9 live batch 1 (2026-12-24): native RPC bodies from the in-world client
 
-Live sitting on OUR dev server (client 17.0.0, DLL build 3794, pid 22396, zone 7000 Dorion, test
+Live sitting on OUR dev server (client 17.0.0, DLL build 3794, zone 7000 Dorion, test
 char authority 0). Passive reads only — no writes to the game, no dev-DB writes. No player/character
 names, ids, or addresses.
 
@@ -25,7 +25,7 @@ plain on/off toggle dispatched to the component vtable slot 0x9f8; the switch en
 class-vs-class damage override. The flag's consumption is inside the 0x9f8 impl (server-authoritative,
 behind the vtable).
 
-## P9-024 — GM target-stat setters (all on the same component, outer 0x7FE8DDFCC330)
+## P9-024 — GM target-stat setters (all on the same component, outer)
 - `SetTargetResistances` (code 0x145652FD0): **7 ints** → `vtable+0x680`.
 - `SetTargetAttackRateDeffence` (code 0x145652D70): **8 ints** → `vtable+0x698`.
 - `Server_UpdateForceAttackDamageGMEvent` (code 0x14564CE40): **(FString, int32)** → `vtable+0x818`.
@@ -88,6 +88,6 @@ bit — the s2c 0x31 receiver, next pass.
 
 ---
 Rows ticked: P9-069, P9-022, P9-024, P9-018, P9-002, P9-004 (partial), P9-006, P9-007 (partial), P9-116,
-batch-17 0x31. Evidence: live `read_function_code`/`read_function_props` on pid 22396 (build 3794) +
+batch-17 0x31. Evidence: live `read_function_code`/`read_function_props` on (build 3794) +
 Ghidra decompile at the returned addresses. Binary code addresses only; no network addresses, no player
 or character data, no keys.

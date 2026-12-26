@@ -110,6 +110,8 @@ const FOODS: [(i32, i32, i32, i32); 48] = [
     (30_030_911, 650_006_470, 201, 40),
 ];
 
+// covers-skill: buff-182 buff-183 buff-185 buff-186 buff-188 buff-189 buff-191 buff-192 buff-194 buff-195
+// covers-skill: buff-196 buff-197 buff-198 buff-200 buff-201 buff-203 buff-204 buff-206 buff-209 buff-225
 #[tokio::test]
 async fn every_profession_food_adds_its_columns_percent_and_is_used() {
     let db = imported().await;

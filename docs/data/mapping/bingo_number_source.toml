@@ -1,0 +1,27 @@
+target = "content.bingo_number_source"
+kind = "server_owned"
+status = "guessed"
+basis = "server: new (K309 (1)): the chips drop from the Snowman (recording of 2026-12-22); no row yet"
+origin = "server: new"
+
+[[column]]
+target = "bingo_event_id"
+ty = "integer"
+note = "content.bingo_event"
+
+[[column]]
+target = "npc_template_id"
+ty = "integer"
+note = "the monster that drops a chip"
+
+[[column]]
+target = "chance_percent"
+ty = "smallint"
+unit = "percent_x1"
+note = "percent of its kills that drop a chip"
+
+[[column]]
+target = "farm_premium_chance_percent"
+ty = "smallint"
+unit = "percent_x1"
+note = "the same with a farm premium"

@@ -47,10 +47,16 @@ has exactly one script, and every script is the plain `quest.simple`.
   (`migrations/build-2026-12-17/content`) gives it the row of the fill rule at level 74, all guessed.
 - **Its drop list** holds Ancient writings and Devil whip, which two playable quests need: the two `new` rows of the
   item file. `decided-chances.csv` cannot take them yet, because it is checked against the lists of 2026-12-04, where
-  Hexcaller has none; they go in when the file follows the lists of 2026-12-17 (K266 (3), P4-C1). 57 rows stand in the
-  same slot in both builds. **18 moved** (`change` = `moved from slot N`): the Narun quest items of the 18 Narun Tower
-  monsters. Until `decided-chances.csv` is re-keyed to the 2026-12-17 lists (K266 (3)), the drop copy gives these
-  slots 0 and the Narun Tower collect quests have no source in a database of this build.
+  Hexcaller has none; they go in when that file itself follows the lists of 2026-12-17 (K266 (3), P4-C1). Until then
+  Hexcaller's two slots get no chance on a database of this build, and the two quests take their items from the
+  monsters that drop them in both builds (70008, and 60018 for the whip). 57 rows stand in the same slot in both
+  builds. **18 moved** (`change` = `moved from slot N`): the Narun quest items of the 18 Narun Tower monsters. Their
+  chances follow them: `tools/drop-list-chances/generate.py` re-keys the rows of `decided-chances.csv` and
+  `drop-chances.csv` to the slots of 2026-12-17 (K266 (3)) and writes
+  `data/official-values/build-2026-12-17/drop-chances.csv`, which the drop copy reads on a database of this build,
+  so the 18 slots hold their 50 % placeholder (K239 (2)) and the four Narun Tower collect quests have a source. A slot
+  the copy gives no chance (stored 0 or NULL) is no source for the heavy tests (`DropSlotDef::can_fire`), so a lost
+  re-keying would show there as a quest that cannot be finished (P9-354).
 - A target of *Sweeping Mythical Creatures* of Hagard, 900554, exists in neither build (probably a typo of 90054 in
   the official data); the task has three other targets.
 

@@ -54,6 +54,106 @@ status = "verified"
 note = "read from PlayerControllerNative.CheckLootOptions (0x145677830) and WBP_ItemLootLimit.SendLootOptions"
 
 [[struct]]
+name = "BeaconRegisterEventUser"
+source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/BeaconRegisterEventUser (18 members, 112 bytes, in this order); element of kalebWidget.RegisteredUsers (property table of MMOPlayerState.uasset). What the window reads: bytecode of WD_DungeonLoading and WD_DungeonLoadingKart"
+status = "verified"
+decision = "K85"
+decision_reason = "members the window does not read are sent empty (zero)"
+
+[[struct.fields]]
+name = "ZoneID"
+type = "i32"
+meaning = "in the loading window: 1 = the player is there (`Ready`), 0 = it still loads"
+
+[[struct.fields]]
+name = "PlayerID"
+type = "i32"
+meaning = "the character id"
+
+[[struct.fields]]
+name = "ClanID"
+type = "i32"
+meaning = "not read by the window"
+
+[[struct.fields]]
+name = "PartyID"
+type = "i32"
+meaning = "not read by the window"
+
+[[struct.fields]]
+name = "PlayerClass"
+type = "enum:EPlayerClass"
+bits = 8
+meaning = "the class"
+
+[[struct.fields]]
+name = "PlayerRace"
+type = "enum:ClassRace"
+bits = 8
+meaning = "the race: chooses the picture"
+
+[[struct.fields]]
+name = "PlayerNation"
+type = "enum:Nation"
+bits = 3
+meaning = "the nation"
+
+[[struct.fields]]
+name = "PlayerLevel"
+type = "i32"
+meaning = "the level"
+
+[[struct.fields]]
+name = "PvPGold"
+type = "fstring"
+meaning = "not read by the window"
+
+[[struct.fields]]
+name = "TeamNumber"
+type = "i32"
+meaning = "not read by the window"
+
+[[struct.fields]]
+name = "MonthlyBattelPoint"
+type = "i32"
+meaning = "not read by the window"
+
+[[struct.fields]]
+name = "PlayerName"
+type = "fstring"
+meaning = "the name"
+
+[[struct.fields]]
+name = "ClanName"
+type = "fstring"
+meaning = "the name of the clan; empty without one"
+
+[[struct.fields]]
+name = "RankIconIndex"
+type = "i32"
+meaning = "the monthly rank icon; 0 = none"
+
+[[struct.fields]]
+name = "AcceptUnBlancedParty"
+type = "bool"
+meaning = "not read by the window"
+
+[[struct.fields]]
+name = "GearScore"
+type = "i32"
+meaning = "not read by the window"
+
+[[struct.fields]]
+name = "str"
+type = "i32"
+meaning = "not read by the window"
+
+[[struct.fields]]
+name = "NotJoiningReason"
+type = "fstring"
+meaning = "not read by the window"
+
+[[struct]]
 name = "BeaconRegisterUser"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/BeaconRegisterUser (5 members, 40 bytes); Phase 2 Task 16b, written by hand (no replicated class or client RPC of the imported tables uses it): the user record of the portal beacon's ClientGetUserInfo, peer UE5CEDumper read of the UFunction parameters (docs/phase-2/official-session.md S3.9)"
 status = "verified"
@@ -165,12 +265,17 @@ status = "verified"
 [[struct.fields]]
 name = "Numbers"
 type = "array:struct:BingoEventRowNumberInfo"
-meaning = ""
+meaning = "the cells of one row of the bingo card, in column order: nine on the official card, five with a number and four empty"
+value_source = "server: the card it drew"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23 (static RE of the widget) and docs/phase-7/new-year-official-20261222.md section 3 (the official card of 2026-12-22); the client builds one slot per element and needs no fixed count"
 
 [[struct.fields]]
 name = "RewardTime"
 type = "i32"
-meaning = ""
+meaning = "whether the row is complete and its reward given: not 0 = completed; 0 on the official card before any number"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23 (static RE of the widget) and docs/phase-7/new-year-official-20261222.md section 3 (the official card of 2026-12-22); the value is the time it was set, Unix seconds (docs/phase-9/re-p9-bingo-task29.md B3)"
 
 [[struct]]
 name = "BingoEventRowNumberInfo"
@@ -180,12 +285,17 @@ status = "verified"
 [[struct.fields]]
 name = "Number"
 type = "i32"
-meaning = ""
+meaning = "the number of a cell, 1 to 90 in the column of its ten (1-10 column 1 ... 81-90 column 9); 0 = empty cell"
+range = "0..=90"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23 (static RE of the widget) and docs/phase-7/new-year-official-20261222.md section 3 (the official card of 2026-12-22)"
 
 [[struct.fields]]
 name = "RegisterTime"
 type = "i32"
-meaning = ""
+meaning = "whether the number was registered with a coupon: not 0 = marked; 0 on the official card before any number"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23 (static RE of the widget) and docs/phase-7/new-year-official-20261222.md section 3 (the official card of 2026-12-22); the value is the time it was set, Unix seconds (docs/phase-9/re-p9-bingo-task29.md B3)"
 
 [[struct]]
 name = "BingoEventTicketGenerateResultInfo"
@@ -195,42 +305,62 @@ status = "verified"
 [[struct.fields]]
 name = "Row1"
 type = "struct:BingoEventRowData"
-meaning = ""
+meaning = "row 1 of the bingo card"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23 (static RE of the widget) and docs/phase-7/new-year-official-20261222.md section 3 (the official card of 2026-12-22)"
 
 [[struct.fields]]
 name = "Row2"
 type = "struct:BingoEventRowData"
-meaning = ""
+meaning = "row 2 of the bingo card"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23 (static RE of the widget) and docs/phase-7/new-year-official-20261222.md section 3 (the official card of 2026-12-22)"
 
 [[struct.fields]]
 name = "Row3"
 type = "struct:BingoEventRowData"
-meaning = ""
+meaning = "row 3 of the bingo card"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23 (static RE of the widget) and docs/phase-7/new-year-official-20261222.md section 3 (the official card of 2026-12-22)"
 
 [[struct.fields]]
 name = "TicketBGColor"
 type = "struct:SpecificColorInfo"
-meaning = ""
+meaning = "the colour of the card, one per theme or season, set by the server"
+value_source = "server"
+status = "verified"
+note = "docs/phase-9/re-p9-bingo-task29.md B1 (live read_class: card-level, offset 72)"
 
 [[struct.fields]]
 name = "Status"
 type = "bool"
-meaning = ""
+meaning = "whether the player has a card (it was drawn); true on the official card"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23 (static RE of the widget) and docs/phase-7/new-year-official-20261222.md section 3 (the official card of 2026-12-22)"
 
 [[struct.fields]]
 name = "RetCode"
 type = "u8"
-meaning = ""
+meaning = "the result of the request, an EBingoRetCodeFromNodeServer: 0 fetched, 3 number set, 11 to 13 number set and row 1 to 3 given, 16 draw ticket bought, 17 no completed row, 18 bought before, the rest failures"
+value_source = "server"
+status = "verified"
+note = "docs/phase-7/re-daily.md 7-23: the enum is verified; 0 on the official card"
 
 [[struct.fields]]
 name = "rewards"
 type = "array:struct:ExchangeRewardItemInfo"
-meaning = ""
+meaning = "the rewards of the card, one per row: three items on the official card (800021000, 800022000, 800023000, one each, Duration 10, flag 10, Droprate 10,000)"
+status = "observed"
+note = "docs/phase-7/re-daily.md 7-23 (static RE of the widget) and docs/phase-7/new-year-official-20261222.md section 3 (the official card of 2026-12-22); that row n gives reward n is not said (open)"
 
 [[struct.fields]]
 name = "DrawTicket"
 type = "i32"
-meaning = ""
+meaning = "how many draw tickets the player has (a count, not an id); they are bought after a completed row"
+unit = "tickets"
+value_source = "server"
+status = "verified"
+note = "docs/phase-9/re-p9-bingo-task29.md B2"
 
 [[struct]]
 name = "BuyingPacket"
@@ -569,23 +699,22 @@ meaning = "gold the member donated; the server keeps i64 and must cap it"
 name = "ClientEventsStatus"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ClientEventsStatus (3 members); array elements and byte enums from SDK-Ingame.h"
 status = "verified"
-decision = "K85"
-decision_reason = "G-P1-03: members of unknown meaning are sent empty (zero) in Phase 1"
 
 [[struct.fields]]
 name = "EventId"
 type = "i32"
-meaning = ""
+meaning = "the number of the event"
 
 [[struct.fields]]
 name = "EventName"
 type = "fstring"
-meaning = ""
+meaning = "its name"
 
 [[struct.fields]]
 name = "EventEndSeconds"
 type = "f32"
-meaning = ""
+meaning = "the seconds it still runs; 0 for one without a fixed length (guessed)"
+unit = "s"
 
 [[struct]]
 name = "CollectionRacePlusClientStatus"
@@ -1040,102 +1169,142 @@ status = "verified"
 [[struct.fields]]
 name = "ID"
 type = "i32"
-meaning = ""
+meaning = "the scenario number"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "Title"
 type = "fstring"
-meaning = ""
+meaning = "the scenario title"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "DurationSec"
 type = "i32"
-meaning = ""
+meaning = "the length of the race, seconds"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MaxCompletions"
 type = "i32"
-meaning = ""
+meaning = "the most completions of the race in total"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "PerUserLimit"
 type = "i32"
-meaning = ""
+meaning = "the most completions of one player"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "CompletionNotice"
 type = "bool"
-meaning = ""
+meaning = "whether a completion is announced"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "CountPerCompletion"
 type = "i32"
-meaning = ""
+meaning = "how much one completion counts"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MinLevel"
 type = "i32"
-meaning = ""
+meaning = "the lowest level that may take part"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MaxLevel"
 type = "i32"
-meaning = ""
+meaning = "the highest level that may take part"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MinAwakeLevel"
 type = "i32"
-meaning = ""
+meaning = "the lowest awake level that may take part"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MaxAwakeLevel"
 type = "i32"
-meaning = ""
+meaning = "the highest awake level that may take part"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MinGMLevel"
 type = "i32"
-meaning = ""
+meaning = "the lowest GM level that may take part"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MaxGMLevel"
 type = "i32"
-meaning = ""
+meaning = "the highest GM level that may take part"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MinGearScore"
 type = "i32"
-meaning = ""
+meaning = "the lowest gear score that may take part"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MaxGearScore"
 type = "i32"
-meaning = ""
+meaning = "the highest gear score that may take part"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "ReqProfessions"
 type = "array:struct:CollectionRacePlusReqProfession"
-meaning = ""
+meaning = "the professions a player needs"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "KillRules"
 type = "array:struct:CollectionRacePlusKillRule"
-meaning = ""
+meaning = "the kills a completion needs"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "ConsumeRules"
 type = "array:struct:CollectionRacePlusConsumeRule"
-meaning = ""
+meaning = "the items a completion consumes"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "GatherRules"
 type = "array:struct:CollectionRacePlusGatherRule"
-meaning = ""
+meaning = "the gathering a completion needs"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "FishRules"
 type = "array:struct:CollectionRacePlusFishRule"
-meaning = ""
+meaning = "the fish a completion needs"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "RewardRules"
@@ -2633,57 +2802,79 @@ status = "verified"
 [[struct.fields]]
 name = "MaxParticipants"
 type = "i32"
-meaning = ""
+meaning = "the most players the draw takes"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "ActiveParticipants"
 type = "i32"
-meaning = ""
+meaning = "the players in the draw now"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "PerPlayerMaxTicket"
 type = "i32"
-meaning = ""
+meaning = "the most tickets one player may hold"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "MaxWinnerCount"
 type = "i32"
-meaning = ""
+meaning = "the most winners of the draw"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "EventStartTime"
 type = "i32"
-meaning = ""
+meaning = "the start of the draw, Unix epoch seconds UTC"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "EventEndTime"
 type = "i32"
-meaning = ""
+meaning = "the end of the draw, Unix epoch seconds UTC"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "DurationTime"
 type = "i32"
-meaning = ""
+meaning = "the length of the draw, seconds"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "Participants"
 type = "array:struct:LuckyDrawParticipantInfo"
-meaning = ""
+meaning = "the players in the draw"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "RequiredItems"
 type = "struct:LuckyDrawParticipateItemGroupInfo"
-meaning = ""
+meaning = "the items a ticket costs"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "WinnerRewardsArray"
 type = "array:struct:LuckyDrawParticipateItemGroupInfo"
-meaning = ""
+meaning = "the reward groups of the winners"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct.fields]]
 name = "EventSerial"
 type = "fstring"
-meaning = ""
+meaning = "the serial of the draw"
+status = "verified"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK)"
 
 [[struct]]
 name = "MAGIC_TABLE"
@@ -4042,32 +4233,32 @@ name = "PlayerSequentialRewards"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/PlayerSequentialRewards (5 members); array elements and byte enums from SDK-Ingame.h"
 status = "verified"
 decision = "K85"
-decision_reason = "G-P1-03: members of unknown meaning are sent empty (zero) in Phase 1"
+decision_reason = "G-P1-03: members the client does not read are sent as captured, 0 (docs/phase-7/re-daily.md 7-30)"
 
 [[struct.fields]]
 name = "TransactionCode"
 type = "i32"
-meaning = ""
+meaning = "not read by the client; 0 as captured (RE 7-30)"
 
 [[struct.fields]]
 name = "DailyRewardIndex"
 type = "i32"
-meaning = ""
+meaning = "the number of gifts received; the window shows it (RE 7-30)"
 
 [[struct.fields]]
 name = "LastDailyRewardTime"
 type = "i64"
-meaning = ""
+meaning = "when the last gift was received, FDateTime ticks; 0 = never (RE 7-30)"
 
 [[struct.fields]]
 name = "EventHash"
 type = "i32"
-meaning = ""
+meaning = "the hash of the sign-in event; not read by the client (RE 7-30)"
 
 [[struct.fields]]
 name = "RewardDetails"
 type = "array:struct:SequentialRewardData"
-meaning = ""
+meaning = "the gifts in their order; the window has one tile for each"
 
 [[struct]]
 name = "PunishmentDetails"
@@ -5170,28 +5361,28 @@ name = "SequentialRewardData"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/SequentialRewardData (4 members); array elements and byte enums from SDK-Ingame.h"
 status = "verified"
 decision = "K85"
-decision_reason = "G-P1-03: members of unknown meaning are sent empty (zero) in Phase 1"
+decision_reason = "G-P1-03: members the client does not read are sent as captured, 0 (docs/phase-7/re-daily.md 7-30)"
 
 [[struct.fields]]
 name = "RewardItem"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the gift: item, pieces, Duration, and ExpirationTime in minutes after the receipt; slot -1, no serial"
 
 [[struct.fields]]
 name = "StatusFlag"
 type = "enum:SequentialFlag"
 bits = 2
-meaning = ""
+meaning = "0 not open yet, 1 may be taken now, 2 received (RE 7-30)"
 
 [[struct.fields]]
 name = "ObtainTime"
 type = "i64"
-meaning = ""
+meaning = "not read by the client; 0 as captured (RE 7-30)"
 
 [[struct.fields]]
 name = "ObtainableTime"
 type = "i64"
-meaning = ""
+meaning = "not read by the client; 0 as captured (RE 7-30)"
 
 [[struct]]
 name = "ServerListInfo"
@@ -5366,6 +5557,86 @@ meaning = "the item a success gives"
 unit = "id"
 range = "an item number"
 value_source = "content: the result of the upgrade"
+
+[[struct]]
+name = "USER_RANKING"
+source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/USER_RANKING (12 members); array elements and byte enums from SDK-Ingame.h"
+status = "verified"
+decision = "K85"
+decision_reason = "G-P1-03: members of unknown meaning are sent empty (zero)"
+
+[[struct.fields]]
+name = "m_socketID"
+type = "i32"
+meaning = "the player's id, as MMOPartyFrame.PlayerID (guessed; the window does not read it)"
+value_source = "character: id"
+
+[[struct.fields]]
+name = "PlayerName"
+type = "fstring"
+meaning = "the player's name; the window finds the own line by it"
+value_source = "character: name"
+
+[[struct.fields]]
+name = "m_bEventRoom"
+type = "i32"
+meaning = ""
+
+[[struct.fields]]
+name = "m_bZone"
+type = "i32"
+meaning = "the zone of the ranking"
+value_source = "instance: zone"
+
+[[struct.fields]]
+name = "m_bNation"
+type = "u8"
+meaning = "the player's nation (Nation)"
+value_source = "character: nation"
+
+[[struct.fields]]
+name = "m_class"
+type = "u8"
+meaning = "the player's class (EPlayerClass)"
+value_source = "character: class"
+
+[[struct.fields]]
+name = "m_ClanId"
+type = "i32"
+meaning = "the player's clan"
+value_source = "character: clan"
+
+[[struct.fields]]
+name = "m_ClanName"
+type = "fstring"
+meaning = "the name of the clan; empty = the window shows none"
+value_source = "character: clan"
+
+[[struct.fields]]
+name = "m_iLoyaltyDaily"
+type = "i32"
+meaning = "the points of the ranking, by which the list is sorted"
+unit = "battle points"
+value_source = "instance: ranking of the zone"
+
+[[struct.fields]]
+name = "m_iLoyaltyPremiumBonus"
+type = "i32"
+meaning = ""
+
+[[struct.fields]]
+name = "m_KillCount"
+type = "i32"
+meaning = "the players it killed in the zone"
+unit = "kills"
+value_source = "instance: ranking of the zone"
+
+[[struct.fields]]
+name = "m_DeathCount"
+type = "i32"
+meaning = "how often a player killed it in the zone"
+unit = "deaths"
+value_source = "instance: ranking of the zone"
 
 [[struct]]
 name = "ViewTargetTransitionParams"

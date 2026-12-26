@@ -498,6 +498,203 @@ client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, warrior-rogue"
 
+# Phase 5 close audit D-3 (P9-314), 2026-12-25: the checks the engine has answered since (fix, date of its commit).
+
+[[fixed]]
+ids = [30149707, 30149717, 30149719, 30149740, 30149751, 30158916, 30158927, 30159011, 30159021, 30159023, 30323596, 30323607, 30323691, 30323701, 30323703, 30324675, 30324685, 30324687, 30324708, 30324719]
+date = "2026-12-22"
+evidence = "c4975b491: the Defense tree points raise the defence and the resistance bonus, which the magic damage reads; test the_defense_points_of_a_warrior_raise_its_defence, the_resistance_bonus_lowers_magic_damage"
+
+[[fixed]]
+ids = [30149722, 30149756, 30158932, 30158950, 30158951, 30158956, 30158961, 30159026, 30323612, 30323706, 30324614, 30324615, 30324620, 30324625, 30324690, 30324724]
+date = "2026-12-22"
+evidence = "c4975b491: the Defense tree points (6 and up) raise the defence by Guard's steps; test the_defense_points_of_a_warrior_raise_its_defence"
+
+[[fixed]]
+ids = [30149735, 30158975, 30323591, 30324639]
+date = "2026-12-23"
+evidence = "6b3d8237d: BuffType 173 takes damage from MP first; test resilient_pays_damage_with_mana"
+
+[[fixed]]
+ids = [30149766, 30323238]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30149771, 30159075, 30323243, 30324227]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 18 raises attack 25 % up to its 400 cap and lowers defence by 400; test a_capped_attack_buff_stops_at_its_cap"
+
+[[fixed]]
+ids = [30149775, 30323247]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); 34812bc51: the negative over-time part of a direct type 2 takes HP and a bleeding (element 4) is its row's plain total; tests the_additional_damage_is_flat, the_over_time_part_of_a_direct_type_2_row, a_damage_over_time_steps_first_after_half_a_second; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30149783, 30323255]
+date = "2026-12-23"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor), gives ComboDamage percent of the damage back as HP; e40c78e19: the hidden BuffType 7 row lands on the caster; tests the_real_ripper_rows_give_back_their_own_combo_damage, the_hidden_stat_row_of_marauder_and_ripper_lands_on_the_caster; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30149791, 30323263]
+date = "2026-12-23"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor), gives ComboDamage percent of the damage back as HP; e40c78e19: the hidden BuffType 7 row lands on the caster; tests a_share_of_the_damage_comes_back_as_health, the_hidden_stat_row_of_marauder_and_ripper_lands_on_the_caster; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30149861, 30323205]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30149871, 30323215]
+date = "2026-12-22"
+evidence = "34812bc51: a slow lands with the skill's success_rate as its chance, slows a monster too, and a pin spares monsters; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30149881, 30323225]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30150341, 30323813]
+date = "2026-12-22"
+evidence = "5ec5c1081: a cast needs an active skill; category 9 gets no points, so whipping stays closed as in the client; test a_tree_skill_needs_its_class_nation_and_points"
+
+[[fixed]]
+ids = [30150346, 30323818]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat"
+
+[[fixed]]
+ids = [30158862, 30324654]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat"
+
+[[fixed]]
+ids = [30158881, 30324545]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat"
+
+[[fixed]]
+ids = [30158955, 30324619]
+date = "2026-12-23"
+evidence = "6b3d8237d: BuffType 210 absorbs all damage and refuses every skill besides the standing still; test meditate_takes_no_damage_and_casts_nothing"
+
+[[fixed]]
+ids = [30158986, 30324266]
+date = "2026-12-23"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); 2a9686670: a fired charge trigger does its work (casts its executed skill at the target for nothing, or clears the target's charges); tests the_additional_damage_is_flat, a_full_trigger_casts_its_skill_at_the_target_for_nothing; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30158987, 30324267]
+date = "2026-12-23"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); 2a9686670: a fired charge trigger does its work (casts its executed skill at the target for nothing, or clears the target's charges); tests the_additional_damage_is_flat, a_full_trigger_casts_its_skill_at_the_target_for_nothing; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30158992, 30324272]
+date = "2026-12-22"
+evidence = "34812bc51: a bleeding (element 4) is its row's plain total, not run through the magic damage formula; test a_damage_over_time_steps_first_after_half_a_second; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30158995, 30324275]
+date = "2026-12-23"
+evidence = "34812bc51: a slow lands with the skill's success_rate as its chance, slows a monster too, and a pin spares monsters; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says; e286748a5: a thrown weapon reaches its Range plus 10 m (guessed); test a_thrown_weapon_reaches_its_range_and_ten_metres; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30158999, 30324279]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor), gives ComboDamage percent of the damage back as HP; tests the_additional_damage_is_flat, a_share_of_the_damage_comes_back_as_health; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30159047, 30324327]
+date = "2026-12-22"
+evidence = "34812bc51: a slow lands with the skill's success_rate as its chance, slows a monster too, and a pin spares monsters; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says"
+
+[[fixed]]
+ids = [30159057, 30324337]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30159079, 30324231]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); 34812bc51: a bleeding (element 4) is its row's plain total; tests the_additional_damage_is_flat, a_damage_over_time_steps_first_after_half_a_second; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30159081, 30324233]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30159086, 30324238]
+date = "2026-12-23"
+evidence = "2a9686670: a fired charge trigger does its work (casts its executed skill at the target for nothing, or clears the target's charges); test a_clearing_trigger_takes_the_charges_of_a_player"
+
+[[fixed]]
+ids = [30159087, 30324239]
+date = "2026-12-23"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor), gives ComboDamage percent of the damage back as HP; e40c78e19: the hidden BuffType 7 row lands on the caster; tests the_real_ripper_rows_give_back_their_own_combo_damage, the_hidden_stat_row_of_marauder_and_ripper_lands_on_the_caster; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30159095, 30324247]
+date = "2026-12-23"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor), gives ComboDamage percent of the damage back as HP; e40c78e19: the hidden BuffType 7 row lands on the caster; tests a_share_of_the_damage_comes_back_as_health, the_hidden_stat_row_of_marauder_and_ripper_lands_on_the_caster; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30159101, 30324253]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30159197, 30324989]
+date = "2026-12-23"
+evidence = "6b3d8237d: BuffType 248 absorbs the first hit and lowers attack 20 %; 5ec5c1081: an awakening skill needs the awakening level, not level and master points; tests last_bastion_takes_the_first_hit, an_awakening_skill_needs_the_awakening_level"
+
+[[fixed]]
+ids = [30159198, 30324990]
+date = "2026-12-23"
+evidence = "2a9686670: a fired charge trigger does its work (casts its executed skill at the target for nothing, or clears the target's charges); test a_full_trigger_casts_its_skill_at_the_target_for_nothing"
+
+[[fixed]]
+ids = [30159199, 30324991]
+date = "2026-12-23"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); 2a9686670: a fired charge trigger does its work (casts its executed skill at the target for nothing, or clears the target's charges); tests the_additional_damage_is_flat, a_full_trigger_casts_its_skill_at_the_target_for_nothing; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30159301, 30324581]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 221 raises attack 15 %, lowers defence 20 % and fire, cold and lightning 25 %; test every_kind_writes_the_numbers_of_its_text; the more critical damage taken (SpecialAmount 125) is not built and stays for the re-check"
+
+[[fixed]]
+ids = [30159309, 30324589]
+date = "2026-12-23"
+evidence = "6b3d8237d: BuffType 222 heals the holder by its share of the damage it deals; test vital_surge_heals_a_share_of_the_damage"
+
+[[fixed]]
+ids = [30159332, 30324484]
+date = "2026-12-23"
+evidence = "6b3d8237d: a kill starts Warlord's Instinct's own row (kind 175) once per wait; test a_kill_starts_its_passives_once_per_wait"
+
+[[fixed]]
+ids = [30159336, 30324488]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor), gives ComboDamage percent of the damage back as HP; tests the_additional_damage_is_flat, a_share_of_the_damage_comes_back_as_health"
+
+[[fixed]]
+ids = [30159341, 30324493]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); 34812bc51: a slow lands with the skill's success_rate as its chance, slows a monster too, and a pin spares monsters; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says, blind_pin_and_teleport_block_spare_monsters; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30159343, 30324495]
+date = "2026-12-23"
+evidence = "6b3d8237d: HP at 30 % or below starts Avoidance's own row (kind 176, +20 % defence); test undying_starts_at_thirty_percent (the same rule)"
+
+[[fixed]]
+ids = [30159358, 30324510]
+date = "2026-12-22"
+evidence = "63a26e931: the stripped apply deals the row's flat AddDamage (against a player its class's sAddFor); test the_additional_damage_is_flat"
+
 [[fixed]]
 ids = [30149741, 30158917, 30323597, 30324709]
 date = "2026-12-25"

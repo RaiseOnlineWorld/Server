@@ -529,6 +529,7 @@ async fn a_connected_player_with_a_pending_exchange_leaves_after_the_commit_and_
             permissive_equip: false,
             seal_desk: None,
             shop_key: None,
+            rewards: None,
         };
     })
     .await;

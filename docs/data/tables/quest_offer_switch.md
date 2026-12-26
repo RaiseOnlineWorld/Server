@@ -50,7 +50,7 @@ A row stands for one registration: quest, type, NPC and zone. It wins over the r
 | 2 end | the NPC ends the delivery | it does not |
 | 10, 11 wheel | the wheel can give the quest | it cannot |
 
-- **A delivery that is switched on needs one row:** its **disabled** type 2 registration counts with the start row, because the official data disables both together (14 quests). An own end row is needed only where there is no type 2 registration: `VisitThroktheMiner`, whose NPC is 7204 (`guessed` from the name). An end row that is off wins over all of this.
+- **A delivery that is switched on needs one row:** its **disabled** type 2 registration counts with the start row, because the official data disables both together (14 quests). An own end row is needed only where there is no type 2 registration: `VisitThroktheMiner`, whose NPC is 7204 "Throk the Miner" (confirmed: the forum's quest table names him as the giver of "Crystal Quarry", and our data has `CrystalQuarry` as an active registration of NPC 7204; `docs/research/web/2026-12-22-quests.md` §3 row 1). An end row that is off wins over all of this.
 - A row that switches something on without effect is named in the boot log: a quest with an impossible task (`Buy_a_weapon`, gap G-P5-07), or an end row of a quest that is no delivery.
 - The rows are read when the content is loaded: a boot or a content reload.
 - The client builds an NPC's quest list from its own registrations. A quest that is off there may stay invisible to the player although the server offers it, and one that is on there may stay visible although the server refuses it; the live test decides (Phase 5 Task 9a).

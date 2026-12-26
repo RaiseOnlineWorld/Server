@@ -1,6 +1,6 @@
 # Phase-9 P9-093…099 — user-action rows, solved from RE (2026-12-24)
 
-Resolved from live reflection (enums/UFunctions on the running client, pid 21556, OUR dev server) + prior
+Resolved from live reflection (enums/UFunctions on the running client, OUR dev server) + prior
 RE, without consuming the live character's items. No player data.
 
 ## P9-095 — ground / arrow / self skill → MagicSendType  ✅ ANSWERED
@@ -50,5 +50,5 @@ via `write_invoke` (no UFunction); its loot rides the existing native loot path.
 ---
 Rows ticked: P9-095 (MagicSendType map), P9-098 (ServerSendWebShop→ClinetSendWebShop), P9-096 (0x24 run-cap),
 P9-099 (Server_CraftingStart + server cooldown), P9-093 (ServerUseItem path), P9-094 (native, not invokable).
-Evidence: live enums/UFunctions (pid 21556, our dev server) + prior RE. No live item consumed, no dev-DB
+Evidence: live enums/UFunctions + prior RE. No live item consumed, no dev-DB
 write. Game data only; no player data, no network addresses, no keys.

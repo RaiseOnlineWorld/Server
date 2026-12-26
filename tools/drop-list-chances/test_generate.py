@@ -222,7 +222,7 @@ class GenerateTest(unittest.TestCase):
         return path
 
     def migration_rows(self, result):
-        text = result["files"]["migrations/build-%s/content/%s" % (BUILD, generate.NAME)]
+        text = result["files"]["migrations/content/%s" % generate.NAME]
         block = text.split("INSERT INTO measured_list_chance VALUES\n", 1)
         return [] if len(block) < 2 else re.findall(r"^    \((.*)\)[,;]$", block[1].split(";\n", 1)[0] + ";",
                                                    re.MULTILINE)
@@ -266,7 +266,7 @@ class GenerateTest(unittest.TestCase):
                       "NULL, 'moved from slot 3 of the 2026-12-04 list'", rows)
 
     def stale_rows(self, result):
-        text = result["files"]["migrations/build-%s/content/%s" % (BUILD, generate.NAME)]
+        text = result["files"]["migrations/content/%s" % generate.NAME]
         block = text.split("INSERT INTO old_list_slot VALUES\n", 1)
         return [] if len(block) < 2 else re.findall(r"^    \((.*)\)[,;]$", block[1].split(";\n", 1)[0] + ";",
                                                    re.MULTILINE)
@@ -276,7 +276,7 @@ class GenerateTest(unittest.TestCase):
         # 200: ITEM_B moved from slot 3 to slot 2, and the new list has 2 entries: on a database that held the older
         # list the copy keeps slot 3 as an extra row, and ITEM_B would roll twice. 100's slot 3 is still in its list.
         self.assertEqual(self.stale_rows(result), ["200, 3, 620000000, NULL, 2"])
-        text = result["files"]["migrations/build-%s/content/%s" % (BUILD, generate.NAME)]
+        text = result["files"]["migrations/content/%s" % generate.NAME]
         self.assertIn("DELETE FROM content.monster_drop_slot AS s\nUSING old_list_slot AS v", text)
 
     def test_every_slot_beyond_the_new_list_is_deleted_moved_or_not(self):
@@ -336,7 +336,7 @@ class TrackedTest(unittest.TestCase):
         if not (folder / lists_mod.MONSTER_LIST).is_file():
             self.fail("the snapshot of %s is not in data/builds: copy its lists there" % BUILD)  # never skipped
         self.lists = lists_mod.load(folder)
-        self.text = (ROOT / ("migrations/build-%s/content/%s" % (BUILD, generate.NAME))).read_text(encoding="utf8")
+        self.text = (ROOT / ("migrations/content/%s" % generate.NAME)).read_text(encoding="utf8")
 
     def block(self, table):
         part = self.text.split("INSERT INTO %s VALUES\n" % table, 1)

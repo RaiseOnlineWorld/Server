@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT spawn_group_code, channel_number, maximum_channel_number, is_enabled FROM content.spawn_group",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "spawn_group_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_group",
+            "name": "spawn_group_code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "channel_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_group",
+            "name": "channel_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "maximum_channel_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_group",
+            "name": "maximum_channel_number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "is_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_group",
+            "name": "is_enabled"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "c95df6d465c3f49e1e8d6f506a6d46f651848e0fd862194d98d0ee08a0d229fb"
+}

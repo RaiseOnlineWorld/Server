@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.pending_reward SET held_until = NULL\n         WHERE character_id = $1 AND source_kind = $2 AND source_id = $3 AND held_until IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5db027fc2ed34c4225d1eacb76bda2848763997ad9915584a68374438dafb785"
+}

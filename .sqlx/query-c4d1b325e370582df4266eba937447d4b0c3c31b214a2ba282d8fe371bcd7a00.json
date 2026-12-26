@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.king_vote\n                 (king_election_id, account_id, voter_character_id, candidate_character_id, created_at)\n             SELECT e.king_election_id, $2::int8, $3::int8, $4::int8,\n                    TIMESTAMPTZ 'epoch' + $5::int8 * INTERVAL '1 microsecond'\n             FROM game.king_election e\n             WHERE e.king_election_id = $1 AND e.closed_at IS NULL\n               AND TIMESTAMPTZ 'epoch' + $5::int8 * INTERVAL '1 microsecond' < e.counting_starts_at\n             FOR SHARE\n             ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c4d1b325e370582df4266eba937447d4b0c3c31b214a2ba282d8fe371bcd7a00"
+}

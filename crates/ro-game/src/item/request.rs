@@ -385,6 +385,12 @@ pub enum TxnError {
     /// the opening is refused and the chest kept. Reply: none (the result code is open, Phase 4).
     #[error("no lot of chest {} takes part", .0.0)]
     NoCandidate(ItemId),
+    /// The drawn lot of the chest gives no item (a group lot whose members cannot be drawn). A server
+    /// fault, since the content's load refuses a member of weight 0: logged at `error`, the opening is
+    /// refused and the chest kept, because every opening gives exactly one reward (K294). Reply: as
+    /// [`Self::NoCandidate`].
+    #[error("the drawn lot of chest {} gives no item", .0.0)]
+    NoReward(ItemId),
 }
 
 /// A count as the client sends it (`i32`) as a piece count.

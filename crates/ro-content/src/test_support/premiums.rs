@@ -11,6 +11,17 @@ use crate::premium::{PremiumExpBand, PremiumKind, PremiumRow};
 pub const NO_PREMIUM_OVERRIDES: &str =
     "DELETE FROM content.premium_type_override; DELETE FROM content.premium_exp_override;";
 
+/// SQL that empties every table of a migrated test database whose migration rows name imported rows: the premium
+/// overrides above, and the lucky draws with their prices and prizes and the spin board's wheels with their prizes
+/// (content/0543, K247), which name items (a draw without a price and a wheel without a prize are refused too). A
+/// test that writes its own rows instead of importing needs it; the loader refuses an item that is not imported, a
+/// test that imports needs `item` and `item_base`.
+pub const NO_IMPORTED_NAMES: &str = "DELETE FROM content.premium_type_override; \
+     DELETE FROM content.premium_exp_override; DELETE FROM content.lucky_draw_cost; \
+     DELETE FROM content.lucky_draw_reward; DELETE FROM content.lucky_draw; \
+     DELETE FROM content.spin_board_item; \
+     DELETE FROM content.spin_board_group;";
+
 /// Every `content.premium_type` row of the build, by kind.
 pub fn client_premiums() -> Vec<(PremiumKind, PremiumRow)> {
     vec![

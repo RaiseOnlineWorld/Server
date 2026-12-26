@@ -8,10 +8,10 @@ on Ghidra auto-analysis (still `analyzing:true`).
 
 ## Q3 — Client_CraftingProcessSpeedChange: yes, 1 byte
 
-* `MMO_Native_Player.Client_CraftingProcessSpeedChange(speedValue : Byte)` @ 0x7FE8DE4F8AD8 —
+* `MMO_Native_Player.Client_CraftingProcessSpeedChange(speedValue : Byte)` —
   **server→client RPC carrying a single byte** = the new crafting speed bonus.
 * Received value flows into `MMO_Native_Player.OnCraftingProcessSpeedBonus(speedValue : Byte)`
-  @ 0x7FE8DE50DAD8, which (by name) applies it to the field at +0xACA.
+ , which (by name) applies it to the field at +0xACA.
 * So the client contract is: **1 byte `speedValue` → sets `m_CraftingProcessSpeedBonus` (+0xACA).**
   Whether the *trigger* is specifically a crafting potion/scroll (vs title/premium/event) is
   decided by the server-side sender — not visible in client reflection; needs the sender
@@ -29,7 +29,7 @@ on Ghidra auto-analysis (still `analyzing:true`).
   `MMO_Native_Player+0x12AA` (**blocked**: auto-analysis still running + game closed for the
   native code_addr). Note: the crafting-exp *computation* is
   `getFinalEarnExpByCrafting(nExp:Int64, premium, external, skill, server, rune) → Int64`
-  @ 0x7FE8DE4FEDB8 — but that returns Int64, so +0x12AA (2 bytes) is not the exp total; more
+  — but that returns Int64, so +0x12AA (2 bytes) is not the exp total; more
   likely a craft-exp bonus% / small accumulator. Confirm by decompile.
 
 ## Q1 — does any server-side body read gathering/fishing buffs?

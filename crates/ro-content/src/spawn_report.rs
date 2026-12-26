@@ -161,7 +161,10 @@ impl SpawnableReport {
     }
 }
 
-pub(crate) fn level_report(points: &[SpawnPointDef], stats: &NpcStatTable) -> LevelSpawnReport {
+pub(crate) fn level_report<'a>(
+    points: impl IntoIterator<Item = &'a SpawnPointDef>,
+    stats: &NpcStatTable,
+) -> LevelSpawnReport {
     let mut report = LevelSpawnReport::default();
     let mut classes: BTreeMap<SpawnerClass, (usize, usize, usize)> = BTreeMap::new();
     let mut event_groups: BTreeMap<SpawnerClass, usize> = BTreeMap::new();

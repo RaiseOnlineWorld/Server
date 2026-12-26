@@ -17,6 +17,7 @@ use ro_util::{AccountId, CharacterId};
 pub(super) use super::item_ops::{slots_shared, step, store, stored};
 use super::{Characters, MemCharacterRepo, locked};
 use crate::DbError;
+use crate::repo::bingo::BINGO_REFUSED;
 use crate::repo::character::{BANK_CONTAINER, CharacterItem};
 use crate::repo::economy_log::{EconomyLogEntry, EconomyLogRow, KIND_GOLD, KIND_ITEM};
 use crate::repo::identity::IdentityChange;
@@ -25,6 +26,7 @@ use crate::repo::item::{
     NO_CHARACTER, SEAL_PASSWORD_EXISTS, SERVER_PLACE,
 };
 use crate::repo::service::{BATTLE_POINTS_HELD, SERVICE_STALE, ServiceChange, StoredIdentity};
+use crate::repo::sign_in::SIGN_IN_REFUSED;
 
 /// A fault the in-memory repository injects into one item transaction (test support for the
 /// anti-dupe proof suite, Phase 3 Task 33; spec 11.4, K145). Queued with
@@ -308,6 +310,46 @@ impl MemCharacterRepo {
             )?),
             None => None,
         };
+        // The daily sign-in, like the Postgres repository (Phase 7 Task 27).
+        let signed_in = match txn.sign_in {
+            Some(claim) => {
+                let account = state
+                    .rows
+                    .get(row_index)
+                    .map(|(row, _)| row.account)
+                    .ok_or(ItemRepoError::Conflict(SIGN_IN_REFUSED))?;
+                let held = state
+                    .sign_ins
+                    .get(&account)
+                    .and_then(|rows| rows.iter().find(|row| row.event == claim.event));
+                let row = claim
+                    .taken_from(held, txn.occurred_at)
+                    .ok_or(ItemRepoError::Conflict(SIGN_IN_REFUSED))?;
+                Some((account, row))
+            }
+            None => None,
+        };
+        // The bingo card, like the Postgres repository (Phase 7 Task 29).
+        let bingo = match &txn.bingo {
+            Some(write) => {
+                let account = state
+                    .rows
+                    .get(row_index)
+                    .map(|(row, _)| row.account)
+                    .ok_or(ItemRepoError::Conflict(BINGO_REFUSED))?;
+                let held = state.bingo.get(&account).map_or(&[][..], Vec::as_slice);
+                let card = write
+                    .applied_to(held)
+                    .ok_or(ItemRepoError::Conflict(BINGO_REFUSED))?;
+                Some((account, card))
+            }
+            None => None,
+        };
+        let stored_points = state
+            .rows
+            .get(row_index)
+            .map_or(0, |(row, _)| row.action_points);
+        let reward_points = super::rewards::check(state, txn, stored_points)?;
         let quests = match &txn.quest {
             Some(write) => Some(
                 super::quests::written(state.quests.get(&txn.character), write).ok_or(
@@ -385,6 +427,18 @@ impl MemCharacterRepo {
         if let Some(unlocked) = unlocked {
             state.unlocked_skills.insert(txn.character, unlocked);
         }
+        if let Some((account, card)) = bingo {
+            let cards = state.bingo.entry(account).or_default();
+            cards.retain(|held| held.event != card.event);
+            cards.push(card);
+            cards.sort_by_key(|held| held.event);
+        }
+        if let Some((account, row)) = signed_in {
+            let rows = state.sign_ins.entry(account).or_default();
+            rows.retain(|held| held.event != row.event);
+            rows.push(row);
+            rows.sort_by_key(|held| held.event);
+        }
         if let Some(quests) = quests {
             state.quests.insert(txn.character, quests);
         }
@@ -395,6 +449,10 @@ impl MemCharacterRepo {
         }
         if let (Some(gold), Some((row, _))) = (gold, state.rows.get_mut(row_index)) {
             row.gold = gold;
+        }
+        super::rewards::write(state, txn);
+        if let (Some(points), Some((row, _))) = (reward_points, state.rows.get_mut(row_index)) {
+            row.action_points = points;
         }
         if let Some((purchase, points)) = bought {
             if let (Some(points), Some((row, _))) = (points, state.rows.get_mut(row_index)) {

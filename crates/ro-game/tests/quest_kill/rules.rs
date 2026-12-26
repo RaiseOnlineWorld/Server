@@ -353,3 +353,22 @@ fn a_player_without_a_log_is_left_out() {
     logs.logs.remove(0);
     assert_eq!(wolf(&place(&[]), &who, &content.quests, &logs), 1);
 }
+
+/// Patch notes 10.0.0 (official): "in Death Valley one hit before the monster dies is enough for quest
+/// credit" (P9-353). Death Valley's monsters credit every damager as `EveryDamagedUser` does, whatever their
+/// row says; elsewhere the row decides.
+#[test]
+fn in_death_valley_one_hit_is_enough() {
+    use ro_game::quest::progress::{DEATH_VALLEY, credits_every_damager};
+
+    let (default, everyone) = (
+        EQuestTaskUpValueTypes::DefaultTaskUp,
+        EQuestTaskUpValueTypes::EveryDamagedUser,
+    );
+    assert_eq!(DEATH_VALLEY, ZONE, "zone 6000, `L_IsleOfConquest_Revize`");
+    assert!(credits_every_damager(DEATH_VALLEY, default));
+    assert!(credits_every_damager(DEATH_VALLEY, everyone));
+    let dorion = ZoneId(common::DORION);
+    assert!(!credits_every_damager(dorion, default), "vacuum guard");
+    assert!(credits_every_damager(dorion, everyone));
+}

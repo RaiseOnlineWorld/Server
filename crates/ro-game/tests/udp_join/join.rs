@@ -272,6 +272,23 @@ async fn authorize_enter_game_sends_0x31_once() {
     assert!(h.tcp.drain().await.is_empty(), "no second 0x31");
 }
 
+/// U5 (`docs/phase-9/re-u4-u7-rpc-answer-sides.md`, corrected by RE b7c09dcca): `ClinetGameEventEnter` is answered with
+/// the zone's event status map; asked twice in one packet, once.
+// covers: rpc:MMOPlayerController_C.ClinetGameEventEnter
+#[tokio::test]
+async fn the_game_event_enter_is_answered_with_the_event_status_map() {
+    let mut h = Harness::new().await;
+    h.join();
+    let mark = h.mark();
+    let enter = || call(&pc::ClinetGameEventEnterParams {}, pc_class());
+    h.pc_call(&[enter(), enter()]);
+    let replies = h.rpcs_since(mark);
+    let names: Vec<&str> = replies.iter().map(|r| r.1).collect();
+    assert_eq!(names, ["ClientRecvEventStatusMap"]);
+    let events = decode::<ps::ClientRecvEventStatusMapParams>(&replies[0].2);
+    assert!(events.client_events_status.unwrap_or_default().is_empty());
+}
+
 // covers: rpc:MMOPlayerState_C.ServerGetEventStatusMap
 // covers: rpc:MMOPlayerState_C.ClientRecvEventStatusMap rpc:ModularPlayerCharacter_C.GetServerQuest
 // covers: rpc:ModularPlayerCharacter_C.UpdateAcceptedCompletedQuests

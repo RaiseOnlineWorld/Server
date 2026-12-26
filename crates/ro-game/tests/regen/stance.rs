@@ -72,7 +72,19 @@ async fn the_stance_updates_are_the_captured_ones() {
     h.send_tcp(TcpMessage::StandUpRequest(StandUpRequest {}));
     h.update();
     let ours = tapes(&h, channel).split_off(before);
-    let captured = [CAPTURED_SIT, CAPTURED_STAND].map(|(bytes, bits)| (bytes.to_vec(), bits));
+    // The captures are of clients up to 17.0.0, where `m_bResHpType` takes 4 bits. Client 17.0.1 widens it to 5
+    // (PlayerResHpType _MAX 24, catalog layer of 2026-12-23): the value is the field's last bits and the higher
+    // bit is 0, so the same bytes hold one bit more.
+    let width = ro_protocol::udp::MODULAR_PLAYER_CHARACTER_C
+        .fields
+        .iter()
+        .find(|f| f.name == "m_bResHpType")
+        .and_then(|f| f.bits)
+        .map(usize::from)
+        .unwrap();
+    assert!(width >= 4, "{width}");
+    let captured =
+        [CAPTURED_SIT, CAPTURED_STAND].map(|(bytes, bits)| (bytes.to_vec(), bits + width - 4));
     assert_eq!(ours, captured);
 }
 

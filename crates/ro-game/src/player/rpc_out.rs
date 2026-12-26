@@ -10,17 +10,13 @@
 
 use super::Player;
 use ro_net_ue::NetGuid;
-use ro_protocol::enums::{
-    EExternalBonusTypes, EExternalTitleTag, EViewTargetBlendFunction, MmoESystemMessageType,
-};
+use ro_protocol::enums::{EViewTargetBlendFunction, MmoESystemMessageType};
 use ro_protocol::packet::ENAME_DEFAULT;
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::mmo_player_state_c as ps;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
-use ro_protocol::structs::{
-    BeaconTeleportUser, ExternalTitleBonuses, ExtraBonusInfo, ViewTargetTransitionParams,
-};
+use ro_protocol::structs::{BeaconTeleportUser, ViewTargetTransitionParams};
 use ro_protocol::ue::{DateTime, Name, ObjectRef, Rotator, Vector};
 use ro_protocol::{FString, facts};
 use ro_util::ZoneId;
@@ -124,15 +120,6 @@ impl Player {
         }
     }
 
-    /// `ClientExternalBonusInfo`, the unreliable answer to `GetServerQuest`: the king and
-    /// achievement title bonuses, both empty (no title system; K85).
-    pub fn external_bonus_info(&self) -> pawn::ClientExternalBonusInfoParams {
-        pawn::ClientExternalBonusInfoParams {
-            new_king_bonus: Some(no_title_bonuses()),
-            new_achievement_bonus: Some(no_title_bonuses()),
-        }
-    }
-
     /// `TeleportUserSucces` on the PlayerState (Phase 2 Task 27): the zone transfer World issued.
     /// `BeaconTeleportUser` names the destination as the official server did (official session 2,
     /// frames 5314 and 7990): `ZoneID` the destination channel's wire zone number, `ZonePort` and
@@ -214,69 +201,6 @@ pub(crate) fn whisper_not_online() -> social::ClientReceiveSystemMessageParams {
     social::ClientReceiveSystemMessageParams {
         system_message_type: Some(MmoESystemMessageType::Status),
         message: Some(FString::new(facts::UDP_WHISPER_TEXT_NOT_ONLINE)),
-    }
-}
-
-/// An `ExtraBonusInfo` without bonus.
-fn no_bonus() -> ExtraBonusInfo {
-    ExtraBonusInfo {
-        tag: EExternalBonusTypes::None,
-        value: 0,
-        is_percent: false,
-    }
-}
-
-/// `ExternalTitleBonuses` without title: every bonus empty.
-fn no_title_bonuses() -> ExternalTitleBonuses {
-    ExternalTitleBonuses {
-        title_tag: EExternalTitleTag::None,
-        stat_str: no_bonus(),
-        stat_dex: no_bonus(),
-        stat_hp: no_bonus(),
-        stat_int: no_bonus(),
-        stat_mp: no_bonus(),
-        max_hp: no_bonus(),
-        max_mp: no_bonus(),
-        weight_bonus: no_bonus(),
-        physical_ap: no_bonus(),
-        physical_defense: no_bonus(),
-        against_warrior_phy_ap: no_bonus(),
-        against_rogue_phy_ap: no_bonus(),
-        against_mage_phy_ap: no_bonus(),
-        against_priest_phy_ap: no_bonus(),
-        against_all_monsters_phy_ap: no_bonus(),
-        against_warrior_phy_def: no_bonus(),
-        against_rogue_phy_def: no_bonus(),
-        against_mage_phy_def: no_bonus(),
-        against_priest_phy_def: no_bonus(),
-        against_all_monsters_phy_def: no_bonus(),
-        fire_resistance: no_bonus(),
-        cold_resistance: no_bonus(),
-        light_resistance: no_bonus(),
-        magic_resistance: no_bonus(),
-        disease_resistance: no_bonus(),
-        poison_resistance: no_bonus(),
-        fire_damage: no_bonus(),
-        ice_damage: no_bonus(),
-        lightning_damage: no_bonus(),
-        poison_damage: no_bonus(),
-        healing_booster: no_bonus(),
-        battle_point_bonus: no_bonus(),
-        gathering_xp_bonus: no_bonus(),
-        crafting_xp_bonus: no_bonus(),
-        xp_bonus: no_bonus(),
-        gold_bonus: no_bonus(),
-        free_ah_tax: false,
-        free_merchant_tax: false,
-        free_all_tax: false,
-        crafting_cooldown_reduce: no_bonus(),
-        crafting_cost_price_reduce: no_bonus(),
-        gathering_turn_speed_bonus: no_bonus(),
-        crafting_process_time_bonus: no_bonus(),
-        different_gathering_reduce_bonus: no_bonus(),
-        gathering_double_drop_rate_bonus: no_bonus(),
-        gathering_double_xp_rate_bonus: no_bonus(),
-        crafting_double_xp_rate_bonus: no_bonus(),
     }
 }
 
@@ -398,12 +322,4 @@ pub fn update_server_time(
     Ok(pc::ClientUpdateServerTimeParams {
         dt_server_time: Some(DateTime { ticks }),
     })
-}
-
-/// `ClientRecvEventStatusMap(ClientEventsStatus)`: the answer to `ServerGetEventStatusMap`, empty
-/// (no event system in Phase 1).
-pub fn event_status_map() -> ps::ClientRecvEventStatusMapParams {
-    ps::ClientRecvEventStatusMapParams {
-        client_events_status: Some(Vec::new()),
-    }
 }

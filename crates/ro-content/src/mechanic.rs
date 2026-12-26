@@ -15,12 +15,14 @@ use ro_util::Gold;
 
 use crate::ValueStatus;
 
+mod event;
 mod key;
 mod ranges;
 #[cfg(test)]
 mod tests;
 mod typed;
 
+pub use event::{EventSettingKey, EventSettings};
 pub use key::MechanicKey;
 pub use typed::{CmKey, CountKey, FactorKey, GoldKey, MsKey, PercentKey};
 
@@ -260,6 +262,34 @@ fn check_row(key: MechanicKey, row: &MechanicRow) -> Result<(MechanicValue, i64)
     let status = ValueStatus::parse(&row.status)
         .ok_or_else(|| MechanicProblem::Status(row.status.clone()))?;
     Ok((MechanicValue { raw, status }, whole))
+}
+
+/// The whole number of a row whose unit is `unit`, inside `minimum ..= maximum`; its status is checked too.
+fn parse_whole(
+    row: &MechanicRow,
+    unit: MechanicUnit,
+    minimum: i64,
+    maximum: i64,
+) -> Result<i64, MechanicProblem> {
+    if !unit.matches(row.unit.as_deref()) {
+        return Err(MechanicProblem::WrongUnit {
+            stored: row.unit.clone(),
+            expected: unit,
+        });
+    }
+    let value = whole_number(&row.value).ok_or_else(|| MechanicProblem::NotANumber {
+        value: row.value.clone(),
+    })?;
+    if !(minimum..=maximum).contains(&value) {
+        // Bounds far below 2^53: exact in f64.
+        return Err(MechanicProblem::OutOfRange {
+            value: value as f64,
+            minimum: minimum as f64,
+            maximum: maximum as f64,
+        });
+    }
+    ValueStatus::parse(&row.status).ok_or_else(|| MechanicProblem::Status(row.status.clone()))?;
+    Ok(value)
 }
 
 /// The whole number a numeric text holds (`3000`, `2100000000.000`), exactly; `None` for a fraction

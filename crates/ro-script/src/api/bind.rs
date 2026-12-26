@@ -9,12 +9,8 @@ use super::{ApiError, ApiFunction, ApiTable, Reply, constants, functions, regist
 use crate::library::close;
 use crate::stage::{Stage, StageCell};
 
-/// Adds the constant tables and `quest` to the environment and returns `ctx`, which only a hook gets.
-pub(crate) fn install(
-    lua: &Lua,
-    environment: &Table,
-    stage: &Arc<StageCell>,
-) -> mlua::Result<Table> {
+/// Adds the constant tables to the environment.
+pub(crate) fn add_constants(lua: &Lua, environment: &Table) -> mlua::Result<()> {
     for constants in constants::tables() {
         let table = lua.create_table()?;
         for (name, value) in constants.values {
@@ -23,6 +19,16 @@ pub(crate) fn install(
         close(lua, &table, constants.name)?;
         environment.raw_set(constants.name, table)?;
     }
+    Ok(())
+}
+
+/// Adds the constant tables and `quest` to the environment and returns `ctx`, which only a hook gets.
+pub(crate) fn install(
+    lua: &Lua,
+    environment: &Table,
+    stage: &Arc<StageCell>,
+) -> mlua::Result<Table> {
+    add_constants(lua, environment)?;
     environment.raw_set("quest", registration::table(lua, stage)?)?;
     table_of(lua, ApiTable::Ctx, "ctx", stage)
 }
@@ -50,7 +56,7 @@ fn table_of(
 }
 
 fn call(function: &ApiFunction, stage: &StageCell, values: &MultiValue) -> Result<Reply, ApiError> {
-    let args = Args::read(function, values)?;
+    let args = Args::read(("ctx", function.name), function.params, 0, values)?;
     match &mut *stage.lock() {
         Stage::Running(run) => run.call(function, &args),
         _ => Err(ApiError::OutsideHook {

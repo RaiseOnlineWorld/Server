@@ -16,8 +16,8 @@
 //! | the price was refused | [`Player::settle_points`]: they come back | comes back too |
 //! | nobody knows whether the price was paid | nothing: the player is disconnected (K145) | is not written again: at most the points since the last write are lost, never doubled |
 //!
-//! An item transaction that takes action points (the web shop, an awakening) takes them from the stored
-//! value. Whatever is not written yet goes before it as a save ([`Player::owes_action_points`]).
+//! An item transaction that changes action points (the web shop, an awakening, a waiting reward) changes the
+//! stored value. Whatever is not written yet goes before it as a save ([`Player::owes_action_points`]).
 
 use jiff::civil::Date;
 use jiff::{Timestamp, ToSpan};
@@ -185,13 +185,19 @@ impl Player {
             // Their own month, also when the clock is a moment ahead of the pass that ends it.
             period: self.points.month.unwrap_or(period),
             brings_month: std::mem::take(&mut self.points.is_month_unsaved),
+            season: self.loyalty_period.map(|season| season.0),
         }
     }
 
     /// The job that took `delta` was never queued.
     pub(crate) fn give_points_back(&mut self, delta: &PointDelta) {
-        self.points
-            .lower(delta.battle_points, delta.battle_points_monthly);
+        // The points of a season that ended meanwhile are gone.
+        let monthly = if self.is_season_of(delta) {
+            delta.battle_points_monthly
+        } else {
+            0
+        };
+        self.points.lower(delta.battle_points, monthly);
         if self.is_point_month(&delta.period) {
             self.points.action_points = self
                 .points
@@ -199,6 +205,16 @@ impl Player {
                 .saturating_add(delta.action_points);
         }
         self.points.is_month_unsaved |= delta.brings_month;
+    }
+
+    /// Whether the monthly battle points of `delta` belong to the season the player is in.
+    fn is_season_of(&self, delta: &PointDelta) -> bool {
+        delta.season.is_none() || delta.season == self.loyalty_period.map(|season| season.0)
+    }
+
+    /// The database holds no battle point of the month any more: its season ended.
+    pub(super) fn month_is_written_off(&mut self) {
+        self.points.battle_points_monthly = 0;
     }
 
     /// Whether the action points in memory are of the month `period`.
@@ -257,9 +273,14 @@ impl Player {
             } else {
                 0
             };
+            let loyalty_monthly = if self.is_season_of(&carried) {
+                price.loyalty_monthly.saturating_neg()
+            } else {
+                0
+            };
             self.pay_points(PointChange {
                 loyalty: price.loyalty.saturating_neg(),
-                loyalty_monthly: price.loyalty_monthly.saturating_neg(),
+                loyalty_monthly,
                 action_points,
                 cash: 0,
             });

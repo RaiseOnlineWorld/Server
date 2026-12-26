@@ -243,6 +243,9 @@ fn side(character: CharacterId) -> ItemTxnRecord {
         counterpart: None,
         occurred_at: at(),
         shop_order: None,
+        reward: None,
+        sign_in: None,
+        bingo: None,
         skill_unlock: None,
         quest: None,
     }

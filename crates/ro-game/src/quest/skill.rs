@@ -10,19 +10,21 @@
 //!
 //! **The checks**, in order: the skill quest exists; the class is exactly its class (the body of the client
 //! asks the same) and the nation its nation; the level is reached; the skill is closed; the payment is
-//! group 1 or 2; the gold and the items are there.
+//! group 1 or 2; the gold and the items are there. The items count by the rule of the quest items
+//! (`quest::items`): a piece whose time is over or whose state keeps it from being used up does not pay.
 
+use jiff::Timestamp;
 use ro_content::quest::{SkillQuest, SkillQuestCost};
 use ro_content::{Content, Nation};
 use ro_db::{SkillUnlock, SkillUnlockChange, SkillUnlockSource};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_util::{Gold, ItemId};
 
-use crate::item::protection::is_protected;
-use crate::item::request::{Exchange, Give, TxnAction, TxnLimits, TxnRequest};
+use super::items::pieces;
+use crate::item::plan as plan_txn;
+use crate::item::request::{Exchange, TxnAction, TxnLimits, TxnRequest};
 use crate::item::service::asset_path;
 use crate::item::txn::{Counterpart, EconomyReason, ItemTxn, TxnId};
-use crate::item::{Container, plan as plan_txn};
 use crate::player::Player;
 
 /// `ItemGroup` of the first way to pay (`skill_quest_cost_item.item_group`).
@@ -48,7 +50,7 @@ pub enum OpenRefusal {
     Open,
     /// Not enough gold.
     Gold,
-    /// Not enough pieces of an item (protected, locked and test shop pieces do not count).
+    /// Not enough pieces of an item (they count as quest items do, `quest::items`).
     Items(ItemId),
     /// The planner refused it.
     Failed,
@@ -96,32 +98,8 @@ fn payment(skill: &SkillQuest, group: u8) -> Option<(&SkillQuestCost, SkillUnloc
     }
 }
 
-/// The pieces the inventory gives for `amount` of `item`: the first stacks in slot order that no pending
-/// exchange holds, no protection keeps (K193 (1)) and the test shop did not give (K59).
-pub(super) fn pieces(player: &Player, item: ItemId, amount: u32) -> Result<Vec<Give>, OpenRefusal> {
-    let inventory = &player.inventory;
-    let mut left = amount;
-    let mut give = Vec::new();
-    for (at, held) in inventory.iter(Container::Inventory) {
-        if left == 0 {
-            break;
-        }
-        let kept = is_protected(held.flag) || held.is_test_shop_item;
-        if held.item != item || inventory.is_locked(at) || kept {
-            continue;
-        }
-        let count = left.min(held.amount);
-        give.push(Give { at, count });
-        left = left.saturating_sub(count);
-    }
-    if left > 0 {
-        return Err(OpenRefusal::Items(item));
-    }
-    Ok(give)
-}
-
-/// The opening `params` asks for (read-only; module documentation). Whether the player may act at all is
-/// the caller's question.
+/// The opening `params` asks for at the wall-clock time `now` (read-only; module documentation). Whether
+/// the player may act at all is the caller's question.
 ///
 /// # Errors
 /// [`OpenRefusal`], the first check that fails.
@@ -129,6 +107,7 @@ pub fn plan_opening(
     player: &Player,
     params: &pc::NativeServerPlayerSkillQuestParams,
     content: &Content,
+    now: Timestamp,
 ) -> Result<Opening, OpenRefusal> {
     let skill = params
         .open_guest
@@ -153,7 +132,7 @@ pub fn plan_opening(
     }
     let mut give = Vec::new();
     for (item, amount) in &cost.items {
-        give.extend(pieces(player, *item, *amount)?);
+        give.extend(pieces(player, *item, *amount, now).ok_or(OpenRefusal::Items(*item))?);
     }
     let gold_delta = cost.gold.0.checked_neg().ok_or(OpenRefusal::Failed)?;
     let request = TxnRequest {

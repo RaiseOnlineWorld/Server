@@ -356,16 +356,15 @@ impl Stay {
 
     /// The reference of a level actor by its NetGUID.
     pub fn npc(&self, name: &str) -> ObjectRef {
-        let cache = self.h.instance.zone().unwrap().netguids();
-        let guid = (1..=100_000u64)
-            .find(|guid| {
-                let object = cache.lookup(ro_net_ue::NetGuid(*guid));
-                object
-                    .and_then(|object| object.path.as_ref())
-                    .is_some_and(|path| path.name.to_text().ok().as_deref() == Some(name))
-            })
-            .unwrap();
-        ObjectRef::new(guid)
+        // Its NetGUID: a dynamic one where the build spawns the level's NPCs (client 17.0.0 and later).
+        let guid = self
+            .h
+            .instance
+            .zone()
+            .unwrap()
+            .level_actor_guid(name)
+            .unwrap_or_else(|| panic!("{name} is not in the cache"));
+        ObjectRef::new(guid.0)
     }
 
     pub fn giver(&self) -> ObjectRef {
@@ -486,13 +485,26 @@ async fn an_npc_that_does_not_offer_the_quest_is_refused() {
         s.send(&[accept_call(quest(), npc)]);
         assert_eq!(s.accepted(), []);
     }
-    // Too far away.
+    let far = |s: &Stay| {
+        let names = s.names(mark);
+        names
+            .into_iter()
+            .filter(|name| *name == "NpcMesafeError")
+            .count()
+    };
+    assert_eq!(far(&s), 0, "the client has no line for these");
+    // Too far away: the client's own line (`NpcMesafeError`, as a shop's, P9-344).
     let at = s.player_mut().unit.position;
     s.player_mut().unit.position = at + Vec3::X * 5_000.0;
     s.send(&[accept_call(quest(), giver.clone())]);
     assert_eq!(s.accepted(), []);
+    assert_eq!(far(&s), 1);
     s.player_mut().unit.position = at;
-    assert_eq!(s.told(mark), [] as [&str; 0], "a refusal tells nothing");
+    assert_eq!(
+        s.told(mark),
+        [] as [&str; 0],
+        "no quest record for a refusal"
+    );
     s.send(&[accept_call(quest(), giver)]);
     assert_eq!(s.accepted(), [WOLVES], "vacuum guard");
 }

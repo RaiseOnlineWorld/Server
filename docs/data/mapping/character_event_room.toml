@@ -10,13 +10,6 @@ ty = "bigint"
 note = "Character (foreign key, 14a); one room at a time. Basis: owner of PlayerInfoDb"
 
 [[column]]
-target = "event_run_id"
-ty = "bigint"
-status = "guessed"
-basis = "server: new; links the record to the room so a closed run can release it"
-note = "Run of the room (foreign key)"
-
-[[column]]
 target = "old_zone_id"
 ty = "integer"
 original = "OldZone"
@@ -59,3 +52,49 @@ ty = "timestamptz"
 status = "guessed"
 basis = "server: new"
 note = "Entry time"
+
+[[column]]
+target = "event_room_run_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new (K226 (4)); links the record to its room so that a closed room can release it"
+note = "The room (foreign key to game.event_room_run)"
+
+[[column]]
+target = "arrived_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "When the character first joined the instance of the room; NULL = still on the way. Entry and key are given back only while it is NULL"
+
+[[column]]
+target = "entry_charge"
+ty = "text"
+status = "guessed"
+basis = "server: new (Phase 7 Task 4a, K244 (4))"
+note = "What the entry cost: 'free', 'count' (one entry of the day) or 'item' (a key)"
+
+[[column]]
+target = "charge_day"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "server: new (Phase 7 Task 4a, K244 (4))"
+note = "Number of the dungeon day whose entry was counted; only with 'count'. An entry comes back to the same day only"
+
+[[column]]
+target = "charge_item_id"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "server: new (Phase 7 Task 4a, K244 (4))"
+note = "The key that was taken (foreign key to content.item); only with 'item'"
+
+[[column]]
+target = "charge_item_count"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "server: new (Phase 7 Task 4a, K244 (4))"
+note = "How many of it; only with 'item'"

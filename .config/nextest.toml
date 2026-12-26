@@ -1,10 +1,10 @@
 # Test categories (decision K72, docs/tools/ci.md). Each category is a nextest profile whose
 # default-filter names its test binaries explicitly. Every test binary belongs to exactly one of
-# quick / db / heavy / golden / parity; `scripts/ci.ps1` / `ci.sh` (category guard) fail when one is
-# in none or two.
+# quick / db / heavy / golden / parity / build-2026-12-04; `scripts/ci.ps1` / `ci.sh` (category guard)
+# fail when one is in none or two.
 # Ignored tests (`#[ignore = "..."]`) form the `full` category: `--run-ignored only` on the default
-# profile. The default profile's filter leaves out only the `parity` category, so `cargo nextest run
-# --workspace` runs every other non-ignored test (scope `all`).
+# profile. The default profile's filter leaves out the `parity` and `build-2026-12-04` categories, so
+# `cargo nextest run --workspace` runs every other non-ignored test (scope `all`).
 #
 # A new test binary: add its binary id to exactly one list below and to the table in docs/tools/ci.md.
 # The Task 14 table-group tests (`tools/ro-import/tests/group_14<x>.rs`, real snapshot + database) are
@@ -13,9 +13,24 @@
 # The default profile (`all`, `full`, a plain `cargo nextest run`) runs every binary but the
 # `parity` category's: the pre-registered parity tests that wait for their registered samples fail
 # at their vacuum guards until those are recorded, so they run only at the phase acceptance
-# (`-Scope parity`, Task 34 ruling). The category guard lists the workspace without this filter.
+# (`-Scope parity`, Task 34 ruling). The tests of the `build-2026-12-04` category decode recordings of
+# client build 2026-12-04 and need the code generated for that build: they run only in
+# `-Scope build-2026-12-04`, which generates it first (K272 (2)). The category guard lists the
+# workspace without this filter.
 [profile.default]
-default-filter = "not (binary_id(ro-game::parity_acceptance) | binary_id(ro-game::upgrade_parity))"
+default-filter = """
+not (binary_id(ro-game::parity_acceptance) | binary_id(ro-game::upgrade_parity)
+| binary_id(ro-protocol::tcp_roundtrip) | binary_id(ro-protocol::phase2_tcp_golden) | binary_id(ro-protocol::tcp_phase3_golden) | binary_id(ro-protocol::phase2_udp_golden)
+| binary_id(ro-protocol::udp_phase3_golden) | binary_id(ro-protocol::http_golden) | binary_id(ro-game::login_burst_golden) | binary_id(ro-game::broadcast_golden)
+| binary_id(ro-game::remote_tcp_golden) | binary_id(ro-game::buffs_golden) | binary_id(ro-game::gate_text_golden) | binary_id(ro-game::equipment_golden)
+| binary_id(ro-game::combat_golden) | binary_id(ro-game::regen_golden) | binary_id(ro-game::item_records_golden) | binary_id(ro-game::udp_join_golden)
+| binary_id(ro-game::level_actors_golden) | binary_id(ro-game::remote_actors_golden) | binary_id(ro-game::actor_list_golden) | binary_id(ro-game::npc_wire_golden)
+| binary_id(ro-game::death_golden) | binary_id(ro-game::progression_golden) | binary_id(ro-game::loot_golden) | binary_id(ro-game::helper_golden)
+| binary_id(ro-net-ue::nmt_golden) | binary_id(ro-net-ue::packet_golden) | binary_id(ro-net-ue::replication_golden) | binary_id(ro-net-ue::bunch_golden)
+| binary_id(ro-net-ue::teleport_golden) | binary_id(ro-pcap::combat_fixtures) | binary_id(ro-pcap::tcp_inventory) | binary_id(ro-pcap::udp_convert)
+| binary_id(ro-pcap::opens_convert) | binary_id(ro-pcap::death_convert) | binary_id(ro-pcap::name_placeholders) | binary_id(ro-pcap::reproduction)
+| binary_id(ro-game::level_actors_content) | binary_id(ro-game::sign_in_golden) | binary_id(ro-game::calls_of_2026_12_04))
+"""
 
 # Neither the test database nor recorded fixtures: unit tests, tool tests on synthetic input.
 [profile.quick]
@@ -25,9 +40,11 @@ binary_id(ro-util)
 | binary_id(ro-zlib)
 | binary_id(ro-db) | binary_id(ro-db::secrets)
 | binary_id(ro-content) | binary_id(ro-content::creation) | binary_id(ro-content::quests)
+| binary_id(ro-content::events)
 | binary_id(ro-db) | binary_id(ro-db::secrets) | binary_id(ro-db::repo_memory)
 | binary_id(ro-admin) | binary_id(ro-admin::admin)
 | binary_id(ro-social) | binary_id(ro-social::stubs) | binary_id(ro-social::hardening) | binary_id(ro-social::chat) | binary_id(ro-social::chat_presence) | binary_id(ro-social::chat_mute) | binary_id(ro-social::chat_groups) | binary_id(ro-social::companions) | binary_id(ro-social::clan_service) | binary_id(ro-social::auction)
+| binary_id(ro-social::clan_games)
 | binary_id(ro-protocol) | binary_id(ro-protocol::packet_codec) | binary_id(ro-protocol::rep_roundtrip)
 | binary_id(ro-protocol::wire_dump) | binary_id(ro-protocol::phase2_udp) | binary_id(ro-protocol::phase2_tcp)
 | binary_id(ro-protocol::tcp_phase3) | binary_id(ro-protocol::tcp_rune) | binary_id(ro-protocol::udp_phase3)
@@ -35,14 +52,16 @@ binary_id(ro-util)
 | binary_id(ro-net-ue::handshake) | binary_id(ro-net-ue::notify) | binary_id(ro-net-ue::packet)
 | binary_id(ro-net-ue::channels)
 | binary_id(ro-net-ue::netguid) | binary_id(ro-net-ue::replication)
-| binary_id(ro-game) | binary_id(ro-game::tick) | binary_id(ro-game::world)
+| binary_id(ro-game) | binary_id(ro-game::tick) | binary_id(ro-game::world) | binary_id(ro-game::rooms)
 | binary_id(ro-game::login_burst) | binary_id(ro-game::channels)
 | binary_id(ro-game::persist) | binary_id(ro-game::endpoint) | binary_id(ro-game::tcp_session)
 | binary_id(ro-game::save) | binary_id(ro-game::speed) | binary_id(ro-game::quest_log) | binary_id(ro-game::quest_accept) | binary_id(ro-game::event_npcs) | binary_id(ro-game::quest_kill)
 | binary_id(ro-game::udp_join) | binary_id(ro-game::level_actors)
 | binary_id(ro-game::actor_list) | binary_id(ro-game::interest_grid) | binary_id(ro-game::shortcuts) | binary_id(ro-game::visibility) | binary_id(ro-game::correction) | binary_id(ro-game::admission) | binary_id(ro-game::remote_actors) | binary_id(ro-game::remote_tcp) | binary_id(ro-game::broadcast) | binary_id(ro-game::town_return) | binary_id(ro-game::gate) | binary_id(ro-game::transfer) | binary_id(ro-game::speed_push) | binary_id(ro-game::channel_change) | binary_id(ro-game::gm) | binary_id(ro-game::item_txn) | binary_id(ro-game::social)
 | binary_id(ro-game::npc_spawn) | binary_id(ro-game::inventory_wire) | binary_id(ro-game::bags) | binary_id(ro-game::upgrade) | binary_id(ro-game::bank) | binary_id(ro-game::trade) | binary_id(ro-game::item_services) | binary_id(ro-game::rune_socket) | binary_id(ro-game::npc_wire) | binary_id(ro-game::ai) | binary_id(ro-game::ai_alloc) | binary_id(ro-game::shop)
+| binary_id(ro-game::duel) | binary_id(ro-game::events)
 | binary_id(ro-game::equipment) | binary_id(ro-game::recalc) | binary_id(ro-game::gear)
+| binary_id(ro-game::free_for_all)
 | binary_id(ro-game::combat) | binary_id(ro-game::death) | binary_id(ro-game::loot)
 | binary_id(ro-game::gm_phase3)
 | binary_id(ro-game::anti_dupe)
@@ -63,7 +82,7 @@ binary_id(ro-util)
 | binary_id(ro-login) | binary_id(ro-login::api) | binary_id(ro-login::tls)
 | binary_id(ro-login::characters)
 | binary_id(ro-script) | binary_id(ro-script::sandbox) | binary_id(ro-script::limits)
-| binary_id(ro-script::reload) | binary_id(ro-script::quests) | binary_id(ro-script::desk) | binary_id(ro-script::all_quests)
+| binary_id(ro-script::reload) | binary_id(ro-script::quests) | binary_id(ro-script::events) | binary_id(ro-script::desk) | binary_id(ro-script::all_quests)
 | binary_id(ro-server) | binary_id(ro-server::bin/ro-server)
 | binary_id(ro-server::config) | binary_id(ro-server::dotenv) | binary_id(ro-server::network)
 | binary_id(ro-server::config_channels) | binary_id(ro-server::zones_boot)
@@ -107,7 +126,7 @@ binary_id(ro-util)
 [profile.db]
 default-filter = """
 binary_id(ro-db::content_build) | binary_id(ro-db::migrate) | binary_id(ro-db::settings)
-| binary_id(ro-db::test_support) | binary_id(ro-db::repo_account) | binary_id(ro-db::repo_character)
+| binary_id(ro-db::test_support) | binary_id(ro-db::repo_account) | binary_id(ro-db::event_rooms) | binary_id(ro-db::repo_character)
 | binary_id(ro-db::repo_game_server)
 | binary_id(ro-server::boot) | binary_id(ro-server::wiring)
 | binary_id(ro-game::persist_db) | binary_id(ro-game::save_db) | binary_id(ro-game::transfer_db)
@@ -117,12 +136,13 @@ binary_id(ro-db::content_build) | binary_id(ro-db::migrate) | binary_id(ro-db::s
 | binary_id(ro-db::identity_change)
 | binary_id(ro-db::saved_buffs) | binary_id(ro-db::quest_repo)
 | binary_id(ro-db::account_premium) | binary_id(ro-db::bank_repo)
+| binary_id(ro-db::event_state)
 | binary_id(ro-db::clan_repo) | binary_id(ro-db::friend_repo) | binary_id(ro-db::market_repo)
 | binary_id(ro-db::moderation_repo)
 | binary_id(ro-game::parity)
 | binary_id(ro-login::api_db)
 | binary_id(ro-import::import_run) | binary_id(ro-import::registry) | binary_id(ro-import::report)
-| binary_id(ro-import::sync) | binary_id(ro-import::quest_map) | binary_id(ro-import::game_server_seed)
+| binary_id(ro-import::sync) | binary_id(ro-import::quest_map) | binary_id(ro-import::game_server_seed) | binary_id(ro-import::local_values) | binary_id(ro-import::sign_in_tables)
 | binary_id(ro-content::phase3_items) | binary_id(ro-content::phase3_drops)
 | binary_id(ro-content::official_values)
 | binary_id(ro-content::phase3_npc_magic) | binary_id(ro-content::phase5_quests)
@@ -137,9 +157,9 @@ binary_id(ro-db::content_build) | binary_id(ro-db::migrate) | binary_id(ro-db::s
 default-filter = """
 binary_id(ro-content::load) | binary_id(ro-content::creation_db)
 | binary_id(ro-content::phase2_zones) | binary_id(ro-content::phase3_items_real) | binary_id(ro-content::phase5_zones)
-| binary_id(ro-content::phase3_npc_magic_real) | binary_id(ro-content::phase5_quests_real) | binary_id(ro-server::quest_scripts_real) | binary_id(ro-server::all_quests) | binary_id(ro-server::all_quests_17)
-| binary_id(ro-game::level_actors_content) | binary_id(ro-game::zone_setup_db)
-| binary_id(ro-game::npc_spawn_real) | binary_id(ro-game::professions_real) | binary_id(ro-skill-matrix::matrix)
+| binary_id(ro-content::phase3_npc_magic_real) | binary_id(ro-content::phase5_quests_real) | binary_id(ro-content::phase7_events_real) | binary_id(ro-server::quest_scripts_real) | binary_id(ro-server::all_quests) | binary_id(ro-server::all_quests_17)
+| binary_id(ro-game::zone_setup_db)
+| binary_id(ro-game::npc_spawn_real) | binary_id(ro-game::free_for_all_real) | binary_id(ro-game::professions_real) | binary_id(ro-skill-matrix::matrix)
 | binary_id(ro-import::drop_copy) | binary_id(ro-import::level_spawner)
 | binary_id(/^ro-import::group_14[a-z]$/) | binary_id(ro-import::group_upgrade) | binary_id(ro-import::group_cash_shop) | binary_id(ro-import::group_clan)
 """
@@ -170,30 +190,41 @@ slow-timeout = { period = "120s", terminate-after = 60 }
 default-filter = """
 binary_id(ro-bitstream::vectors)
 | binary_id(ro-zlib::vectors)
-| binary_id(ro-protocol::tcp_roundtrip)
-| binary_id(ro-protocol::http_golden) | binary_id(ro-protocol::phase2_udp_golden) | binary_id(ro-protocol::phase2_tcp_golden)
-| binary_id(ro-protocol::build17_golden) | binary_id(ro-codegen::build_layers)
-| binary_id(ro-protocol::tcp_phase3_golden) | binary_id(ro-protocol::udp_phase3_golden)
+| binary_id(ro-protocol::build17_golden)
+| binary_id(ro-codegen::build_layers)
 | binary_id(ro-protocol::phase2_chat_golden)
-| binary_id(ro-net-ue::nmt_golden)
-| binary_id(ro-net-ue::teleport_golden)
-| binary_id(ro-net-ue::packet_golden)
-| binary_id(ro-net-ue::bunch_golden)
-| binary_id(ro-net-ue::replication_golden)
-| binary_id(ro-net-tcp::framing_golden) | binary_id(ro-net-tcp::cipher_vectors)
+| binary_id(ro-net-tcp::framing_golden)
+| binary_id(ro-net-tcp::cipher_vectors)
 | binary_id(ro-net-tcp::compress_golden)
-| binary_id(ro-game::login_burst_golden)
-| binary_id(ro-game::udp_join_golden) | binary_id(ro-game::level_actors_golden) | binary_id(ro-game::remote_actors_golden) | binary_id(ro-game::remote_tcp_golden) | binary_id(ro-game::broadcast_golden)
-| binary_id(ro-game::actor_list_golden) | binary_id(ro-game::gate_text_golden)
-| binary_id(ro-game::npc_wire_golden) | binary_id(ro-game::death_golden) | binary_id(ro-game::equipment_golden) | binary_id(ro-game::combat_golden)
-| binary_id(ro-game::progression_golden) | binary_id(ro-game::loot_golden)
-| binary_id(ro-game::buffs_golden) | binary_id(ro-game::regen_golden)
-| binary_id(ro-game::item_records_golden)
-| binary_id(ro-game::helper_golden)
-| binary_id(ro-pcap::fixture) | binary_id(ro-pcap::convert) | binary_id(ro-pcap::udp_convert) | binary_id(ro-pcap::gate_text_convert)
-| binary_id(ro-pcap::combat_convert) | binary_id(ro-pcap::combat_sit_convert) | binary_id(ro-pcap::tcp_walk) | binary_id(ro-pcap::zone_walk_phase3)
-| binary_id(ro-pcap::combat_fixtures) | binary_id(ro-pcap::tcp_inventory) | binary_id(ro-pcap::opens_convert) | binary_id(ro-pcap::death_convert)
-| binary_id(ro-pcap::name_placeholders) | binary_id(ro-pcap::reproduction)
+| binary_id(ro-pcap::fixture)
+| binary_id(ro-pcap::convert)
+| binary_id(ro-pcap::gate_text_convert)
+| binary_id(ro-pcap::combat_convert)
+| binary_id(ro-pcap::combat_sit_convert)
+| binary_id(ro-pcap::tcp_walk)
+| binary_id(ro-pcap::zone_walk_phase3)
+"""
+
+# The goldens of the recordings of client build 2026-12-04 (K272 (2), docs/tools/switch-build.md section 5
+# step 5): they decode with the code generated for that build (call indexes, net-field handles, class
+# checksums and TCP layouts changed with 2026-12-17), so they leave `all`, `golden` and `affected`. Only
+# `-Scope build-2026-12-04` runs them: it generates the protocol code for 2026-12-04, runs this profile
+# (with `full`, its ignored tests too) and generates the served build's code again, so the tree is left as
+# committed. `ro-game::level_actors_content` imports the 2026-12-04 snapshot and compares with the same
+# recording, so the scope needs the test database (RO_TEST_DB_URL) and its tests take the `db-tests`
+# group. Each gets a 2026-12-17 counterpart cut from the recordings of 2026-12-22.
+[profile.build-2026-12-04]
+default-filter = """
+binary_id(ro-protocol::tcp_roundtrip) | binary_id(ro-protocol::phase2_tcp_golden) | binary_id(ro-protocol::tcp_phase3_golden) | binary_id(ro-protocol::phase2_udp_golden)
+| binary_id(ro-protocol::udp_phase3_golden) | binary_id(ro-protocol::http_golden) | binary_id(ro-game::login_burst_golden) | binary_id(ro-game::broadcast_golden)
+| binary_id(ro-game::remote_tcp_golden) | binary_id(ro-game::buffs_golden) | binary_id(ro-game::gate_text_golden) | binary_id(ro-game::equipment_golden)
+| binary_id(ro-game::combat_golden) | binary_id(ro-game::regen_golden) | binary_id(ro-game::item_records_golden) | binary_id(ro-game::udp_join_golden)
+| binary_id(ro-game::level_actors_golden) | binary_id(ro-game::remote_actors_golden) | binary_id(ro-game::actor_list_golden) | binary_id(ro-game::npc_wire_golden)
+| binary_id(ro-game::death_golden) | binary_id(ro-game::progression_golden) | binary_id(ro-game::loot_golden) | binary_id(ro-game::helper_golden)
+| binary_id(ro-net-ue::nmt_golden) | binary_id(ro-net-ue::packet_golden) | binary_id(ro-net-ue::replication_golden) | binary_id(ro-net-ue::bunch_golden)
+| binary_id(ro-net-ue::teleport_golden) | binary_id(ro-pcap::combat_fixtures) | binary_id(ro-pcap::tcp_inventory) | binary_id(ro-pcap::udp_convert)
+| binary_id(ro-pcap::opens_convert) | binary_id(ro-pcap::death_convert) | binary_id(ro-pcap::name_placeholders) | binary_id(ro-pcap::reproduction)
+| binary_id(ro-game::level_actors_content) | binary_id(ro-game::sign_in_golden) | binary_id(ro-game::calls_of_2026_12_04)
 """
 
 # DB tests share one PostgreSQL server (max_connections = 100) with every concurrent CI run. TestDb pools
@@ -201,9 +232,9 @@ binary_id(ro-bitstream::vectors)
 # at once per nextest run: 3 parallel runs x 4 tests x 5 connections = 60 <= 100.
 # The override below lives in the default profile only: a custom profile (db, heavy) also applies the
 # default profile's overrides (verified with `cargo nextest show-config test-groups --profile db`,
-# docs/tools/ci.md). Its filter MUST hold exactly the alternatives of the db, heavy and parity
-# profiles' default-filters above: the category guard in scripts/ci.ps1 and scripts/ci.sh fails when
-# the alternative sets or the test-group name differ.
+# docs/tools/ci.md). Its filter MUST hold exactly the alternatives of the db, heavy, parity and
+# build-2026-12-04 profiles' default-filters above: the category guard in scripts/ci.ps1 and
+# scripts/ci.sh fails when the alternative sets or the test-group name differ.
 [test-groups]
 # 4, not 6: three queue slots run at once, so up to 12 DB tests (each importing content data) share
 # one PostgreSQL server. Also the size of the test pool (ro-db test_support POOL_SIZE, decision K109):
@@ -214,7 +245,7 @@ db-tests = { max-threads = 4 }
 [[profile.default.overrides]]
 filter = """
 binary_id(ro-db::content_build) | binary_id(ro-db::migrate) | binary_id(ro-db::settings)
-| binary_id(ro-db::test_support) | binary_id(ro-db::repo_account) | binary_id(ro-db::repo_character)
+| binary_id(ro-db::test_support) | binary_id(ro-db::repo_account) | binary_id(ro-db::event_rooms) | binary_id(ro-db::repo_character)
 | binary_id(ro-db::repo_game_server)
 | binary_id(ro-server::boot) | binary_id(ro-server::wiring)
 | binary_id(ro-game::persist_db) | binary_id(ro-game::save_db) | binary_id(ro-game::transfer_db)
@@ -224,23 +255,34 @@ binary_id(ro-db::content_build) | binary_id(ro-db::migrate) | binary_id(ro-db::s
 | binary_id(ro-db::identity_change)
 | binary_id(ro-db::saved_buffs) | binary_id(ro-db::quest_repo)
 | binary_id(ro-db::account_premium) | binary_id(ro-db::bank_repo)
+| binary_id(ro-db::event_state)
 | binary_id(ro-db::clan_repo) | binary_id(ro-db::friend_repo) | binary_id(ro-db::market_repo)
 | binary_id(ro-db::moderation_repo)
 | binary_id(ro-game::parity)
 | binary_id(ro-login::api_db)
 | binary_id(ro-import::import_run) | binary_id(ro-import::registry) | binary_id(ro-import::report)
-| binary_id(ro-import::sync) | binary_id(ro-import::quest_map) | binary_id(ro-import::game_server_seed)
+| binary_id(ro-import::sync) | binary_id(ro-import::quest_map) | binary_id(ro-import::game_server_seed) | binary_id(ro-import::local_values) | binary_id(ro-import::sign_in_tables)
 | binary_id(ro-content::phase3_items) | binary_id(ro-content::phase3_drops)
 | binary_id(ro-content::official_values)
 | binary_id(ro-content::phase3_npc_magic) | binary_id(ro-content::phase5_quests)
 | binary_id(ro-content::load) | binary_id(ro-content::creation_db)
 | binary_id(ro-content::phase2_zones) | binary_id(ro-content::phase3_items_real) | binary_id(ro-content::phase5_zones)
-| binary_id(ro-content::phase3_npc_magic_real) | binary_id(ro-content::phase5_quests_real) | binary_id(ro-server::quest_scripts_real) | binary_id(ro-server::all_quests) | binary_id(ro-server::all_quests_17)
-| binary_id(ro-game::level_actors_content) | binary_id(ro-game::zone_setup_db)
-| binary_id(ro-game::npc_spawn_real) | binary_id(ro-game::professions_real) | binary_id(ro-skill-matrix::matrix)
+| binary_id(ro-content::phase3_npc_magic_real) | binary_id(ro-content::phase5_quests_real) | binary_id(ro-content::phase7_events_real) | binary_id(ro-server::quest_scripts_real) | binary_id(ro-server::all_quests) | binary_id(ro-server::all_quests_17)
+| binary_id(ro-game::zone_setup_db)
+| binary_id(ro-game::npc_spawn_real) | binary_id(ro-game::free_for_all_real) | binary_id(ro-game::professions_real) | binary_id(ro-skill-matrix::matrix)
 | binary_id(ro-import::drop_copy) | binary_id(ro-import::level_spawner)
 | binary_id(/^ro-import::group_14[a-z]$/) | binary_id(ro-import::group_upgrade) | binary_id(ro-import::group_cash_shop) | binary_id(ro-import::group_clan)
 | binary_id(ro-game::parity_acceptance) | binary_id(ro-game::upgrade_parity)
+| binary_id(ro-protocol::tcp_roundtrip) | binary_id(ro-protocol::phase2_tcp_golden) | binary_id(ro-protocol::tcp_phase3_golden) | binary_id(ro-protocol::phase2_udp_golden)
+| binary_id(ro-protocol::udp_phase3_golden) | binary_id(ro-protocol::http_golden) | binary_id(ro-game::login_burst_golden) | binary_id(ro-game::broadcast_golden)
+| binary_id(ro-game::remote_tcp_golden) | binary_id(ro-game::buffs_golden) | binary_id(ro-game::gate_text_golden) | binary_id(ro-game::equipment_golden)
+| binary_id(ro-game::combat_golden) | binary_id(ro-game::regen_golden) | binary_id(ro-game::item_records_golden) | binary_id(ro-game::udp_join_golden)
+| binary_id(ro-game::level_actors_golden) | binary_id(ro-game::remote_actors_golden) | binary_id(ro-game::actor_list_golden) | binary_id(ro-game::npc_wire_golden)
+| binary_id(ro-game::death_golden) | binary_id(ro-game::progression_golden) | binary_id(ro-game::loot_golden) | binary_id(ro-game::helper_golden)
+| binary_id(ro-net-ue::nmt_golden) | binary_id(ro-net-ue::packet_golden) | binary_id(ro-net-ue::replication_golden) | binary_id(ro-net-ue::bunch_golden)
+| binary_id(ro-net-ue::teleport_golden) | binary_id(ro-pcap::combat_fixtures) | binary_id(ro-pcap::tcp_inventory) | binary_id(ro-pcap::udp_convert)
+| binary_id(ro-pcap::opens_convert) | binary_id(ro-pcap::death_convert) | binary_id(ro-pcap::name_placeholders) | binary_id(ro-pcap::reproduction)
+| binary_id(ro-game::level_actors_content) | binary_id(ro-game::sign_in_golden) | binary_id(ro-game::calls_of_2026_12_04)
 """
 test-group = 'db-tests'
 # A DB test that waits on a lock that never comes free must not block a queue slot forever: after

@@ -1,5 +1,5 @@
 //! All 853 quests of client build 2026-12-17 (17.0.0), one by one (Phase 5 Task 19), with the imported snapshot of
-//! that build, the migrations that come with it (`migrations/build-2026-12-17/content`) and its script folder
+//! that build, the migrations of `migrations/content` (9004 of its lists since the build switch, K335) and its script folder
 //! `scripts/lua/quests-2026-12-17`. The same three questions as `all_quests.rs` asks of build 2026-12-04, with the
 //! same modules:
 //!
@@ -40,25 +40,25 @@ use ro_content::Content;
 use ro_content::quest::QuestZone;
 use ro_server::quest_scripts::load_quest_scripts;
 use ro_util::{NpcId, SystemClock, ZoneId};
-use verdict::{CHRISTMAS, DUNGEONS, EVENT_NPC};
+use verdict::{CHRISTMAS, DUNGEONS, EVENT_NPC, NEW_YEAR};
 
 const BUILD: content::Build = content::Build {
     name: "2026-12-17",
     scripts: "scripts/lua/quests-2026-12-17",
     quests: QUESTS,
     deliveries: 33,
-    migrations: Some("migrations/build-2026-12-17/content"),
+    // K272 (2), K335: 9004 of the 17.0.0 lists stands in migrations/content since the build switch.
+    migrations: None,
     serves_older_levels: false,
 };
 /// The quests of the build's packages.
 const QUESTS: usize = 853;
 /// Offered: 405 of the 853 have no active start registration in `QUEST_MANAGER` of 2026-12-17 (307 only disabled
 /// ones, among them the old lines of Lunaskar and Protean and all 34 of Narun Tower; 98 none at all). Our decisions
-/// (`quest_decisions.rs`) switch the 34 of Narun Tower on again (K271, a known difference to the official server)
-/// and 43 off: the 33 sponsor quests (K230 (2), K236 (2)) and the ten New Year quests of Dorion, which the official
-/// server switched on for its event (K271: off until Phase 7 Task 6).
-const OFFERED: usize = QUESTS - (307 + 98) + NARUN_TOWER_QUESTS - (33 + 10);
-/// K271: the quests of Narun Tower, all of them offered here.
+/// (`quest_decisions.rs`) switch 33 off: the sponsor quests (K230 (2), K236 (2)). The ten New Year quests of Dorion
+/// and the 34 of Narun Tower follow the build (K342 (1)): the first offered, the second not.
+const OFFERED: usize = QUESTS - (307 + 98) - 33;
+/// The quests of Narun Tower, none offered by this build (K342 (1); K271 had switched them on).
 const NARUN_TOWER_QUESTS: usize = 34;
 const NARUN_TOWER: i32 = 19_000;
 /// The coverage table written by `tools/quest-scripts/coverage.py`.
@@ -70,9 +70,10 @@ const COLUMNS: &str = "quest,zone,state,reason,script,kind";
 /// off (it has no registration at all).
 const NOT_POSSIBLE: &str = "DorionQuest/Toplama/Buy_a_weapon";
 
-/// The offered quests nobody can finish yet, each with the decision or the task it waits for: the same twelve as in
-/// build 2026-12-04. The task that opens a zone removes its lines; a quest that is not here must be possible.
-const WAITING: [(&str, &str); 12] = [
+/// The offered quests nobody can finish yet, each with the decision or the task it waits for: the twelve of build
+/// 2026-12-04 and the ten New Year quests, offered since K342 (1). The task that opens a zone removes its lines; a
+/// quest that is not here must be possible.
+const WAITING: [(&str, &str); 22] = [
     ("DorionQuest/85Quest/CollectingMaterialsI", DUNGEONS),
     ("DorionQuest/85Quest/DefeatingEliteMonstersI", DUNGEONS),
     ("DorionQuest/85Quest/DefeatingEliteMonstersII", DUNGEONS),
@@ -85,6 +86,19 @@ const WAITING: [(&str, &str); 12] = [
     ("DorionQuest/Ramazan/SteamedBonito", EVENT_NPC),
     ("Sevenfold/AyazAtaLunaskar", CHRISTMAS),
     ("Sevenfold/AyazAtaProtean", CHRISTMAS),
+    ("DorionQuest/Chat/Xmass/Dino", NEW_YEAR),
+    ("DorionQuest/Chat/Xmass/HPIncreaseScroll", NEW_YEAR),
+    (
+        "DorionQuest/Chat/Xmass/PhysicalDefenseIncreaseScroll",
+        NEW_YEAR,
+    ),
+    ("DorionQuest/Chat/Xmass/Puppy", NEW_YEAR),
+    ("DorionQuest/Chat/Xmass/SnowmanHead", NEW_YEAR),
+    ("DorionQuest/Chat/Xmass/XmasCostumBox", NEW_YEAR),
+    ("DorionQuest/Chat/Xmass/XmasCostumBoxHelmet", NEW_YEAR),
+    ("DorionQuest/Chat/Xmass/XmasHat", NEW_YEAR),
+    ("DorionQuest/Chat/Xmass/XmasHealPotion", NEW_YEAR),
+    ("DorionQuest/Chat/Xmass/XmasManaPotion", NEW_YEAR),
 ];
 
 /// Hexcaller, new in this build: the monster of the two new quests `RepeatableIT` (content 0173 of the build).
@@ -144,7 +158,11 @@ async fn startable_quests_can_be_finished_in_a_served_zone() {
         matches!(content.quests.zone_of(v.quest), QuestZone::Zone(base) if base.0 == NARUN_TOWER)
     });
     let tower: Vec<_> = tower.map(|v| (v.is_offered, v.state())).collect();
-    assert_eq!(tower, vec![(true, "playable"); NARUN_TOWER_QUESTS], "K271");
+    assert_eq!(
+        tower,
+        vec![(false, "not offered"); NARUN_TOWER_QUESTS],
+        "K342 (1)"
+    );
     let unknown: Vec<String> = verdicts
         .iter()
         .filter(|v| v.state() == "not possible")
@@ -185,12 +203,16 @@ async fn every_bring_item_of_a_startable_quest_has_a_source() {
             }
         }
     }
-    // 124 bring tasks of offered quests (coverage.py); fewer than in 2026-12-04, whose old lines were offered. The
-    // items of the Narun Tower quests drop from slots that moved in this build's lists (K266 (3)): until
-    // `decided-chances.csv` follows them, they have no chance here and this test names them.
-    assert!(asked >= 124, "vacuum guard: {asked}");
-    // Liverwort and Snail Shell grow only in Darkness Cavern and the clan dungeon (Phase 7 Task 11).
-    assert_eq!(missing, BTreeSet::from([616_400_000, 616_800_000]));
+    // 118 bring tasks of offered quests (coverage.py); fewer than in 2026-12-04, whose old lines were offered, and
+    // fewer than before K342 (1): Narun Tower's quests are not offered, the New Year's are. A slot without a chance
+    // would be no source here (`DropSlotDef::can_fire`), so a lost one would show in `missing`.
+    assert!(asked >= 118, "vacuum guard: {asked}");
+    // Liverwort and Snail Shell grow only in Darkness Cavern and the clan dungeon (Phase 7 Task 11); the New Year's
+    // 650005200 comes from the Snowmen, which stand only while their event runs (K342 (1), content 0542).
+    assert_eq!(
+        missing,
+        BTreeSet::from([616_400_000, 616_800_000, 650_005_200])
+    );
 }
 
 /// Hexcaller has the row of content 0175 and spawns in both renewed castle maps, so its quests can be finished.
@@ -205,8 +227,9 @@ async fn the_new_monster_of_the_build_fights_and_spawns() {
         stat.damage.unwrap().value,
         stat.defense.unwrap().value,
     );
-    // r1 at 70 + 4, r2, and K244 (3) at level 74
-    assert_eq!(values, (74, 43_700, 1_911, 542));
+    // The recording of 2026-12-26 (content 9009, K238): level 70 and 45000 HP observed, the attack 933 solved from
+    // its hits; the defence is still K244 (3)'s
+    assert_eq!(values, (70, 45_000, 933, 542));
     let open = sources::Open::of(&content);
     let zones = open.monsters.get(&HEXCALLER).cloned().unwrap_or_default();
     assert_eq!(zones, BTreeSet::from([ZoneId(3000), ZoneId(4000)]));
@@ -302,7 +325,7 @@ async fn the_coverage_table_is_what_the_server_says() {
     let expected = BTreeMap::from([
         ("playable", OFFERED - WAITING.len()),
         ("not offered", QUESTS - OFFERED),
-        ("waits for a zone", 9),
+        ("waits for a zone", 9 + 10),
         ("waits for its event NPC", 3),
     ]);
     assert_eq!(states, expected);

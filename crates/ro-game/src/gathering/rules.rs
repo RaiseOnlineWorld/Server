@@ -1,18 +1,18 @@
-//! Who may gather a node, with which tool, how long a turn takes, and what it gives
-//! (`docs/phase-5/re-gathering.md`: the request body `0x145686370`, the tools `0x145674780`, the waits
+//! Who may gather a node, with which tool, how long a turn takes, and what it teaches; what it gives is
+//! [`super::yields`] (`docs/phase-5/re-gathering.md`: the request body `0x145686370`, the tools `0x145674780`, the waits
 //! `0x1457CB380`).
 
 use std::time::{Duration, Instant};
 
 use glam::Vec3;
 use ro_content::Content;
-use ro_content::gathering::{Bounds, DROP_RATE_SUM, GatheringNode, GatheringTool, NodeTool};
+use ro_content::gathering::{Bounds, GatheringNode, GatheringTool, NodeTool};
 use ro_content::profession::level_of;
 use ro_protocol::enums::{
     CraftSytemType, EBonusMaximumLimitType as Limit, EExternalBonusTypes, EObjectErrorMessageType,
-    ItemFlag, MerchantState,
+    MerchantState,
 };
-use ro_util::{ItemId, ItemSerial};
+use ro_util::ItemSerial;
 
 use crate::buff::profession::Raised;
 use crate::craft::fishing::is_doubled;
@@ -285,6 +285,8 @@ pub fn admitted(
     if let Some(stop) = wait(player, memory, node.kind, content, now) {
         return Err(stop);
     }
+    // The body compares "a level capped at 50" with `ObjectLevel`; R7 calls it the tool level. The profession
+    // level is capped at 50 too, so it is taken (`guessed`, audit C-7; an RE question names the field).
     if profession_level(player, node.kind, content) < node.level {
         return Err(GatherStop::NodeLevel);
     }
@@ -326,6 +328,23 @@ pub fn work<'c>(
         let bare = node.tools.iter().find(|entry| entry.tool.is_none());
         bare.map(|entry| Work { entry, tool: None }).ok_or(stop)
     })
+}
+
+/// The tool a gathering began with, `serial`, is still worn and whole. Tested before [`work`], which would take
+/// the bare hands at a node that allows them in place of a broken tool (audit C-5).
+///
+/// # Errors
+/// [`GatherStop::NoTool`] when it is no longer worn, [`GatherStop::ToolBroken`] when it is used up.
+pub fn started_tool(player: &Player, serial: ItemSerial) -> Result<(), GatherStop> {
+    let held = TOOL_SLOTS
+        .filter_map(|index| SlotRef::new(Container::Equipment, index))
+        .filter_map(|at| player.inventory.get(at))
+        .find(|held| held.serial == serial)
+        .ok_or(GatherStop::NoTool)?;
+    if held.duration <= 0 {
+        return Err(GatherStop::ToolBroken);
+    }
+    Ok(())
 }
 
 fn with_tool<'c>(
@@ -406,8 +425,10 @@ pub fn is_disturbed(player: &Player) -> bool {
 /// How long one turn of `work` takes, seconds: the entry's time, twice as long without a premium
 /// ([`WITHOUT_PREMIUM`]), divided by 1 + every speed percent, within [`TURN_BOUNDS_S`]. Observed for a tomato
 /// with a tool of 20 %: 8 s × 2 / 1.2 = 13.3 s (`docs/phase-5/re-gathering.md` section 1d). The speed foods
-/// and scrolls join the sum (`guessed`, [`crate::buff::profession`]); the tool's percent is its row of
-/// `GATHERING_TOOLBONUS` where it has one (K265 (1), [`ro_content::gathering::GatheringTable::bonus_of`]).
+/// and scrolls join the sum (`guessed`, [`crate::buff::profession`]); the tool's percent is its own and its
+/// row of `GATHERING_TOOLBONUS` added (K265 (1), K269 (2),
+/// [`ro_content::gathering::GatheringTable::bonus_of`]), which gives that tomato's +6 sickle 40 %, 11.4 s:
+/// the recording contradicts the sum, kept by K322 until more recordings (register, audit C-2).
 pub fn turn_s(player: &Player, kind: CraftSytemType, work: &Work<'_>, content: &Content) -> f64 {
     let by_class = content
         .professions
@@ -483,88 +504,4 @@ pub fn turn_experience(
     } else {
         gained
     })
-}
-
-/// What one turn gives.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Yield {
-    /// The item.
-    pub item: ItemId,
-    /// The pieces before the roll for the double.
-    pub count: u32,
-    /// The flag of the item given.
-    pub flag: ItemFlag,
-}
-
-/// Every item one turn of `work` at `node` may give, with its weight, and the sum of the weights the draw is
-/// made over. An operator's rule comes first; without one it is the node's own list, each entry as likely
-/// as every other (decided, K239 (4)), so a node with one item always gives it.
-fn chances(node: &GatheringNode, work: &Work<'_>, content: &Content) -> (Vec<(Yield, u32)>, u32) {
-    let tool = work.tool.map(|(_, tool)| tool.item);
-    if let Some(drops) = content.gathering.operator_drops(node, tool) {
-        let chances = drops
-            .iter()
-            .map(|drop| {
-                let gives = Yield {
-                    item: drop.item,
-                    count: drop.count,
-                    flag: drop.flag,
-                };
-                (gives, drop.rate)
-            })
-            .collect();
-        return (chances, DROP_RATE_SUM);
-    }
-    let chances = work
-        .entry
-        .drops
-        .iter()
-        .filter_map(|drop| {
-            let gives = Yield {
-                item: drop.item?,
-                count: 1,
-                flag: drop.flag,
-            };
-            Some((gives, 1))
-        })
-        .collect();
-    // An entry without an item keeps its share: that turn gives nothing.
-    let sum = u32::try_from(work.entry.drops.len()).unwrap_or(u32::MAX);
-    (chances, sum)
-}
-
-/// The items a turn may give.
-///
-/// # Errors
-/// [`GatherStop::NoDropData`] when there is none.
-pub fn possible(
-    node: &GatheringNode,
-    work: &Work<'_>,
-    content: &Content,
-) -> Result<Vec<Yield>, GatherStop> {
-    let (chances, _) = chances(node, work, content);
-    if chances.is_empty() {
-        return Err(GatherStop::NoDropData);
-    }
-    Ok(chances.into_iter().map(|(gives, _)| gives).collect())
-}
-
-/// Draws what one turn gives; `None` is nothing.
-pub fn draw(
-    node: &GatheringNode,
-    work: &Work<'_>,
-    content: &Content,
-    stream: &mut FRandomStream,
-) -> Option<Yield> {
-    let (chances, sum) = chances(node, work, content);
-    let last = i32::try_from(sum).ok()?.checked_sub(1)?;
-    let mut left = u32::try_from(stream.rand_range(0, last)).ok()?;
-    chances
-        .into_iter()
-        .find(|(_, weight)| {
-            let hit = left < *weight;
-            left = left.saturating_sub(*weight);
-            hit
-        })
-        .map(|(gives, _)| gives)
 }

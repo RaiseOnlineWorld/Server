@@ -10,7 +10,7 @@ use super::{coordinate, invalid_text, vector};
 use crate::ContentError;
 use crate::magic::MagicId;
 use crate::npc::Rotation;
-use crate::skill_area::{SkillArea, SkillAreaTable, SkillRuleList, class_of_list};
+use crate::skill_area::{SkillArea, SkillAreaRegion, SkillAreaTable, SkillRuleList, class_of_list};
 
 const RULE: &str = "map_region_skill_rule";
 
@@ -76,7 +76,7 @@ pub(super) async fn read_skill_areas(
         let Some(area_rules) = rules.remove(&key) else {
             continue;
         };
-        areas.push(SkillArea {
+        let region = SkillAreaRegion {
             location_cm: vector(r.location_x, r.location_y, r.location_z),
             rotation: Rotation {
                 pitch_deg: coordinate(r.rotation_pitch),
@@ -85,10 +85,12 @@ pub(super) async fn read_skill_areas(
             },
             scale: vector(r.scale_x, r.scale_y, r.scale_z),
             outline_cm: outlines.remove(&key).unwrap_or_default(),
-            rules: area_rules,
-            level_path: key.0,
-            actor_name: key.1,
-        });
+        };
+        let place = format!("{} of {}", key.1, key.0);
+        let area = SkillArea::new(key.0, key.1, region, area_rules).map_err(|problem| {
+            invalid_text("map_region", "actor_name", &format!("{place}: {problem}"))
+        })?;
+        areas.push(area);
     }
     Ok(SkillAreaTable::new(areas))
 }

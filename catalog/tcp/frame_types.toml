@@ -395,6 +395,28 @@ meaning = "frame kind of 0x40/0x01 s2c rune_socket_result_success: cipher, plain
 source = "value in the build layer; K94 P3"
 status = "guessed"
 
+# Phase 7 Task 6: the notice before an event and its score.
+[[constant]]
+name = "TCP_FRAME_TYPE_EVENT_NOTIFY"
+per_build = true
+meaning = "frame kind of 0x37/0x01 s2c event_notify: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_SQUAD_GAME_SIGNAL"
+per_build = true
+meaning = "frame kind of 0x41 s2c squad_game_signal: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_EVENT_SCORE_UPDATE"
+per_build = true
+meaning = "frame kind of 0x37/0x02 s2c event_score_update: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
 # Phase 6 Task 14: s2c 0x84/0x06 actor_merchant_state_update, never captured.
 [[constant]]
 name = "TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE"

@@ -24,9 +24,9 @@ impl fmt::Display for Place {
 /// What is wrong with the registrations of a script set, each list sorted.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RegistrationProblems {
-    /// Quests of the catalog that no file registers.
+    /// Quests or events of the catalog that no file registers.
     pub missing: Vec<String>,
-    /// Keys no quest of the catalog has, each with its file.
+    /// Keys no quest and no event of the catalog has, each with its file.
     pub unknown: Vec<(String, String)>,
     /// Keys registered more than once, each with every file (twice when it stands there twice).
     pub duplicate: Vec<(String, Vec<String>)>,
@@ -115,8 +115,8 @@ pub enum ScriptError {
         /// The item or quest.
         what: String,
     },
-    /// Not every quest of the catalog is registered exactly once.
-    #[error("quest registrations: {0}")]
+    /// Not every quest or event of the catalog is registered exactly once.
+    #[error("registrations: {0}")]
     Registrations(RegistrationProblems),
     /// Two quests of the catalog have the same key.
     #[error("two quests have the key {0}")]

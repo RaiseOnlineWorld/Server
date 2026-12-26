@@ -35,7 +35,10 @@ use ro_game::player::money::{
 };
 use ro_game::teleport::{RejectReason, TeleportKind};
 use ro_game::unit::PlayerId;
-use ro_game::world::{TransferAnswer, TransferPort, TransferRefusal, TransferRequest};
+use ro_game::world::{
+    HomePlace, RoomKey, RoomPlace, RoomSeat, TransferAnswer, TransferPort, TransferRefusal,
+    TransferRequest,
+};
 use ro_game::zone::world_actors::ZoneSetup;
 use ro_net_ue::NetGuidCache;
 use ro_protocol::TcpMessage;
@@ -319,6 +322,34 @@ async fn gate_in_range_with_level_starts_the_transfer() {
     g.request(TO_LUNASKAR, common::GATE_GUID);
     assert_eq!(g.requests().len(), 1);
     assert_eq!(g.violations(), 0.0);
+}
+
+/// A member of a room leaves it by the room's ways, which count the leave (K226 (3)), not through a gate.
+#[tokio::test]
+async fn a_member_of_a_room_uses_no_gate_into_another_zone() {
+    let mut g = Gates::new().await;
+    let home = HomePlace {
+        zone: ZoneId(common::DORION),
+        channel: None,
+        place: RoomPlace {
+            position: Vec3::ZERO,
+            rotation_yaw: 0.0,
+        },
+    };
+    g.z.instance.player_mut(g.id).unwrap().room = Some(RoomSeat {
+        run: ro_db::EventRoomRunId(5),
+        key: RoomKey {
+            zone: ZoneId(common::DORION),
+            room: 3,
+        },
+        event: ro_util::EventId(-12),
+        room_type: None,
+        team: None,
+        home,
+    });
+    g.request(TO_LUNASKAR, common::GATE_GUID);
+    refused(&g.answers().await, RejectReason::GateZoneNotServed);
+    assert!(g.requests().is_empty());
 }
 
 #[tokio::test]
@@ -615,9 +646,11 @@ async fn other_nation_and_unserved_zone_are_refused_with_their_codes() {
 /// Phase 5 Task 5b: Lunaskar's entry closed (`content.zone_entry_closed`), as a dungeon or an event arena is
 /// until its Phase 7 task. A player's gate into it is refused like an unserved zone (s2c 0x38 Err-11, ours:
 /// the official server has no gate into such a zone), World is asked nothing and nothing is charged; a full GM
-/// passes the same gate.
+/// passes the same gate. The plan named it `a_closed_zone_refuses_a_gate_and_a_teleport`, but the gate is
+/// the only player-made cross-zone move today; Phase 6's Summon and Recall bring the next one, which World
+/// must check (`docs/data/tables/zone_entry_closed.md`, the Phase 5 close audit B-14 and B-15).
 #[tokio::test]
-async fn a_closed_zone_refuses_a_gate_and_a_teleport() {
+async fn a_closed_zone_refuses_a_gate() {
     let closed = || {
         common::content_builder(common::dorion())
             .with_premiums()

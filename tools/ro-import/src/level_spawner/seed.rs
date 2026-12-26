@@ -4,6 +4,7 @@
 //! Time bosses (`TimeBos`) go to a group `<level>/time_boss_<hour>` of their own and become daily
 //! events (decision 3, `events.rs`); hour-window bosses go to `<level>/hour_window`; every other actor
 //! to `<level>/level`, which `zone_spawn_group` attaches to every zone of the level in 14f `zone_map`.
+//! Slots of a season's monsters go to the season's group ([`SEASONS`]), which only its event brings.
 //!
 //! Seed errors (`spawn_point.md` section 7 "Errors") are listed and their actors skipped: a level
 //! without a `zone_map` row, an NPC that is neither in `npc_template` nor in `npc_server_template`, an
@@ -24,10 +25,104 @@ const SOURCE_FILE: &str = "data/levels/level-actors.jsonl";
 /// The group suffixes (`spawn_group.md` section "Rows").
 const LEVEL_GROUP: &str = "level";
 const HOUR_WINDOW_GROUP: &str = "hour_window";
+/// Monsters that stand in a level only while an event runs. The migration of the event owns the group and its
+/// `event_spawn` row; nothing attaches the group to a zone.
+const SEASONS: [Season; 2] = [
+    Season {
+        level_path: "/Game/Maps/Dorion/L_Dorion",
+        // Snowman and Chestmunch: 15 slots each, new in the client of patch 17.0.0 (migration content/0542).
+        npcs: &[62_002, 62_006],
+        group: "L_Dorion/christmas",
+        replaced: None,
+    },
+    Season {
+        level_path: "/Game/Maps/Narungard/L_Narungard",
+        // The level's only spawner, a boss point of Santa Claus (migration content/0552).
+        npcs: &[62_005],
+        group: "L_Narungard/santa",
+        replaced: Some(Replaced {
+            level_npc: 62_005,
+            npc: 62_018,
+            why: "K331: the boss of Narungard's 23:00 event (patch 17.0.0) is Ayaz Ata 62018 at the level's Santa \
+                  Claus point, guessed (62018 and 62020 are the same client row; no level places either)",
+        }),
+    },
+];
+/// A monster the event puts at the slot in place of the level's.
+struct Replaced {
+    level_npc: i32,
+    npc: i32,
+    /// Why, for `row_basis`.
+    why: &'static str,
+}
+/// Spawners of a level that stand in a group of their own because they spawn on the first channels only and at
+/// an official interval (K302 (4)).
+struct ChannelGroup {
+    level_path: &'static str,
+    /// The actor names (`slot_object_name`).
+    slots: &'static [&'static str],
+    /// The suffix of the group code after the level name.
+    suffix: &'static str,
+    /// The highest channel the group spawns on (`spawn_group.maximum_channel_number`).
+    maximum_channel_number: i16,
+    /// The respawn time of each entry, seconds, the shortest and the longest.
+    respawn_seconds: f32,
+    /// How long a body lies, seconds.
+    disappear_seconds: f32,
+    /// Why, for `row_basis`.
+    why: &'static str,
+}
+
+const CHANNEL_GROUPS: [ChannelGroup; 1] = [ChannelGroup {
+    level_path: "/Game/Maps/DeathValley/L_IsleOfConquest_Revize",
+    // Lizardbane, Wyrmcaster, Lizardflame and Lizardblade, the four skill book bosses.
+    slots: &[
+        "SkillBook1_12",
+        "SkillBook2_13",
+        "SkillBook3_14",
+        "SkillBook4_15",
+    ],
+    suffix: "skill_book",
+    maximum_channel_number: 2,
+    respawn_seconds: 240.0,
+    // The level's 10 s of three of them; Lizardflame's 320 s looks shifted (Phase 7 Task 8 report, U-2).
+    disappear_seconds: 10.0,
+    why: "K302 (4): the four skill book bosses of Death Valley spawn on channels 1 and 2 only (PN 9.0.4) and \
+          every 4 minutes, all four alike (PN 9.0.4); the body time is guessed (the level's 10 s)",
+}];
+
+/// The channel group of `spawner`, if it stands in one.
+fn channel_group(level: &LevelSpawners, spawner: &Spawner) -> Option<&'static ChannelGroup> {
+    CHANNEL_GROUPS.iter().find(|group| {
+        group.level_path == level.level_path && group.slots.contains(&spawner.name.as_str())
+    })
+}
+
 /// The catalog enum of `spawn_point_entry.difficulty`.
 const DIFFICULTY_ENUM: &str = "EDungeonDifficulty";
 /// Count of the single entry of an event-room actor or a placed tower.
 const SINGLE_COUNT: i32 = 1;
+
+struct Season {
+    level_path: &'static str,
+    npcs: &'static [i32],
+    group: &'static str,
+    replaced: Option<Replaced>,
+}
+
+/// The group of the season `spawner` belongs to: every monster of the slot is one of its monsters.
+fn season_group(level: &LevelSpawners, spawner: &Spawner) -> Option<&'static Season> {
+    let Spawns::Slots(lists) = &spawner.spawns else {
+        return None;
+    };
+    let npcs: Vec<i32> = lists.iter().flatten().map(|entry| entry.npc_id).collect();
+    if npcs.is_empty() {
+        return None;
+    }
+    SEASONS.iter().find(|season| {
+        season.level_path == level.level_path && npcs.iter().all(|npc| season.npcs.contains(npc))
+    })
+}
 
 /// What the seed of a level export holds.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -106,6 +201,7 @@ pub fn seed(levels: &[LevelSpawners], context: &Context) -> Seed {
         };
         let mut level_group = false;
         let mut hour_window = false;
+        let mut channel_groups: Vec<&'static ChannelGroup> = Vec::new();
         for spawner in &level.spawners {
             let group = if spawner.slot.as_ref().is_some_and(|s| s.is_time_boss) {
                 match events::time_boss(level, spawner) {
@@ -122,12 +218,66 @@ pub fn seed(levels: &[LevelSpawners], context: &Context) -> Seed {
             } else if spawner.class == SpawnerClass::HourWindowBoss {
                 hour_window = true;
                 group_code(&name, HOUR_WINDOW_GROUP)
+            } else if let Some(season) = season_group(level, spawner) {
+                season.group.to_owned()
+            } else if let Some(limited) = channel_group(level, spawner) {
+                if !channel_groups.iter().any(|g| std::ptr::eq(*g, limited)) {
+                    channel_groups.push(limited);
+                }
+                group_code(&name, limited.suffix)
             } else {
                 level_group = true;
                 group_code(&name, LEVEL_GROUP)
             };
+            let unknown = season_group(level, spawner)
+                .and_then(|s| s.replaced.as_ref())
+                .filter(|replaced| !context.known_npcs.contains(&replaced.npc));
+            if let Some(replaced) = unknown {
+                let reason = format!(
+                    "the event's NPC {} is neither in content.npc_template nor in content.npc_server_template",
+                    replaced.npc
+                );
+                skip(&mut seed, level, spawner, &reason);
+                continue;
+            }
             if let Err(reason) = add_spawner(&mut seed, level, spawner, &group, context) {
                 skip(&mut seed, level, spawner, &reason);
+            } else if let Some(limited) = channel_group(level, spawner) {
+                set_group_times(&mut seed, level, spawner, limited);
+            } else if let Some(replaced) =
+                season_group(level, spawner).and_then(|s| s.replaced.as_ref())
+            {
+                replace_npc(&mut seed, level, spawner, replaced);
+            }
+        }
+        for limited in &channel_groups {
+            let code = group_code(&name, limited.suffix);
+            let mut row = group(
+                &code,
+                &level.level_path,
+                format!(
+                    "spawners of {} on the first {} channels (seed level_spawner)",
+                    level.level_path, limited.maximum_channel_number
+                ),
+            );
+            row.maximum_channel_number = Some(limited.maximum_channel_number);
+            row.provenance =
+                Provenance::new(RowStatus::Guessed, format!("server: new; {}", limited.why));
+            seed.groups.push(row);
+            for zone_id in zones {
+                seed.zone_groups.push(ZoneSpawnGroup {
+                    zone_id: *zone_id,
+                    spawn_group_code: code.clone(),
+                    level_path: level.level_path.clone(),
+                    channel_number: None,
+                    provenance: Provenance::new(
+                        RowStatus::Guessed,
+                        format!(
+                            "server: new; content.zone_map row ({zone_id}, {}) of 14f; zone_spawn_group.md",
+                            level.level_path
+                        ),
+                    ),
+                });
             }
         }
         if level_group {
@@ -232,6 +382,7 @@ fn group(code: &str, level_path: &str, description: String) -> SpawnGroup {
         level_path: level_path.to_owned(),
         description,
         channel_number: None,
+        maximum_channel_number: None,
         is_enabled: true,
         provenance: Provenance::new(
             RowStatus::Guessed,
@@ -332,6 +483,49 @@ fn add_spawner(
     seed.entries.extend(entries);
     seed.locations.extend(locations);
     Ok(())
+}
+
+/// The monster of a season's event in place of the level's (K331); the times stay the level's.
+fn replace_npc(seed: &mut Seed, level: &LevelSpawners, spawner: &Spawner, replaced: &Replaced) {
+    for row in seed.entries.iter_mut().filter(|row| {
+        row.level_path == level.level_path
+            && row.slot_object_name == spawner.name
+            && row.npc_id == replaced.level_npc
+    }) {
+        row.npc_id = replaced.npc;
+        row.provenance = Provenance::new(
+            RowStatus::Guessed,
+            format!(
+                "{SOURCE_FILE}: {}; monster: {}",
+                spawner.source_reference, replaced.why
+            ),
+        );
+    }
+}
+
+/// The official times of a channel group's entries (K302 (4)) in place of the level's.
+fn set_group_times(
+    seed: &mut Seed,
+    level: &LevelSpawners,
+    spawner: &Spawner,
+    limited: &ChannelGroup,
+) {
+    for row in seed
+        .entries
+        .iter_mut()
+        .filter(|row| row.level_path == level.level_path && row.slot_object_name == spawner.name)
+    {
+        row.respawn_time_seconds = Some(limited.respawn_seconds);
+        row.maximum_respawn_time_seconds = Some(limited.respawn_seconds);
+        row.disappear_time_seconds = Some(limited.disappear_seconds);
+        row.provenance = Provenance::new(
+            RowStatus::Guessed,
+            format!(
+                "{SOURCE_FILE}: {}; times: {}",
+                spawner.source_reference, limited.why
+            ),
+        );
+    }
 }
 
 fn small(number: usize) -> Result<i16, String> {

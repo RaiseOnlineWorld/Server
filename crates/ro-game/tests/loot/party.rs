@@ -5,7 +5,7 @@
 //! offered again; a refused share is lost (`guessed`), an unknown one disconnects its member alone (K145).
 
 use glam::Vec3;
-use ro_game::instance::InstanceInput;
+use ro_game::instance::{InstanceInput, LeaveReason};
 use ro_game::item::ItemTxnFailure;
 use ro_game::loot::GOLD_ITEM;
 use ro_game::loot::container::EntryState;
@@ -229,4 +229,45 @@ async fn a_party_alone_in_range_picks_up_as_a_solo_player() {
     assert_eq!(entries(&h, viewer)[0].2, EntryState::Taken);
     assert_eq!(gold(&h, viewer).0, before + pool);
     assert_eq!(gold(&h, far), far_before);
+}
+
+/// Phase 6 T6's `a_member_leaving_during_the_pickup_is_paid_once_or_not_at_all` (carried as A-9, P9-413, to
+/// Phase 7 Task 1): a member whose share is on its way when it leaves gets that one Exchange and no second
+/// one; the looter keeps its own share, and the entry stays taken.
+#[tokio::test]
+async fn a_member_leaving_during_the_pickup_is_paid_once_or_not_at_all() {
+    let (mut h, npc, mut jobs) = harness(content(|b| b)).await;
+    let viewer = h.viewer;
+    let near = mate(&mut h, Vec3::Y * 200.0, VIEWER_LEVEL);
+    party_of(&mut h, &[viewer, near]);
+    kill(&mut h, npc);
+    let pool = pool(&h);
+    let before = gold(&h, viewer).0;
+    open(&mut h);
+    take(&mut h, 0);
+    let shares = queued(&mut jobs);
+    assert_eq!(shares.len(), 2, "vacuum guard: two shares");
+    let near_character = character(&h, near);
+    let admission = h.instance.player(near).unwrap().admission;
+    h.input(InstanceInput::PlayerLeave {
+        character: near_character,
+        admission,
+        reason: LeaveReason::Disconnected,
+    });
+    for job in shares {
+        // The member that left may be gone with its waiting transaction: its answer finds nobody.
+        let _ = job.done.send(Ok(()));
+    }
+    h.tick();
+    h.tick();
+    let later = queued(&mut jobs);
+    assert!(
+        later
+            .iter()
+            .all(|job| job.record.character != near_character),
+        "no second share for the member that left"
+    );
+    // Mode 3 by the equal levels: half each.
+    assert_eq!(gold(&h, viewer).0, before + pool / 2);
+    assert_eq!(entries(&h, viewer)[0].2, EntryState::Taken);
 }

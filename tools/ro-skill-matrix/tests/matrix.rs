@@ -183,22 +183,50 @@ async fn the_matrix_holds_every_skill_and_shows_the_known_gaps() {
     let row = |id: i32| matrix.rows.iter().find(|r| r.id == id).unwrap();
     // The Repair Hammer (K222, c8672a852: its repair of the worn items), the Scroll of Valor (buff-55)
     // and the experience scroll (buff-11) once took a use and did nothing; all three are built now.
-    assert!(
-        matches!(row(30_075_397).state, State::Implemented | State::Tested),
-        "{:?}",
-        row(30_075_397).state
-    );
-    assert!(
-        matches!(row(30_028_180).state, State::Implemented | State::Tested),
-        "{:?}",
-        row(30_028_180).state
-    );
-    assert!(
-        matches!(row(30_028_691).state, State::Implemented | State::Tested),
-        "{:?}",
-        row(30_028_691).state
-    );
+    // A phase whose test covers one of them shows it as tested (Phase 6: the Scroll of Valor).
+    for id in [30_075_397, 30_028_180, 30_028_691] {
+        assert!(
+            matches!(row(id).state, State::Implemented | State::Tested),
+            "{id}: {:?}",
+            row(id).state
+        );
+    }
     assert!(OVERVIEW.ends_with("skill-matrix.md"));
+}
+
+/// Phase 6 T7b's guard, carried as A-3/D-6 (P9-407) to Phase 7 Task 1: no part of a skill that reaches the
+/// caster's party still waits for the party. The party casts (`party-members`) and the party warps (WarpType
+/// 12, 15, 20, 26, 30 and 35 of `kinds.toml`, phase 6) are built (59 is an event's jump, phase 7, not a party warp); Mark the Weakling's party marker
+/// (`action-255`, K344) is the one part that may stay without the party, its minimap record being unknown.
+/// Vacuum guard: the parts are there.
+#[tokio::test]
+async fn no_skill_waits_for_party_or_clan() {
+    let (_, _, matrix, _) = built().await;
+    let party_kinds = [
+        "party-members",
+        "warp-12",
+        "warp-15",
+        "warp-20",
+        "warp-26",
+        "warp-30",
+        "warp-35",
+    ];
+    let mut seen = 0;
+    let mut waiting = Vec::new();
+    for row in &matrix.rows {
+        for part in &row.audit.parts {
+            let kind = part.kind.to_string();
+            if !party_kinds.contains(&kind.as_str()) {
+                continue;
+            }
+            seen += 1;
+            if part.support != ro_game::audit::Support::Built {
+                waiting.push((row.id, kind, part.detail.clone()));
+            }
+        }
+    }
+    assert!(seen >= 20, "vacuum guard: {seen} party parts");
+    assert_eq!(waiting, Vec::<(i32, String, String)>::new());
 }
 
 /// K224 (Phase 5 Task 16): the 140 skills of a skill quest say that they need it; the skills that

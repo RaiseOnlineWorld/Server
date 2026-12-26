@@ -2,6 +2,8 @@
 
 Mapping: [`../mapping/character_dungeon_entry.toml`](../mapping/character_dungeon_entry.toml). Group overview, cases and integrity rules: [../event-spawn-model.md](../event-spawn-model.md).
 
+**Unused since K229 (1):** entries count per account, in [`account_dungeon_entry`](account_dungeon_entry.md). The table stays empty.
+
 | Field | Value |
 |---|---|
 | Kind | dynamic |

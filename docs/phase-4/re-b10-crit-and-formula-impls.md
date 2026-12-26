@@ -1,7 +1,7 @@
 # B10 crit table (real values) + combat/crafting formula impl map (2026-12-23)
 
 Static Ghidra pass off the live-harvested code_addrs (re-native-code-addrs-20261223.md),
-cross-read with live memory on trial-17 pid 28084. The reflected native functions are
+cross-read with live memory on trial-17. The reflected native functions are
 `exec<Name>` thunks; most **direct-call** the real C++ impl (resolvable in Ghidra), a few call
 it **virtually** via the pawn vtable (need the vtable, deferred).
 
@@ -46,5 +46,5 @@ thunk at the harvested code_addr, follow its direct call (or vtable offset) to t
 decompiles continue; this doc records the method, the B10 answer, and the first two impl
 addresses.
 
-Evidence: Ghidra decompiles at the listed addresses; live global read on trial-17 pid 28084.
+Evidence: Ghidra decompiles at the listed addresses; live global read on trial-17.
 RVAs + gear-score numbers are game data; no network addresses / player data / keys.

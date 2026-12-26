@@ -252,33 +252,54 @@ fn changes(inputs: &[PartyInput]) -> Vec<(PartyCause, CharacterId, usize)> {
         .collect()
 }
 
+/// The instance of the party gets each change once: the invite where the invited player is, then the join.
 #[tokio::test]
-async fn a_member_in_another_zone_gets_the_change_too() {
+async fn the_instance_of_the_party_gets_each_change_once() {
     let f = fixture();
     let mut dorion = f.open(DORION, QUEUE).await;
-    let mut lunaskar = f.open(LUNASKAR, QUEUE).await;
     let ali = f.player("Ali", KARUS, DORION).await;
-    let bea = f.player("Bea", KARUS, LUNASKAR).await;
-    let cem = f.player("Cem", KARUS, LUNASKAR).await;
+    let bea = f.player("Bea", KARUS, DORION).await;
+    let cem = f.player("Cem", KARUS, DORION).await;
     f.join(&ali, &bea).await;
-    let (here, there) = (inputs(&mut dorion), inputs(&mut lunaskar));
-    let joined = [(PartyCause::Joined, bea.id(), 2)];
-    assert_eq!(changes(&here), joined);
-    assert_eq!(changes(&there), joined);
+    let here = inputs(&mut dorion);
     assert!(
-        matches!(&there[0], PartyInput::Update(PartyUpdate::Invited { to, .. }) if *to == bea.id()),
-        "the invite comes first, and only where the invited player is"
+        matches!(&here[0], PartyInput::Update(PartyUpdate::Invited { to, .. }) if *to == bea.id()),
+        "the invite comes first"
     );
-    assert_eq!(here.len(), 1);
+    assert_eq!(changes(&here), [(PartyCause::Joined, bea.id(), 2)]);
     let view = f.world.party_of(ali.id()).await.unwrap().unwrap();
-    assert_eq!(view.members[0].channel, Some(channel_of(DORION)));
-    assert_eq!(view.members[1].channel, Some(channel_of(LUNASKAR)));
-    // Two members in one instance: one input.
+    assert!(
+        view.members
+            .iter()
+            .all(|member| member.channel == Some(channel_of(DORION)))
+    );
     f.join(&ali, &cem).await;
     assert_eq!(
-        changes(&inputs(&mut lunaskar)),
+        changes(&inputs(&mut dorion)),
         [(PartyCause::Joined, cem.id(), 3)]
     );
+}
+
+/// K357 (4), the user's official play: a party plays in one zone and channel, so a player of another zone or
+/// channel is not invited.
+#[tokio::test]
+async fn an_invite_into_another_zone_or_channel_is_refused() {
+    let f = fixture();
+    let _dorion = f.open(DORION, QUEUE).await;
+    let _lunaskar = f.open(LUNASKAR, QUEUE).await;
+    let ali = f.player("Ali", KARUS, DORION).await;
+    let bea = f.player("Bea", KARUS, LUNASKAR).await;
+    let dan = f.player("Dan", KARUS, DORION).await;
+    assert_eq!(
+        f.run(&ali, invite(&bea)).await,
+        Err(PartyRefusal::OtherChannel)
+    );
+    assert_eq!(
+        f.run(&bea, invite(&ali)).await,
+        Err(PartyRefusal::OtherChannel)
+    );
+    // Vacuum guard: a player of the same channel is invited.
+    assert_eq!(f.run(&ali, invite(&dan)).await, Ok(()));
 }
 
 #[tokio::test]
@@ -332,10 +353,9 @@ async fn an_id_beyond_the_wire_is_refused() {
 async fn a_leader_that_does_not_come_back_loses_the_lead() {
     let f = fixture();
     let mut dorion = f.open(DORION, QUEUE).await;
-    let mut lunaskar = f.open(LUNASKAR, QUEUE).await;
     let ali = f.player("Ali", KARUS, DORION).await;
-    let bea = f.player("Bea", KARUS, LUNASKAR).await;
-    let cem = f.player("Cem", KARUS, LUNASKAR).await;
+    let bea = f.player("Bea", KARUS, DORION).await;
+    let cem = f.player("Cem", KARUS, DORION).await;
     f.join(&ali, &bea).await;
     f.join(&ali, &cem).await;
     let leader = ali.id();
@@ -351,7 +371,6 @@ async fn a_leader_that_does_not_come_back_loses_the_lead() {
     assert_eq!(f.members(bea.id()).await.len(), 3, "it is back");
 
     inputs(&mut dorion);
-    inputs(&mut lunaskar);
     again.leave.report(SaveCommitted::Saved);
     tokio::time::sleep(Duration::from_millis(1)).await;
     f.clock.advance(Duration::from_secs(60));
@@ -360,13 +379,12 @@ async fn a_leader_that_does_not_come_back_loses_the_lead() {
     let view = f.world.party_of(cem.id()).await.unwrap().unwrap();
     assert_eq!(view.leader, bea.id());
     assert_eq!(
-        changes(&inputs(&mut lunaskar)),
+        changes(&inputs(&mut dorion)),
         [
             (PartyCause::Moved, leader, 3),
             (PartyCause::Lost, leader, 2)
         ]
     );
-    assert_eq!(inputs(&mut dorion), [], "nobody of the party plays there");
 }
 
 /// The kick reaches World while the member is between two instances: the new instance learns the state
@@ -374,10 +392,10 @@ async fn a_leader_that_does_not_come_back_loses_the_lead() {
 #[tokio::test]
 async fn a_kick_during_a_zone_change_reaches_the_new_instance() {
     let f = fixture();
-    let _dorion = f.open(DORION, QUEUE).await;
-    let mut lunaskar = f.open(LUNASKAR, QUEUE).await;
+    // The members play in one channel (K357 (4)); Bea comes back to it after the kick.
+    let mut dorion = f.open(DORION, QUEUE).await;
     let ali = f.player("Ali", KARUS, DORION).await;
-    let bea = f.player("Bea", KARUS, LUNASKAR).await;
+    let bea = f.player("Bea", KARUS, DORION).await;
     let cem = f.player("Cem", KARUS, DORION).await;
     f.join(&ali, &bea).await;
     f.join(&ali, &cem).await;
@@ -385,14 +403,14 @@ async fn a_kick_during_a_zone_change_reaches_the_new_instance() {
     bea.handed.leave.report(SaveCommitted::Saved);
     // The next request finds the leave taken.
     f.run(&ali, PartyCommand::Kick(kicked)).await.unwrap();
-    let _again = f.enter(&bea.account, kicked, LUNASKAR).await;
-    inputs(&mut lunaskar);
+    let _again = f.enter(&bea.account, kicked, DORION).await;
+    inputs(&mut dorion);
     f.world
         .party_command(bea.member.clone(), PartyCommand::Resync)
         .await
         .unwrap()
         .unwrap();
-    let states = inputs(&mut lunaskar);
+    let states = inputs(&mut dorion);
     let [PartyInput::State(states)] = states.as_slice() else {
         panic!("{states:?}");
     };
@@ -405,16 +423,16 @@ async fn a_kick_during_a_zone_change_reaches_the_new_instance() {
 #[tokio::test(start_paused = true)]
 async fn an_instance_with_a_full_queue_recovers_the_party() {
     let f = fixture();
-    let _dorion = f.open(DORION, QUEUE).await;
-    let mut lunaskar = f.open(LUNASKAR, 1).await;
+    // One channel holds the party (K357 (4)); its queue takes one input.
+    let mut dorion = f.open(DORION, 1).await;
     let ali = f.player("Ali", KARUS, DORION).await;
-    let bea = f.player("Bea", KARUS, LUNASKAR).await;
+    let bea = f.player("Bea", KARUS, DORION).await;
     let cem = f.player("Cem", KARUS, DORION).await;
     // The invite fills the queue; the join, a promotion and a second join are lost.
     f.join(&ali, &bea).await;
     f.run(&ali, PartyCommand::Promote(bea.id())).await.unwrap();
     f.join(&bea, &cem).await;
-    let before = inputs(&mut lunaskar);
+    let before = inputs(&mut dorion);
     assert!(
         matches!(
             before.as_slice(),
@@ -423,7 +441,7 @@ async fn an_instance_with_a_full_queue_recovers_the_party() {
         "{before:?}"
     );
     tokio::time::sleep(Duration::from_secs(3)).await;
-    let after = inputs(&mut lunaskar);
+    let after = inputs(&mut dorion);
     let [PartyInput::State(states)] = after.as_slice() else {
         panic!("{after:?}");
     };
@@ -434,32 +452,24 @@ async fn an_instance_with_a_full_queue_recovers_the_party() {
 
     f.run(&cem, PartyCommand::Leave).await.unwrap();
     assert_eq!(
-        changes(&inputs(&mut lunaskar)),
+        changes(&inputs(&mut dorion)),
         [(PartyCause::Left, cem.id(), 2)]
     );
 }
 
+/// The members play in one instance (K357 (4)), which knows their health and mana itself: World keeps them for
+/// the party view and sends that instance nothing.
 #[tokio::test]
 async fn vitals_reach_the_other_members_instances_only() {
     let f = fixture();
     let mut dorion = f.open(DORION, QUEUE).await;
-    let mut lunaskar = f.open(LUNASKAR, QUEUE).await;
     let ali = f.player("Ali", KARUS, DORION).await;
-    let bea = f.player("Bea", KARUS, LUNASKAR).await;
+    let bea = f.player("Bea", KARUS, DORION).await;
     f.join(&ali, &bea).await;
     inputs(&mut dorion);
-    inputs(&mut lunaskar);
     let hurt = vitals(12);
     f.run(&ali, PartyCommand::Vitals(hurt)).await.unwrap();
     f.run(&ali, PartyCommand::Vitals(hurt)).await.unwrap();
-    let there = inputs(&mut lunaskar);
-    assert!(
-        matches!(
-            there.as_slice(),
-            [PartyInput::Vitals { who, vitals, .. }] if *who == ali.id() && *vitals == hurt
-        ),
-        "{there:?}"
-    );
     assert_eq!(inputs(&mut dorion), []);
     let view = f.world.party_of(bea.id()).await.unwrap().unwrap();
     assert_eq!(view.members[0].vitals, hurt);

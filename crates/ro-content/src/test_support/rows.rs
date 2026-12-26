@@ -13,10 +13,14 @@ use crate::character::{
 };
 use crate::character_new::{CharacterNewItem, CharacterNewShortcut, CharacterNewValue};
 use crate::chest::ChestLot;
+use crate::deathmatch::DeathmatchRow;
 use crate::drop::{DropGroupId, DropLimit, DropMember, DropSlotDef, MonsterGroupMember};
+use crate::event::EventRows;
+use crate::event::dungeon::DungeonRows;
 use crate::gate::{GateActor, TeleportGate};
 use crate::item::{Item, ItemBase, ItemDef};
 use crate::item_service::{CrossExchangeGroup, ItemChange, ItemRecovery};
+use crate::king_title::KingTitleRow;
 use crate::magic::{MagicBase, MagicSpeedEffect};
 use crate::magic_effect::MagicEffect;
 use crate::magic_trigger::MagicTrigger;
@@ -28,6 +32,7 @@ use crate::premium::{PremiumExpBand, PremiumKind, PremiumRow};
 use crate::rune_score::RuneScore;
 use crate::set_bonus::SetBonus;
 use crate::shop::SellingGroupId;
+use crate::sign_in::SignInRows;
 use crate::skill_area::SkillArea;
 use crate::spawn::SpawnPointDef;
 use crate::title_bonus::{BonusClamp, TitleBonus};
@@ -53,6 +58,12 @@ impl ContentBuilder {
         self
     }
 
+    /// Sets which zone and channel spawns which group (default: every level group, everywhere).
+    pub fn spawn_rules(mut self, rules: crate::SpawnRules) -> Self {
+        self.spawn_rules = Some(rules);
+        self
+    }
+
     /// Adds a field slot that the quests know by `name`, without a spawn point of its own.
     pub fn named_slot(mut self, level_path: &str, name: &str, location_cm: glam::Vec3) -> Self {
         let slot = crate::NamedSlot {
@@ -66,6 +77,12 @@ impl ContentBuilder {
     /// Adds the AI profile of template `npc`.
     pub fn ai_profile(mut self, npc: NpcId, profile: AiProfile) -> Self {
         self.ai_profiles.push((npc, profile));
+        self
+    }
+
+    /// Replaces the value of an event or duel setting (default: the migration's seed).
+    pub fn event_setting(mut self, key: crate::EventSettingKey, value: i64) -> Self {
+        self.event_settings = self.event_settings.with(key, value);
         self
     }
 
@@ -195,6 +212,22 @@ impl ContentBuilder {
         self
     }
 
+    /// Adds a `content.trigger_skill_pool_skill` row: `magic` at `position` of `pool`, with `share`.
+    pub fn trigger_pool_skill(
+        mut self,
+        pool: i32,
+        position: i32,
+        magic: crate::MagicId,
+        share: u32,
+    ) -> Self {
+        self.trigger_pool_skills.push((
+            crate::TriggerPoolId(pool),
+            position,
+            crate::PoolSkill { magic, share },
+        ));
+        self
+    }
+
     /// Adds a special skill area with its rules (`content.map_region_skill_rule`).
     pub fn skill_area(mut self, area: SkillArea) -> Self {
         self.skill_areas.push(area);
@@ -245,6 +278,18 @@ impl ContentBuilder {
         bonus: TitleBonus,
     ) -> Self {
         self.title_bonuses.push((ranking, place, bonus));
+        self
+    }
+
+    /// Adds a title a king gives.
+    pub fn king_title(mut self, row: KingTitleRow) -> Self {
+        self.king_titles.push(row);
+        self
+    }
+
+    /// Adds one bonus of the king's title `title`.
+    pub fn king_title_bonus(mut self, title: i16, bonus: TitleBonus) -> Self {
+        self.king_title_bonuses.push((title, bonus));
         self
     }
 
@@ -311,6 +356,59 @@ impl ContentBuilder {
     /// Adds a web shop product with its children (`content.cash_shop_product`, Phase 4 Task 28).
     pub fn cash_shop_product(mut self, product: crate::CashShopProduct) -> Self {
         self.cash_shop.push(product);
+        self
+    }
+
+    /// Adds the rows of the event tables.
+    pub fn events(mut self, rows: EventRows) -> Self {
+        self.events.definitions.extend(rows.definitions);
+        self.events.schedules.extend(rows.schedules);
+        self.events.stages.extend(rows.stages);
+        self.events.spawns.extend(rows.spawns);
+        self.events.rewards.extend(rows.rewards);
+        self.events.calendar_rewards.extend(rows.calendar_rewards);
+        self
+    }
+
+    /// The wheels of the spin board.
+    pub fn spin_board(mut self, wheels: crate::spin_board::SpinBoardTable) -> Self {
+        self.spin_board = wheels;
+        self
+    }
+
+    /// The lucky draws.
+    pub fn lucky_draws(mut self, draws: crate::lucky_draw::LuckyDrawTable) -> Self {
+        self.lucky_draws = draws;
+        self
+    }
+
+    /// Adds the bingo events and their rewards (Phase 7 Task 29).
+    pub fn bingo(mut self, rows: crate::bingo::BingoRows) -> Self {
+        self.bingo.events.extend(rows.events);
+        self.bingo.rewards.extend(rows.rewards);
+        self
+    }
+
+    /// Adds the rows of the daily sign-in tables.
+    pub fn sign_ins(mut self, rows: SignInRows) -> Self {
+        self.sign_ins.events.extend(rows.events);
+        self.sign_ins.rewards.extend(rows.rewards);
+        self
+    }
+
+    /// Adds the rows of the dungeon tables.
+    pub fn dungeons(mut self, rows: DungeonRows) -> Self {
+        self.dungeons.dungeons.extend(rows.dungeons);
+        self.dungeons.difficulties.extend(rows.difficulties);
+        self.dungeons.features.extend(rows.features);
+        self.dungeons.monsters.extend(rows.monsters);
+        self.dungeons.waves.extend(rows.waves);
+        self
+    }
+
+    /// Adds a prepared character of Deathmatch or Snowball War.
+    pub fn deathmatch_character(mut self, row: DeathmatchRow) -> Self {
+        self.deathmatch.push(row);
         self
     }
 

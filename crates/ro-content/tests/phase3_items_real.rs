@@ -772,3 +772,112 @@ async fn the_item_services_of_the_real_tables_can_be_served() {
         ]
     );
 }
+
+/// Phase 7 Task 26: the client's bonuses of the ranks against the official table (F 31069,
+/// `docs/research/web/tables/03-ranking-bonuses.csv`). The client's rows stay the source; the three
+/// differences are named here, so a new one shows. The client's own text says 7 and 15 for the first two.
+#[tokio::test]
+async fn legend_bonus_matches_the_official_table() {
+    use ro_protocol::enums::{EExternalBonusTypes as Kind, EPlayerRankingGroups as Ranking};
+
+    let (_db, c) = content().await;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs/research/web/tables/03-ranking-bonuses.csv");
+    let text = fs::read_to_string(path).unwrap();
+    let kinds = |bonus: &str| -> Vec<Kind> {
+        match bonus {
+            "Max HP Bonus" => vec![Kind::MaxHpBonus],
+            "Max MP Bonus" => vec![Kind::MaxMpBonus],
+            "Physical Defense Bonus" => vec![Kind::PhysicalDef],
+            "Physical Attack Bonus" => vec![Kind::PhysicalAttack],
+            "Magic Bonus" => vec![Kind::MpStat],
+            "Gold Bonus" => vec![Kind::EarnedDropGold],
+            "Fire-Ice-Lightning Damage Bonus" => {
+                vec![Kind::FireDamage, Kind::IceDamage, Kind::LightDamage]
+            }
+            "All Stat Bonus" => vec![Kind::AllStat],
+            "BP Bonus" => vec![Kind::BattlePoint],
+            "Attack Bonus against all monsters" => vec![Kind::PhysicalAttackAgainstMonster],
+            "Physical Defense Bonus against all monsters" => {
+                vec![Kind::PhysicalDefenseAgainstMonster]
+            }
+            other => panic!("unknown bonus {other}"),
+        }
+    };
+    let mut compared = 0;
+    let mut differences = Vec::new();
+    for line in text.lines().skip(1) {
+        let cells: Vec<&str> = line.split(',').collect();
+        let [ranking, name, _, _, bonus, value, unit, _] = cells[..] else {
+            panic!("{line}")
+        };
+        // The client numbers the grades, not the places: places 2 and 3 are the Champion, grade 2.
+        let grade = match name {
+            "Legend" | "First" => 1,
+            "Champion" | "Second" => 2,
+            "Epic" | "Third" => 3,
+            "Master" | "Fourth" => 4,
+            "Rookie" | "Fifth" => 5,
+            other => panic!("unknown rank {other}"),
+        };
+        let rankings = if ranking == "player" {
+            vec![Ranking::PrimaryBpRanking, Ranking::SecondaryBpRanking]
+        } else {
+            vec![Ranking::ClanRanking]
+        };
+        let official = (value.parse::<i32>().unwrap(), unit == "percent");
+        for ranking in rankings {
+            for kind in kinds(bonus) {
+                let ours = c
+                    .title_bonuses
+                    .title(ranking, grade)
+                    .iter()
+                    .find(|b| b.kind == kind)
+                    .map(|b| (b.value, b.is_percent));
+                compared += 1;
+                if ours != Some(official) {
+                    differences.push((ranking, grade, kind, official.0, ours.map(|o| o.0)));
+                }
+            }
+        }
+    }
+    // 75 single bonuses, those of the players in two rankings
+    assert_eq!(compared, 34 * 2 + 41);
+    assert_eq!(
+        differences,
+        [
+            (Ranking::PrimaryBpRanking, 1, Kind::MpStat, 7, Some(10)),
+            (Ranking::SecondaryBpRanking, 1, Kind::MpStat, 7, Some(10)),
+            (
+                Ranking::PrimaryBpRanking,
+                2,
+                Kind::EarnedDropGold,
+                15,
+                Some(20)
+            ),
+            (
+                Ranking::SecondaryBpRanking,
+                2,
+                Kind::EarnedDropGold,
+                15,
+                Some(20)
+            ),
+            (Ranking::ClanRanking, 1, Kind::EarnedDropGold, 20, Some(10)),
+        ]
+    );
+    for ranking in [
+        Ranking::PrimaryBpRanking,
+        Ranking::SecondaryBpRanking,
+        Ranking::ClanRanking,
+    ] {
+        assert!(c.title_bonuses.title(ranking, 6).is_empty(), "five grades");
+    }
+    // The 16 titles of the king stand without a bonus and without a condition (migration content/0361).
+    let kings: Vec<_> = ro_content::KingTitleId::all()
+        .filter_map(|id| c.king_titles.title(id))
+        .collect();
+    assert_eq!(kings.len(), 16);
+    assert!(kings.iter().all(|title| title.bonuses.is_empty()
+        && title.required_class.is_none()
+        && title.required_gender.is_none()));
+}

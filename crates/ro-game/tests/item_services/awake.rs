@@ -343,6 +343,9 @@ async fn a_final_save_after_an_unknown_outcome_never_undoes_the_awakening() {
         if committed {
             let record = ro_db::ItemTxnRecord {
                 shop_order: None,
+                sign_in: None,
+                bingo: None,
+                reward: None,
                 awake: Some(ro_db::AwakeChange {
                     action_points: 0,
                     ..awakening

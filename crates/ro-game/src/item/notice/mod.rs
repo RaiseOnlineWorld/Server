@@ -37,6 +37,8 @@
 //! | [`TxnNotice::Gathered`] (Phase 5 Task 15b) | the records of [`TxnNotice::Give`]; then the experience | nothing: the node gets its turn back | as [`TxnNotice::Give`] |
 //! | [`TxnNotice::Crafted`], [`TxnNotice::Dismantled`] (Phase 4 Task 32) | `ChangeGoldClinetSend` for the gold, the records of [`TxnNotice::Changed`]; then the craft's own records ([`crate::craft`]) or `Client_DismantleResult` | the same result with a code | the give and remove records are `guessed`: the give body is stripped |
 //! | [`TxnNotice::Awakened`] (`Server_UpgradeAwakeLevel`, Phase 4 Task 27) | `ChangeGoldClinetSend` for the gold, the records of [`TxnNotice::Changed`], a chat line; then the instance's level records ([`crate::awake`]) and, when it took action points, `SendClientActionPointsChange` (G-P4-96) | a chat line | `guessed`: no awakening was captured (G-P4-70) |
+//! | [`TxnNotice::SignIn`] (`Server_GetDailySignInRewardItem`, Phase 7 Task 27) | `ClientReceiveLoot(slot, false)` for the slot the gift went to; then the instance's result code 0 and the list ([`crate::daily::sign_in`]) | the result with code 109 | the result alone changes nothing in the client's window, so the list follows (RE 7-30); the order is `guessed`: no claim was captured |
+//! | [`TxnNotice::Bingo`] (`Server_GetBingoTicketInformation`, `Server_RegisterBingoNumberCoupon`, `Server_BuyDrawTicketAfterBingo`; Phase 7 Task 29) | `ChangeGoldClinetSend` for a draw ticket's price, the records of [`TxnNotice::Changed`]; then the instance's `Client_GetBingoTicketData` with the card and the step's code ([`crate::daily::bingo`]) | the card as it stands with the failure's code | `guessed`: no register or purchase was captured |
 //! | [`TxnNotice::Quest`] (`AcceptQuest` with items, `TurnInQuest`; Phase 5 Tasks 9b and 11) | `UpdateInventoryNativeRobItemClinet` per stack that lost pieces, `ClientReceiveLoot(slot, true)` per slot a reward filled (`false` for the item of an accept); then the instance's quest records, the gold among them | the instance's text | observed (11 quests of the official session of 2026-12-22, `docs/phase-5/re-turn-in-answers.md`) |
 //! | [`TxnNotice::Expired`] (items whose time passed, K191) | per worn item s2c 0x29/0x01 with `skip_inventory_write` set and the emptied equipment slot (`ItemNum` 0), then the slot's empty visual 0x29/0x02 (owner and observers) and the stat pushes; per inventory slot `UpdateInventoryNativeRobItemClinet` with `IsRemove`; per bag slot `ClinetBagProcess` with operation 4 `BagItemRemove` and target -1; per bank slot `SendClinetBankaIslem(BankaToBanka, slot, slot, empty, empty)` | nothing (tried again a second later) | `guessed`: no expiry was captured. The bag record is the client's own case: `ClinetBagProcess_Implementation` `0x145780110` clears `BagsArray[SourceSlotIndex]` for operation 4 when the target is -1. The bank has no such case: a swap of the slot with itself is the one record that writes an empty slot into the client's bank (`docs/phase-4/re-bank.md`) |
 //! | [`TxnNotice::Upgraded`] (an upgrade attempt; Phase 4 Task 11b) | the records of [`crate::upgrade::wire`] | the window's result with `UpgradeSteady` ("Blacksmith is not ready") | the shipped server half of `ServerUprageItemBp`, the native result handlers and the executor `0x1457BA9D0` (`docs/phase-4/re-upgrade.md`); `ShowAnvilFx` captured |
@@ -242,6 +244,19 @@ pub enum TxnNotice {
     /// A Magic Puppet or a Power Up added its time to the player helper ([`crate::helper::item`], Phase 4
     /// Task 33). The status record follows from the instance.
     HelperCharged,
+    /// A daily sign-in gift ([`crate::daily::sign_in`], Phase 7 Task 27). Its result and the list follow from
+    /// the instance.
+    SignIn,
+    /// A step of the account's bingo card ([`crate::daily::bingo`], Phase 7 Task 29). The card follows from
+    /// the instance.
+    Bingo {
+        /// The code the card is answered with.
+        code: ro_protocol::enums::EBingoRetCodeFromNodeServer,
+        /// The signed change of gold (a draw ticket's price).
+        delta: Gold,
+        /// `GoldCarryCap`.
+        cap: Gold,
+    },
     /// A web shop order was sent into the game ([`crate::cash_shop`]): its pieces, then the answer to the
     /// page. An animal and the premiums follow from the instance.
     ShopDelivered(ShopSend),
@@ -595,6 +610,13 @@ impl TxnNotice {
                     .push(ItemCall::OpenedSkills(player.opened_skills()));
                 out.tcp
                     .push(line(player, crate::quest::skill::DONE_TEXT, true));
+            }
+            Self::SignIn => delivered(player, changes, &mut out)?,
+            Self::Bingo { delta, cap, .. } => {
+                gold_moved(player, *delta, *cap, &mut out)?;
+                if !changes.is_empty() {
+                    changed(player, changes, &mut out)?;
+                }
             }
             Self::Quest(quest) => {
                 let is_lost = |change: &&SlotChange| {

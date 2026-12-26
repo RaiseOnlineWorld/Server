@@ -269,3 +269,35 @@ where = "p4-mobs migrations/content/0131_npc_swing_skill.sql"
 client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, monsters-buffs"
+
+# Re-judged against the engine of phase-5-ahead b50c353d5 (Phase 5 close audit D-3, P9-314).
+
+[[fixed]]
+ids = [29951064]
+date = "2026-12-23"
+evidence = "fcbd5d0e5: a landed stun (BuffType 47) sends s2c 0x25/0x02 to the stunned player and its observers, which raises the client's stun event (instance/buffs.rs stun_landed); test a_stun_is_told_to_the_player_and_its_observers"
+
+[[fixed]]
+ids = [29951068]
+date = "2026-12-23"
+evidence = "fcbd5d0e5: a landed stun (BuffType 47) sends s2c 0x25/0x02 to the stunned player and its observers, which raises the client's stun event (instance/buffs.rs stun_landed); test a_stun_is_told_to_the_player_and_its_observers"
+
+[[fixed]]
+ids = [29951082, 29951087, 29951092]
+date = "2026-12-23"
+evidence = "2ce899e80: content.magic_effect_row_copy (migration 0134) gives the skill the type-4 stun row of its twin, so the 3 s stun lands; test a_skill_without_its_effect_row_takes_its_twins"
+
+[[fixed]]
+ids = [29951095, 29951406]
+date = "2026-12-23"
+evidence = "92778e8dd: a scripted turn no longer asks the skill's cooldown, only a swing's skill has one (ai/turns.rs castable); test only_a_swings_skill_has_a_cooldown"
+
+[[fixed]]
+ids = [29951434, 29951435, 29951436, 29951437, 29951438]
+date = "2026-12-23"
+evidence = "92778e8dd: a scripted turn no longer asks the skill's cooldown, only a swing's skill has one (ai/turns.rs castable); test only_a_swings_skill_has_a_cooldown"
+
+[[fixed]]
+ids = [29951106]
+date = "2026-12-22"
+evidence = "14a05d350: the swing-skill row of Seer is switched on (migration 0131, K241); test every_swing_skill_is_on"

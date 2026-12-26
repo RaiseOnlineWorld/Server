@@ -144,8 +144,8 @@ impl SpawnManager {
 
     /// The death of `npc` at `now` (apply): stamps its corpse end and, for a body that respawns, its
     /// respawn with a new placement, once ([`respawn`]); a body that never respawns is removed after
-    /// its corpse time. Returns when the corpse time ends; `None` for an NPC the manager does not
-    /// know.
+    /// its corpse time, like a body whose group an event took away (`npc::attach`). Returns when the
+    /// corpse time ends; `None` for an NPC the manager does not know.
     pub(crate) fn schedule_after_death(
         &mut self,
         npc: NpcKey,
@@ -162,7 +162,17 @@ impl SpawnManager {
         let point = self.points.get(body.point)?;
         let entry = *self.entry(body)?;
         let corpse_until = after(now, entry.corpse_ms);
-        if !respawn::respawns(point) {
+        let group = point.group.code.clone();
+        if let Some(respawn_at) = self.next_in_window(&group, body.point, corpse_until, rng) {
+            let placement = placement::draw(self.points.get(body.point)?, rng);
+            self.queue
+                .push(corpse_until, Wake::CorpseEnd { npc, respawn_at });
+            self.queue
+                .push(respawn_at, Wake::Respawn { npc, placement });
+            return Some(corpse_until);
+        }
+        let point = self.points.get(body.point)?;
+        if !respawn::respawns(point) || !self.group_respawns(&point.group.code) {
             self.queue.push(corpse_until, Wake::Despawn { npc });
             return Some(corpse_until);
         }

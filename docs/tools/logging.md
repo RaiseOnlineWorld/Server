@@ -181,7 +181,7 @@ draining the persistence queue → `persistence drained` → `world stopped` →
 closing the database pools → `shutdown complete`. Every character whose save was not committed is
 named at `error`.
 
-Every step is bounded: the whole shutdown takes at most `persistence.drain_deadline_s` + 35 s (65 s
+Every step is bounded: the whole shutdown takes at most `persistence.drain_deadline_s` + 40 s (70 s
 with the committed configuration; `ro_server::shutdown::WORST_CASE_FIXED`). Set a service manager's
 stop timeout above it (systemd's default `TimeoutStopSec` is 90 s). On Windows a console close or a
 system shutdown leaves the process only a few seconds; a longer drain is cut by the system. The

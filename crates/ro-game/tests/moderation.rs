@@ -27,13 +27,19 @@ const REPORTER: CharacterId = CharacterId(1);
 const OTHER: CharacterId = CharacterId(2);
 const GONE: CharacterId = CharacterId(3);
 
-const EVERY_GATE: [Forbidden; 7] = [
+const EVERY_GATE: [Forbidden; 13] = [
     Forbidden::Login,
     Forbidden::Whisper,
     Forbidden::Speech,
     Forbidden::Trade,
     Forbidden::Merchant,
     Forbidden::Party,
+    Forbidden::Spin,
+    Forbidden::EventGift,
+    Forbidden::SoloDungeon,
+    Forbidden::GroupDungeon,
+    Forbidden::CastleWar,
+    Forbidden::Sevenfold,
     Forbidden::Warehouse,
 ];
 
@@ -117,6 +123,20 @@ fn a_warehouse_block_closes_the_banks() {
         [Forbidden::Warehouse]
     );
     assert!(!forbidden(Kind::TradeAndMerchantPunishment).contains(&Forbidden::Warehouse));
+}
+
+#[test]
+fn each_punishment_of_an_event_or_a_dungeon_covers_itself_alone() {
+    for (kind, gate) in [
+        (Kind::SpinPunishment, Forbidden::Spin),
+        (Kind::EarnEventGiftPunishment, Forbidden::EventGift),
+        (Kind::PunishmentSoloDungeon, Forbidden::SoloDungeon),
+        (Kind::PunishmentGroupDungeon, Forbidden::GroupDungeon),
+        (Kind::PunishmentCastleDefenseWar, Forbidden::CastleWar),
+        (Kind::PunishmentSevenFold, Forbidden::Sevenfold),
+    ] {
+        assert_eq!(forbidden(kind), [gate]);
+    }
 }
 
 #[test]

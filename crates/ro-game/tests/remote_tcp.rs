@@ -631,7 +631,8 @@ fn refused_with_invalid_byte(a: &TcpMessage, b: &TcpMessage, invalid: u8) {
 async fn npc_harness() -> (remote::Harness, PrometheusHandle) {
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
-    let mut h = remote::Harness::new_recorded(
+    // The placed form of the level's NPCs (client build 2026-12-04), whose actor ids the requests name.
+    let mut h = remote::Harness::with_placed_npcs_recorded(
         remote::seeded_level_setup(),
         &remote::tuning(128, 0),
         &recorder,

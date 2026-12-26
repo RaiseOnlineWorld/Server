@@ -16,12 +16,14 @@
 //!
 //! [`loader`] reads and checks the files once, off the tick; the result is shared by all instances.
 //! [`desk`] keeps the set in use and loads it again while the server runs. [`quest`] is the host of one
-//! instance. [`api`] is the one table of the functions a script may call.
+//! instance, [`event`] the same for the events, in a VM of its own. [`api`] is the one table of the
+//! functions a quest script may call.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 
 pub mod api;
 pub mod desk;
 pub mod error;
+pub mod event;
 pub mod index;
 mod library;
 pub mod limits;
@@ -33,6 +35,7 @@ mod vm;
 
 pub use desk::{ScriptDesk, ScriptReport};
 pub use error::{Place, ScriptError};
+pub use event::{EventReport, EventScriptDesk};
 pub use index::QuestIndex;
 pub use limits::ScriptLimits;
 pub use loader::{ScriptSet, ScriptSources};

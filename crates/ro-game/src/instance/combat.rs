@@ -22,7 +22,7 @@ use std::time::{Duration, Instant};
 
 use ro_content::MagicId;
 use ro_protocol::TcpMessage;
-use ro_protocol::enums::{PlayerResHpType, ReplicationType};
+use ro_protocol::enums::{DualWinnerMode, PlayerResHpType, ReplicationType};
 use ro_util::ItemSerial;
 
 use super::Instance;
@@ -33,6 +33,7 @@ use crate::combat::monster_hit::monster_hit;
 use crate::combat::records::{self, HpSubject};
 use crate::combat::validate::swing_due;
 use crate::combat::{CombatSettings, SwingHit};
+use crate::duel::Relation;
 use crate::effect::Effect;
 use crate::equipment::{WearKind, tool_wear_effect, wear_effect};
 use crate::npc::{NpcAnimationKind, NpcKey};
@@ -195,6 +196,11 @@ impl Instance {
             tracing::debug!(?target, "hit on a unit that died in this pass: nothing");
             return false;
         }
+        // A duel ended earlier in this pass, or began: the hit was judged before it (Phase 7 Task 19).
+        if self.duel_relation(from, target) == Relation::Apart {
+            tracing::debug!(?from, ?target, "hit across a duel dropped");
+            return false;
+        }
         // Before the leech: a hit that does nothing gives nothing.
         if self.swallows(target, from, outcome.damage, kind) {
             return false;
@@ -304,6 +310,30 @@ impl Instance {
     ) -> bool {
         let now = self.tick_at;
         let settings = self.combat_settings();
+        // The Snowmen of New Year: skills and damage over time do nothing to them, and every basic hit takes the
+        // same.
+        let mut change = change;
+        if change < 0
+            && let UnitRef::Npc(key) = to
+            && let Some(rule) = self.basic_attack_rule(key)
+        {
+            if kind != DamageKind::Basic {
+                tracing::debug!(?from, ?to, "only a basic attack hurts this monster");
+                return false;
+            }
+            if let Some(fixed) = rule.basic_attack_damage {
+                change = -i32::from(fixed.get());
+            }
+        }
+        // Phase 7 Task 19: every damage passes here, a damage over time and a reflect included.
+        let relation = match from {
+            Some(from) if change < 0 => self.duel_relation(from, to),
+            _ => Relation::Unbound,
+        };
+        if relation == Relation::Apart {
+            tracing::debug!(?from, ?to, "damage across a duel dropped");
+            return false;
+        }
         let Some(fields) = fields_of(&self.view(), to) else {
             return false;
         };
@@ -314,7 +344,7 @@ impl Instance {
         let Some(mut stream) = self.unit(to).map(|u| u.streams.a) else {
             return false;
         };
-        let outcome =
+        let mut outcome =
             match hp_change::apply_damage(&fields, change, source, kind, &mut stream, &settings) {
                 Ok(outcome) => outcome,
                 Err(error) => {
@@ -322,6 +352,7 @@ impl Instance {
                     return false;
                 }
             };
+        let decided = relation == Relation::Opponents && outcome.spare();
         let Some(unit) = self.unit_mut(to) else {
             return false;
         };
@@ -352,11 +383,15 @@ impl Instance {
         {
             source.combat.last_damage_dealt_at = Some(now);
         }
-        if let (Some(amount), Some(from)) = (outcome.dealt_wear, from) {
-            self.wear(from, WearKind::Dealt, amount);
-        }
-        if let Some(amount) = outcome.taken_wear {
-            self.wear(to, WearKind::Taken, amount);
+        let worn = (outcome.dealt_wear, outcome.taken_wear);
+        // The room of an event may leave the equipment whole (K229 (2), plan decision D8).
+        if worn != (None, None) && self.event_rules().death.wears_equipment {
+            if let (Some(amount), Some(from)) = (worn.0, from) {
+                self.wear(from, WearKind::Dealt, amount);
+            }
+            if let Some(amount) = worn.1 {
+                self.wear(to, WearKind::Taken, amount);
+            }
         }
         if let (UnitRef::Npc(key), Some(amount), Some(by)) = (to, outcome.ledger, from) {
             self.on_npc_struck(key, by, amount, now);
@@ -395,6 +430,9 @@ impl Instance {
                 unit: to,
                 killer: from.filter(|f| *f != to),
             });
+        }
+        if decided && let UnitRef::Player(loser) = to {
+            self.duel_lost(loser, DualWinnerMode::Hp);
         }
         if change < 0 && !outcome.dies {
             self.low_health_passive(to);

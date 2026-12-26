@@ -4,7 +4,8 @@
 //! **What counts as brought.** Pieces in the inventory, bound and timed ones too: a quest uses an item up,
 //! it does not trade it. Not counted, and never taken: a piece a pending exchange holds, a protected one
 //! (K193 (1)), one in a state that keeps it from being used up ([`may_be_used_up`]), one of the test shop
-//! (K59) and one whose time is over and which the next sweep removes. The slots are read in order.
+//! (K59) and one whose time is over and which the next sweep removes. The slots are read in order. The
+//! skill quests and the slot teleport pay by the same rule ([`pieces`]).
 
 use std::collections::BTreeMap;
 
@@ -21,8 +22,14 @@ use crate::item::{Container, NewItem, plan as plan_txn};
 use crate::loot::pickup::expiry_of;
 use crate::player::Player;
 
-/// The pieces that hand over `amount` of `item`; `None` when the bag has fewer that count.
-fn pieces(player: &Player, item: ItemId, amount: u32, now: Timestamp) -> Option<Vec<Give>> {
+/// The pieces that hand over `amount` of `item`; `None` when the bag has fewer that count. The one rule
+/// of every quest payment (module documentation).
+pub(super) fn pieces(
+    player: &Player,
+    item: ItemId,
+    amount: u32,
+    now: Timestamp,
+) -> Option<Vec<Give>> {
     let inventory = &player.inventory;
     let mut left = amount;
     let mut give = Vec::new();

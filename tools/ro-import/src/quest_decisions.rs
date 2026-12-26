@@ -57,28 +57,10 @@ const SPONSOR_QUESTS: [(&str, &[i32]); 33] = [
     ("dnzgame/DNZGameYellow", &[SPONSOR_NPC]),
 ];
 
-/// The New Year quests of "Ayaz Ata" in Dorion (registrations 657 to 666 of build 2026-12-04, off there).
-/// They wait for the event. The rows are needed because the official server runs the event since
-/// 2026-12-17: the registrations of that build may be active, and an import must not start it here.
-const NEW_YEAR_NPC: i32 = 62019;
-const NEW_YEAR_QUESTS: [&str; 10] = [
-    "Dino",
-    "HPIncreaseScroll",
-    "PhysicalDefenseIncreaseScroll",
-    "Puppy",
-    "SnowmanHead",
-    "XmasCostumBox",
-    "XmasCostumBoxHelmet",
-    "XmasHat",
-    "XmasHealPotion",
-    "XmasManaPotion",
-];
-
-/// K271 (user, 2026-12-23): the quests of these zones stay offered on our server although the official data of
-/// client build 2026-12-17 disables their start registrations: all 34 of Narun Tower. A known difference to the
-/// official server (`docs/phase-5/quest-coverage-17.md`); a build whose registrations are active gets no row.
-const NARUN_TOWER: i32 = 19000;
-const SWITCHED_ON_ZONES: [i32; 1] = [NARUN_TOWER];
+// K342 (1) (user, 2026-12-25): the New Year quests of Ayaz Ata 62019 and the quests of Narun Tower follow the imported
+// build's own registrations. The rows that switched the first off (decided on 2026-12-04, before the event) and the
+// second on (K271) contradicted client 17.0.0, which offers the New Year quests and not those of Narun Tower; they
+// are no longer written. A row an older import left stays, and the import names it (`SeededDecisions::contrary`).
 
 /// K228 (3): the quests that repeat once a week.
 const WEEKLY_QUESTS: [&str; 2] = [
@@ -98,6 +80,10 @@ pub struct SeededDecisions {
     /// Keys of decided quests that `content.quest_map` does not hold: a patch moved or removed them,
     /// and the decision has no effect until this file follows.
     pub unknown: Vec<String>,
+    /// The switch rows that say the opposite of the imported build's registration (K342 (1)): quest, `quest_type`,
+    /// NPC, zone base and the row's `is_offered`. A decided one (the sponsors' quests) is meant; any other is a
+    /// leftover to look at.
+    pub contrary: Vec<(i32, i16, i32, i32, bool)>,
 }
 
 /// The switch rows that are off: key, `quest_type`, `npc_id`, `zone_base_id`.
@@ -107,10 +93,6 @@ fn switched_off() -> Vec<(String, i16, i32, i32)> {
         for npc in npcs {
             rows.push((format!("DorionQuest/Chat/{name}"), START, *npc, DORION));
         }
-    }
-    for name in NEW_YEAR_QUESTS {
-        let key = format!("DorionQuest/Chat/Xmass/{name}");
-        rows.push((key, START, NEW_YEAR_NPC, DORION));
     }
     rows
 }
@@ -142,22 +124,6 @@ pub async fn seed_quest_decisions(pool: &PgPool) -> Result<SeededDecisions, Impo
         .await?
         .rows_affected();
     }
-    // K271: every disabled start registration of a zone we switch on, for every server, gets a row that is on.
-    for zone in SWITCHED_ON_ZONES {
-        seeded.switches += sqlx::query!(
-            "INSERT INTO content.quest_offer_switch \
-             (quest_id, quest_type, npc_id, zone_base_id, is_offered) \
-             SELECT quest_id, quest_type::smallint, npc_id, zone_base_id, true \
-             FROM content.quest_registration \
-             WHERE quest_type = $1 AND zone_base_id = $2 AND status = 0 AND server_id = '0' \
-             ON CONFLICT DO NOTHING",
-            i32::from(START),
-            zone
-        )
-        .execute(&mut *tx)
-        .await?
-        .rows_affected();
-    }
     for key in WEEKLY_QUESTS {
         let Some(quest) = quest_id(&mut tx, key, &mut seeded.unknown).await? else {
             continue;
@@ -173,8 +139,38 @@ pub async fn seed_quest_decisions(pool: &PgPool) -> Result<SeededDecisions, Impo
         .await?
         .rows_affected();
     }
+    seeded.contrary = contrary(&mut tx).await?;
     tx.commit().await?;
     Ok(seeded)
+}
+
+/// The switch rows whose `is_offered` is the opposite of the build's start registration for every server (K342 (1)).
+async fn contrary(
+    conn: &mut sqlx::PgConnection,
+) -> Result<Vec<(i32, i16, i32, i32, bool)>, ImportError> {
+    let rows = sqlx::query!(
+        r#"SELECT s.quest_id, s.quest_type, s.npc_id, s.zone_base_id, s.is_offered
+         FROM content.quest_offer_switch s
+         JOIN content.quest_registration r
+           ON r.quest_id = s.quest_id AND r.quest_type = s.quest_type AND r.npc_id = s.npc_id
+          AND r.zone_base_id = s.zone_base_id AND r.server_id = '0'
+         WHERE s.is_offered <> (r.status = 1)
+         ORDER BY 1, 2, 3, 4"#
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|r| {
+            (
+                r.quest_id,
+                r.quest_type,
+                r.npc_id,
+                r.zone_base_id,
+                r.is_offered,
+            )
+        })
+        .collect())
 }
 
 /// Our number of the quest `key`; one that is not there goes into `unknown`, once.
@@ -206,8 +202,9 @@ mod tests {
     #[test]
     fn every_decided_quest_has_a_path_of_the_key_rule() {
         let rows = switched_off();
-        // Nine of the 33 sponsor quests have two start NPCs, 18 only the event NPC; ten New Year quests.
-        assert_eq!(rows.len(), 33 + 9 + 10);
+        // Nine of the 33 sponsor quests have two start NPCs, 18 only the event NPC; the New Year quests follow the
+        // build (K342 (1)).
+        assert_eq!(rows.len(), 33 + 9);
         let at_event_npc = rows.iter().filter(|row| row.2 == EVENT_NPC).count();
         assert_eq!(at_event_npc, 18 + 9);
         assert_eq!(rows.iter().collect::<BTreeSet<_>>().len(), rows.len());

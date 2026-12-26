@@ -50,10 +50,19 @@ impl Instance {
         let slots = self
             .ground_level()
             .map_or(&[][..], |level| content.spawns.named_slots(level));
-        let planned = match content.quests.quest(quest) {
+        let wall = self.quest_time();
+        let planned = match (content.quests.quest(quest), wall) {
             _ if admitted(placed, now).is_err() => Err(SlotRefusal::NotNow),
-            Some(quest) => plan(&placed.player, quest, (task, monster), slots, &content),
-            None => Err(SlotRefusal::Impossible),
+            (Some(quest), Some(wall)) => plan(
+                &placed.player,
+                quest,
+                (task, monster),
+                slots,
+                &content,
+                wall,
+            ),
+            (Some(_), None) => Err(SlotRefusal::NotNow),
+            (None, _) => Err(SlotRefusal::Impossible),
         };
         match planned {
             Ok(planned) => {
@@ -75,11 +84,10 @@ impl Instance {
                     "quest slot teleport refused"
                 );
                 if refusal == SlotRefusal::Impossible {
-                    let violation = super::tick::client_violation(
+                    self.record_violation(&super::tick::client_violation(
                         character,
                         "quest slot teleport the client never offers",
-                    );
-                    self.record_violation(&violation);
+                    ));
                 }
                 self.service_line(id, &refusal.text(), false);
             }

@@ -14,7 +14,7 @@ use super::type3;
 use crate::buff::BuffType;
 use crate::combat::CombatFields;
 use crate::combat::stats::ClassCategory;
-use crate::combat::target::{self, Combatant, TargetRefusal, ZoneRules};
+use crate::combat::target::{self, Combatant, TargetRefusal};
 use crate::instance::InstanceView;
 use crate::player::Player;
 use crate::unit::{Life, Unit, UnitRef};
@@ -26,8 +26,8 @@ const KIND_GROUP_DIVISOR: u8 = 10;
 
 /// Gate 1 (K140 U-3; `content.map_region_skill_rule`, G-P3-34): inside a special skill area of the
 /// instance's level, a skill on the blocked list of the caster's class is refused, and a non-empty
-/// enabled list restricts the casts to its skills. An area whose shape the inside test does not
-/// model is skipped (logged).
+/// enabled list restricts the casts to its skills. The caster's place decides, when the cast opens and
+/// when it lands; where the target stands does not matter.
 pub(super) fn area_rule(
     view: &InstanceView<'_>,
     owner: &Player,
@@ -35,28 +35,23 @@ pub(super) fn area_rule(
     position: Vec3,
 ) -> Result<(), CastRefusal> {
     let content = view.content();
-    let Some(level) = content.zones.default_level(view.def().zone) else {
+    // The level the instance runs, an event or rotation level too (Phase 4 audit C-7).
+    let Some(level_path) = view.level_path() else {
         return Ok(());
     };
     let Some(class) = character_class(u8::from(owner.class)) else {
         return Ok(());
     };
-    for area in content.skill_areas.areas_in(&level.level_path) {
-        match area.contains(position) {
-            Some(true) => {
-                if area.is_blocked(class, magic.base.magic_id) {
-                    return Err(CastRefusal::AreaRule);
-                }
-                let enabled = area.skills(SkillRuleList::Enabled, class);
-                if !enabled.is_empty() && !enabled.contains(&magic.base.magic_id) {
-                    return Err(CastRefusal::AreaRule);
-                }
-            }
-            Some(false) => {}
-            None => tracing::debug!(
-                area = %area.actor_name,
-                "special skill area of a shape the inside test does not model: rule skipped"
-            ),
+    for area in content.skill_areas.areas_in(level_path) {
+        if !area.contains(position) {
+            continue;
+        }
+        if area.is_blocked(class, magic.base.magic_id) {
+            return Err(CastRefusal::AreaRule);
+        }
+        let enabled = area.skills(SkillRuleList::Enabled, class);
+        if !enabled.is_empty() && !enabled.contains(&magic.base.magic_id) {
+            return Err(CastRefusal::AreaRule);
         }
     }
     Ok(())
@@ -498,9 +493,12 @@ pub(super) fn relationship(
         }
         SingleRule::Solo => Ok(Resolved::Single(caster.who)),
         SingleRule::Anyone => {
-            let alive = view
-                .unit(unit)
-                .is_some_and(|u| !matches!(u.life, Life::Dead { .. }) && u.health > 0);
+            let target = view.unit(unit);
+            if target.is_some_and(|other| !helps(caster, unit, other)) {
+                return Err(CastRefusal::WrongTarget(TargetRefusal::Friendly));
+            }
+            let alive =
+                target.is_some_and(|u| !matches!(u.life, Life::Dead { .. }) && u.health > 0);
             if alive {
                 Ok(Resolved::Single(unit))
             } else {
@@ -559,7 +557,7 @@ fn corpse_friend(
         return Err(CastRefusal::WrongTarget(TargetRefusal::Gone));
     };
     let other = &placed.player.unit;
-    if other.faction != caster.unit.faction {
+    if other.faction != caster.unit.faction || !helps(caster, unit, other) {
         return Err(CastRefusal::WrongTarget(TargetRefusal::Friendly));
     }
     if matches!(other.life, Life::Dead { .. }) || other.health <= 0 {
@@ -585,10 +583,16 @@ pub(super) fn friend(
     if matches!(other.life, Life::Dead { .. }) || other.health <= 0 {
         return Err(CastRefusal::WrongTarget(TargetRefusal::Dead));
     }
-    if other.faction != caster.unit.faction {
+    if other.faction != caster.unit.faction || !helps(caster, unit, other) {
         return Err(CastRefusal::WrongTarget(TargetRefusal::Friendly));
     }
     Ok(())
+}
+
+/// Whether a duel lets `caster` help the unit `other` (`who`): nobody helps a duellist, and a duellist
+/// helps nobody but itself (Phase 7 Task 19).
+fn helps(caster: &Caster<'_>, who: UnitRef, other: &crate::unit::Unit) -> bool {
+    crate::duel::may_help((caster.who, caster.unit), (who, other))
 }
 
 /// An enemy: Task 24's target rule (alive, not protected, not the caster, hostile by the zone's
@@ -608,12 +612,7 @@ pub(super) fn enemy(
         UnitRef::Player(id) => view.player(id).is_some_and(|p| p.player.can_be_attacked()),
         _ => true,
     };
-    let rules = view
-        .content()
-        .zones
-        .definition(view.def().zone)
-        .map(ZoneRules::of)
-        .unwrap_or_default();
+    let rules = view.zone_rules();
     let attacker = Combatant {
         who: caster.who,
         unit: caster.unit,

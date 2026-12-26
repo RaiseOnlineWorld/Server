@@ -34,7 +34,7 @@ const TITANS_ARENA_ZONE: ZoneId = ZoneId(2500);
 /// Every served zone whose level has points that spawn ([`spawned_points`]), each with their number:
 /// the level it loaded with build 2026-12-04 ([`served_level`]). The counts are the field slots and
 /// boss points of the level group in the level export, a vacuum guard of the ground check.
-const SPAWNING: [(ZoneId, usize); 11] = [
+const SPAWNING: [(ZoneId, usize); 10] = [
     (DORION_ZONE, 325),
     (LUNASKAR_ZONE, 192),
     (PROTEAN_ZONE, 192),
@@ -44,22 +44,26 @@ const SPAWNING: [(ZoneId, usize); 11] = [
     (HAGARD_ZONE, 133),
     // all twenty floors (content 0280)
     (NARUN_TOWER_ZONE, 61),
-    // the boss point of the seasonal Santa Claus 62005, which has no stat row until his event
-    (NARUNGARD_ZONE, 1),
     (ARDEN_VALLEY_ZONE, 7),
     (SEVENFOLD_ZONE, 47),
     // Balrog 21005 (content 0311)
     (TITANS_ARENA_ZONE, 1),
 ];
+// Dragon's Lair 15500 serves L_ClanDungeon since K316 (content 0550): its ten boss points were placed for zone 9000
+// (`IsLoadDB` false), up to 11 m above the ground, and their Scared Rae 90027 and 90028 have no stat row, so they never
+// spawn. It stands in neither list until the dungeon's own spawns are built (p7-test17).
 
 /// The served zones of Phase 5 Task 5b whose level has no point that spawns: Exile Island, the
-/// dungeons and the arenas (`docs/phase-5/maps.md` sections 6 and 8). Their spawners are Phase 7's.
-const WITHOUT_SPAWNS: [ZoneId; 13] = [
+/// dungeons and the arenas (`docs/phase-5/maps.md` sections 6 and 8). Their spawners are Phase 7's. Narungard's one
+/// boss point waits in the group of its 23:00 event (K331, content 0552).
+const WITHOUT_SPAWNS: [ZoneId; 14] = [
+    NARUNGARD_ZONE,
     ZoneId(5500),
     ZoneId(8000),
     ZoneId(8500),
     ZoneId(9000),
-    ZoneId(16000),
+    // Land of Despair on L_SoloDungeon, the level of zone 16000 before K316
+    ZoneId(15000),
     ZoneId(16500),
     ZoneId(17000),
     ZoneId(17500),
@@ -73,17 +77,6 @@ const WITHOUT_SPAWNS: [ZoneId; 13] = [
 /// The spots of the served levels over no ground data, by [`key`]: Sevenfold's slot Turtle112_8
 /// stands 111 m east of the level's grid (X 209,087 cm; the grid ends at 98,200 cm).
 const NO_GROUND: [&str; 1] = ["/Game/Maps/SevenFold/L_SevenFold 209087 14434"];
-
-/// The zones whose slots [`no_spawn_in_a_slots_radius_falls_to_a_deeper_layer`] draws around, each with
-/// the level it loaded with build 2026-12-04 ([`served_level`]).
-const SERVED: [ZoneId; 6] = [
-    DORION_ZONE,
-    LUNASKAR_ZONE,
-    PROTEAN_ZONE,
-    DEATH_VALLEY_ZONE,
-    HADDAR_ZONE,
-    HAGARD_ZONE,
-];
 
 /// The points of `level` whose monsters spawn: the field slots and boss points of its level group. The
 /// towers, portals and event bosses of Death Valley, Haddar and Hagard wait for Phase 7.
@@ -404,6 +397,9 @@ const FALL_CM: f64 = 300.0;
 /// Fix round 2 on the real grids: the spots drawn within 15 m of every slot of the served levels
 /// stand on the layer nearest to the slot's own ground, through the instance's own spawn. On
 /// Dorion some spots lie on a slope over a deeper layer, where the placement rule at the spot falls.
+/// The levels are every zone of [`SPAWNING`] with the level it loaded with build 2026-12-04
+/// ([`served_level`]): Narun Tower (floors over pits at -960 cm, where a fall to a deeper layer is
+/// likeliest) and the zones of Phase 5 Task 5b included (the Phase 5 close audit B-7).
 #[tokio::test]
 async fn no_spawn_in_a_slots_radius_falls_to_a_deeper_layer() {
     let db = imported().await;
@@ -411,7 +407,7 @@ async fn no_spawn_in_a_slots_radius_falls_to_a_deeper_layer() {
     let grids = grids();
     let mut would_fall = BTreeMap::new();
     let mut wrong = Vec::new();
-    for zone in SERVED {
+    for (zone, _) in SPAWNING {
         let level = served_level(&content, zone);
         let ground = grids.level(&level).unwrap();
         let step = ground.merge_distance_cm();
@@ -434,14 +430,22 @@ async fn no_spawn_in_a_slots_radius_falls_to_a_deeper_layer() {
                 .ground(here.clone());
             let mut w = World::new(builder, seed);
             w.tick_at(world::FIRST_DELAY);
-            for key in w.keys() {
-                let npc = w.npc(key);
+            for npc_key in w.keys() {
+                let npc = w.npc(npc_key);
                 let slot: usize = npc.spawn.point.slot_object_name["Slot".len()..]
                     .parse()
                     .unwrap();
                 let slot = slots[slot];
                 let (x, y) = (f64::from(slot.x), f64::from(slot.y));
-                let own: Vec<i32> = ground.grid().layers_at(x, y).unwrap().iter().collect();
+                // A slot over no ground data is named in NO_GROUND (Sevenfold's Turtle112_8): nothing to compare.
+                let Some(own) = ground.grid().layers_at(x, y) else {
+                    assert!(
+                        NO_GROUND.contains(&key(&level, slot).as_str()),
+                        "{level}: {slot}"
+                    );
+                    continue;
+                };
+                let own: Vec<i32> = own.iter().collect();
                 let z = f64::from(slot.z);
                 // The placement rule at the slot's own point, by hand.
                 let own = own

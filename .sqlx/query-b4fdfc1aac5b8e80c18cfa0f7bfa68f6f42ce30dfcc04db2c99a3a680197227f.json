@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.event_state (event_id, zone_id, channel_number, state, data, updated_at)\n             VALUES ($1, $2::int4, $3, $4, jsonb_build_object('percent', $5::int4),\n                     TIMESTAMPTZ 'epoch' + $6::int8 * INTERVAL '1 microsecond')\n             ON CONFLICT (event_id, zone_id, channel_number) DO UPDATE SET\n                 state = excluded.state, data = excluded.data, updated_at = excluded.updated_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int2",
+        "Int2",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b4fdfc1aac5b8e80c18cfa0f7bfa68f6f42ce30dfcc04db2c99a3a680197227f"
+}

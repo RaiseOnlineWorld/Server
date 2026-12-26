@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT zone_id, title, solo_maximum_players, group_maximum_players, clan_maximum_players, raid_maximum_players FROM content.dungeon ORDER BY zone_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.dungeon",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.dungeon",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "solo_maximum_players",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.dungeon",
+            "name": "solo_maximum_players"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "group_maximum_players",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.dungeon",
+            "name": "group_maximum_players"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "clan_maximum_players",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.dungeon",
+            "name": "clan_maximum_players"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "raid_maximum_players",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.dungeon",
+            "name": "raid_maximum_players"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "c5f18dd6db1d01291d8417d1e23cf521eb5c387df50710e9a7d9845e25410196"
+}

@@ -243,12 +243,12 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientFlushLevelStreaming"
-phase = 5
+phase = 8
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged"
+source = "class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged Owning phase 8 (K320, 2026-12-25): never sent on purpose; it waits for the never_sent key of Phase 8 Task 2, and the three ClientFlushLevelStreaming calls of the official recording of 2026-12-22 are a Phase 9 recording row."
 status = "verified"
 
 [[rpc]]
@@ -277,22 +277,22 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ClientGameEnded"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientGameEnded, flags 0x1020CC2, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerController.ClientGameEnded, flags 0x1020CC2, net NetReliable|NetClient Phase 7 Task 6: engine: AController::GameHasEnded"
 status = "verified"
 
 [[rpc.params]]
 name = "EndGameFocus"
 type = "object"
-meaning = ""
+meaning = "the actor the camera turns to (APlayerController::ClientGameEnded sets it as the view target): the own pawn"
 
 [[rpc.params]]
 name = "bIsWinner"
 type = "bool"
-meaning = ""
+meaning = "whether the player is on the winning side"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1148,12 +1148,12 @@ status = "observed"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientUpdateLevelStreamingStatus"
-phase = 5
+phase = 8
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged"
+source = "class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged Owning phase 8 (K320, 2026-12-25): never sent on purpose; it waits for the never_sent key of Phase 8 Task 2, and the three ClientFlushLevelStreaming calls of the official recording of 2026-12-22 are a Phase 9 recording row."
 status = "verified"
 
 [[rpc.params]]
@@ -1203,12 +1203,12 @@ value_source = "server: the floor the player may see"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientUpdateMultipleLevelsStreamingStatus"
-phase = 5
+phase = 8
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged"
+source = "class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged Owning phase 8 (K320, 2026-12-25): never sent on purpose; it waits for the never_sent key of Phase 8 Task 2, and the three ClientFlushLevelStreaming calls of the official recording of 2026-12-22 are a Phase 9 recording row."
 status = "verified"
 
 [[rpc.params]]
@@ -1337,7 +1337,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Client_ChangeStateSurrenderVoteEnable"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1380,7 +1380,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Client_GetPlayerRanking"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1391,43 +1391,42 @@ status = "verified"
 name = "rankType"
 type = "enum:EZoneRankWindowType"
 bits = 3
-meaning = ""
+meaning = "the window the answer is for, as asked"
 
 [[rpc.params]]
 name = "bIsRefresh"
 type = "bool"
-meaning = ""
+meaning = "the window empties its lists first; it fills them only with it"
 
 [[rpc.params]]
 name = "iSelfRankingIndex"
 type = "i32"
-meaning = ""
+meaning = "the player's own place, from 1; 0 = none. The window of the zone does not read it"
+status = "guessed"
 
 [[rpc.params]]
 name = "ProteanRanking"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:USER_RANKING"
+meaning = "the best of the Protean nation, first place first"
+note = "element type: inner property of the array in the client blueprints, docs/phase-7/re-events.md 7-20"
 
 [[rpc.params]]
 name = "LunaskarRanking"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:USER_RANKING"
+meaning = "the best of the Lunaskar nation, first place first"
+note = "element type: inner property of the array in the client blueprints, docs/phase-7/re-events.md 7-20"
 
 [[rpc.params]]
 name = "SpesificRanking"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:USER_RANKING"
+meaning = "the one list of the Castle Defence War; empty for the zone"
+note = "element type: inner property of the array in the client blueprints, docs/phase-7/re-events.md 7-20"
 
 [[rpc.params]]
 name = "NextRankResetTime"
 type = "f64"
-meaning = ""
+meaning = "when the ranking starts again: Unix seconds, shown as a date; 0 = the line is not shown"
+unit = "s"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1577,7 +1576,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Client_StartSurrenderVote"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1613,7 +1612,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Client_SurrenderVoteComplete"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1712,33 +1711,35 @@ value_source = "computed:utcNowTicks"
 class = "MMOPlayerController_C"
 name = "ClinetCommandModeCancel"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandModeCancel, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandModeCancel, flags 0x1020CC0, net NetReliable|NetClient Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetCommandModeIsAgree"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandModeIsAgree, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandModeIsAgree, flags 0x1020CC0, net NetReliable|NetClient Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "TargetPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn of the player that asks; the dialog sends it back in ServerCommandModeAccept"
+status = "verified"
 
 [[rpc.params]]
 name = "PlayerName"
 type = "fstring"
-meaning = ""
+meaning = "its character name, shown in the question"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1765,43 +1766,47 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClinetCommandModeStart"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandModeStart, flags 0x1820CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandModeStart, flags 0x1820CC0, net NetReliable|NetClient Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "TargetPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn of the opponent (the client keeps it as ComBatPlayer)"
+status = "verified"
 
 [[rpc.params]]
 name = "CombatLocation"
 type = "vector"
-meaning = ""
+meaning = "the centre of the ring the client draws"
+unit = "uu"
+range = "any finite f64 per component"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetCommandStop"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandStop, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandStop, flags 0x1020CC0, net NetReliable|NetClient Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetGameEventEnter"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetGameEventEnter, flags 0x220CC0, net NetReliable|NetServer; c2s-rpc-registry.json: PlayerControllerNative server RPC (flags NetServer, no NetValidate): client entered the game world and asks for the game-event state of the zone; rpc-value-matrix.json: PlayerControllerNative server RPC (flags NetServer, no NetValidate): client entered the game world and asks for the game-event state of the zone; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:33"
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetGameEventEnter, flags 0x220CC0, net NetReliable|NetServer; c2s-rpc-registry.json: PlayerControllerNative server RPC (flags NetServer, no NetValidate): client entered the game world and asks for the game-event state of the zone; rpc-value-matrix.json: PlayerControllerNative server RPC (flags NetServer, no NetValidate): client entered the game world and asks for the game-event state of the zone Phase 7 Task 6: RE 7-02 (docs/phase-7/re-events.md); recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:33"
 status = "verified"
 
 [[rpc]]
@@ -1901,35 +1906,38 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClinetPvPCommandModeStartBeginUI"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetPvPCommandModeStartBeginUI, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetPvPCommandModeStartBeginUI, flags 0x1020CC0, net NetReliable|NetClient Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "TargetPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn of the other player of the stake window"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetPvPCommandModeStartUI"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetPvPCommandModeStartUI, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetPvPCommandModeStartUI, flags 0x1020CC0, net NetReliable|NetClient Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "State"
 type = "u8"
-meaning = ""
-status = "observed"
-note = "8 bits: the same parameter of the native event this RPC raises is a ByteProperty without an enum in the cooked MMOPlayerController (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
+meaning = "the step of the stake window: 1 own stake confirmed, 2 partner stake confirmed, 3 own side ready, 4 partner ready, 5 the ready buttons replace the confirm buttons"
+unit = "code"
+range = "1..=5"
+status = "verified"
+note = "the five cases of PvpDuel_C Trade Decide UI; not DualWinnerMode; the property parameters of the native function hold no enum (EnumFunc 0 in FBytePropertyParams of the unpacked image, with ClientTravelInternal.TravelType = ETravelType as the control): a plain byte of 8 bits"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1951,26 +1959,30 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClinetSendMessageType"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetSendMessageType, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): message-type notification whose TypeMessage values are unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetSendMessageType, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): message-type notification whose TypeMessage values are unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "TypeMessage"
 type = "u8"
-meaning = ""
-status = "observed"
-note = "8 bits: the same parameter of the native event this RPC raises is a ByteProperty without an enum in the cooked MMOPlayerController (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
+meaning = "PlayerContorllerMessage: 0 = the duel, the only value"
+unit = "code"
+range = "PlayerContorllerMessage"
+status = "verified"
+note = "the handler casts the byte with GetValidValue(PlayerContorllerMessage); the property parameters of the native function hold no enum (EnumFunc 0 in FBytePropertyParams of the unpacked image, with ClientTravelInternal.TravelType = ETravelType as the control): a plain byte of 8 bits"
 
 [[rpc.params]]
 name = "MessageClass"
 type = "u8"
-meaning = ""
-status = "observed"
-note = "8 bits: the same parameter of the native event this RPC raises is a ByteProperty without an enum in the cooked MMOPlayerController (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
+meaning = "PVPDuelError: which refusal text the client writes into the chat"
+unit = "code"
+range = "PVPDuelError"
+status = "verified"
+note = "the handler casts the byte with GetValidValue(PVPDuelError); the property parameters of the native function hold no enum (EnumFunc 0 in FBytePropertyParams of the unpacked image, with ClientTravelInternal.TravelType = ETravelType as the control): a plain byte of 8 bits"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -2463,75 +2475,83 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ServerCommandModeAccept"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModeAccept, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModeAccept, flags 0x4220CC0, net NetReliable|NetServer Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "TargetPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn the question named: this is the answer of the player asked (dialog DuelAcceptButton)"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerCommandModeCancel"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModeCancel, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModeCancel, flags 0x4220CC0, net NetReliable|NetServer Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerCommandModeIsAgree"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModeIsAgree, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModeIsAgree, flags 0x4220CC0, net NetReliable|NetServer Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "TargetPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn of the player to ask: this is the request, sent by the target menu (SagMenu)"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerCommandModePvpTradeOkey"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModePvpTradeOkey, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModePvpTradeOkey, flags 0x4220CC0, net NetReliable|NetServer Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "slot"
 type = "i32"
-meaning = ""
+meaning = "the inventory slot of the staked item; -1 when none is placed"
+unit = "slot"
+range = "-1..=31"
+status = "verified"
 
 [[rpc.params]]
 name = "TradeGold"
 type = "i64"
-meaning = ""
+meaning = "the staked gold"
+unit = "gold"
+range = "0..=2100000000"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerCommandModePvpTradeReady"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModePvpTradeReady, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: PlayerControllerNative.ServerCommandModePvpTradeReady, flags 0x4220CC0, net NetReliable|NetServer Phase 7 Task 19 (docs/phase-7/re-duel.md)"
 status = "verified"
 
 [[rpc]]
@@ -2808,7 +2828,7 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ServerRecvObjeTrigger"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -2818,7 +2838,11 @@ status = "verified"
 [[rpc.params]]
 name = "TriggerActor"
 type = "object"
-meaning = ""
+meaning = "the world object the player used"
+unit = "object reference"
+range = "never trusted; no open level has one the server knows, so every use is refused"
+value_source = "the actor the client touched"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -3151,7 +3175,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Server_ApplySurrenderVote"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3167,7 +3191,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Server_BuyDrawTicketAfterBingo"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3271,7 +3295,7 @@ note = "dialog.UsePremium passes its Index (Phase 4 Task 34, docs/phase-4/re-cha
 class = "MMOPlayerController_C"
 name = "Server_GetBingoTicketInformation"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3282,7 +3306,7 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "Server_GetPlayerRanking"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3293,12 +3317,13 @@ status = "verified"
 name = "rankType"
 type = "enum:EZoneRankWindowType"
 bits = 3
-meaning = ""
+meaning = "the window that asks: 1 the ranking of the zone, 3 the Castle Defence War"
 
 [[rpc.params]]
 name = "bIsBowlRanking"
 type = "bool"
-meaning = ""
+meaning = "the ranking of the bowl of Death Valley alone instead of the whole zone (inferred: the game state keeps PlayerRank...OnlyBowl maps)"
+status = "guessed"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -3413,7 +3438,7 @@ note = "the third parameter is an object reference in the exec thunk 0x145567510
 class = "MMOPlayerController_C"
 name = "Server_RegisterBingoNumberCoupon"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3423,12 +3448,22 @@ status = "verified"
 [[rpc.params]]
 name = "ItemId"
 type = "i32"
-meaning = ""
+meaning = "the bingo chip to register"
+unit = "item id"
+range = "the active year's chip, 800655000 (IsActiveYearBingoCoupon); the older chips 800651000 to 800654000 (IsOldYearBingoCoupon) do not register"
+value_source = "client: the clicked item"
+status = "verified"
+note = "the dialog function UseBingoCoupon (EDialogType::RegisterBingoNumberCoupon, 18) sends its Item ID; the native thunk 0x14564BAC0 reads two int32 (docs/phase-9/re-p9-bingo-coupon-register.md Q1, Q3). No number is sent: the server picks it (Q4). The server checks that the slot holds the item and that it is the card's chip (content.bingo_event.chip_item_id, crates/ro-game/src/daily/bingo.rs)"
 
 [[rpc.params]]
 name = "itemslot"
 type = "i32"
-meaning = ""
+meaning = "the inventory slot of the chip"
+unit = "slot"
+range = "0..=149"
+value_source = "client: the clicked slot"
+status = "verified"
+note = "UseBingoCoupon sends the dialog's Index, the inventory slot the chip was used from; there is no bag or bank selector (docs/phase-9/re-p9-bingo-coupon-register.md Q1, Q2)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -3521,7 +3556,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Server_StartSurrenderVote"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3608,7 +3643,7 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "reducePlayerHak"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3629,7 +3664,9 @@ status = "verified"
 [[rpc.params]]
 name = "JobID"
 type = "i32"
-meaning = ""
+meaning = "the job of the prepared character (DeathMatchCharacterData.JobID, content.deathmatch_character_data.job_id)"
+status = "guessed"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK); the gender value is not settled"
 
 [[rpc.params]]
 name = "gender"

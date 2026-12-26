@@ -63,7 +63,10 @@ fn simple(stage: &StageCell, values: &MultiValue) -> Result<(), ApiError> {
             *handed_over |= *wanted == key;
             Ok(())
         }
-        Stage::Idle | Stage::Running(_) => Err(ApiError::InsideHook { function: "simple" }),
+        Stage::Idle | Stage::Running(_) => Err(ApiError::InsideHook {
+            table: "quest",
+            function: "simple",
+        }),
     }
 }
 
@@ -91,7 +94,10 @@ fn define(stage: &StageCell, values: &MultiValue) -> Result<(), ApiError> {
             }
             Ok(())
         }
-        Stage::Idle | Stage::Running(_) => Err(ApiError::InsideHook { function: "define" }),
+        Stage::Idle | Stage::Running(_) => Err(ApiError::InsideHook {
+            table: "quest",
+            function: "define",
+        }),
     }
 }
 
@@ -109,6 +115,7 @@ fn key_of(function: &'static str, value: Option<&Value>) -> Result<String, ApiEr
 
 fn bad(key: &str, problem: impl Into<String>) -> ApiError {
     ApiError::BadDefinition {
+        table: "quest",
         key: key.to_owned(),
         problem: problem.into(),
     }

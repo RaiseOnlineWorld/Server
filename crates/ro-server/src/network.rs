@@ -23,7 +23,8 @@
 //!   reach: never unspecified; in production neither a documentation address nor loopback unless
 //!   the endpoint itself only listens on loopback;
 //! - channels (K113 Q2): the enabled channels of a zone are 1..=n without a gap, each on one
-//!   endpoint, so disabling an endpoint never renumbers the channels of the others; every channel's
+//!   endpoint, so disabling an endpoint never renumbers the channels of the others (a zone of one row may
+//!   name another channel: a room zone's, K349, [`check_lone_channels`]); every channel's
 //!   wire zone number (`zone + channel - 1`) fits and is unique: it is neither another channel's nor
 //!   the number of another zone the rows serve (K119 (1));
 //! - the server's `lan_public_ip` (the pre-login ticket's `ip` claim for a peer inside the LAN,
@@ -337,7 +338,8 @@ fn validate_zone_endpoints(rows: &GameServerNetwork, mode: Mode) -> Result<(), S
     Ok(())
 }
 
-/// The enabled channels of every zone are 1..=n, each on one endpoint (K113 Q2).
+/// The enabled channels of every zone are 1..=n, each on one endpoint (K113 Q2); a zone of one row may name
+/// another channel (K349, checked against the room zones by `plan_instances`).
 fn validate_channels(rows: &GameServerNetwork) -> Result<(), String> {
     let mut zones: BTreeMap<i32, BTreeMap<u16, i32>> = BTreeMap::new();
     for endpoint in rows.zone_endpoints.iter().filter(|e| e.enabled) {
@@ -372,6 +374,12 @@ fn validate_channels(rows: &GameServerNetwork) -> Result<(), String> {
     }
     for (zone, channels) in &zones {
         let numbers: BTreeSet<u16> = channels.keys().copied().collect();
+        // A zone of one row may name another channel: the rooms of a room zone tell the client their row's
+        // channel (K349: the Snowball War's row is channel 6). `plan_instances` refuses such a row for a zone that
+        // is no room zone, which only the content knows.
+        if numbers.len() == 1 {
+            continue;
+        }
         if let Some(missing) = (1..=numbers.len())
             .filter_map(|n| u16::try_from(n).ok())
             .find(|n| !numbers.contains(n))
@@ -445,6 +453,31 @@ pub fn check_channel_wire_numbers(
             return Err(format!(
                 "zone {zone} channel {number}: its wire zone number {} is the number of another zone of the content (K119 (1))",
                 wire.0
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// A zone served without a channel 1 (one row of another channel, which `validate_network` lets pass) must be a
+/// room zone: its rooms tell the client that channel (K349: the Snowball War's row is channel 6). Any other zone
+/// keeps its channels 1..=n (K113 Q2).
+///
+/// # Errors
+/// The message names the zone and its channel.
+pub fn check_lone_channels(
+    network: &Network,
+    is_room_zone: impl Fn(ZoneId) -> bool,
+) -> Result<(), String> {
+    for planned in &network.channels {
+        let has_first = network
+            .channels
+            .iter()
+            .any(|other| other.zone == planned.zone && other.channel == ChannelNo::FIRST.get());
+        if !has_first && !is_room_zone(planned.zone) {
+            return Err(format!(
+                "zone {} is served at channel {} without a channel 1: only the row of a room zone may name another channel (K113 Q2, K349)",
+                planned.zone.0, planned.channel
             ));
         }
     }

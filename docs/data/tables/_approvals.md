@@ -515,6 +515,29 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 | `content.rune_excluded_bonus` | server_owned | 2026-12-22 (K234 (1)) | the rune bonuses the official patch 10.0.4 removed. Migration content/0230 |
 | `content.quest_rule_override` | server_owned | 2026-12-22 (K230 (3)) | the two elite quests repeat once a week (K228 (3)). Migration content/0201 |
 
+## Phase 7 (Event)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `game.event_room_run` | dynamic | 2026-12-22 (K226 (4)) | the record of an event and the records of its rooms are separate. Migration game/0300 |
+| `game.character_event_room`: `event_room_run_id` for `event_run_id`, new `arrived_at` | dynamic columns | 2026-12-22 (K226 (4)) | the moment a player really entered; entry and key come back only without it. Migration game/0300 |
+| `game.character_event_reward`: key by room or by event | dynamic (key) | 2026-12-22 (K229 (4)) | one reward per character and room or event. Migration game/0300 |
+| `game.account_dungeon_entry` | dynamic | 2026-12-22 (K240 (1)) | dungeon entries count per account (K229 (1)). Migration game/0375 |
+| `game.pending_reward` with `held_until` | dynamic | 2026-12-22 (K240 (1)) | rewards that wait; held for a minute for a player that lost its connection. Migration game/0360 |
+| `game.character_event_ban`: `banned_after_run_id` | dynamic column | 2026-12-22 (K240 (1)) | the ban counts events. Migration game/0540 |
+| `content.king_title`, `content.king_title_bonus`, `game.king_title_holder` | server_owned, dynamic | 2026-12-22 (K240 (1)) | the titles a king gives. Migrations content/0361, game/0380. The user adds for all of K240 (1): look by static analysis whether the official server has ready tables of this kind |
+| `game.ranking_period`, `game.ranking_result`, `game.character.loyalty_period_id` | dynamic | 2026-12-22 (K244 (4)) | the season of the battle points. Migration game/0541 |
+| `content.lucky_draw`, `…_cost`, `…_reward`, `game.lucky_draw_round`, `…_ticket` | server_owned, dynamic | 2026-12-22 (K244 (4)) | prices and prizes: K247, migration content/0543. Migrations content/0336, game/0351 |
+| `content.sign_in_event`, `content.sign_in_reward`, `game.account_sign_in` | server_owned, dynamic | 2026-12-22 (K244 (4)), per account 2026-12-23 (K250) | the daily gifts. The place is the account's (K250). Migrations content/0320, game/0330 |
+| `content.bingo_event`, `content.bingo_reward`, `content.bingo_number_source`, `game.account_bingo_ticket`, `game.account_bingo_number`, `game.account_bingo_row` | server_owned, dynamic | 2026-12-24 (K309 (1); QUESTIONS-NOON item 18), `bingo_event.chip_item_id` 2026-12-24 (K311) | the New Year bingo, one card per account and season (B5); the card's own chip is data, so a new year changes a row only. Migrations content/0549, game/0543 |
+| `content.spin_board_group`, `content.spin_board_item`, `game.character_spin_count` | server_owned, dynamic | 2026-12-22 (K244 (4)) | prices and prizes: K247, migration content/0543. Migrations content/0335, game/0350 |
+| `game.hunting_race_score` | dynamic | 2026-12-22 (K244 (4)) | Migration game/0352 |
+| `game.king_election`, `game.king_candidate`, `game.king_vote` | dynamic | 2026-12-22 (K244 (4)) | Migration game/0353 |
+| `game.king_candidate.note` | dynamic column | 2026-12-23 (K258 (1)) | a candidate's note, limited length, none while muted. Migration game/0354 |
+| `game.event_state.zone_id` nullable | dynamic column | 2026-12-23 (K289) | NULL = the whole server instead of a zone 0 that no table holds; the primary key becomes a unique key with NULLS NOT DISTINCT. Migration game/0542 |
+| `game.character_event_room`: `entry_charge` and the three `charge_` columns | dynamic columns | 2026-12-22 (K244 (4)) | what an entry had cost. Migration game/0320 |
+| `content.spawn_group.maximum_channel_number` | server_owned column | 2026-12-22 (K244 (4)) | the highest channel a group appears on. Migration content/0340 |
+
 ## Phase 6 (Task 3, approved)
 
 | Table | Kind | Approved | User's choices |
@@ -589,9 +612,25 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 |---|---|---|---|
 | `content.zone_entry_closed` | server_owned (new table) | 2026-12-23 (K271; user, via AskUserQuestion) | 20 rows: the dungeons, arenas, Sevenfold, Exile Island and the provisional zones only a GM enters until the named task opens them ([`zone_entry_closed.md`](zone_entry_closed.md)); the 13 served ones get endpoints in production too. Migration content/0310 |
 
+## Phase 5 Task 5c, Narun Tower (K326)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `content.map_floor_gate` | server_owned (new table, seed from the client's level file) | 2026-12-25 (K326; user, via AskUserQuestion, "Onayla") | approved as documented: the 20 `AbysActor_C` floor gates of Narun Tower ([`map_floor_gate.md`](map_floor_gate.md)). Migration content/0280 |
+| `content.map_floor_gate_destination` | server_owned (new table, seed from the client's level file) | 2026-12-25 (K326; user, via AskUserQuestion, "Onayla") | approved as documented: where each floor gate leads, its `AbsList` ([`map_floor_gate_destination.md`](map_floor_gate_destination.md)). Migration content/0280 |
+| `content.map_sublevel` | server_owned (new table, seed from the client's level file) | 2026-12-25 (K326; user, via AskUserQuestion, "Onayla") | approved as documented: the streaming sublevels a level's client loads with the level ([`map_sublevel.md`](map_sublevel.md)). Migration content/0280 |
+
 ## Phase 5 (gathering in the recordings, K285)
 
 | Table | Kind | Approved | User's choices |
 |---|---|---|---|
 | `content.gathering_point_seen` | server_owned (new table) | 2026-12-23 (K288; user, via AskUserQuestion) | the random points a recording showed in use, how often, first and last day ([`gathering_point_seen.md`](gathering_point_seen.md)). Migration content 0182 |
 | `content.gathering_respawn_measured` | server_owned (new table) | 2026-12-23 (K288; user, via AskUserQuestion) | the respawn of a node class as the recordings measured it; the server takes the median where a sample exists, else the level's SpawnTime ([`gathering_respawn_measured.md`](gathering_respawn_measured.md)). Migration content 0182 |
+
+## Phase 5 Task 5c, Narun Tower (K326)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `content.map_floor_gate` | server-owned seed from the level file (new table) | 2026-12-25 (K326; user, via AskUserQuestion) | approved as documented ([`map_floor_gate.md`](map_floor_gate.md)) |
+| `content.map_floor_gate_destination` | server-owned seed from the level file (new table) | 2026-12-25 (K326; user, via AskUserQuestion) | approved as documented ([`map_floor_gate_destination.md`](map_floor_gate_destination.md)) |
+| `content.map_sublevel` | server-owned seed from the level file (new table) | 2026-12-25 (K326; user, via AskUserQuestion) | approved as documented ([`map_sublevel.md`](map_sublevel.md)) |

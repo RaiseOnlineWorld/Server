@@ -38,7 +38,7 @@ Which source wins: the level export and the blueprint bytecode decide structure 
 | `event_id` | `EventID` | integer | Event (EVENTGIFT_MANAGER.EventID = EventRoom EventGiftManagerID) | — | — | no | verified | int32 |
 | `reward_number` | `ID` | smallint | Position of the row within the event (result rows, then placement rows, then pool rows; Rise array order kept) | — | — | no | verified | list position (EVENTGIFT_MANAGER numbers its rows by ID) |
 | `result` | `GiftType` | text | 'win', 'lose', 'draw' (EGiftGroupTypes WinRewards 1-6, LoseRewards 101-106, DrawRewards 201-206) or 'any' (placement and pool rows, which Rise does not key by result) | — | — | no | verified | GiftType split into result and group; together they give back the EGiftGroupTypes value |
-| `gift_group` | `GiftType` | smallint | Group of a result gift: 1..5 = EGiftGroupTypes WinRewardsG1 … (Rise rooms use Group1..3); NULL = the base value (WinRewards, LoseRewards, DrawRewards) | — | — | yes | verified | EGiftGroupTypes; which bracket a group means is set per event (difficulty for Inferno, guessed for Crystal Fortress) |
+| `gift_group` | `GiftType` | smallint | Group of a result gift: 1..5 = EGiftGroupTypes WinRewardsG1 … (Rise rooms use Group1..3); NULL = the base value (WinRewards, LoseRewards, DrawRewards) | — | — | yes | verified | EGiftGroupTypes; which bracket a group means is set per event (difficulty for Inferno; level for Crystal Fortress, section 2c) |
 | `difficulty` | `Level` | smallint | Dungeon difficulty the row applies to (GiftsData.LevelBasedGift.Level); NULL = all | — | EDungeonDifficulty | yes | verified | EDungeonDifficulty |
 | `minimum_gear_score` | `GearScore.LowerBound` | integer | Lowest gear score the row applies to (GiftsData.GearScoreBasedGift); NULL = no lower bound | — | — | yes | verified | Int32Range, inclusive |
 | `maximum_gear_score` | `GearScore.UpperBound` | integer | Highest gear score; NULL = open (the third Inferno bracket 7001+ has an open upper bound, value 0) | — | — | yes | verified | Int32Range, inclusive |
@@ -80,7 +80,7 @@ Columns marked "server: new" have no Rise counterpart; their status is `guessed`
 
 | Row kind | Selected when | Status |
 |---|---|---|
-| Result (`result` win/lose/draw) | The participant's side won, lost or drew (EEventRoomWinnerType) and its bracket matches: `gift_group` as the event configuration defines it (Inferno: group n = difficulty n − 1, the same values as LevelBasedGift), `difficulty`, gear score inside the range. Rows without a bracket go to everyone of that result | result verified; Crystal Fortress group meaning guessed (level brackets, as EventTeamGroup) |
+| Result (`result` win/lose/draw) | The participant's side won, lost or drew (EEventRoomWinnerType) and its bracket matches: `gift_group` as the event configuration defines it (Inferno: group n = difficulty n − 1, the same values as LevelBasedGift), `difficulty`, gear score inside the range. Rows without a bracket go to everyone of that result | result verified; Crystal Fortress groups 1, 2, 3 = levels 60-69, 70-79, 80-85: the experience of the nine lists (win 7, 25, 50 million; draw 6, 15, 30; defeat 5, 12, 25) equals the official list by level (PN 5.0.1), and so do the chests. Inferno: the row of the difficulty **and** the row of the gear score are both given (official guide F 18698 calls the second one "extra") |
 | Placement (`minimum_rank`) | The participant's place lies in the range. Individual events rank by the module's score: DeathMatch and SnowBall by kills (then fewer deaths, then more battle points), Mount Race by finishing order (PlayerRaceFinished, no ties). Ties share the better place (1, 1, 3). Team events: the team's place (winner 1, loser 2, draw both 1) | finishing order verified; kill order, tie rule and team rule guessed |
 | Pool (`drop_rate`) | Every participant draws `completion_reward_count` items (event_definition.configuration; Rise 3) weighted by drop_rate | count verified; draw rule guessed |
 
@@ -117,8 +117,9 @@ Every column is NOT NULL unless the table in section 2 says otherwise. Booleans 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
 | 1 | Unit of Droprate and the draw rule (with or without repetition) | Phase 7 | observe 3 match ends |
-| 2 | Tie-break and team ranking (2c); meaning of Crystal Fortress groups 1..3 | Phase 7 | observe a DeathMatch with equal kills and a Crystal Fortress match per level bracket |
-| 3 | Is the gear-score or the difficulty bracket used in Inferno? | Phase 7 | observe Inferno rewards |
+| 2 | Tie-break and team ranking (2c) | Phase 7 | observe a DeathMatch with equal kills |
+| 3 | closed 2026-12-22: both (2c) | — | official guide F 18698 |
+| 4 | The 25 researched rows (K83) are drop lists of dungeons, stored as `win` rows with amount 1: a winner would receive **all** of them at once, 13 items for Kaleb. They come from the player guide (K220 (4)) | before dungeons open | user: switch them off or remove them (`docs/data/event-configuration.md`, section 6) |
 
 ## 6. Verification
 

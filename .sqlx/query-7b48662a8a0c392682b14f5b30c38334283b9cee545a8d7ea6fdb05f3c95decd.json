@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH ticket AS (\n             INSERT INTO game.account_bingo_ticket\n                 (account_id, bingo_event_id, status, draw_tickets, created_at)\n             SELECT c.account_id, $2, 1, 0, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'\n             FROM game.character c\n             WHERE c.character_id = $1 AND c.deleted_at IS NULL\n             ON CONFLICT (account_id, bingo_event_id) DO NOTHING\n             RETURNING bingo_ticket_id),\n         card_rows AS (\n             INSERT INTO game.account_bingo_row (bingo_ticket_id, row_number, rewarded_at)\n             SELECT ticket.bingo_ticket_id, numbered.row_number::int2, NULL\n             FROM ticket, generate_series(1, $7::int4) AS numbered(row_number))\n         INSERT INTO game.account_bingo_number\n             (bingo_ticket_id, row_number, column_number, number, registered_at)\n         SELECT ticket.bingo_ticket_id, cell.row_number, cell.column_number, cell.number, NULL\n         FROM ticket, UNNEST($4::int2[], $5::int2[], $6::int2[])\n             AS cell(row_number, column_number, number)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int2Array",
+        "Int2Array",
+        "Int2Array",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7b48662a8a0c392682b14f5b30c38334283b9cee545a8d7ea6fdb05f3c95decd"
+}

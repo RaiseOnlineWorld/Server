@@ -37,14 +37,14 @@ All values validated over all rows (`task-14g-report.md` §3).
 | `position` | `_index` | integer | order | — | — | no | verified |  |
 | `item_id` | `ItemId` | integer | reward item | — | — | no | verified | full item number; 8 distinct, all exist in the dump item tables |
 | `item_name` | `ItemName` | text | item name field | — | — | no | verified | empty in every row |
-| `item_count` | `Count` | integer | Count field | — | — | no | guessed | SDK int32 Count; 1 everywhere except the Deathmatch winner list, where it runs 1..10 in order: there it looks like the rank, not an amount |
+| `item_count` | `Count` | integer | Count field | — | — | no | guessed | SDK int32 Count; 1 everywhere except the Deathmatch winner list, where it runs 1..10 in order: there it is the place, as the official list shows (PN 9.3.0: place 1, 2-3, 4-7, 8, 9, 10 with the same chests and runes) |
 | `duration` | `Duration` | integer | Duration field | — | — | no | guessed | SDK int32; 1 in every row; same field as the item Duration of other Rise reward structs |
 | `expiration_time` | `ExpirationTime` | integer | expiration time | unresolved | — | no | verified | 0 in every row |
 | `flag` | `bFlag` | smallint | bFlag field | — | — | no | guessed | SDK uint8 bFlag; 0 in every row; meaning not traced |
 
 ### 2a. Guessed columns
 
-- `item_count`: SDK int32 Count; 1 everywhere except the Deathmatch winner list, where it runs 1..10 in order: there it looks like the rank, not an amount
+- `item_count`: SDK int32 Count; 1 everywhere except the Deathmatch winner list, where it runs 1..10 in order: there it is the place, as the official list shows (PN 9.3.0: place 1, 2-3, 4-7, 8, 9, 10 with the same chests and runes)
 - `duration`: SDK int32; 1 in every row; same field as the item Duration of other Rise reward structs
 - `flag`: SDK uint8 bFlag; 0 in every row; meaning not traced
 

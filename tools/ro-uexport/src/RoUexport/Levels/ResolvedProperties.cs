@@ -175,6 +175,9 @@ internal static class LevelClasses
         "monomentSpawner_C", "PortalTimeSpawner_C", "EvennRoomActorSpawner_C", "EgyptionEventSpawner_C",
         "EventRoom*_C", "RoomSpamer_C", "MonsterArea_C", "GroupDungeon_DynamicTownLocation_C",
 
+        // Phase 7 Task 2: the start gate and the finish of the mount race (one of each in L_MountRace)
+        "MountRace_StartPoint_C", "MountRace_EndPoint_C",
+
         // 14h seeds (K78): boss spawn points (pointList targets) and placed towers
         "bossPoint_C", "AICharacter_ChildKule_C",
 

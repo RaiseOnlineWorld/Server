@@ -18,6 +18,8 @@
 
 #[path = "item_services/awake.rs"]
 mod awake;
+#[path = "item_services/bingo.rs"]
+mod bingo;
 #[path = "item_services/character.rs"]
 mod character;
 #[path = "item_services/clan.rs"]
@@ -33,6 +35,10 @@ mod craft;
 mod cross_exchange;
 #[path = "item_services/dismantle.rs"]
 mod dismantle;
+#[path = "item_services/dungeon_key.rs"]
+mod dungeon_key;
+#[path = "item_services/dungeon_wire.rs"]
+mod dungeon_wire;
 #[path = "item_services/fishing.rs"]
 mod fishing;
 #[path = "item_services/fishing_ends.rs"]
@@ -53,6 +59,8 @@ mod helper;
 mod link;
 #[path = "common/log_lines.rs"]
 mod log_lines;
+#[path = "item_services/lucky_request.rs"]
+mod lucky_request;
 #[path = "item_services/profession_rows.rs"]
 mod profession_rows;
 #[path = "item_services/protection.rs"]
@@ -63,10 +71,16 @@ mod recovery;
 mod refusals;
 #[path = "common/remote.rs"]
 mod remote;
+#[path = "item_services/rewards.rs"]
+mod rewards;
 #[path = "item_services/rune.rs"]
 mod rune;
+#[path = "item_services/sign_in.rs"]
+mod sign_in;
 #[path = "item_services/skill_quest.rs"]
 mod skill_quest;
+#[path = "item_services/spin.rs"]
+mod spin;
 #[path = "common/ue_client.rs"]
 mod ue_client;
 #[path = "common/zone_join.rs"]
@@ -201,6 +215,14 @@ const OWN_RACE_CODE: i32 = 18;
 /// `rule`: the rule row of the channel; no row without it. `free_minutes`: the daily free time of the player
 /// helper.
 fn content(rule: Option<ChannelRule>, free_minutes: u32) -> Content {
+    content_rows(rule, free_minutes).build().unwrap()
+}
+
+/// The rows of [`content`], for a test that adds its own.
+pub fn content_rows(
+    rule: Option<ChannelRule>,
+    free_minutes: u32,
+) -> ro_content::test_support::ContentBuilder {
     let mut builder = common::content_builder(common::dorion())
         .with_premiums()
         .mechanic(
@@ -242,6 +264,8 @@ fn content(rule: Option<ChannelRule>, free_minutes: u32) -> Content {
             ..item(character::ROYAL, 255, 0, 0, 0)
         },
         item(COUPON, 130, 1, 1, 0),
+        item(bingo::CHIP, bingo::CHIP_KIND, 1, 1, 0),
+        item(bingo::OLD_CHIP, bingo::CHIP_KIND, 1, 1, 0),
         item(FREE_COUPON, 130, 1, 1, 0),
     ]
     .into_iter()
@@ -312,13 +336,11 @@ fn content(rule: Option<ChannelRule>, free_minutes: u32) -> Content {
                 )
             },
         )
-        .build()
-        .unwrap()
 }
 
-fn setup(rule: Option<ChannelRule>) -> ZoneSetup {
+fn setup(content: &Content) -> ZoneSetup {
     ZoneSetup::from_content(
-        &content(rule, 0),
+        content,
         ZoneId(common::DORION),
         1,
         None,
@@ -370,6 +392,8 @@ pub struct Services {
     jobs: mpsc::Receiver<PersistJob>,
     /// The test's end of the desk's queue; nothing arrives when the real desk serves.
     pub checks: mpsc::Receiver<SealCheck>,
+    /// The questions for the waiting rewards; the test answers them itself.
+    pub reward_queries: mpsc::Receiver<ro_game::reward::desk::RewardQuery>,
     metrics: PrometheusHandle,
     content: Content,
     /// What the instance told World of a player's new name or nation.
@@ -426,19 +450,32 @@ pub async fn serve(
     rule: Option<ChannelRule>,
     free_minutes: u32,
 ) -> Services {
+    serve_content(desk, helper_every_channel, || content(rule, free_minutes)).await
+}
+
+/// [`serve`] with the content `content` builds.
+pub async fn serve_content(
+    desk: Option<SealDesk>,
+    helper_every_channel: bool,
+    content: impl Fn() -> Content,
+) -> Services {
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
     let (persist, jobs) = PersistHandle::unattached(NonZeroUsize::new(64).unwrap());
     let (own, checks) = mpsc::channel(4);
     let desk = desk.unwrap_or(own);
+    let (reward_desk, reward_queries) = mpsc::channel(16);
     let told_world = Arc::new(ToWorld::default());
     let port = Arc::clone(&told_world);
-    let h = Harness::new_using(setup(rule), &tuning(128, 0), Some(&recorder), move |deps| {
-        deps.session.content = Arc::new(content(rule, free_minutes));
+    let served = content();
+    let zone = setup(&served);
+    let h = Harness::new_using(zone, &tuning(128, 0), Some(&recorder), move |deps| {
+        deps.session.content = Arc::new(served);
         deps.persist = persist;
         deps.items.serials = Some(Box::new(CountingSerials::starting_at(5_000)));
         deps.items.gold_carry_cap = CAP;
         deps.items.seal_desk = Some(desk);
+        deps.items.rewards = Some(reward_desk);
         deps.items.helper_every_channel = helper_every_channel;
         deps.session.transfers = port;
     })
@@ -447,8 +484,9 @@ pub async fn serve(
         h,
         jobs,
         checks,
+        reward_queries,
         metrics,
-        content: content(rule, free_minutes),
+        content: content(),
         told_world,
     };
     s.controller_rpc(&pc::AuthorizeEnterGameParams {});
@@ -539,7 +577,11 @@ impl Services {
 
     /// The calls `R` on the controller, or on its `SocialSystemComponent`, since `mark`.
     pub fn controller_calls<R: Rpc>(&self, mark: usize) -> Vec<R> {
-        let channel = self.h.pc_channel();
+        self.controller_calls_on(mark, self.h.pc_channel())
+    }
+
+    /// [`Self::controller_calls`] on `channel`, also after the player is gone.
+    pub fn controller_calls_on<R: Rpc>(&self, mark: usize, channel: u32) -> Vec<R> {
         self.h.client.delivered[mark..]
             .iter()
             .filter(|d| d.channel == channel && !d.open)
@@ -615,6 +657,22 @@ impl Services {
             Ok(PersistJob::ItemTxn(job)) => job,
             other => panic!("expected an item transaction job, got {other:?}"),
         }
+    }
+
+    /// A bonus event of `percent` runs on the whole server for an hour.
+    pub fn start_bonus(&mut self, kind: ro_content::BonusKind, percent: u16) {
+        let ends = self.h.clock.now() + std::time::Duration::from_secs(3600);
+        self.h
+            .input(InstanceInput::Bonuses(ro_game::event::bonus::BonusUpdate {
+                generation: 1,
+                running: vec![ro_game::event::bonus::RunningBonus {
+                    kind,
+                    percent,
+                    scope: ro_game::world::event::director::RunScope::SERVER,
+                    ends,
+                }],
+            }));
+        self.h.tick();
     }
 
     /// The next item transaction, past any save before it.

@@ -150,7 +150,7 @@ RandRange(stream, min: i32, max: i32) -> i32          ; 0x145686f30
 
 Both ends are inclusive. `RandRange(0, 100)` yields 0..100 (101 values); `RandRange(1, 10000)` yields 1..10000. Three inline forms draw without the helper: the drain chance roll (§4.3: `trunc(frac × 10001.0)`, 0..10000, and **no draw** when the chance is 10000), the shuffle of the item-trigger list (§4.6: `trunc(frac × f32(n − i))`) and the arrow critical multiplier (§6.3, interpolated in `f64`).
 
-Test vectors: `Seed` 0 → 0x3619636B, `RandRange(0,100)` = 21; next 0x9D6F2492 → 62; next 0xF50D3DA5 → 96; next 0xF6FF3A94 → 97. `Seed` 12345 → 0x79DBC338, `RandRange(1,10000)` = 4761, drain roll value 4760.
+Test vectors: `Seed` 0 → 0x3619636B, `RandRange(0,100)` = 21; next 0x9D6F2492 → 62; next 0xF50D3DA5 → 96; next 0xF6FF3A94 → 97. `Seed` 12345 →, `RandRange(1,10000)` = 4761, drain roll value 4760.
 
 OPEN: how the server seeds each unit's stream (not readable from these bodies). The port owns its seeds; only the draw function, the ranges and the **order of draws** are binding.
 

@@ -38,6 +38,7 @@ mod items;
 mod market;
 mod pieces;
 mod quests;
+mod rewards;
 mod trade;
 
 pub use clan::MemClanRepo;
@@ -341,6 +342,10 @@ struct Characters {
     pub(super) animals: Vec<(CharacterId, Vec<crate::repo::animal::CharacterAnimal>)>,
     /// The player helper's time of each character (Phase 4 Task 33).
     pub(super) helpers: std::collections::HashMap<CharacterId, super::helper::CharacterHelper>,
+    /// The places of each account in the daily sign-in lists (Phase 7 Task 27).
+    pub(super) sign_ins: std::collections::HashMap<AccountId, Vec<super::sign_in::AccountSignIn>>,
+    /// The bingo cards of each account (Phase 7 Task 29).
+    pub(super) bingo: std::collections::HashMap<AccountId, Vec<super::bingo::StoredBingoCard>>,
     /// The auto-loot filter of each character that set one (Phase 4 Task 35), written by a save.
     auto_loot: Vec<(CharacterId, crate::repo::auto_loot::CharacterAutoLoot)>,
     /// The quest rows of each character (Phase 5 Task 8, `quests.rs`).
@@ -363,6 +368,8 @@ struct Characters {
     faults: VecDeque<TxnFault>,
     /// The web shop orders the tests placed (Phase 4 Task 28).
     shop_orders: Vec<MemShopOrder>,
+    /// The claims and the waiting lines of rewards (Phase 7 Task 7, `rewards.rs`).
+    rewards: rewards::MemRewards,
 }
 
 /// A web shop order in memory (Phase 4 Task 28): what a delivery checks and marks.
@@ -524,6 +531,24 @@ impl MemCharacterRepo {
             .helpers
             .get(&character)
             .copied()
+            .unwrap_or_default()
+    }
+
+    /// The bingo cards of an account, by event (empty for an unknown one).
+    pub fn bingo(&self, account: AccountId) -> Vec<super::bingo::StoredBingoCard> {
+        locked(&self.state)
+            .bingo
+            .get(&account)
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    /// The places of an account in the daily sign-in lists, by event (empty for an unknown one).
+    pub fn sign_ins(&self, account: AccountId) -> Vec<super::sign_in::AccountSignIn> {
+        locked(&self.state)
+            .sign_ins
+            .get(&account)
+            .cloned()
             .unwrap_or_default()
     }
 
@@ -880,6 +905,8 @@ impl CharacterRepo for MemCharacterRepo {
                 }
                 let quest_resets = self.quest_resets(row.id, row.account);
                 let unlocked_skills = self.unlocked_skills(row.id);
+                let sign_ins = self.sign_ins(row.account);
+                let bingo = self.bingo(row.account);
                 let next_wheel_spin = self.next_wheel_spin(row.id);
                 Ok(CharacterEntry {
                     row,
@@ -897,6 +924,8 @@ impl CharacterRepo for MemCharacterRepo {
                     quests,
                     quest_resets,
                     unlocked_skills,
+                    sign_ins,
+                    bingo,
                     next_wheel_spin,
                 })
             })
@@ -961,9 +990,10 @@ impl CharacterRepo for MemCharacterRepo {
                 }
                 // The points as a difference, like Postgres.
                 if let Some(points) = &s.points {
-                    let sum = |stored: i64, delta: i64| stored.saturating_add(delta).max(0);
-                    row.loyalty = sum(row.loyalty, points.battle_points);
-                    row.loyalty_monthly = sum(row.loyalty_monthly, points.battle_points_monthly);
+                    row.loyalty = row.loyalty.saturating_add(points.battle_points).max(0);
+                    row.loyalty_monthly =
+                        points.monthly_after(row.loyalty_monthly, row.loyalty_period);
+                    row.loyalty_period = points.season_after(row.loyalty_period);
                     if points.in_month() {
                         let day = row.action_points_reset_day;
                         let (action_points, day) =
@@ -976,6 +1006,12 @@ impl CharacterRepo for MemCharacterRepo {
             }
             None => Err(DbError::NoSuchRow("character")),
         };
+        if result.is_ok() && !s.settled_rewards.is_empty() {
+            let wrote_experience = state.rows.iter().any(|(row, _)| {
+                row.id == s.id && s.progress.is_none_or(|p| p.awake_level == row.awake_level)
+            });
+            rewards::settle(&mut state, s.id, &s.settled_rewards, wrote_experience);
+        }
         // The skill bar replaces the character's rows, like the Postgres save (the table's CHECKs
         // are not repeated here: the game refuses a bad bar before it reaches a save), where the stored
         // class is still the save's.
@@ -1204,6 +1240,7 @@ fn row_from_new(
         gold: new.start.gold,
         loyalty: new.start.loyalty,
         loyalty_monthly: new.start.loyalty_monthly,
+        loyalty_period: None,
         verify_rank: 0,
         zone_id: new.zone_id,
         channel: None,

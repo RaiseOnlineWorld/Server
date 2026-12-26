@@ -21,6 +21,7 @@ use crate::magic_effect::{
     SkillActorDef,
 };
 use crate::magic_trigger::{MagicTrigger, MagicTriggerId, MagicTriggerTable, SkillTreeTable};
+use crate::trigger_pool::{PoolSkill, TriggerPoolId, TriggerPoolTable};
 
 const MAGIC: &str = "magic";
 const TRIGGER: &str = "magic_trigger";
@@ -428,4 +429,28 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
         });
     }
     Ok(e)
+}
+
+/// The skill pools of the item triggers (`content.trigger_skill_pool_skill`); a negative share stops the boot.
+pub(super) async fn read_trigger_pools(
+    conn: &mut PgConnection,
+) -> Result<TriggerPoolTable, ContentError> {
+    let mut rows = Vec::new();
+    for r in sqlx::query!(
+        "SELECT trigger_pool_id, position, magic_id, trigger_rate \
+         FROM content.trigger_skill_pool_skill ORDER BY trigger_pool_id, position"
+    )
+    .fetch_all(&mut *conn)
+    .await?
+    {
+        rows.push((
+            TriggerPoolId(r.trigger_pool_id),
+            r.position,
+            PoolSkill {
+                magic: MagicId(r.magic_id),
+                share: unsigned("trigger_skill_pool_skill", "trigger_rate", r.trigger_rate)?,
+            },
+        ));
+    }
+    Ok(TriggerPoolTable::new(rows))
 }

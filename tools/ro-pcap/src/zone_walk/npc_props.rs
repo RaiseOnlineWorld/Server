@@ -5,9 +5,11 @@
 //! Every property tape of a `BP_NPC_Base_C` actor (its open and every update) is read with the
 //! generated codec and listed with its frame, its channel, whether it is an open, the names of its
 //! fields and the values of an allowlist of fields that hold game state only: `hp`, `MaxHp`,
-//! `bHidden`, `IsNpcSleep`, `RemoteViewPitch16`, `ReplicatedMovementMode` (a monster's values are
-//! game data, K125). Every other field is named, never shown (`IRep` is the monster's actor id,
-//! `SpawnerPlayerID` could name a player). A session summary counts the updates by field set, the
+//! `bHidden`, `IsNpcSleep`, `RemoteViewPitch16`, `ReplicatedMovementMode`, `SpawnSSid` (the NPC
+//! table id, which names the monster's template) and `IRep` (the NPC's actor id, which the TCP
+//! damage and loot records carry), all game data (K125; K355 joins a monster's measured `MaxHp` and
+//! hits to its template by them). Every other field is named, never shown (`SpawnerPlayerID` could
+//! name a player). A session summary counts the updates by field set, the
 //! `hp` updates (and those to 0), the `bHidden` updates and the opens of a hidden actor.
 
 use std::collections::BTreeMap;
@@ -59,6 +61,8 @@ fn values(v: &BpNpcBaseCRep) -> String {
         "ReplicatedMovementMode",
         v.replicated_movement_mode.value().map(ToString::to_string),
     );
+    add("SpawnSSid", v.spawn_s_sid.value().map(ToString::to_string));
+    add("IRep", v.i_rep.value().map(ToString::to_string));
     text
 }
 
@@ -158,6 +162,7 @@ mod tests {
         let mut rep = BpNpcBaseCRep::default();
         rep.hp.set(0);
         rep.i_rep.set(905);
+        rep.spawn_s_sid.set(70037);
         let (bytes, bits) = tape(&mut rep);
         // Off: nothing is listed.
         assert_eq!(props.tape(7, 4, false, &bytes, bits), None);
@@ -166,7 +171,14 @@ mod tests {
         assert!(line.contains("channel 4 update"), "{line}");
         assert!(line.contains("\"IRep\""), "the field is named: {line}");
         assert!(line.contains(" hp 0"), "{line}");
-        assert!(!line.contains("905"), "the actor id is never shown: {line}");
+        assert!(
+            line.contains(" SpawnSSid 70037"),
+            "the template id is shown: {line}"
+        );
+        assert!(
+            line.contains(" IRep 905"),
+            "the actor id is shown (K355): {line}"
+        );
         // The corpse's end and the respawn as the summary counts them.
         let mut hidden = BpNpcBaseCRep::default();
         hidden.b_hidden.set(true);

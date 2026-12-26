@@ -518,7 +518,8 @@ fn moved_cases() -> Vec<Case> {
             S2C,
             "tcp:0x84:actor_res_hp_type_update",
             B::sub(0x84, 0x02).u64(0x5000_0001).u8(0).u8(1).done(),
-            &[(10, BAD_REGISTRY), (11, 11)],
+            // 25: the first value beyond PlayerResHpType's _MAX 24 of client 17.0.1 (catalog/enums/rise/character.toml)
+            &[(10, BAD_REGISTRY), (11, 25)],
         ),
         case(
             S2C,

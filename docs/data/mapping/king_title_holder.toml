@@ -1,0 +1,58 @@
+target = "game.king_title_holder"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 26)"
+origin = "SDK KingTitleOwnerInfo"
+
+[[column]]
+target = "nation"
+ty = "integer"
+enum = "Nation"
+status = "guessed"
+basis = "server: new"
+note = "1 or 2"
+
+[[column]]
+target = "title_id"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "the title (foreign key)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "who holds it (foreign key); one title per character"
+
+[[column]]
+target = "assigned_by_character_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "the king who gave it; NULL = the election or an operator"
+
+[[column]]
+target = "assigned_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "when"
+
+[[column]]
+target = "note"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "server: new (K325, K331)"
+note = "the king's own note, 1 to 255 characters; only on the king's row; NULL = none"
+
+[[column]]
+target = "note_written_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new (K325, K331)"
+note = "when the note was written; NULL exactly when there is no note"

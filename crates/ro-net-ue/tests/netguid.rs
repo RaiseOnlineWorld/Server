@@ -332,7 +332,8 @@ fn an_acknowledged_outer_is_written_without_its_path() {
     FString::new("AgathaQuest")
         .write_bits(&mut expected, "t")
         .unwrap();
-    expected.write_u32_le(0x3d06_ca97);
+    // The class checksum of NPC_C in the served build (0x3d06ca97 up to 2026-12-04, 0xaf01fc75 since 2026-12-17).
+    expected.write_u32_le(udp::NPC_C.checksum.unwrap());
     assert_eq!(bits_of(&w), bits_of(&expected));
 
     // A dynamic outer is never exported by path: flags 6, as SocialSystemComponent's PC.

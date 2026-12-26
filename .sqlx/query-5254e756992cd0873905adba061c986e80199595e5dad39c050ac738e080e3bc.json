@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.event_run_id, r.lucky_draw_id,\n                      (extract(epoch FROM e.ends_at) * 1000000)::int8 AS ends_at,\n                      count(t.character_id) AS \"players!\",\n                      COALESCE(sum(t.ticket_count), 0)::int8 AS \"tickets!\"\n               FROM game.lucky_draw_round AS r\n               JOIN game.event_run AS e USING (event_run_id)\n               LEFT JOIN game.lucky_draw_ticket AS t USING (event_run_id)\n               WHERE r.sales_closed_at IS NULL AND e.ended_at IS NULL\n               GROUP BY r.event_run_id, r.lucky_draw_id, e.ends_at ORDER BY r.event_run_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_run_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.lucky_draw_round",
+            "name": "event_run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "lucky_draw_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.lucky_draw_round",
+            "name": "lucky_draw_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "ends_at",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "players!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "tickets!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "5254e756992cd0873905adba061c986e80199595e5dad39c050ac738e080e3bc"
+}

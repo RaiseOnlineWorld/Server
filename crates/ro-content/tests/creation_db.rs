@@ -1,7 +1,8 @@
 //! Character creation against a migrated test database: the start-template tables of migration content
 //! 0013 (K101) as their mappings say, their seed rows and constraints, the loader's start-template checks,
-//! and the level-1 values of every creatable race with the real content of build 2026-12-04 imported
-//! (groups 14a, 14b, 14f, 14g). `RO_TEST_DB_URL` is mandatory (db category, never skipped).
+//! and the level-1 values of every creatable race with the real content of build 2026-12-17 imported
+//! (groups 14a, 14b, 14f, 14g; the build the repository serves, K272 (2)). `RO_TEST_DB_URL` is mandatory
+//! (db category, never skipped).
 //! Read-only tests use a rolled-back transaction (`TestDb::tx`); tests that import, load the content
 //! (`SET TRANSACTION`) or expect a refused statement and go on use a leased database (`TestDb::pooled`, K100).
 #![allow(
@@ -29,7 +30,7 @@ use ro_import::registry::RegistrySteps;
 use ro_util::{AccountId, ClientBuild};
 use sqlx::AssertSqlSafe;
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-17";
 
 /// The start-template tables of migration content 0013.
 const TABLES: [&str; 3] = [
@@ -39,13 +40,14 @@ const TABLES: [&str; 3] = [
 ];
 
 /// The mappings of the tables the loader reads (as `tests/load.rs`).
-const MAPPINGS: [&str; 12] = [
+const MAPPINGS: [&str; 13] = [
     "premium_type",
     "premium_exp",
     "level_exp",
     "class_coefficient",
     "class_start",
     "item",
+    "item_base",
     "npc_template",
     "map_start_point",
     "race_appearance_option",
@@ -622,7 +624,7 @@ async fn the_loader_refuses_a_start_template_that_breaks_its_rules() {
              INSERT INTO content.class_coefficient VALUES (106, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1); \
              INSERT INTO content.class_start VALUES (8, 1, 0, 106, 70, 70, 60, 50, 40, 10, 'observed', 41, 21, \
              'observed', 7000, -103610.45, -2891.3936, -56.871857, 0, 1880.2515); {}",
-            ro_content::test_support::NO_PREMIUM_OVERRIDES
+            ro_content::test_support::NO_IMPORTED_NAMES
         ),
     )
     .await;

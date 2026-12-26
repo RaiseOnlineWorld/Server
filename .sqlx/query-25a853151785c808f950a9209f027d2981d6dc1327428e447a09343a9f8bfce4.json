@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT data->>'percent' AS \"percent?\" FROM game.event_state\n               WHERE event_id = $1 AND zone_id IS NOT DISTINCT FROM $2::int4 AND channel_number = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "percent?",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "25a853151785c808f950a9209f027d2981d6dc1327428e447a09343a9f8bfce4"
+}

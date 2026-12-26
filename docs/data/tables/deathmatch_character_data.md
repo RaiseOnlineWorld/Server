@@ -51,7 +51,7 @@ none.
 | `dexterity` | `Dex` | integer | dexterity stat | — | — | no | verified | JSONL key Dex, SDK dex |
 | `stamina` | `Sta` | integer | stamina stat | — | — | no | verified |  |
 | `strength` | `Strong` | integer | strength stat (source name Strong) | — | — | no | verified |  |
-| `skill_bar_data` | `SkillBarData` | text | skill bar of the preset as stored: a 0x hex blob in 45 rows, JSON "eventSkillBar" in 3; not decoded here | — | — | no | verified |  |
+| `skill_bar_data` | `SkillBarData` | text | skill bar of the preset as stored: a 0x hex blob in 45 rows, JSON "eventSkillBar" in 3; the server reads both (`ro_content::deathmatch`): 8 bytes per place, little endian: bar u8, slot u8, two unused bytes, skill i32 (RE 7-13) | — | — | no | verified |  |
 | `inventory_slots` | `InventorySlots` | text | inventory as a JSON document (InventorySlotInfo list); not decoded here | — | — | no | verified |  |
 | `equipment_slots` | `EquipSlot` | text | equipment as a JSON document; not decoded here | — | — | no | verified |  |
 | `bag_slots` | `BagSlot` | text | bag slots; empty string in all rows | — | — | no | verified |  |
@@ -87,12 +87,16 @@ none: every source column is mapped.
 | 1 | JSON and hex strings kept as text | the stored form is the Rise value; decoding into skill bar / inventory tables belongs to the event phase (Phase 7) | data / SDK |
 | 2 | Type -> preset_name | renamed by meaning (N-2) | data / SDK |
 | 3 | Strong -> strength, Cha -> charisma, Sta -> stamina, Dex -> dexterity | N-10; Rise spells these words in SET_ITEM | data / SDK |
+| 4 | Set 0 (jobs 4005-4007, six rows) is offered nowhere | the client lists only the rows of the announced set, and no captured zone announces 0 | data / client code |
+| 5 | Item serials of the documents are not used; a room draws new ones | 212 of 235 serials stand in more than one row | data |
+| 6 | Skill bar places with a skill of another class stay empty | **28 of the 34 rows of sets 0, 1 and 2 hold no class skill their own class could cast in either nation** (rogues, mages and priests with the bar of class 112, 208 or 210); the other six fit one nation only. Snowball rows hold one common skill | data |
 
 ## 5. Open questions
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | Encoding of the hex SkillBarData variant | deathmatch (Phase 7) | client code |
+| 1 | closed by RE 7-13: records of `SKILLSHOTCUT` | – | – |
+| 2 | Does the client use `SkillBarData` at all, and what bar does a player see officially? | nothing; the bar may start nearly empty | client code, recording |
 
 ## 6. Verification
 

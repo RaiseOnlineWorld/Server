@@ -771,6 +771,7 @@ fn channel(
             permissive_equip: true,
             seal_desk: Some(desk),
             shop_key: Some(shop_key()),
+            rewards: None,
         },
     };
     let def = InstanceDef {

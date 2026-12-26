@@ -141,6 +141,8 @@ pub(super) struct Ticket {
     pub instance: InstanceId,
     /// The zone TCP admission a GuidHash was issued with; `None` for a selection ticket.
     pub admission: Option<AdmissionId>,
+    /// The character comes from the character list, not from another zone or channel.
+    pub is_fresh_entry: bool,
 }
 
 /// Credentials of one kind that are still valid, each usable once until its lifetime ends.
@@ -220,6 +222,36 @@ impl<K: Hash + Eq> CredentialStore<K> {
     pub fn remove_account(&mut self, account: AccountId) {
         self.entries
             .retain(|_, (ticket, _)| ticket.account.id != account);
+    }
+
+    /// Whether the account holds a live credential for any instance.
+    pub fn holds_account(&self, account: AccountId, now: Instant) -> bool {
+        self.live_of(account, now).next().is_some()
+    }
+
+    /// Whether the account holds a live credential for `instance`.
+    pub fn holds(&self, account: AccountId, instance: InstanceId, now: Instant) -> bool {
+        self.live_of(account, now).any(|t| t.instance == instance)
+    }
+
+    /// Whether the account holds a live credential for another instance than `instance`.
+    pub fn holds_elsewhere(&self, account: AccountId, instance: InstanceId, now: Instant) -> bool {
+        self.live_of(account, now).any(|t| t.instance != instance)
+    }
+
+    fn live_of(&self, account: AccountId, now: Instant) -> impl Iterator<Item = &Ticket> {
+        self.entries
+            .values()
+            .filter(move |(ticket, issued)| {
+                ticket.account.id == account && self.alive(*issued, now)
+            })
+            .map(|(ticket, _)| ticket)
+    }
+
+    /// Withdraws the credentials of an account for one instance.
+    pub fn withdraw(&mut self, account: AccountId, instance: InstanceId) {
+        self.entries
+            .retain(|_, (ticket, _)| ticket.account.id != account || ticket.instance != instance);
     }
 
     /// Number of live credentials bound to an instance: each holds a reserved seat there.

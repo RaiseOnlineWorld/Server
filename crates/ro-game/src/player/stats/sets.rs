@@ -265,6 +265,39 @@ fn type_bonuses(gear: &mut GearBonuses, row: &SetBonus) {
 
 /// The extended block of `0x14577A550` (`+0x13A4` … `+0x1454`, `+0xB30` …).
 fn set_totals(bounds: &Bounds, set: &mut SetBonuses, row: &SetBonus) {
+    // The damage procs of the row (Phase 7 Task 38), each into the next free entry.
+    for (on, skill, rate) in [
+        (
+            super::gear::ProcOn::HitByPlayer,
+            row.receive_damage_skill_player,
+            row.receive_damage_success_rate_player,
+        ),
+        (
+            super::gear::ProcOn::HitByMonster,
+            row.receive_damage_skill_monster,
+            row.receive_damage_success_rate_monster,
+        ),
+        (
+            super::gear::ProcOn::HittingPlayer,
+            row.cause_damage_skill_player,
+            row.cause_damage_success_rate_player,
+        ),
+        (
+            super::gear::ProcOn::HittingMonster,
+            row.cause_damage_skill_monster,
+            row.cause_damage_success_rate_monster,
+        ),
+    ] {
+        if skill > 0
+            && rate > 0
+            && let Some(free) = set
+                .damage_procs
+                .iter_mut()
+                .find(|entry| entry.on == super::gear::ProcOn::Never)
+        {
+            *free = super::gear::DamageProc { on, skill, rate };
+        }
+    }
     const FIELD: &str = "set_bonus";
     if row.gathering_bonus_group == ALL_GATHERING {
         set.all_gathering_bonus =

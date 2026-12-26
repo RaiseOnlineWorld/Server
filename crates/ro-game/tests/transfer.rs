@@ -437,6 +437,7 @@ impl Fixture {
                 auto_loot: None,
                 points: None,
                 quests: ro_db::QuestSave::default(),
+                settled_rewards: Vec::new(),
             })
             .await
             .unwrap();
@@ -519,6 +520,7 @@ impl Fixture {
                 auto_loot: None,
                 points: None,
                 quests: ro_db::QuestSave::default(),
+                settled_rewards: Vec::new(),
             })
             .await
             .unwrap();

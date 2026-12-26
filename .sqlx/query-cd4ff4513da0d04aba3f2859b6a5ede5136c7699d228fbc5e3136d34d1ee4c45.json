@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT group_type, group_name, price_type, price, required_empty_weight, requires_premium, required_level, daily_spin_limit, is_enabled FROM content.spin_board_group ORDER BY group_type",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "group_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.spin_board_group",
+            "name": "group_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "group_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spin_board_group",
+            "name": "group_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "price_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.spin_board_group",
+            "name": "price_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "price",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.spin_board_group",
+            "name": "price"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "required_empty_weight",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.spin_board_group",
+            "name": "required_empty_weight"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "requires_premium",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spin_board_group",
+            "name": "requires_premium"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "required_level",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.spin_board_group",
+            "name": "required_level"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "daily_spin_limit",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.spin_board_group",
+            "name": "daily_spin_limit"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spin_board_group",
+            "name": "is_enabled"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "cd4ff4513da0d04aba3f2859b6a5ede5136c7699d228fbc5e3136d34d1ee4c45"
+}

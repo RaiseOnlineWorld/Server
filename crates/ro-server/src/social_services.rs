@@ -96,6 +96,7 @@ pub struct SocialServices {
     /// The ways of the instances to clans, market and shown items.
     pub ports: ActorPorts,
     news: Option<broadcast::Receiver<ClanNews>>,
+    changes: Option<broadcast::Receiver<ClanNews>>,
     look: ClanLook,
     companions: Option<Companions>,
 }
@@ -172,6 +173,7 @@ pub async fn start(parts: Parts<'_>) -> Result<SocialServices, DbError> {
         market,
         window: Arc::new(window),
         groups,
+        changes: Some(news.resubscribe()),
         news: Some(news),
         look,
         companions: None,
@@ -197,6 +199,16 @@ pub struct Sockets<'a, R> {
 }
 
 impl SocialServices {
+    /// The news of the clans for the dungeon desk; `None` = taken.
+    pub fn take_clan_changes(&mut self) -> Option<broadcast::Receiver<ClanNews>> {
+        self.changes.take()
+    }
+
+    /// The clans' owner.
+    pub fn clans(&self) -> ClanHandle {
+        self.clans.clone()
+    }
+
     /// Lets the clan sockets reach the clans and the auction sockets the market, starts the friends and the party board, and gives the way of
     /// the instances to them.
     pub fn connect<R: CharacterRepo + 'static>(&mut self, parts: Sockets<'_, R>) -> Companions {

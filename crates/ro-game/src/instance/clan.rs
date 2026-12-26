@@ -19,7 +19,7 @@ use crate::social::clan::wire::{self, ClanCall, ClanRequest};
 use crate::social::clan::{ClanDraft, ClanEvent, MemberRef, Newcomer};
 use crate::social::{Asker, ClanCommand, ClanTag, MarketCommand, SocialRefusal};
 use crate::unit::{PlayerId, UnitRef};
-use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
+use crate::violation::{Severity, ViolationKind};
 
 /// The clan requests of one client that one second serves (`guessed`, our bound, as for the parties).
 const REQUESTS_PER_WINDOW: u32 = 10;
@@ -73,15 +73,12 @@ impl Instance {
         if asked > REQUESTS_PER_WINDOW {
             // One line per window, however many follow.
             if asked == REQUESTS_PER_WINDOW + 1 {
-                self.record_violation(&Violation {
-                    kind: ViolationKind::FloodRate,
-                    severity: Severity::Low,
-                    context: ViolationContext {
-                        character: Some(by.character),
-                        opcode: None,
-                        detail: "clan requests too fast",
-                    },
-                });
+                self.record_client_violation(
+                    id,
+                    ViolationKind::FloodRate,
+                    Severity::Low,
+                    "clan requests too fast",
+                );
             }
             return;
         }

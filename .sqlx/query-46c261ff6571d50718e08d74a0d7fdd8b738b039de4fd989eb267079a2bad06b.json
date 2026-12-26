@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.ranking_result (ranking_period_id, nation, placement, character_id, battle_points)\n             SELECT $1::int8, p.nation, p.placement, p.character_id, p.points\n             FROM unnest($2::int4[], $3::int4[], $4::int8[], $5::int8[])\n                  AS p(nation, placement, character_id, points)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4Array",
+        "Int4Array",
+        "Int8Array",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "46c261ff6571d50718e08d74a0d7fdd8b738b039de4fd989eb267079a2bad06b"
+}

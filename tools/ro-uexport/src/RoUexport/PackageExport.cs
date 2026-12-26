@@ -21,9 +21,10 @@ internal static partial class PackageExport
 
     /// <summary>
     /// Data assets of group 14i (docs/data/profession-sources.md section 2) and of the upgrade tables
-    /// (docs/phase-4/upgrade-tables.md section 4): rewindable recipes, cross exchange groups, item recovery.
+    /// (docs/phase-4/upgrade-tables.md section 4): rewindable recipes, cross exchange groups, item recovery;
+    /// the spin board groups and the collection race assets (docs/phase-7/client-event-assets.md).
     /// </summary>
-    [GeneratedRegex(@"^RiseOnline/Content/MMO/(MMOObje/(Exchanging|CareerDatabase|NonCareerDatabase|FishSystem|MineObjects)/|MMOObje/[^/]+\.uasset$|Dismantle/|DataTables/(Crafting|DismantleSystem|Gathering)/|RewindableConversion/|Blueprints/UserInterface/Emre/(ItemChangerModule/ItemChangeGroups|ItemRecoverModule)/)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^RiseOnline/Content/MMO/(MMOObje/(Exchanging|CareerDatabase|NonCareerDatabase|FishSystem|MineObjects)/|MMOObje/[^/]+\.uasset$|Dismantle/|DataTables/(Crafting|DismantleSystem|Gathering)/|RewindableConversion/|Blueprints/UserInterface/Emre/(ItemChangerModule/ItemChangeGroups|ItemRecoverModule|SpinBoard/SpinGroupInfo|CollectionRace/CRAssets)/)", RegexOptions.CultureInvariant)]
     public static partial Regex DataAssets();
 
     /// <summary>

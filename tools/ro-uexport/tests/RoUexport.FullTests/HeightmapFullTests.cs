@@ -7,12 +7,12 @@ using Xunit;
 namespace RoUexport.FullTests;
 
 /// <summary>
-/// The committed ground heights against the installed client and the build snapshot (docs/tools/ro-uexport.md
-/// section 10e). The re-export can only check the build of the installed client, 2026-12-17
-/// (<see cref="InstalledBuild"/>): the paks of 2026-12-04 are no longer on this machine, and 14 of its 65 levels
-/// changed with 17.0.0. The checks that read only committed files keep build 2026-12-04, the one the server serves.
-/// Needs RO_CLIENT_PAKS_DIR, RO_PAK_AES_KEY and RO_USMAP_PATH (environment or .env) and the snapshot
-/// data/builds/2026-12-04; fails without them.
+/// The committed ground heights against a client of build 2026-12-23 and the build snapshot (docs/tools/ro-uexport.md
+/// section 10e). The re-export checks build 2026-12-23 (<see cref="ReexportBuild"/>, K341), the client installed: no
+/// copy of the 2026-12-04 or 17.0.0 paks is kept, and five of the 65 levels changed with 17.0.1. The client is that
+/// of RO_CLIENT_PAKS_DIR_2026_12_23, else of RO_CLIENT_PAKS_DIR when its program is of that build
+/// (<see cref="ClientPaths"/>, K337); the usmap RO_USMAP_PATH_2026_12_23, else RO_USMAP_PATH. The checks that read only committed files keep build 2026-12-04, the one the server serves.
+/// Needs those, RO_PAK_AES_KEY (environment or .env) and the snapshot data/builds/2026-12-04; fails without them.
 /// </summary>
 public sealed partial class HeightmapFullTests : IClassFixture<HeightmapFullTests.ClientFixture>
 {
@@ -20,22 +20,25 @@ public sealed partial class HeightmapFullTests : IClassFixture<HeightmapFullTest
 
     public HeightmapFullTests(ClientFixture client) => _client = client;
 
-    /// <summary>One pinned provider over the installed client for the tests of this class.</summary>
+    /// <summary>One pinned provider over the client of <see cref="ReexportBuild"/> for the tests of this class.</summary>
     public sealed class ClientFixture : IDisposable
     {
-        private readonly Lazy<(PinnedProvider Pp, HeightmapExporter Exporter)> _open = new(() =>
+        private readonly Lazy<(PinnedProvider Pp, HeightmapExporter Exporter, string UsmapSource)> _open = new(() =>
         {
-            var config = ExportConfig.Load(Environment.GetEnvironmentVariable, Repo);
+            var config = ExportConfig.LoadForBuild(Environment.GetEnvironmentVariable, Repo, ReexportBuild);
             Secrets.Key = config.AesKey;
             var pp = PinnedProvider.Open(config, EnumNames.Load(Path.Combine(Repo, "tools", "ro-uexport", "enum-names.json")), _ => { });
-            var cell = (double)ManifestOf(InstalledZones)["cellSize"]!;
-            return (pp, new HeightmapExporter(pp, cell, _ => { }));
+            var cell = (double)ManifestOf(ReexportZones)["cellSize"]!;
+            return (pp, new HeightmapExporter(pp, cell, _ => { }), config.UsmapSource);
         });
 
         internal HeightmapExporter Exporter => _open.Value.Exporter;
 
-        /// <summary>The SHA-256 of the configured usmap (RO_USMAP_PATH).</summary>
+        /// <summary>The SHA-256 of the configured usmap.</summary>
         internal string UsmapSha256 => _open.Value.Pp.UsmapSha256;
+
+        /// <summary>The variable the usmap came from.</summary>
+        internal string UsmapSource => _open.Value.UsmapSource;
 
         public void Dispose()
         {
@@ -49,12 +52,12 @@ public sealed partial class HeightmapFullTests : IClassFixture<HeightmapFullTest
 
     private static readonly string Repo = Cli.FindRepoRoot();
 
-    /// <summary>The build of the installed client, the only one a re-export can reproduce.</summary>
-    private const string InstalledBuild = "2026-12-17";
+    /// <summary>The build a re-export reproduces: the build of the client copy the tests read.</summary>
+    private const string ReexportBuild = "2026-12-23";
 
     private static string Zones => Path.Combine(Repo, "data", "zones", Build);
 
-    private static string InstalledZones => Path.Combine(Repo, "data", "zones", InstalledBuild);
+    private static string ReexportZones => Path.Combine(Repo, "data", "zones", ReexportBuild);
 
     private static JObject ManifestOf(string zones) => (JObject)Json.Parse(File.ReadAllText(Path.Combine(zones, HeightmapExporter.ManifestFile)));
 
@@ -63,9 +66,9 @@ public sealed partial class HeightmapFullTests : IClassFixture<HeightmapFullTest
     [Fact]
     public void Committed_heightmaps_are_reproduced_byte_for_byte()
     {
-        var manifest = ManifestOf(InstalledZones);
-        var committed = Directory.GetFiles(InstalledZones, "*", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(InstalledZones, f).Replace('\\', '/'))
+        var manifest = ManifestOf(ReexportZones);
+        var committed = Directory.GetFiles(ReexportZones, "*", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(ReexportZones, f).Replace('\\', '/'))
             .Order(StringComparer.Ordinal)
             .ToList();
         var files = ((JArray)manifest["levels"]!).Select(l => (string?)l["file"]).OfType<string>().ToList();
@@ -78,12 +81,12 @@ public sealed partial class HeightmapFullTests : IClassFixture<HeightmapFullTest
             var exporter = _client.Exporter;
             // The manifest names the usmap of the export: a re-export with another one cannot be byte-equal.
             Assert.True((string)manifest["usmapSha256"]! == _client.UsmapSha256,
-                $"RO_USMAP_PATH names a usmap with SHA-256 {_client.UsmapSha256}; the committed export of {InstalledBuild} was made with {manifest["usmapSha256"]}: set it to the usmap of the installed client");
-            exporter.Run(outDir, InstalledBuild, exporter.Levels());
+                $"{_client.UsmapSource} names a usmap with SHA-256 {_client.UsmapSha256}; the committed export of {ReexportBuild} was made with {manifest["usmapSha256"]}: set {ClientPaths.PerBuildVariable(ExportConfig.UsmapVariable, ReexportBuild)} to the usmap of that build");
+            exporter.Run(outDir, ReexportBuild, exporter.Levels());
             foreach (var rel in committed)
             {
                 var again = File.ReadAllBytes(Path.Combine(outDir, rel));
-                Assert.True(File.ReadAllBytes(Path.Combine(InstalledZones, rel)).AsSpan().SequenceEqual(again), $"{rel} differs from a re-export");
+                Assert.True(File.ReadAllBytes(Path.Combine(ReexportZones, rel)).AsSpan().SequenceEqual(again), $"{rel} differs from a re-export");
             }
 
             Assert.Equal(committed.Count, Directory.GetFiles(outDir, "*", SearchOption.AllDirectories).Length);

@@ -41,8 +41,8 @@ use ro_protocol::tcp::{LoginPush, LoginRequest};
 use ro_protocol::{CLIENT_BUILD, Dir, TcpMessage, decode_tcp, facts};
 use ro_server::config::{
     AdminConfig, ChatConfig, Config, DbConfig, InstanceSection, LogConfig, LogFileFormat,
-    LoginSection, Mode, PartySection, QuestScriptLimitsSection, QuestSection, Secret,
-    SocialSection,
+    LoginSection, Mode, PartySection, QuestScriptLimitsSection, QuestSection, QuestWheelSection,
+    Secret, SocialSection,
 };
 use ro_util::{CharacterId, ClientBuild, ItemId, ZoneId};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -72,6 +72,8 @@ pub struct Certs {
     pub quest_scripts: PathBuf,
     pub cert: PathBuf,
     pub key: PathBuf,
+    /// An empty folder for the event scripts: the in-memory content has no event.
+    pub event_scripts: PathBuf,
 }
 
 pub fn certs() -> Certs {
@@ -85,11 +87,14 @@ pub fn certs() -> Certs {
     std::fs::create_dir(&quest_scripts).unwrap();
     std::fs::write(&cert, certified.cert.pem()).unwrap();
     std::fs::write(&key, certified.signing_key.serialize_pem()).unwrap();
+    let event_scripts = dir.path().join("event_scripts");
+    std::fs::create_dir(&event_scripts).unwrap();
     Certs {
         _dir: dir,
         quest_scripts,
         cert,
         key,
+        event_scripts,
     }
 }
 
@@ -255,11 +260,13 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
         // No ground grids: the tests' working directory has no `data/zones` (the boot warns and the
         // NPCs keep their height; the grids are tested in ro-content and ro-game).
         zones_dir: std::path::PathBuf::from("data/zones"),
+        event_scripts_dir: certs.event_scripts.clone(),
         quest_scripts_dir: certs.quest_scripts.clone(),
         market_not_ordered_file: std::path::PathBuf::new(),
         web_shop_dir: std::path::PathBuf::new(),
         web_shop_host: "shop.riseonlineworld.com".to_owned(),
         server_utc_offset_hours: 3,
+        daily_reset_minute_utc: ro_game::game_day::DAILY_RESET_MINUTE_UTC,
         db: DbConfig {
             url: Secret::new(db.url()),
         },
@@ -332,6 +339,7 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
         channel_capacity: None,
         // The committed files' values (P9-294).
         quest: QuestSection::default(),
+        quest_wheel: QuestWheelSection::default(),
         party: PartySection::default(),
         quest_script_limits: QuestScriptLimitsSection::default(),
     }

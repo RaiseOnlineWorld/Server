@@ -424,3 +424,23 @@ async fn a_zone_login_in_progress_keeps_the_session() {
     assert!(f.world.session_account(&key).await.is_ok());
     drop(admitted);
 }
+
+/// Phase 7 Task 27 (K217 (1)): the daily sign-in window belongs to a fresh entry. Only a login from the
+/// character list is one; a zone or channel change is not.
+#[tokio::test]
+async fn zone_change_sends_nothing() {
+    let f = fixture(10);
+    let (mut dorion, _lunaskar) = two_zones(&f).await;
+    let (account, character) = f.account_with_character("Ali").await;
+    let key = f.session(&account).await;
+    let player = f.enter(&account, &key, character).await;
+    assert!(player.is_fresh_entry);
+    let issued = f.transfer(&player, LUNASKAR, &mut dorion).await.unwrap();
+    f.leave_for(player, LUNASKAR, 1).await;
+    let arrived = f
+        .teleport_login(&key, issued.hash.as_str(), character)
+        .await
+        .unwrap()
+        .hand_over();
+    assert!(!arrived.is_fresh_entry);
+}

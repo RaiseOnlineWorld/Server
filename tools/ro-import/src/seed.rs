@@ -49,7 +49,7 @@ pub struct DevelopmentZone {
 /// The zone endpoints of the development rows (K113 Q6, K219). Rise's ZonePort is the zone number and
 /// the TCP port that plus 20000 (`docs/data/tables/zone_definition.md` decision 3, spec 7.2);
 /// channel n of zone M has its own port pair, M + n - 1 (K113 Q2, K119 (1)).
-pub const DEVELOPMENT_ZONES: [DevelopmentZone; 25] = [
+pub const DEVELOPMENT_ZONES: [DevelopmentZone; 27] = [
     // Dorion channel 1: UDP 7000 / TCP 27000 (official, spec 7.2).
     DevelopmentZone {
         endpoint_id: 1,
@@ -172,11 +172,12 @@ pub const DEVELOPMENT_ZONES: [DevelopmentZone; 25] = [
         zone_id: 9000,
         channel: 1,
     },
-    // Solo Dungeon (number from the level only): zone 16000 on TCP 36000.
+    // Land of Despair: zone 15000 on TCP 35000, on its guessed level L_SoloDungeon (K316, content 0550; until then the
+    // level's own number 16000 on TCP 36000).
     DevelopmentZone {
         endpoint_id: 24,
-        udp_port: 16000,
-        zone_id: 16000,
+        udp_port: 15000,
+        zone_id: 15000,
         channel: 1,
     },
     // Arachne's Den: zone 16500 on TCP 36500.
@@ -234,6 +235,22 @@ pub const DEVELOPMENT_ZONES: [DevelopmentZone; 25] = [
         udp_port: 18000,
         zone_id: 18000,
         channel: 1,
+    },
+    // Dragon's Lair: zone 15500 on TCP 35500, on its guessed level L_ClanDungeon (K316, content 0550; flagged until the
+    // RE peer names the shared group host).
+    DevelopmentZone {
+        endpoint_id: 33,
+        udp_port: 15500,
+        zone_id: 15500,
+        channel: 1,
+    },
+    // Snowball War: zone 18501 "SnowWar" on TCP 38501, its row channel 6 as the official recording tells the client
+    // (K349, RE 76f35af1e; content 0553, game 0546).
+    DevelopmentZone {
+        endpoint_id: 34,
+        udp_port: 18501,
+        zone_id: 18501,
+        channel: 6,
     },
 ];
 /// Open TCP connections of the zone endpoint: `ro_game::zone::EndpointLimits::default()`

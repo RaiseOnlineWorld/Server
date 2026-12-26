@@ -10,7 +10,7 @@ Component: **`AdvancedHelperSystem/CharacterHelperComponent`** (`CharacterHelper
 ## Records
 **c2s (UDP RPCs on `CharacterHelperComponent_C`):**
 - **`StartHelperServer(NewIsStart: bool, TownForce: bool)`** — start/stop the helper; `TownForce` relates to the town restriction (helper can't run in a town / force flag).
-- **`ServerGetStatus()`** — request the current helper status.
+- **`ServerGetStatus`** — request the current helper status.
 - **`SetParytTargetServer(Rowtaget)`** — set the helper's target/row selection (party-target for the assist).
 
 **s2c (UDP RPCs, client handlers):**
@@ -61,7 +61,7 @@ The ROW Assistant is the client **"Automatic Attack"** auto-combat bot. UI windo
 **So ROWA exists and is complete client-side:** start/stop (server-gated by town/time), a persisted settings preset (attack/support/pot/recovery rules), client-driven target selection + MAGIC-cast skill sends, and optional party-assist. The server owns only the start gate + helper lifetime + the settings store; the combat rides ordinary c2s. (The `is_player_helper` AI-pawn flag, §above, is the separate server-AI-companion variant.)
 
 ## LIVE — authoritative helper RPC param layouts + MMOPlayerHelperDb (#2, read_functions on CharacterHelperSystem, 2026-12-22)
-The "shared-thunk" helper calls, with real UFunction params (class `CharacterHelperSystem` @0x7FE8DDFB5620):
+The "shared-thunk" helper calls, with real UFunction params (class `CharacterHelperSystem`):
 - **`ServerGetStatus(IsShow: bool)`** (c2s) — request the helper time budget; IsShow = whether to show the UI. (Corrects the earlier no-param guess.)
 - **`ClinetGetStatus(Mode: FMMOPlayerHelperStartMode, Detay: MMOPlayerHelperDb)`** + **`OnClinetGetStatus(Mode, Detay)`** (s2c) — the status reply; carries the Mode tier + the full time-budget struct.
 - **`StartHelperClinet(NewIsStart: bool, ErrorMessage: FString, Mode: FMMOPlayerHelperStartMode, Detay: MMOPlayerHelperDb)`** (s2c) — the start result: whether it started, an error string, the tier, and the time budget.

@@ -15,8 +15,8 @@ pub use build::{BuildIdError, ClientBuild};
 pub use clock::{Clock, ManualClock, SystemClock};
 pub use credential::{GuidHash, SessionKey};
 pub use ids::{
-    AccountId, CharacterId, ClanId, Exp, Gold, ItemId, ItemSerial, NpcId, QuestHash, QuestId,
-    ZoneId,
+    AccountId, CharacterId, ClanId, EventId, Exp, Gold, ItemId, ItemSerial, NpcId, QuestHash,
+    QuestId, ZoneId,
 };
 pub use quest_key::{QUEST_ASSET_FOLDER, QuestKey, QuestKeyError};
 pub use rate::{RateLimit, RateLimiter, RateVerdict, TokenBucket, TrafficBucket};

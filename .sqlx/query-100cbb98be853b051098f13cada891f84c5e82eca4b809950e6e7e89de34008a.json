@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.hunting_race_score AS s (event_run_id, character_id, points, reached_at)\n             SELECT $1::int8, n.character_id, n.points,\n                    TIMESTAMPTZ 'epoch' + n.reached_us * INTERVAL '1 microsecond'\n             FROM unnest($2::int8[], $3::int8[], $4::int8[]) AS n(character_id, points, reached_us)\n             ON CONFLICT (event_run_id, character_id) DO UPDATE\n             SET points = excluded.points, reached_at = excluded.reached_at\n             WHERE s.points < excluded.points",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array",
+        "Int8Array",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "100cbb98be853b051098f13cada891f84c5e82eca4b809950e6e7e89de34008a"
+}

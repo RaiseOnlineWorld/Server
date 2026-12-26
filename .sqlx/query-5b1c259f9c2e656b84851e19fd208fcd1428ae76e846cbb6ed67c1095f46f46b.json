@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                   SELECT 1 FROM game.event_run\n                   WHERE event_id = $1 AND schedule_number = $2\n                     AND planned_start_at = TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'\n               ) AS \"ran!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ran!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5b1c259f9c2e656b84851e19fd208fcd1428ae76e846cbb6ed67c1095f46f46b"
+}

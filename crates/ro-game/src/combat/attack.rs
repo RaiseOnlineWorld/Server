@@ -18,7 +18,7 @@ use ro_protocol::tcp::BasicAttackRequest;
 use super::damage::{DamageOutcome, get_damage};
 use super::settings::CombatSettings;
 use super::stats::{CombatFields, player_fields};
-use super::target::{Combatant, TargetRefusal, ZoneRules};
+use super::target::{Combatant, TargetRefusal};
 use super::validate::{AttackKind, AttackRefusal, check_attack, interval_duration, swing_interval};
 use crate::effect::Effect;
 use crate::instance::{InstancePlayer, InstanceView};
@@ -117,11 +117,7 @@ pub fn on_request(
     };
     let content = view.content();
     let settings = CombatSettings::from_mechanics(&content.mechanics);
-    let rules = content
-        .zones
-        .definition(view.def().zone)
-        .map(ZoneRules::of)
-        .unwrap_or_default();
+    let rules = view.zone_rules();
     let mut attacker_fields = player_fields(player, &content.items);
     attacker_fields.rune_critical_ready_at = player.unit.combat.rune_critical_ready_at;
     let attacker = Combatant {

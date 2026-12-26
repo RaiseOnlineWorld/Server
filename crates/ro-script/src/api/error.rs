@@ -4,8 +4,10 @@
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ApiError {
     /// `ctx.level()` instead of `ctx:level()`.
-    #[error("{function}: call it with a colon, ctx:{function}(...)")]
+    #[error("{function}: call it with a colon, {table}:{function}(...)")]
     NoSelf {
+        /// `ctx` or `ev`.
+        table: &'static str,
         /// The function.
         function: &'static str,
     },
@@ -35,15 +37,17 @@ pub enum ApiError {
         /// The hook that runs.
         hook: &'static str,
     },
-    /// A `ctx` function was called outside a hook.
+    /// A `ctx` or `ev` function was called outside a hook.
     #[error("{function}: only inside a hook")]
     OutsideHook {
         /// The function.
         function: &'static str,
     },
-    /// `quest.simple` or `quest.define` was called in a hook.
-    #[error("quest.{function}: only at the top of a file, not inside a hook")]
+    /// `quest.simple`, `event.define` or one like them was called in a hook.
+    #[error("{table}.{function}: only at the top of a file, not inside a hook")]
     InsideHook {
+        /// `quest` or `event`.
+        table: &'static str,
         /// The function.
         function: &'static str,
     },
@@ -75,13 +79,21 @@ pub enum ApiError {
     #[error("this quest has no task {0}")]
     NoTask(i64),
     /// A definition is wrong.
-    #[error("quest.define {key:?}: {problem}")]
+    #[error("{table}.define {key:?}: {problem}")]
     BadDefinition {
-        /// The quest key.
+        /// `quest` or `event`.
+        table: &'static str,
+        /// The quest key or the event code.
         key: String,
         /// What is wrong.
         problem: String,
     },
+    /// The event has no text with this key.
+    #[error("the event has no text {0:?}")]
+    UnknownText(String),
+    /// The event has no spawn group with this name.
+    #[error("the event has no spawn group {0:?}")]
+    UnknownGroup(String),
     /// The file did not reach the quest's entry this time.
     #[error("the file no longer registers {0:?}: an entry must not depend on a condition")]
     NoEntry(String),

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.king_candidate c SET note = $3::text\n             FROM game.king_election e\n             WHERE c.king_election_id = $1 AND c.character_id = $2\n               AND e.king_election_id = c.king_election_id AND e.closed_at IS NULL\n               AND TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond' < e.counting_starts_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "748f6b71d769db444fc57976c19e5b7e14c692eafa97199f1358444b84cf2656"
+}

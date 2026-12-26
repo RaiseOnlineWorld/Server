@@ -27,6 +27,7 @@ mod rooms;
 mod rows;
 mod seed;
 mod seed_row;
+mod settings;
 mod slots;
 mod store;
 mod store_events;

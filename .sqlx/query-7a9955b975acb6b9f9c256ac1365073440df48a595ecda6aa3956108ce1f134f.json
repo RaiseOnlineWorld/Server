@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account_dungeon_entry\n                     SET entry_count = entry_count - 1, updated_at = GREATEST(updated_at, now())\n                     WHERE account_id = $1 AND zone_id = $2 AND counted_day = $3 AND entry_count > 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7a9955b975acb6b9f9c256ac1365073440df48a595ecda6aa3956108ce1f134f"
+}

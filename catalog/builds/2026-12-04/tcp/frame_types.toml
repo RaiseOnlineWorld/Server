@@ -308,6 +308,25 @@ value = { str = "cipher" }
 source = "never captured (Phase 5 Task 3): the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies"
 status = "guessed"
 
+# Phase 7 Task 6: the two records of an event, never captured.
+[[constant]]
+name = "TCP_FRAME_TYPE_EVENT_NOTIFY"
+value = { str = "cipher" }
+source = "never captured (Phase 7 Task 6): the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_SQUAD_GAME_SIGNAL"
+value = { str = "cipher" }
+source = "never captured (Phase 7 Task 14): the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_EVENT_SCORE_UPDATE"
+value = { str = "cipher" }
+source = "never captured (Phase 7 Task 6): the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies"
+status = "guessed"
+
 [[constant]]
 name = "TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE"
 value = { str = "plain" }

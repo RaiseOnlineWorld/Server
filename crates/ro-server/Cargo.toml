@@ -26,7 +26,8 @@ ro-game = { workspace = true }
 ro-login = { workspace = true }
 ro-social = { workspace = true }
 ro-content = { workspace = true }
-# The quest scripts, their reload and the host of each instance (Phase 5 Task 12b).
+# The quest scripts with their reload and the host of each instance (Phase 5 Task 12b), and the event scripts
+# (Phase 7 Task 6).
 ro-script = { workspace = true }
 ro-net-tcp = { workspace = true }
 anyhow = { workspace = true }

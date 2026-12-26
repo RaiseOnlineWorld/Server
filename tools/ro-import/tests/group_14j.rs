@@ -262,10 +262,12 @@ async fn every_seeded_value_has_its_source(group: &ImportedGroup) {
         count(pool, "content.npc_stat").await,
         // ... the 8 monsters of Sevenfold of content 0304, Balrog 21005 of content 0311 (Phase 5 Task 5b) and
         // Hexcaller 70037 of content 0175 (client build 2026-12-17), the 2 Christmas monsters of content 0177 (K268)
-        31 + 72 + 2 + 102 + 38 + 54 + 8 + 1 + 1 + 2 + 1
+        // and Narungard's 23:00 Ayaz Ata 62018 of content 0552 (K331; no name)
+        31 + 72 + 2 + 102 + 38 + 54 + 8 + 1 + 1 + 2 + 1 + 1
     );
     // 0014: 31 NPCs x 7 InitNpcClinet / open values, plus maximum_mana of the 4 ids whose TCP spawn
-    // was seen; 0039: 72 NPCs x 8 values, plus maximum_mana of 5 more Dorion NPCs; 0240: 2 NPCs x 8 values
+    // was seen; 0039: 72 NPCs x 8 values, plus maximum_mana of 5 more Dorion NPCs; 0240: 2 NPCs x 8 values;
+    // 0542: Ayaz Ata x 8 values; its Snowman and Chestmunch have no name
     assert_eq!(
         one(
             group,
@@ -297,12 +299,12 @@ async fn every_seeded_value_has_its_source(group: &ImportedGroup) {
     .await;
     // guessed: the HP of the 22 Dorion NPCs whose open was not captured (K106), the HP and MP of 17
     // Lunaskar, 4 Death Valley and 3 Haddar Lighlands NPCs, all 8 values of the 29 Protean NPCs and
-    // of 6 of other levels (npc_init_seed.md 7) and of the two event NPCs (8)
+    // of 6 of other levels (npc_init_seed.md 7) and of the two event NPCs (8), and 3 of Ayaz Ata
     assert_eq!(
         statuses,
         [
-            format!("guessed={}", 22 + (17 + 4 + 3) * 2 + (29 + 6 + 2 + 1) * 8),
-            "observed=452".to_owned()
+            format!("guessed={}", 22 + (17 + 4 + 3) * 2 + (29 + 6 + 2) * 8 + 3),
+            "observed=457".to_owned()
         ]
     );
     // every placed NPC of every level has its seed row (K187)

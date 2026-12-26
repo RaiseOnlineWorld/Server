@@ -335,121 +335,121 @@ ask_re = "`BuffType` 181: a percent of the resistance from items and buffs only,
 what = "woodcutting experience (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-183"]
 what = "woodcutting speed (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-185"]
 what = "quarrying experience (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-186"]
 what = "quarrying speed (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-188"]
 what = "mining experience (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-189"]
 what = "mining speed (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-191"]
 what = "archaeology experience (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-192"]
 what = "archaeology speed (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-194"]
 what = "fishing experience (food, scrolls, potions)"
 source = "guessed"
 phase = 4
-proposal = "Build now: crafting and fishing stand since Task 32"
+proposal = "Built in Phase 5 (3c23cc567): a catch or a craft adds its percent (`buff::profession`, K222)"
 
 [kinds."buff-195"]
 what = "fishing speed (food, scrolls, potions)"
 source = "guessed"
 phase = 4
-proposal = "Build now: crafting and fishing stand since Task 32"
+proposal = "Built in Phase 5 (3c23cc567): a catch or a craft adds its percent (`buff::profession`, K222)"
 
 [kinds."buff-196"]
 what = "fishing success (food, scrolls, potions)"
 source = "guessed"
 phase = 4
-proposal = "Build now: crafting and fishing stand since Task 32"
+proposal = "Built in Phase 5 (3c23cc567): a catch or a craft adds its percent (`buff::profession`, K222)"
 
 [kinds."buff-197"]
 what = "harvesting experience (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-198"]
 what = "harvesting speed (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-200"]
 what = "skinning experience (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-201"]
 what = "skinning speed (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-203"]
 what = "herbalism experience (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-204"]
 what = "herbalism speed (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-206"]
 what = "gathering speed (food, scrolls, potions)"
 source = "guessed"
 phase = 5
-proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+proposal = "Built in Phase 5 (3c23cc567): a gathering turn adds its percent to the turn's speed or experience (`buff::profession`, K222)"
 
 [kinds."buff-209"]
 what = "crafting experience (food, scrolls, potions)"
 source = "guessed"
 phase = 4
-proposal = "Build now: crafting and fishing stand since Task 32"
+proposal = "Built in Phase 5 (3c23cc567): a catch or a craft adds its percent (`buff::profession`, K222)"
 
 [kinds."buff-225"]
 what = "crafting speed (food, scrolls, potions)"
 source = "guessed"
 phase = 4
-proposal = "Build now: crafting and fishing stand since Task 32"
+proposal = "Built in Phase 5 (3c23cc567): a catch or a craft adds its percent (`buff::profession`, K222)"
 
 [kinds."buff-210"]
 what = "`Meditate`: absorbs all damage, no skills, no walking"
@@ -874,9 +874,9 @@ ask_online = "Which monsters does the `Sigil of Monster Summon` call, and where 
 [kinds."action-255"]
 what = "`Mark the Weakling`: marks the player with the lowest defence near"
 source = "guessed"
-phase = 6
-proposal = "With the party of Phase 6: its members see the mark"
-ask_re = "Type-18 action 255: which record shows the mark to the party?"
+phase = 7
+proposal = "Built for the caster alone (K344): the enemy player with the lowest physical defence within 20 m, s2c 0x19 with it as the target to the caster only; the party's minimap marker (CreateMinimapMarker) has no known record"
+ask_re = "Type-18 action 255: which record shows the mark to the party (CreateMinimapMarker is no RPC of the catalog)?"
 
 [kinds."charge-trigger"]
 what = "what happens after the counted hits (a stun, an extra hit, the enemy's charges cleared)"

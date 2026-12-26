@@ -538,7 +538,9 @@ impl<'c> Asked<'_, 'c> {
         Ok(())
     }
 
-    /// A socket of `kind` may be created at the asked place.
+    /// A socket of `kind` may be created at the asked place. The place itself is not checked: any absent
+    /// position 1 to 4 is taken while the item has fewer sockets of the kind than it may have; the positions
+    /// the client's window uses per kind are not read yet (`guessed`, register, audit C-11).
     fn may_open(&self, kind: SocketKind) -> Result<(), RuneRefusal> {
         self.fits(kind)?;
         let most = match (self.shape, kind) {

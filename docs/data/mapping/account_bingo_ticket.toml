@@ -1,0 +1,39 @@
+target = "game.account_bingo_ticket"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (K309 (1)); one card per account and season (RE B5)"
+origin = "BingoEventTicketGenerateResultInfo"
+
+[[column]]
+target = "bingo_ticket_id"
+ty = "bigint"
+note = "identity; the numbers and rows of the card are kept under it"
+
+[[column]]
+target = "account_id"
+ty = "bigint"
+note = "owner: the card is the account's (RE B5)"
+
+[[column]]
+target = "bingo_event_id"
+ty = "integer"
+note = "content.bingo_event"
+
+[[column]]
+target = "status"
+ty = "smallint"
+original = "Status"
+note = "1 = the card is drawn (a row exists from then on)"
+
+[[column]]
+target = "draw_tickets"
+ty = "integer"
+original = "DrawTicket"
+status = "verified"
+basis = "RE B2 (docs/phase-9/re-p9-bingo-task29.md): a count of draw tickets"
+note = "draw tickets bought, one per completed row (guessed)"
+
+[[column]]
+target = "created_at"
+ty = "timestamptz"
+note = "when the card was drawn"

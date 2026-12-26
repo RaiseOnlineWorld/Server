@@ -1,0 +1,76 @@
+target = "content.lucky_draw"
+kind = "server_owned"
+status = "guessed"
+basis = "server: new (Phase 7 Task 30a)"
+origin = "SDK LuckyDrawSettings; clan socket record of December 2026"
+
+[[column]]
+target = "lucky_draw_id"
+ty = "integer"
+original = "lucky_id"
+status = "observed"
+basis = "clan socket record"
+note = "key; the client sees it as `lucky_id`"
+
+[[column]]
+target = "title"
+ty = "text"
+original = "title"
+status = "observed"
+basis = "clan socket record"
+note = "name the window shows"
+
+[[column]]
+target = "schedule_number"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "schedule of the lucky draw event (-7) that opens it; NULL = an operator opens it"
+
+[[column]]
+target = "ticket_cooldown_seconds"
+ty = "smallint"
+unit = "sec"
+status = "guessed"
+basis = "10, official forum F14797"
+note = "wait between two tickets of a player"
+
+[[column]]
+target = "minimum_participants"
+ty = "integer"
+original = "min_joiner"
+status = "observed"
+basis = "clan socket record: 1"
+note = "below this number of players every ticket is paid back"
+
+[[column]]
+target = "maximum_participants"
+ty = "integer"
+original = "max_joiner"
+status = "observed"
+basis = "clan socket record: 10,000"
+note = "most players"
+
+[[column]]
+target = "maximum_tickets_per_player"
+ty = "smallint"
+original = "max_unique_user"
+status = "guessed"
+basis = "clan socket record: 10 to 40; tickets a player (guessed; the SDK has `PerPlayerMaxTicket` for it)"
+note = "most tickets of one player, free ones included"
+
+[[column]]
+target = "duration_minutes"
+ty = "smallint"
+unit = "minutes"
+status = "guessed"
+basis = "server: new"
+note = "how long tickets are sold"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+status = "guessed"
+basis = "server: new"
+note = "may be opened"

@@ -31,6 +31,8 @@ pub(super) async fn read_gathering(
         rules: read_rules(conn).await?,
         drops: read_operator_drops(conn).await?,
         tool_bonuses: read_tool_bonuses(conn).await?,
+        // They come from the quests, recipes and shops: `load` sets them.
+        quest_items: Vec::new(),
     }))
 }
 

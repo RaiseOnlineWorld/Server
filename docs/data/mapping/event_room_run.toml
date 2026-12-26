@@ -1,0 +1,116 @@
+target = "game.event_room_run"
+kind = "dynamic"
+status = "verified"
+basis = "room number, state, times and scores mirror the Rise room; the rest is server: new (K226 (4))"
+origin = "SDK MMOEventRoom, NativeEVTRoomBase (room number, state, timestamps, scores)"
+
+[[column]]
+target = "event_room_run_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "Surrogate key (identity); one row per opened room"
+
+[[column]]
+target = "event_run_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "Occurrence the room belongs to (foreign key with event_id to game.event_run); NULL for a dungeon a player opened"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "Event (foreign key to content.event_definition)"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "Zone definition the room is an instance of (foreign key)"
+
+[[column]]
+target = "room_id"
+ty = "integer"
+original = "RoomID"
+note = "Room number inside the zone; two open rooms of a zone never share one"
+
+[[column]]
+target = "difficulty"
+ty = "smallint"
+nullable = true
+enum = "EDungeonDifficulty"
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "Difficulty the room was opened with; NULL for rooms without one"
+
+[[column]]
+target = "opened_by"
+ty = "text"
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "'match' (the event director filled it), 'player' (a player opened it) or 'admin'"
+
+[[column]]
+target = "state"
+ty = "smallint"
+original = "EventRoomState"
+enum = "EEVTRoomStatement"
+note = "State of the room"
+
+[[column]]
+target = "started_at"
+ty = "timestamptz"
+nullable = true
+original = "EventStartDT"
+note = "Start of the room"
+
+[[column]]
+target = "ends_at"
+ty = "timestamptz"
+nullable = true
+original = "EventEndDT"
+note = "Planned end"
+
+[[column]]
+target = "ended_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "Real end; NULL = open"
+
+[[column]]
+target = "end_reason"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "'completed', 'stopped' (admin), 'cancelled' (too few players), 'empty' (nobody inside), 'server_stop' (at the next boot) or 'instance_failed' (the room broke down); set together with ended_at"
+
+[[column]]
+target = "winner"
+ty = "smallint"
+nullable = true
+enum = "EEventRoomWinnerType"
+status = "guessed"
+basis = "server: new (K226 (4))"
+note = "Winner; NULL while open and for rooms without teams"
+
+[[column]]
+target = "team_a_score"
+ty = "integer"
+nullable = true
+original = "TeamAScore"
+note = "Score of team A at the end"
+
+[[column]]
+target = "team_b_score"
+ty = "integer"
+nullable = true
+original = "TeamBScore"
+note = "Score of team B at the end"

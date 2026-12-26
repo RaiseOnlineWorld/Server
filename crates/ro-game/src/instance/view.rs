@@ -77,6 +77,12 @@ impl<'a> InstanceView<'a> {
         self.instance.zone()
     }
 
+    /// The path of the level the instance runs (K306, Phase 4 audit C-7): the level its zone net was set up
+    /// with, an event or rotation level too, else its zone's default level.
+    pub fn level_path(&self) -> Option<&'a str> {
+        self.instance.player_level()
+    }
+
     /// The interest grid of the players and placed actors, while interest management is on.
     pub fn interest_grid(&self) -> Option<&'a InterestGrid> {
         self.instance.interest.as_deref().map(|i| i.grid())
@@ -85,6 +91,12 @@ impl<'a> InstanceView<'a> {
     /// The instance's clock as Unix seconds (Phase 4 Task 13: the end of a registered mount or pet).
     pub fn unix_s(&self) -> i64 {
         self.instance.unix_s()
+    }
+
+    /// Who may fight whom here now, by nation: the zone's rule with the running events on top (Phase 7
+    /// Task 6).
+    pub fn zone_rules(&self) -> crate::combat::target::ZoneRules {
+        self.instance.event_rules().zone
     }
 
     /// The live placed actors of type-18 skills (Task 31).

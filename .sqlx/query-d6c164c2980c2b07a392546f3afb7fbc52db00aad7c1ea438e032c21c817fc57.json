@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_event_ban\n                 (character_id, zone_id, escape_count, ban_count, last_escape_at, banned_after_run_id,\n                  last_operation_at)\n             VALUES ($1, $2, $3, $4, TIMESTAMPTZ 'epoch' + $5::int8 * INTERVAL '1 microsecond', $6,\n                     TIMESTAMPTZ 'epoch' + $7::int8 * INTERVAL '1 microsecond')\n             ON CONFLICT (character_id, zone_id) DO UPDATE\n             SET escape_count = EXCLUDED.escape_count, ban_count = EXCLUDED.ban_count,\n                 last_escape_at = EXCLUDED.last_escape_at,\n                 banned_after_run_id = EXCLUDED.banned_after_run_id,\n                 last_operation_at = EXCLUDED.last_operation_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d6c164c2980c2b07a392546f3afb7fbc52db00aad7c1ea438e032c21c817fc57"
+}

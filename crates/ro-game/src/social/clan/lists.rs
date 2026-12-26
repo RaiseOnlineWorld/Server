@@ -2,6 +2,7 @@
 //! applications. All out of memory, a page at a time.
 
 use std::cmp::Reverse;
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use jiff::Timestamp;
@@ -34,6 +35,8 @@ pub enum ClanQuery {
     },
     /// The clans with the most donated battle points.
     Ranking,
+    /// The first clans of each nation in that order, so many of each: for the titles (Phase 7 Task 26).
+    Leading(usize),
     /// The ally of the own clan.
     Ally,
 }
@@ -54,6 +57,13 @@ fn page<'a>(clans: impl Iterator<Item = &'a Arc<ClanState>>) -> Vec<Arc<ClanStat
 }
 
 impl<R> Clans<R> {
+    /// Every clan, the most donated battle points first.
+    fn ranked(&self) -> Vec<&Arc<ClanState>> {
+        let mut clans: Vec<&Arc<ClanState>> = self.clans.values().collect();
+        clans.sort_by_key(|state| (Reverse(state.clan.balances.battle_points), state.clan.id));
+        clans
+    }
+
     pub(super) fn list(&self, by: CharacterId, query: &ClanQuery) -> Vec<Arc<ClanState>> {
         match query {
             ClanQuery::Named(text) => {
@@ -74,12 +84,20 @@ impl<R> Clans<R> {
                 };
                 page(self.clans.values().filter(fits))
             }
-            ClanQuery::Ranking => {
-                let mut clans: Vec<&Arc<ClanState>> = self.clans.values().collect();
-                clans.sort_by_key(|state| {
-                    (Reverse(state.clan.balances.battle_points), state.clan.id)
-                });
-                page(clans.into_iter())
+            ClanQuery::Ranking => page(self.ranked().into_iter()),
+            ClanQuery::Leading(count) => {
+                let mut taken = BTreeMap::<i32, usize>::new();
+                self.ranked()
+                    .into_iter()
+                    // Like a player without points, a clan without them has no place.
+                    .filter(|state| state.clan.balances.battle_points > 0)
+                    .filter(|state| {
+                        let of_nation = taken.entry(state.clan.nation).or_default();
+                        *of_nation = of_nation.saturating_add(1);
+                        *of_nation <= *count
+                    })
+                    .cloned()
+                    .collect()
             }
             ClanQuery::Ally => {
                 let ally = self.own(by).ok().and_then(|own| self.ally(own));

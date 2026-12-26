@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id, points,\n                      (extract(epoch FROM reached_at) * 1000000)::int8 AS \"reached_us!\"\n               FROM game.hunting_race_score WHERE event_run_id = $1 ORDER BY character_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.hunting_race_score",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.hunting_race_score",
+            "name": "points"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reached_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "fc6985269019fa1a702da4d37eb3263d019bd11cdd5dc4b0c5bb1fd376b8b045"
+}

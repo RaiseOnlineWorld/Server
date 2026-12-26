@@ -262,6 +262,9 @@ mod tests {
             counterpart: None,
             occurred_at: jiff::Timestamp::UNIX_EPOCH,
             shop_order: None,
+            sign_in: None,
+            bingo: None,
+            reward: None,
         }
     }
 

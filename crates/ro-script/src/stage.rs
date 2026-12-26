@@ -75,18 +75,18 @@ pub(crate) enum Stage {
     Running(HookRun),
 }
 
-/// The stage of one VM. The lock is never contended (the VM and its host live in one task) and never
+/// The stage of one VM: of its quest scripts, or of its event scripts. The lock is never contended (the VM and its host live in one task) and never
 /// held while Lua runs.
 #[derive(Default)]
-pub(crate) struct StageCell(Mutex<Stage>);
+pub(crate) struct StageCell<S = Stage>(Mutex<S>);
 
-impl StageCell {
-    pub(crate) fn lock(&self) -> MutexGuard<'_, Stage> {
+impl<S> StageCell<S> {
+    pub(crate) fn lock(&self) -> MutexGuard<'_, S> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Starts `stage` and returns the one before.
-    pub(crate) fn replace(&self, stage: Stage) -> Stage {
+    pub(crate) fn replace(&self, stage: S) -> S {
         std::mem::replace(&mut *self.lock(), stage)
     }
 }

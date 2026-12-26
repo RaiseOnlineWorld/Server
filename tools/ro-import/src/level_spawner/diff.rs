@@ -301,8 +301,15 @@ fn plan_events(plan: &mut Plan, seed: &Seed, tables: &Tables, unusable_groups: &
             ..r.clone()
         })
         .collect();
+    // The hunting race is a migration's event (content/0544), so it is never new here; its prizes are written
+    // while it has none, as on a new database whose items came after the migration.
+    let race_has_prizes = tables
+        .rewards
+        .iter()
+        .any(|r| r.event_id == super::room_events::HUNTING_RACE_EVENT);
     let mut reward_diff = diff(&rewards, &tables.rewards, |r| {
         new_events.contains(&r.event_id)
+            || (r.event_id == super::room_events::HUNTING_RACE_EVENT && !race_has_prizes)
     });
     reward_diff
         .extra

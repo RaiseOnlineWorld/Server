@@ -3,11 +3,13 @@
 
 use super::ClientRefs;
 use super::death::decode_revive_rpc;
+use super::dungeon::decode_dungeon_rpc;
 use super::items::decode_item_rpc;
 use super::progression::decode_progression_rpc;
 use super::shop::decode_shop_rpc;
 use super::upgrade::decode_upgrade_rpc;
 use crate::death::revive::{ReviveRpc, rpc_name as revive_rpc_name};
+use crate::event::dungeon::wire::{DungeonRpc, rpc_name as dungeon_rpc_name};
 use crate::item::ItemRpc;
 use crate::item::inbound::rpc_name as item_rpc_name;
 use crate::progression::{ProgressionRpc, rpc_name as progression_rpc_name};
@@ -41,6 +43,8 @@ pub(super) enum Call {
     SpectatorLocation,
     ShortTimeout,
     GetEventStatusMap,
+    /// A bingo request (Phase 7 Task 29), served by the instance.
+    Bingo(crate::daily::bingo::BingoRpc),
     GetServerQuest,
     /// `ServerGetNpcClinet`: the client's reference, never trusted.
     GetNpc(ObjectRef),
@@ -58,6 +62,8 @@ pub(super) enum Call {
     Upgrade(UpgradeRpc),
     /// A trade request (Phase 4 Task 10), served by the instance.
     Trade(crate::trade::TradeRpc),
+    /// A duel request (Phase 7 Task 19), served by the instance.
+    Duel(crate::duel::DuelRpc),
     /// A stall request (Phase 6 Task 16a), served by the instance.
     Stall(crate::stall::StallRpc),
     /// A revive request (Phase 3 Task 26), served by the instance.
@@ -83,6 +89,10 @@ pub(super) enum Call {
     Appearance(crate::appearance::AppearanceRpc),
     /// A quest request (Phase 5 Task 9a), served by the instance.
     Quest(crate::quest::QuestRpc),
+    /// A request about an event (Phase 7 Task 6), served by the instance.
+    Event(crate::instance::EventRpc),
+    /// A dungeon request (Phase 7 Task 10), served by the instance.
+    Dungeon(DungeonRpc),
     /// A clan request (Phase 6 Task 10), served by the instance.
     Clan(crate::social::clan::wire::ClanRequest),
     /// A request of the damage meter window (Phase 6 Task 9).
@@ -207,8 +217,14 @@ pub(super) fn decode_call(
     if let Some(which) = upgrade_rpc_name(class, name) {
         return Ok(Some(Call::Upgrade(decode_upgrade_rpc(which, payload)?)));
     }
+    if let Some(which) = dungeon_rpc_name(class, name) {
+        return Ok(Some(Call::Dungeon(decode_dungeon_rpc(which, payload)?)));
+    }
     if let Some(rpc) = super::trade::decode_trade_rpc(class, name, payload)? {
         return Ok(Some(Call::Trade(rpc)));
+    }
+    if let Some(rpc) = super::duel::decode_duel_rpc(class, name, payload)? {
+        return Ok(Some(Call::Duel(rpc)));
     }
     if let Some(rpc) = super::stall::decode_stall_rpc(class, name, payload)? {
         return Ok(Some(Call::Stall(rpc)));
@@ -218,6 +234,9 @@ pub(super) fn decode_call(
     }
     if let Some(rpc) = super::quests::decode_quest_rpc(class, name, payload)? {
         return Ok(Some(Call::Quest(rpc)));
+    }
+    if let Some(rpc) = super::events::decode_event_rpc(class, name, payload)? {
+        return Ok(Some(Call::Event(rpc)));
     }
     if let Some(rpc) = super::clan::decode_clan_rpc(class, name, payload)? {
         return Ok(Some(Call::Clan(rpc)));
@@ -273,6 +292,30 @@ pub(super) fn decode_call(
         ("MMOPlayerState_C", "ServerGetEventStatusMap") => {
             params::<ps::ServerGetEventStatusMapParams>(payload)?;
             Call::GetEventStatusMap
+        }
+        (
+            pc::ServerGetBingoTicketInformationParams::CLASS,
+            pc::ServerGetBingoTicketInformationParams::NAME,
+        ) => {
+            params::<pc::ServerGetBingoTicketInformationParams>(payload)?;
+            Call::Bingo(crate::daily::bingo::BingoRpc::Fetch)
+        }
+        (
+            pc::ServerRegisterBingoNumberCouponParams::CLASS,
+            pc::ServerRegisterBingoNumberCouponParams::NAME,
+        ) => {
+            let p = params::<pc::ServerRegisterBingoNumberCouponParams>(payload)?;
+            Call::Bingo(crate::daily::bingo::BingoRpc::Register {
+                item: p.item_id.unwrap_or(0),
+                slot: p.itemslot.unwrap_or(0),
+            })
+        }
+        (
+            pc::ServerBuyDrawTicketAfterBingoParams::CLASS,
+            pc::ServerBuyDrawTicketAfterBingoParams::NAME,
+        ) => {
+            params::<pc::ServerBuyDrawTicketAfterBingoParams>(payload)?;
+            Call::Bingo(crate::daily::bingo::BingoRpc::BuyDrawTicket)
         }
         ("ModularPlayerCharacter_C", "GetServerQuest") => {
             params::<pawn::GetServerQuestParams>(payload)?;

@@ -6,6 +6,10 @@
 //! serves it and its seats. A selection takes the channel World prefers when it has a free seat
 //! (`placement.rs`), else the first channel, in channel-number order, that has a free seat ("fill
 //! first").
+//!
+//! The rooms of events and dungeons (Phase 7 Task 4a, [`super::room`]) are registered beside the
+//! channels: credentials, admissions and messages find them by their instance, while every question about
+//! channels (a zone's list, a free channel, whether a zone is served) leaves them out.
 
 use super::WorldError;
 use super::channels::{ChannelEntry, ChannelKey, ChannelNo};
@@ -36,7 +40,8 @@ pub struct Selection {
     pub channel: ChannelNo,
 }
 
-/// A registered instance: one open channel.
+/// A registered instance: one open channel, or one open room (its entry then names the zone's first
+/// channel, whose number it has on the wire).
 #[derive(Debug, Clone)]
 pub(super) struct Registered {
     /// The channel's list entry (its key, wire zone number, name and rules).
@@ -59,10 +64,11 @@ impl Registered {
     }
 }
 
-/// The open channels, ordered by zone, then channel number.
+/// The open channels, ordered by zone, then channel number, and the open rooms in opening order.
 #[derive(Debug, Default)]
 pub(super) struct Registry {
     channels: Vec<Registered>,
+    rooms: Vec<Registered>,
 }
 
 impl Registry {
@@ -83,14 +89,28 @@ impl Registry {
         Ok(())
     }
 
-    /// Removes an instance (it has ended, or its channel closed).
-    pub fn remove(&mut self, id: InstanceId) -> Option<Registered> {
-        let index = self.channels.iter().position(|r| r.handle.id == id)?;
-        Some(self.channels.remove(index))
+    /// Adds an open room; an instance id that is already registered is refused.
+    pub fn register_room(&mut self, registered: Registered) -> Result<(), WorldError> {
+        if self.get(registered.handle.id).is_some() {
+            return Err(WorldError::DuplicateInstance(registered.handle.id));
+        }
+        self.rooms.push(registered);
+        Ok(())
     }
 
+    /// Removes an instance (it has ended, or its channel closed).
+    pub fn remove(&mut self, id: InstanceId) -> Option<Registered> {
+        for list in [&mut self.channels, &mut self.rooms] {
+            if let Some(index) = list.iter().position(|r| r.handle.id == id) {
+                return Some(list.remove(index));
+            }
+        }
+        None
+    }
+
+    /// The channel or room with this instance.
     pub fn get(&self, id: InstanceId) -> Option<&Registered> {
-        self.channels.iter().find(|r| r.handle.id == id)
+        self.iter().find(|r| r.handle.id == id)
     }
 
     /// The open channel `key`.
@@ -106,9 +126,19 @@ impl Registry {
         self.get(instance).is_none_or(|r| r.endpoint == endpoint)
     }
 
-    /// The open channels, ordered by zone, then channel number.
+    /// Every open instance: the channels, ordered by zone, then channel number, then the rooms.
     pub fn iter(&self) -> impl Iterator<Item = &Registered> {
+        self.channels.iter().chain(&self.rooms)
+    }
+
+    /// The open channels, ordered by zone, then channel number.
+    pub fn channels(&self) -> impl Iterator<Item = &Registered> {
         self.channels.iter()
+    }
+
+    /// The open rooms, in opening order.
+    pub fn rooms(&self) -> impl Iterator<Item = &Registered> {
+        self.rooms.iter()
     }
 
     /// The open channels of `zone`, in channel-number order.

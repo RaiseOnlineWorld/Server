@@ -152,6 +152,10 @@ impl Instance {
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };
+        if !is_gm_order && placed.player.room.is_some() {
+            // It entered a room after the gate was judged.
+            return;
+        }
         if let Some(pending) = placed.transfer {
             // A second start in one tick (two GM orders, or a gate click and a GM order) passed
             // compute; the first one stands (review R2-M-2).
@@ -196,7 +200,13 @@ impl Instance {
     /// [`RejectReason::GateZoneNotServed`]. A player that died or was stunned since it asked stays, and
     /// nothing is charged ([`Self::drop_issued_transfer`]). An answer for an admission that is not the player's
     /// current one, or without a pending transfer, is dropped.
+    ///
+    /// A room order of World (Phase 7 Task 4a, `instance/room.rs`) is the answer to a transfer nobody
+    /// asked for: it starts the transfer first.
     pub(super) fn transfer_answered(&mut self, input: InputIndex) {
+        if !self.take_room_order(input) {
+            return;
+        }
         let Some(slot) = self.inputs.get_mut(input.get()) else {
             return;
         };

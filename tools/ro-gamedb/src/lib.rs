@@ -6,6 +6,7 @@
 //! printed or logged; the deciphered database is kept in memory only.
 
 pub mod cipher;
+pub mod client;
 pub mod export;
 pub mod sqlite;
 

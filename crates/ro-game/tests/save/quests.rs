@@ -524,6 +524,9 @@ async fn an_unlock_survives_a_relog() {
         counterpart: None,
         occurred_at: at(0),
         shop_order: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
     };
     let repo = s.f.characters.clone();
     ro_db::ItemRepo::apply_txn(repo.as_ref(), &record)

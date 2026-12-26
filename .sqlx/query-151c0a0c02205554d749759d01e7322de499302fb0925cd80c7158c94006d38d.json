@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id, nation, loyalty,\n                      CASE WHEN loyalty_period_id = $1 THEN loyalty_monthly ELSE 0 END AS \"season!\"\n               FROM game.character\n               WHERE deleted_at IS NULL AND (loyalty > 0 OR loyalty_monthly > 0)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "loyalty",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "loyalty"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "season!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "151c0a0c02205554d749759d01e7322de499302fb0925cd80c7158c94006d38d"
+}

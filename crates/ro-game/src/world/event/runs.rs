@@ -1,0 +1,217 @@
+//! The port to the records of the occurrences (Phase 7 Task 5): `game.event_run`, what a running event keeps
+//! over a restart, the rate of a bonus event and who left an event early. Postgres in the server ([`PgRunLedger`]), a memory of the
+//! same rules in the tests. The rooms have a port of their own ([`super::ledger`]).
+
+use std::future::Future;
+use std::pin::Pin;
+
+use jiff::Timestamp;
+use ro_db::{
+    BonusPlace, BonusRateRepo, CastleState, DbError, EndReason, EventBanRepo, EventRunId,
+    EventRunRepo, EventStateKey, EventStateRepo, LatestStart, LeaveChange, LeavesOf, NewEventRun,
+    OpenEventRun, OpenRunError, PgPool, RunMemory,
+};
+use ro_util::{CharacterId, EventId, ZoneId};
+
+/// The answer of a [`RunLedger`].
+pub type RunFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+
+/// The records of the occurrences. Every method but `open` may be called again after any failure without
+/// changing anything twice.
+pub trait RunLedger: Send + Sync {
+    /// Opens an occurrence ([`EventRunRepo::open`]).
+    fn open<'a>(&'a self, new: &'a NewEventRun) -> RunFuture<'a, Result<EventRunId, OpenRunError>>;
+
+    /// The row an `open` with a lost answer wrote ([`EventRunRepo::written`]).
+    fn written<'a>(
+        &'a self,
+        new: &'a NewEventRun,
+    ) -> RunFuture<'a, Result<Option<EventRunId>, DbError>>;
+
+    /// Ends an occurrence ([`EventRunRepo::close`]).
+    fn close(
+        &self,
+        run: EventRunId,
+        reason: EndReason,
+        state: i16,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<bool, DbError>>;
+
+    /// Moves the planned end ([`EventRunRepo::set_end`]).
+    fn set_end(
+        &self,
+        run: EventRunId,
+        ends_at: Timestamp,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<bool, DbError>>;
+
+    /// The occurrences without an end ([`EventRunRepo::open_ones`]).
+    fn open_ones(&self) -> RunFuture<'_, Result<Vec<OpenEventRun>, DbError>>;
+
+    /// The latest planned start of each schedule ([`EventRunRepo::latest_planned`]).
+    fn latest_planned(&self) -> RunFuture<'_, Result<Vec<LatestStart>, DbError>>;
+
+    /// Keeps what a run must know after a restart ([`EventStateRepo::keep_run_memory`]).
+    fn keep_memory<'a>(
+        &'a self,
+        key: EventStateKey,
+        run: EventRunId,
+        state: i16,
+        memory: &'a RunMemory,
+        at: Timestamp,
+    ) -> RunFuture<'a, Result<(), DbError>>;
+
+    /// What the run kept ([`EventStateRepo::run_memory`]).
+    fn memory(
+        &self,
+        key: EventStateKey,
+        run: EventRunId,
+    ) -> RunFuture<'_, Result<RunMemory, DbError>>;
+
+    /// Stores the rate of a bonus event ([`BonusRateRepo::store`]).
+    fn store_rate(
+        &self,
+        place: BonusPlace,
+        percent: u16,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<(), DbError>>;
+
+    /// Who of `characters` left the event before ([`EventBanRepo::leaves_of`]).
+    fn leaves_of<'a>(
+        &'a self,
+        characters: &'a [CharacterId],
+        zone: ZoneId,
+        event: EventId,
+    ) -> RunFuture<'a, Result<Vec<LeavesOf>, DbError>>;
+
+    /// Counts a leave out of a running event ([`EventBanRepo::count_leave`]).
+    fn count_leave<'a>(
+        &'a self,
+        character: CharacterId,
+        zone: ZoneId,
+        at: Timestamp,
+        change: LeaveChange<'a>,
+    ) -> RunFuture<'a, Result<(), DbError>>;
+
+    /// The stored rate ([`BonusRateRepo::percent`]).
+    fn rate(&self, place: BonusPlace) -> RunFuture<'_, Result<Option<u16>, DbError>>;
+
+    /// The owner of a castle; `None` = no row ([`EventStateRepo::castle`]).
+    fn castle(&self, key: EventStateKey) -> RunFuture<'_, Result<Option<CastleState>, DbError>>;
+}
+
+/// The records in Postgres.
+#[derive(Debug, Clone)]
+pub struct PgRunLedger {
+    runs: EventRunRepo,
+    states: EventStateRepo,
+    rates: BonusRateRepo,
+    bans: EventBanRepo,
+}
+
+impl PgRunLedger {
+    /// The records over `pool`.
+    pub fn new(pool: PgPool) -> Self {
+        Self {
+            runs: EventRunRepo::new(pool.clone()),
+            states: EventStateRepo::new(pool.clone()),
+            rates: BonusRateRepo::new(pool.clone()),
+            bans: EventBanRepo::new(pool),
+        }
+    }
+}
+
+impl RunLedger for PgRunLedger {
+    fn open<'a>(&'a self, new: &'a NewEventRun) -> RunFuture<'a, Result<EventRunId, OpenRunError>> {
+        Box::pin(self.runs.open(new))
+    }
+
+    fn written<'a>(
+        &'a self,
+        new: &'a NewEventRun,
+    ) -> RunFuture<'a, Result<Option<EventRunId>, DbError>> {
+        Box::pin(self.runs.written(new))
+    }
+
+    fn close(
+        &self,
+        run: EventRunId,
+        reason: EndReason,
+        state: i16,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<bool, DbError>> {
+        Box::pin(self.runs.close(run, reason, state, at))
+    }
+
+    fn set_end(
+        &self,
+        run: EventRunId,
+        ends_at: Timestamp,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<bool, DbError>> {
+        Box::pin(self.runs.set_end(run, ends_at, at))
+    }
+
+    fn open_ones(&self) -> RunFuture<'_, Result<Vec<OpenEventRun>, DbError>> {
+        Box::pin(self.runs.open_ones())
+    }
+
+    fn latest_planned(&self) -> RunFuture<'_, Result<Vec<LatestStart>, DbError>> {
+        Box::pin(self.runs.latest_planned())
+    }
+
+    fn keep_memory<'a>(
+        &'a self,
+        key: EventStateKey,
+        run: EventRunId,
+        state: i16,
+        memory: &'a RunMemory,
+        at: Timestamp,
+    ) -> RunFuture<'a, Result<(), DbError>> {
+        Box::pin(self.states.keep_run_memory(key, run, state, memory, at))
+    }
+
+    fn memory(
+        &self,
+        key: EventStateKey,
+        run: EventRunId,
+    ) -> RunFuture<'_, Result<RunMemory, DbError>> {
+        Box::pin(self.states.run_memory(key, run))
+    }
+
+    fn store_rate(
+        &self,
+        place: BonusPlace,
+        percent: u16,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<(), DbError>> {
+        Box::pin(self.rates.store(place, percent, at))
+    }
+
+    fn leaves_of<'a>(
+        &'a self,
+        characters: &'a [CharacterId],
+        zone: ZoneId,
+        event: EventId,
+    ) -> RunFuture<'a, Result<Vec<LeavesOf>, DbError>> {
+        Box::pin(self.bans.leaves_of(characters, zone, event))
+    }
+
+    fn count_leave<'a>(
+        &'a self,
+        character: CharacterId,
+        zone: ZoneId,
+        at: Timestamp,
+        change: LeaveChange<'a>,
+    ) -> RunFuture<'a, Result<(), DbError>> {
+        Box::pin(self.bans.count_leave(character, zone, at, change))
+    }
+
+    fn rate(&self, place: BonusPlace) -> RunFuture<'_, Result<Option<u16>, DbError>> {
+        Box::pin(self.rates.percent(place))
+    }
+
+    fn castle(&self, key: EventStateKey) -> RunFuture<'_, Result<Option<CastleState>, DbError>> {
+        Box::pin(self.states.castle(key))
+    }
+}

@@ -27,4 +27,6 @@ Primary key `(zone_id)`; foreign key to `content.zone_definition (zone_id)` `ON 
 
 The task that opens a zone deletes its row in its own migration.
 
-Verification: `crates/ro-content/tests/phase5_zones/closed_zones.rs`, `crates/ro-game/tests/gate.rs` (`a_closed_zone_refuses_a_gate_and_a_teleport`, `a_gm_reaches_a_closed_zone`), `crates/ro-content/tests/quests.rs` (`the_wheel_leaves_out_what_no_served_zone_has`).
+**Only the gate checks it (owner of the rest: Phase 6).** The instance's gate path is the one place a player's move into another zone is refused (`ro_game::teleport::gate`). World accepts a transfer into any served zone without looking at this table; today the gate and the GM are the only producers of a zone transfer, so nothing passes a closed zone unchecked. The first player-made cross-zone moves after the gate are Phase 6's: Summon and Recall (K281 (2)) and a party transfer. Phase 6 owns the check in World's acceptance of a transfer that is not a GM order (`ZoneTable::is_entry_closed`), with its test (the Phase 5 close audit B-15).
+
+Verification: `crates/ro-content/tests/phase5_zones/closed_zones.rs`, `crates/ro-game/tests/gate.rs` (`a_closed_zone_refuses_a_gate`, `a_gm_reaches_a_closed_zone`), `crates/ro-content/tests/quests.rs` (`the_wheel_leaves_out_what_no_served_zone_has`).

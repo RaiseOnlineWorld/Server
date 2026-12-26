@@ -21,7 +21,8 @@ use super::ground::ground_near;
 use crate::craft::{fishing, wire};
 use crate::gathering::node::{NodeShow, Nodes};
 use crate::gathering::place::Places;
-use crate::gathering::rules::{self, AtNode, GatherStop, STRAY_CM, Work, Yield};
+use crate::gathering::rules::{self, AtNode, GatherStop, STRAY_CM, Work};
+use crate::gathering::yields::{self, Yield};
 use crate::gathering::{GatherNotice, Gathered};
 use crate::item::request::{Exchange, Receive, TxnAction, TxnError};
 use crate::item::txn::{Counterpart, EconomyReason};
@@ -143,6 +144,17 @@ impl Instance {
         }
     }
 
+    /// Sets when the player `id` last changed the channel, as its join does from the admission
+    /// (`tick::players`). Test support only: production code must not call it. Whether the player is here.
+    #[doc(hidden)]
+    pub fn set_channel_change_at(&mut self, id: PlayerId, at: Option<Instant>) -> bool {
+        let Some(placed) = self.players.get_mut(id) else {
+            return false;
+        };
+        placed.gathering.channel_change_at = at;
+        true
+    }
+
     /// The node `name` of the zone's level.
     fn gathering_node<'c>(&self, content: &'c Content, name: &str) -> Option<&'c GatheringNode> {
         let level = self.zone.as_deref()?.level_path();
@@ -156,6 +168,8 @@ impl Instance {
                 self.craft_call(id, wire::gathering(EObjectErrorMessageType::SuccessPosses));
             }
             Err(stop) => {
+                let character_id = self.players.get(id).map(|placed| placed.player.character.0);
+                tracing::debug!(?character_id, ?stop, "gathering refused");
                 // A node that does not exist cannot be named by an honest client (R-SEC-3).
                 let violation = (stop == GatherStop::UnknownNode)
                     .then_some((ViolationKind::MalformedPacket, Severity::Medium));
@@ -204,7 +218,7 @@ impl Instance {
         };
         rules::admitted(player, node, &placed.gathering, &content, at_node, now)?;
         let work = rules::work(player, node, &content)?;
-        self.room_for_any(id, &rules::possible(node, &work, &content)?)?;
+        self.room_for_any(id, &yields::possible(node, &work, &content.gathering)?)?;
         let gatherer = Gatherer {
             player: id,
             node: node.actor_name.clone(),
@@ -235,6 +249,31 @@ impl Instance {
             }
         }
         refused.map_or(Ok(()), Err)
+    }
+
+    /// The Exchange of the first of `counts` (falling) pieces of `gives` that there is room for, with its pieces;
+    /// the refusal of the first when none fits.
+    fn plan_most(
+        &self,
+        id: PlayerId,
+        gives: &Yield,
+        counts: [u32; 3],
+    ) -> Result<(ItemTxn, u32), GatherStop> {
+        let mut refused = None;
+        let mut tried: Option<u32> = None;
+        for count in counts {
+            if count == 0 || tried.is_some_and(|last| count >= last) {
+                continue;
+            }
+            tried = Some(count);
+            match self.plan_yield(id, gives, count) {
+                Ok(txn) => return Ok((txn, count)),
+                Err(stop) => {
+                    refused.get_or_insert(stop);
+                }
+            }
+        }
+        Err(refused.unwrap_or(GatherStop::NoDropData))
     }
 
     fn plan_yield(&self, id: PlayerId, gives: &Yield, count: u32) -> Result<ItemTxn, GatherStop> {
@@ -303,8 +342,20 @@ impl Instance {
         for mut gatherer in gatherers {
             match self.gather_on(&mut gatherer, &content) {
                 Ok(true) => kept.push(gatherer),
-                Ok(false) => {}
+                Ok(false) => {
+                    tracing::debug!(
+                        player = ?gatherer.player,
+                        node = %gatherer.node,
+                        "gathering ended: the player is gone or in another stance"
+                    );
+                }
                 Err(stop) => {
+                    tracing::debug!(
+                        player = ?gatherer.player,
+                        node = %gatherer.node,
+                        ?stop,
+                        "gathering ended"
+                    );
                     self.stand_from_node(&gatherer, &content);
                     self.tell_gather_stop(gatherer.player, stop);
                 }
@@ -354,6 +405,10 @@ impl Instance {
         if !self.gathering.nodes.is_open(node) {
             return Err(GatherStop::Gone);
         }
+        // A broken tool ends the gathering with its own code, also where the bare hands would do.
+        if let Some(serial) = gatherer.tool {
+            rules::started_tool(player, serial)?;
+        }
         let work = rules::work(player, node, content)?;
         if work.tool.map(|(serial, _)| serial) != gatherer.tool {
             return Err(GatherStop::NoTool);
@@ -386,7 +441,7 @@ impl Instance {
             return Ok(());
         };
         let player = &placed.player;
-        let drawn = rules::draw(node, work, content, &mut stream);
+        let drawn = yields::draw(node, work, &content.gathering, &mut stream);
         let doubled = fishing::catch_count(player, content, &mut stream);
         let experience =
             rules::turn_experience(player, node.kind, work, content, &mut stream).unwrap_or(0);
@@ -408,18 +463,8 @@ impl Instance {
             return Ok(());
         };
         let most = gives.count.saturating_mul(doubled);
-        let planned = self
-            .plan_yield(id, &gives, most)
-            .map(|txn| (txn, most))
-            .or_else(|stop| {
-                // No room for two: one.
-                if most > gives.count {
-                    let txn = self.plan_yield(id, &gives, gives.count)?;
-                    Ok((txn, gives.count))
-                } else {
-                    Err(stop)
-                }
-            });
+        // No room for all: the pieces before the double, then one.
+        let planned = self.plan_most(id, &gives, [most, gives.count, 1]);
         let (txn, count) = match planned {
             Ok(planned) => planned,
             Err(stop) => {
@@ -434,13 +479,11 @@ impl Instance {
             experience,
             item: gives.item,
             count,
+            wear,
         };
         // A refusal gives the turn back itself ([`Self::turn_refused`]).
         if !self.start_noticed_txn(id, txn, TxnNotice::Gathered(Box::new(notice))) {
             return Err(GatherStop::Ended);
-        }
-        if let Some((serial, damage)) = wear {
-            self.wear_tool(id, serial, damage);
         }
         Ok(())
     }
@@ -452,9 +495,13 @@ impl Instance {
         self.show_node(&node.actor_name, show);
     }
 
-    /// The Exchange of a turn was committed, after its item records: the experience, then the hook.
+    /// The Exchange of a turn was committed, after its item records: the experience, the wear of the tool,
+    /// then the hook.
     pub(super) fn turn_committed(&mut self, id: PlayerId, notice: &GatherNotice) {
         self.profession_changed(id, notice.kind, notice.experience);
+        if let Some((serial, damage)) = notice.wear {
+            self.wear_tool(id, serial, damage);
+        }
         self.gathered(Gathered {
             player: id,
             object: notice.object,
@@ -463,7 +510,8 @@ impl Instance {
         });
     }
 
-    /// The Exchange of a turn was refused: nothing was given, so the node has its turn again.
+    /// The Exchange of a turn was refused: nothing was given and the tool is not worn, so the node has its
+    /// turn again.
     pub(super) fn turn_refused(&mut self, notice: &GatherNotice) {
         let content = Arc::clone(&self.session.content);
         if let Some(node) = self.gathering_node(&content, &notice.node) {

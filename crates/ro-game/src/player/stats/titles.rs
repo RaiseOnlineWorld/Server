@@ -1,13 +1,14 @@
 //! The external title bonuses in the recalc (`fad` §1.8; Phase 4 Task 12): `ext(kind, value)` over the
 //! titles a character holds.
 //!
-//! **Resolved sources:** the battle-point ranking (the place in the primary, else the secondary
-//! ranking, `0x145777FF0`) and the grandmaster title (`0x145778A90`), both read from
-//! `content.specific_title_bonus`. No grandmaster value is of a kind the recalc reads (its kinds are 24
-//! … 50, gathering and crafting). The king, achievement, clan-ranking and nation-wide sources have no
-//! writer read. **No title has a source on this server yet**: the rankings are Phase 7, so the list of
-//! held titles is empty until then.
+//! **Sources:** the battle-point ranking (the place in the primary, else the secondary ranking,
+//! `0x145777FF0`) and the grandmaster title (`0x145778A90`), both read from `content.specific_title_bonus`;
+//! no grandmaster value is of a kind the recalc reads (its kinds are 24 … 50, gathering and crafting). The
+//! clan ranking comes from the same table and the king's title from `content.king_title_bonus`; the writers
+//! of these two were not read, they are filled in the same way (guessed, Phase 7 Task 26). Who holds what
+//! comes from World ([`crate::player::titles`]). The achievement and nation-wide sources have no data.
 
+use ro_content::TitleBonus;
 use ro_protocol::enums::{EExternalBonusTypes, EPlayerRankingGroups};
 
 use super::arith::Bounds;
@@ -16,7 +17,7 @@ use super::terms::RecalcInput;
 use super::{ext, kind};
 use crate::combat::stats::{ExternalBonuses, ExtraBonus};
 
-/// The external title bonuses of the titles a character holds, `(ranking, place)`
+/// The external title bonuses of the ranks a character holds, `(ranking, grade)`
 /// (`0x145777FF0`, `0x145778A90`, `0x145742A60`; `ExternalTitleBonuses`).
 ///
 /// Each title fills the members of one source; a later value of the same title overwrites an earlier
@@ -26,36 +27,42 @@ pub fn title_bonuses(
     table: &ro_content::TitleBonusTable,
     titles: &[(EPlayerRankingGroups, i32)],
 ) -> ExternalBonuses {
-    use EExternalBonusTypes as Kind;
-    let mut entries = Vec::new();
-    for (ranking, place) in titles {
-        let mut members = std::collections::BTreeMap::new();
-        for bonus in table.title(*ranking, *place) {
-            let kinds: &[Kind] = match bonus.kind {
-                Kind::AllStat => &[
-                    Kind::AllStat,
-                    Kind::StrStat,
-                    Kind::HpStat,
-                    Kind::DexStat,
-                    Kind::IntStat,
-                    Kind::MpStat,
-                ],
-                Kind::StrStat => &[Kind::AllStat, Kind::StrStat],
-                _ => std::slice::from_ref(&bonus.kind),
-            };
-            for kind in kinds {
-                members.insert(
-                    u8::from(*kind),
-                    ExtraBonus {
-                        value: bonus.value,
-                        is_percent: bonus.is_percent,
-                    },
-                );
-            }
-        }
-        entries.extend(members);
+    ExternalBonuses {
+        entries: titles
+            .iter()
+            .flat_map(|(ranking, place)| title_members(table.title(*ranking, *place)))
+            .collect(),
     }
-    ExternalBonuses { entries }
+}
+
+/// The members one title fills, `(kind, bonus)`.
+pub fn title_members(bonuses: &[TitleBonus]) -> Vec<(u8, ExtraBonus)> {
+    use EExternalBonusTypes as Kind;
+    let mut members = std::collections::BTreeMap::new();
+    for bonus in bonuses {
+        let kinds: &[Kind] = match bonus.kind {
+            Kind::AllStat => &[
+                Kind::AllStat,
+                Kind::StrStat,
+                Kind::HpStat,
+                Kind::DexStat,
+                Kind::IntStat,
+                Kind::MpStat,
+            ],
+            Kind::StrStat => &[Kind::AllStat, Kind::StrStat],
+            _ => std::slice::from_ref(&bonus.kind),
+        };
+        for kind in kinds {
+            members.insert(
+                u8::from(*kind),
+                ExtraBonus {
+                    value: bonus.value,
+                    is_percent: bonus.is_percent,
+                },
+            );
+        }
+    }
+    members.into_iter().collect()
 }
 
 /// The six resistances' title bonuses (`fad` §1.6; the kinds 11 … 16 in the fields' order

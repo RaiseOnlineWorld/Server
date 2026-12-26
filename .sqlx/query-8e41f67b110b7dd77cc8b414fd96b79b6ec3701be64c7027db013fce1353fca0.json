@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.event_state (event_id, zone_id, channel_number, state, gold_balance, data, updated_at)\n             VALUES ($1, $2::int4, $3, $4, 0, '{}', TIMESTAMPTZ 'epoch' + $5::int8 * INTERVAL '1 microsecond')\n             ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int2",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8e41f67b110b7dd77cc8b414fd96b79b6ec3701be64c7027db013fce1353fca0"
+}

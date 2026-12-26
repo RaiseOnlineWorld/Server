@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM content.king_title_bonus WHERE title_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a7a270855d1fd41bfcc138b8ed635d0241c3996c54e02bc08513b81632583249"
+}

@@ -1,0 +1,42 @@
+target = "content.lucky_draw_reward"
+kind = "server_owned"
+status = "guessed"
+basis = "server: new (Phase 7 Task 30a)"
+origin = "clan socket record of December 2026 (`rewards`)"
+
+[[column]]
+target = "lucky_draw_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "the draw (foreign key)"
+
+[[column]]
+target = "group_number"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "the prize, 1 = drawn first, without a gap"
+
+[[column]]
+target = "line_number"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "number of the line within the prize, from 1"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+original = "ITEM_ID"
+status = "observed"
+basis = "clan socket record"
+note = "item; 900000000 (Coin) = gold"
+
+[[column]]
+target = "item_count"
+ty = "integer"
+original = "COUNT"
+status = "observed"
+basis = "clan socket record"
+note = "pieces, or the gold"

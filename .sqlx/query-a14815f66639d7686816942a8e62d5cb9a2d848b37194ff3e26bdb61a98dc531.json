@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sign_in_event_id, event_name, event_hash,\n               extract(epoch FROM starts_at)::bigint AS starts_at_seconds,\n               extract(epoch FROM completes_at)::bigint AS completes_at_seconds, is_enabled\n           FROM content.sign_in_event ORDER BY sign_in_event_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sign_in_event_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_event",
+            "name": "sign_in_event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "event_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_event",
+            "name": "event_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "event_hash",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_event",
+            "name": "event_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "starts_at_seconds",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "completes_at_seconds",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "is_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_event",
+            "name": "is_enabled"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "a14815f66639d7686816942a8e62d5cb9a2d848b37194ff3e26bdb61a98dc531"
+}

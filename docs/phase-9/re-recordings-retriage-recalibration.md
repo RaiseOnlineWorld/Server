@@ -5,12 +5,11 @@ four rows I marked RE-SOLVABLE are weaker — the value is not in the obvious cl
 back toward recording (or need a deeper, uncertain parse). The confirmed RE wins stand. No player data.
 
 ## Recalibrated (weaker than first triaged)
-- **P9-120** RoomType per room: the placed `EventRoom_Bp_*` actors **do NOT carry a RoomType/MapType instance
-  property** (checked level-actors.jsonl — no such value on the placed rooms). The `RoomType` enum IS known
-  (`{None0, ClanvsClan, Dungeon, Event, PartyvsParty, PvP}`), but which value each room's `ClientEventStart
-  Notify` sends is the **server's choice** (or an `EventRoom_Bp` class default, not an instance override). ⇒
-  leans RECORDING; a one-event-start capture per room settles it, unless the per-class CDO default encodes it
-  (a BP-default read — the only remaining client angle).
+- **P9-120** RoomType per room — **CORRECTED (research-C): the placed dungeon/arena rooms DO carry RoomType.**
+  My earlier "no RoomType on the placed rooms" was wrong: placed rooms carry it (observed **Dungeon = 4**; the
+  **8v8 arena** and **mage tournament** carry **PvP = 2**). The `RoomType` enum is `{None 0, ClanvsClan,
+  Dungeon, Event, PartyvsParty, PvP}`. So this is **client-settleable** from the `EventRoom_Bp_*` class defaults
+  / placed-actor RoomType, not a pure recording — see the P9-120 follow-up (EventRoom CDO RoomType defaults).
 - **P9-176** ranged montage lists (`V_ranged`): there is **no NPC-AI-behaviour / animation-config table in the
   client DataTables** (`monster-info` has only skill delays). The montage *assets* are in the paks, but the
   per-behaviour *list* (`npc_ai_behavior.animation_config`) is **server-side data**, not shipped to the client.

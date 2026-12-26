@@ -66,8 +66,9 @@ impl Instance {
     /// dealt `damage` of its `total`: the party's part of the kill ([`exp::for_kill`]) shared by level
     /// among the members here that are alive, within 50 m and not above the monster's
     /// `maximum_experience_drop_level` ([`share::experience`], `guessed`); then each member's own cut by
-    /// the level difference ([`exp::by_level`]) and its own bonuses ([`exp::raised`], where the rune rate
-    /// of a party member enters, G-P4-26). A party of one here gets what a solo player gets.
+    /// the level difference ([`exp::by_level`]), the difficulty of a dungeon (Phase 7 Task 11a) and its own
+    /// bonuses ([`crate::gain`], where the rune rate of a party member enters, G-P4-26). A party of one here
+    /// gets what a solo player gets.
     pub(super) fn party_experience(
         &self,
         stat: &NpcStat,
@@ -85,12 +86,14 @@ impl Instance {
             .maximum_experience_drop_level
             .map_or(DropLevelLimit::Unlimited, |limit| limit.value);
         let members = self.share_members(character, at);
+        let (dungeon_percent, _) = self.dungeon_percents();
         share::experience(pool.0, limit, PARTY_EXPERIENCE_BONUS_PERCENT, &members)
             .into_iter()
             .filter_map(|(member, part)| {
                 let (id, player) = self.member_here(member)?;
                 let part = exp::by_level(Exp(part), player.level, stat);
-                let amount = exp::raised(part, player, content);
+                let worth = super::dungeon::at_percent(part.0, dungeon_percent);
+                let amount = player.monster_experience(Exp(worth), content);
                 (amount.0 > 0).then_some((id, amount))
             })
             .collect()

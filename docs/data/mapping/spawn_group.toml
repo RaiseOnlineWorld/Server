@@ -41,3 +41,9 @@ note = "Provenance status of this row's values: verified, observed or guessed (R
 target = "row_basis"
 ty = "text"
 note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty. Basis: server: new"
+
+[[column]]
+target = "maximum_channel_number"
+ty = "smallint"
+nullable = true
+note = "Highest channel (1-based) on which the group spawns; NULL = no upper limit; with channel_number both hold. Basis: server: new; official patch note 9.0.4 (bosses on channels 1 and 2 only)"

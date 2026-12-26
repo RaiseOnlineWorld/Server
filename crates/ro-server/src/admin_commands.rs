@@ -29,6 +29,9 @@
 //! | `POST /cmd/premium_remove` | `<character> <kind>` | Phase 4: `Premium`: the premium is taken away |
 //! | `POST /cmd/reloadlua` | | Phase 5: the quest scripts are read again and checked; every instance takes them over at the start of one of its next ticks. A broken file is named with its line, and nothing changes ([`crate::quest_scripts`]) |
 //!
+//! The event commands stand in [`events`], those of the rankings and the king's titles in [`ranking`], and the
+//! one of the dungeon entries in [`dungeons`].
+//!
 //! **Loopback only (R-SEC-2).** The commands exist only when the admin API listens on loopback
 //! ([`register_gm_commands`]); the development-only routes ([`DEVELOPMENT_ROUTES`]) only in
 //! development, and their handlers refuse again in production at call time. Every call writes one
@@ -38,7 +41,10 @@
 //! them out by the same path ([`ro_game::gm::execute_call`]) and writes one audit line with the
 //! call's arguments.
 
+pub mod dungeons;
+pub mod events;
 mod parse;
+pub mod ranking;
 
 pub use parse::{
     parse_channel, parse_class, parse_give_item, parse_gold, parse_inspect, parse_inventory,

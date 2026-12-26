@@ -1,7 +1,9 @@
 //! The derived values of a player: the recalc inputs built from its worn items and buffs, and the
 //! stat refresh after a change ([`Player::refresh_stats`], K141).
 
-use super::stats::{DerivedStats, RecalcInput, RecalcTerms, WornItem, title_bonuses};
+use super::stats::{
+    DerivedStats, RecalcInput, RecalcTerms, WornItem, title_bonuses, title_members,
+};
 use super::{AbilityBonus, CombatStats, Player, PlayerError, Stats};
 use crate::combat::stats::ExternalBonuses;
 use crate::item::{Container, Inventory};
@@ -317,13 +319,27 @@ impl Player {
         let (clan_bonuses, clan_end) = super::stats::clan::running_at(running, now_unix_s);
         self.clan_bonuses = clan_bonuses;
         self.gear_expires_at = gear_end.into_iter().chain(clan_end).min();
-        let external = title_bonuses(&content.title_bonuses, &self.titles);
+        let terms = self.buffed_terms(content);
+        // The body of `ext` reads the switch first (`0x14BEEB692`), so with it off no reader (damage,
+        // crafts, gains) finds a bonus.
+        let (external, king_title) = if terms.external_title_bonuses_on {
+            let king = self
+                .king_title
+                .and_then(|title| content.king_titles.title(title));
+            let mut external = title_bonuses(&content.title_bonuses, &self.titles);
+            external
+                .entries
+                .extend(king.map_or_else(Vec::new, |king| title_members(&king.bonuses)));
+            (external, king.cloned())
+        } else {
+            (ExternalBonuses::default(), None)
+        };
         let derived = derive(
             &shape,
             Some(&self.inventory),
             &external,
             content,
-            &self.buffed_terms(content),
+            &terms,
             now_unix_s,
         )?;
         if let Some(field) = derived.saturated {
@@ -356,6 +372,7 @@ impl Player {
         };
         self.derived = derived;
         self.external = external;
+        self.king_title_used = king_title;
         // A rider's speed bound follows the sets at once, whatever changed them (Phase 4 Task 13).
         self.unit.speed.mount_bonus_percent = crate::animal::ride::mount_bonus(self);
         Ok(change)

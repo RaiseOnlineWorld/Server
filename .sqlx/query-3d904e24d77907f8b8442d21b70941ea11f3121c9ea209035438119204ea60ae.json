@@ -1,0 +1,162 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pending_reward_id, source_kind, item_id, item_count, item_duration,\n                    remaining_rental_time, expiration_time, item_flag, gold, experience, loyalty,\n                    action_points\n             FROM game.pending_reward\n             WHERE character_id = $1 AND delivered_at IS NULL AND held_until IS NULL\n               AND pending_reward_id > $3\n             ORDER BY pending_reward_id LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pending_reward_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "pending_reward_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "source_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "source_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "item_duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "item_duration"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "remaining_rental_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "remaining_rental_time"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "expiration_time"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "gold"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "experience",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "experience"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "loyalty",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "loyalty"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "action_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.pending_reward",
+            "name": "action_points"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "3d904e24d77907f8b8442d21b70941ea11f3121c9ea209035438119204ea60ae"
+}

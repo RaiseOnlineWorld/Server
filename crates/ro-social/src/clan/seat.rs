@@ -20,6 +20,10 @@ use serde_json::Value;
 use socketioxide::SocketIo;
 use socketioxide::extract::SocketRef;
 
+use super::boss::{self, BossDesk, BossRoom};
+use super::games::{self, GameDesk};
+use super::king::{self, KingDesk};
+use super::lucky::{self, LuckyReply};
 use super::service::{ClanAct, ClanRole, ClanService, ClanView, ClanYard};
 use super::{DIRECTORY_TIMEOUT, SERVICE, buildings, windows, wire};
 use crate::actor::{ActorDirectory, SessionKey};
@@ -38,15 +42,29 @@ const RATE: ChatLimits = ChatLimits {
 };
 
 /// The clan service, once the server has one: the clans' owner may start after the sockets are bound. Until
-/// then nobody is in a clan.
+/// then nobody is in a clan. Beside it, who runs the lucky draw and the spin board, and who knows the kings.
 #[derive(Clone, Default)]
-pub(crate) struct ClanSlot(Arc<OnceLock<Arc<dyn ClanService>>>);
+pub(crate) struct ClanSlot(
+    Arc<OnceLock<Arc<dyn ClanService>>>,
+    Arc<OnceLock<Arc<dyn GameDesk>>>,
+    Arc<OnceLock<Arc<dyn KingDesk>>>,
+    Arc<OnceLock<Arc<dyn BossDesk>>>,
+);
 
 impl ClanSlot {
     /// The clan of `character` now.
     pub(super) async fn clan(&self, character: i64) -> Option<ClanView> {
         let clan = self.0.get()?.clan(character);
         tokio::time::timeout(DIRECTORY_TIMEOUT, clan).await.ok()?
+    }
+
+    /// Whether `character` is a king now.
+    pub(super) async fn is_king(&self, character: i64) -> bool {
+        let Some(desk) = self.2.get() else {
+            return false;
+        };
+        let is_king = tokio::time::timeout(DIRECTORY_TIMEOUT, desk.is_king(character)).await;
+        is_king.unwrap_or(false)
     }
 
     /// The buildings and the Warehouse of the clan of `character` now.
@@ -78,6 +96,50 @@ impl ClanSockets {
     pub fn open(&self, service: Arc<dyn ClanService>) {
         if self.slot.0.set(service).is_err() {
             tracing::error!(service = SERVICE, "a second clan service is ignored");
+        }
+    }
+
+    /// Lets `desk` answer the lucky draw and the spin board from now on. Only the first one counts.
+    pub fn open_games(&self, desk: Arc<dyn GameDesk>) {
+        if self.slot.1.set(desk).is_err() {
+            tracing::error!(service = SERVICE, "a second game desk is ignored");
+        }
+    }
+
+    /// Lets `desk` answer the kingdom window from now on. Only the first one counts.
+    pub fn open_kings(&self, desk: Arc<dyn KingDesk>) {
+        if self.slot.2.set(desk).is_err() {
+            tracing::error!(service = SERVICE, "a second desk for the kings is ignored");
+        }
+    }
+
+    /// Lets `desk` run the clan boss from now on. Only the first one counts.
+    pub fn open_bosses(&self, desk: Arc<dyn BossDesk>) {
+        if self.slot.3.set(desk).is_err() {
+            tracing::error!(
+                service = SERVICE,
+                "a second desk for the clan bosses is ignored"
+            );
+        }
+    }
+
+    /// Shows `to` the boss room of its clan. Never waits.
+    pub fn boss_room(&self, to: i64, room: BossRoom) {
+        self.push(to, boss::MESSAGE, &room.message());
+    }
+
+    /// Tells every connected client of the lucky draw, as the official server does with each ticket. Never waits.
+    pub fn lucky_news(&self, news: &LuckyReply) {
+        for socket in self.io.sockets() {
+            if socket.connected() {
+                sio::emit(
+                    &SioTap::default(),
+                    &socket,
+                    SERVICE,
+                    lucky::REPLY_EVENT,
+                    news,
+                );
+            }
         }
     }
 
@@ -171,6 +233,9 @@ struct Holder {
     key: SessionKey,
 }
 
+/// `self` of a `get-members` of the kingdom window, which chooses the candidate of the own clan from the list.
+const FOR_KINGDOM: &str = "kingdom-system";
+
 /// What a clan socket is for the clans.
 pub(super) struct ClanSeat {
     holder: OnceLock<Holder>,
@@ -216,6 +281,10 @@ impl ClanSeat {
         .contains(&event)
             || buildings::takes(event)
             || windows::takes(event)
+            || games::takes(event)
+            || event == king::REQUEST_EVENT
+            || event == boss::EVENT
+            || event == boss::CONTROL_EVENT
     }
 
     /// Carries out the event, and answers it where the answer is known.
@@ -239,14 +308,29 @@ impl ClanSeat {
             buildings::on_event(self, tap, socket, event, payload).await;
             return;
         }
+        if boss::takes(event, &payload) {
+            boss::on_event(self, tap, socket, event, payload).await;
+            return;
+        }
         if windows::takes(event) {
             windows::on_event(self, tap, socket, event, payload).await;
             return;
         }
+        if games::takes(event) {
+            games::on_event(self, tap, socket, event, payload).await;
+            return;
+        }
+        if event == king::REQUEST_EVENT {
+            king::on_event(self, tap, socket, payload).await;
+            return;
+        }
         let act = match event {
             GetMembers::EVENT => {
+                let is_for_kingdom =
+                    payload.get("self").and_then(Value::as_str) == Some(FOR_KINGDOM);
                 if sio::decode::<GetMembers>(tap, SERVICE, GetMembers::EVENT, payload).is_some() {
-                    self.answer_members(tap, socket).await;
+                    let marker = if is_for_kingdom { FOR_KINGDOM } else { "" };
+                    self.answer_members(tap, socket, marker).await;
                 }
                 return;
             }
@@ -276,14 +360,16 @@ impl ClanSeat {
         self.act(socket, act).await;
     }
 
-    /// The members of the own clan; an empty list without one, and for a socket nobody was verified for.
-    async fn answer_members(&self, tap: &SioTap, socket: &SocketRef) {
+    /// The members of the own clan; an empty list without one, and for a socket nobody was verified for. `marker`
+    /// goes back as `self`.
+    async fn answer_members(&self, tap: &SioTap, socket: &SocketRef, marker: &str) {
         let clan = match self.holder.get() {
             Some(holder) => self.slot.clan(holder.character).await,
             None => None,
         };
         let rows = clan.as_ref().map(wire::members).unwrap_or_default();
-        let reply = MembersReply::new(rows);
+        let mut reply = MembersReply::new(rows);
+        marker.clone_into(&mut reply.self_marker);
         sio::emit(tap, socket, SERVICE, MembersReply::EVENT, &reply);
     }
 
@@ -307,9 +393,40 @@ impl ClanSeat {
             SocialViolation::Malformed.record(SERVICE, &socket.id, "clan request");
             return false;
         };
-        let (Some(holder), Some(service)) = (self.holder.get(), self.slot.0.get()) else {
-            SocialViolation::Unbound.record(SERVICE, &socket.id, "clan request");
+        let Some(service) = self.slot.0.get() else {
             return false;
+        };
+        match self.playing(socket).await {
+            Some(character) => service.act(character, act).await,
+            None => false,
+        }
+    }
+
+    /// The character of the socket, for what only shows something.
+    pub(super) fn character(&self) -> Option<i64> {
+        self.holder.get().map(|holder| holder.character)
+    }
+
+    /// Who runs the clan boss.
+    pub(super) fn bosses(&self) -> Option<Arc<dyn BossDesk>> {
+        self.slot.3.get().cloned()
+    }
+
+    /// Who knows the kings.
+    pub(super) fn kings(&self) -> Option<Arc<dyn KingDesk>> {
+        self.slot.2.get().cloned()
+    }
+
+    /// Who runs the lucky draw and the spin board.
+    pub(super) fn games(&self) -> Option<Arc<dyn GameDesk>> {
+        self.slot.1.get().cloned()
+    }
+
+    /// The character of the socket, when its session still plays it.
+    pub(super) async fn playing(&self, socket: &SocketRef) -> Option<i64> {
+        let Some(holder) = self.holder.get() else {
+            SocialViolation::Unbound.record(SERVICE, &socket.id, "clan request");
+            return None;
         };
         let lookup = self.directory.session_character(&holder.key);
         let now = tokio::time::timeout(DIRECTORY_TIMEOUT, lookup).await;
@@ -320,8 +437,8 @@ impl ClanSeat {
                 &socket.id,
                 "clan request of a session that plays this character no more",
             );
-            return false;
+            return None;
         }
-        service.act(holder.character, act).await
+        Some(holder.character)
     }
 }

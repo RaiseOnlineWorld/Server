@@ -44,7 +44,7 @@ pub enum Unbuilt {
     /// The monster summon (type-18 action 10, `Sigil of Monster Summon`, "summons random boss
     /// monsters"): which monsters is in no Rise table (its `action_id` is 1; G-P3-136).
     Summon,
-    /// Type-18 action 255 (`Mark the Weakling`, open) or an action without a Rise row.
+    /// A type-18 action without a Rise row.
     OpenAction,
 }
 

@@ -35,6 +35,7 @@ client_events = [
     "buffs",
     "teleport-event",
     "lucky",
+    "spin",
     "message",
     "create-clan",
     "update-clan",
@@ -56,6 +57,7 @@ client_events = [
     "clan-capes",
     "alliance",
     "guild-boss",
+    "guild-boss-control",
     "kingdom",
     "party-seek",
     "friends",
@@ -76,6 +78,7 @@ server_events = [
     "message",
     "lucky-message",
     "spin-message",
+    "king-message",
     "party-message",
     "item-recovery",
     "shout-iteminfo",
@@ -1249,10 +1252,21 @@ service = "clan"
 direction = "c2s"
 name = "guild_boss"
 phase = 7
-impl = "none"
+impl = "implemented"
 event = "guild-boss"
-meaning = "The clan boss. The keys are not known: the payload is not read, the event is logged by name and refused."
-source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
+meaning = "The clan boss: `action` `open` (the leader) or `join`. The answer is the state of the room in a `message` with `event` `guild-boss` and `guild_status` (ro-social clan/boss.rs)."
+source = "client Blueprint bytecode of UserInterface/Dungeon/Dungeon (docs/phase-7/re-dungeons.md, The clan boss)"
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "guild_boss_control"
+phase = 7
+impl = "implemented"
+event = "guild-boss-control"
+meaning = "The START button of the clan boss window: `controltype` `START` opens the room as `guild-boss` `action` `open` does (the leader alone; guessed: what the official server does beside it is not known); any other control is refused. The answer is the `guild-boss` push of the room's state (ro-social clan/boss.rs)."
+source = "client Blueprint bytecode of Dungeon_C, the emit with the key `controltype` and the literal `START` (docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U11)"
 status = "guessed"
 
 [[socketio_event]]
@@ -1260,10 +1274,32 @@ service = "clan"
 direction = "c2s"
 name = "kingdom"
 phase = 7
-impl = "none"
+impl = "implemented"
 event = "kingdom"
-meaning = "The king and the election. The keys are not known: the payload is not read, the event is logged by name and refused."
-source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
+meaning = "The king, the election and the titles of the king: `action` and `self` choose the page, the answer is `king-message` (ro-social clan/king.rs). A candidate's `note` comes with `join` and `applicant_note` and is kept (K258 (1)). The treasury, the tax, the notices and the bonus events are refused."
+source = "client Blueprint bytecode of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code)"
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "lucky"
+phase = 7
+impl = "implemented"
+event = "lucky"
+meaning = "The lucky draw window: `action` asks for the list, one draw's details, its participants and the own tickets, or buys tickets (`join`); the answer is `lucky-message` (ro-social clan/lucky.rs, Phase 7 Task 30a)."
+source = "client Blueprint bytecode of the lucky draw widgets (docs/phase-7/re-daily.md)"
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "spin"
+phase = 7
+impl = "implemented"
+event = "spin"
+meaning = "The spin board window: `action` asks for the wheels, the balance and the history, or spins one wheel (`play`); the answer is `spin-message` (ro-social clan/spin, Phase 7 Task 28)."
+source = "client Blueprint bytecode of the Spin widget (docs/phase-7/re-events.md, docs/phase-7/re-daily.md)"
 status = "guessed"
 
 [[socketio_event]]

@@ -5,7 +5,9 @@
     reason = "test helpers"
 )]
 
+mod bingo_card;
 mod helper_time;
+mod sign_in_place;
 
 use std::sync::Arc;
 
@@ -241,6 +243,7 @@ async fn memory_snapshot_roundtrips_and_unknown_character_is_an_error() {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     };
     characters.save_snapshot(&snap).await.unwrap();
     let loaded = characters.load(row.id).await.unwrap().unwrap();
@@ -550,6 +553,9 @@ async fn memory_item_transactions_follow_the_rules_of_the_postgres_repository() 
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     let conflict = |result: Result<(), ItemRepoError>| {
@@ -753,6 +759,9 @@ async fn memory_deletes_name_their_amount_and_only_a_gain_is_held_to_the_cap() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     characters
@@ -894,6 +903,9 @@ async fn memory_injected_faults_refuse_or_lose_the_answer_of_one_transaction() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
 
@@ -992,6 +1004,9 @@ async fn memory_carried_and_saved_decrements_follow_the_postgres_repository() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     let take = |serial, slot, by| ItemDecrement {
@@ -1075,6 +1090,7 @@ async fn memory_carried_and_saved_decrements_follow_the_postgres_repository() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        settled_rewards: Vec::new(),
         item_rune_flags: Vec::new(),
         item_decrements: vec![
             take(11, 0, 5),
@@ -1144,6 +1160,9 @@ async fn memory_become_follows_the_postgres_repository() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     let mut runes = [ItemRune::default(); 4];
@@ -1241,6 +1260,9 @@ async fn memory_awakening_and_rune_flags_follow_the_postgres_repository() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     let awakening = |from, action_points| {
@@ -1330,6 +1352,7 @@ async fn memory_awakening_and_rune_flags_follow_the_postgres_repository() {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     };
     characters.save_snapshot(&snapshot).await.unwrap();
     let entry = characters.load_entry(row.id).await.unwrap().unwrap();
@@ -1388,6 +1411,7 @@ async fn memory_save_built_before_an_awakening_leaves_its_level_and_experience()
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     };
     let stored = || async {
         let r = characters.load(row.id).await.unwrap().unwrap();
@@ -1417,6 +1441,9 @@ async fn memory_save_built_before_an_awakening_leaves_its_level_and_experience()
             occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
             shop_order: None,
             skill_unlock: None,
+            sign_in: None,
+            bingo: None,
+            reward: None,
             quest: None,
         })
         .await
@@ -1470,6 +1497,9 @@ async fn memory_services_follow_the_postgres_repository() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     let name = |from: &str, to: &str| ServiceChange::Name {
@@ -1631,6 +1661,9 @@ async fn memory_nation_change_waits_for_the_quests_of_the_other_characters() {
         shop_order: None,
         skill_unlock: None,
         quest: None,
+        reward: None,
+        sign_in: None,
+        bingo: None,
     };
     let open = QuestRow {
         quest: ro_util::QuestId(1),
@@ -1761,6 +1794,7 @@ async fn memory_helper_time_is_bought_by_the_item_transaction_and_used_by_the_sa
         item_decrements: Vec::new(),
         premiums: None,
         auto_loot: None,
+        settled_rewards: Vec::new(),
         professions: None,
         helper: None,
         points: None,
@@ -1780,9 +1814,107 @@ async fn memory_helper_time_is_bought_by_the_item_transaction_and_used_by_the_sa
         log: Vec::new(),
         counterpart: None,
         shop_order: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         occurred_at: jiff::Timestamp::UNIX_EPOCH,
         skill_unlock: None,
         quest: None,
     };
     helper_time::steps(&characters, &characters, save, txn).await;
+}
+
+/// Phase 7 Task 29 (K309 (1)), as `tests/item_repo.rs`: the bingo card in the memory repository too.
+#[tokio::test]
+async fn memory_a_bingo_step_and_its_items_are_one_transaction() {
+    use ro_db::ItemTxnRecord;
+    let (accounts, characters) = repos();
+    let acc = accounts.create("Ali", &hash()).await.unwrap();
+    let row = characters
+        .create(&new_character(acc.id, "Dabrin", 1))
+        .await
+        .unwrap();
+    let other = characters
+        .create(&new_character(acc.id, "Other", 1))
+        .await
+        .unwrap();
+    let txn = |character| ItemTxnRecord {
+        service: None,
+        bank_gold: None,
+        seal_password: None,
+        awake: None,
+        animal: None,
+        helper: None,
+        character,
+        carried: Vec::new(),
+        ops: Vec::new(),
+        gold: None,
+        log: Vec::new(),
+        counterpart: None,
+        shop_order: None,
+        sign_in: None,
+        bingo: None,
+        occurred_at: jiff::Timestamp::UNIX_EPOCH,
+        skill_unlock: None,
+        quest: None,
+        reward: None,
+    };
+    bingo_card::steps(&characters, &characters, txn(row.id), txn(other.id)).await;
+}
+
+/// Phase 7 Task 27 (K217), as `tests/item_repo.rs`: the daily sign-in in the memory repository too.
+#[tokio::test]
+async fn memory_a_sign_in_gift_and_its_place_are_one_transaction() {
+    use ro_db::{ItemRepo, ItemTxnRecord};
+    let (accounts, characters) = repos();
+    let acc = accounts.create("Ali", &hash()).await.unwrap();
+    let row = characters
+        .create(&new_character(acc.id, "Dabrin", 1))
+        .await
+        .unwrap();
+    let txn = |character| ItemTxnRecord {
+        service: None,
+        bank_gold: None,
+        seal_password: None,
+        awake: None,
+        animal: None,
+        helper: None,
+        character,
+        carried: Vec::new(),
+        ops: Vec::new(),
+        gold: None,
+        log: Vec::new(),
+        counterpart: None,
+        shop_order: None,
+        sign_in: None,
+        bingo: None,
+        occurred_at: jiff::Timestamp::UNIX_EPOCH,
+        skill_unlock: None,
+        quest: None,
+        reward: None,
+    };
+    sign_in_place::steps(&characters, &characters, txn(row.id), 7).await;
+    let other = characters
+        .create(&new_character(acc.id, "Other", 1))
+        .await
+        .unwrap();
+    sign_in_place::one_place_for_the_account(
+        &characters,
+        &characters,
+        txn(row.id),
+        txn(other.id),
+        7,
+    )
+    .await;
+    let places = characters.sign_ins(acc.id);
+    assert_eq!(places[0].claimed_count, 6, "vacuum guard");
+    // A deleted character takes no gift.
+    let gone = characters
+        .create(&new_character(acc.id, "Gone", 1))
+        .await
+        .unwrap();
+    assert!(characters.delete(gone.id));
+    let gift = sign_in_place::gift(&txn(gone.id), 7, 9_950, sign_in_place::claim(6, 200));
+    assert!(characters.apply_txn(&gift).await.is_err());
+    assert_eq!(characters.sign_ins(acc.id), places);
 }

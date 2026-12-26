@@ -1,12 +1,12 @@
 # Phase-9 P9-089 — K278 GM trial (the nine calls) — settled (2026-12-24)
 
-Attempted the live trial on the running client (pid 21556, OUR dev server). No player data.
+Attempted the live trial on the running client. No player data.
 
 ## The nine calls (from the static K278 row / P9-067)
 `PlayerMultiSetRotation`, `multiCastSetMovementMode`, `DebugDrawCinet`,
 `RootMotionDebugClientPrintOnScreen`, `SkillRangeDebugClient`, `ahmedtest`, `bpf__MultiCast__pf`,
 `bpf__runOnOwnerClinet__pf`, `OnServerStartedVisualLogger` — all on `MMO_Native_Player` /
-`ModularPlayerCharacter_C` / `MMOPlayerController_C` (confirmed live: class `0x7FE8DDFC4560` =
+`ModularPlayerCharacter_C` / `MMOPlayerController_C` (confirmed live: class =
 `MMO_Native_Player`; `ModularPlayerCharacter_C` derives from it).
 
 ## Why the live trial cannot be driven from the client bridge  ⛔ (tool-confirmed)
@@ -36,5 +36,5 @@ would only visually confirm the no-ops, and it is server-driven, not client-invo
 ---
 Row settled: P9-089 — the nine are network RPCs; `write_invoke` refuses them (tool-confirmed on `ahmedtest`);
 a true trial is server-driven (K240(5) dev setting), not doable from the client bridge. Their behaviour is
-already answered by P9-067 (all engine-stock no-ops/visual). Evidence: live refusal (pid 21556) + P9-067.
+already answered by P9-067 (all engine-stock no-ops/visual). Evidence: live refusal + P9-067.
 No player data, no network addresses, no keys.

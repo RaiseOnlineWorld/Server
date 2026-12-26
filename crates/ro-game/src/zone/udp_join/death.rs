@@ -86,6 +86,7 @@ impl UdpSession {
                 self.write_call_on(ActorKey::Pawn, p.as_ref(), PAWN_CLASS, zone)
             }
             DeathCall::ReviveOffer(p) => self.write_call_on(ActorKey::Pawn, &p, PAWN_CLASS, zone),
+            DeathCall::AngerGauge(p) => self.write_call_on(ActorKey::Pawn, &p, PAWN_CLASS, zone),
         }
     }
 

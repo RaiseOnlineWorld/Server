@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account_bingo_ticket AS t SET draw_tickets = t.draw_tickets + 1\n                 FROM game.character AS c\n                 WHERE c.character_id = $1 AND c.deleted_at IS NULL AND t.account_id = c.account_id\n                   AND t.bingo_event_id = $2\n                   AND t.draw_tickets < (SELECT count(*) FROM game.account_bingo_row AS r\n                                         WHERE r.bingo_ticket_id = t.bingo_ticket_id\n                                           AND r.rewarded_at IS NOT NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7115ac27c247014bfe838af998ae483c4770067ec647c42befaedb8d12a7f5a9"
+}

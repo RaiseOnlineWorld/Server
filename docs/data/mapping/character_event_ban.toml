@@ -43,3 +43,11 @@ ty = "timestamptz"
 original = "last_escape_time"
 nullable = true
 note = "Last early leave. Basis: int32; unit assumed"
+
+[[column]]
+target = "banned_after_run_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "The occurrence (`game.event_run`) of the leave that brought the last ban; NULL = never banned"

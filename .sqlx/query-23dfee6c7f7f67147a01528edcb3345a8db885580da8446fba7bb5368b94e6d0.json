@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.king_title_holder\n             SET note = $4::text,\n                 note_written_at = CASE WHEN $4::text IS NULL THEN NULL\n                     ELSE TIMESTAMPTZ 'epoch' + $5::int8 * INTERVAL '1 microsecond' END\n             WHERE nation = $1 AND title_id = $2 AND character_id = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Int8",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "23dfee6c7f7f67147a01528edcb3345a8db885580da8446fba7bb5368b94e6d0"
+}

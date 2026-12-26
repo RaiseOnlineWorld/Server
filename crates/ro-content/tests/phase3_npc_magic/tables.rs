@@ -94,10 +94,10 @@ async fn area_skill_rule_loads_with_its_region() {
     let areas = c.skill_areas.areas_in(CDW);
     assert_eq!(areas.len(), 1);
     let area = &areas[0];
-    assert_eq!(area.location_cm.x, -21170.0);
-    assert_eq!(area.scale.y, 517.42706);
-    assert_eq!(area.outline_cm.len(), 2);
-    assert_eq!(area.outline_cm[1].x, 100.0);
+    assert_eq!(area.region().location_cm.x, -21170.0);
+    assert_eq!(area.region().scale.y, 517.42706);
+    assert_eq!(area.region().outline_cm.len(), 2);
+    assert_eq!(area.region().outline_cm[1].x, 100.0);
     assert_eq!(
         area.skills(SkillRuleList::Blocked, CharacterClass::Rogue),
         [MagicId(30_326_358), MagicId(30_325_374)]

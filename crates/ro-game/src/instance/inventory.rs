@@ -402,6 +402,12 @@ impl Instance {
         if let TxnNotice::Crafted(craft) = notice {
             self.crafted(player, craft);
         }
+        if let TxnNotice::SignIn = notice {
+            self.sign_in_given(player);
+        }
+        if let TxnNotice::Bingo { code, .. } = notice {
+            self.send_bingo_card(player, *code);
+        }
         if let TxnNotice::Gathered(gathered) = notice {
             self.turn_committed(player, gathered);
         }
@@ -417,6 +423,12 @@ impl Instance {
         }
         if let TxnNotice::Crafted(craft) = notice {
             self.craft_failed(player, craft);
+        }
+        if let TxnNotice::SignIn = notice {
+            self.refuse_sign_in(player, crate::daily::sign_in::SignInRefusal::Failed);
+        }
+        if let TxnNotice::Bingo { code, .. } = notice {
+            self.send_bingo_card(player, crate::daily::bingo::failure_of(*code));
         }
         if let TxnNotice::Quest(quest) = notice {
             self.quest_txn_refused(player, quest);

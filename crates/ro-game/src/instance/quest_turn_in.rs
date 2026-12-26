@@ -14,7 +14,8 @@
 //! **A turn-in that waits**, one per player, is asked again from the first check in the next ticks: for
 //! script time, for another exchange of the player, or for the save that clears the points of the quest's
 //! last completion. The first two end after [`crate::quest::rules::QuestSettings::script_wait`]; the last
-//! one as soon as the save is confirmed. It ends with the player's stay.
+//! one as soon as the save is confirmed, or after [`MOST_CLEARING_SAVES`] saves of its own cleared nothing.
+//! It ends with the player's stay.
 //!
 //! **After the commit** the quest is finished in the log first, with its owed points; then the battle points
 //! and the experience are added and a save is queued, which clears them. A level-up queues one by itself, so
@@ -39,7 +40,7 @@ use crate::quest::QuestNotice;
 use crate::quest::context::script_context;
 use crate::quest::script::{QuestAction, QuestHook, QuestScriptError, ScriptAnswer};
 use crate::quest::turn_in::{
-    Told, TurnInAnswer, TurnInRefusal, TurnInTerms, may_turn_in, plan_turn_in,
+    MOST_CLEARING_SAVES, Told, TurnInAnswer, TurnInRefusal, TurnInTerms, may_turn_in, plan_turn_in,
 };
 use crate::quest::wheel::is_wheel_quest;
 use crate::quest::wire::QuestCall;
@@ -77,6 +78,8 @@ pub(super) struct WaitingTurnIn {
     reason: WaitsFor,
     /// Since when it waits for this.
     since: Instant,
+    /// The saves it queued while it waits for [`WaitsFor::Save`].
+    clearing_saves: u8,
 }
 
 /// Why a turn-in did not start. Nothing changed.
@@ -185,13 +188,19 @@ impl Instance {
                 self.tell_turn_in_refused(id, TurnInRefusal::NotNow);
                 continue;
             }
-            self.try_turn_in(id, waiting.ask, Some((waiting.reason, since)));
+            let before = (waiting.reason, since, waiting.clearing_saves);
+            self.try_turn_in(id, waiting.ask, Some(before));
         }
     }
 
     /// Judges `ask` and starts it, keeps it for the next tick or drops it. `before` is what it waited for
-    /// until now, and since when.
-    fn try_turn_in(&mut self, id: PlayerId, ask: TurnInAsk, before: Option<(WaitsFor, Instant)>) {
+    /// until now, since when, and the clearing saves it queued.
+    fn try_turn_in(
+        &mut self,
+        id: PlayerId,
+        ask: TurnInAsk,
+        before: Option<(WaitsFor, Instant, u8)>,
+    ) {
         let refusal = match self.judge_turn_in(id, &ask) {
             Ok((txn, notice)) => return self.start_turn_in(id, txn, notice),
             Err(refusal) => refusal,
@@ -203,13 +212,33 @@ impl Instance {
         let quest_id = ask.quest.0;
         match refusal {
             NotTurnedIn::Wait(reason) => {
-                let since = before
-                    .filter(|(old, _)| *old == reason)
-                    .map_or(self.tick_at, |(_, since)| since);
-                let is_saving = !placed.save_words.is_empty();
-                placed.waiting_turn_in = Some(WaitingTurnIn { ask, reason, since });
+                let (since, saves) = before
+                    .filter(|(old, _, _)| *old == reason)
+                    .map_or((self.tick_at, 0), |(_, since, saves)| (since, saves));
                 // The save that would clear the points was dropped, or none was queued yet.
-                if reason == WaitsFor::Save && !is_saving {
+                let needs_save = reason == WaitsFor::Save && placed.save_words.is_empty();
+                if needs_save && saves >= MOST_CLEARING_SAVES {
+                    tracing::error!(
+                        character_id,
+                        quest_id,
+                        saves,
+                        "turn-in dropped: its saves did not clear the owed points of the last completion"
+                    );
+                    self.tell_turn_in_refused(id, TurnInRefusal::NotWritten);
+                    return;
+                }
+                let clearing_saves = if needs_save {
+                    saves.saturating_add(1)
+                } else {
+                    saves
+                };
+                placed.waiting_turn_in = Some(WaitingTurnIn {
+                    ask,
+                    reason,
+                    since,
+                    clearing_saves,
+                });
+                if needs_save {
                     self.save_progression(id);
                 }
             }
@@ -229,12 +258,16 @@ impl Instance {
                 tracing::error!(character_id, quest_id, %refusal, "quest not turned in");
                 self.tell_turn_in_refused(id, TurnInRefusal::NotWritten);
             }
-            // The client offers none of these (`guessed`: it hears nothing, as at an accept).
+            // The client offers none of these (`guessed`: it hears nothing, as at an accept); only a player too
+            // far from the NPC hears the client's own line, as at a shop (P9-344).
             NotTurnedIn::Leaving
             | NotTurnedIn::Npc(_)
             | NotTurnedIn::OtherNpc
             | NotTurnedIn::NotRemote => {
                 tracing::debug!(character_id, quest_id, %refusal, "quest not turned in");
+                if let NotTurnedIn::Npc(InteractionRefusal::OutOfRange { .. }) = refusal {
+                    self.queue_item_call(id, ItemCall::NpcDistanceError);
+                }
             }
         }
     }
@@ -282,13 +315,20 @@ impl Instance {
         let terms = TurnInTerms {
             reward: ask.reward,
             gains_experience: !placed.xp_gain_disabled,
-            next_spin: is_wheel_quest(quest).then(|| self.wheel.settings.after_success(now)),
+            next_spin: is_wheel_quest(quest).then(|| self.quest_settings.wheel.after_success(now)),
             counterpart,
             limits: &limits,
             now,
         };
         let context = script_context(player, quest, self.quest_scripts.needs(quest.id), catalog);
 
+        // Both hooks or none: a hook is never asked twice for one turn-in (P9-363).
+        if !self
+            .quest_scripts
+            .has_room(quest.id, &[QuestHook::CanTurnIn, QuestHook::TurnedIn])
+        {
+            return Err(NotTurnedIn::Wait(WaitsFor::Scripts));
+        }
         let mut answer = waived(ask_script(
             &mut self.quest_scripts,
             QuestHook::CanTurnIn,

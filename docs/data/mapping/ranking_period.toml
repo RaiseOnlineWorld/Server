@@ -1,0 +1,35 @@
+target = "game.ranking_period"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 25)"
+origin = "none"
+
+[[column]]
+target = "ranking_period_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "a later season has a higher number"
+
+[[column]]
+target = "started_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "when it opened"
+
+[[column]]
+target = "ends_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "its planned end; NULL = an operator ends it"
+
+[[column]]
+target = "closed_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "when it ended; NULL = open"

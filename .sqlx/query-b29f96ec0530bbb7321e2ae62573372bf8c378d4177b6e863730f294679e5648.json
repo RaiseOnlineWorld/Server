@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.pending_reward\n         WHERE character_id = $1 AND source_kind = $2 AND source_id = $3 AND held_until IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b29f96ec0530bbb7321e2ae62573372bf8c378d4177b6e863730f294679e5648"
+}

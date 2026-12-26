@@ -1,6 +1,6 @@
 # Development settings. Secrets are never stored here (R-SEC-1):
 # the full database URL, with the password, comes from the environment variable RO_DB_URL.
-client_build = "2026-12-04"
+client_build = "2026-12-23"
 mode = "development"
 # Instance ticks per second: 30 Hz per K91 (2) (guessed).
 tick_hz = 30
@@ -10,8 +10,11 @@ server_id = 1
 # The ground heights of the levels (Phase 4 Task 4b, docs/phase-4/ground-height.md): one folder per
 # client build. Relative paths start at the working directory.
 zones_dir = "data/zones"
-# The quest scripts (Phase 5 Task 12b, docs/tools/scripts.md); the admin command reloadlua reads them again.
-quest_scripts_dir = "scripts/lua/quests"
+# The event scripts (Phase 7 Task 6, docs/tools/event-scripts.md); the admin command event_reload reads them again.
+event_scripts_dir = "scripts/lua/events"
+# The quest scripts of the client build (Phase 5 Task 12b, docs/tools/scripts.md; those of 2026-12-04 are in
+# scripts/lua/quests, K272 (2)); the admin command reloadlua reads them again.
+quest_scripts_dir = "scripts/lua/quests-2026-12-23"
 # The items nobody may name in a buy order of the marketplace (Phase 6 Task 17): the list the official server
 # named on 2026-12-10. Empty: every item may be ordered.
 market_not_ordered_file = "config/market-not-ordered.txt"
@@ -23,6 +26,9 @@ web_shop_host = "shop.riseonlineworld.com"
 # Hours the server's local time is ahead of UTC. The end of items, bindings, mounts, pets and premiums
 # is sent in it, as the official server does (docs/phase-4/wire-times.md); the database keeps UTC.
 server_utc_offset_hours = 3
+# P9-355: the daily reset in minutes after midnight UTC (0 to 1439): 1140 is 22:00 server time, UTC+3
+# (K219 (5)). The quests' daily reset and the helper's day follow it.
+daily_reset_minute_utc = 1140
 
 [db]
 url = "postgres://postgres@127.0.0.1:5432/rizeonline_dev"
@@ -169,6 +175,16 @@ max_per_instance = 2000
 maximum_accepted = 5
 script_wait_ms = 2000
 
+[quest_wheel]
+# P9-355: the conditions of the quest wheel, the official ones (K227 (4)): level 84, a premium other than
+# Elite (excluded_premium is the number of EPremiumType: 1 = Elite), 24 h after a finished and 48 h after a
+# failed quest, no spin while another quest against players is accepted.
+minimum_level = 84
+excluded_premium = 1
+wait_hours_after_success = 24
+wait_hours_after_failure = 48
+excludes_player_kill_quest = true
+
 [party]
 # P9-294: the party rules (Phase 5 Task 7, docs/phase-6/re-party.md). 8 members is official; the time an
 # invite can be accepted, the time a member out of the game keeps its place (K223 (3)) and the least time
@@ -181,7 +197,8 @@ vitals_interval_ms = 2000
 [quest_script_limits]
 # P9-294: the limits of the quest scripts' host (Phase 5 Task 4, docs/tools/scripts.md; ours, guessed, not
 # measured). A step is one interrupt of Luau (a call, a return, a loop turn): steps limit a script, the
-# clock does not. call_steps must not exceed tick_steps; call_bytes must not exceed half of vm_bytes.
+# clock does not. Twice call_steps (the two hooks of one accept or turn-in) must not exceed tick_steps;
+# call_bytes must not exceed half of vm_bytes.
 call_steps = 10000
 tick_steps = 40000
 tick_time_ms = 4

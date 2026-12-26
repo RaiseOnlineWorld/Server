@@ -260,7 +260,7 @@ A task that waits for a peer answer starts with the parts that do not need it. I
 
 **Files:**
 - Modify: this plan (interface block, coverage table), `docs/superpowers/plans/future-phase-row-coverage.md`, `docs/phase-1/gap-list.md`, phase tags in `catalog/`
-- Create: `docs/phase-6/carry-in.md` (the list, with the owning task of each entry)
+- Create: `docs/phase-6/carry-in.md` (the list, with the owning task of each entry). **Not created** (Phase 6 close audit A-3/D-6, P9-407): superseded by the closing scan; the guard `no_skill_waits_for_party_or_clan` was written in Phase 7 Task 1 (`tools/ro-skill-matrix/tests/matrix.rs`).
 
 **Interfaces:** Consumes the Phase 5 gate report and closing scan. Produces the final row list that Task 21 checks.
 
@@ -457,7 +457,7 @@ pub enum PaymentKind { CreateClan, Donate { .. }, DonateMaterial { .. }, RenameI
 **Consumes:** the skill matrix of Phase 4 Task 38, `PartyView`, `Instance::party_mates_in_range`, `ClanTag`, `request_transfer`.
 
 - [ ] Take from the matrix every row whose state is "waits for party" or "waits for clan". The 600 skills without a class count as much as the class skills (K224). The list with skill id, description and missing part goes into `docs/phase-6/carry-in.md`; the count is written there, and no row may be left when this task ends. Test `no_skill_waits_for_party_or_clan` (reads the generated matrix; fails when the list is empty at the start of the task, as its vacuum guard).
-- [ ] Party casts (G-P3-32): cast mode 4 with the party id, mode 3 for the leader's form. Lift the refusal of party buffs, `Teleport`, `Recall`, `Swap`, `Blood Sacrifice` on a member and party stealth. A warp moves a member only in the same instance; another zone goes through `request_transfer`. An absent member (60 s) is no target.
+- [ ] Party casts: they arrive as cast mode 1 with the member's actor as the target (a self cast as mode 2 with the zero point); the client never sends modes 3 (`BosYolla`) and 4 (`PartyId`) (P9-145, `docs/phase-9/re-p9-145-0x19-modes-3-4.md`; G-P3-32 closed), so those stay refused. Lift the refusal of party buffs, `Teleport`, `Recall`, `Swap`, `Blood Sacrifice` on a member and party stealth. A warp moves a member only in the same instance; another zone goes through `request_transfer`. An absent member (60 s) is no target.
 - [ ] Placed skill actors (SK-1, K290 (3); `magic::skill_actor::pulse`, branch `phase-4/skill-actors`): the friendly ones (`Vital Touch`, `Dispelling Aura`, "party members") and the gate of `Teleporting Portal` ("party members who step on the entrance") take their owner alone; widen their candidates to the owner's party members. `Healing Circle` ("only party members") stays refused while no row holds its heal (G-P3-135).
 - [ ] Clan skills and buffs, and the battle point buff type 55 (the part of G-P3-112 that Phase 6 owns), which changes the battle points a kill gives. Test `buff_55_raises_battle_points`.
 - [ ] Each skill is checked against its own description and gets one test with a member in range and one out of range, or with and without the clan. Then its row is ticked: `implemented`, `tested`.

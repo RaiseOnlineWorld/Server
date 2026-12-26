@@ -16,11 +16,13 @@ use ro_game::npc::NpcConfig;
 use ro_game::party::PartyRules;
 use ro_game::persist::PersistConfig;
 use ro_game::quest::rules::QuestSettings;
+use ro_game::quest::wheel::WheelSettings;
 use ro_game::server_zone::ServerZone;
 use ro_game::world::WorldConfig;
 use ro_game::zone::EndpointLimits;
 use ro_game::zone::remote_actors::InterestTuning;
 use ro_net_tcp::TcpLimits;
+use ro_protocol::enums::EPremiumType;
 use ro_protocol::facts;
 use ro_script::ScriptLimits;
 use ro_util::ClientBuild;
@@ -49,6 +51,9 @@ const fn positive_u32(value: i64) -> u32 {
 /// Highest `tick_hz`: tokio's timer has a resolution of 1 ms, so a tick period below 1 ms cannot
 /// be kept.
 pub const MAX_TICK_HZ: u32 = 1000;
+
+/// The minutes of a day: `daily_reset_minute_utc` stays below.
+const MINUTES_PER_DAY: u16 = 1_440;
 
 /// Deployment mode.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -181,6 +186,11 @@ pub struct Config {
     /// height, logged at boot). Relative paths start at the working directory, like `log.dir`.
     #[config(default = "data/zones")]
     pub zones_dir: PathBuf,
+    /// The folder of the event scripts (Phase 7 Task 6, `docs/tools/event-scripts.md`). It must register every
+    /// event of the content exactly once, or the boot stops. Read again by the admin command
+    /// `event_reload`. Relative paths start at the working directory.
+    #[config(default = "scripts/lua/events")]
+    pub event_scripts_dir: PathBuf,
     /// The folder of the quest scripts (Phase 5 Task 12b, `docs/tools/scripts.md`). It must register every
     /// quest of the content exactly once, or the boot stops. Read again by the admin command `reloadlua`.
     /// Relative paths start at the working directory.
@@ -209,6 +219,10 @@ pub struct Config {
     /// (`docs/phase-4/wire-times.md`); storage and every check stay in UTC.
     #[config(default = 3)]
     pub server_utc_offset_hours: i8,
+    /// The daily reset, in minutes after midnight UTC (0 to 1439): the quests' daily reset and the helper's
+    /// day (K219 (5): 22:00 server time, UTC+3; P9-355).
+    #[config(default = 1140)]
+    pub daily_reset_minute_utc: u16,
     /// Database settings.
     #[config(nested)]
     pub db: DbConfig,
@@ -263,6 +277,8 @@ pub struct Config {
     pub channel_capacity: Option<Vec<ChannelCapacity>>,
     /// `[quest]`: our own rules of the quests (Phase 5, P9-294; `guessed`).
     pub quest: QuestSection,
+    /// `[quest_wheel]`: the conditions of the quest wheel (K227 (4), P9-355).
+    pub quest_wheel: QuestWheelSection,
     /// `[party]`: the numbers of the party rules (Phase 5 Task 7, P9-294).
     pub party: PartySection,
     /// `[quest_script_limits]`: the limits of the quest scripts' host (Phase 5 Task 4, P9-294; `guessed`).
@@ -300,20 +316,77 @@ impl Default for QuestSection {
 }
 
 impl QuestSection {
-    /// The rules of the instances.
-    pub fn settings(&self) -> QuestSettings {
-        QuestSettings {
-            maximum_accepted: self.maximum_accepted,
-            script_wait: Duration::from_millis(self.script_wait_ms),
-        }
-    }
-
     fn validate(&self) -> anyhow::Result<()> {
         if self.maximum_accepted == 0 {
             bail!("quest.maximum_accepted must be greater than 0");
         }
         if self.script_wait_ms == 0 {
             bail!("quest.script_wait_ms must be greater than 0");
+        }
+        Ok(())
+    }
+}
+
+/// The `[quest_wheel]` section: the conditions of the quest wheel ([`WheelSettings`], K227 (4), P9-355). The
+/// committed files hold the official conditions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestWheelSection {
+    /// The lowest level that may spin (84).
+    pub minimum_level: i32,
+    /// The premium that does not open the wheel, as its number in `EPremiumType` (1, Elite).
+    #[serde(deserialize_with = "premium_type")]
+    pub excluded_premium: EPremiumType,
+    /// Hours from a turn-in to the next spin (24).
+    pub wait_hours_after_success: u32,
+    /// Hours from the end of a quest that was not finished to the next spin (48).
+    pub wait_hours_after_failure: u32,
+    /// No spin while another quest against players is accepted (`true`).
+    pub excludes_player_kill_quest: bool,
+}
+
+/// A premium type given as its number.
+fn premium_type<'de, D: Deserializer<'de>>(deserializer: D) -> Result<EPremiumType, D::Error> {
+    let number = u8::deserialize(deserializer)?;
+    EPremiumType::try_from(number).map_err(|number| {
+        serde::de::Error::custom(format_args!(
+            "{number} is not a premium type (EPremiumType)"
+        ))
+    })
+}
+
+impl Default for QuestWheelSection {
+    /// The values of the committed configuration files: [`WheelSettings::default`].
+    fn default() -> Self {
+        let rules = WheelSettings::default();
+        Self {
+            minimum_level: rules.minimum_level,
+            excluded_premium: rules.excluded_premium,
+            wait_hours_after_success: rules.wait_hours_after_success,
+            wait_hours_after_failure: rules.wait_hours_after_failure,
+            excludes_player_kill_quest: rules.excludes_player_kill_quest,
+        }
+    }
+}
+
+impl QuestWheelSection {
+    /// The rules of the wheel.
+    pub fn settings(&self) -> WheelSettings {
+        WheelSettings {
+            minimum_level: self.minimum_level,
+            excluded_premium: self.excluded_premium,
+            wait_hours_after_success: self.wait_hours_after_success,
+            wait_hours_after_failure: self.wait_hours_after_failure,
+            excludes_player_kill_quest: self.excludes_player_kill_quest,
+        }
+    }
+
+    fn validate(&self) -> anyhow::Result<()> {
+        if self.minimum_level < 1 {
+            bail!(
+                "quest_wheel.minimum_level {} is below 1",
+                self.minimum_level
+            );
         }
         Ok(())
     }
@@ -566,6 +639,16 @@ impl Config {
         })
     }
 
+    /// The quest rules of the instances: `[quest]`, `[quest_wheel]` and `daily_reset_minute_utc`.
+    pub fn quest_settings(&self) -> QuestSettings {
+        QuestSettings {
+            maximum_accepted: self.quest.maximum_accepted,
+            script_wait: Duration::from_millis(self.quest.script_wait_ms),
+            daily_reset_minute_utc: self.daily_reset_minute_utc,
+            wheel: self.quest_wheel.settings(),
+        }
+    }
+
     /// The server's local time (`server_utc_offset_hours`).
     ///
     /// # Errors
@@ -626,7 +709,15 @@ impl Config {
         }
         self.movement.config().map_err(|e| anyhow::anyhow!(e))?;
         self.server_zone()?;
+        if self.daily_reset_minute_utc >= MINUTES_PER_DAY {
+            bail!(
+                "daily_reset_minute_utc {} is not a minute of the day (0 to {})",
+                self.daily_reset_minute_utc,
+                MINUTES_PER_DAY - 1
+            );
+        }
         self.quest.validate()?;
+        self.quest_wheel.validate()?;
         self.party.validate()?;
         self.quest_script_limits
             .limits()

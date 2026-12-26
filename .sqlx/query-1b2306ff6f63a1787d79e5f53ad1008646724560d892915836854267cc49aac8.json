@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT bingo_event_id, row_number, line_number, item_id, item_count, duration, flag, drop_rate FROM content.bingo_reward ORDER BY bingo_event_id, row_number, line_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "bingo_event_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bingo_reward",
+            "name": "bingo_event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "row_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.bingo_reward",
+            "name": "row_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "line_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.bingo_reward",
+            "name": "line_number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bingo_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bingo_reward",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bingo_reward",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.bingo_reward",
+            "name": "flag"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "drop_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bingo_reward",
+            "name": "drop_rate"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1b2306ff6f63a1787d79e5f53ad1008646724560d892915836854267cc49aac8"
+}

@@ -11,7 +11,7 @@ Per kind of effect of the [skill matrix](../skill-matrix.md): what has to be kno
 
 | Kind | What | Question | Skills | Examples |
 | --- | --- | --- | --- | --- |
-| `action-255` | `Mark the Weakling`: marks the player with the lowest defence near | Type-18 action 255: which record shows the mark to the party? | 2 | 30161359 Mark the Weakling, open |
+| `action-255` | `Mark the Weakling`: marks the player with the lowest defence near | Type-18 action 255: which record shows the mark to the party (CreateMinimapMarker is no RPC of the catalog)? | 2 | 30161359 Mark the Weakling |
 | `buff-10` | magic attack | Where does the magic attack percent of `BuffType` 10 enter the damage? | 14 | 30154765 Magic Boost; 30154807 Manaflux; 30154810 Higher Magic; 30155857 Prophecy; 30155963 Conjure |
 | `buff-11` | experience gain (XP boosts) | Is `experience_percent` added to the premium's percent or multiplied, and does the level range of the text ("Lv1-60") stand in a column? | 7 | 30028684 Legendary XP Boost; 30028685 Unique XP Boost; 30028686 Epic XP Boost; 30028687 Rare XP Boost; 30028688 Common XP Boost; 30028689 Exp Scroll %50; 30028691 Exp Scroll %20 |
 | `buff-16` | gold gain (food) | Which column holds the percent of `BuffType` 16? | 3 | 30029264 Clown Fish; 30029290 Napoleon Fish; 30029297 Shrimp Saganaki |

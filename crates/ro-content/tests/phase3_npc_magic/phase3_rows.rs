@@ -57,8 +57,9 @@ const HADDAR: [i32; 2] = [70002, 70003];
 const VALUES_PER_ROW: usize = 31;
 /// Observed values: K161's 74 (level, maximum HP and MP and box drop type of 17 monsters; Mountain
 /// Harpie's defense, poison resistance and money and Cunning Harpie's money; both experiences) and
-/// K162's three attack delays, less the two experiences content 0161 calculated anew (K242 (5)).
-const OBSERVED: usize = 74 + 3 - 2;
+/// K162's three attack delays, less the two experiences content 0161 calculated anew (K242 (5)), less the three
+/// attack delays K362 took from a later measurement (guessed, with its interval).
+const OBSERVED: usize = 74 + 3 - 2 - 3;
 /// K162: the attack delays observed in the session of 2026-12-12 (ms): Mountain Harpie, Stalker,
 /// Bandit Mage; every other Phase 3 monster [`GUESSED_ATTACK_DELAY_MS`], guessed.
 const OBSERVED_ATTACK_DELAYS_MS: [(i32, f32); 3] =
@@ -104,6 +105,19 @@ fn official() -> Vec<Official> {
     // vacuum guard
     assert!(written.len() > 40, "{}", written.len());
     written
+}
+
+/// The column of `monster-values.csv` of the value at `index` of [`statuses`], for the columns a recording
+/// measures; `None` for the others.
+fn column_of(index: usize) -> Option<&'static str> {
+    match index {
+        0 => Some("level"),
+        1 => Some("maximum_health"),
+        2 => Some("maximum_mana"),
+        3 => Some("damage"),
+        4 => Some("defense"),
+        _ => None,
+    }
 }
 
 /// The statuses of a row's values, in the order of [`VALUES_PER_ROW`]; `None` for a NULL value.
@@ -152,7 +166,7 @@ async fn migrated() -> TestDb {
         db.pool(),
         &format!(
             "INSERT INTO content.build_info VALUES (1, '{BUILD}'); {}",
-            ro_content::test_support::NO_PREMIUM_OVERRIDES
+            ro_content::test_support::NO_IMPORTED_NAMES
         ),
     )
     .await;
@@ -205,15 +219,17 @@ async fn phase_three_monsters_are_combat_ready() {
     // Vacuum guard and the approval's counts (K161: 74 observed values), and the official values that
     // replaced guessed ones since.
     assert_eq!(values, PHASE3_MONSTERS.len() * VALUES_PER_ROW);
+    // Only the rows of these monsters: the recording of 2026-12-26 (content 9009) measured others too.
     let measured = official
         .iter()
-        .filter(|o| o.observed && !o.over_observed)
+        .filter(|o| o.observed && !o.over_observed && PHASE3_MONSTERS.contains(&o.npc_id))
         .count();
     assert_eq!(observed, OBSERVED + measured);
     // The 31 Dorion NPC seeds of content 0014, the 72 town NPC seeds of 0039, the two event NPCs of
     // 0240, the 102 monsters and the 38 of Death Valley, the 54 of content 0111, Hexcaller 70037 of 0175, the 2
-    // Christmas monsters of 0177, the 8 of Sevenfold of content 0304, Balrog of content 0311, Ayaz Ata of 0330.
-    let (sevenfold, balrog, ayaz_ata) = (8, 1, 1);
+    // Christmas monsters of 0177, the 8 of Sevenfold of content 0304, Balrog of content 0311, Ayaz Ata of 0330 and
+    // Narungard's 23:00 Ayaz Ata 62018 of 0552 (K331).
+    let (sevenfold, balrog, ayaz_ata, narungard_ayaz_ata) = (8, 1, 1, 1);
     assert_eq!(
         c.counts().npc_stats,
         31 + 72
@@ -226,6 +242,7 @@ async fn phase_three_monsters_are_combat_ready() {
             + sevenfold
             + balrog
             + ayaz_ata
+            + narungard_ayaz_ata
     );
     // Every status row belongs to a written value (no orphan, no duplicate).
     let status_rows: i64 = sqlx::query_scalar(
@@ -286,9 +303,9 @@ async fn phase_three_monsters_are_combat_ready() {
         assert_eq!(s.box_mode.unwrap().value, BoxMode::NoDrops, "{id}");
         assert_eq!(s.level.unwrap().status, ValueStatus::Guessed, "{id}");
     }
-    // A rule row: monster 52005, never seen, level 7 + 4 from its kill quests (r1), HP and MP of the level
-    // fits (r2, r3), attack and defence of the rule of K244 (3) in place of r4 and r5, resistances
-    // 233 × L / 60 (r6), money 27.55 × L (r10), experience 0.349 × HP (r9).
+    // A rule row: monster 52005, never seen, level 7 + 4 from its kill quests (r1), MP of the level fit (r3),
+    // resistances 233 × L / 60 (r6), money 27.55 × L (r10), experience 0.349 × the rule's HP 105 (r9); HP,
+    // attack and defence the family estimate of K355 (family None, content 9009) in place of r2, r4 and r5.
     let ruled = c.npc_stats.get(NpcId(52005)).unwrap();
     assert_eq!(
         (
@@ -301,7 +318,7 @@ async fn phase_three_monsters_are_combat_ready() {
             ruled.money_amount(),
             ruled.experience.unwrap().value
         ),
-        (11, 105, 586, 34, 83, 42, Some(303), 36.0)
+        (11, 182, 586, 34, 85, 42, Some(303), 36.0)
     );
     assert_eq!(ruled.box_mode.unwrap().value, BoxMode::Shared);
     assert_eq!(ruled.level.unwrap().status, ValueStatus::Guessed);
@@ -327,11 +344,13 @@ async fn m1_defence_is_the_middle_of_theta() {
     assert_eq!(observed(m1.defense), 377);
     assert_eq!(observed(m1.resistances.poison), 147);
     assert_eq!(observed(m1.level), 60);
-    assert_eq!(observed(m1.maximum_health), 16_480);
+    // K362: the recording of 2026-12-26 (21200) wins over the older sourced 16480
+    assert_eq!(observed(m1.maximum_health), 21_200);
     assert_eq!(observed(m1.maximum_mana), 5492);
     assert_eq!(m1.experience.unwrap().value, 9384.0);
     assert_eq!(m1.experience.unwrap().status, ValueStatus::Guessed);
-    assert_eq!(m1.money.unwrap().value, 1613.0);
+    // K362: the recording of 2026-12-12 (1638) wins over the older sourced 1613
+    assert_eq!(m1.money.unwrap().value, 1638.0);
     assert_eq!(m1.money.unwrap().status, ValueStatus::Observed);
     // inside the P-HIT fit 1798 … 1814 (K161: its middle 1806; K238: the later fit 1812)
     assert_eq!(m1.damage.unwrap().value, 1812);
@@ -387,10 +406,12 @@ async fn every_phase_three_monster_has_its_attack_delay() {
         }
     }
     // Vacuum guard: every monster but the three observed ones.
-    assert_eq!(
-        guessed,
-        PHASE3_MONSTERS.len() - OBSERVED_ATTACK_DELAYS_MS.len() - official.len()
-    );
+    // (K362: the three of K162 are measured again since, so they stand in `official` too)
+    let kept = OBSERVED_ATTACK_DELAYS_MS
+        .iter()
+        .filter(|(n, _)| !official.contains(n))
+        .count();
+    assert_eq!(guessed, PHASE3_MONSTERS.len() - kept - official.len());
 }
 
 #[tokio::test]
@@ -422,6 +443,7 @@ async fn death_valley_monsters_are_stored_and_switched_on() {
     .unwrap();
     assert_eq!(zones, [6000]);
     let c = load_content(db.pool()).await.unwrap();
+    let official = official();
     for id in DEATH_VALLEY_MONSTERS {
         let s = c
             .npc_stats
@@ -431,7 +453,18 @@ async fn death_valley_monsters_are_stored_and_switched_on() {
         let row = statuses(s);
         assert_eq!(row.len(), VALUES_PER_ROW);
         for (i, status) in row.iter().enumerate() {
-            assert_eq!(*status, Some(ValueStatus::Guessed), "{id}: value {i}");
+            // A value a recording measured is observed (content 9009, K357); every other one is guessed.
+            let is_recorded = column_of(i).is_some_and(|column| {
+                official
+                    .iter()
+                    .any(|o| o.npc_id == id && o.column == column && o.observed)
+            });
+            let wanted = if is_recorded {
+                ValueStatus::Observed
+            } else {
+                ValueStatus::Guessed
+            };
+            assert_eq!(*status, Some(wanted), "{id}: value {i}");
         }
         assert_eq!(
             s.attack_delay.unwrap().value.0,
@@ -451,7 +484,11 @@ async fn death_valley_monsters_are_stored_and_switched_on() {
         DEATH_VALLEY_MONSTERS.len() * VALUES_PER_ROW
     );
     // The approval table's rows (§6): Treant 60004 by the rule (level 60 + 4), Wyvern 20007 a boss
-    // without a quest (88 + 5), Santa Claus 62001 seasonal (no experience, no gold).
+    // without a quest (88 + 5), Santa Claus 62001 seasonal (no experience, no gold). Their health is the rule's
+    // + 20 %, cut (K325, PN 10.0.0: content 0551): 16,786 and 269,149 before. Since content 9009 (K357): Treant's
+    // level, HP and MP are the recording's of 2026-12-25 (49, 4128), its attack and defence and Santa's HP,
+    // attack and defence the family estimates of K355 (Santa's HP with the + 20 %); experience and money keep
+    // the rule's; Wyvern's HP waits for a recording (K357 (2)).
     let row = |id: i32| {
         let s = c.npc_stats.get(NpcId(id)).unwrap();
         (
@@ -463,9 +500,9 @@ async fn death_valley_monsters_are_stored_and_switched_on() {
             s.money_amount(),
         )
     };
-    assert_eq!(row(60004), (64, 16_786, 1409, 470, 5858.0, Some(1763)));
-    assert_eq!(row(20007), (93, 269_149, 3089, 678, 93_933.0, Some(2562)));
-    assert_eq!(row(62001), (64, 16_786, 1409, 470, 0.0, Some(0)));
+    assert_eq!(row(60004), (49, 4128, 644, 377, 5858.0, Some(1763)));
+    assert_eq!(row(20007), (93, 322_978, 3089, 678, 93_933.0, Some(2562)));
+    assert_eq!(row(62001), (64, 35_583, 1386, 481, 0.0, Some(0)));
 }
 
 /// The 46 rows of `content.npc_swing_skill`: (monster, skill, percent of the swings).

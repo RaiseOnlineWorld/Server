@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_id AS \"item_id!\", amount AS \"amount!\" FROM game.economy_log\n               WHERE character_id = $1 AND reason = $2 AND item_id IS NOT NULL AND amount > 0\n               ORDER BY occurred_at DESC, log_id DESC LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.economy_log",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "amount!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.economy_log",
+            "name": "amount"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "ba427df8e5b2b5b1044fc51d2098a4039907b697cefb14ea0b795f9cc42933f0"
+}

@@ -11,6 +11,7 @@ use crate::item::{Inventory, TxnId};
 use crate::movement::SpeedModifiers;
 use crate::unit::Unit;
 use crate::world::ChannelNo;
+use crate::world::ranking::RankingPeriodId;
 use glam::Vec3;
 use jiff::Timestamp;
 use ro_content::{Content, Nation, PlayerClass, Race};
@@ -205,6 +206,8 @@ impl Player {
             gold: Gold(row.gold),
             appearance: row.appearance.clone(),
             zone: ZoneId(row.zone_id),
+            // the instance sets it for a member of a room, as the channel
+            room: None,
             // the instance that takes the player sets its own channel at entry
             channel: ChannelNo::FIRST.get(),
             // the entry sets the configured one
@@ -222,7 +225,10 @@ impl Player {
             combat: combat_of(&derived),
             derived,
             titles: Vec::new(),
+            king_title: None,
+            king_title_used: None,
             external,
+            area_rates: crate::gain::AreaRates::default(),
             gear_expires_at: None,
             weight: Weight {
                 carried: carried_weight,
@@ -230,6 +236,7 @@ impl Player {
             },
             loyalty: row.loyalty,
             loyalty_monthly: row.loyalty_monthly,
+            loyalty_period: row.loyalty_period.map(RankingPeriodId),
             awake_level: row.awake_level,
             action_points: row.action_points,
             verify_rank: row.verify_rank,
@@ -246,6 +253,8 @@ impl Player {
             },
             animals: crate::animal::Animals::of_stored(&entry.animals),
             helper: crate::helper::HelperTime::from_stored(&entry.helper),
+            sign_ins: crate::daily::sign_in::SignIns::from_stored(&entry.sign_ins),
+            bingo: crate::daily::bingo::BingoCards::from_stored(&entry.bingo),
             professions: crate::craft::Professions::from_stored(&entry.professions),
             repair: RepairAlerts::default(),
             inventory,
@@ -262,6 +271,7 @@ impl Player {
                 &content.quests,
             ),
             skill_unlocks: crate::quest::unlocks::SkillUnlocks::default(),
+            rewards: crate::reward::ledger::RewardLedger::default(),
             session: entry.session,
             game_total_seconds: row.game_total_seconds,
             logged_out_at: row.logged_out_at,
@@ -277,6 +287,7 @@ impl Player {
             points: super::points::PointLedger::stored(row.loyalty, row.loyalty_monthly),
             trading: false,
             party: None,
+            detached: false,
             clan: None,
             clan_bonuses: super::stats::ClanBonuses::default(),
             stall_preview: Vec::new(),
@@ -426,13 +437,30 @@ impl Player {
 
     /// What a save writes (spec 11.4): the state as loaded plus the changes of this entry. Items
     /// and gold are not part of it: only item transactions write them.
+    ///
+    /// Inside a room the place is the one the character came from (Phase 7 Task 4a): the stored zone never
+    /// points into a room, so a lost room never locks a character out of the game.
     pub fn snapshot(&self) -> CharacterSnapshot {
+        let (zone, channel, position, rotation_yaw) = match &self.room {
+            Some(seat) => (
+                seat.home.zone,
+                seat.home.channel.map(ChannelNo::get),
+                seat.home.place.position,
+                seat.home.place.rotation_yaw,
+            ),
+            None => (
+                self.zone,
+                Some(self.channel),
+                self.unit.position,
+                self.unit.yaw_deg,
+            ),
+        };
         CharacterSnapshot {
             id: self.character,
-            zone_id: self.zone.0,
-            channel: Some(self.channel),
-            position: self.unit.position,
-            rotation_yaw: self.unit.yaw_deg,
+            zone_id: zone.0,
+            channel,
+            position,
+            rotation_yaw,
             level: self.level,
             experience: self.exp.0,
             health: self.saved_health(),
@@ -476,6 +504,20 @@ impl Player {
             helper: self.helper.save(),
             auto_loot: self.auto_loot.save(),
             quests: self.quests.save(),
+            // The battle points of rewards come with the points: [`Self::settle_point_rewards`].
+            settled_rewards: self.rewards.settled_by_a_save(false),
+        }
+    }
+
+    /// Puts the points `taken` for it into `snapshot`, with the rewards whose battle points are among them.
+    pub(crate) fn settle_point_rewards(
+        &self,
+        snapshot: &mut CharacterSnapshot,
+        taken: Option<ro_db::PointDelta>,
+    ) {
+        snapshot.points = taken;
+        if taken.is_some() {
+            snapshot.settled_rewards = self.rewards.settled_by_a_save(true);
         }
     }
 

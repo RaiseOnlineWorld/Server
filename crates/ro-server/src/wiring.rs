@@ -2,19 +2,20 @@
 //! ([`LoginGateway`]) and the side services ([`SessionDirectory`]), the admin views and the
 //! `shutdown` command, and the start of the game in the boot order of plan Task 34:
 //!
-//! game-server rows (K116) → content → quest scripts → persistence writer → World → (every listener bound, admin
-//! API) → the instances of the zones the zone endpoints serve → zone endpoints → side services →
-//! login API last, so no login is served before World and the instances run. Every address and
+//! game-server rows (K116) → content → quest scripts → event scripts → persistence writer → the rooms of the
+//! last run released → World → (every listener bound, admin API) → the instances of the zones the zone
+//! endpoints serve → the events of the last run ended or resumed → the rankings → zone endpoints → side services → login API
+//! last, so no login is served before World and the instances run. Every address and
 //! port comes from the game-server rows ([`crate::network`]).
 //!
 //! Every listener is bound before any instance starts, so a taken port (a Node server still
 //! running, K38) stops the boot before anything serves; the error names the service and the port
 //! ([`BootError::Listen`]).
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::net::SocketAddr;
 use std::num::NonZeroUsize;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use crate::dev_commands::{DEV_SEND_POSITION, register_dev_commands};
@@ -26,26 +27,38 @@ use ro_admin::{AdminError, AdminEvent, AdminHandle, CommandRegistry, LogTail, Vi
 use ro_content::{Content, ContentHandle};
 use ro_db::moderation::PgModeration;
 use ro_db::{
-    CharacterRepo, CharacterRow, PasswordHasher, PgAccountRepo, PgCharacterRepo, PgItemRepo,
-    PgPool, PgServerSettings, ServerSettingsRepo,
+    CharacterRepo, CharacterRow, HuntingRaceRepo, LuckyDrawRepo, PasswordHasher, PgAccountRepo,
+    PgCharacterRepo, PgItemRepo, PgPool, PgServerSettings, ServerSettingsRepo,
 };
+use ro_game::event::dungeon::desk::{
+    DungeonDeps, DungeonRules, dungeon_prices, spawn_dungeon_desk,
+};
+use ro_game::event::dungeon::parties::{WorldParties, spawn_party_watch};
+use ro_game::event::dungeon::port::{ClanRooms, DungeonInput};
 use ro_game::gm::GmContext;
-use ro_game::instance::{
-    InstanceDef, InstanceDeps, InstanceHandle, InstanceId, InstanceInput, ItemDeps, WorldNotifier,
-    spawn_zone_instance,
-};
+use ro_game::instance::{InstanceDef, InstanceHandle, InstanceId, InstanceInput};
 use ro_game::item::CsprngSerials;
 use ro_game::item::service::spawn_seal_desk;
 use ro_game::moderation::report::{PgReportStore, spawn_reports};
 use ro_game::movement::{MovementConfig, SpeedCheckConfig};
-use ro_game::nav::AlwaysWalkable;
 use ro_game::persist::{PersistHandle, spawn_writer_with};
+use ro_game::player::points::PointCalendar;
 use ro_game::player::tcp_out::{ServerEvents, SocialPorts};
+use ro_game::reward::desk::spawn_reward_desk;
 use ro_game::server_zone::ServerZone;
+use ro_game::world::event::runs::PgRunLedger;
+use ro_game::world::event::schedule::EventZone;
+use ro_game::world::event::service::{EventDeps, EventDirectorHandle, EventService};
+use ro_game::world::event::{
+    PgRoomLedger, ReleasedRooms, RoomKeeper, RoomLedger, release_rooms_of_last_run,
+};
+use ro_game::world::ranking::ledger::PgRankingLedger;
+use ro_game::world::ranking::period::SeasonRule;
+use ro_game::world::ranking::service::{RankingDeps, RankingHandle, RankingService};
 use ro_game::world::{
     ChannelEntry, ChannelKey, ChannelNo, ChannelOpen, EndpointId, Presence, PresenceUpdate,
-    SessionAccount, TransferPort, WorldDeps, WorldError, WorldHandle, WorldTransfers, channel_name,
-    spawn_world_with,
+    RoomDeps, RoomLimits, SessionAccount, TransferPort, WorldDeps, WorldError, WorldHandle,
+    WorldTransfers, channel_name, spawn_world_with_rooms,
 };
 use ro_game::zone::world_actors::ZoneSetup;
 use ro_game::zone::{
@@ -67,14 +80,23 @@ use serde_json::json;
 use tokio::sync::{broadcast, watch};
 
 use crate::boot::{BootError, BootStep, Pools};
+use crate::bosses::ClanBosses;
 use crate::chat_directory::PeerChatDirectory;
 use crate::config::{Config, Mode};
+use crate::event_scripts::{EVENT_RELOAD_COMMAND, event_reload_handler, load_event_scripts};
 use crate::game_server_admin::register_game_server_admin;
+use crate::games::{Games, GamesDesk};
+use crate::kings::Kings;
 use crate::logging::subsystem;
 use crate::logging::wire::start_wire_log;
 use crate::marketplace;
 use crate::moderation::{self, ChatPresence, Moderation};
-use crate::network::{Network, channel_capacities, check_channel_wire_numbers};
+use crate::network::{
+    Network, channel_capacities, check_channel_wire_numbers, check_lone_channels,
+};
+use crate::rooms::{
+    InstanceFactory, ServerRooms, closed_events, room_channels, room_endpoints, room_zones,
+};
 use crate::shutdown::{ShutdownLatch, StopCause};
 use crate::social_services::{self, SocialServices};
 use crate::tasks::{GameTask, WatchedTask};
@@ -527,7 +549,14 @@ pub(crate) struct Game {
     pub world_task: WatchedTask,
     pub writer_task: WatchedTask,
     pub persist: PersistHandle,
+    /// The channels; the open rooms are World's ([`WorldHandle::stop_rooms`]).
     pub instances: Vec<InstanceHandle>,
+    /// Opens the rooms and keeps their records (Phase 7 Task 4a).
+    pub rooms: Arc<RoomKeeper>,
+    /// The event service (Phase 7 Task 5).
+    pub events: EventDirectorHandle,
+    /// Writes what World reports about rooms.
+    pub rooms_task: tokio::task::JoinHandle<()>,
     pub endpoint_tasks: Vec<WatchedTask>,
     /// The owners of clans, market and friends.
     pub services: SocialServices,
@@ -557,6 +586,28 @@ impl Game {
     }
 }
 
+/// The zone the event calendar counts in (`game.server_settings`, K64); without a row Turkish time.
+///
+/// # Errors
+/// [`BootError::Config`] for a zone without a fixed offset: every start would be at a wrong hour.
+async fn event_zone(pool: &PgPool) -> Result<EventZone, BootError> {
+    let stored = PgServerSettings::new(pool.clone())
+        .get(EVENT_TIME_ZONE)
+        .await?;
+    EventZone::parse(stored.as_deref().unwrap_or(TURKISH_TIME))
+        .map_err(|error| BootError::Config(error.to_string()))
+}
+
+/// When a season of the battle points ends: with the month of the action points ([`PointCalendar`]).
+fn season_rule(zone: EventZone) -> Result<SeasonRule, BootError> {
+    let calendar = PointCalendar::default();
+    u8::try_from(calendar.reset_day_of_month)
+        .ok()
+        .zip(u16::try_from(calendar.reset_minute_utc).ok())
+        .and_then(|(day, minute)| SeasonRule::new(day, minute, zone))
+        .ok_or_else(|| BootError::Config("the end of a season is no day of a month".to_owned()))
+}
+
 /// One instance to start: a channel of a zone on an endpoint.
 #[derive(Debug)]
 pub struct PlannedInstance {
@@ -574,8 +625,9 @@ pub struct PlannedInstance {
     pub capacity: u32,
 }
 
-/// The instances of the game-server rows: one per channel row, with the row's channel number
-/// (World takes it from here, never from the registration order), in zone-then-channel order.
+/// The instances of the game-server rows: one per channel row, with the row's channel number (World takes
+/// it from here, never from the registration order), in zone-then-channel order. A zone whose instances
+/// are rooms has none ([`crate::rooms`]).
 /// A channel whose wire zone number (`zone + channel - 1`) is the number of another zone of the
 /// content is refused (K119 (1); `validate_network` refuses the collisions among the rows), and so
 /// is a zone the content cannot open: no definition, no default level (`content.zone_map`), or a
@@ -597,10 +649,16 @@ pub fn plan_instances(
     .map_err(BootError::Config)?;
     check_channel_wire_numbers(network, |zone| content.zones.definition(zone).is_some())
         .map_err(BootError::Config)?;
+    let rooms = room_zones(content);
+    check_lone_channels(network, |zone| rooms.contains(&zone)).map_err(BootError::Config)?;
     let mut plans = Vec::new();
     let mut next_id: u32 = 0;
     for planned in &network.channels {
         let (zone, channel) = (planned.zone, u32::from(planned.channel));
+        if rooms.contains(&zone) {
+            // The row names the endpoint of the zone's rooms ([`crate::rooms`]); no channel is opened.
+            continue;
+        }
         let number = ChannelNo::new(planned.channel)
             .ok_or_else(|| BootError::Config(format!("zone {} has a channel 0", zone.0)))?;
         let key = ChannelKey::new(zone, number);
@@ -741,6 +799,10 @@ fn stop_instances(instances: &[InstanceHandle]) {
     }
 }
 
+/// The key of `game.server_settings` for the zone of the event calendar.
+const EVENT_TIME_ZONE: &str = "event_time_zone";
+/// Turkish time, UTC+3 without summer time; the sign of these names is turned round.
+const TURKISH_TIME: &str = "Etc/GMT-3";
 /// The `game.server_settings` key of K55: whether the developer test shop is open.
 const TEST_SHOP_OPEN: &str = "test_shop_open";
 
@@ -783,6 +845,11 @@ pub(crate) async fn start_game(
         "quest scripts checked"
     );
     step(steps, BootStep::QuestScripts);
+    // Before anything serves (Phase 7 Task 6): a broken script file stops the boot with its line.
+    let (event_desk, event_scripts) =
+        load_event_scripts(cfg.event_scripts_dir.clone(), &snapshot, Arc::clone(&clock))
+            .await
+            .map_err(BootError::EventScripts)?;
     // Its start items' and its mount or pet entries' ends follow the server's clock (P9-326).
     let characters = Arc::new(PgCharacterRepo::with_clock(
         pool.clone(),
@@ -824,15 +891,33 @@ pub(crate) async fn start_game(
     );
     step(steps, BootStep::Persistence);
 
-    // The party rules of the settings (`[party]`, P9-294).
-    let spawned = spawn_world_with(
+    // No room outlives its server: the ones of the last run are ended and their players released before
+    // anybody can log in (Phase 7 Task 4a, D7). Who had paid and never arrived gets its entry or key back
+    // (Task 10).
+    let dungeon_rules = DungeonRules::of(&snapshot.event_settings);
+    let charges = ro_db::DungeonCharges::new(dungeon_prices(&snapshot, &dungeon_rules));
+    let room_ledger: Arc<dyn RoomLedger> = Arc::new(PgRoomLedger::new(pool.clone(), charges));
+    let released = release_rooms_of_last_run(&*room_ledger, &*clock).await?;
+    if released != ReleasedRooms::default() {
+        tracing::warn!(
+            target: subsystem::BOOT,
+            ?released,
+            "rooms of the last run ended; their players are back at their old places"
+        );
+    }
+    let (spawned, room_notices) = spawn_world_with_rooms(
         cfg.world,
         WorldDeps {
             clock: Arc::clone(&clock),
             rng: csprng()?,
             characters: Arc::clone(&characters),
         },
+        // The party rules of the settings (`[party]`, P9-294).
         cfg.party.rules(),
+        RoomDeps {
+            limits: RoomLimits::of(&snapshot.event_settings),
+            ledger: Arc::clone(&room_ledger),
+        },
     );
     let world = spawned.handle;
     step(steps, BootStep::World);
@@ -904,6 +989,7 @@ pub(crate) async fn start_game(
         }
     }
     let social_ports = social_ports(&social, &network.clan_host)?;
+    let clan_sockets = social.clans();
     let companions = services.connect(social_services::Sockets {
         world: &world,
         social: &social,
@@ -944,6 +1030,10 @@ pub(crate) async fn start_game(
             // Phase 6 Task 19: the players' reports about chat; the task ends with the instances.
             .with_reports(spawn_reports(PgReportStore::new(pool.clone())).0),
     );
+    // The event service answers from the end of its boot on (Phase 7 Task 5); a command that comes earlier
+    // waits.
+    let (event_commands, event_inbox) = EventDirectorHandle::channel();
+    let (rankings, ranking_inbox) = RankingHandle::channel();
     // The GM commands of both carriers (Phase 2 Task 29): the admin API's and the GM panel's go
     // through one context.
     let gm_notices = spawn_gm_notices(social.notices());
@@ -953,6 +1043,7 @@ pub(crate) async fn start_game(
         development: cfg.mode == Mode::Development,
         // A global notice (the panel's and the admin API's) goes to every verified clan socket.
         notices: Some(gm_notices.clone()),
+        events: Some(event_commands.clone()),
     };
     let mut registry = CommandRegistry::new();
     register_admin(
@@ -971,6 +1062,16 @@ pub(crate) async fn start_game(
         Arc::new(PgAccountRepo::new(pool.clone())),
         admin.config.bind,
     )? {
+        crate::admin_commands::events::register_event_commands(&mut registry, &event_commands)?;
+        crate::admin_commands::ranking::register_ranking_commands(&mut registry, &rankings)?;
+        crate::admin_commands::dungeons::register_dungeon_commands(
+            &mut registry,
+            &ro_db::DungeonEntryRepo::new(pool.clone()),
+        )?;
+        registry.register(
+            EVENT_RELOAD_COMMAND,
+            event_reload_handler(event_desk, event_commands.clone()),
+        )?;
         // Phase 4 Task 28: Cash of an account, online or not (Cash is not kept in memory).
         // Phase 6 Task 19: a GM punishes and pardons.
         let desk = Moderation::new(
@@ -1050,63 +1151,47 @@ pub(crate) async fn start_game(
     // One desk for every channel: the count of wrong protection passwords is the account's (Phase 4
     // Task 11c). Its own two permits keep a flood of them away from the logins' hashing.
     let seal_desk = spawn_seal_desk(PasswordHasher::new(SEAL_PERMITS), Arc::clone(&clock));
+    // Reads what waits for the players, off the ticks (Phase 7 Task 7).
+    let rewards = spawn_reward_desk(Arc::new(ro_db::PgPendingRewardRepo::new(pool.clone())));
+    let factory = Arc::new(InstanceFactory {
+        config: instance_config,
+        clock: Arc::clone(&clock),
+        closed: spawned.instance_closed.clone(),
+        session,
+        persist: persist.clone(),
+        save_interval,
+        gold_carry_cap: snapshot.mechanics.gold_carry_cap(),
+        pending_deadline: Duration::from_secs(cfg.persistence.drain_deadline_s.get()),
+        test_shop_open,
+        helper_every_channel: cfg.items.helper_every_channel,
+        permissive_equip: cfg.items.permissive_equip,
+        seal_desk,
+        shop_key: shop_key.clone(),
+        rewards,
+        interest: cfg.interest.clone(),
+        gm_forward,
+        gm_notices,
+        npc: cfg.npc,
+        quest_scripts,
+        // The quest rules of the settings (`[quest]`, P9-294; `[quest_wheel]` and `daily_reset_minute_utc`,
+        // P9-355).
+        quest: cfg.quest_settings(),
+    });
+    let last_channel = plans
+        .iter()
+        .map(|plan| plan.id)
+        .max()
+        .unwrap_or(InstanceId(0));
     let mut instances: Vec<InstanceHandle> = Vec::new();
     for plan in plans {
-        let deps = InstanceDeps {
-            config: instance_config,
-            clock: Arc::clone(&clock),
-            nav: Arc::new(AlwaysWalkable),
-            systems: Vec::new(),
-            world: WorldNotifier::new(spawned.instance_closed.clone()),
-            session: session.clone(),
-            persist: persist.clone(),
-            save_interval,
-            // The landing spot of a town return (Task 25); not a secret, the boot CSPRNG serves.
-            rng: csprng()?,
-            items: ItemDeps {
-                // Item serials are random 63-bit numbers from a CSPRNG (K58).
-                serials: Some(Box::new(CsprngSerials::new(csprng()?))),
-                // `GoldCarryCap` of `content.mechanic_setting` (D-7), never a literal. Read once
-                // here: a content reload (`ContentHandle::replace`) does not reach the cap of a
-                // running instance, so a changed cap needs a restart.
-                gold_carry_cap: snapshot.mechanics.gold_carry_cap(),
-                pending_deadline: Duration::from_secs(cfg.persistence.drain_deadline_s.get()),
-                test_shop_open,
-                helper_every_channel: cfg.items.helper_every_channel,
-                // `[items] permissive_equip` (K102, D-3): false in production.
-                permissive_equip: cfg.items.permissive_equip,
-                seal_desk: Some(seal_desk.clone()),
-                shop_key: Some(shop_key.clone()),
-            },
-        };
         let zone = plan.def.zone;
         let name = plan.def.name.clone();
         let (entry, capacity) = (plan.entry, plan.capacity);
-        let followed = match quest_scripts.host() {
-            Ok(followed) => followed,
-            Err(e) => {
-                stop_instances(&instances);
-                return Err(e.into());
-            }
-        };
-        let handle = match spawn_zone_instance(
-            plan.id,
-            plan.def,
-            deps,
-            plan.setup,
-            Some(&cfg.interest),
-            Some(gm_forward.clone()),
-            Some(gm_notices.clone()),
-            // The level's NPCs are populated before the first tick (Phase 3 Task 18).
-            Some(cfg.npc),
-            Some(followed),
-            // The quest rules of the settings (`[quest]`, P9-294).
-            Some(cfg.quest.settings()),
-        ) {
+        let handle = match factory.start(plan.id, plan.def, plan.setup) {
             Ok(handle) => handle,
             Err(e) => {
                 stop_instances(&instances);
-                return Err(e.into());
+                return Err(e);
             }
         };
         instances.push(handle.clone());
@@ -1131,6 +1216,142 @@ pub(crate) async fn start_game(
             "instance {name} running"
         );
     }
+    // The rooms of events and dungeons (Phase 7 Task 4a): opened while the server runs, at the endpoints
+    // of their zones.
+    let room_zones_here = room_zones(&snapshot);
+    let room_endpoints = room_endpoints(network, &room_zones_here);
+    let room_channels = room_channels(network, &room_zones_here);
+    let mut closed = BTreeSet::new();
+    for (event, why) in closed_events(&snapshot, &room_endpoints) {
+        closed.insert(event.id);
+        tracing::warn!(
+            target: subsystem::BOOT,
+            event_id = event.id.0,
+            event = %event.code,
+            "the event stays off: {}",
+            why.as_str()
+        );
+    }
+    let dungeon_desk = Arc::new(OnceLock::new());
+    let rooms = RoomKeeper::new(
+        world.clone(),
+        room_ledger,
+        Arc::new(
+            ServerRooms::new(
+                factory,
+                Arc::clone(&snapshot),
+                room_endpoints,
+                announced.clone(),
+                (cfg.instance.npc_actor_ids, cfg.instance.spawned_actor_ids),
+                last_channel,
+                Arc::clone(&dungeon_desk),
+            )
+            .with_channels(room_channels),
+        ),
+        Arc::clone(&clock),
+    );
+    let rooms_task = tokio::spawn(Arc::clone(&rooms).serve(room_notices));
+    // The dungeons (Phase 7 Task 10).
+    let (clan_rooms, shown_rooms) = tokio::sync::watch::channel(ClanRooms::new());
+    let desk = spawn_dungeon_desk(DungeonDeps {
+        world: world.clone(),
+        keeper: Arc::clone(&rooms),
+        content: Arc::clone(&snapshot),
+        entries: Arc::new(ro_db::DungeonEntryRepo::new(pool.clone())),
+        groups: Arc::new(WorldParties(world.clone())),
+        clock: Arc::clone(&clock),
+        rng: csprng()?,
+        rules: dungeon_rules,
+        clan_rooms,
+    });
+    // The boss of the clans (Task 11c).
+    let bosses = ClanBosses {
+        clans: services.clans(),
+        world: world.clone(),
+        desk: desk.clone(),
+        rooms: shown_rooms,
+    };
+    clan_sockets.open_bosses(Arc::new(bosses.clone()));
+    if let Some(changes) = services.take_clan_changes() {
+        tokio::spawn(bosses.follow(clan_sockets.clone(), changes));
+    }
+    for instance in &instances {
+        let connect = InstanceInput::Dungeon(Box::new(DungeonInput::Connect(desk.clone())));
+        if instance.tx.send(connect).await.is_err() {
+            tracing::warn!(
+                instance_id = instance.id.0,
+                "instance ended before the dungeon desk began"
+            );
+        }
+    }
+    // Ends with World.
+    spawn_party_watch(&world, desk.clone());
+    // A room is opened by the desk itself, so it is there before the first one.
+    let _ = dungeon_desk.set(desk);
+    // The lucky draw and the spin board on the clan sockets (Phase 7 Tasks 28 and 30b).
+    let games = Arc::new(Games::new(
+        world.clone(),
+        Arc::clone(&snapshot),
+        pool,
+        Arc::clone(&clock),
+        csprng()?,
+    ));
+    let (lucky_news, lucky_heard) = tokio::sync::mpsc::unbounded_channel();
+    clan_sockets.open_games(Arc::new(GamesDesk(Arc::clone(&games))));
+    clan_sockets.open_kings(Arc::new(Kings(rankings.clone())));
+    tokio::spawn(crate::games::spread(games, clan_sockets, lucky_heard));
+    // The events (Phase 7 Task 5): what the last run of the server left is ended or goes on here, before the
+    // endpoints and the login API serve anybody.
+    let zone = event_zone(pool).await?;
+    let events = EventService::boot(
+        EventDeps {
+            world: world.clone(),
+            rooms: Arc::clone(&rooms),
+            runs: Arc::new(PgRunLedger::new(pool.clone())),
+            content: Arc::clone(&snapshot),
+            clock: Arc::clone(&clock),
+            rng: csprng()?,
+            lucky: Arc::new(LuckyDrawRepo::new(pool.clone())),
+            hunts: Arc::new(HuntingRaceRepo::new(pool.clone())),
+            lucky_news: Some(lucky_news),
+            seeds: csprng()?,
+            scripts: event_scripts,
+            zone,
+            closed,
+        },
+        event_inbox,
+    )
+    .await
+    .inspect_err(|_| stop_instances(&instances))?;
+    let events_task = tokio::spawn(events.run());
+    tokio::spawn(async move {
+        // The players go on without events; the operator has to know.
+        if let Err(error) = events_task.await {
+            tracing::error!(target: subsystem::BOOT, %error, "event service failed: no event starts or ends until a restart");
+        }
+    });
+    // The rankings (Phase 7 Task 25): a season whose end passed is closed here, before anybody plays. A season
+    // ends with the month of the action points, on the 1st at 22:00 Turkish time (K247 (4)).
+    let ranking_service = RankingService::boot(
+        RankingDeps {
+            halls: Arc::new(world.clone()),
+            ledger: Arc::new(PgRankingLedger::new(pool.clone())),
+            clans: Arc::new(services.clans()),
+            content: Arc::clone(&snapshot),
+            clock: Arc::clone(&clock),
+            rule: Some(season_rule(zone)?),
+        },
+        ranking_inbox,
+    )
+    .await
+    .inspect_err(|_| stop_instances(&instances))?;
+    let ranking_task = tokio::spawn(ranking_service.run());
+    tokio::spawn(async move {
+        // The players go on without titles; the operator has to know.
+        if let Err(error) = ranking_task.await {
+            tracing::error!(target: subsystem::BOOT, %error, "ranking service failed: no titles change until a restart");
+        }
+    });
     step(steps, BootStep::Instances);
 
     let mut endpoint_tasks = Vec::new();
@@ -1217,6 +1438,9 @@ pub(crate) async fn start_game(
         writer_task: WatchedTask::new(GameTask::PersistenceWriter, writer_task),
         persist,
         instances,
+        rooms,
+        events: event_commands,
+        rooms_task,
         endpoint_tasks,
         services,
         social_task,

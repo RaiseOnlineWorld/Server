@@ -8,7 +8,6 @@ use std::sync::{Arc, Mutex};
 use glam::Vec3;
 use ro_content::{LevelActor, MechanicKey};
 use ro_game::instance::LootRpc;
-use ro_net_ue::NetGuid;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::udp;
 use ro_protocol::ue::ObjectRef;
@@ -67,15 +66,10 @@ const MERCHANT_AT: Vec3 = Vec3::new(VIEWER.x, VIEWER.y + 2000.0, VIEWER.z);
 
 /// The reference of the level actor `name` in the instance's NetGUID cache.
 fn level_npc(h: &Harness, name: &str) -> ObjectRef {
-    let cache = h.instance.zone().unwrap().netguids();
-    let guid = (1..=100_000u64)
-        .map(NetGuid)
-        .find(|guid| {
-            cache
-                .lookup(*guid)
-                .and_then(|object| object.path.as_ref())
-                .is_some_and(|path| path.name.to_text().ok().as_deref() == Some(name))
-        })
+    // Its NetGUID: a dynamic one where the build spawns the level's NPCs (client 17.0.0).
+    let zone = h.instance.zone().unwrap();
+    let guid = zone
+        .level_actor_guid(name)
         .unwrap_or_else(|| panic!("{name} is not in the cache"));
     ObjectRef::new(guid.0)
 }

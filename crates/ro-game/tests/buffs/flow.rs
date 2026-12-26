@@ -638,6 +638,54 @@ fn death_removes_slots_and_non_saved_buffs() {
     assert!(b.w.unit(monster).buffs.is_empty());
 }
 
+/// K352 (2), the user's official play: at a death every buff and debuff of a skill ends, while the buff of a
+/// consumed item (a scroll, a potion) goes on after the respawn with its time; a pending saved buff of an item
+/// stays pending too. Which buffs are an item's is the save's rule (`buff::saved::item_buff`, K158). How the
+/// client is told at the death (the s2c 0x11 ends) still waits for a capture of a death with buffs.
+#[test]
+fn a_death_ends_the_skill_buffs_and_keeps_the_item_buffs() {
+    let mut b = Buffs::new();
+    b.cast(skills::SHELTER);
+    let me = b.me();
+    b.land(me, skills::STRENGTH_SCROLL);
+    b.land(me, skills::STUN_47);
+    assert_eq!(b.unit().buffs.len(), 3, "vacuum guard: three entries");
+    let scroll_ends = b
+        .unit()
+        .buffs
+        .iter()
+        .find(|buff| buff.magic == MagicId(skills::STRENGTH_SCROLL))
+        .map(|buff| buff.ends_at)
+        .unwrap();
+    {
+        let player = b.w.instance.player_mut(b.p).unwrap();
+        player.restore = vec![
+            ro_game::buff::Pending {
+                magic: MagicId(skills::STRENGTH_SCROLL),
+                left: Duration::from_secs(300),
+            },
+            ro_game::buff::Pending {
+                magic: MagicId(skills::CHOSEN),
+                left: Duration::from_secs(300),
+            },
+        ];
+    }
+    b.w.apply(vec![Effect::Kill {
+        unit: me,
+        killer: None,
+    }]);
+    assert!(matches!(b.unit().life, Life::Dead { .. }));
+    let left: Vec<(MagicId, Instant)> = b
+        .unit()
+        .buffs
+        .iter()
+        .map(|buff| (buff.magic, buff.ends_at))
+        .collect();
+    assert_eq!(left, [(MagicId(skills::STRENGTH_SCROLL), scroll_ends)]);
+    let pending: Vec<MagicId> = b.player().restore.iter().map(|p| p.magic).collect();
+    assert_eq!(pending, [MagicId(skills::STRENGTH_SCROLL)]);
+}
+
 /// The expiry pass costs nothing for a unit without buffs: it proposes nothing for it.
 #[test]
 fn units_without_buffs_cost_nothing_in_the_expiry_pass() {

@@ -37,13 +37,14 @@ async fn insert_groups(conn: &mut PgConnection, rows: &[SpawnGroup]) -> Result<(
     }
     sqlx::query!(
         "INSERT INTO content.spawn_group (spawn_group_code, level_path, description, channel_number, \
-             is_enabled, row_status, row_basis) \
-         SELECT * FROM UNNEST($1::text[], $2::text[], $3::text[], $4::smallint[], $5::boolean[], \
-             $6::text[], $7::text[])",
+             maximum_channel_number, is_enabled, row_status, row_basis) \
+         SELECT * FROM UNNEST($1::text[], $2::text[], $3::text[], $4::smallint[], $5::smallint[], \
+             $6::boolean[], $7::text[], $8::text[])",
         &column(rows, |r| r.spawn_group_code.clone()),
         &column(rows, |r| r.level_path.clone()),
         &column(rows, |r| r.description.clone()),
         &column(rows, |r| r.channel_number)[..] as _,
+        &column(rows, |r| r.maximum_channel_number)[..] as _,
         &column(rows, |r| r.is_enabled),
         &column(rows, |r| r.provenance.status.as_str().to_owned()),
         &column(rows, |r| r.provenance.basis.clone()),

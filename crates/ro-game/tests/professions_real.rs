@@ -1,7 +1,7 @@
 //! Fishing, crafting and dismantling as a player does them (Phase 4 Task 20 I-1): every step is a request of
-//! the client (the equip by c2s 0x29, the rest by RPC), on the rows of the real snapshot of build 2026-12-04
-//! as the server loads them. The items lie in the bag; no test puts one into a hand. `RO_TEST_DB_URL` is
-//! mandatory (heavy category, never skipped).
+//! the client (the equip by c2s 0x29, the rest by RPC), on the rows of the real snapshot of build 2026-12-17,
+//! the build the server serves (K272 (2)), as the server loads them. The items lie in the bag; no test puts
+//! one into a hand. `RO_TEST_DB_URL` is mandatory (heavy category, never skipped).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -46,7 +46,7 @@ use ro_util::{ClientBuild, Gold, ItemId, ItemSerial};
 use tokio::sync::mpsc;
 use ue_client::call;
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-17";
 /// The rod a character of level 1 with a new fishing profession uses.
 const COMMON_ROD: ItemId = ItemId(191_382_000);
 const PURSE: Gold = Gold(1_000_000_000);
@@ -384,7 +384,7 @@ async fn a_new_character_crafts_a_recipe_of_every_profession() {
         r.carry(&inputs);
         r.player_mut().weight.maximum = i32::MAX;
         let mark = r.mark();
-        r.send(&social::ServerCraftingStartParams {}, true);
+        r.send(&social::ServerCraftingStartParams::default(), true);
         r.wait(Duration::from_secs_f32(recipe.success_time_s.max(1.0)));
         let run = social::ServerRunCraftingExchangeParams {
             crafting_exchange_info: Some(asset(&recipe.asset)),

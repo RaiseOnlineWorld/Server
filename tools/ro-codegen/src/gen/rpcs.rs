@@ -426,9 +426,11 @@ fn params(m: &Model<'_>, rpc: &Rpc) -> Result<TokenStream, GenError> {
     };
     let rpc_impl = rpc_impl(m, rpc, &ty)?;
     let (debug, debug_impl) = debug_parts(&ty, &shown);
+    // Every member is a `bool` or an `Option`, so the empty call is the default: a test can write the call of a
+    // parameter one client build has and another lacks (`Server_CraftingStart` since 17.0.1) for both.
     Ok(quote! {
         #docs
-        #[derive(#debug Clone, PartialEq)]
+        #[derive(#debug Clone, Default, PartialEq)]
         pub struct #ty { #(#members)* }
         #debug_impl
 

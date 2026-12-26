@@ -159,16 +159,16 @@ DorionQuest/Chat/Vatangame/VatanGameRed,7000,not offered,"a sponsor's quest (K23
 DorionQuest/Chat/Vatangame/VatanGameYellow,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_vatangame.luau,quest.simple
 DorionQuest/Chat/WitchHatDarkBlue,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
 DorionQuest/Chat/WitchHatPink,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
-DorionQuest/Chat/Xmass/Dino,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
-DorionQuest/Chat/Xmass/HPIncreaseScroll,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
-DorionQuest/Chat/Xmass/PhysicalDefenseIncreaseScroll,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
-DorionQuest/Chat/Xmass/Puppy,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
-DorionQuest/Chat/Xmass/SnowmanHead,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
-DorionQuest/Chat/Xmass/XmasCostumBox,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
-DorionQuest/Chat/Xmass/XmasCostumBoxHelmet,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
-DorionQuest/Chat/Xmass/XmasHat,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
-DorionQuest/Chat/Xmass/XmasHealPotion,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
-DorionQuest/Chat/Xmass/XmasManaPotion,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/Dino,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/HPIncreaseScroll,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/PhysicalDefenseIncreaseScroll,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/Puppy,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/SnowmanHead,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasCostumBox,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasCostumBoxHelmet,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasHat,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasHealPotion,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasManaPotion,7000,waits for a zone,the Snowmen stand only while the New Year event runs: Phase 7 Task 6,dorion/christmas.luau,quest.simple
 DorionQuest/Chat/Yemeksepeti/YemeksepetiBlue,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
 DorionQuest/Chat/Yemeksepeti/YemeksepetiGray,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
 DorionQuest/Chat/Yemeksepeti/YemeksepetiGreen,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
@@ -694,40 +694,40 @@ LunaskarQuest2026/Toplama/Q59_4_CollectingSoothsayerRedSash,2000,not offered,dis
 LunaskarQuest2026/Toplama/Q59_6_CollectingHairII,2000,playable,,lunaskar/collect_2026.luau,quest.simple
 Narungard/100KillNarungardLunaskar,5000,not offered,disabled in the official data (K219 (3)),castle_defence_war/daily.luau,quest.simple
 Narungard/100KillNarungardProtean,5000,not offered,disabled in the official data (K219 (3)),castle_defence_war/daily.luau,quest.simple
-NarungardDungeon/85Quest/Toplama/CollectMaterials,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
-NarungardDungeon/85Quest/Toplama/DeliciousMushrooms,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
-NarungardDungeon/85Quest/Toplama/ObtainingNarunCrystal,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
-NarungardDungeon/85Quest/Toplama/ObtainingNarunDust,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
-NarungardDungeon/85Quest/Toplama/ObtainingNarunStone,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
-NarungardDungeon/Kesme/DefeatArchfiendSkull,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatBladesman,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatCaveWorm,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatChupabat,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatCobra,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatDevourer,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatDraha,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatElderSkeleton,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatFireFist,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatFrostFist,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatGiantSpider,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatGravebane,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatHellhound,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatLavaGolem,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatRedTail,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatSpiderwoman,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatVoidGolem,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Kesme/DefeatWildShroom,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
-NarungardDungeon/Toplama/ObtainBatwing,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainBlueearring,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainDragonskull,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainFlamering,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainLarva,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainQueensleg,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainRedearring,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainSkullwing,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainSpiderleg,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainVoidstones,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
-NarungardDungeon/Toplama/ObtainWildmushroom,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/CollectMaterials,19000,not offered,disabled in the official data (K219 (3)),narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/DeliciousMushrooms,19000,not offered,disabled in the official data (K219 (3)),narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/ObtainingNarunCrystal,19000,not offered,disabled in the official data (K219 (3)),narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/ObtainingNarunDust,19000,not offered,disabled in the official data (K219 (3)),narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/ObtainingNarunStone,19000,not offered,disabled in the official data (K219 (3)),narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/Kesme/DefeatArchfiendSkull,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatBladesman,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatCaveWorm,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatChupabat,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatCobra,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatDevourer,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatDraha,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatElderSkeleton,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatFireFist,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatFrostFist,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatGiantSpider,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatGravebane,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatHellhound,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatLavaGolem,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatRedTail,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatSpiderwoman,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatVoidGolem,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatWildShroom,19000,not offered,disabled in the official data (K219 (3)),narun_tower/kill.luau,quest.simple
+NarungardDungeon/Toplama/ObtainBatwing,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainBlueearring,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainDragonskull,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainFlamering,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainLarva,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainQueensleg,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainRedearring,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainSkullwing,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainSpiderleg,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainVoidstones,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainWildmushroom,19000,not offered,disabled in the official data (K219 (3)),narun_tower/collect.luau,quest.simple
 ProteanKQuest/NewQuest/Chat/ForThePeaceOfTheKingdom,1000,not offered,disabled in the official data (K219 (3)),protean/talk.luau,quest.simple
 ProteanKQuest/NewQuest/Kesme/AssistingToEliminateOrcs,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
 ProteanKQuest/NewQuest/Kesme/BarbariansOfExile,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple

@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.character_event_room AS c\n               USING game.event_room_run AS r, game.character AS p\n               WHERE c.character_id = $1 AND c.event_room_run_id = $2 AND c.arrived_at IS NULL\n                 AND r.event_room_run_id = c.event_room_run_id AND p.character_id = c.character_id\n               RETURNING r.zone_id, p.account_id, c.entry_charge, c.charge_day, c.charge_item_id, c.charge_item_count",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.event_room_run",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "entry_charge",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_room",
+            "name": "entry_charge"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "charge_day",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_room",
+            "name": "charge_day"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "charge_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_room",
+            "name": "charge_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "charge_item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_room",
+            "name": "charge_item_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "2557d4be42dbf797d591006d4a2a15041d78e32a3ad19c56cb19951cf02cf716"
+}

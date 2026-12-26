@@ -72,6 +72,10 @@ pub enum BootError {
     /// The zlib self-check failed.
     #[error("zlib self-check failed: {0}")]
     Zlib(#[from] ZlibError),
+    /// The event scripts could not be loaded: a broken file, or an event that is not registered exactly once
+    /// (`docs/tools/event-scripts.md`).
+    #[error("event scripts: {0}")]
+    EventScripts(ro_script::ScriptError),
     /// Database access failed.
     #[error(transparent)]
     Db(#[from] DbError),
@@ -285,6 +289,11 @@ impl Running {
     /// World.
     pub fn world(&self) -> &WorldHandle {
         &self.game.world
+    }
+
+    /// The rooms of events and dungeons (Phase 7 Task 4a).
+    pub fn rooms(&self) -> &Arc<ro_game::world::event::RoomKeeper> {
+        &self.game.rooms
     }
 
     /// The boot steps after the database checks, in the order they ran.
@@ -830,6 +839,7 @@ mod tests {
             maximum_level: 85,
             level_number: 7000,
             gate_name: String::new(),
+            player_level_cap: 0,
         })
         .build()
         .unwrap();

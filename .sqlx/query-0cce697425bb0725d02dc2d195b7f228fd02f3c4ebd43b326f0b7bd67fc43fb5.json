@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.lucky_draw_ticket AS t SET winning_group = w.prize\n                 FROM unnest($2::int8[], $3::int2[]) AS w(winner, prize)\n                 WHERE t.event_run_id = $1 AND t.character_id = w.winner",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array",
+        "Int2Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0cce697425bb0725d02dc2d195b7f228fd02f3c4ebd43b326f0b7bd67fc43fb5"
+}

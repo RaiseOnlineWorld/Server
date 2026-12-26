@@ -6,10 +6,9 @@ use ro_content::Content;
 use ro_content::fishing::{Fish, FishingArea, FishingRod};
 use ro_content::profession::level_of;
 use ro_net_ue::netguid::{Load, NetworkChecksum, ObjectPath};
-use ro_protocol::FString;
 use ro_protocol::enums::{CraftSytemType, EExternalBonusTypes, MerchantState, MmoFishingState};
 use ro_protocol::rpcs::social_system_component_c as social;
-use ro_protocol::ue::ObjectRef;
+use ro_protocol::ue::{LocalizedText, ObjectRef};
 use ro_util::ItemId;
 
 use super::bonus::DOUBLE_ROLL_MAXIMUM;
@@ -100,12 +99,37 @@ impl FishingStop {
             Self::NoRod => "Equipment Error",
             Self::RodNotUsable => "You can't use your equipment.",
             Self::RodLevel => "Equipment Level Error",
-            Self::NoBait => "bait not found",
+            // 17.0.1's text (official capture); 17.0.0's body says "bait not found"
+            Self::NoBait => "Bait not found.",
             Self::TooFar => "Player FisihingSlot Far",
             Self::BaitGone => "Bait Not found",
             Self::NoRoom => "Your Inventory is full or you have exceeded weight.",
             Self::RodBroken | Self::RodSwapped => "Your weapon is not allowed!",
         }
+    }
+}
+
+impl FishingStop {
+    /// The key of the text in the namespace [`TEXT_NAMESPACE`] (client 17.0.1 sends the text localized). Proven by
+    /// the official capture of 2026-12-25 for `PossesPlayer_Log09` (no rod) and `_Log12` (no bait), and for
+    /// [`STARTED_KEY`]; the others follow the order of the texts in the body of 17.0.0, in which these three stand
+    /// at the same places (guessed). The texts of the area's tick have no known key: `None` (guessed).
+    pub fn key(self) -> Option<&'static str> {
+        Some(match self {
+            Self::Disabled => "PossesPlayer_Log03",
+            Self::AreaFull => "PossesPlayer_Log04",
+            Self::Mounted => "PossesPlayer_Log05",
+            Self::Gathering => "PossesPlayer_Log06",
+            Self::AlreadyFishing => "PossesPlayer_Log07",
+            Self::Busy => "PossesPlayer_Log08",
+            Self::NoRod => "PossesPlayer_Log09",
+            Self::RodNotUsable => "PossesPlayer_Log10",
+            Self::RodLevel => "PossesPlayer_Log11",
+            Self::NoBait => "PossesPlayer_Log12",
+            Self::TooFar => "PossesPlayer_Log14",
+            Self::UnknownArea | Self::Failed => "PossesPlayer_Log15",
+            Self::BaitGone | Self::NoRoom | Self::RodBroken | Self::RodSwapped => return None,
+        })
     }
 }
 
@@ -119,10 +143,22 @@ impl FishingStop {
 /// The text of a slot taken.
 pub const STARTED: &str = "Start Fishing Mode";
 
-/// `Client_PossesFishMessage(MessageFish)`.
-pub fn message(text: &str) -> CraftCall {
+/// The key of [`STARTED`] (official capture of 2026-12-25).
+pub const STARTED_KEY: &str = "PossesPlayer_Log13";
+
+/// The localization namespace of the fish messages (official capture of 2026-12-25).
+pub const TEXT_NAMESPACE: &str = "MMOFishingArea";
+
+/// `Client_PossesFishMessage(MessageFish)`. The text is an `FString` up to client 17.0.0 and a localized
+/// `FText` in 17.0.1 (catalog layer of 2026-12-23): namespace [`TEXT_NAMESPACE`], `key` (empty where it is not
+/// known), the English source.
+pub fn message(key: Option<&str>, text: &str) -> CraftCall {
     CraftCall::FishMessage(social::ClientPossesFishMessageParams {
-        message_fish: Some(FString::new(text)),
+        message_fish: Some(LocalizedText::localized(
+            TEXT_NAMESPACE,
+            key.unwrap_or_default(),
+            text,
+        )),
     })
 }
 
@@ -396,6 +432,10 @@ pub fn catch_experience(
             Raised::Experience,
             content,
         )))
+        // A bonus event ([`crate::gain`]); unlike the body's own shares it may be more than the base.
+        .saturating_add(
+            i64::from(whole(base)).saturating_mul(i64::from(player.area_rates.gathering)) / 100,
+        )
         .saturating_add(i64::from(title))
         .clamp(0, MAXIMUM_EXPERIENCE);
     let doubled = is_doubled(
@@ -447,4 +487,43 @@ pub(crate) fn is_doubled(
 pub fn rod_wear(stream: &mut FRandomStream) -> i32 {
     let (least, most) = WEAR;
     stream.rand_range(least, most)
+}
+
+#[cfg(test)]
+mod key_tests {
+    use super::*;
+
+    /// The keys the official capture of 2026-12-25 shows (client 17.0.1), and that no two refusals share one.
+    #[test]
+    fn the_recorded_texts_have_their_official_keys() {
+        assert_eq!(FishingStop::NoRod.key(), Some("PossesPlayer_Log09"));
+        assert_eq!(FishingStop::NoRod.text(), "Equipment Error");
+        assert_eq!(FishingStop::NoBait.key(), Some("PossesPlayer_Log12"));
+        assert_eq!(FishingStop::NoBait.text(), "Bait not found.");
+        assert_eq!(
+            (STARTED_KEY, STARTED),
+            ("PossesPlayer_Log13", "Start Fishing Mode")
+        );
+        assert_eq!(TEXT_NAMESPACE, "MMOFishingArea");
+        let texts = [
+            FishingStop::Disabled,
+            FishingStop::AreaFull,
+            FishingStop::Mounted,
+            FishingStop::Gathering,
+            FishingStop::AlreadyFishing,
+            FishingStop::Busy,
+            FishingStop::NoRod,
+            FishingStop::RodNotUsable,
+            FishingStop::RodLevel,
+            FishingStop::NoBait,
+            FishingStop::TooFar,
+            FishingStop::Failed,
+        ];
+        let mut keys: Vec<_> = texts.iter().filter_map(|t| t.key()).collect();
+        keys.push(STARTED_KEY);
+        let all = keys.len();
+        keys.sort_unstable();
+        keys.dedup();
+        assert_eq!(keys.len(), all);
+    }
 }

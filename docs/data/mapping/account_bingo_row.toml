@@ -1,0 +1,24 @@
+target = "game.account_bingo_row"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (K309 (1))"
+origin = "BingoEventRowData"
+
+[[column]]
+target = "bingo_ticket_id"
+ty = "bigint"
+note = "game.account_bingo_ticket"
+
+[[column]]
+target = "row_number"
+ty = "smallint"
+note = "1 to 3"
+
+[[column]]
+target = "rewarded_at"
+ty = "timestamptz"
+nullable = true
+original = "RewardTime"
+status = "verified"
+basis = "RE B3: Unix seconds, not 0 = the row's reward was given"
+note = "when the row's reward was given; NULL = not yet"

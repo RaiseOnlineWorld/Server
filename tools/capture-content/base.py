@@ -14,7 +14,7 @@ DROP_LIST = "data/builds/2026-12-04/dump_ram_RATE_INFO_MONSTER.jsonl"
 POOL_LIST = "data/builds/2026-12-04/dump_ram_RATE_INFO_MONSTER_POOL.jsonl"
 POOL_MAXIMUM = 100_000_000  # up to this a display list value names a group (seed.rs, POOL_ID_MAXIMUM)
 
-FILL_RULE = re.compile(r"\brule r[45]\b")  # npc_stat.md section 7: attack from HP, defence from the level
+FILL_RULE = re.compile(r"\brule r[245]\b")  # npc_stat.md section 7: HP and attack from the level, defence from the level
 FITTED = "own fit"  # content 0111: a value fitted to recorded hits, written under its rule's name; no rule value
 TOKEN = re.compile(r"'(?:[^']|'')*'|--[^\n]*|[(),;\[\]]|[^\s(),;\[\]']+")
 
@@ -91,10 +91,24 @@ def writes_monsters(words):
                 or after(words, "UPDATE", "content.npc_stat") and ("attack_delay" in words or named_list(words)))
 
 
+def updated_npcs(words):
+    """The NPCs of an UPDATE that names them: `npc_id IN (…)`, or `WHERE npc_id = <n>` (content 0542); None when
+    it names none, which the caller refuses, as nobody can tell whether it changes a monster."""
+    at = after(words, "npc_id", "IN")
+    if at:
+        return tuples(words, at)[0][0]
+    at = after(words, "WHERE", "npc_id", "=")
+    if at and at < len(words):
+        npc = literal(words[at])
+        if isinstance(npc, int):
+            return [npc]
+    return None
+
+
 def monster_stats(migrations, ruled=None):
     """{npc: {column: (value, status)}} of the monsters: the rows that have a `damage` column.
 
-    `ruled`: a set that gets the (npc, column) whose value is only the filling rule r4 or r5."""
+    `ruled`: a set that gets the (npc, column) whose value is only the filling rule r2, r4 or r5."""
     ruled = set() if ruled is None else ruled
     values, status = collections.defaultdict(dict), {}
     for path in sorted(Path(migrations).glob("*.sql")):
@@ -104,8 +118,8 @@ def monster_stats(migrations, ruled=None):
         all_statements = statements(tokens(text))
         for words in all_statements:
             if after(words, "UPDATE", "content.npc_stat") and not writes_monsters(words):
-                at = after(words, "npc_id", "IN")
-                if not at or any(npc in values for npc in tuples(words, at)[0][0]):
+                npcs = updated_npcs(words)
+                if npcs is None or any(npc in values for npc in npcs):
                     raise InputError("%s: an UPDATE of content.npc_stat this reader does not know" % path.name)
         if not any(writes_monsters(words) for words in all_statements):
             continue  # a seed of town NPCs

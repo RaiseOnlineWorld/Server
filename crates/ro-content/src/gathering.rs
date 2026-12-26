@@ -2,15 +2,20 @@
 //! the placed nodes of the levels with their tool and drop lists (`content.map_gathering_node`,
 //! `map_gathering_node_tool`, `map_gathering_node_drop`), the operator's own drop chances
 //! (`content.gathering_item`, `gathering_item_group`; empty in the build) and the tools' bonuses of the
-//! client's game database (`content.gathering_tool_bonus`, K265 (1)).
+//! client's game database (`content.gathering_tool_bonus`, K265 (1)), and which of their items are quest items
+//! ([`quest_item`], K298 (2)).
 
-use std::collections::BTreeMap;
+mod quest_item;
+
+use std::collections::{BTreeMap, BTreeSet};
 
 use glam::Vec3;
 use ro_protocol::enums::{CraftSytemType, ItemFlag, PlayerResHpType};
 use ro_util::ItemId;
 
 use crate::Placement;
+
+pub use quest_item::quest_only_items;
 
 /// The upgrade step is the last three digits of a tool's number: `+0` … `+10` are one family (979 of 979
 /// rows: `item_grade` equals `item_id % 1000`).
@@ -177,6 +182,9 @@ pub struct GatheringRows {
     pub drops: Vec<(i32, OperatorDrop)>,
     /// The rows of `GATHERING_TOOLBONUS` (`content.gathering_tool_bonus`), by the tool's item.
     pub tool_bonuses: Vec<(ItemId, ToolBonus)>,
+    /// The quest items ([`quest_only_items`]). The loader of the table leaves it empty: they come from the
+    /// quests, recipes and shops, which `load` sets afterwards ([`GatheringTable::set_quest_items`]).
+    pub quest_items: Vec<ItemId>,
 }
 
 /// The tools, the nodes and the operator's chances.
@@ -188,6 +196,7 @@ pub struct GatheringTable {
     rules: Vec<OperatorRule>,
     drops: BTreeMap<i32, Vec<OperatorDrop>>,
     tool_bonuses: BTreeMap<ItemId, ToolBonus>,
+    quest_items: BTreeSet<ItemId>,
 }
 
 impl GatheringTable {
@@ -215,7 +224,18 @@ impl GatheringTable {
             rules: rows.rules,
             drops,
             tool_bonuses: rows.tool_bonuses.into_iter().collect(),
+            quest_items: rows.quest_items.into_iter().collect(),
         }
+    }
+
+    /// Whether `item` is a quest item: a turn gives it by a chance that can miss (K298 (2)).
+    pub fn is_quest_item(&self, item: ItemId) -> bool {
+        self.quest_items.contains(&item)
+    }
+
+    /// Takes `items` as the quest items, in place of those before.
+    pub fn set_quest_items(&mut self, items: BTreeSet<ItemId>) {
+        self.quest_items = items;
     }
 
     /// The bonus `tool` gives a turn: its own (`GATHERING_TOOLS`, the numbers the client's window shows) and,
@@ -321,11 +341,24 @@ impl GatheringTable {
 
 #[cfg(any(test, feature = "test-support"))]
 impl GatheringNode {
-    /// A node of `kind` at `at` with one turn, no tool and no condition, for the tests to fill in.
+    /// A node of `kind` at `at` with one turn, no tool and no condition, for the tests to fill in. Its Blueprint
+    /// class is the actor's name without its number, as the levels name their nodes (`Herbalism_C_1` of
+    /// `Herbalism_C`), else the name with `_C`: since client build 2026-12-17 a node is spawned from its own class
+    /// (`udp.gathering_node.placed_is_spawned`), so a node without one cannot be set up.
     pub fn bare(actor_name: &str, kind: CraftSytemType, at: Vec3) -> Self {
+        let class = match actor_name.rsplit_once('_') {
+            Some((head, number))
+                if head.ends_with("_C")
+                    && !number.is_empty()
+                    && number.bytes().all(|b| b.is_ascii_digit()) =>
+            {
+                head.to_owned()
+            }
+            _ => format!("{actor_name}_C"),
+        };
         Self {
             actor_name: actor_name.to_owned(),
-            class: String::new(),
+            class,
             placement: Placement {
                 location_cm: at,
                 rotation: crate::Rotation {
@@ -443,6 +476,26 @@ mod tests {
             },
             "vacuum guard: the same family without a row keeps its own"
         );
+    }
+
+    /// K298 (2): a quest item is one a quest asks for and nothing else uses (no recipe, no shop).
+    #[test]
+    fn a_quest_item_is_asked_for_by_a_quest_and_used_by_nothing_else() {
+        let herb = ItemId(616_500_000);
+        let potato = ItemId(650_005_020);
+        let worm = ItemId(650_007_010);
+        let ore = ItemId(650_004_010);
+        let asked = [herb, potato, worm, herb];
+        // The potato is a cooking material, the worm is sold, the ore no quest asks for.
+        let used = [potato, worm, ore];
+        let quest = quest_only_items(asked, used);
+        assert_eq!(quest, BTreeSet::from([herb]));
+        let mut table = table(Vec::new(), Vec::new());
+        assert!(!table.is_quest_item(herb), "vacuum guard: none before");
+        table.set_quest_items(quest);
+        assert!(table.is_quest_item(herb));
+        assert!(!table.is_quest_item(potato));
+        assert!(!table.is_quest_item(ore));
     }
 
     #[test]

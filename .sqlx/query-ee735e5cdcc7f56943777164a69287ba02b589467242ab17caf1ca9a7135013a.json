@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.lucky_draw_round\n             SET finished_at = TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond',\n                 result = $3, draw_method = $4, draw_seed = $5\n             WHERE event_run_id = $1 AND finished_at IS NULL AND sales_closed_at IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Int2",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ee735e5cdcc7f56943777164a69287ba02b589467242ab17caf1ca9a7135013a"
+}

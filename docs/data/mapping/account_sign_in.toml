@@ -1,0 +1,36 @@
+target = "game.account_sign_in"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (K217, K250); the count and the time are fields of the client's record"
+origin = "SDK PlayerSequentialRewards"
+
+[[column]]
+target = "account_id"
+ty = "bigint"
+note = "owner (K250: per account)"
+
+[[column]]
+target = "sign_in_event_id"
+ty = "integer"
+note = "content.sign_in_event"
+
+[[column]]
+target = "claimed_count"
+ty = "smallint"
+original = "DailyRewardIndex"
+status = "verified"
+basis = "the client shows the field as the number of gifts received (docs/phase-7/re-daily.md 7-30)"
+note = "gifts received, so also the index of the next one"
+
+[[column]]
+target = "last_claimed_day"
+ty = "integer"
+note = "game day of the last gift, in days since 1970-01-01; a day begins at 22:00 Turkish time (K219 (5)); only ever grows"
+
+[[column]]
+target = "last_claimed_at"
+ty = "timestamptz"
+original = "LastDailyRewardTime"
+status = "verified"
+basis = "the client shows the field as the date of the last gift (docs/phase-7/re-daily.md 7-30)"
+note = "when the last gift was given"

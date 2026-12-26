@@ -1,3 +1,10 @@
 npc_id,column_name,value,status,source
 70002,defense,377,observed,"K267: fitted to the 144 hits recorded on 2026-12-12 (six groups, the flat part of Superior Impact included); ro-game npc_spawn_real"
 70002,poison_resistance,147,observed,"K267: fitted to the 144 hits recorded on 2026-12-12 (six groups, the flat part of Superior Impact included); ro-game npc_spawn_real"
+40038,attack_delay,1732,guessed,"K362: the recording of 2026-12-12 (client build 2026-12-04, 29 observation(s), 1650 to 1785) wins over the older sourced value 1170"
+40039,attack_delay,2268,guessed,"K362: the recording of 2026-12-12 (client build 2026-12-04, 5 observation(s), 2205 to 2340) wins over the older sourced value 1520"
+40053,maximum_health,2700,observed,"K362: the recording of 2026-12-26 (client build 2026-12-17, 10 observation(s), 2700) wins over the older sourced value 3525"
+70002,attack_delay,2077,guessed,"K362: the recording of 2026-12-12 (client build 2026-12-04, 209 observation(s), 1590 to 2205) wins over the older sourced value 1240"
+70002,maximum_health,21200,observed,"K362: the recording of 2026-12-26 (client build 2026-12-17, 34 observation(s), 21200) wins over the older sourced value 16480"
+70002,money,1638,observed,"K362: the recording of 2026-12-12 (client build 2026-12-04, 17 observation(s), 1638) wins over the older sourced value 1613"
+70011,maximum_health,15870,observed,"K362: the recording of 2026-12-26 (client build 2026-12-17, 14 observation(s), 15870) wins over the older sourced value 13870"

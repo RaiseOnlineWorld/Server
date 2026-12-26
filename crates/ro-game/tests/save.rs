@@ -13,6 +13,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod common;
+#[path = "common/prepared.rs"]
+mod prepared;
 #[path = "magic/rows.rs"]
 #[allow(dead_code)]
 mod rows;
@@ -62,6 +64,8 @@ mod bank;
 mod barrier;
 #[path = "save/buffs.rs"]
 mod buffs;
+#[path = "save/detached.rs"]
+mod detached;
 #[path = "save/durability.rs"]
 mod durability;
 #[path = "save/packs.rs"]
@@ -228,6 +232,8 @@ struct Fixture {
     clients: std::sync::Mutex<Vec<DuplexStream>>,
     /// Kept so the notifier's channel stays open.
     closed: mpsc::Sender<InstanceClosed>,
+    /// Its instances can make items (`detached.rs`).
+    draws_serials: bool,
 }
 
 fn fixture(content: Content) -> Fixture {
@@ -261,6 +267,7 @@ fn fixture(content: Content) -> Fixture {
         content: Arc::new(content),
         clients: std::sync::Mutex::new(Vec::new()),
         closed: spawned.instance_closed,
+        draws_serials: false,
     }
 }
 
@@ -362,7 +369,13 @@ impl Fixture {
             persist,
             save_interval: SAVE_INTERVAL,
             rng: Box::new(<rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(25)),
-            items: ro_game::instance::ItemDeps::new(ro_util::Gold(2_100_000_000)),
+            items: {
+                let mut items = ro_game::instance::ItemDeps::new(ro_util::Gold(2_100_000_000));
+                if self.draws_serials {
+                    items.serials = Some(Box::new(detached::serials()));
+                }
+                items
+            },
         }
     }
 
@@ -490,6 +503,7 @@ impl Fixture {
             auto_loot: None,
             points: None,
             quests: ro_db::QuestSave::default(),
+            settled_rewards: Vec::new(),
         })
     }
 

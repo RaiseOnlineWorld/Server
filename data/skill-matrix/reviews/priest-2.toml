@@ -265,6 +265,63 @@ client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, mage-priest"
 
+# P9-314 (Phase 5 close audit D-3): findings the engine answers since the check, by the generated pages of
+# 2026-12-24 and the code.
+[[fixed]]
+ids = [30155857, 30156969, 30321649, 30322633]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 10 feeds magic power into the magic damage (buff::kinds); test magic_attack_enters_the_magic_damage"
+
+[[fixed]]
+ids = [30155865, 30156029, 30156977, 30157013, 30321181, 30321657, 30322293, 30322641]
+date = "2026-12-22"
+evidence = "63a26e931: the additional damage of a weapon skill is added flat (magic::type1); test the_additional_damage_is_flat"
+
+[[fixed]]
+ids = [30155870, 30321662]
+date = "2026-12-22"
+evidence = "34812bc51: a lower maximum HP spares a boss (magic::debuff); test a_lower_maximum_hp_spares_a_boss; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30155915, 30157027, 30321195, 30322179]
+date = "2026-12-22"
+evidence = "d1f7f8ef0, e6c80cec3: Escape goes to the chosen point or the town, and in combat it is refused before any charge; test escape_goes_to_the_chosen_point_or_the_town, escape_in_combat_costs_nothing"
+
+[[fixed]]
+ids = [30155940, 30155974, 30156988, 30157022, 30321254, 30321604, 30322302, 30322652]
+date = "2026-12-22"
+evidence = "63a26e931: the additional damage of a weapon skill is added flat (magic::type1); test the_additional_damage_is_flat; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30155952, 30156936, 30321616, 30322216]
+date = "2026-12-22"
+evidence = "e6c80cec3: Moral 19 is built; Empathy ends the HP buff of an enemy player; test empathy_ends_the_hp_buff_of_an_enemy_player"
+
+[[fixed]]
+ids = [30155963, 30156947, 30321627, 30322227]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 10 feeds magic power into the magic damage (buff::kinds); test magic_attack_enters_the_magic_damage"
+
+[[fixed]]
+ids = [30156882, 30322674]
+date = "2026-12-23"
+evidence = "b0d335f75: BuffType 217 lowers healing and MP gain by the loaded percents; test missing_recovery_takes_a_share_of_a_heal"
+
+[[fixed]]
+ids = [30156883, 30322675]
+date = "2026-12-22"
+evidence = "34812bc51: BuffType 218 keeps every teleport from moving its holder; test a_teleport_block_refuses_a_dash_and_a_portal_before_any_charge"
+
+[[fixed]]
+ids = [30156890, 30322682]
+date = "2026-12-22"
+evidence = "34812bc51: a lower maximum HP spares a boss (magic::debuff); test a_lower_maximum_hp_spares_a_boss"
+
+[[fixed]]
+ids = [30156982, 30322646]
+date = "2026-12-22"
+evidence = "34812bc51: a lower maximum HP spares a boss (magic::debuff); test a_lower_maximum_hp_spares_a_boss"
+
 [[fixed]]
 ids = [30155552, 30155561, 30155982, 30155990, 30155991, 30156025, 30156545, 30156582, 30156590, 30156591, 30156600, 30156993, 30157006, 30157009, 30321177, 30321216, 30321225, 30321262, 30321270, 30321271, 30322246, 30322254, 30322255, 30322264, 30322273, 30322286, 30322289, 30322337]
 date = "2026-12-25"

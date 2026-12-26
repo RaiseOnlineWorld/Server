@@ -5,67 +5,83 @@
 class = "MMOPlayerState_C"
 name = "ClientEventStartNotify"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerState_C.ClientEventStartNotify, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerState_C.ClientEventStartNotify, flags 0xD0000C0, net NetReliable|NetClient Phase 7 Task 6: RE 7-03 (docs/phase-7/re-events.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "EventDurationSec"
 type = "i32"
-meaning = ""
+meaning = "the seconds left: of the preparation while it lasts, else of the fight"
+unit = "s"
+range = "0..=i32::MAX"
 
 [[rpc.params]]
 name = "TeamAScore"
 type = "i32"
-meaning = ""
+meaning = "the score of team A"
+unit = "points"
+range = "0..=i32::MAX"
 
 [[rpc.params]]
 name = "TeamBScore"
 type = "i32"
-meaning = ""
+meaning = "the score of team B"
+unit = "points"
+range = "0..=i32::MAX"
 
 [[rpc.params]]
 name = "MaxScore"
 type = "i32"
-meaning = ""
+meaning = "the score that ends the event; 0 = none"
+unit = "points"
+range = "0..=i32::MAX"
 
 [[rpc.params]]
 name = "RoomType"
-type = "unresolved:EnumProperty"
-meaning = ""
+type = "enum:RoomType"
+bits = 3
+meaning = "the kind of the room: the RoomType of its zone, as the client's zone table has it"
+range = "every value of RoomType"
 status = "guessed"
-note = "the sources do not name the enum of this EnumProperty"
+note = "width verified: the 17.0.0 export (build17-net-classes.jsonl, MMOPlayerState_C.ClientEventStartNotify) declares the parameter as EnumProperty RoomType over a byte; RoomType runs 0 to RoomType_MAX 6 in the 2026-12-04 dump, so 3 bits (docs/phase-4/enum-widths.md). This corrects the EEVTRoomType of RE 7-03. The client stores it into EventProgress_C.EventType, typed RoomType (RE peer, P7-R1). Which value the official server sends needs a recording: the zone's own RoomType (zone_definition.room_type) is inferred"
 
 [[rpc.params]]
 name = "TeamAName"
 type = "fstring"
-meaning = ""
+meaning = "the name of team A; empty without teams"
 
 [[rpc.params]]
 name = "TeamBName"
 type = "fstring"
-meaning = ""
+meaning = "the name of team B; empty without teams"
 
 [[rpc.params]]
 name = "TotalMonsters"
 type = "i32"
-meaning = ""
+meaning = "the living monsters of the room"
+unit = "count"
+range = "0..=i32::MAX"
 
 [[rpc.params]]
 name = "MyTeamId"
 type = "u8"
-meaning = ""
+meaning = "the team of the receiving player: 0 none, 1 A, 2 B (1 proven by the client script, 0 and 2 inferred)"
+range = "0..=2"
+status = "guessed"
 note = "8 bits: a ByteProperty without an enum in the cooked MMOPlayerState (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
 
 [[rpc.params]]
 name = "Difficulty"
-type = "unresolved:EnumProperty"
-meaning = ""
+type = "enum:EDungeonDifficulty"
+bits = 4
+meaning = "the difficulty of a dungeon; normal without one"
+range = "every value of EDungeonDifficulty"
 status = "guessed"
-note = "the sources do not name the enum of this EnumProperty"
+note = "width verified: the 17.0.0 export declares the parameter as EnumProperty EDungeonDifficulty over a byte; the enum runs 0 to EDungeonDifficulty_MAX 10 in the 2026-12-04 dump, so 4 bits (docs/phase-4/enum-widths.md). The client writes it with SetBytePropertyByName into difficulty (RE 7-03); its meaning by its use stays guessed"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -121,7 +137,7 @@ meaning = ""
 class = "MMOPlayerState_C"
 name = "ClientGroupDungeonPoolNotify"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -131,24 +147,36 @@ status = "verified"
 [[rpc.params]]
 name = "CuurentCount"
 type = "i32"
-meaning = ""
+meaning = "the players of the fullest group the pool can make now"
+unit = "count"
+range = "0 to MaxCount"
+value_source = "the desk's pool"
+status = "verified"
 
 [[rpc.params]]
 name = "MaxCount"
 type = "i32"
-meaning = ""
+meaning = "the players a group needs"
+unit = "count"
+range = "1 or more"
+value_source = "minimum_players of the dungeon's settings"
+status = "verified"
 
 [[rpc.params]]
 name = "DungeonDifficulty"
 type = "enum:EDungeonDifficulty"
 bits = 4
-meaning = ""
+meaning = "the difficulty the players wait for"
+unit = "enum"
+range = "an EDungeonDifficulty value"
+value_source = "the player's request"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClientRecvEventStatusMap"
 phase = 7
-impl = "stub"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -158,8 +186,8 @@ status = "verified"
 [[rpc.params]]
 name = "ClientEventsStatus"
 type = "array:struct:ClientEventsStatus"
-meaning = "running zone events"
-value_source = "const:[]"
+meaning = "the events that run now, by number, name and seconds left"
+value_source = "computed:the running events of the event director"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -190,16 +218,15 @@ status = "verified"
 
 [[rpc.params]]
 name = "PlayersRankTablosu"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:i32"
+meaning = "the ids of the riders (PlayerState.GetPlayerId), first place first"
+note = "element type: inner property of the array in MMOPlayerState.uasset; LapProgress compares each number with PlayerState.GetPlayerId, docs/phase-7/re-events.md 7-13"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClientZehirNotify"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -209,7 +236,11 @@ status = "verified"
 [[rpc.params]]
 name = "Open"
 type = "bool"
-meaning = ""
+meaning = "true starts the client's countdown of 46 s before the poison, false closes it"
+unit = "bool"
+range = "0 or 1"
+value_source = "the sources of the poison that are left; when the server sends it is guessed"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -399,38 +430,40 @@ meaning = ""
 class = "MMOPlayerState_C"
 name = "ClinetEventPause"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerState_C.ClinetEventPause, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerState_C.ClinetEventPause, flags 0xD0000C0, net NetReliable|NetClient Phase 7 Task 6: RE 7-02 (docs/phase-7/re-events.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "newPauseEvent"
 type = "bool"
-meaning = ""
+meaning = "true: the event is paused, false: it goes on"
 
 [[rpc.params]]
 name = "PlayerName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the player that pressed the pause button; empty when it goes on"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetEventResumeWaitStatus"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMOPlayerState_C.ClinetEventResumeWaitStatus, flags 0xD000040, net NetClient"
+source = "class-net-field-tables.json: MMOPlayerState_C.ClinetEventResumeWaitStatus, flags 0xD000040, net NetClient Phase 7 Task 6: RE 7-02 (docs/phase-7/re-events.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "NewSecond"
 type = "i32"
-meaning = ""
+meaning = "the seconds until a paused event goes on"
+unit = "s"
+range = "0..=i32::MAX"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -701,7 +734,7 @@ meaning = ""
 class = "MMOPlayerState_C"
 name = "EventJoinButtonCallback"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -711,13 +744,14 @@ status = "verified"
 [[rpc.params]]
 name = "isSuccess"
 type = "bool"
-meaning = ""
+meaning = "whether the registration the join button asked for was taken (inferred from the names of the call and the parameter)"
+status = "guessed"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "FireTheLight"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -763,44 +797,50 @@ note = "the sources do not name the enum of this EnumProperty"
 class = "MMOPlayerState_C"
 name = "OnClientScoreUpdate"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerState_C.OnClientScoreUpdate, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerState_C.OnClientScoreUpdate, flags 0xD0000C0, net NetReliable|NetClient Phase 7 Task 6: Phase 7 Task 6"
 status = "verified"
 
 [[rpc.params]]
 name = "TeamAScore"
 type = "i32"
-meaning = ""
+meaning = "the score of team A"
+unit = "points"
+range = "0..=i32::MAX"
 
 [[rpc.params]]
 name = "TeamBScore"
 type = "i32"
-meaning = ""
+meaning = "the score of team B"
+unit = "points"
+range = "0..=i32::MAX"
 
 [[rpc.params]]
 name = "MaxScore"
 type = "i32"
-meaning = ""
+meaning = "the score that ends the event; 0 = none"
+unit = "points"
+range = "0..=i32::MAX"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "Player_PauseScore"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.Player_PauseScore, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: NativePlayerState.Player_PauseScore, flags 0x4220CC0, net NetReliable|NetServer Phase 7 Task 6: RE 7-02 (docs/phase-7/re-events.md)"
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "Receive_Team_AFK_Vote"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -845,7 +885,7 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 class = "MMOPlayerState_C"
 name = "ServerForceResetAndRefundPVP"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -856,7 +896,7 @@ status = "verified"
 class = "MMOPlayerState_C"
 name = "ServerGetEventStatusMap"
 phase = 7
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -915,33 +955,34 @@ value_source = "zone:isEventZone"
 class = "MMOPlayerState_C"
 name = "TeamNotifierWithWidget"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.TeamNotifierWithWidget, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: NativePlayerState.TeamNotifierWithWidget, flags 0x1020CC0, net NetReliable|NetClient Phase 7 Task 6: RE 7-03 (docs/phase-7/re-events.md)"
 status = "verified"
 
 [[rpc.params]]
 name = "TeamNumber"
 type = "i32"
-meaning = ""
+meaning = "the team the text is for: 1 A, 2 B"
+range = "0..=2"
 
 [[rpc.params]]
 name = "Message"
 type = "fstring"
-meaning = ""
+meaning = "the text the warning widget shows"
 
 [[rpc.params]]
 name = "MsgType"
 type = "fstring"
-meaning = ""
+meaning = "the name of a style of the warning widget, a free text and no enum; which names it knows is not read, the server sends none"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "Team_AFK_Vote"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -992,7 +1033,7 @@ note = "Evidence: session2-game.pcapng, ro-pcap walk-zone (Phase 2 Task 16b): L_
 class = "MMOPlayerState_C"
 name = "UpdateSwampBigMap"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1002,7 +1043,11 @@ status = "verified"
 [[rpc.params]]
 name = "SlotName"
 type = "fstring"
-meaning = ""
+meaning = "the source of the poison that is defeated, marked on the dungeon's map"
+unit = "name"
+range = "the SlotName of a spawner with IsSwampMonster"
+value_source = "content.spawn_point.slot_name"
+status = "verified"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -1031,7 +1076,7 @@ note = "the sources do not give the element type of this array"
 class = "MMOPlayerState_C"
 name = "kalebWidget"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1040,28 +1085,25 @@ status = "verified"
 
 [[rpc.params]]
 name = "RegisteredUsers"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:BeaconRegisterEventUser"
+meaning = "everybody the room was opened for, with who has loaded (element type: property table of MMOPlayerState.uasset, function kalebWidget)"
 
 [[rpc.params]]
 name = "Difficality"
-type = "unresolved:EnumProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not name the enum of this EnumProperty"
+type = "enum:EDungeonDifficulty"
+bits = 4
+meaning = "the difficulty (property table of MMOPlayerState.uasset)"
 
 [[rpc.params]]
 name = "ZoneNamePacket"
 type = "fstring"
-meaning = ""
+meaning = "the row of DT_DungeonLoadingInfoDB with the text of the window: only L_KalebDungeon exists"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "kalebWidgetRemove"
 phase = 7
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true

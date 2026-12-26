@@ -94,7 +94,7 @@ From the exec thunks (the slot-role and gold-check *logic* is in the vtable-disp
 - s2c **`ClinetSendWebShop`** @0x145519BC0 → impl `+0x1100`: `(ID : i32, WebShop : FString, GiftID/code : i32)`.
 - c2s **`ServerPremiumReloadShop`** @0x1455652A0 (premium-shop reload) and **`Server_ReloadPremiumFromDB`** @0x1455EC5B0 → impl `+0x6B8`: `(pUser : u64)` — it takes a **target user id**, so it is a **GM / operator path** (reload another user's premium from DB), i.e. **phase-8 operator tooling**, not a normal client action. `ClientUpdatePremiumInfoNotice` @0x1455126D0 is an unanalyzed notice relay (BP-driven premium-change toast). `NativeGameMode.UserReloadPremiumFromServer` @0x1455099A0 is the server-side apply.
 
-### LIVE PASS (dumper injected pid 16152, in-world, local-only, read-only) — 2026-12-19
+### LIVE PASS (dumper injected, in-world, local-only, read-only) — 2026-12-19
 **Array element types (all `read_class` on the UFunction):**
 - **P4-RE-2** `ClinetTradeItemlerVerildi`: `IsBack:bool`, **`NewInv`: TArray\<`InventorySlotInfo`\>**.
 - **P4-RE-6** `UpdateInventoryBanka`: **`ItemsArray`: TArray\<`InventorySlotInfo`\>**, **`BankaGold`: `StrProperty`** (decimal string, like 0x31 bank_money).

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.king_title_holder h\n             USING game.character c\n             WHERE c.character_id = h.character_id\n               AND ((h.nation = $1 AND h.title_id = $2) OR h.character_id = $3)\n               AND (c.deleted_at IS NOT NULL OR c.nation <> h.nation)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b97c7257649220958eb2a5a8ce4b4003e59e140a77d98e1770c7f325d434ce30"
+}

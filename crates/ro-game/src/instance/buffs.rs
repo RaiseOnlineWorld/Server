@@ -228,6 +228,11 @@ impl Instance {
             tracing::debug!(?to, magic_id = buff.magic.0, "buff on a dead unit: nothing");
             return;
         }
+        // A debuff judged before a duel began or ended in this pass (Phase 7 Task 19).
+        if buff.debuff && self.duel_relation(buff.caster, to) == crate::duel::Relation::Apart {
+            tracing::debug!(?to, magic_id = buff.magic.0, "debuff across a duel dropped");
+            return;
+        }
         let buff = if heal {
             self.shortened(to, buff, now)
         } else {
@@ -474,19 +479,39 @@ impl Instance {
         self.apply_effect(Effect::SetSpeedModifiers { unit, modifiers });
     }
 
-    /// A unit died (Task 26's funnel): every buff ends and the freeze goes; a player's saved buffs
-    /// still waiting for their replay end too, with the HP the entry's clamp took off (review m-A).
+    /// A unit died (Task 26's funnel): every buff and debuff of a skill ends and the freeze goes; a player
+    /// keeps the buffs of consumed items (K352 (2), the user's official play: scrolls and potions go on after
+    /// the respawn; [`crate::buff::saved::item_buff`], the save's rule of K158). A player's saved buffs still
+    /// waiting for their replay end unless they are an item's, and the HP the entry's clamp took off goes
+    /// (review m-A). Premium and event bonuses are no buffs here: they stay as they are.
     pub(super) fn buffs_on_death(&mut self, unit: UnitRef) {
+        let content = std::sync::Arc::clone(&self.session.content);
+        let survives = |magic: MagicId| {
+            content
+                .magic
+                .get(magic)
+                .is_some_and(|def| crate::buff::saved::item_buff(&def.base))
+        };
+        let is_player = matches!(unit, UnitRef::Player(_));
         if let UnitRef::Player(id) = unit
             && let Some(placed) = self.players.get_mut(id)
         {
-            placed.player.restore.clear();
+            placed
+                .player
+                .restore
+                .retain(|pending| survives(pending.magic));
             placed.player.restore_health = 0;
             placed.player.animals.speed_aside = None;
         }
         let entries: Vec<(BuffType, MagicId)> = self
             .unit(unit)
-            .map(|u| u.buffs.iter().map(|b| (b.kind, b.magic)).collect())
+            .map(|u| {
+                u.buffs
+                    .iter()
+                    .filter(|b| !(is_player && !b.debuff && survives(b.magic)))
+                    .map(|b| (b.kind, b.magic))
+                    .collect()
+            })
             .unwrap_or_default();
         for (kind, magic) in entries {
             self.remove_buff(unit, kind, magic, BuffEnd::Death);

@@ -1,6 +1,6 @@
 # Phase-9 live batch 5 (2026-12-24): player-state reads (stance, equipment, animals)
 
-Second in-world sitting, stable (our dev server, client 17.0.0, DLL build 3794, pid 2216). Passive reads
+Second in-world sitting, stable (our dev server, client 17.0.0, DLL build 3794). Passive reads
 of the **local player pawn** `ModularPlayerCharacter_C` (current snapshot — no action, no writes). No
 player/character name or id, no item serials committed (game data only: item ids, slot indices, enums).
 
@@ -46,5 +46,5 @@ struct + the slot→item mapping for what is worn is captured; the exact cosmeti
 
 ---
 Rows ticked: P9-097 (B8, full); P9-091 (B2) + P9-092 (B3) read-side (enum/offset/struct), deltas pending the
-user's sit/equip. Evidence: live `read_instance`/`read_array` on pid 2216 (build 3794). Game data only; no
+user's sit/equip. Evidence: live `read_instance`/`read_array` on (build 3794). Game data only; no
 player/character name or id, no item serials, no network addresses, no keys.

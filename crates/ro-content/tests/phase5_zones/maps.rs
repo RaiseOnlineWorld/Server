@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use ro_content::{Nation, SpawnerClass, ValueStatus};
+use ro_content::{Nation, NpcStat, SpawnerClass, ValueStatus};
 use ro_import::seed::DEVELOPMENT_ZONES;
 use ro_util::{Gold, NpcId, ZoneId};
 
@@ -172,7 +172,18 @@ async fn every_package_level_boots_with_ground_and_its_spawns() {
     assert_eq!(of(NARUNGARD_LEVEL, SpawnerClass::Boss), 1);
     assert!(
         c.npc_stats.get(NpcId(62005)).is_none(),
-        "Santa Claus waits for his event"
+        "the level's Santa Claus has no row"
+    );
+    // K331 (content 0552, the seed's `SEASONS`): the point waits for the 23:00 event in its group, with Ayaz Ata.
+    let boss = &c.spawns.for_level(NARUNGARD_LEVEL)[0];
+    assert_eq!(boss.group.code, "L_Narungard/santa");
+    assert!(!boss.group.is_level_group);
+    let npcs: Vec<i32> = boss.entries.iter().map(|e| e.npc.0).collect();
+    assert_eq!(npcs, [62018]);
+    assert!(
+        c.npc_stats
+            .get(NpcId(62018))
+            .is_some_and(NpcStat::is_combat_ready)
     );
 }
 
@@ -321,6 +332,7 @@ async fn the_sevenfold_monsters_follow_the_fill_rule() {
     let hp = whole((3.604_824_372_483_748_5 + 0.095_679_528_110_083_64 * l).exp());
     let mp = whole((5.936_645_397_595_47 + 0.039_707_730_391_456_114 * l).exp());
     let ids: Vec<i32> = (84_001..=84_008).collect();
+    let official = crate::monsters::official();
     for &id in &ids {
         let s = c
             .npc_stats
@@ -331,8 +343,14 @@ async fn the_sevenfold_monsters_follow_the_fill_rule() {
         assert_eq!(s.level.unwrap().value, LEVEL, "{id}");
         assert_eq!(s.maximum_health.unwrap().value, hp, "{id}");
         assert_eq!(s.maximum_mana.unwrap().value, mp, "{id}");
-        assert_eq!(s.damage.unwrap().value, whole(0.227 * l.powf(2.10)), "{id}");
-        assert_eq!(s.defense.unwrap().value, whole(7.99 * l.powf(0.98)), "{id}");
+        // The attack and defence of a guessed monster take the family estimate of K355 (K357 (1), content 9009)
+        // where one is written; the HP above level 72 waits for a recording (K357 (2)) and keeps r2.
+        let written = |column: &str| official.get(&(id, column.to_owned())).copied();
+        assert_eq!(written("maximum_health"), None, "{id}: HP held");
+        let damage = written("damage").unwrap_or_else(|| whole(0.227 * l.powf(2.10)));
+        let defense = written("defense").unwrap_or_else(|| whole(7.99 * l.powf(0.98)));
+        assert_eq!(s.damage.unwrap().value, damage, "{id}");
+        assert_eq!(s.defense.unwrap().value, defense, "{id}");
         let r = &s.resistances;
         for v in [r.fire, r.cold, r.lightning, r.magic, r.disease, r.poison] {
             assert_eq!(v.unwrap().value, LEVEL * 233 / 60, "{id}");

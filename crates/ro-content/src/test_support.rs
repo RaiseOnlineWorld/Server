@@ -26,6 +26,7 @@ use crate::character_new::{
 };
 use crate::chest::{ChestLot, ChestTable};
 use crate::clan_building::ClanBuildingTable;
+use crate::deathmatch::{DeathmatchRow, DeathmatchTable};
 use crate::drop::{
     DropGroupId, DropLimit, DropMember, DropReward, DropSlotDef, DropTables, ItemDropLimits,
     MonsterGroupMember, check_references,
@@ -33,9 +34,12 @@ use crate::drop::{
 use crate::drop_bounds::{
     DropRowKey, DropRowProblem, GROUP_ID_MAXIMUM, MEMBER_AMOUNT_MAXIMUM, is_group_number,
 };
+use crate::event::dungeon::{DungeonRows, DungeonTable};
+use crate::event::{EventRows, EventTable};
 use crate::gate::{GateActor, GateTable, TeleportGate};
 use crate::item::{ItemBase, ItemDef, ItemTable};
 use crate::item_service::{CrossExchangeGroup, ItemChange, ItemRecovery, ItemServiceTable};
+use crate::king_title::{KingTitleRow, KingTitleTable};
 use crate::load::check_start_zones;
 use crate::magic::{MagicBase, MagicSpeedEffect, MagicTable};
 use crate::magic_effect::EffectRows;
@@ -50,6 +54,7 @@ use crate::quest::{QuestCatalog, QuestRows};
 use crate::rune_score::{RuneScore, RuneScoreTable};
 use crate::set_bonus::{SetBonus, SetBonusTable};
 use crate::shop::{SellingGroupId, ShopTable, check_sell_back};
+use crate::sign_in::{SignInRows, SignInTable};
 use crate::skill_area::{SkillArea, SkillAreaTable};
 use crate::spawn::{SpawnPointDef, SpawnTable};
 use crate::title_bonus::{BonusClamp, TitleBonus, TitleBonusTable};
@@ -62,8 +67,8 @@ mod quests;
 mod rows;
 
 pub use premiums::{
-    NO_PREMIUM_OVERRIDES, client_premium_bands, client_premiums, server_premium_bands,
-    server_premiums,
+    NO_IMPORTED_NAMES, NO_PREMIUM_OVERRIDES, client_premium_bands, client_premiums,
+    server_premium_bands, server_premiums,
 };
 pub use quests::{bring_quest, kill_quest};
 
@@ -150,14 +155,17 @@ pub struct ContentBuilder {
     magic_bases: Vec<MagicBase>,
     magic_effects: EffectRows,
     magic_triggers: Vec<MagicTrigger>,
+    trigger_pool_skills: Vec<(crate::TriggerPoolId, i32, crate::PoolSkill)>,
     skill_areas: Vec<SkillArea>,
     ground: crate::GroundGrids,
     npc_stats: Vec<NpcStat>,
     swing_skills: Vec<(NpcId, crate::SwingSkill)>,
     spawn_points: Vec<SpawnPointDef>,
+    spawn_rules: Option<crate::SpawnRules>,
     named_slots: Vec<(String, crate::NamedSlot)>,
     ai_profiles: Vec<(NpcId, AiProfile)>,
     mechanics: Vec<MechanicRow>,
+    event_settings: crate::EventSettings,
     class_reduce: Vec<(crate::CharacterClass, i32)>,
     bonus_limits: Vec<(i32, i32)>,
     set_bonuses: Vec<(i32, SetBonus)>,
@@ -165,12 +173,21 @@ pub struct ContentBuilder {
     rune_scores: Vec<RuneScore>,
     title_bonuses: Vec<(EPlayerRankingGroups, i32, TitleBonus)>,
     bonus_clamps: Vec<(EExternalBonusTypes, BonusClamp)>,
+    king_titles: Vec<KingTitleRow>,
+    king_title_bonuses: Vec<(i16, TitleBonus)>,
     upgrades: UpgradeRows,
     anvils: Vec<(String, crate::Anvil)>,
     clan_buildings: crate::clan_building::ClanBuildingRows,
     clan_capes: Vec<(i16, crate::ClanCape)>,
     cash_shop: Vec<crate::CashShopProduct>,
     quests: QuestRows,
+    events: EventRows,
+    dungeons: DungeonRows,
+    sign_ins: SignInRows,
+    bingo: crate::bingo::BingoRows,
+    lucky_draws: crate::lucky_draw::LuckyDrawTable,
+    spin_board: crate::spin_board::SpinBoardTable,
+    deathmatch: Vec<DeathmatchRow>,
     quest_areas: Vec<(String, crate::QuestArea)>,
 }
 
@@ -451,14 +468,17 @@ impl ContentBuilder {
             magic_bases: Vec::new(),
             magic_effects: EffectRows::default(),
             magic_triggers: Vec::new(),
+            trigger_pool_skills: Vec::new(),
             skill_areas: Vec::new(),
             ground: crate::GroundGrids::new(),
             npc_stats: Vec::new(),
             swing_skills: Vec::new(),
             spawn_points: Vec::new(),
+            spawn_rules: None,
             named_slots: Vec::new(),
             ai_profiles: Vec::new(),
             mechanics: seeded_mechanics(),
+            event_settings: crate::EventSettings::seeded(),
             class_reduce: Vec::new(),
             bonus_limits: OFFICIAL_LIMITS.to_vec(),
             set_bonuses: Vec::new(),
@@ -466,10 +486,19 @@ impl ContentBuilder {
             rune_scores: Vec::new(),
             title_bonuses: Vec::new(),
             bonus_clamps: Vec::new(),
+            king_titles: Vec::new(),
+            king_title_bonuses: Vec::new(),
             upgrades: UpgradeRows::default(),
             anvils: Vec::new(),
             cash_shop: Vec::new(),
             quests: QuestRows::default(),
+            events: EventRows::default(),
+            dungeons: DungeonRows::default(),
+            sign_ins: SignInRows::default(),
+            bingo: crate::bingo::BingoRows::default(),
+            lucky_draws: crate::lucky_draw::LuckyDrawTable::default(),
+            spin_board: crate::spin_board::SpinBoardTable::default(),
+            deathmatch: Vec::new(),
             quest_areas: Vec::new(),
             clan_buildings: crate::clan_building::ClanBuildingRows::default(),
             clan_capes: Vec::new(),
@@ -572,6 +601,10 @@ impl ContentBuilder {
         let npcs = NpcTable::new(self.npc_templates, level_actors, self.npc_init_seeds)
             .with_presentations(self.npc_presentations);
         let quests = QuestCatalog::new(self.quests, &items, &npcs)?;
+        let events = EventTable::new(self.events, &items, &zones)?;
+        let sign_ins = SignInTable::new(self.sign_ins, &items)?;
+        let bingo = crate::bingo::BingoTable::new(self.bingo, &items)?;
+        let deathmatch = DeathmatchTable::new(self.deathmatch, &items)?;
         let content = Content {
             classes: ClassTable::new(self.class_starts, self.class_coefficients),
             levels: LevelTable::new(self.levels).with_awake(self.awake_levels),
@@ -632,18 +665,32 @@ impl ContentBuilder {
                 ),
             ),
             magic_triggers: MagicTriggerTable::new(self.magic_triggers),
+            trigger_pools: crate::TriggerPoolTable::new(self.trigger_pool_skills),
             skill_tree: SkillTreeTable::default(),
             npc_stats: NpcStatTable::new(self.npc_stats),
             swing_skills: crate::SwingSkillTable::new(self.swing_skills),
-            spawns: SpawnTable::new(self.spawn_points).with_named_slots(self.named_slots),
+            spawns: {
+                let table = SpawnTable::new(self.spawn_points).with_named_slots(self.named_slots);
+                match self.spawn_rules {
+                    Some(rules) => table.with_rules(rules),
+                    None => table,
+                }
+            },
             ai: AiProfileTable::new(self.ai_profiles),
             mechanics: MechanicSettings::from_rows(&self.mechanics)
                 .map_err(|(key, problem)| ContentError::MechanicSetting { key, problem })?,
+            event_settings: self.event_settings,
             class_reduce: ClassReduceTable::new(self.class_reduce),
             bonus_limits: BonusLimitTable::new(self.bonus_limits),
             set_bonuses: SetBonusTable::new(self.set_bonuses, self.extra_set_bonuses),
             rune_scores: RuneScoreTable::new(self.rune_scores),
             runes: crate::RuneTable::new(self.rune_bonuses, &[])?,
+            king_titles: KingTitleTable::new(
+                self.king_titles,
+                self.king_title_bonuses,
+                self.bonus_clamps.iter().copied(),
+            )
+            .map_err(|(title, problem)| ContentError::KingTitle { title, problem })?,
             title_bonuses: TitleBonusTable::new(self.title_bonuses, self.bonus_clamps),
             upgrades,
             anvils: crate::AnvilTable::new(self.anvils),
@@ -654,6 +701,13 @@ impl ContentBuilder {
             cash_shop: crate::CashShopTable::new(self.cash_shop),
             skill_areas: SkillAreaTable::new(self.skill_areas),
             quests,
+            events,
+            dungeons: DungeonTable::new(self.dungeons)?,
+            sign_ins,
+            bingo,
+            lucky_draws: self.lucky_draws,
+            spin_board: self.spin_board,
+            deathmatch,
             quest_areas: crate::QuestAreaTable::new(self.quest_areas),
             clan_buildings: ClanBuildingTable::new(self.clan_buildings)?,
             clan_capes: crate::ClanCapeTable::new(self.clan_capes),

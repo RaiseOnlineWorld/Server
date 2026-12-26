@@ -39,6 +39,8 @@ pub enum OptionRpc {
 pub enum OptionCall {
     /// `Client_SetAutoLootingOptionsResult` on the own controller.
     AutoLoot(pc::ClientSetAutoLootingOptionsResultParams),
+    /// `ClientExternalBonusInfo` on the own pawn: the titles changed (Phase 7 Task 26).
+    ExternalBonus(Box<pawn::ClientExternalBonusInfoParams>),
     /// `MultiChangeLocamatif` on a pawn.
     WalkStyle(PawnTarget, pawn::MultiChangeLocamatifParams),
     /// `Client_ReceiveSystemMessage` on the own controller's `SocialSystemComponent`.

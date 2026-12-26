@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                       SELECT 1 FROM game.account_premium\n                       WHERE account_id = $1\n                         AND expires_at > TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond'\n                   ) AS \"holds!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "holds!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0ecb5a070c268a4696e9db9b33a8efb389afd7d3ddae4a8b7b2bb4d7c87ca4ac"
+}

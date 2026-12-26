@@ -1,0 +1,1105 @@
+npc_id,name,family_type,npc_rank,npc_title,ssid_field_defaulted
+5605_0,Harpy,0,0,0,8916
+20005_0,Cobrak,0,0,0,8916
+90026_0,chicken,13,0,0,50019
+60011_0,Flame Rock,28,0,0,60011
+20104_0,Overlord,9,255,3,8916
+8325_0,[Quest] Ramazan,0,0,0,6000
+7101,[Guard Captain] Roland,0,0,0,6000
+7102,[Champion] Sir Aric Downblade,0,0,0,6000
+7103,[Sentinel] Argus,0,0,0,6000
+7104,Thoren The Blacksmith,0,0,0,6000
+7105,[Scout] Garrick,0,0,0,6000
+7106,[Quest] Gruff,0,0,0,6000
+7107,[Quest] Leon,0,0,0,6000
+7108,Akasha the Peacemaker,0,0,0,6000
+7109,[Weapon Merchant] Adrian,0,0,0,6000
+7110,[Armor Merchant] Marcus,0,0,0,6000
+7111,[Potion Merchant] Althea,0,0,0,6000
+7112,[Supply Merchant] Sylas,0,0,0,6000
+7113,[Quest] Haldun,0,0,0,6000
+7114,[Quest] Agatha,0,0,0,6000
+7175,[Quest] Sasha,0,0,0,7175
+7201,[Guard Captain] Grak,0,0,0,6000
+7202,[Champion] Chief Karg Bloodthirst,0,0,0,6000
+7203,[Sentinel] Drakka,0,0,0,6000
+7204,Throk the Miner,0,0,0,6000
+7205,[Scout] Gromm,0,0,0,6000
+7206,[Quest] Urgoth,0,0,0,6000
+7207,[Quest] Durok,0,0,0,6000
+7208,[Weapon Merchant] Groth,0,0,0,6000
+7209,[Armor Merchant] Draga,0,0,0,6000
+7210,[Potion Merchant] Grishka,0,0,0,6000
+7211,[Supply Merchant] Ruknar,0,0,0,6000
+8000,[Potion Merchant] Elion,0,0,0,1
+8001,[Bank] Quentin,0,0,0,6000
+8002,[Bank] Zhishen,0,0,0,6000
+8003,[Scroll Merchant] Shael,0,0,0,6000
+8004,[Armor Merchant] Jonas,0,0,0,6000
+8005,[Weapon] Merith,0,0,0,6000
+8006,[Supply Merchant] Adamar,0,0,0,6000
+8007,[Supply Merchant] Margus,0,0,0,6000
+8008,[Potion Merchant] Khatar,0,0,0,1
+8009,[Bank] Mortagar,0,0,0,6000
+8010,[Supply Merchant] Ironfist Richard,0,0,0,6000
+8011,[Potion Merchant] Captain Leonar,0,0,0,1
+8012,[Bank] Earl,0,0,0,6000
+8013,[Armor Merchant] Arcaena,0,0,0,6000
+8014,[Weapon Merchant] Morison,0,0,0,6000
+8015,[Weapon Merchant] Diana,0,0,0,6000
+8018,[Quest] Merith,0,0,0,6000
+8019,[Quest] Morison,0,0,0,6000
+8027,[Weapon Merchant] Jonas,0,0,0,6000
+8028,[Armor Merchant] Thalia,0,0,0,6000
+8029,[Storage Keeper] Gordo,0,0,0,6000
+8030,[Supply Merchant] Tarron,0,0,0,6000
+8031,[Potion Merchant] Sybel,0,0,0,6000
+8032,[Quest] Fairy,0,0,0,6000
+8045,[Weapon Merchant] Bargo,0,0,0,6000
+8046,[Armor Merchant] Margus,0,0,0,6000
+8047,[Bank] Shiva,0,0,0,6000
+8048,[Supply Merchant] Mortagar,0,0,0,6000
+8049,[Potion Merchant] Shera,0,0,0,6000
+8050,[Quest] Gurang,0,0,0,6000
+8068,[Armory] Priest,0,0,0,6000
+8069,[Armory] Mage,0,0,0,6000
+8070,[Armory] Warrior,0,0,0,6000
+8071,[Jewellry]Merchant,0,0,0,6000
+8072,[Armory] Rogue,0,0,0,6000
+8073,[Weapon] Merchant,0,0,0,6000
+8074,Abyss npc,0,0,0,6000
+8100,[Quest] Darcia,0,0,0,6000
+8101,[Arena Manager] Argus,0,0,0,6000
+8102,[Quest] Theron,0,0,0,6000
+8103,[Quest] Admiral Jonas,0,0,0,6000
+8104,[Trainer] Morison,0,0,0,6000
+8105,[Archmage] Merith,0,0,0,6000
+8106,[Justice Bringer] Gaius,0,0,0,6000
+8107,[Quest] Earl,0,0,0,6000
+8108,[Battle Master] Quentin,0,0,0,6000
+8109,[Gardener] Violetta,0,0,0,6000
+8110,[Sea Food Merchant] Olivia,0,0,0,6000
+8111,[Woodcutter] Joe,0,0,0,6000
+8112,Alexia,0,0,0,6000
+8113,[Gardener] Popina,0,0,0,6000
+8114,[Quest] Logan,0,0,0,6000
+8115,[Quest] Aiden,0,0,0,6000
+8116,[Quest] Zane,0,0,0,6000
+8117,[Gardener] Elenor,0,0,0,6000
+8118,[Graveyard Keeper] Marco,0,0,0,6000
+8119,[Quest] Ramas,0,0,0,6000
+8120,[Guide] Agatha,0,0,0,6000
+8121,[Quest] Ena,0,0,0,6000
+8122,Ramadan,0,0,0,6000
+8132,[Item Holder] Jaden,0,0,0,8132
+8302,[Rise] Shop,0,0,0,8302
+8321,[Quest] Bogar,0,0,0,6000
+8322,[Quest] Vanessa,0,0,0,6000
+8323,[Quest] Magnid,0,0,0,6000
+8324,[Quest] Milla,0,0,0,6000
+8325,[Quest] Ramazan,0,0,0,6000
+9029,[Storage Keeper] Gordo,0,0,0,6000
+9030,[Supply Merchant] Tarron,0,0,0,6000
+9031,[Potion Merchant]  Sybel,0,0,0,6000
+9032,[Quest] Fairy,0,0,0,6000
+9068,[Armory] Priest,0,0,0,6000
+9069,[Armory] Mage,0,0,0,6000
+9070,[Armory] Warrior,0,0,0,6000
+9071,[Jewellry]Merchant,0,0,0,6000
+9072,[Armory] Rogue,0,0,0,6000
+9073,[Weapon] Merchant,0,0,0,6000
+10000,Spider,11,0,0,50036
+10001,Manki,0,0,0,50018
+11001,Zombie Axeman,32,0,0,8916
+11002,Zombie Hammerman,32,0,0,40008
+11003,Bloody Zombie,32,0,0,40009
+11004,Awful Beast,12,0,0,40018
+11005,Angry Crab,29,0,0,40022
+11006,Beholder,13,0,0,40025
+11007,Barbarian,21,0,0,40029
+11008,Barbarian Orc,26,0,0,40030
+11009,Void Golem,28,0,0,8916
+11010,Bladesmen,26,0,0,8916
+11011,Frost Soldier,16,0,0,40031
+11012,Elder Skeleton,31,0,0,5129
+11013,Elite Guardfish,29,0,0,60001
+11014,Treant,25,0,0,40036
+11015,Fiery Skeleton,15,0,0,40037
+11016,Hunter Orc,26,0,0,40039
+11017,Burning Treant,25,0,0,40043
+11018,Gorgon,24,0,0,40045
+11019,Oracle,23,0,0,40047
+11020,Cyclops,24,0,0,60006
+11021,Sting,22,0,0,8916
+11022,Chupabat,18,0,0,8916
+11023,Dread Cyclops,24,0,0,40049
+11024,Cerberus,13,0,0,8916
+11025,Lizardman,12,0,0,8916
+11026,Cunning Harpie,20,0,0,8916
+11027,Flame Rock,28,0,0,40057
+11028,Overseer,23,0,0,8916
+11029,Necromancer,23,0,0,60014
+11030,Dread Servant,13,0,0,5040
+11031,Satyr,24,0,0,8916
+11032,Giant Fool,12,0,0,8916
+11033,Graveguard,31,0,0,5050
+11034,Troll Beast,30,0,0,8916
+11035,Spiderwoman,11,0,0,8916
+12001,Zombie Axeman,32,0,0,8916
+12002,Zombie Hammerman,32,0,0,40008
+12003,Bloody Zombie,32,0,0,40009
+12004,Awful Beast,12,0,0,40018
+12005,Angry Crab,29,0,0,40022
+12006,Beholder,13,0,0,40025
+12007,Barbarian,21,0,0,40029
+12008,Barbarian Orc,26,0,0,40030
+12009,Void Golem,28,0,0,8916
+12010,Bladesmen,26,0,0,8916
+12011,Frost Soldier,16,0,0,40031
+12012,Elder Skeleton,31,0,0,5129
+12013,Elite Guardfish,29,0,0,60001
+12014,Treant,25,0,0,40036
+12015,Fiery Skeleton,15,0,0,40037
+12016,Hunter Orc,26,0,0,40039
+12017,Burning Treant,25,0,0,40043
+12018,Gorgon,24,0,0,40045
+12019,Oracle,23,0,0,40047
+12020,Cyclops,24,0,0,60006
+12021,Sting,22,0,0,8916
+12022,Chupabat,18,0,0,8916
+12023,Dread Cyclops,24,0,0,40049
+12024,Cerberus,13,0,0,8916
+12025,Lizardman,12,0,0,8916
+12026,Cunning Harpie,20,0,0,8916
+12027,Flame Rock,28,0,0,40057
+12028,Overseer,32,0,0,8916
+12029,Necromancer,23,0,0,60014
+12030,Dread Servant,13,0,0,5040
+12031,Satyr,24,0,0,8916
+12032,Giant Fool,12,0,0,8916
+12033,Graveguard,31,0,0,5050
+12034,Troll Beast,30,0,0,8916
+12035,Spiderwoman,11,0,0,8916
+12036,Diabolic Dragon,24,255,0,8916
+12037,Giant Spider,11,0,0,8916
+12038,Chupabat,18,0,0,8916
+12039,Draha,14,0,0,8916
+20001,Centaur Chieftain,0,255,3,8916
+20002,Lizard Dragon,9,255,3,8916
+20003,Cobra King,9,255,0,8916
+20004,Overlord,9,255,3,8916
+20005,Bloodspiller,9,255,3,8916
+20006,Phoenix,9,255,0,5002
+20007,Wyvern,9,255,3,8916
+20008,Razorclaw,9,255,3,8916
+20009,Spider Queen,9,255,0,8916
+20012,Frosthorn,9,255,3,8916
+20013,Gor'Khan,9,255,3,8916
+20030,Macebearer,24,0,0,8916
+20031,Macebearer,24,0,0,8916
+20101,Centaur Chieftain,0,255,3,8916
+20102,Lizard Dragon,9,255,3,8916
+20103,Cobra King,9,255,3,8916
+20104,Overlord,9,255,3,8916
+20105,Bloodspiller,9,255,3,8916
+20106,Phoenix,9,255,3,5002
+20109,Spider Queen,9,255,3,8916
+20112,Frost Fist,16,0,0,8916
+20113,Fire Fist,15,0,0,8916
+20114,Undead Champion,31,0,0,8916
+20115,Undead Skeleton,31,0,0,8916
+20116,Ent,25,0,0,8916
+20117,Wraith,31,0,0,8916
+20153,Cobra King,9,255,3,8916
+20201,Bloodspiller,9,255,3,8916
+20202,Centaur Chieftain,0,255,3,8916
+20203,Cobra King,9,255,3,8916
+20204,Lizard Dragon,9,255,3,8916
+20205,Overlord,9,255,3,8916
+20206,Phoenix,9,255,3,5002
+20207,Spider Queen,9,255,3,8916
+20208,Naiad,0,255,3,8916
+20209,Chupabat,0,255,3,8916
+20210,Wyvern,9,255,0,8916
+20214,Undead Champion,31,0,0,8916
+20215,Undead Skeleton,31,0,0,8916
+20216,Ent,25,0,0,8916
+20217,Wraith,31,0,0,8916
+20222,Plague Beast,9,255,0,8916
+20999,Wraith,31,0,0,8916
+21000,Lizard Dragon,9,255,0,8916
+21001,Thunderbreath,24,255,3,8916
+21002,Thunderbreath,24,255,3,8916
+21005,Balrog,24,255,0,8916
+21006,Demon,13,0,0,8916
+21009,Void Scorpion,9,0,3,8916
+21010,Mushoon,9,255,3,50035
+21011,Revenant,9,255,3,5010
+24201,Harbinger,13,0,0,8916
+24202,Deathbloom,13,0,0,8916
+24203,Nether,13,0,0,8916
+24204,Ophiuroid,13,0,0,8916
+24205,Reach Fiend,13,0,0,8916
+24206,Rivenmaw,13,0,0,8916
+24207,Flesh Melter,13,0,0,8916
+24208,Nether Claw,13,0,0,8916
+24209,Prowler,13,0,0,8916
+24210,Venom Clad,13,0,0,8916
+24301,Deathbloom,13,0,0,8916
+24302,Nether,13,0,0,8916
+24303,Ophiuroid,13,0,0,8916
+24304,Putrid Sovereign,13,0,0,8916
+24305,Veilmaw,13,0,0,8916
+24306,Abyssal,13,0,0,8916
+24307,Ashreaper,13,0,0,8916
+24308,Gorechest,13,0,0,8916
+24309,Reach Fiend,13,0,0,8916
+24310,Flesh Melter,13,0,0,8916
+24401,Charger,13,0,0,8916
+24402,Cinnabar,13,0,0,8916
+24403,Ophiuorid,13,0,0,8916
+24404,Venom Clad,13,0,0,8916
+24405,Deathbloom,13,0,0,8916
+24406,Akheilos,13,0,0,8916
+24407,Ashreaper,13,0,0,8916
+24408,Veilmaw,13,0,0,8916
+24409,Gorechest,13,0,0,8916
+24410,Nether Claw,13,0,0,8916
+24411,Flesh Melter,13,0,0,8916
+24412,Abyssal,13,0,0,8916
+24413,Spine Blight,13,0,0,8916
+24501,Cinnabar,13,0,0,8916
+24502,Deathbloom,13,0,0,8916
+24503,Nether,13,0,0,8916
+24504,Ophiuroid,13,0,0,8916
+24505,Thornmaw,13,0,0,8916
+24506,Venom Clad,13,0,0,8916
+24507,Abyssal,13,0,0,8916
+24508,Ashreaper,13,0,0,8916
+24509,Flesh Melter,13,0,0,8916
+24510,Gorechest,13,0,0,8916
+24511,Nether Claw,13,0,0,8916
+24512,Prowler,13,0,0,8916
+24513,Spine Blight,13,0,0,8916
+24601,Akhelios,13,0,0,8916
+24602,Charger,13,0,0,8916
+24603,Cinnabar,13,0,0,8916
+24604,Harbinger,13,0,0,8916
+24605,Thornmaw,13,0,0,8916
+24606,Deathbloom,13,0,0,8916
+24607,Rivenmaw,13,0,0,8916
+24608,Veilmaw,13,0,0,8916
+24609,Gorechest,13,0,0,8916
+24610,Nether Claw,13,0,0,8916
+24611,Flesh Melter,13,0,0,8916
+24612,Venom Clad,13,0,0,8916
+24613,Spine Blight,13,0,0,8916
+30001,Cave Worm,0,0,0,8916
+30003,Cobra,0,0,0,8916
+30004,Bladesmen,26,0,0,8916
+30005,Red Tail,0,0,0,5108
+30006,Elder Skeleton,31,0,0,5129
+30008,Cerberus,13,0,0,8916
+30009,Frost Fist,16,0,0,8916
+30010,Sting,22,0,0,8916
+30011,Giant Spider,11,0,0,8916
+30012,Draha,14,0,0,8916
+30013,Spiderwoman,11,0,0,8916
+30014,Fire Fist,15,0,0,8916
+30015,Gravebane,13,0,0,8916
+30016,Void Golem,28,0,0,8916
+30017,Chupabat,18,0,0,8916
+30018,Wild Shroom,0,0,0,50033
+30019,Archfiend Skull,31,0,0,50026
+30021,Lava Golem,28,0,0,8916
+30022,Devourer,0,0,0,8916
+40001,Troll,30,0,0,40001
+40002,Elder Troll,30,0,0,40002
+40003,Croco,29,0,0,40003
+40004,Troll Chieftain,30,0,0,40004
+40005,Poisonous Scorpion,27,0,0,40005
+40006,Pit Scorpion,11,0,0,40006
+40007,Zombie Axeman,32,0,0,40007
+40008,Zombie Hammerman,32,0,0,40008
+40009,Bloody Zombie,32,0,0,40009
+40010,Red Scorpion,11,0,0,40010
+40011,Ghoul,32,0,0,40011
+40012,Mad Pig,12,0,0,40012
+40013,Megantereon,12,0,0,40013
+40014,Enraged Beast,12,0,0,40014
+40015,Goblin,19,0,0,40015
+40016,Furious Goblin,19,0,0,40016
+40017,Goblin Warrior,19,0,0,40017
+40018,Awful Beast,12,0,0,40018
+40019,Giant Hornet,22,0,0,40019
+40020,Shaman Goblin,19,0,0,40020
+40021,Beast,12,0,0,40021
+40022,Angry Crab,29,0,0,40022
+40023,Stenchbeast,12,0,0,40023
+40024,Orthrus,12,0,0,40024
+40025,Beholder,13,0,0,40025
+40026,Mattas Ice Guard,16,0,0,40026
+40027,Elemental Caster,0,0,0,40027
+40028,Mattas Fire Guard,15,0,0,40028
+40029,Barbarian,21,0,0,40029
+40030,Barbarian Orc,26,0,0,40030
+40031,Frost Soldier,16,0,0,40031
+40032,Poisonous Skeleton,27,0,0,40032
+40033,Frost Warrior,16,0,0,40033
+40034,Frost Knight,16,0,0,40034
+40035,Frost Guard,16,0,0,40035
+40036,Treant,25,0,0,40036
+40037,Fiery Skeleton,15,0,0,40037
+40038,Stalker,26,0,0,40038
+40039,Bandit Mage,26,0,0,40039
+40040,Orlaith,26,0,0,40040
+40041,Beastman Mage,26,0,0,40041
+40042,Axe Brute,26,0,0,40042
+40043,Burning Treant,25,0,0,40043
+40044,Giant Troll,26,0,0,40044
+40045,Gorgon,24,0,0,40045
+40046,Saboteur,26,0,0,40046
+40047,Oracle,23,0,0,40047
+40048,Cyclops,24,0,0,40048
+40049,Dread Cyclops,24,0,0,40049
+40050,Snake Queen,24,0,0,40050
+40051,Dire Troll,26,0,0,40051
+40052,Manticore,24,0,0,40052
+40053,Fat Ogre,26,0,0,40053
+40054,Poisonous Rock,28,0,0,40054
+40055,Charming Centaur,24,0,0,40055
+40056,Harpy,20,0,0,40056
+40057,Flame Rock,28,0,0,40057
+40058,Scavenging Harpy,20,0,0,40058
+40059,Soothsayer,23,0,0,40059
+40060,Ravenous Harpy,20,0,0,40060
+40061,Harpy Queen,20,0,0,40061
+40062,Centaur,0,0,0,40062
+40064,Cerberus,13,0,0,40064
+50001,Earth Worm,0,0,0,50001
+50002,Sand Worm,0,0,0,50002
+50003,Young Amphibian,12,0,0,50003
+50004,Giant Rat,0,0,0,50004
+50005,Enraged Fungus,25,0,0,50005
+50006,Ratticus,0,0,0,50006
+50007,Wild Deer,25,0,0,50007
+50008,Antelope,25,0,0,50008
+50009,Monster Rat,0,0,0,50009
+50010,Fungus,25,0,0,50010
+50011,Evil Fungus,25,0,0,50011
+50012,Funny Tail,0,0,0,50012
+50013,Big Tail,0,0,0,50013
+50014,White Tail,0,0,0,50014
+50015,Ganodark,0,0,0,8916
+50016,Ganolight,0,0,0,50016
+50017,Ganoelite,0,0,0,50017
+50018,Slimy,29,0,0,50018
+50019,Skull Minion,31,0,0,50019
+50020,Ganoleader,0,0,0,50020
+50021,Summoned Skull,31,0,0,50021
+50022,Sea Dragon,29,0,0,50022
+50023,Fishman,29,0,0,50023
+50024,Dread Skull,31,0,0,50024
+50025,Crabbion,29,0,0,50025
+50026,Fiend Skull,31,0,0,50026
+50027,Wild Frog,29,0,0,50027
+50028,Giant,0,0,0,50028
+50029,Brown Bearlax,12,0,0,50029
+50030,White Bearlax,12,0,0,50030
+50031,Pit Scorpion,11,0,0,50031
+50032,Fire Scorpion,11,0,0,50032
+50033,Shroom,25,0,0,50033
+50034,Red Scorpion,11,0,0,50034
+50035,Mushroom Head,25,0,0,50035
+50036,Spider,11,0,0,50036
+50037,Werewolf,0,0,0,50037
+50038,Lycan,0,0,0,50038
+50039,Amphibian,12,0,0,50039
+50040,Elder Amphibian,12,0,0,50040
+50041,Wasp,22,0,0,50041
+50042,Lycanthrope,0,0,0,50042
+50043,Troll,30,0,0,50043
+50044,Elder Troll,30,0,0,50044
+50045,Smilodon,12,0,0,50045
+50046,Troll Chieftain,30,0,0,50046
+50047,Skeleton,31,0,0,50047
+50048,Megantereon,12,0,0,8916
+50049,Guardfish,29,0,0,50049
+50050,Zombie Axeman,32,0,0,8916
+50051,Zombie Hammerman,32,0,0,50051
+50052,Barbarian,21,0,0,50052
+50053,Faceless,12,0,0,50053
+52001,Turtle,0,0,0,50003
+52002,Ragabound,0,0,0,50006
+52003,Rabbitus,0,0,0,50004
+52004,Slythertooth,0,0,0,50010
+52005,Shroom,0,0,0,50011
+52006,Lepicorn,0,0,0,50011
+52007,Thornspore,0,0,0,8916
+52008,Glimmerwing,0,0,0,8916
+52009,Manki,0,0,0,50018
+52010,Monkster,0,0,0,50027
+52011,Gnoll Worker,0,0,0,50028
+52012,Gnoll Archer,0,0,0,50031
+52013,Gnoll Warrior,0,0,0,50034
+52014,Gnoll Shaman,0,0,0,50034
+52015,Kobold,0,0,0,50036
+52016,Kobold Alchemist,0,0,0,50039
+52017,Kobold Champion,0,0,0,50043
+52018,Ogre,0,0,0,50046
+52019,Two-headed Ogre,0,0,0,50052
+52020,Ogre Warrior,0,0,0,8916
+52021,Azurak,0,0,0,50018
+52022,Dire Boar,0,0,0,50018
+52023,Ravenous Boar,0,0,0,50018
+53151,Archdemon,0,0,0,8916
+55001,Wolf,25,0,0,50008
+55002,Zebra,25,0,0,50008
+55003,Bear,25,0,0,50008
+55004,Elephant,25,0,0,50008
+55005,Boar,25,0,0,50008
+55006,Chicken,25,0,0,50008
+55007,Stag,25,0,0,50008
+55008,Leopard,25,0,0,50008
+55009,Tiger,25,0,0,50008
+56001,Trickster Pumpkin,0,0,0,60011
+56002,Witchy,0,0,0,60011
+56003,Spooky,0,0,0,60011
+56004,Spooky,0,0,0,60011
+56005,Trickster Pumpkin,0,0,0,60011
+60001,Elite Guardfish,29,0,0,60001
+60002,Brutal Frog,29,0,0,60002
+60003,Matta's Lightning Guard,17,0,0,60003
+60004,Treant,25,0,0,60004
+60005,Burning Treant,25,0,0,60005
+60006,Cyclops,24,0,0,60006
+60007,Dread Cyclops,24,0,0,60007
+60008,Poisonous Rock,28,0,0,60008
+60009,Black Mummy,23,0,0,60009
+60010,Diviner,23,0,0,60010
+60011,Flame Rock,28,0,0,60011
+60012,Scavenging Harpy,20,0,0,60012
+60013,Ravenous Harpy,20,0,0,60013
+60014,Necromancer,23,0,0,60014
+60015,Polyarmed,24,0,0,60015
+60016,Undead King,31,0,0,60016
+60017,Deathlord,31,0,0,60017
+60018,Archdemon,13,0,0,60018
+60019,Oracle,23,0,0,40047
+60020,Soothsayer,23,0,0,40059
+60021,Gigantic,0,0,0,8916
+60022,Satyr,24,0,0,60015
+60023,Draha,14,0,0,8916
+60024,Gloomgong,12,0,0,8916
+60025,Soul,23,0,0,40047
+60501,[Quest] Dua,0,0,0,60501
+60502,[Quest] Gurang,0,0,0,60502
+61001,Manticlaw,13,0,0,8916
+61002,Scared Rae,13,0,0,50019
+62001,Santa Claus,0,0,0,62001
+62002,Snowman,0,0,0,62002
+62003,Santa,0,0,0,6000
+62004,Santa,0,0,0,6000
+62005,Santa Claus,0,0,0,62001
+62006,Chestmunch,13,0,0,50019
+62007,Chestmunch,13,0,0,50019
+62010,Lizardbane,12,0,0,50018
+62011,Lizardflame,12,0,0,50018
+62012,Lizardblade,12,0,0,50018
+62013,Wyrmcaster,12,0,0,50018
+62014,Ramadan Drummer,0,0,0,62001
+62015,Ramadan Drummer,0,0,0,62001
+62018,Ayaz Ata,0,0,0,62001
+62019,Ayaz Ata,0,0,0,6000
+62020,Ayaz Ata,0,0,0,62001
+62021,Ayaz Ata,0,0,0,6000
+65001,Nation Crystal,0,0,0,8916
+65002,Nation Crystal,180,0,0,8916
+65003,Nation Crystal,0,0,0,8916
+65004,Nation Crystal,0,0,0,8916
+65005,Nation Crystal,0,0,0,8916
+65006,Nation Crystal,33,0,0,8916
+65011,Nation Crystal,0,0,0,8916
+65012,Frozen Portal,0,0,0,8916
+65013,Soul Portal,0,0,0,8916
+65014,Acid Portal,0,0,0,8916
+65015,Lava Portal,0,0,0,8916
+65016,Void Portal,0,0,0,8916
+70001,Tyrant,13,0,0,8916
+70002,Mountain Harpie,20,0,0,8916
+70003,Cunning Harpie,20,0,0,8916
+70004,Crimson Harpie,20,0,0,8916
+70005,Wingrend,20,0,0,8916
+70006,Black Mummy,23,0,0,8916
+70007,Overseer,23,0,0,8916
+70008,Archdemon,13,0,0,60018
+70009,Gloomgong,24,0,0,8916
+70010,Undead King,31,0,0,5080
+70011,Venom Golem,28,0,0,60008
+70012,Gaze branch,23,0,0,5215
+70013,Iron Thorn,31,0,0,8916
+70014,Vampiric Bat,18,0,0,8916
+70015,Stinger,22,0,0,8916
+70016,Gravecrawler,28,0,0,8916
+70017,Graveguard,31,0,0,5050
+70018,Dread Servant,13,0,0,5040
+70019,Runic Golem,28,0,0,8916
+70020,Lizardman,12,0,0,8916
+70021,Ogre,24,0,0,8916
+70022,Ogre Beast,24,0,0,8916
+70023,Hellfire,13,0,0,60018
+70024,Bloodspiller,22,0,0,8916
+70025,Lord of the Undead,31,0,0,5080
+70026,Bone Dragon,0,0,0,8916
+70027,Orc Commander,9,255,0,5010
+70029,Xayroth,18,0,0,50001
+70030,Rhoc,12,0,0,50001
+70031,Earth Golem,28,0,0,50001
+70032,Paralyzed Dragonkin,14,0,0,50001
+70033,Bael,24,0,0,50001
+70034,Soul,23,0,0,40047
+70035,Paralyzed Dragonkin,14,0,0,50001
+70036,Paralyzed Dragonkin,14,0,0,50001
+80001,[Quest] Alexia,0,0,0,80001
+80002,[Quest] Elia,0,0,0,80002
+80003,[Quest] Sasha,0,0,0,80003
+80004,[Quest] Rosa,0,0,0,80004
+80005,[Quest] Feanor,0,0,0,80005
+80006,[Quest] Ozra,0,0,0,80006
+80007,[Quest] Merith,0,0,0,80007
+80008,[Quest] Dementia,0,0,0,80008
+80009,[Quest] Captain Leonar,0,0,0,80009
+80010,[Quest] Sjurd,0,0,0,80010
+80011,[Quest] Gillen,0,0,0,80011
+80012,[Quest] Adamar,0,0,0,80012
+80013,[Quest] Darmus,0,0,0,80013
+80014,[Quest] Aleister,0,0,0,80014
+80015,[Quest] Lexia,0,0,0,80015
+80016,[Quest] Duarte,0,0,0,80016
+80017,[Quest] Alec,0,0,0,80017
+80018,[Quest] Iceheart Harok,0,0,0,80018
+80019,[Quest] Shael,0,0,0,80019
+80020,[Quest] Arcaena,0,0,0,80020
+80021,[Quest] Cameron,0,0,0,80021
+80022,[Quest] Morison,0,0,0,80022
+80023,[Quest] Ned,0,0,0,80023
+80024,Quest Board,0,0,0,80024
+80025,[Quest] Lorelei,0,0,0,80025
+80026,[Quest] Jassin,0,0,0,80026
+80027,[Quest] Duarte,0,0,0,80027
+80107,[Quest] Lilith,0,0,0,80006
+80108,[Quest] Baelkar,0,0,0,80006
+80109,[Master] Rise,0,0,0,80006
+80110,[Quest] Nia,0,0,0,80006
+80111,[Quest] Ari,0,0,0,80006
+80112,[Quest] Kai,0,0,0,80006
+80113,[Arena Manager] Quentin,0,0,0,80006
+80123,Fortune Teller,0,0,0,80006
+81001,[Quest] Dura,0,0,0,81001
+81002,[Quest] Garag,0,0,0,81002
+81003,[Quest] Razguhl,0,0,0,81003
+81004,[Quest] Zurock,0,0,0,81004
+81005,[Quest] Nix,0,0,0,81005
+81006,[Quest] Neoka,0,0,0,81006
+81007,[Quest] Theron,0,0,0,81007
+81008,[Quest] Zaos,0,0,0,81008
+81009,[Quest] Ryug,0,0,0,81009
+81010,[Quest] Khal,0,0,0,81010
+81011,[Quest] Vartan,0,0,0,81011
+81012,[Quest] Makhul,0,0,0,81012
+81013,[Quest] Nakhaz,0,0,0,81013
+81014,[Quest] Chaka,0,0,0,81014
+81015,[Quest] Atah,0,0,0,81015
+81016,[Quest] Ulreg,0,0,0,81016
+81017,[Quest] Grasha,0,0,0,81017
+81018,[Quest] Nambra,0,0,0,81018
+81019,[Quest] Uzara,0,0,0,81019
+81020,[Quest] Ramas,0,0,0,81020
+81021,[Quest] Argas,0,0,0,81021
+81022,Quest Board,0,0,0,81022
+81023,Gurak,0,0,0,81023
+81024,[Quest] Nugbu,0,0,0,81024
+84001,Oakenna,0,0,0,50013
+84002,Slythera,0,0,0,50013
+84003,Aqualon,0,0,0,50013
+84004,Nightwatcher,0,0,0,50013
+84005,Nysira,0,0,0,50013
+84006,Kalemor,0,0,0,50013
+84007,Lightwarden,0,0,0,50013
+84008,DarKhan,0,0,0,50013
+84101,Oakenna,0,0,0,50013
+84102,Slythera,0,0,0,50013
+84103,Aqualon,0,0,0,50013
+84104,Nightwatcher,0,0,0,50013
+84105,Nysira,0,0,0,50013
+84106,Kalemor,0,0,0,50013
+84107,Lightwarden,0,0,0,50013
+84201,Oakenna,0,0,0,50013
+84202,Slythera,0,0,0,50013
+84203,Aqualon,0,0,0,50013
+84204,Nightwatcher,0,0,0,50013
+84205,Nysira,0,0,0,50013
+84206,Kalemor,0,0,0,50013
+84207,Lightwarden,0,0,0,50013
+84401,Oakenna,0,0,0,50013
+84402,Slythera,0,0,0,50013
+84403,Aqualon,0,0,0,50013
+84404,Nightwatcher,0,0,0,50013
+90001,Skull Minion,31,0,0,50019
+90002,Desperate Skull,31,0,0,50019
+90003,Desperate Skull,31,0,0,50019
+90004,Desperate Skull,31,0,0,50019
+90005,Desperate Skull,31,0,0,50019
+90006,Desperate Skull,31,0,0,50019
+90007,Desperate Skull,31,0,0,50019
+90008,Desperate Skull,31,0,0,50019
+90009,Ogre,24,0,0,8916
+90010,Ogre,24,0,0,8916
+90011,Ogre,24,0,0,8916
+90012,Ogre,24,0,0,8916
+90013,Orc Chieftain,26,0,0,8916
+90014,Orc Chieftain,26,0,0,8916
+90015,Orc Chieftain,26,0,0,8916
+90016,Orc Chieftain,26,0,0,8916
+90017,Veteran Orc,9,255,0,5010
+90018,Veteran Orc,9,255,0,5010
+90019,Veteran Orc,9,255,0,5010
+90020,Veteran Orc,9,255,0,5010
+90021,Mattas Fire Guard,15,0,0,8916
+90022,Mattas Fire Guard,15,0,0,8916
+90023,Mattas Fire Guard,15,0,0,8916
+90024,Mattas Fire Guard,15,0,0,8916
+90025,Scared Rae,13,0,0,50019
+90026,Scared Rae,13,0,0,50019
+90027,Scared Rae,13,0,0,50019
+90028,Scared Rae,13,0,0,50019
+90029,Hell Guardian,13,0,0,60018
+90030,Hell Guardian,13,0,0,60018
+90031,Hell Guardian,13,0,0,60018
+90032,Hell Guardian,13,0,0,60018
+90033,Venomspiller,22,0,0,8916
+90034,Venomspiller,22,0,0,8916
+90035,Venomspiller,22,0,0,8916
+90036,Venomspiller,22,0,0,8916
+90037,Diabolic Dragon,24,255,0,8916
+90038,Diabolic Dragon,24,255,0,8916
+90039,Diabolic Dragon,24,255,0,8916
+90040,Diabolic Dragon,24,255,0,8916
+90041,Poisonous Plant,27,0,0,8916
+90042,Poisonous Skeleton,15,0,0,5126
+90043,Poisonous Skeleton,15,0,0,5126
+90044,Poisonous Skeleton,15,0,0,5126
+90045,Poisonous Skeleton,15,0,0,5126
+90046,Frost Soldier,27,0,0,8916
+90047,Frost Soldier,27,0,0,8916
+90048,Frost Soldier,27,0,0,8916
+90049,Frost Soldier,27,0,0,8916
+90050,Frost Soldier,0,0,0,8916
+90051,Poisonous Plant,27,0,0,5030
+90052,Medusa,17,0,0,8916
+90053,Medusa,17,0,0,8916
+90054,Medusa,17,0,0,8916
+90055,Medusa,17,0,0,8916
+90060,Desperate Skull,31,0,0,50019
+90061,Desperate Skull,31,0,0,50019
+90062,Veteran Orc,9,255,0,5010
+90063,Hell Guardian,13,0,0,60018
+90064,Mattas Fire Guard,15,0,0,8916
+90065,Venomspiller,22,0,0,8916
+90066,Diabolic Dragon,24,255,0,8916
+90067,Ogre,24,0,0,8916
+90068,Orc Chieftain,26,0,0,8916
+90069,Poisonous Skeleton,15,0,0,5126
+90070,Poisonous Skeleton,15,0,0,5126
+90071,Medusa,17,0,0,8916
+91001,Ogre,24,0,0,8916
+91002,Ogre,24,0,0,8916
+91003,Ogre,24,0,0,8916
+91004,Ogre,24,0,0,8916
+91005,Barbarian Human,21,0,0,5115
+91006,Barbarian Human,21,0,0,5115
+91007,Barbarian Human,21,0,0,5115
+91008,Barbarian Human,21,0,0,5115
+91009,Zombie Axeman,32,0,0,8916
+91010,Zombie Axeman,32,0,0,8916
+91011,Zombie Axeman,32,0,0,8916
+91012,Zombie Axeman,32,0,0,8916
+91013,Sting,22,0,0,8916
+91014,Sting,22,0,0,8916
+91015,Sting,22,0,0,8916
+91016,Sting,22,0,0,8916
+91017,Lizardman,12,0,0,8916
+91018,Lizardman,12,0,0,8916
+91019,Lizardman,12,0,0,8916
+91020,Lizardman,12,0,0,8916
+91021,Guardfish,29,0,0,50049
+91022,Guardfish,29,0,0,50049
+91023,Guardfish,29,0,0,50049
+91024,Guardfish,29,0,0,50049
+91025,Spider Queen,11,0,0,8916
+91026,Spider Queen,11,0,0,8916
+91027,Spider Queen,11,0,0,8916
+91028,Spider Queen,11,0,0,8916
+91029,Wumbat,18,0,0,8916
+91030,Wumbat,18,0,0,8916
+91031,Wumbat,18,0,0,8916
+91032,Wumbat,18,0,0,8916
+91033,Lizard Dragon,24,255,0,8916
+91034,Lizard Dragon,24,255,0,8916
+91035,Lizard Dragon,24,255,0,8916
+91036,Lizard Dragon,24,255,0,8916
+91204,Ogre,24,0,0,8916
+91208,Barbarian Human,21,0,0,5115
+91212,Zombie Axeman,32,0,0,8916
+91216,Sting,22,0,0,8916
+91220,Lizardman,12,0,0,8916
+91224,Guardfish,29,0,0,50049
+91228,Spider Queen,11,0,0,8916
+91232,Wumbat,18,0,0,8916
+91236,Lizard Dragon,24,255,0,8916
+92001,Goblin Wizard,19,0,0,92001
+92002,Spiritual Goblin,19,0,0,92001
+92003,Goblin Battlecaster,19,0,0,92001
+92004,Treasonous Goblin,19,0,0,92001
+92005,Hordemaster,19,255,0,92001
+92006,Drooling Ogre,19,255,0,92001
+92007,Ogre Siegebreaker,19,255,0,92001
+92008,Marauder,19,255,0,92001
+92009,Gluttonous,19,0,0,92001
+92010,Recruiter,19,0,0,92001
+92011,Goblin Retriever,19,0,0,92001
+92012,Goblin Builder,19,0,0,92001
+92013,Goblin Archer,19,0,0,92001
+92014,Goblin Rogue,19,0,0,92001
+92015,Goblin Scout,19,0,0,92001
+92016,Goblin Ranger,19,0,0,92001
+92101,Goblin Wizard,19,0,0,92001
+92102,Spiritual Goblin,19,0,0,92001
+92103,Goblin Battlecaster,19,0,0,92001
+92104,Treasonous Goblin,19,0,0,92001
+92105,Hordemaster,19,255,0,92001
+92106,Drooling Ogre,19,255,0,92001
+92107,Ogre Siegebreaker,19,255,0,92001
+92108,Marauder,19,255,0,92001
+92109,Gluttonous,19,0,0,92001
+92110,Recruiter,19,0,0,92001
+92111,Goblin Retriever,19,0,0,92001
+92112,Goblin Builder,19,0,0,92001
+92113,Goblin Archer,19,0,0,92001
+92114,Goblin Rogue,19,0,0,92001
+92115,Goblin Scout,19,0,0,92001
+92116,Goblin Ranger,19,0,0,92001
+92201,Goblin Wizard,19,0,0,92001
+92202,Spiritual Goblin,19,0,0,92001
+92203,Goblin Battlecaster,19,0,0,92001
+92204,Treasonous Goblin,19,0,0,92001
+92205,Hordemaster,19,255,0,92001
+92206,Drooling Ogre,19,255,0,92001
+92207,Ogre Siegebreaker,19,255,0,92001
+92208,Marauder,19,255,0,92001
+92209,Gluttonous,19,0,0,92001
+92210,Recruiter,19,0,0,92001
+92211,Goblin Retriever,19,0,0,92001
+92212,Goblin Builder,19,0,0,92001
+92213,Goblin Archer,19,0,0,92001
+92214,Goblin Rogue,19,0,0,92001
+92215,Goblin Scout,19,0,0,92001
+92216,Goblin Ranger,19,0,0,92001
+92301,Goblin Wizard,19,0,0,92001
+92302,Spiritual Goblin,19,0,0,92001
+92303,Goblin Battlecaster,19,0,0,92001
+92304,Treasonous Goblin,19,0,0,92001
+92305,Hordemaster,19,255,0,92001
+92306,Drooling Ogre,19,255,0,92001
+92307,Ogre Siegebreaker,19,255,0,92001
+92308,Marauder,19,255,0,92001
+92309,Gluttonous,19,0,0,92001
+92310,Recruiter,19,0,0,92001
+92311,Goblin Retriever,19,0,0,92001
+92312,Goblin Builder,19,0,0,92001
+92313,Goblin Archer,19,0,0,92001
+92314,Goblin Rogue,19,0,0,92001
+92315,Goblin Scout,19,0,0,92001
+92316,Goblin Ranger,19,0,0,92001
+92401,Goblin Wizard,19,0,0,92001
+92402,Spiritual Goblin,19,0,0,92001
+92403,Goblin Battlecaster,19,0,0,92001
+92404,Treasonous Goblin,19,0,0,92001
+92405,Hordemaster,19,255,0,92001
+92406,Drooling Ogre,19,255,0,92001
+92407,Ogre Siegebreaker,19,255,0,92001
+92408,Marauder,19,255,0,92001
+92409,Gluttonous,19,0,0,92001
+92410,Recruiter,19,0,0,92001
+92411,Goblin Retriever,19,0,0,92001
+92412,Goblin Builder,19,0,0,92001
+92413,Goblin Archer,19,0,0,92001
+92414,Goblin Rogue,19,0,0,92001
+92415,Goblin Scout,19,0,0,92001
+92416,Goblin Ranger,19,0,0,92001
+93001,Dark Demon,28,0,0,92001
+93101,Dark Demon,28,0,0,92001
+93201,Dark Demon,28,0,0,92001
+93301,Dark Demon,28,0,0,92001
+93401,Dark Demon,28,0,0,92001
+94001,Varkaros,13,0,0,94001
+94002,Balrog,24,255,0,8916
+94003,Dungeon Spider,11,0,0,8916
+94004,Scarvenom,13,0,0,8916
+94011,Thalgor,24,255,0,8916
+95001,Kaleb's Servant,13,255,0,5010
+95002,Kaleb's Servant,13,255,0,5010
+95003,Kaleb's Servant,13,255,0,5010
+95004,Kaleb's Servant,13,255,0,5010
+95005,Kaleb's Servant,13,255,0,5010
+95011,Skeleton3,31,0,0,8916
+95012,Skeleton3,32,0,0,8916
+95013,Skeleton3,32,0,0,8916
+95014,Skeleton3,32,0,0,8916
+95015,Skeleton4,32,0,0,8916
+95016,Skeleton4,32,0,0,8916
+95017,Skeleton4,32,0,0,8916
+95018,Skeleton4,32,0,0,8916
+95021,Skeleton,32,0,0,8916
+95022,Skeleton,32,0,0,8916
+95023,Skeleton,32,0,0,8916
+95024,Skeleton,32,0,0,8916
+95025,Skeleton2,31,0,0,8916
+95026,Skeleton2,32,0,0,8916
+95027,Skeleton2,32,0,0,8916
+95028,Skeleton2,32,0,0,8916
+95030,Skeleton3,32,0,0,8916
+95031,Goblin Archer,19,0,0,92001
+95032,Goblin Archer,19,0,0,92001
+95033,Goblin Archer,19,0,0,92001
+95034,Goblin Archer,19,0,0,92001
+95035,Goblin Archer,19,0,0,92001
+95041,Goblin Ranger,19,0,0,92001
+95042,Goblin Ranger,19,0,0,92001
+95043,Goblin Ranger,19,0,0,92001
+95044,Goblin Ranger,19,0,0,92001
+95045,Goblin Ranger,19,0,0,92001
+95051,Spiritual Goblin,19,0,0,92001
+95052,Spiritual Goblin,19,0,0,92001
+95053,Spiritual Goblin,19,0,0,92001
+95054,Spiritual Goblin,19,0,0,92001
+95055,Spiritual Goblin,19,0,0,92001
+95061,Goblin Builder,19,0,0,92001
+95062,Goblin Builder,19,0,0,92001
+95063,Goblin Builder,19,0,0,92001
+95064,Goblin Builder,19,0,0,92001
+95065,Goblin Builder,19,0,0,92001
+95071,Gluttonous,19,0,0,92001
+95072,Gluttonous,19,0,0,92001
+95073,Gluttonous,19,0,0,92001
+95074,Gluttonous,19,0,0,92001
+95075,Gluttonous,19,0,0,92001
+95081,Drooling Ogre,19,255,0,5010
+95082,Drooling Ogre,19,255,0,5010
+95083,Drooling Ogre,19,255,0,5010
+95084,Drooling Ogre,19,255,0,5010
+95085,Drooling Ogre,19,255,0,5010
+95091,Goblin Retriever,19,0,0,92001
+95092,Goblin Retriever,19,0,0,92001
+95093,Goblin Retriever,19,0,0,92001
+95094,Goblin Retriever,19,0,0,92001
+95101,Recruiter,19,0,0,92001
+95102,Recruiter,19,0,0,92001
+95103,Recruiter,19,0,0,92001
+95104,Recruiter,19,0,0,92001
+95105,Goblin Battlecaster,19,0,0,92001
+95106,Goblin Battlecaster,19,0,0,92001
+95107,Goblin Battlecaster,19,0,0,92001
+95108,Goblin Battlecaster,19,0,0,92001
+95109,Goblin Battlecaster,19,0,0,92001
+95111,Goblin Ranger,19,0,0,92001
+95112,Goblin Ranger,19,0,0,92001
+95113,Goblin Ranger,19,0,0,92001
+95114,Goblin Ranger,19,0,0,92001
+95115,Goblin Rogue,19,0,0,92001
+95116,Goblin Rogue,19,0,0,92001
+95117,Goblin Rogue,19,0,0,92001
+95118,Goblin Rogue,19,0,0,92001
+95121,Marauder,19,255,0,5010
+95122,Marauder,19,255,0,5010
+95123,Marauder,19,255,0,5010
+95124,Marauder,19,255,0,5010
+95125,Marauder,19,255,0,5010
+95201,Ogre Siegebreaker,19,255,0,5010
+95202,Ogre Siegebreaker,19,255,0,5010
+95203,Ogre Siegebreaker,19,255,0,5010
+95204,Ogre Siegebreaker,19,255,0,5010
+95205,Ogre Siegebreaker,19,255,0,5010
+95221,Macebearer,24,255,0,8916
+95222,Macebearer,24,255,0,8916
+95223,Macebearer,24,255,0,8916
+95224,Macebearer,24,255,0,8916
+95225,Macebearer,24,255,0,8916
+95231,Spikedfang,18,0,0,40053
+95232,Spikedfang,18,0,0,40053
+95233,Spikedfang,18,0,0,40053
+95234,Spikedfang,18,0,0,40053
+95235,Spikedfang,18,0,0,40053
+95301,Kaleb,31,255,0,50001
+95302,Kaleb,31,255,0,50001
+95303,Kaleb,31,255,0,50001
+95304,Kaleb,31,255,0,50001
+95305,Kaleb,31,255,0,50001
+95501,Treasonous Goblin,19,0,0,92001
+95502,Treasonous Goblin,19,0,0,92001
+95503,Treasonous Goblin,19,0,0,92001
+95504,Treasonous Goblin,19,0,0,92001
+95505,Treasonous Goblin,19,0,0,92001
+95551,Goblin Rogue,19,0,0,92001
+95552,Goblin Rogue,19,0,0,92001
+95553,Goblin Rogue,19,0,0,92001
+95554,Goblin Rogue,19,0,0,92001
+95555,Goblin Rogue,19,0,0,92001
+95561,Goblin Retriever,19,0,0,92001
+95562,Goblin Retriever,19,0,0,92001
+95563,Goblin Retriever,19,0,0,92001
+95564,Goblin Retriever,19,0,0,92001
+95565,Goblin Retriever,19,0,0,92001
+95571,Goblin Wizard,19,0,0,92001
+95572,Goblin Wizard,19,0,0,92001
+95573,Goblin Wizard,19,0,0,92001
+95574,Goblin Wizard,19,0,0,92001
+95575,Goblin Wizard,19,0,0,92001
+95601,Goblin Ranger,19,0,0,92001
+95602,Goblin Ranger,19,0,0,92001
+95603,Goblin Ranger,19,0,0,92001
+95604,Goblin Ranger,19,0,0,92001
+95605,Goblin Ranger,19,0,0,92001
+95611,Recruiter,19,0,0,92001
+95612,Recruiter,19,0,0,92001
+95613,Recruiter,19,0,0,92001
+95614,Recruiter,19,0,0,92001
+95615,Recruiter,19,0,0,92001
+95621,Gluttonous,19,0,0,92001
+95622,Gluttonous,19,0,0,92001
+95623,Gluttonous,19,0,0,92001
+95624,Gluttonous,19,0,0,92001
+95625,Gluttonous,19,0,0,92001
+95631,Hordemaster,19,255,0,5010
+95632,Hordemaster,19,255,0,5010
+95633,Hordemaster,19,255,0,5010
+95634,Hordemaster,19,255,0,5010
+95635,Hordemaster,19,255,0,5010
+96001,Shallow Fever,28,255,0,60011
+96002,Shallow Fever,28,255,0,60011
+96003,Shallow Fever,28,255,0,60011
+96004,Shallow Fever,28,255,0,60011
+96005,Shallow Fever,28,255,0,60011
+96006,Shallow Fever,28,255,0,60011
+97001,Skeleton Swordsman,31,0,0,40051
+97002,Skeleton Swordsman,31,0,0,40051
+97003,Skeleton Swordsman,31,0,0,40051
+97004,Skeleton Swordsman,31,0,0,40051
+97005,Skeleton,32,0,0,8916
+97006,Skeleton,32,0,0,8916
+97007,Skeleton,32,0,0,8916
+97008,Skeleton,32,0,0,8916
+97009,Venomous Hound,13,0,0,8916
+97010,Venomous Hound,13,0,0,8916
+97011,Venomous Hound,13,0,0,8916
+97012,Venomous Hound,13,0,0,8916
+97013,Skeleton Mage,31,0,0,40051
+97014,Skeleton Mage,31,0,0,40051
+97015,Skeleton Mage,31,0,0,40051
+97016,Skeleton Mage,31,0,0,40051
+97017,Skeleton Champion,31,0,0,40051
+97018,Skeleton Champion,31,0,0,40051
+97019,Skeleton Champion,31,0,0,40051
+97020,Skeleton Champion,31,0,0,40051
+97021,Hegzog,28,255,0,5010
+97022,Hegzog,28,255,0,5010
+97023,Hegzog,28,255,0,5010
+97024,Hegzog,28,255,0,5010
+97025,Skull Warrior,31,0,0,40051
+97026,Skull Warrior,31,0,0,40051
+97027,Skull Warrior,31,0,0,40051
+97028,Skull Warrior,31,0,0,40051
+97029,Skeleton Shaman,31,0,0,40051
+97030,Skeleton Shaman,31,0,0,40051
+97031,Skeleton Shaman,31,0,0,40051
+97032,Skeleton Shaman,31,0,0,40051
+97033,Armored Skeleton,31,0,0,40051
+97034,Armored Skeleton,31,0,0,40051
+97035,Armored Skeleton,31,0,0,40051
+97036,Armored Skeleton,31,0,0,40051
+97037,Gorgmar,9,255,0,5010
+97038,Gorgmar,9,255,0,5010
+97039,Gorgmar,9,255,0,5010
+97040,Gorgmar,9,255,0,5010
+97041,Skull Commander,31,0,0,40051
+97042,Skull Commander,31,0,0,40051
+97043,Skull Commander,31,0,0,40051
+97044,Skull Commander,31,0,0,40051
+97045,Undead Archmage,31,255,0,5010
+97046,Undead Archmage,31,255,0,5010
+97047,Undead Archmage,31,255,0,5010
+97048,Undead Archmage,31,255,0,5010
+97101,Skeleton Swordsman,31,0,0,40051
+97105,Skeleton,32,0,0,8916
+97109,Venomous Hound,13,0,0,8916
+97113,Skeleton Mage,31,0,0,40051
+97117,Skeleton Champion,31,0,0,40051
+97121,Hegzog,28,255,0,5010
+97125,Skull Warrior,31,0,0,40051
+97129,Skeleton Shaman,31,0,0,40051
+97133,Armored Skeleton,31,0,0,40051
+97137,Gorgmar,9,255,0,5010
+97141,Skull Commander,31,0,0,40051
+97145,Undead Archmage,31,255,0,5010
+98001,Demonologist,13,0,0,8916
+98002,Demon Beast,13,0,0,8916
+98003,Demon,13,0,0,8916
+98004,Demones,13,0,0,8916
+98005,Archdemon,13,0,0,8916
+100000,Oracle,23,0,0,100000
+100001,Rabat,0,0,0,8916
+100002,Neonfish,0,0,0,8916
+100003,Rae,0,0,0,8916
+100004,Eggo,0,0,0,8916
+100005,Kitty,0,0,0,8916
+100006,Puppy,0,0,0,8916
+100007,Kitty,0,0,0,8916
+100008,Kitty,0,0,0,8916
+100009,Kitty,0,0,0,8916
+100012,Kitty,0,0,0,8916
+100013,Dalmatian,0,0,0,8916
+100014,Woof (Gray),0,0,0,8916
+100015,Woof (Brown),0,0,0,8916
+100016,Baby Dragon,0,0,0,8916
+100017,Gloomy,0,0,0,8916
+100018,Puppy,0,0,0,8916
+100019,Puppy,0,0,0,8916
+100020,Puppy,0,0,0,8916
+100021,Puppy,0,0,0,8916
+100022,Puppy,0,0,0,8916
+100023,Puppy,0,0,0,8916
+100024,Spiky,0,0,0,8916
+100025,Draco,0,0,0,8916
+100026,Flarion,0,0,0,8916
+100027,Flamion,0,0,0,8916
+100028,Beavae,0,0,0,8916
+100029,Meoya,0,0,0,8916
+100030,Bell Ringer,0,0,0,8916
+100031,Otto,0,0,0,8916
+100032,Puppy,0,0,0,8916
+100033,Puppy,0,0,0,8916
+100210,Kitty,0,0,0,8916
+100211,Kitty,0,0,0,8916
+200000,Castle Of Defense Door,252,0,0,200000
+200001,Gece_Muhafizi,9,255,0,8916
+200002,Hearth of the Castle,252,0,0,200002
+505050,Small Training Dummy,0,0,0,6000
+505051,Medium Training Dummy,0,0,0,6000
+505052,Big Training Dummy,0,0,0,6000
+891500,Tyrant,13,0,0,891600
+891700,Cobrak,0,0,0,891700
+900020,Skull Minion,0,0,0,50019
+900040,Skull Minion,0,0,0,50019
+900060,Skull Minion,0,0,0,50019
+900070,Skull Minion,0,0,0,50019
+900130,Lizard Dragon,0,0,0,8916

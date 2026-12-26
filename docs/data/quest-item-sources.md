@@ -41,8 +41,8 @@ So **34 startable quests stay impossible** after T15b: the 33 sponsor quests and
 |---|---|---|
 | Dorion Sigil | no drop; keep the quest rewards | client data, official text |
 | Liverwort, Snail Shell | leave the nodes where the client has them; one line in the exception list until Phase 7 T11 | client data |
-| the 8 herbs, shells and mushrooms of open zones | one item per turn, always (U7). Each node lists exactly one item | node: client data; chance: `guessed` |
-| Potato, Tomato, Carrot | the same rule. They are ordinary cooking items, not quest items, but their nodes in Dorion, Lunaskar and Protean list exactly one item, so there is nothing to choose; only mixed nodes (Death Valley, 12 items) wait for the operator's chances | `guessed`; **T15b's rule "a quest item always gives one" should read "a node with a single item always gives it"** |
+| the 8 herbs, shells and mushrooms of open zones | ~~one item per turn, always (U7)~~ **K298 (2) (2026-12-24):** one piece by a chance of 80 % that can miss (`gathering::yields`). Each node lists exactly one item | node: client data; chance: `guessed` |
+| Potato, Tomato, Carrot | ordinary cooking items, not quest items (recipe materials): every turn gives one of the list's items, 1 to 3 pieces (K298 (2), `guessed`); a mixed node (Death Valley, 12 items) draws among its items | `guessed` |
 | the monster items at 50 % | keep the placeholder until the chances are set for all monsters | `guessed` (K172) |
 | Skill book of the four mini bosses | section 4 | OFFICIAL |
 | Necrobook, Swamp Soup and the old Dorion items | nothing; their quests stay off (section 5) | – |

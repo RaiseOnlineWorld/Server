@@ -18,11 +18,13 @@ use ro_import::drops::{CopyOptions, DropError, run_drop_copy, run_drop_coverage}
 use ro_import::extract::ExtractorRegistry;
 use ro_import::game_server_rows::{parse_rows, write_rows};
 use ro_import::level_spawner::{SpawnerOptions, run_level_spawner};
+use ro_import::local_values::{LOCAL_VALUES_VARIABLE, apply_local_values, read_local_values};
 use ro_import::quest_decisions::seed_quest_decisions;
 use ro_import::registry::RegistrySteps;
 use ro_import::seed::{DEVELOPMENT_SERVER_ID, seed_game_server};
 use ro_import::snapshot::{
-    MANIFEST_FILE, Manifest, SnapshotOptions, UEXPORT_ORIGIN, default_uexport_dir, take_snapshot,
+    FromGameDbOptions, MANIFEST_FILE, Manifest, SnapshotOptions, UEXPORT_ORIGIN,
+    default_uexport_dir, ram_tables_from_gamedb, take_snapshot,
 };
 use ro_import::{ImportOptions, run_import, run_report};
 use ro_util::{ClientBuild, SystemClock};
@@ -53,6 +55,26 @@ enum Command {
         /// Replace an existing snapshot, or a committed manifest that does not match the files.
         #[arg(long)]
         overwrite: bool,
+    },
+    /// Writes the RAM tables of a build without a memory dump from its game database export (K340), in
+    /// the form of an earlier build's dump, into a new directory that `snapshot --from ramtables=<out>`
+    /// takes like a dump (docs/tools/ro-gamedb.md section 6).
+    RamFromGamedb {
+        /// The client build.
+        #[arg(long, value_parser = ClientBuild::new)]
+        build: ClientBuild,
+        /// The `ro-gamedb export` of the build.
+        #[arg(long)]
+        gamedb: PathBuf,
+        /// A `ro-ramtables` dump directory of an earlier build: the columns, stored types and keys.
+        #[arg(long)]
+        like: PathBuf,
+        /// The `ro-uexport` output of the build (MMOCraftInfoLevel_ExpLevel); default `tmp/uexport/<build>`.
+        #[arg(long)]
+        uexport: Option<PathBuf>,
+        /// The new directory to write.
+        #[arg(long)]
+        out: PathBuf,
     },
     /// Applies pending migrations, writes the development game-server rows when `game.game_server`
     /// has none (K116), then synchronizes the imported tables with the snapshot.
@@ -108,6 +130,13 @@ enum Command {
     LevelSpawner {
         #[command(flatten)]
         build: BuildArgs,
+        #[command(flatten)]
+        db: DbArgs,
+    },
+    /// Writes the operator's local event values into the seeded events (K220 (4)): the file
+    /// `event-values.toml` of the folder RO_LOCAL_VALUES_DIR, which lies outside the repository. Without
+    /// the variable nothing is read and nothing changes. Run it after `level-spawner`.
+    LocalValues {
         #[command(flatten)]
         db: DbArgs,
     },
@@ -195,6 +224,19 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
             build,
             overwrite,
         } => snapshot(&from, build, overwrite),
+        Command::RamFromGamedb {
+            build,
+            gamedb,
+            like,
+            uexport,
+            out,
+        } => ram_from_gamedb(FromGameDbOptions {
+            uexport: uexport.unwrap_or_else(|| default_uexport_dir(&build)),
+            build,
+            gamedb,
+            like,
+            out,
+        }),
         Command::Import {
             data,
             skip_game_server_seed,
@@ -214,6 +256,7 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
         Command::CopyDrops { db, overwrite } => copy_drops(db, overwrite).await,
         Command::DropCoverage { db } => drop_coverage(db).await,
         Command::LevelSpawner { build, db } => level_spawner(build, db).await,
+        Command::LocalValues { db } => local_values(db).await,
         Command::GameServerRows { file, replace, db } => game_server_rows(&file, replace, db).await,
         Command::CheckMappings {
             mapping_dir,
@@ -280,6 +323,24 @@ fn check(
     } else {
         Ok(ExitCode::from(EXIT_DIFFERENCE))
     }
+}
+
+fn ram_from_gamedb(options: FromGameDbOptions) -> anyhow::Result<ExitCode> {
+    let summary = ram_tables_from_gamedb(&options)?;
+    for (table, rows) in &summary.tables {
+        println!("{rows:>6}  {table}");
+    }
+    for asset in &summary.skipped_assets {
+        println!("left out (the earlier dump did not read it): {asset}");
+    }
+    let rows: usize = summary.tables.iter().map(|(_, n)| n).sum();
+    println!(
+        "{} tables, {rows} rows of build {} written to {}",
+        summary.tables.len(),
+        options.build,
+        options.out.display()
+    );
+    Ok(ExitCode::SUCCESS)
 }
 
 fn snapshot(from: &[String], build: BuildArgs, overwrite: bool) -> anyhow::Result<ExitCode> {
@@ -360,6 +421,12 @@ async fn import(args: DataArgs, skip_game_server_seed: bool) -> anyhow::Result<E
     );
     for key in &decisions.unknown {
         println!("decided quest rows: the build has no quest {key}; its decision has no effect");
+    }
+    for (quest, kind, npc, zone, is_offered) in &decisions.contrary {
+        println!(
+            "quest switch against the build (K342 (1)): quest {quest}, type {kind}, NPC {npc}, zone {zone}: \
+             ours is_offered {is_offered}, the build's registration the opposite"
+        );
     }
     if report.build_info_updated {
         println!("build of the whole content: {}", options.build);
@@ -461,6 +528,22 @@ async fn level_spawner(build: BuildArgs, args: DbArgs) -> anyhow::Result<ExitCod
     }
 }
 
+async fn local_values(args: DbArgs) -> anyhow::Result<ExitCode> {
+    load_env_file_without(LOCAL_VALUES_VARIABLE)?;
+    let folder = std::env::var_os(LOCAL_VALUES_VARIABLE)
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from);
+    let values = read_local_values(folder.as_deref())?;
+    if values.events.is_empty() {
+        println!("no local values ({LOCAL_VALUES_VARIABLE}); nothing changed");
+        return Ok(ExitCode::SUCCESS);
+    }
+    let pool = connect(&database_url(args.db)?).await?;
+    let changed = apply_local_values(&pool, &values).await?;
+    println!("local values written to {changed} event(s) and title(s), marked guessed");
+    Ok(ExitCode::SUCCESS)
+}
+
 fn database_url(db: Option<String>) -> anyhow::Result<String> {
     match db {
         Some(url) => Ok(url),
@@ -484,8 +567,9 @@ async fn open(args: DataArgs) -> anyhow::Result<(PgPool, ImportOptions)> {
 
 /// The variable from the environment, else from the first `.env` upwards. Messages never show content
 /// of the file.
-fn url_from_environment() -> anyhow::Result<String> {
-    if std::env::var_os(DB_URL_VARIABLE).is_none() {
+/// Loads the .env file when the environment does not hold `variable`.
+fn load_env_file_without(variable: &str) -> anyhow::Result<()> {
+    if std::env::var_os(variable).is_none() {
         match dotenvy::dotenv() {
             Ok(_) => {}
             Err(e) if e.not_found() => {}
@@ -493,6 +577,11 @@ fn url_from_environment() -> anyhow::Result<String> {
             Err(_) => bail!("the .env file is malformed (content not shown)"),
         }
     }
+    Ok(())
+}
+
+fn url_from_environment() -> anyhow::Result<String> {
+    load_env_file_without(DB_URL_VARIABLE)?;
     match std::env::var(DB_URL_VARIABLE) {
         Ok(url) if !url.trim().is_empty() => Ok(url),
         _ => Err(anyhow!(

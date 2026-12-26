@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.account_sign_in AS s\n             (account_id, sign_in_event_id, claimed_count, last_claimed_day, last_claimed_at)\n         SELECT c.account_id, $2::int4, $4::int2, $5::int4,\n                TIMESTAMPTZ 'epoch' + $6::int8 * INTERVAL '1 microsecond'\n         FROM game.character c\n         WHERE c.character_id = $1 AND c.deleted_at IS NULL\n           AND ($3::int2 = 0 OR EXISTS (SELECT 1 FROM game.account_sign_in h\n                                        WHERE h.account_id = c.account_id AND h.sign_in_event_id = $2))\n         ON CONFLICT (account_id, sign_in_event_id) DO UPDATE SET\n             claimed_count = excluded.claimed_count,\n             last_claimed_day = excluded.last_claimed_day,\n             last_claimed_at = excluded.last_claimed_at\n         WHERE s.claimed_count = $3\n           AND s.last_claimed_at <= excluded.last_claimed_at - $7::int8 * INTERVAL '1 microsecond'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int2",
+        "Int2",
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0d9b86adc60add01754540d2d8a8ff092690c1f18c8713a1b9e6e8f0f8f3db8f"
+}

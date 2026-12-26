@@ -10,7 +10,7 @@ pub mod forms_actor_c {
     //! RPC parameters of `FormsActor_C`.
     /// Parameters of `FormsActor_C.ClientAllForms` (s2c). Source: fixture: wire forms (verified). Build layer: fixture: wire forms (verified).
     /// catalog: rpc `FormsActor_C.ClientAllForms`
-    #[derive(Debug, Clone, PartialEq)]
+    #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientAllFormsParams {
         /// Client name: `Level`, type `u8`.
         pub level: Option<u8>,
@@ -798,7 +798,7 @@ pub mod forms_actor_c {
     }
     /// Parameters of `FormsActor_C.ClientMove` (s2c). Source: fixture: wire forms (verified). Build layer: fixture: wire forms (verified).
     /// catalog: rpc `FormsActor_C.ClientMove`
-    #[derive(Debug, Clone, PartialEq)]
+    #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientMoveParams {
         /// Client name: `Movement`, type `rep_movement`.
         pub movement: Option<crate::ue::RepMovement>,
@@ -889,7 +889,7 @@ pub mod mmo_player_controller_c {
     //! RPC parameters of `MMOPlayerController_C`.
     /// Parameters of `MMOPlayerController_C.ClientSetRotation` (s2c). Source: fixture: class dump (verified). Build layer: fixture: class net cache of build 2026-12-04 (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientSetRotation`
-    #[derive(Debug, Clone, PartialEq)]
+    #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSetRotationParams {
         /// Client name: `NewRotation`, type `rotator`. Unit: degrees.
         pub new_rotation: Option<crate::ue::Rotator>,
@@ -988,7 +988,7 @@ pub mod mmo_player_controller_c {
     }
     /// Parameters of `MMOPlayerController_C.ServerAcknowledgePossession` (c2s). Source: fixture: rpc registry (verified). Build layer: fixture: class net cache of build 2026-12-04 (verified).
     /// catalog: rpc `MMOPlayerController_C.ServerAcknowledgePossession`
-    #[derive(Debug, Clone, PartialEq)]
+    #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerAcknowledgePossessionParams {
         /// Client name: `P`, type `object`.
         pub p: Option<crate::ue::ObjectRef>,

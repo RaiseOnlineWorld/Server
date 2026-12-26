@@ -22,8 +22,8 @@ use ro_content::test_support::ContentBuilder;
 use ro_content::{
     AppearanceList, AppearanceOption, CharacterClass, CharacterNewItem, CharacterNewShortcut,
     CharacterNewValue, ClassCoefficient, ClassStart, Content, ContentError, Item, LevelSelection,
-    MorphLimit, Nation, PlayerClass, Race, StartTemplateProblem, TattooOption, ValueStatus,
-    ZoneDefinition, ZoneLevel,
+    MorphLimit, Nation, PlayerClass, Race, StartPoint, StartTemplateProblem, TattooOption,
+    ValueStatus, ZoneDefinition, ZoneLevel,
 };
 use ro_db::{
     AccountRepo, Appearance, CharacterRepo, MORPH_ARRAY_LEN, MemAccountRepo, MemCharacterRepo,
@@ -762,6 +762,48 @@ fn a_new_character_stands_on_the_ground_of_dorion_17() {
         }
     }
     assert_eq!(on_ground, 100, "vacuum guard");
+}
+
+/// K343: a new character (level 1) starts at its nation's camp, not on the castle town, whose points carry
+/// `PlayerLevelCap` 25; within the camp point's radius (guessed: the recordings show the camp from level 1).
+#[test]
+fn a_new_character_starts_at_its_nations_camp() {
+    const CAMP: Vec3 = Vec3::new(-197_900.0, 75_900.0, 400.0);
+    const CAMP_RADIUS: f32 = 586.0;
+    let point =
+        |actor: &str, at: Vec3, radius: f32, level_number: i32, gate: &str, cap: i32| StartPoint {
+            level_path: "/Game/Maps/Dorion/L_Dorion".to_owned(),
+            actor_name: actor.to_owned(),
+            location_cm: at,
+            rotation_pitch_deg: 0.0,
+            rotation_yaw_deg: 0.0,
+            rotation_roll_deg: 0.0,
+            town_nation: Nation::Karus,
+            random_radius_cm: radius,
+            nation: Nation::Karus,
+            minimum_level: 1,
+            maximum_level: 83,
+            level_number,
+            gate_name: gate.to_owned(),
+            player_level_cap: cap,
+        };
+    let c = builder()
+        .start_point(point(
+            "LunaskarCastleTown1_0",
+            KARUS_CENTER,
+            KARUS_RADIUS,
+            DORION,
+            "Dorion",
+            25,
+        ))
+        .start_point(point("LunaskarTown1", CAMP, CAMP_RADIUS, 0, "OrcCamp", 0))
+        .build()
+        .unwrap();
+    for seed in 0..20 {
+        let new = initial_character(AccountId(1), &warrior(), &c, &mut rng(seed)).unwrap();
+        let p = new.position;
+        assert!((p - CAMP).truncate().length() <= CAMP_RADIUS + 1.0, "{p}");
+    }
 }
 
 #[test]

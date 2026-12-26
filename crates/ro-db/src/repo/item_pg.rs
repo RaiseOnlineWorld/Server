@@ -9,9 +9,9 @@ use sqlx::PgPool;
 
 use super::economy_log;
 use super::item::{
-    AWAKE_REFUSED, AwakeChange, BANK_GOLD_REFUSED, BECOME_MISSED, DELETE_MISSED, FLAG_MISSED,
-    GOLD_REFUSED, ItemOpRecord, ItemRepo, ItemRepoError, ItemTxnRecord, NewItemRow, Place,
-    SEAL_PASSWORD_EXISTS, bound_form,
+    ACTION_POINTS_FULL, AWAKE_REFUSED, AwakeChange, BANK_GOLD_REFUSED, BECOME_MISSED,
+    DELETE_MISSED, FLAG_MISSED, GOLD_REFUSED, ItemOpRecord, ItemRepo, ItemRepoError, ItemTxnRecord,
+    NewItemRow, Place, REWARD_TAKEN, RewardWrite, SEAL_PASSWORD_EXISTS, bound_form,
 };
 use super::item_owner::Owners;
 use super::violated_constraint;
@@ -619,6 +619,104 @@ async fn deliver_order(
     Ok(())
 }
 
+/// Writes what `txn` says of a reward (Phase 7 Task 7). It comes before the items, so that two payments of
+/// one reward wait for each other at the claim and the second one has written nothing.
+async fn write_reward(
+    tx: &mut sqlx::PgConnection,
+    txn: &ItemTxnRecord,
+    reward: &RewardWrite,
+) -> Result<(), ItemRepoError> {
+    let character = txn.character;
+    match reward {
+        RewardWrite::Claim {
+            key,
+            basis,
+            waiting,
+        } => {
+            if !super::event_reward::claim(&mut *tx, character, *key, *basis, txn.occurred_at)
+                .await?
+            {
+                return Err(ItemRepoError::Conflict(REWARD_TAKEN));
+            }
+            let (source, number) = key.source();
+            if !waiting.is_empty()
+                && !super::pending_reward::park(
+                    &mut *tx,
+                    character,
+                    source,
+                    number,
+                    waiting,
+                    txn.occurred_at,
+                )
+                .await?
+            {
+                return Err(ItemRepoError::Conflict(REWARD_TAKEN));
+            }
+            Ok(())
+        }
+        RewardWrite::Deliver {
+            rows,
+            action_points,
+        } => {
+            if !super::pending_reward::deliver(&mut *tx, character.0, rows, txn.occurred_at).await?
+            {
+                return Err(ItemRepoError::Conflict(REWARD_TAKEN));
+            }
+            if *action_points == 0 {
+                return Ok(());
+            }
+            let done = sqlx::query!(
+                "UPDATE game.character SET action_points = action_points + $2
+                 WHERE character_id = $1 AND deleted_at IS NULL
+                   AND $2 > 0 AND action_points::int8 + $2 <= 2147483647",
+                character.0,
+                action_points,
+            )
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| refusal(e, None))?;
+            one_row(&done, ACTION_POINTS_FULL)
+        }
+        RewardWrite::Settle { rows } => {
+            // The awakening's own conditional update has passed: the counter holds the rows.
+            super::pending_reward::settle(&mut *tx, character.0, rows, None).await?;
+            Ok(())
+        }
+        RewardWrite::EnterRoom(batch) => enter_room(tx, batch).await,
+        RewardWrite::LuckyTicket(ticket) => {
+            if super::lucky_draw::add_ticket(tx, character, ticket).await? {
+                Ok(())
+            } else {
+                Err(ItemRepoError::Conflict(super::item::TICKET_REFUSED))
+            }
+        }
+        RewardWrite::Spin(spin) => {
+            if super::spin::count(tx, character, *spin).await? {
+                Ok(())
+            } else {
+                Err(ItemRepoError::Conflict(super::item::SPIN_REFUSED))
+            }
+        }
+    }
+}
+
+/// The room record of a character whose key leaves the bag with this transaction (Phase 7 Task 10).
+async fn enter_room(
+    tx: &mut sqlx::PgConnection,
+    batch: &super::event_room::EnterBatch,
+) -> Result<(), ItemRepoError> {
+    use super::event_room::{EnterError, KeyFromTheBag, insert_members};
+    insert_members(tx, &KeyFromTheBag, batch)
+        .await
+        .map_err(|error| match error {
+            EnterError::Db(error) => ItemRepoError::Db(error),
+            refused => {
+                tracing::info!(event_room_run_id = batch.run.0, %refused, "a key opens no room; it stays");
+                ItemRepoError::Conflict(super::item::ENTRY_REFUSED)
+            }
+        })
+}
+
 /// Writes the economy log rows of `txn` (D-8).
 pub(super) async fn write_log(
     tx: &mut sqlx::PgConnection,
@@ -672,6 +770,9 @@ pub(super) async fn apply_in(
     }
     if let Some(awake) = txn.awake {
         change_awake(tx, txn.character.0, awake).await?;
+    }
+    if let Some(reward) = &txn.reward {
+        write_reward(tx, txn, reward).await?;
     }
     // K173 (1): the owner's uses kept in memory of the stacks the transaction touches go
     // first, so its own conditions meet the stacks as memory holds them.
@@ -733,6 +834,20 @@ pub(super) async fn apply_in(
             .await
             .map_err(|e| refusal(e, None))?
             .map_err(ItemRepoError::Conflict)?;
+    }
+    if let Some(claim) = txn.sign_in
+        && !super::sign_in::claim(tx, txn.character.0, claim, txn.occurred_at)
+            .await
+            .map_err(|e| refusal(e, None))?
+    {
+        return Err(ItemRepoError::Conflict(super::sign_in::SIGN_IN_REFUSED));
+    }
+    if let Some(write) = &txn.bingo
+        && !super::bingo::apply(tx, txn.character.0, write, txn.occurred_at)
+            .await
+            .map_err(|e| refusal(e, None))?
+    {
+        return Err(ItemRepoError::Conflict(super::bingo::BINGO_REFUSED));
     }
     if let Some(quest) = &txn.quest
         && !super::quest_txn::apply(tx, txn.character.0, quest).await?

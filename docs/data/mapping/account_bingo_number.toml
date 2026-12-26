@@ -1,0 +1,35 @@
+target = "game.account_bingo_number"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (K309 (1)); the cells of the official card (2026-12-22)"
+origin = "BingoEventRowNumberInfo"
+
+[[column]]
+target = "bingo_ticket_id"
+ty = "bigint"
+note = "game.account_bingo_ticket"
+
+[[column]]
+target = "row_number"
+ty = "smallint"
+note = "1 to 3"
+
+[[column]]
+target = "column_number"
+ty = "smallint"
+note = "1 to 9: the column of the number's ten"
+
+[[column]]
+target = "number"
+ty = "smallint"
+original = "Number"
+note = "1 to 90"
+
+[[column]]
+target = "registered_at"
+ty = "timestamptz"
+nullable = true
+original = "RegisterTime"
+status = "verified"
+basis = "RE B3: Unix seconds, not 0 = marked"
+note = "when a chip marked it; NULL = not marked"

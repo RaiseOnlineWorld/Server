@@ -8,13 +8,13 @@ key = ["gate_name"]
 file = "data/database/pak_mmo_datatables.jsonl"
 no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
 extractor = "pak_datatable"
-params = { path = "/Game/MMO/DataTables/Zone/DT_TeleportGateInfoDB", row_struct = "GateTeleportInfoDT", key_field = "Name", assert_default = "PlayerTown", drop = "Warning|Texture|Texture_Button_Active|Texture_Button_Passive|TeleportInfo|TeleportInfoTR|MapButtonDesc=texts and images of the teleport window, client UI only" }
+params = { path = "/Game/MMO/DataTables/Zone/DT_TeleportGateInfoDB", row_struct = "GateTeleportInfoDT", assert_default = "PlayerTown", drop = "Warning|Texture|Texture_Button_Active|Texture_Button_Passive|TeleportInfo|TeleportInfoTR|MapButtonDesc=texts and images of the teleport window, client UI only;Name=the gate's name as the window shows it: equal to the row key up to client 17.0.0, a display text with spaces since 17.0.1 (`Protean Kingdom` for the row `ProteanKingdom`, 20 of 25 rows), while the row key stays the GateName of the PlayerTown actor" }
 
 [[column]]
 target = "gate_name"
 source = "_row"
 ty = "text"
-note = "row key = Name = GateName of the PlayerTown actor in the level (destination point)"
+note = "row key = GateName of the PlayerTown actor in the level (destination point); `Name` equals it only up to client 17.0.0"
 
 [[column]]
 target = "minimum_level"

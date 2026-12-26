@@ -287,6 +287,61 @@ async fn an_unknown_outcome_does_not_open_twice() {
     assert!(s.h.instance.player(s.h.viewer).is_none(), "K145");
 }
 
+/// The payment counts pieces by the rule of the quest items (`ro_game::quest::items`, P9-362): a book
+/// whose time is over, or one in a state that keeps it from being used up, does not pay; a timed one does.
+#[tokio::test]
+async fn a_book_pays_by_the_rule_of_the_quest_items() {
+    use ro_game::item::{Inventory, ItemInstance};
+    use ro_game::quest::skill::{OpenRefusal, plan_opening};
+
+    let s = ready().await;
+    let now = s.now();
+    let soon = now + jiff::SignedDuration::from_secs(60);
+    let book = |change: &dyn Fn(&mut ItemInstance)| {
+        let mut item = held(1, SKILL_BOOK, BOOKS);
+        change(&mut item);
+        item
+    };
+    let params = pc::NativeServerPlayerSkillQuestParams {
+        open_guest: Some(asset(&path(SLASH))),
+        item_group: Some(1),
+    };
+    let cases = [
+        ("plain", book(&|_| {}), true),
+        ("timed", book(&|i| i.expires_at = Some(soon)), true),
+        ("over", book(&|i| i.expires_at = Some(now)), false),
+        (
+            "duplicate",
+            book(&|i| i.flag = ItemFlag::ItemFlagDuplicate),
+            false,
+        ),
+        (
+            "locked",
+            book(&|i| i.flag = ItemFlag::ItemFlagLockall),
+            false,
+        ),
+    ];
+    let mut refused = 0;
+    for (what, item, pays) in cases {
+        let mut player = s.player().clone();
+        let mut bag = Inventory::new();
+        bag.place(inv(0), item, true).unwrap();
+        player.inventory = bag;
+        let planned = plan_opening(&player, &params, &s.content, now);
+        if pays {
+            assert!(planned.is_ok(), "{what}: {planned:?}");
+        } else {
+            assert_eq!(
+                planned.err(),
+                Some(OpenRefusal::Items(SKILL_BOOK)),
+                "{what}"
+            );
+            refused += 1;
+        }
+    }
+    assert_eq!(refused, 3, "vacuum guard");
+}
+
 /// Gives the player `skills` as paid ones, as if it had entered with them.
 fn own(s: &mut Services, skills: &[i32]) {
     let rows: Vec<SkillUnlock> = skills

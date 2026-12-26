@@ -330,4 +330,8 @@ pub struct PlayerEntry {
     pub auto_loot: Option<ro_db::CharacterAutoLoot>,
     /// The character's stored quest rows (`CharacterEntry::quests`, Phase 5 Task 8).
     pub quests: Vec<ro_db::QuestRow>,
+    /// The account's places in the daily sign-in lists (`CharacterEntry::sign_ins`, Phase 7 Task 27).
+    pub sign_ins: Vec<ro_db::AccountSignIn>,
+    /// The account's bingo cards (`CharacterEntry::bingo`, Phase 7 Task 29).
+    pub bingo: Vec<ro_db::StoredBingoCard>,
 }

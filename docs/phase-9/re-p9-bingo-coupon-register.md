@@ -1,6 +1,6 @@
 # Phase-9 bingo — Server_RegisterBingoNumberCoupon (R-PROTO-1), 2026-12-24
 
-Peer bingo row (Phase 7 Task 29). Native decompile (live code addrs from pid 2216, build 3794 — the
+Peer bingo row (Phase 7 Task 29). Native decompile (live code addrs from, build 3794 — the
 peer's dev-build addresses did not map to the 2026-11-24 static image, so the correct addrs were taken
 live) + the dialog BP kismet. No player data.
 
@@ -42,6 +42,6 @@ bingo number to mark; the **server decides** (marks the first open number, as gu
 wire: a chip registration is just "use this chip from this slot", and the server assigns the number.
 
 ---
-Rows ticked: bingo coupon Q1–Q4 (all answered). Evidence: live `read_function_code` on pid 2216 (build
+Rows ticked: bingo coupon Q1–Q4 (all answered). Evidence: live `read_function_code` on (build
 3794) + Ghidra decompile of 0x14564BAC0 / 0x145591A20 / 0x145594790 + `UseBingoCoupon` kismet. Item ids and
 field names are game data; no player/character data, no network addresses, no keys.

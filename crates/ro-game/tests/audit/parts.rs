@@ -238,3 +238,35 @@ fn the_ids_of_the_kinds_are_stable() {
     }
     assert_eq!(MagicId(ID).0, ID);
 }
+
+/// The sold items no magic uses up but a service of their own spends (Phase 5 close audit D-7; the shop
+/// test's `WITHOUT_A_MAGIC`): the item uses name that service, so the shop page counts only the items
+/// that truly have no use.
+#[test]
+fn the_items_a_service_spends_have_that_use() {
+    use ro_game::audit::{ItemUse, SkillsOfItems, item_uses};
+    use ro_util::ItemId;
+    let items = [
+        (389_046_000, ItemUse::SkillTransfer),
+        (508_150_105, ItemUse::RuneStone),
+        (379_258_000, ItemUse::UpgradeBooster),
+        (810_411_200, ItemUse::UpgradeBooster),
+    ];
+    // Slot code 17: the consumables and the bags, never worn.
+    let bag_item = |id: i32| crate::item_rows::def(id, |d| d.item.slot = 17);
+    let content = items
+        .iter()
+        .fold(crate::world::content(1_000), |b, (id, _)| {
+            b.item_def(bag_item(*id))
+        })
+        .build()
+        .unwrap();
+    let skills = SkillsOfItems::new(&content);
+    for (id, expected) in items {
+        let def = content.items.get(ItemId(id)).unwrap();
+        assert_eq!(item_uses(&content, &skills, def), [expected], "{id}");
+    }
+    // Vacuum guard: a plain item of no service has no use.
+    let plain = bag_item(900_000_001);
+    assert_eq!(item_uses(&content, &skills, &plain), []);
+}

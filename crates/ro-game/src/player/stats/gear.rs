@@ -165,6 +165,41 @@ pub struct SetBonuses {
     pub trigger_extras: [i32; SET_LIST_LEN],
     /// `m_ReduceDebuffDurationSetItem`: the rows' `ReduceDebuffDurationPct` in order, 0 = free.
     pub reduce_debuff_duration: [i32; SET_LIST_LEN],
+    /// The procs of the worn sets on damage received and dealt (Phase 7 Task 38; RE
+    /// `re-p7-t38-set-proc-resolved.md`): the rows' `ReceiveDamageSkill*` and `CauseDamageSkill*` with their
+    /// rates, in order; an empty entry is free.
+    pub damage_procs: [DamageProc; DAMAGE_PROCS],
+}
+
+/// How many damage procs of the worn sets are kept: four columns of each of the [`SET_LIST_LEN`] rows.
+pub const DAMAGE_PROCS: usize = 4 * SET_LIST_LEN;
+
+/// When a set's proc fires (the column that holds its skill).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ProcOn {
+    /// An empty entry.
+    #[default]
+    Never,
+    /// The wearer takes damage from a player (`ReceiveDamageSkillPlayer`).
+    HitByPlayer,
+    /// The wearer takes damage from a monster (`ReceiveDamageSkillMonster`).
+    HitByMonster,
+    /// The wearer deals damage to a player (`CauseDamageSkillPlayer`).
+    HittingPlayer,
+    /// The wearer deals damage to a monster (`CauseDamageSkillMonster`).
+    HittingMonster,
+}
+
+/// One proc of a worn set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct DamageProc {
+    /// When it fires.
+    pub on: ProcOn,
+    /// The skill it casts (a `content.magic` number; a value below 1,000,000 names a pool of
+    /// `DT_TriggerSkillPoolWithItem`, which is not served).
+    pub skill: i32,
+    /// Its chance per hit, of 10,000 (`*SuccessRate*`; the unit is the RE's reading, guessed).
+    pub rate: i32,
 }
 
 /// What the runes and sets of the worn items give besides the sums the item columns share

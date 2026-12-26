@@ -1405,6 +1405,7 @@ async fn a_teleport_login_is_resolved_by_its_hash_and_waits_for_the_old_zone() {
             auto_loot: None,
             points: None,
             quests: ro_db::QuestSave::default(),
+            settled_rewards: Vec::new(),
         })
         .await
         .unwrap();

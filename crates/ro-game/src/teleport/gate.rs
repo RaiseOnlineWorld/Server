@@ -157,7 +157,8 @@ pub(crate) fn request(
     }
     // 2. Served zone: the gate's own zone always is.
     let same_zone = destination.zone == zone.zone;
-    if !same_zone && !instance.transfers().serves(destination.zone) {
+    // A member of an event or dungeon room leaves it by the room's own ways, which count the leave (K226 (3)).
+    if !same_zone && (player.room.is_some() || !instance.transfers().serves(destination.zone)) {
         refuse(player, unit, RejectReason::GateZoneNotServed, out);
         return;
     }

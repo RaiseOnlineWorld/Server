@@ -51,7 +51,7 @@ None.
 | `game_object_spawn_type` | `GameObjectSpawnType` | smallint | spawn group, e.g. Herbalism10 | — | MMOObjeSpawnType | no | verified | 0 .. 49, 9 distinct, 0 NULL |
 | `animation_type` | `AnimType` | smallint | player state while gathering, one value per node class: IS_MINING 3 (stone and sand), IS_WOOD 4 (trees), IS_FARM_1 6 (crops), IS_FARM_2 7 (herbs), IS_FARM_3 8 (skins), IS_FARM_4 9 (excavation), IS_FARM_5 10 (ore mines); the FName numbers come from export v3 (task 14E-3). The design prototype's "IS_FARM 10" was a lookup artifact (export v1/v2 dropped the FName number; Task 14i concern C1) | — | PlayerResHpType | no | verified | 3: 313, 4: 457, 6: 686, 7: 755, 8: 515, 9: 243, 10: 418 |
 | `is_respawn` | `IsReSpawn` | boolean | the node respawns after depletion (native default true in all) | — | — | no | verified | true 3387, false 0 |
-| `spawn_time` | `SpawnTime` | real | respawn time: 10 (Blueprint default, 82 small herb nodes) .. 43200 (Agac_BOSS); mostly 300 .. 1350; native default 60; seconds likely | unresolved | — | no | verified | 10.0 .. 43200.0, 25 distinct, 0 NULL |
+| `spawn_time` | `SpawnTime` | real | respawn time: 10 (Blueprint default, 82 small herb nodes) .. 43200 (Agac_BOSS); mostly 300 .. 1350; native default 60; seconds (`guessed`, [`re-gathering.md` section 1d](../../phase-5/re-gathering.md); the measured median of a class wins, K288) | s | — | no | verified | 10.0 .. 43200.0, 25 distinct, 0 NULL |
 | `turn_item_maximum_count` | `TurnItemMaxCount` | smallint | gathering turns until depleted (Rise byte; 1 .. 20 for normal nodes, 50 .. 92 for the 10 BOSS nodes) | — | — | no | verified | 1 .. 92, 14 distinct, 0 NULL |
 | `maximum_player_count` | `MaxPlayerPosses` | smallint | players gathering at once (Rise byte; 1 .. 40, 4 in 3,277 nodes) | — | — | no | verified | 1 .. 40, 5 distinct, 0 NULL |
 | `minimum_gear_score` | `MinGearScoreForPosses` | integer | lowest gear score to gather (0 = none in all) | — | — | no | verified | 0 .. 0, 1 distinct, 0 NULL |
@@ -101,7 +101,7 @@ None.
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
 | 1 | How placed nodes and random points work together (GameObjectSpawnType vs ObjeSpawnType; FirstSpawnLocation, SpawmRadius 50000) | spawn logic of Phase 4 | **answered 2026-12-22** (`docs/phase-5/re-gathering.md` section 3): a node moves to a random point of its spawn type at the start and at every respawn (confirmed by captures) |
-| 2 | Unit of spawn_time (seconds?) | unit unresolved | observation |
+| 2 | Unit of spawn_time (seconds?) | **answered as guessed 2026-12-22**: seconds ([`re-gathering.md` section 1d](../../phase-5/re-gathering.md), register "P5 T15b"); a respawn timed in a recording settles it ([`gathering-recorded.md`](../../phase-5/gathering-recorded.md) section 3) | observation |
 | 3 | Objects 3005 / 3007 | FK | observation |
 
 ## 6. Verification

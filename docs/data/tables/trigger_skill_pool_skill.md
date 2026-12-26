@@ -35,7 +35,7 @@ All values validated over all rows (`task-14g-report.md` §3).
 | `trigger_pool_id` | `_row` | integer | pool | — | — | no | verified |  |
 | `position` | `_index` | integer | order | — | — | no | verified |  |
 | `magic_id` | `iSkillNum` | integer | skill that can trigger (content.magic) | — | — | no | verified | obfuscated skill number = content.magic.magic_id (14c, K53); 27 of 27 exist |
-| `trigger_rate` | `TriggerRate` | integer | share of this skill | unresolved | — | no | verified | SDK int32; 3333/3333/3334 or 5000/5000: every pool sums to 10000 (guess: share out of 10000) |
+| `trigger_rate` | `TriggerRate` | integer | share of this skill in the pool's weighted draw: a firing pool casts ONE skill, picked by these shares (`docs/phase-9/re-p7-t38-followup2-trigger-pools.md`) | unresolved | — | no | verified | SDK int32; 3333/3333/3334 or 5000/5000: every pool sums to 10000; read by `ro_content::TriggerPoolTable` |
 
 ### 2a. Guessed columns
 

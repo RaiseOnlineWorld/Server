@@ -126,8 +126,18 @@ fn the_helper_uses_the_same_day() {
     let at: Timestamp = "2026-12-22T21:59:59.999+03:00".parse().unwrap();
     let start: Timestamp = "2026-12-21T22:00:00+03:00".parse().unwrap();
     let next = at.as_millisecond() + 1;
-    assert_eq!(period_start(at.as_millisecond()), start.as_millisecond());
-    assert_eq!(period_start(next), next);
+    let minute = DAILY_RESET_MINUTE_UTC;
+    assert_eq!(
+        period_start(at.as_millisecond(), minute),
+        start.as_millisecond()
+    );
+    assert_eq!(period_start(next, minute), next);
+    // The setting `daily_reset_minute_utc` moves it (P9-355): an hour later, the old day still runs.
+    let later = minute + 60;
+    assert_eq!(
+        period_start(next, later),
+        start.as_millisecond() + 3_600_000
+    );
     let first = game_day(at, DAILY_RESET_MINUTE_UTC);
     assert_eq!(first.starts_at(DAILY_RESET_MINUTE_UTC), start);
     let shown = facts::UDP_HELPER_RESET_LOCAL_S - facts::UDP_HELPER_SERVER_UTC_OFFSET_S;

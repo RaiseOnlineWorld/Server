@@ -1297,7 +1297,7 @@ pub(crate) fn convert_udp(
     // Every character name the walker decoded in the reference capture is a known original for
     // the sweep, also where no layout names it (the name of an actor that opens outside the
     // written datagrams can still occur in them). Ids are not swept at arbitrary bit offsets:
-    // their 4-byte forms occur in unrelated bits (10006 is the text "er" and two zero bytes),
+    // their 4-byte forms occur in unrelated bits (a 4-byte id can read as the text "er" and two zero bytes),
     // and replacing those would corrupt the bunch. Ids are replaced only where the walk decoded
     // them: the identity properties of the walked opens, at the walk's positions
     // (`sanitize_walked_identities`; a property that may hold an identity the sanitizer does not

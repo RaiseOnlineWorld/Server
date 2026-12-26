@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sign_in_event_id, reward_index, item_id, item_count, duration, unused_expiry_minutes FROM content.sign_in_reward ORDER BY sign_in_event_id, reward_index",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sign_in_event_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_reward",
+            "name": "sign_in_event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reward_index",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_reward",
+            "name": "reward_index"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_reward",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_reward",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "unused_expiry_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.sign_in_reward",
+            "name": "unused_expiry_minutes"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "b004efa095f22dc0f66f4ddf804a0a2a7e96c88028c799751d6ccc2545eaf13c"
+}

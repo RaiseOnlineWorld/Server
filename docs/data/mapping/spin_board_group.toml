@@ -1,0 +1,77 @@
+target = "content.spin_board_group"
+kind = "server_owned"
+status = "guessed"
+basis = "server: new (Phase 7 Task 28)"
+origin = "SDK SpinBoardEvent (client asset SpinGroupInfo)"
+
+[[column]]
+target = "group_type"
+ty = "smallint"
+original = "GroupType"
+status = "guessed"
+basis = "1, 2, 3 in the order of the assets"
+note = "key; number of the wheel"
+
+[[column]]
+target = "group_name"
+ty = "text"
+original = "SpinGroupName"
+status = "verified"
+basis = "SDK SpinBoardEvent, asset SpinGroupInfo"
+note = "name the window shows"
+
+[[column]]
+target = "price_type"
+ty = "smallint"
+original = "SpinPriceType"
+enum = "SpinBoardPriceType"
+status = "verified"
+basis = "SDK SpinBoardEvent, asset SpinGroupInfo"
+note = "how a spin is paid; 0 (no price) is refused"
+
+[[column]]
+target = "price"
+ty = "bigint"
+original = "SpinPrice"
+status = "verified"
+basis = "SDK SpinBoardEvent, asset SpinGroupInfo"
+note = "price of one spin"
+
+[[column]]
+target = "required_empty_weight"
+ty = "integer"
+original = "NeedEmptyWeight"
+status = "verified"
+basis = "SDK SpinBoardEvent, asset SpinGroupInfo"
+note = "carrying capacity that must be free before a spin"
+
+[[column]]
+target = "requires_premium"
+ty = "boolean"
+original = "NeedPremiumForSpin"
+status = "verified"
+basis = "SDK SpinBoardEvent, asset SpinGroupInfo"
+note = "only with a premium"
+
+[[column]]
+target = "required_level"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "80, official forum F20152"
+note = "lowest level; NULL = none"
+
+[[column]]
+target = "daily_spin_limit"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "50, official PN 11.0.4; per character and day is guessed"
+note = "spins of a character a game day; NULL = none"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+status = "guessed"
+basis = "server: new"
+note = "offered to players"

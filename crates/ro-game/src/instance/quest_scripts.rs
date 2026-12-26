@@ -81,6 +81,19 @@ impl ScriptHost {
         self.scripts.needs(quest)
     }
 
+    /// Whether every hook of `hooks` the script of `quest` has a say at fits into this tick's script time
+    /// ([`QuestScripts::has_room`]); asked before the first hook of a request.
+    pub(super) fn has_room(&self, quest: QuestId, hooks: &[QuestHook]) -> bool {
+        let calls = hooks
+            .iter()
+            .filter(|hook| self.scripts.handles(quest, **hook))
+            .count();
+        calls == 0
+            || self
+                .scripts
+                .has_room(u64::try_from(calls).unwrap_or(u64::MAX))
+    }
+
     /// The answer of the script of `quest` at `hook`; an empty standard answer when it has no say there.
     ///
     /// # Errors

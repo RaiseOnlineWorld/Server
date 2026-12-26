@@ -13,7 +13,9 @@
     reason = "test code"
 )]
 
+mod bingo_card;
 mod helper_time;
+mod sign_in_place;
 
 use std::num::{NonZeroI32, NonZeroI64};
 
@@ -112,9 +114,19 @@ async fn character(pool: &PgPool, name: &str, gold: i64) -> CharacterRow {
         .create(name, &hash)
         .await
         .unwrap();
+    character_of(pool, account.id, name, gold).await
+}
+
+/// Another character of `account`.
+async fn character_of(
+    pool: &PgPool,
+    account: ro_util::AccountId,
+    name: &str,
+    gold: i64,
+) -> CharacterRow {
     PgCharacterRepo::new(pool.clone())
         .create(&NewCharacter {
-            account: account.id,
+            account,
             name: name.to_owned(),
             nation: KARUS,
             race: RACE,
@@ -212,6 +224,9 @@ fn txn(row: &CharacterRow, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         occurred_at: at_time(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     }
 }
@@ -271,6 +286,9 @@ fn purchase(row: &CharacterRow, serial: i64, slot: i32, amount: i32, price: i64)
         occurred_at: at_time(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     }
 }
@@ -812,6 +830,9 @@ async fn log_row_carries_counterpart_kind_and_id() {
         occurred_at: at_time(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     })
     .await
@@ -833,6 +854,9 @@ async fn log_row_carries_counterpart_kind_and_id() {
         occurred_at: at_time(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     })
     .await
@@ -883,6 +907,9 @@ async fn rows_of_every_shape(repo: &PgItemRepo, row: &CharacterRow) {
         occurred_at: at_time(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     })
     .await
@@ -903,6 +930,9 @@ async fn rows_of_every_shape(repo: &PgItemRepo, row: &CharacterRow) {
         occurred_at: at_time(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     })
     .await
@@ -1090,6 +1120,9 @@ async fn gold_update_refuses_beyond_the_cap() {
         occurred_at: at_time(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     // Exactly the cap is allowed.
@@ -1126,6 +1159,9 @@ async fn gold_update_refuses_below_zero() {
             occurred_at: at_time(),
             shop_order: None,
             skill_unlock: None,
+            sign_in: None,
+            bingo: None,
+            reward: None,
             quest: None,
         })
         .await,
@@ -1197,6 +1233,7 @@ async fn snapshot_save_never_touches_item_rows() {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     };
     // Then an exchange commits: 5 potions for 60 gold.
     repo.apply_txn(&purchase(&row, 111, 0, 5, 60))
@@ -1290,6 +1327,7 @@ async fn a_save_writes_the_item_durations_of_its_own_items_only() {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     };
     PgCharacterRepo::new(pool.clone())
         .save_snapshot(&snapshot)
@@ -1429,6 +1467,7 @@ async fn a_save_writes_its_decrements_and_skips_one_that_does_not_fit() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        settled_rewards: Vec::new(),
         item_rune_flags: Vec::new(),
         item_decrements: vec![
             take(141, 0, 5),
@@ -1581,6 +1620,9 @@ async fn a_balance_above_the_cap_can_still_pay_but_not_gain() {
         occurred_at: at_time(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     repo.apply_txn(&change(-100, 15)).await.unwrap();
@@ -1625,6 +1667,9 @@ async fn gold_above_two_to_the_thirty_one_is_written_and_read_whole() {
         occurred_at: at_time(),
         shop_order: None,
         skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
         quest: None,
     };
     repo.apply_txn(&change(NINE_BILLION, 6)).await.unwrap();
@@ -1744,6 +1789,7 @@ async fn a_save_built_before_an_awakening_leaves_its_level_and_experience() {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     };
     let characters = PgCharacterRepo::new(pool.clone());
     characters.save_snapshot(&save(0, 1_007)).await.unwrap();
@@ -1800,6 +1846,7 @@ async fn helper_time_is_bought_by_the_item_transaction_and_used_by_the_save() {
         item_decrements: Vec::new(),
         premiums: None,
         auto_loot: None,
+        settled_rewards: Vec::new(),
         professions: None,
         helper: None,
         points: None,
@@ -1896,6 +1943,7 @@ async fn a_save_writes_the_rune_flags_of_its_own_items_only() {
         auto_loot: None,
         points: None,
         quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
     };
     PgCharacterRepo::new(pool.clone())
         .save_snapshot(&snapshot)
@@ -2033,6 +2081,138 @@ async fn an_ended_entry_is_deleted_at_the_next_entry() {
     let entry = characters.load_entry(row.id).await.unwrap().unwrap();
     assert!(entry.animals.is_empty());
     assert!(animals(pool, &row).await.is_empty(), "deleted");
+}
+
+/// Phase 7 Task 29 (K309 (1)): the bingo card ([`bingo_card::steps`]) on Postgres.
+#[tokio::test]
+async fn a_bingo_step_and_its_items_are_one_transaction() {
+    let db = TestDb::tx().await;
+    let pool = db.pool();
+    seed(pool).await;
+    let row = character(pool, "BingoHero", 0).await;
+    let other = character_of(pool, row.account, "BingoOther", 0).await;
+    let repo = PgItemRepo::new(pool.clone());
+    let characters = PgCharacterRepo::new(pool.clone());
+    bingo_card::steps(
+        &characters,
+        &repo,
+        txn(&row, Vec::new()),
+        txn(&other, Vec::new()),
+    )
+    .await;
+}
+
+/// Phase 7 Task 27 (K217): the daily sign-in ([`sign_in_place::steps`]) on Postgres with real commits, and
+/// what the table refuses.
+#[tokio::test]
+async fn a_sign_in_gift_and_its_place_are_one_transaction() {
+    let db = TestDb::pooled().await;
+    let pool = db.pool();
+    seed(pool).await;
+    let row = character(pool, "SignInHero", 0).await;
+    let repo = PgItemRepo::new(pool.clone());
+    let characters = PgCharacterRepo::new(pool.clone());
+    sign_in_place::steps(&characters, &repo, txn(&row, Vec::new()), SWORD).await;
+    let other = character_of(pool, row.account, "SignInOther", 0).await;
+    let (first, second) = (txn(&row, Vec::new()), txn(&other, Vec::new()));
+    sign_in_place::one_place_for_the_account(&characters, &repo, first, second, SWORD).await;
+    for (wrong, code) in [
+        ("claimed_count = 0", "23514"),
+        ("sign_in_event_id = 77", "23503"),
+        ("last_claimed_day = NULL", "23502"),
+    ] {
+        let sql = format!("UPDATE game.account_sign_in SET {wrong}");
+        let error = sqlx::query(AssertSqlSafe(sql))
+            .execute(pool)
+            .await
+            .unwrap_err();
+        let found = error.as_database_error().and_then(|e| e.code());
+        assert_eq!(found.as_deref(), Some(code), "{wrong}");
+    }
+}
+
+/// Two characters of one account (K250), a double click and a repeated request at one moment: one gift, for the first of the list
+/// (no row yet) and for a later one.
+#[tokio::test]
+async fn sign_in_claims_at_one_moment_give_one_gift() {
+    const CLAIMS: usize = 8;
+    let db = TestDb::pooled().await;
+    let pool = db.pool().clone();
+    seed(&pool).await;
+    let row = character(&pool, "SignInRacer", 0).await;
+    let other = character_of(&pool, row.account, "SignInRival", 0).await;
+    let characters = PgCharacterRepo::new(pool.clone());
+    for (index, day) in [(0i16, 100), (1, 101)] {
+        let mut claims = Vec::with_capacity(CLAIMS);
+        for n in 0..CLAIMS {
+            let repo = PgItemRepo::new(pool.clone());
+            let serial = i64::from(day) * 100 + i64::try_from(n).unwrap();
+            let by = if n % 2 == 0 { &row } else { &other };
+            let mut gift = sign_in_place::gift(
+                &txn(by, Vec::new()),
+                SWORD,
+                serial,
+                sign_in_place::claim(index, day),
+            );
+            // Each into a slot of its own, so that only the place can refuse it.
+            if let Some(ItemOpRecord::Create { at, .. }) = gift.ops.first_mut() {
+                at.slot_number = i32::from(index) * 10 + i32::try_from(n).unwrap();
+            }
+            claims.push(tokio::spawn(async move { repo.apply_txn(&gift).await }));
+        }
+        let mut given = 0;
+        for claim in claims {
+            match claim.await.unwrap() {
+                Ok(()) => given += 1,
+                Err(ItemRepoError::Conflict(_)) => {}
+                Err(other) => panic!("unexpected error: {other:?}"),
+            }
+        }
+        assert_eq!(given, 1, "gift {index}");
+        let (places, items) = sign_in_place::stored(&characters, row.id).await;
+        let (same, others) = sign_in_place::stored(&characters, other.id).await;
+        assert_eq!(places, same, "one place for both characters");
+        let items = items + others;
+        assert_eq!(places.len(), 1);
+        assert_eq!(places[0].claimed_count, index + 1);
+        assert_eq!(items, usize::try_from(index + 1).unwrap());
+    }
+}
+
+/// A deleted character takes no gift, before its first one and after it.
+#[tokio::test]
+async fn a_deleted_character_takes_no_sign_in_gift() {
+    let db = TestDb::pooled().await;
+    let pool = db.pool();
+    seed(pool).await;
+    let repo = PgItemRepo::new(pool.clone());
+    for (name, first) in [("SignInGone", 0i16), ("SignInGoneLater", 1)] {
+        let row = character(pool, name, 0).await;
+        let empty = txn(&row, Vec::new());
+        let gift = |index: i16| {
+            sign_in_place::gift(
+                &empty,
+                SWORD,
+                row.id.0 * 100 + i64::from(index),
+                sign_in_place::claim(index, 100 + i32::from(index)),
+            )
+        };
+        for index in 0..first {
+            repo.apply_txn(&gift(index)).await.unwrap();
+        }
+        sqlx::query("UPDATE game.character SET deleted_at = now() WHERE character_id = $1")
+            .bind(row.id.0)
+            .execute(pool)
+            .await
+            .unwrap();
+        let refused = repo.apply_txn(&gift(first)).await;
+        assert!(
+            matches!(refused, Err(ItemRepoError::Conflict(_))),
+            "{refused:?}"
+        );
+        let held = stored_items(pool, &row).await.len();
+        assert_eq!(held, usize::try_from(first).unwrap());
+    }
 }
 
 /// Phase 4 closing audit A-14 (P9-326): an entry's end is judged by the repository's injected clock, not

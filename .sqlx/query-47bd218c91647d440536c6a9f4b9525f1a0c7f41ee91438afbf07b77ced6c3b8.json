@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.lucky_draw_ticket\n                 SET refunded_at = TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond'\n                 WHERE event_run_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "47bd218c91647d440536c6a9f4b9525f1a0c7f41ee91438afbf07b77ced6c3b8"
+}

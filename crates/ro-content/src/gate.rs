@@ -155,6 +155,9 @@ pub struct GateTable {
     /// How many of `gates` and `destinations` are floor gates (`content.map_floor_gate`).
     floor_gates: usize,
     floor_destinations: usize,
+    /// The levels with floors and the start points their floor gates lead to, one entry per floor
+    /// destination, kept once at load: a client move asks for them (`floor::GateTable::floor_points`).
+    floors: BTreeMap<String, Vec<StartPoint>>,
 }
 
 impl GateTable {
@@ -324,6 +327,7 @@ mod tests {
             maximum_level: 83,
             level_number,
             gate_name: gate.to_owned(),
+            player_level_cap: 0,
         }
     }
 

@@ -24,10 +24,10 @@ use crate::quest::wheel::{SpinRefusal, WheelSettings, candidates, may_spin};
 use crate::quest::wire::QuestCall;
 use crate::unit::PlayerId;
 
-/// The wheel of an instance: its rules, and the quests that can be done in the zones of this server.
+/// The wheel of an instance: the quests that can be done in the zones of this server. Its rules are part of
+/// the quest settings ([`crate::quest::rules::QuestSettings::wheel`]).
 #[derive(Debug, Default)]
 pub(super) struct Wheel {
-    pub(super) settings: WheelSettings,
     solo: Vec<QuestId>,
     party: Vec<QuestId>,
 }
@@ -53,7 +53,6 @@ impl Wheel {
             possible
         };
         Self {
-            settings: WheelSettings::default(),
             solo: quests(false),
             party: quests(true),
         }
@@ -65,10 +64,11 @@ impl Wheel {
 }
 
 impl Instance {
-    /// Changes the rules of the wheel. Test support until they are settings.
+    /// Changes the rules of the wheel only; test support. The server sets them with the other quest
+    /// settings ([`Self::set_quest_settings`], `[quest_wheel]`).
     #[doc(hidden)]
     pub fn set_wheel_settings(&mut self, settings: WheelSettings) {
-        self.wheel.settings = settings;
+        self.quest_settings.wheel = settings;
     }
 
     /// What the wheel can give the player `id` now.
@@ -88,7 +88,7 @@ impl Instance {
             .ok_or(SpinRefusal::Empty)?;
         let now = self.quest_time().ok_or(SpinRefusal::Wait)?;
         let catalog = &self.session.content.quests;
-        let (wheel, quests) = (&self.wheel.settings, &self.quest_settings);
+        let (wheel, quests) = (&self.quest_settings.wheel, &self.quest_settings);
         may_spin(&placed.player, catalog, wheel, quests, now)?;
         let found = candidates(&placed.player, self.wheel.quests(is_party), catalog);
         if found.is_empty() {
@@ -119,6 +119,7 @@ impl Instance {
     /// `Server_GetRandomDynamicQuest`: a spin (module documentation). A refused one is told as the question
     /// is: the wheel does not turn.
     pub(super) fn on_spin(&mut self, id: PlayerId, is_party: bool, system: EQuestSystemType) {
+        // Nothing is formatted here: the tick logs structured fields only (R-RUST-7, R-LOG-7).
         let refusal = match self.wheel_candidates(id, system, is_party) {
             Ok(found) => {
                 let rolled = self.rng.random_range(0..found.len());
@@ -128,18 +129,20 @@ impl Instance {
                 if is_queued {
                     return;
                 }
-                "the spin was not queued".to_owned()
+                None
             }
-            Err(refusal) => refusal.to_string(),
+            Err(refusal) => Some(refusal),
         };
         let Some(placed) = self.players.get(id) else {
             return;
         };
-        tracing::debug!(
-            character_id = placed.player.character.0,
-            refusal,
-            "the quest wheel does not turn"
-        );
+        let character_id = placed.player.character.0;
+        match refusal {
+            Some(refusal) => {
+                tracing::debug!(character_id, %refusal, "the quest wheel does not turn");
+            }
+            None => tracing::debug!(character_id, "the spin of the quest wheel was not queued"),
+        }
         let status = placed.player.wheel_status(system, false);
         self.quest_call(id, QuestCall::MaySpin(status));
     }
@@ -152,7 +155,7 @@ impl Instance {
         };
         let txn = self.upcoming_txn_id();
         self.next_txn_id = txn.0;
-        let settings = self.wheel.settings;
+        let settings = self.quest_settings.wheel;
         let Some(placed) = self.players.get_mut(id) else {
             return false;
         };

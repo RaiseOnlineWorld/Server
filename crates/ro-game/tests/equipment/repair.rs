@@ -229,15 +229,9 @@ fn repair_setup() -> ro_game::zone::world_actors::ZoneSetup {
 
 /// The client's reference to the level actor `name` (its NetGUID in the instance's cache).
 fn npc_ref(h: &Harness, name: &str) -> ro_protocol::ue::ObjectRef {
-    let cache = h.instance.zone().unwrap().netguids();
-    (1..=100_000u64)
-        .map(ro_net_ue::NetGuid)
-        .find(|guid| {
-            cache
-                .lookup(*guid)
-                .and_then(|object| object.path.as_ref())
-                .is_some_and(|path| path.name.to_text().ok().as_deref() == Some(name))
-        })
+    // Its NetGUID: a dynamic one where the build spawns the level's NPCs (client 17.0.0).
+    let zone = h.instance.zone().unwrap();
+    zone.level_actor_guid(name)
         .map(|guid| ro_protocol::ue::ObjectRef::new(guid.0))
         .unwrap_or_else(|| panic!("{name} is not in the cache"))
 }

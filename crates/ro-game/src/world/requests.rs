@@ -3,7 +3,9 @@
 
 use super::credential::CredentialKind;
 use super::handle::Request;
-use super::overview::{InstanceView, PeerCharacter, SessionCharacter, SessionView, WorldOverview};
+use super::overview::{
+    InstancePlace, InstanceView, PeerCharacter, SessionCharacter, SessionView, WorldOverview,
+};
 use super::{AdmissionId, World, WorldError};
 use crate::instance::InstanceInput;
 use ro_db::CharacterRepo;
@@ -24,6 +26,39 @@ impl<C: CharacterRepo + 'static> World<C> {
             Request::CloseChannel { key, reply } => {
                 let result = self.close_channel(key, now);
                 let _ = reply.send(result);
+            }
+            Request::OpenRoom { open, reply } => {
+                let _ = reply.send(Ok(self.open_room(*open, now)));
+            }
+            Request::EnterRoom {
+                run,
+                entrants,
+                reply,
+            } => {
+                let _ = reply.send(Ok(self.enter_room(run, &entrants, now)));
+            }
+            Request::LeaveRoom {
+                character,
+                run,
+                reply,
+            } => {
+                let _ = reply.send(Ok(self.leave_room(character, run, now)));
+            }
+            Request::CloseRoom { run, reply } => {
+                let _ = reply.send(Ok(self.close_room(run, now)));
+            }
+            Request::SettleRoom { run, grace, reply } => {
+                let _ = reply.send(Ok(self.settle_room(run, grace, now)));
+            }
+            Request::SweepRooms { reply } => {
+                self.sweep_rooms(now);
+                let _ = reply.send(Ok(()));
+            }
+            Request::StopRooms { reply } => {
+                let _ = reply.send(Ok(self.stop_rooms()));
+            }
+            Request::Rooms { reply } => {
+                let _ = reply.send(Ok(self.room_views()));
             }
             Request::OpenSession { account, reply } => self.ask_session(account, reply),
             Request::Session { key, reply } => {
@@ -114,6 +149,9 @@ impl<C: CharacterRepo + 'static> World<C> {
             Request::PartyOf { character, reply } => {
                 let _ = reply.send(Ok(self.party_view(character)));
             }
+            Request::PartyById { id, reply } => {
+                let _ = reply.send(Ok(self.parties.party(id).cloned()));
+            }
             Request::PlayingCharacter { character, reply } => {
                 let found = self
                     .in_game
@@ -151,6 +189,9 @@ impl<C: CharacterRepo + 'static> World<C> {
             }
             Request::Instances { reply } => {
                 let _ = reply.send(Ok(self.registry.iter().map(|r| r.handle.clone()).collect()));
+            }
+            Request::Places { reply } => {
+                let _ = reply.send(Ok(self.places()));
             }
             Request::DropLimit { from, increment } => {
                 let added = self.drop_limits.add(increment);
@@ -234,6 +275,23 @@ impl<C: CharacterRepo + 'static> World<C> {
     }
 
     /// The admin view of World's records.
+    /// The open channels, then the open rooms.
+    fn places(&self) -> Vec<InstancePlace> {
+        let rooms = self.room_views();
+        self.registry
+            .iter()
+            .map(|registered| InstancePlace {
+                handle: registered.handle.clone(),
+                zone: registered.zone(),
+                channel: registered.key().channel.get(),
+                room: rooms
+                    .iter()
+                    .find(|room| room.instance == registered.handle.id)
+                    .map(|room| room.run),
+            })
+            .collect()
+    }
+
     pub(super) fn overview(&self, now: Instant) -> WorldOverview {
         let blank = |account: AccountId| SessionView {
             account_id: account.0,
@@ -260,9 +318,10 @@ impl<C: CharacterRepo + 'static> World<C> {
             view.admission = Some(player.admission.get());
         }
         let sessions = by_account.into_values().collect();
+        // The channels only: the login server's channel list is made of them (rooms: `room_views`).
         let instances = self
             .registry
-            .iter()
+            .channels()
             .map(|r| {
                 let id = r.handle.id;
                 let joining = self

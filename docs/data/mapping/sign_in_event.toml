@@ -1,0 +1,40 @@
+target = "content.sign_in_event"
+kind = "server_owned"
+status = "guessed"
+basis = "the event is the operator's; its hash is the captured one (docs/phase-7/re-daily.md)"
+origin = "SDK SequentialRewardModule (an asset the client names and does not ship)"
+
+[[column]]
+target = "sign_in_event_id"
+ty = "integer"
+note = "surrogate key; a character's place in the list is kept under it, so a new cycle is a new row"
+
+[[column]]
+target = "event_name"
+ty = "text"
+note = "the operator's name; never sent"
+
+[[column]]
+target = "event_hash"
+ty = "integer"
+original = "EventHash"
+status = "observed"
+basis = "0 in the official session of 2026-12-04"
+note = "sent as it is; the client does not read it"
+
+[[column]]
+target = "starts_at"
+ty = "timestamptz"
+nullable = true
+note = "NULL = has always run"
+
+[[column]]
+target = "completes_at"
+ty = "timestamptz"
+nullable = true
+note = "the event no longer runs from here on; NULL = does not end"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+note = "false: as if the event did not exist"

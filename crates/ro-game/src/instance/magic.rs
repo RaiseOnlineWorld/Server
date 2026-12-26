@@ -119,6 +119,21 @@ impl Instance {
                 target,
                 location,
             } => self.announce_cast(caster, magic, phase, target, location),
+            Effect::MarkTarget {
+                caster,
+                magic,
+                target,
+            } => {
+                if let (Some(actor), Some(marked)) = (
+                    self.actor_of(UnitRef::Player(caster)),
+                    self.actor_of(target),
+                ) {
+                    let phase = ro_protocol::enums::MagicOpcodeBluePrint::MagicEffecting;
+                    let msg =
+                        records::cast_phase(actor, phase, magic, glam::Vec3::ZERO, Some(marked));
+                    self.queue_tcp(caster, msg);
+                }
+            }
             Effect::CastResult {
                 caster,
                 magic,
@@ -404,7 +419,12 @@ impl Instance {
     /// a recast replaces it; a monster's damage adds a slot, Phase 4 Task 38c), and a player hears s2c
     /// 0x25/0x01, after its status for a damage.
     fn apply_dot(&mut self, to: UnitRef, slot: OverTimeSlot) {
-        if !self.alive(to) {
+        // A damage over time across a duel is not armed (Phase 7 Task 19): it was judged before the duel
+        // began or ended in this pass.
+        if !self.alive(to)
+            || (slot.kind == crate::magic::OverTimeKind::Damage
+                && self.duel_relation(slot.owner, to) == crate::duel::Relation::Apart)
+        {
             return;
         }
         let damages = slot.kind == OverTimeKind::Damage;

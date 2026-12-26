@@ -20,6 +20,7 @@ async fn override_limit(m: &mut Moving, run_cm_s: Option<u16>) {
         transfer: Arc::new(NoZoneTransfer),
         development: true,
         notices: None,
+        events: None,
     };
     let character = m.zone.character;
     let command = GmCommand::SpeedLimitOverride {

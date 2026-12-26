@@ -32,6 +32,11 @@ pub const EGGPLANT: i32 = 30_029_200;
 pub const WITHER: i32 = 30_900_001;
 /// A short defence buff of `BuffType` 2 (`AC` 50, 10 s; test row).
 pub const GUARD: i32 = 30_900_002;
+/// An item buff: a scroll's skill outside the class pages that uses up its item (`BuffType` 7, `Str` 10,
+/// 1800 s; test row; the form of `Scroll of Valor`, `UseItem` 800027000, `Skill` 0).
+pub const STRENGTH_SCROLL: i32 = 30_900_007;
+/// The item the scroll's skill uses up (test row).
+const STRENGTH_SCROLL_ITEM: i32 = 800_900_007;
 
 /// A type-4 row of `id` with `buff_type`, `duration` and the columns `edit` sets.
 pub fn row(
@@ -116,7 +121,28 @@ pub fn every_buff() -> Vec<(MagicBase, Vec<MagicEffect>)> {
         ),
         skill(row(GUARD, 2, 10, |r| r.defense = 50), SkillMoral::MoralSelf),
         sprint(),
+        scroll(row(STRENGTH_SCROLL, 7, 1800, |r| r.strength = 10)),
     ]
+}
+
+/// An item buff of `row`: no class page, the item it uses up, cast at its user.
+pub fn scroll(row: MagicType4) -> (MagicBase, Vec<MagicEffect>) {
+    let mut base = rows::base(
+        row.magic_id.0,
+        0,
+        0,
+        0,
+        STRENGTH_SCROLL_ITEM,
+        0.0,
+        0.0,
+        25.0,
+        SkillMoral::MoralSelf,
+        (4, 0),
+        100,
+        9,
+    );
+    base.magic_id = MagicId(row.magic_id.0);
+    (base, vec![MagicEffect::Buff(row)])
 }
 
 /// `Sprint` (30156120, the captured one): `BuffType` 6, `Speed` 150, 10 s, `Msp` 2, `ReCastTime` 6,

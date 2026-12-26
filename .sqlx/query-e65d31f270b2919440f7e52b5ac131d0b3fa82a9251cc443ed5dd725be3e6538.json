@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kept.key AS \"name!\", kept.value::int8 AS \"value!\"\n               FROM game.event_state, jsonb_each_text(data -> 'run_memory' -> 'values') AS kept\n               WHERE event_id = $1 AND zone_id IS NOT DISTINCT FROM $2::int4 AND channel_number = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "value!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "e65d31f270b2919440f7e52b5ac131d0b3fa82a9251cc443ed5dd725be3e6538"
+}

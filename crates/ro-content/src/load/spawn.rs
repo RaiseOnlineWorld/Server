@@ -1,10 +1,11 @@
 //! Loading the spawn tables (`content.spawn_group`, `spawn_point`, `spawn_point_entry`,
 //! `spawn_point_location`, `zone_spawn_group`) into a [`SpawnTable`].
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
+use std::num::NonZeroU16;
 
 use glam::Vec3;
-use ro_util::NpcId;
+use ro_util::{NpcId, ZoneId};
 use sqlx::PgConnection;
 
 use super::invalid_text;
@@ -13,8 +14,11 @@ use crate::spawn::{
     NamedSlot, SpawnEntryDef, SpawnGroupRef, SpawnLocationDef, SpawnPointDef, SpawnPointId,
     SpawnTable, SpawnerClass,
 };
+use crate::spawn_select::{ChannelLimit, SpawnRules};
 use crate::{ContentError, InvalidValue};
 
+const GROUP: &str = "spawn_group";
+const ZONE_GROUP: &str = "zone_spawn_group";
 const POINT: &str = "spawn_point";
 const ENTRY: &str = "spawn_point_entry";
 const LOCATION: &str = "spawn_point_location";
@@ -24,7 +28,7 @@ const MS_PER_SECOND: f64 = 1000.0;
 
 /// A stored time in seconds as whole milliseconds (rounded to the nearest); a negative, non-finite
 /// or too large value stops the boot.
-fn seconds_to_ms(column: &'static str, seconds: f32) -> Result<u32, ContentError> {
+pub(super) fn seconds_to_ms(column: &'static str, seconds: f32) -> Result<u32, ContentError> {
     let ms = (f64::from(seconds) * MS_PER_SECOND).round();
     if !ms.is_finite() || ms < 0.0 || ms > f64::from(u32::MAX) {
         return Err(invalid_text(ENTRY, column, &seconds.to_string()));
@@ -39,7 +43,7 @@ fn seconds_to_ms(column: &'static str, seconds: f32) -> Result<u32, ContentError
 
 /// A stored radius (cm, double precision) as the server's f32; a negative or non-finite one stops
 /// the boot.
-fn radius(table: &'static str, value: f64) -> Result<f32, ContentError> {
+pub(super) fn radius(table: &'static str, value: f64) -> Result<f32, ContentError> {
     if !value.is_finite() || value < 0.0 {
         return Err(invalid_text(table, "radius", &value.to_string()));
     }
@@ -50,22 +54,58 @@ fn radius(table: &'static str, value: f64) -> Result<f32, ContentError> {
     Ok(value as f32)
 }
 
-/// Every spawn point with its entries and locations.
+/// A stored channel number; NULL is no limit, a number below 1 stops the boot.
+fn channel(
+    table: &'static str,
+    column: &'static str,
+    value: Option<i16>,
+) -> Result<Option<NonZeroU16>, ContentError> {
+    value
+        .map(|number| {
+            u16::try_from(number)
+                .ok()
+                .and_then(NonZeroU16::new)
+                .ok_or(ContentError::InvalidValue {
+                    table,
+                    column,
+                    value: InvalidValue::Number(i64::from(number)),
+                })
+        })
+        .transpose()
+}
+
+/// Every spawn point with its entries and locations, and the rules that say where its group stands.
 pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, ContentError> {
-    let level_groups: BTreeSet<(String, String)> =
-        sqlx::query!("SELECT DISTINCT spawn_group_code, level_path FROM content.zone_spawn_group")
-            .fetch_all(&mut *conn)
-            .await?
-            .into_iter()
-            .map(|r| (r.spawn_group_code, r.level_path))
-            .collect();
-    let groups: BTreeMap<String, bool> =
-        sqlx::query!("SELECT spawn_group_code, is_enabled FROM content.spawn_group")
-            .fetch_all(&mut *conn)
-            .await?
-            .into_iter()
-            .map(|r| (r.spawn_group_code, r.is_enabled))
-            .collect();
+    let mut rules = SpawnRules::new();
+    let rows = sqlx::query!(
+        "SELECT zone_id, spawn_group_code, channel_number FROM content.zone_spawn_group"
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    for r in rows {
+        let limit = ChannelLimit {
+            only: channel(ZONE_GROUP, "channel_number", r.channel_number)?,
+            up_to: None,
+        };
+        rules.link(ZoneId(r.zone_id), r.spawn_group_code, limit);
+    }
+    let mut groups: BTreeMap<String, bool> = BTreeMap::new();
+    let rows = sqlx::query!(
+        "SELECT spawn_group_code, channel_number, maximum_channel_number, is_enabled \
+         FROM content.spawn_group"
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    for r in rows {
+        let limit = ChannelLimit {
+            only: channel(GROUP, "channel_number", r.channel_number)?,
+            up_to: channel(GROUP, "maximum_channel_number", r.maximum_channel_number)?,
+        };
+        if limit != ChannelLimit::default() {
+            rules.limit_group(r.spawn_group_code.clone(), limit);
+        }
+        groups.insert(r.spawn_group_code, r.is_enabled);
+    }
 
     let mut entries: BTreeMap<(String, String), (Vec<SpawnEntryDef>, Vec<NpcId>)> = BTreeMap::new();
     let rows = sqlx::query!(
@@ -153,7 +193,7 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
         let (timed, untimed) = entries.remove(&key).unwrap_or_default();
         let group = SpawnGroupRef {
             is_enabled: groups.get(&r.spawn_group_code).copied().unwrap_or(false),
-            is_level_group: level_groups.contains(&(r.spawn_group_code.clone(), key.0.clone())),
+            is_level_group: rules.is_level_group(&r.spawn_group_code),
             code: r.spawn_group_code,
         };
         points.push(SpawnPointDef {
@@ -186,5 +226,7 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
         });
     }
     // The foreign keys guarantee that every entry and location has its point.
-    Ok(SpawnTable::new(points).with_named_slots(named))
+    Ok(SpawnTable::new(points)
+        .with_rules(rules)
+        .with_named_slots(named))
 }

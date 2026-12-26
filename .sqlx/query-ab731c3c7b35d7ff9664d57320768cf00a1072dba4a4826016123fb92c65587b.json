@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ticket_count FROM game.lucky_draw_ticket\n             WHERE event_run_id = $1 AND character_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ticket_count",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.lucky_draw_ticket",
+            "name": "ticket_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ab731c3c7b35d7ff9664d57320768cf00a1072dba4a4826016123fb92c65587b"
+}

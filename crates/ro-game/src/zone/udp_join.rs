@@ -44,10 +44,9 @@
 //! line ("You have entered Dorion 1", K136, G-P3-24), as a call on the controller's
 //! `SocialSystemComponent` sub-object between `ClientSetViewTarget` and `Client_LoadPlayer` (frame
 //! 1547).
-//! Not sent: `AntiCheatMessageToClient` (G-P1-29),
-//! `Client_UpdateSequentialDetails` (its `SocialSystemComponent_C` sub-object and the social data
-//! are not modelled; G-P1-03 cannot empty it, its arrays carry no meaning). Client calls without a
-//! reply in Phase 1 are logged at debug.
+//! Not sent: `AntiCheatMessageToClient` (G-P1-29). `Client_UpdateSequentialDetails` is no part of the
+//! join: it answers the client's own request ([`crate::daily::sign_in`], Phase 7 Task 27). Client calls
+//! without a reply in Phase 1 are logged at debug.
 //!
 //! **Losses.** `RepShadow::on_lost` makes the whole changelist of a lost bunch pending again, as
 //! the engine merges a NAK'd changelist into the next send (Phase 2 G-P2-22 (b)). A lost reliable
@@ -130,6 +129,9 @@ mod calls;
 mod clan;
 mod companions;
 mod death;
+mod duel;
+mod dungeon;
+mod events;
 mod field_gate;
 mod gm;
 mod helper;
@@ -145,6 +147,7 @@ mod quests;
 mod receive;
 mod replicate;
 mod shop;
+mod sign_in;
 mod stall;
 mod streaming;
 mod sub_objects;

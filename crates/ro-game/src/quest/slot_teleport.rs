@@ -27,6 +27,7 @@
 //! the facing of a town landing, in 9 of 9), one item, the line.
 
 use glam::Vec3;
+use jiff::Timestamp;
 use ro_content::quest::KillTarget;
 use ro_content::{Content, NamedSlot, Quest};
 use ro_protocol::enums::{
@@ -37,7 +38,7 @@ use ro_protocol::tcp::WriteLogFromServer;
 use ro_util::{Gold, NpcId};
 use std::time::Duration;
 
-use super::skill::pieces;
+use super::items::pieces;
 use crate::item::plan as plan_txn;
 use crate::item::request::{Exchange, TxnAction, TxnLimits, TxnRequest};
 use crate::item::txn::{Counterpart, EconomyReason, ItemTxn, TxnId};
@@ -143,8 +144,9 @@ fn nearest(slots: &[NamedSlot], names: &[String], from: Vec3) -> Option<usize> {
     best
 }
 
-/// The teleport of `player` to the task `task` of `quest`, where `slots` are the named slots of its level.
-/// The cooldown and whether the player may act are the caller's questions.
+/// The teleport of `player` to the task `task` of `quest`, where `slots` are the named slots of its level,
+/// at the wall-clock time `now` (the item counts as a quest item does, `quest::items`). The cooldown and
+/// whether the player may act are the caller's questions.
 ///
 /// # Errors
 /// [`SlotRefusal`], the first check that fails.
@@ -154,6 +156,7 @@ pub fn plan(
     (task, monster): (i32, i32),
     slots: &[NamedSlot],
     content: &Content,
+    now: Timestamp,
 ) -> Result<Planned, SlotRefusal> {
     let button = quest.slot_teleport.ok_or(SlotRefusal::Impossible)?;
     let names = names_of(quest, task, monster).ok_or(SlotRefusal::Impossible)?;
@@ -165,7 +168,7 @@ pub fn plan(
     }
     let slot = nearest(slots, names, player.unit.position).ok_or(SlotRefusal::NoSlot)?;
     let give = match button.item {
-        Some(item) => pieces(player, item, 1).map_err(|_| SlotRefusal::Item)?,
+        Some(item) => pieces(player, item, 1, now).ok_or(SlotRefusal::Item)?,
         None => Vec::new(),
     };
     let cap = content.mechanics.gold_carry_cap();

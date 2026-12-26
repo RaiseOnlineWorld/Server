@@ -56,7 +56,7 @@ pub(super) struct Moderation {
 
 impl Instance {
     /// The wall clock.
-    fn wall_time(&self) -> Timestamp {
+    pub(super) fn wall_time(&self) -> Timestamp {
         Timestamp::from_millisecond(self.clock.unix_millis()).unwrap_or(Timestamp::UNIX_EPOCH)
     }
 

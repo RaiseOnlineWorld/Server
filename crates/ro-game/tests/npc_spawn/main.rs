@@ -11,7 +11,9 @@
 mod common;
 
 mod boss;
+mod dungeon;
 mod field;
+mod groups;
 mod respawn;
 mod zone;
 
@@ -172,8 +174,8 @@ pub struct World {
     pub instance: Instance,
     pub clock: Arc<ManualClock>,
     pub start: Instant,
-    /// Kept so the inbound queue stays open (a closed queue stops the instance).
-    _inbound: mpsc::Sender<ro_game::instance::InstanceInput>,
+    /// The inbound queue; kept open, since a closed queue stops the instance.
+    pub inbound: mpsc::Sender<ro_game::instance::InstanceInput>,
 }
 
 impl World {
@@ -240,7 +242,7 @@ impl World {
             instance,
             clock,
             start,
-            _inbound: inbound,
+            inbound,
         }
     }
 

@@ -336,8 +336,8 @@ impl From<PersistJob> for Queued {
                 reply: Reply::Barrier(done),
             },
             // The leader's part; `Queues::push` numbers it and queues its follower.
-            PersistJob::Trade(trade) => {
-                let TradeJob { record, done } = *trade;
+            PersistJob::Trade(job) => {
+                let TradeJob { record, done } = *job;
                 Self {
                     work: Work::Trade {
                         seq: 0,

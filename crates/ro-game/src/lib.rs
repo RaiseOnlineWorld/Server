@@ -28,12 +28,18 @@
 //!
 //! [`premium`] is the premiums of an account and what the active one changes (Phase 4 Task 14).
 //!
+//! [`reward`] is what an event pays, once, and how it reaches the player (Phase 7 Task 7).
+//!
 //! [`animal`] is the mounts and pets: their registration, the summon and the mounted speed (Phase 4
 //! Task 13); [`pet`] the actor of a summoned pet and where it walks.
 //!
 //! [`party`] is the parties: World owns them, every instance holds a copy of its players' (Phase 5
 //! Task 7).
 //! [`social`] is the services that outlive an instance: clans, friends, the market (Phase 6 Task 4).
+//!
+//! [`daily`] is what a player may do once or a few times a day, [`event`] the rules of the events, and
+//! [`fair_draw`] the chance both draw from (Phase 7). [`gain`] is the one place where every bonus on
+//! experience, gold and battle points is added.
 //!
 //! [`audit`] names what this server does with a skill, from the engine's own functions (Phase 4 Task
 //! 38a, K224): the source of the skill matrix. No tick calls it.
@@ -51,10 +57,15 @@ pub mod cash_shop;
 pub mod character_service;
 pub mod combat;
 pub mod craft;
+pub mod daily;
 pub mod deadline;
 pub mod death;
+pub mod duel;
 pub mod effect;
 pub mod equipment;
+pub mod event;
+pub mod fair_draw;
+pub mod gain;
 pub mod game_day;
 pub mod gathering;
 pub mod gm;
@@ -81,6 +92,7 @@ pub mod progression;
 pub mod quest;
 pub mod random_stream;
 pub mod regen;
+pub mod reward;
 pub mod server_zone;
 pub mod shop;
 pub mod social;
@@ -92,3 +104,4 @@ pub mod upgrade;
 pub mod violation;
 pub mod world;
 pub mod zone;
+pub mod zone_ranking;

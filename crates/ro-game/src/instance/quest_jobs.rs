@@ -70,7 +70,11 @@ impl Instance {
             .filter(|quest| is_wheel_quest(quest))
             .and_then(|_| {
                 let ends = placed.player.quests.get(quest)?.expires_at;
-                Some(self.wheel.settings.after_failure(self.quest_time()?, ends))
+                Some(
+                    self.quest_settings
+                        .wheel
+                        .after_failure(self.quest_time()?, ends),
+                )
             });
         let change = match next_spin {
             Some(next_spin) => QuestChange::AbandonWheel(known, next_spin),
@@ -142,6 +146,10 @@ impl Instance {
         let Some(placed) = self.players.get_mut(id) else {
             return false;
         };
+        // Nothing of a stay in a room of prepared characters is written (Phase 7 Task 17).
+        if placed.player.is_detached() {
+            return false;
+        }
         let (done, answer) = oneshot::channel();
         let job = PersistJob::Quest(QuestJob {
             record: QuestJobRecord {

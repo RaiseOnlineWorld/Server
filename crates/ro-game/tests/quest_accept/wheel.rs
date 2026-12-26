@@ -253,6 +253,26 @@ async fn level_83_cannot_spin() {
     assert_eq!(s.jobs_of_quests().len(), 0);
 }
 
+/// The wheel's rules are part of the instance's quest settings (`[quest_wheel]`, P9-355).
+#[tokio::test]
+async fn the_wheel_follows_the_quest_settings() {
+    let mut s = spinner().await;
+    s.player_mut().level = 83;
+    assert!(
+        !s.ask(WHEEL),
+        "vacuum guard: level 83 is refused by default"
+    );
+    let wheel = WheelSettings {
+        minimum_level: 83,
+        ..WheelSettings::default()
+    };
+    s.h.instance.set_quest_settings(QuestSettings {
+        wheel,
+        ..QuestSettings::default()
+    });
+    assert!(s.ask(WHEEL));
+}
+
 #[tokio::test]
 async fn an_elite_premium_cannot_spin() {
     let mut s = spinner().await;

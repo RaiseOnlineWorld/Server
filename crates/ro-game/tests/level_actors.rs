@@ -188,7 +188,12 @@ struct Harness {
 
 impl Harness {
     async fn new() -> Self {
-        let zone = zone_join::zone_with_player(setup(), FIRST_ACTOR_ID, START_MS).await;
+        // The placed form of the level's NPCs (client build 2026-12-04), which these tests are about: since
+        // 2026-12-17 the client takes them as spawned actors (`remote_actors.rs`, `Harness::with_spawned_npcs`).
+        let mut zone = zone_join::zone_with_player(setup(), FIRST_ACTOR_ID, START_MS).await;
+        zone.instance
+            .set_zone_with_npc_form(setup(), false)
+            .unwrap();
         let (out_tx, out) = mpsc::channel(4096);
         let mut client = Client::new(CLIENT_ID, SEQUENCES.server, SEQUENCES.client);
         let mut conn = UeConnection::new(CLIENT_ID, SEQUENCES, zone.clock.now());

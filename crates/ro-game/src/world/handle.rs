@@ -3,8 +3,9 @@
 //! awaits World's answer, so it is called outside any instance tick (R-ARCH-1).
 
 use super::channels::{ChannelKey, ChannelOpen};
-use super::overview::{PeerCharacter, SessionCharacter, WorldOverview};
+use super::overview::{InstancePlace, PeerCharacter, SessionCharacter, WorldOverview};
 use super::party::PartyReply;
+use super::room::{RoomEntrant, RoomOpen, RoomRefusal, RoomRoll, RoomView};
 use super::routing::{EndpointId, Selection};
 use super::session::SessionAccount;
 use super::transfer::TransferRequest;
@@ -13,11 +14,13 @@ use super::{
 };
 use crate::instance::{InstanceHandle, InstanceId};
 use crate::moderation::punishment::Punishments;
-use crate::party::{PartyCommand, PartyMember, PartyRefusal, PartyUpdate, PartyView};
+use crate::party::{PartyCommand, PartyId, PartyMember, PartyRefusal, PartyUpdate, PartyView};
+use ro_db::EventRoomRunId;
 use ro_util::credential::{GuidHash, SessionKey, TeleportHash};
 use ro_util::{AccountId, CharacterId};
 use std::net::IpAddr;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::sync::{broadcast, mpsc, oneshot};
 
 type Reply<T> = oneshot::Sender<Result<T, WorldError>>;
@@ -35,6 +38,40 @@ pub(super) enum Request {
     CloseChannel {
         key: ChannelKey,
         reply: Reply<()>,
+    },
+    /// Phase 7 Task 4a: a running room.
+    OpenRoom {
+        open: Box<RoomOpen>,
+        reply: Reply<Result<(), RoomRefusal>>,
+    },
+    EnterRoom {
+        run: EventRoomRunId,
+        entrants: Vec<RoomEntrant>,
+        reply: Reply<Result<(), RoomRefusal>>,
+    },
+    LeaveRoom {
+        character: CharacterId,
+        /// Only out of this room; `None` = out of the one it is in.
+        run: Option<EventRoomRunId>,
+        reply: Reply<Result<(), RoomRefusal>>,
+    },
+    CloseRoom {
+        run: EventRoomRunId,
+        reply: Reply<bool>,
+    },
+    SettleRoom {
+        run: EventRoomRunId,
+        grace: Duration,
+        reply: Reply<Option<RoomRoll>>,
+    },
+    SweepRooms {
+        reply: Reply<()>,
+    },
+    StopRooms {
+        reply: Reply<Vec<InstanceHandle>>,
+    },
+    Rooms {
+        reply: Reply<Vec<RoomView>>,
     },
     OpenSession {
         account: SessionAccount,
@@ -121,6 +158,9 @@ pub(super) enum Request {
     Instances {
         reply: Reply<Vec<InstanceHandle>>,
     },
+    Places {
+        reply: Reply<Vec<InstancePlace>>,
+    },
     /// A capped drop of an instance (Phase 3 Task 30, R-ARCH-3): no reply; World answers every
     /// instance with the item's counts.
     DropLimit {
@@ -146,6 +186,10 @@ pub(super) enum Request {
     },
     PartyOf {
         character: CharacterId,
+        reply: Reply<Option<PartyView>>,
+    },
+    PartyById {
+        id: PartyId,
         reply: Reply<Option<PartyView>>,
     },
     /// The clans' owner's roster when it has loaded (K298 (3)): no reply.
@@ -224,6 +268,11 @@ impl WorldHandle {
             .await
     }
 
+    /// The party `id`; never called inside a tick.
+    pub async fn party(&self, id: PartyId) -> Result<Option<PartyView>, WorldError> {
+        self.ask(|reply| Request::PartyById { id, reply }).await
+    }
+
     /// World's party changes from now on, for the services outside the tick (the party chat). A
     /// subscriber that falls more than the World queue capacity behind gets `RecvError::Lagged` and must
     /// ask [`Self::party_of`] again. An instance never uses it: its changes come as inputs.
@@ -258,6 +307,114 @@ impl WorldHandle {
     /// its owner stops it.
     pub async fn close_channel(&self, key: ChannelKey) -> Result<(), WorldError> {
         self.ask(|reply| Request::CloseChannel { key, reply }).await
+    }
+
+    /// Registers a running room (Phase 7 Task 4a, [`super::room`]).
+    ///
+    /// # Errors
+    /// [`RoomRefusal`]; the caller stops the instance then.
+    pub async fn open_room(&self, open: RoomOpen) -> Result<(), RoomRefusal> {
+        let open = Box::new(open);
+        self.ask(|reply| Request::OpenRoom { open, reply }).await?
+    }
+
+    /// Moves a group into the room `run`, all or nobody. Their records and charges are committed before
+    /// this call; on a refusal the caller releases them ([`super::event::RoomKeeper::enter`] does both).
+    ///
+    /// # Errors
+    /// [`RoomRefusal`]; nobody was moved then.
+    pub async fn enter_room(
+        &self,
+        run: EventRoomRunId,
+        entrants: Vec<RoomEntrant>,
+    ) -> Result<(), RoomRefusal> {
+        self.ask(|reply| Request::EnterRoom {
+            run,
+            entrants,
+            reply,
+        })
+        .await?
+    }
+
+    /// Takes `character` out of its room, home: it left on purpose, or it is no longer one of its group.
+    ///
+    /// # Errors
+    /// [`RoomRefusal::NotInRoom`], or [`RoomRefusal::NoWayHome`] when no zone takes it: it stays then.
+    pub async fn leave_room(&self, character: CharacterId) -> Result<(), RoomRefusal> {
+        let run = None;
+        self.ask(|reply| Request::LeaveRoom {
+            character,
+            run,
+            reply,
+        })
+        .await?
+    }
+
+    /// [`Self::leave_room`], but only while `character` is in the room `run`: a decision about an older room
+    /// takes nobody out of the next one.
+    ///
+    /// # Errors
+    /// The same.
+    pub async fn leave_this_room(
+        &self,
+        run: EventRoomRunId,
+        character: CharacterId,
+    ) -> Result<(), RoomRefusal> {
+        let run = Some(run);
+        self.ask(|reply| Request::LeaveRoom {
+            character,
+            run,
+            reply,
+        })
+        .await?
+    }
+
+    /// The result of the room `run` is decided: who is inside, and who may still come back within `grace`
+    /// ([`super::event::finish`]). Nobody enters it from now on. `None` = it is not open, or was settled.
+    ///
+    /// # Errors
+    /// [`WorldError::Closed`].
+    pub async fn settle_room(
+        &self,
+        run: EventRoomRunId,
+        grace: Duration,
+    ) -> Result<Option<RoomRoll>, WorldError> {
+        self.ask(|reply| Request::SettleRoom { run, grace, reply })
+            .await
+    }
+
+    /// Closes the room `run` and sends everybody home. `false` = it is not open or closes already.
+    ///
+    /// # Errors
+    /// [`WorldError::Closed`].
+    pub async fn close_room(&self, run: EventRoomRunId) -> Result<bool, WorldError> {
+        self.ask(|reply| Request::CloseRoom { run, reply }).await
+    }
+
+    /// Ends what nobody finishes in the rooms: unused entries, places of players away for too long, empty
+    /// rooms, closing rooms somebody does not leave. The keeper of the rooms calls it about once a second.
+    ///
+    /// # Errors
+    /// [`WorldError::Closed`].
+    pub async fn sweep_rooms(&self) -> Result<(), WorldError> {
+        self.ask(|reply| Request::SweepRooms { reply }).await
+    }
+
+    /// The server stops: no room opens and nobody enters one any more. Returns the instances of the open
+    /// rooms, which the caller stops with the others.
+    ///
+    /// # Errors
+    /// [`WorldError::Closed`].
+    pub async fn stop_rooms(&self) -> Result<Vec<InstanceHandle>, WorldError> {
+        self.ask(|reply| Request::StopRooms { reply }).await
+    }
+
+    /// The open rooms, by run.
+    ///
+    /// # Errors
+    /// [`WorldError::Closed`].
+    pub async fn rooms(&self) -> Result<Vec<RoomView>, WorldError> {
+        self.ask(|reply| Request::Rooms { reply }).await
     }
 
     /// Opens the login session of an account (`/login`) and returns its new session key. A session
@@ -417,6 +574,11 @@ impl WorldHandle {
     /// Phase 2 Task 29).
     pub async fn instances(&self) -> Result<Vec<InstanceHandle>, WorldError> {
         self.ask(|reply| Request::Instances { reply }).await
+    }
+
+    /// Every open channel and room with its place: what the event service compares its runs with.
+    pub async fn places(&self) -> Result<Vec<InstancePlace>, WorldError> {
+        self.ask(|reply| Request::Places { reply }).await
     }
 
     /// Reports a capped drop of the instance `from` (Phase 3 Task 30, R-ARCH-3) without waiting:

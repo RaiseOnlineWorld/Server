@@ -20,7 +20,8 @@ use ro_util::QuestId;
 use super::rules::{QuestSettings, eligible};
 use crate::player::Player;
 
-/// The rules of the wheel (K227 (4)). They become settings with the next change of the mechanics keys.
+/// The rules of the wheel (K227 (4)): the setting `[quest_wheel]` (P9-355), part of
+/// [`QuestSettings`]; the default is the official conditions, which the committed settings hold.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WheelSettings {
     /// The lowest level that may spin.

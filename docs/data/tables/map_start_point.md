@@ -53,7 +53,7 @@ Authority: Rise client data (authoritative-source-map); where values of the same
 
 ### 2a. Guessed columns
 
-- `player_level_cap`: name
+- `player_level_cap`: name; read since K343 as the lowest level that lands on the point (guessed): below the castle town's 25 a player of L_Dorion lands at its nation's camp (`ZoneTable::town_points_at`)
 - `is_zone_owner_area`: name
 - `level_number`: values equal zone numbers (zone-ids.md) except 21 and 22000; GateTeleportInfoDT.LevelNumber has the same name
 

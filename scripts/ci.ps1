@@ -1,11 +1,15 @@
 # CI gate (Windows PowerShell 5.1 compatible). Stops at the first failing step.
 #
 # Usage: ./scripts/ci.ps1 [-Scope <name>[,<name>...]] [-Base <git ref>] [-NoDependents] [-DryRun]
-#   Scopes (docs/tools/ci.md): quick, db, heavy, golden, codegen, deny, uexport, full, parity, ciscripts, all (default), affected.
+#   Scopes (docs/tools/ci.md): quick, db, heavy, golden, codegen, deny, uexport, full, parity, build-2026-12-04, ciscripts,
+#   all (default), affected.
 #   `ciscripts` runs the tests of the `affected` mapping of this script and ci.sh (scripts/tests/test_ci_affected.py).
 #   `heavy` (DB tests that import the real build snapshot, K109) runs in `all` and on its own, never in `affected`.
 #   `parity` (the pre-registered parity tests that wait for their samples, Phase 3 Task 34) runs only on its own,
 #   at a phase acceptance: never in `all`, `affected` or `full`.
+#   `build-2026-12-04` (the goldens of the recordings of client build 2026-12-04, K272 (2)) generates the protocol
+#   code for 2026-12-04, runs them (with `full`, their ignored tests too) and generates the served build's code
+#   again, so the tree is left as committed: never in `all`, `affected` or `full`.
 #   -Base is the ref `affected` diffs against (default phase-3-combat).
 #   -DryRun (with affected): print the mapping and what would run, then stop; builds and tests nothing.
 #   -NoDependents (with affected, K315): test only the changed crates, without their reverse dependencies
@@ -33,14 +37,22 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
 $env:SQLX_OFFLINE = 'true'
 
-$KnownScopes = @('quick', 'db', 'heavy', 'golden', 'codegen', 'deny', 'uexport', 'full', 'parity', 'ciscripts', 'all', 'affected')
+$KnownScopes = @('quick', 'db', 'heavy', 'golden', 'codegen', 'deny', 'uexport', 'full', 'parity', 'build-2026-12-04', 'ciscripts', 'all', 'affected')
+# The category of the goldens of client build 2026-12-04 (K272 (2), docs/tools/switch-build.md section 5): they
+# decode with the code generated for that build, so they run only in their own scope, around a generation.
+$OlderBuild = '2026-12-04'
+$OlderBuildCategory = "build-$OlderBuild"
 # Test categories that are nextest profiles; together they must cover every non-ignored test.
-$TestCategories = @('quick', 'db', 'heavy', 'golden', 'parity')
+$TestCategories = @('quick', 'db', 'heavy', 'golden', 'parity', $OlderBuildCategory)
 # Categories that `affected` never runs for the affected crates (K109): `heavy` runs in `all` and `-Scope heavy`;
-# `parity` only with `-Scope parity` (the default profile leaves it out of `all` and `full`).
-$NotAffectedCategories = @('heavy', 'parity')
-# Categories that need the test database; their tests select the `db-tests` test group.
-$DbCategories = @('db', 'heavy', 'parity')
+# `parity` only with `-Scope parity` (the default profile leaves it out of `all` and `full`); build-2026-12-04
+# only with `-Scope build-2026-12-04` (the code of the served build cannot decode its recordings).
+$NotAffectedCategories = @('heavy', 'parity', $OlderBuildCategory)
+# Categories that need the test database; their tests select the `db-tests` test group. build-2026-12-04 holds
+# one DB test (ro-game::level_actors_content).
+$DbCategories = @('db', 'heavy', 'parity', $OlderBuildCategory)
+# The served client build while `build-2026-12-04` runs: Stop-Ci generates its code again before it stops.
+$script:RestoreBuild = $null
 # The full-data tests read the Node prototype checkout named by RO_LEGACY_ROOT, by default
 # C:/riseonlinepoc (G-P8-04; tools/ro-codegen/tests/common/mod.rs `legacy_root`).
 $LegacyRoot = if ($env:RO_LEGACY_ROOT) { $env:RO_LEGACY_ROOT } else { 'C:/riseonlinepoc' }
@@ -72,6 +84,14 @@ function Write-Summary {
 function Stop-Ci {
     param([string]$Message, [int]$Code)
     Write-Host "FAILED: $Message"
+    if ($script:RestoreBuild) {
+        # A failure inside the `build-2026-12-04` scope: the tree gets the served build's code back first.
+        $back = $script:RestoreBuild
+        $script:RestoreBuild = $null
+        Write-Host "==> ro-codegen generate (back to $back)"
+        & cargo run -q -p ro-codegen -- generate --catalog catalog --build $back
+        if ($LASTEXITCODE -ne 0) { Write-Host "    the code of $back was NOT generated again: run ro-codegen generate --catalog catalog --build $back" }
+    }
     Write-Summary 'FAILED'
     if ($Code -eq 0) { $Code = 1 }
     exit $Code
@@ -158,17 +178,18 @@ function Assert-WireLog {
 
 # Runs one test category. $Packages = $null means the whole workspace. With -AllowEmpty a category
 # that selects no test in the given packages is reported as such instead of failing (affected only).
+# With -IgnoredOnly a category profile runs its ignored tests (`--run-ignored only`; build-2026-12-04 with full).
 function Invoke-TestCategory {
-    param([string]$Category, [string[]]$Packages, [switch]$AllowEmpty)
+    param([string]$Category, [string[]]$Packages, [switch]$AllowEmpty, [switch]$IgnoredOnly)
     $sel = Get-Selection $Packages
     $where = if ($null -eq $Packages) { 'workspace' } else { $Packages -join ' ' }
-    $name = "tests: $Category ($where)"
+    $name = if ($IgnoredOnly) { "tests: $Category ignored ($where)" } else { "tests: $Category ($where)" }
     Write-Host "==> $name"
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
     switch ($Category) {
         'all' { $profileName = 'default'; $ignored = 'default' }
         'full' { $profileName = 'default'; $ignored = 'only' }
-        default { $profileName = $Category; $ignored = 'default' }
+        default { $profileName = $Category; $ignored = if ($IgnoredOnly) { 'only' } else { 'default' } }
     }
     $list = Get-TestList $profileName $sel $ignored
     if ($list.Count -eq 0) {
@@ -182,7 +203,7 @@ function Invoke-TestCategory {
         Stop-Ci "$name selected no test (vacuum guard, R-TEST-3)" 1
     }
     if ($DbCategories -contains $Category) { Assert-TestDbConfigured }
-    if ($Category -eq 'full') { Assert-LegacyRoot; Assert-WireLog }
+    if ($Category -eq 'full' -or $IgnoredOnly) { Assert-LegacyRoot; Assert-WireLog }
     if (($Category -eq 'heavy' -or $Category -eq 'all') -and $null -eq $Packages) {
         # K130: build the snapshot templates first, one test per content-consumer binary, so that
         # no test thread of the run below waits for another test's template build.
@@ -195,7 +216,11 @@ function Invoke-TestCategory {
             Stop-Ci "${name}: the snapshot templates were not built (exit code $code)" $code
         }
     }
-    & cargo nextest run --profile $profileName --run-ignored $ignored @sel
+    # RO_CI_NO_FAIL_FAST=1 (a queue job's choice): every test runs, so one red does not hide the others.
+    # An array built in place: a one-element array returned by `if` would unroll into a plain string.
+    $failFast = @()
+    if ($env:RO_CI_NO_FAIL_FAST -eq '1') { $failFast += '--no-fail-fast'; Write-Host '    (--no-fail-fast)' }
+    & cargo nextest run --profile $profileName --run-ignored $ignored @failFast @sel
     $code = $LASTEXITCODE
     $clock.Stop()
     if ($code -ne 0) {
@@ -263,13 +288,13 @@ function Read-Filter {
     return @{ Alts = @($alts | Sort-Object -Unique -CaseSensitive); Group = $group }
 }
 
-# Every non-ignored test must be in exactly one of the quick/db/heavy/golden/parity profiles (ignored
+# Every non-ignored test must be in exactly one of the quick/db/heavy/golden/parity/build-2026-12-04 profiles (ignored
 # tests are the `full` category). Fails on a test binary in no category or in two. Lists the workspace
 # ONCE (default profile without its default-filter, which leaves out the parity category) and
 # evaluates the profiles' default-filters itself: one `nextest list` per profile executes every test
 # binary each time (minutes). The `db-tests` test group (connection budget, docs/tools/ci.md) selects
-# the db, heavy and parity binaries with an override filter that must hold exactly the alternatives
-# of those profiles' lists; that is checked here too.
+# the db, heavy, parity and build-2026-12-04 binaries with an override filter that must hold exactly the
+# alternatives of those profiles' lists; that is checked here too.
 function Invoke-CategoryGuard {
     Write-Host '==> category guard'
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
@@ -292,9 +317,9 @@ function Invoke-CategoryGuard {
     $dbAlts = @($dbAlts | Sort-Object -Unique -CaseSensitive)
     $diff = Compare-Object -CaseSensitive $dbAlts @($ov.Alts)
     if ($diff) {
-        $problems += "the filter of [[profile.default.overrides]] (test group db-tests) differs from the default-filters of [profile.db], [profile.heavy] and [profile.parity]:"
+        $problems += "the filter of [[profile.default.overrides]] (test group db-tests) differs from the default-filters of [profile.db], [profile.heavy], [profile.parity] and [profile.$OlderBuildCategory]:"
         foreach ($d in $diff) {
-            $problems += '  ' + $(if ($d.SideIndicator -eq '<=') { 'only in profile db/heavy/parity: ' } else { 'only in the override: ' }) + $d.InputObject
+            $problems += '  ' + $(if ($d.SideIndicator -eq '<=') { "only in profile db/heavy/parity/${OlderBuildCategory}: " } else { 'only in the override: ' }) + $d.InputObject
         }
     }
     $everything = Get-TestList 'default' (@('--ignore-default-filter') + (Get-Selection $null)) 'default'
@@ -558,6 +583,7 @@ function Get-AffectedPlan {
         $all = $false
         $note = ''      # why a manifest change maps the way it does
         if ($path -match '^tools/ro-uexport/') { $wide += 'uexport' } # .NET tool, not a cargo package
+        elseif ($path -match '^tools/(gathering-stats|capture-content)/') { $wide += 'codegen' } # Python generators (audit C-4)
         elseif ($path -match '^(crates|tools)/([^/]+)/') {
             $dir = "$($Matches[1])/$($Matches[2])"
             $name = $null
@@ -569,6 +595,7 @@ function Get-AffectedPlan {
             }
         }
         elseif ($path -match '^catalog/') { $wide += @('codegen', 'golden'); $add += @('ro-codegen', 'ro-net-ue') }
+        elseif ($path -match '^migrations/content/9\d{3}_') { $wide += @('db', 'codegen'); $add += 'ro-db' } # the generators' block
         elseif ($path -match '^migrations/') { $wide += 'db'; $add += 'ro-db' }
         elseif ($path -match '^\.sqlx/') { $wide += 'codegen'; $add += @('ro-db', 'ro-import', 'ro-content') }
         elseif ($path -match '^docs/data/mapping/') { $wide += 'codegen'; $add += 'ro-import' }
@@ -576,6 +603,7 @@ function Get-AffectedPlan {
         elseif ($path -match '^tests/golden/') { $wide += 'golden' }
         elseif ($path -match '^config/') { $add += 'ro-server' }
         elseif ($path -match '^data/builds/') { $wide += 'codegen'; $add += 'ro-import' }
+        elseif ($path -match '^data/official-values/') { $wide += 'codegen' } # the generators' tracked values
         elseif ($path -eq 'deny.toml') { $wide += 'deny' }
         elseif ($path -eq '.config/nextest.toml') { } # a new test binary: its crate is affected and the category guard runs
         elseif ($path -eq 'Cargo.toml' -or $path -eq 'Cargo.lock') {
@@ -646,16 +674,45 @@ function Invoke-SqlxOffline {
         cargo check -p ro-db --all-targets --target-dir $check
     }
 }
+# The client build we serve: the one setting is client_build in config/*.toml.
+function Get-ServedBuild {
+    return (Select-String -Path config/production.toml -Pattern '^client_build = "(.+)"').Matches[0].Groups[1].Value
+}
 function Invoke-CodegenChecks {
-    # The client build we serve: the one setting is client_build in config/*.toml.
-    $build = (Select-String -Path config/production.toml -Pattern '^client_build = "(.+)"').Matches[0].Groups[1].Value
+    $build = Get-ServedBuild
     Invoke-Step 'ro-codegen validate' { cargo run -p ro-codegen -- validate --catalog catalog --build $build }
     # Generated code and documents must match the catalog (R-PROTO-4).
     Invoke-Step 'ro-codegen check' { cargo run -p ro-codegen -- check --catalog catalog --build $build }
     # Every mapping file obeys docs/data/mapping/_format.md, and every source file it names is in the
     # committed manifest of the snapshot (files of the asset exporter, Task 14E, are listed as pending).
     Invoke-Step 'ro-import check-mappings' { cargo run -p ro-import -- check-mappings --build $build }
+    # The generators of the official values (K288, audit C-4): their tests, and `--check` that the tracked
+    # files and migrations are what a run would write (gathering-stats reads the build snapshot).
+    Invoke-Step 'gathering-stats tests' { python -m unittest discover -s tools/gathering-stats }
+    Invoke-Step 'gathering-stats check' { python tools/gathering-stats/generate.py --check }
+    Invoke-Step 'capture-content tests' { python -m unittest discover -s tools/capture-content }
+    Invoke-Step 'capture-content check' { python tools/capture-content/generate.py --check }
 }
+# The goldens of the recordings of client build 2026-12-04 (K272 (2), docs/tools/switch-build.md section 5): the
+# protocol code is generated for 2026-12-04, the category runs (with `full` also its ignored tests), and the
+# served build's code is generated again, so the tree is left as committed (also when a step fails: Stop-Ci).
+# Refused while the generated folders hold changes, which the generation would overwrite.
+function Invoke-OlderBuildGoldens {
+    $served = Get-ServedBuild
+    if ($served -eq $OlderBuild) { Stop-Ci "-Scope ${OlderBuildCategory}: config/production.toml serves $OlderBuild already; run -Scope golden" 2 }
+    $dirty = @(git status --porcelain -- crates/ro-protocol/src/generated docs/protocol)
+    if ($LASTEXITCODE -ne 0) { Stop-Ci 'git status failed' 1 }
+    if ($dirty.Count) { Stop-Ci "-Scope ${OlderBuildCategory}: crates/ro-protocol/src/generated or docs/protocol has changes the generation would overwrite: $($dirty -join '; ')" 1 }
+    $script:RestoreBuild = $served
+    Invoke-Step "ro-codegen generate ($OlderBuild)" { cargo run -q -p ro-codegen -- generate --catalog catalog --build $OlderBuild }
+    Invoke-TestCategory $OlderBuildCategory $null
+    if ($want['full']) { Invoke-TestCategory $OlderBuildCategory $null -IgnoredOnly }
+    $script:RestoreBuild = $null
+    Invoke-Step "ro-codegen generate ($served)" { cargo run -q -p ro-codegen -- generate --catalog catalog --build $served }
+    $left = @(git status --porcelain -- crates/ro-protocol/src/generated docs/protocol)
+    if ($left.Count) { Stop-Ci "the generated folders differ from the commit after the generation of ${served}: $($left -join '; ')" 1 }
+}
+
 function Invoke-Uexport {
     # ro-uexport (.NET, tools/ro-uexport, task 14E): restore from the lock files (the only network step),
     # then build and run the unit tests offline. The tests never read the client paks. Windows only
@@ -670,9 +727,11 @@ function Invoke-Uexport {
 
 function Invoke-UexportFull {
     # ro-uexport full tests (tools/ro-uexport/tests/RoUexport.FullTests, Phase 4 Task 4a): the committed
-    # ground heights (data/zones) against the installed client and the build snapshot. Not in the
-    # solution, so the `uexport` scope never runs them. They need RO_CLIENT_PAKS_DIR, RO_PAK_AES_KEY and
-    # RO_USMAP_PATH (environment or .env) and fail without them: never skipped (R-TEST-2). Windows only.
+    # ground heights (data/zones) and navmeshes against a client of build 2026-12-23 and the build snapshot.
+    # Not in the solution, so the `uexport` scope never runs them. They need RO_CLIENT_PAKS_DIR_2026_12_23
+    # (else RO_CLIENT_PAKS_DIR when its program is of that build, K337, K341), RO_PAK_AES_KEY and
+    # RO_USMAP_PATH_2026_12_23 or RO_USMAP_PATH (environment or .env; docs/tools/ro-uexport.md section 2a)
+    # and fail without them: never skipped (R-TEST-2). Windows only.
     Push-Location tools/ro-uexport
     Invoke-Step 'ro-uexport full restore' { dotnet restore --locked-mode tests/RoUexport.FullTests }
     Invoke-Step 'ro-uexport full build' { dotnet build --no-restore -c Release tests/RoUexport.FullTests }
@@ -733,6 +792,8 @@ if ($want['all']) {
     # `all` leaves out the parity category (the default profile's filter); a requested `parity`
     # still runs, after `full`: never dropped silently (R-TEST-2; acceptance: -Scope all,full,parity).
     if ($want['parity']) { Invoke-TestCategory 'parity' $null }
+    # Likewise the goldens of 2026-12-04 (the default profile leaves them out too).
+    if ($want[$OlderBuildCategory]) { Invoke-OlderBuildGoldens }
     $script:CategoriesRun = @($script:CategoriesRun | Select-Object -Unique)
     Write-Summary 'OK'
     exit 0
@@ -744,12 +805,14 @@ if ($want['quick'] -or $want['affected']) { Invoke-Clippy }
 $runsTests = $want['quick'] -or $want['db'] -or $want['heavy'] -or $want['golden'] -or ($null -ne $affectedPackages -and $affectedPackages.Count -gt 0)
 if ($want['quick'] -or ($want['affected'] -and $runsTests)) { Invoke-CategoryGuard }
 foreach ($cat in $TestCategories) {
+    if ($cat -eq $OlderBuildCategory) { continue } # its own step below, around a generation
     if ($want[$cat]) { Invoke-TestCategory $cat $null }
     elseif ($null -ne $affectedPackages -and $affectedPackages.Count -gt 0 -and $NotAffectedCategories -notcontains $cat) {
         Invoke-TestCategory $cat $affectedPackages -AllowEmpty
     }
 }
 if ($want['full']) { Invoke-TestCategory 'full' $null; Invoke-UexportFull }
+if ($want[$OlderBuildCategory]) { Invoke-OlderBuildGoldens }
 if ($want['deny']) { Invoke-Deny }
 if ($want['codegen']) {
     Invoke-CodegenChecks

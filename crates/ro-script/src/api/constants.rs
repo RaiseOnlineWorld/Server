@@ -3,13 +3,13 @@
 use ro_protocol::enums::{EPlayerClass, Nation};
 
 /// A constant table: its name and its values.
-pub(super) struct Constants {
-    pub(super) name: &'static str,
-    pub(super) values: Vec<(&'static str, u8)>,
+pub(crate) struct Constants {
+    pub(crate) name: &'static str,
+    pub(crate) values: Vec<(&'static str, u8)>,
 }
 
 /// Every constant table.
-pub(super) fn tables() -> [Constants; 2] {
+pub(crate) fn tables() -> [Constants; 2] {
     // The two nations of a player; `ALL` and `NONE` are values of data rows.
     let nations = [("Karus", Nation::Karus), ("Elmorad", Nation::Elmorad)];
     let classes = [

@@ -73,6 +73,12 @@ impl ActorIdAllocator {
         self.next
     }
 
+    /// How many ids are left.
+    pub fn remaining(&self) -> u64 {
+        self.next
+            .map_or(0, |next| self.last.saturating_sub(next).saturating_add(1))
+    }
+
     /// The next id.
     ///
     /// # Errors
@@ -111,6 +117,16 @@ mod tests {
         assert!(range(5, 4).is_empty());
         assert!(!range(5, 4).overlaps(range(0, 10)));
         assert!(!range(0, 10).overlaps(range(5, 4)));
+    }
+
+    #[test]
+    fn the_remaining_ids_count_down_to_none() {
+        let mut ids = ActorIdAllocator::new(1024..=1025);
+        assert_eq!(ids.remaining(), 2);
+        ids.allocate().unwrap();
+        assert_eq!(ids.remaining(), 1);
+        ids.allocate().unwrap();
+        assert_eq!(ids.remaining(), 0);
     }
 
     #[test]

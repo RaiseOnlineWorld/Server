@@ -21,6 +21,11 @@
 //! [`super::character`], [`super::items`]). A parameter whose meaning rests on its name only and
 //! that no served behaviour needs is decoded and not used (R-PROTO-1, each module names them).
 //!
+//! Phase 7 Task 24 serves the bonus events of the server page: `Server_GmActiveGameBonusEvent` for the
+//! game master's channel and `Server_GmGlobalActiveGameBonusEvent` for the server
+//! ([`crate::event::bonus`]). `UpdateZoneBonusByZoneID` has no caller in the client; a full GM's call is
+//! logged, anyone else's is a violation.
+//!
 //! `Server_GmGetUserInfo` is decoded and logged: its client-facing reply is not decoded
 //! (`ClientGetUserInfo` is the beacon's, R-14 #5), so it gets no reply (plan T29-2: never a guessed
 //! reply). Every other GM RPC ([`is_gm_rpc`]: the `Server_Gm*` calls and [`GM_RPC_NAMES`]) stays
@@ -29,9 +34,11 @@
 //! sends them only for authority 0, R-14 #1).
 
 use super::command::{GmError, check_notice, check_position};
+use crate::event::bonus::{BonusCommand, BonusRefusal};
 use crate::player::Authority;
+use ro_content::BonusKind;
 use ro_net_ue::Bits;
-use ro_protocol::enums::{EGmModeType, EQuestOperationType, Nation};
+use ro_protocol::enums::{EGmModeType, EQuestOperationType, GmBonusEventTypes, Nation};
 use ro_protocol::rep::{RepContext, Rpc};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as ssc;
@@ -61,15 +68,19 @@ pub const GM_RPC_CLASS: &str = "SocialSystemComponent_C";
 pub const GM_RPC_PREFIX: &str = "Server_Gm";
 
 /// The GM RPCs of [`GM_RPC_CLASS`] without the [`GM_RPC_PREFIX`] (Phase 3 Task 32's row list; the
-/// panel's user, monster and skill-editor pages send them, `poc/docs/gm-features.md` §5): only a
+/// panel's user, monster and skill-editor pages send them, `poc/docs/gm-features.md` §5) and the two that
+/// open and close a lucky draw (`docs/phase-8/re-gm.md`; not served): only a
 /// full GM's are looked at.
-pub const GM_RPC_NAMES: [&str; 6] = [
+pub const GM_RPC_NAMES: [&str; 9] = [
     ssc::ServerCommandNpckillParams::NAME,
     ssc::ServerUpdateForceDamageGmEventParams::NAME,
     ssc::ServerUpdateForceAttackDamageGmEventParams::NAME,
     ssc::ServerChangeDamageOverrideByClassToClassParams::NAME,
     ssc::SetTargetAttackRateDeffenceParams::NAME,
     ssc::SetTargetResistancesParams::NAME,
+    ssc::UpdateZoneBonusByZoneIdParams::NAME,
+    ssc::ServerLuckyDrawOpenParams::NAME,
+    ssc::ServerLuckyDrawCloseParams::NAME,
 ];
 
 /// Whether the RPC `name` of `class` is a GM RPC: the panel's on [`GM_RPC_CLASS`] ([`GM_RPC_PREFIX`],
@@ -209,6 +220,17 @@ pub enum GmCall {
         /// The target's name.
         name: String,
     },
+    /// `Server_GmActiveGameBonusEvent` (`global` false) or `Server_GmGlobalActiveGameBonusEvent`.
+    BonusEvent {
+        /// `eBonusType`; `None` = the first line of the list, which closes the running ones.
+        kind: Option<BonusKind>,
+        /// `iBonusRate`, percent.
+        percent: i32,
+        /// `iMinuteDelay`: the length ("Duration" on the page), minutes.
+        minutes: i32,
+        /// On the whole server, not only in the GM's channel.
+        global: bool,
+    },
     /// `Server_GmQuestOperation(strPlayerName, OpType)` (Phase 5 Task 17, [`super::QuestOrder`]).
     QuestOperation {
         /// The target's name.
@@ -254,6 +276,19 @@ impl GmCall {
             Self::GiveItem { plain: false, .. } => Err(GmError::NotServed(
                 "a give with runes, a time or a flag (their meanings are open)",
             )),
+            Self::BonusEvent {
+                kind,
+                percent,
+                minutes,
+                ..
+            } => BonusCommand::read(*kind, *percent, *minutes)
+                .map(|_| ())
+                .map_err(|refusal| {
+                    GmError::OutOfRange(match refusal {
+                        BonusRefusal::Percent => "bonus rate",
+                        BonusRefusal::Minutes => "bonus duration",
+                    })
+                }),
             _ => Ok(()),
         }
     }
@@ -292,6 +327,10 @@ impl GmCall {
             Self::Disconnect { .. } => ssc::ServerGmDisconnectPlayerParams::NAME,
             Self::GetUserInfo { .. } => ssc::ServerGmGetUserInfoParams::NAME,
             Self::ChangeGmMode(_) => ssc::ServerGmChangeGmModeParams::NAME,
+            Self::BonusEvent { global: false, .. } => ssc::ServerGmActiveGameBonusEventParams::NAME,
+            Self::BonusEvent { global: true, .. } => {
+                ssc::ServerGmGlobalActiveGameBonusEventParams::NAME
+            }
         }
     }
 }
@@ -379,6 +418,14 @@ pub fn decode_gm_call(
             let p = params::<ssc::ServerGmChangeGmModeParams>(payload)?;
             GmCall::ChangeGmMode(p.new_gm_mode.ok_or(GmDecodeError::Value("NewGmMode"))?)
         }
+        ssc::ServerGmActiveGameBonusEventParams::NAME => {
+            let p = params::<ssc::ServerGmActiveGameBonusEventParams>(payload)?;
+            bonus_event(p.e_bonus_type, p.i_bonus_rate, p.i_minute_delay, false)
+        }
+        ssc::ServerGmGlobalActiveGameBonusEventParams::NAME => {
+            let p = params::<ssc::ServerGmGlobalActiveGameBonusEventParams>(payload)?;
+            bonus_event(p.e_bonus_type, p.i_bonus_rate, p.i_minute_delay, true)
+        }
         ssc::ServerGmQuestOperationParams::NAME => {
             let p = params::<ssc::ServerGmQuestOperationParams>(payload)?;
             GmCall::QuestOperation {
@@ -390,6 +437,21 @@ pub fn decode_gm_call(
         _ => return Ok(None),
     };
     Ok(Some(call))
+}
+
+/// The bonus event of the three numbers; an absent one is its default, 0 (`GMBONUSEVENT_NONE`).
+fn bonus_event(
+    kind: Option<GmBonusEventTypes>,
+    percent: Option<i32>,
+    minutes: Option<i32>,
+    global: bool,
+) -> GmCall {
+    GmCall::BonusEvent {
+        kind: kind.and_then(BonusKind::from_client),
+        percent: percent.unwrap_or(0),
+        minutes: minutes.unwrap_or(0),
+        global,
+    }
 }
 
 /// The `RepContext` of a client call: object references are read, never resolved.

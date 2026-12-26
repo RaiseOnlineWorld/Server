@@ -52,6 +52,7 @@ fn start(actor: &str, at: Vec3, nation: Nation, minimum_level: i32) -> StartPoin
         maximum_level: 70,
         level_number: 0,
         gate_name: String::new(),
+        player_level_cap: 0,
     }
 }
 

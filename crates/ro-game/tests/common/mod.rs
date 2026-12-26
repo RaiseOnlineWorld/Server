@@ -355,6 +355,7 @@ fn town_point(actor_name: &str, at: Vec3, radius_cm: f32, nation: Nation) -> Sta
         maximum_level: 85,
         level_number: DORION,
         gate_name: String::new(),
+        player_level_cap: 0,
     }
 }
 
@@ -473,6 +474,7 @@ pub fn row(race: Race, class: PlayerClass, stats: [i32; 5], vitals: (i32, i32)) 
         gold: 0,
         loyalty: 0,
         loyalty_monthly: 0,
+        loyalty_period: None,
         verify_rank: 0,
         zone_id: DORION,
         channel: None,
@@ -540,6 +542,8 @@ pub fn entry(authority: i32, actor_id: ActorId) -> PlayerEntry {
         helper: ro_db::CharacterHelper::default(),
         auto_loot: None,
         quests: Vec::new(),
+        sign_ins: Vec::new(),
+        bingo: Vec::new(),
     }
 }
 

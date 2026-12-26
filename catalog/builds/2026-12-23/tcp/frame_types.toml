@@ -1,0 +1,342 @@
+# Frame kinds of the server-to-client TCP messages of client build 2026-12-23 (R-PROTO-11, spec 18.4): a copied value counts as guessed until it is seen or read in this build. 38 are seen in the official recordings of 2026-12-22 (docs/phase-4/re-c3-recordings.md section 4); the 7 others keep the copied value.
+
+[[constant]]
+name = "TCP_FRAME_TYPE_LOGIN_SUB_TUNNEL"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_LOGIN_RESULT"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 6 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ZONE_INFO"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 6 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ITEM_WEIGHT_UPDATE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 530 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_CHAR_STATE_ATTR_DELTA"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 433 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PONG"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 940 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_POSITION_SMOOTHSYNC_BROADCAST"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 209042 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_INIT_TRANSFORM"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 93 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_HP_UPDATE"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 1385 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_MP_UPDATE"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 919 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_STATE_DELTA"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 34 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SKILL_EFFECT"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 2740 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_STATE_FLAG_BROADCAST"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 3418 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_SKILL_CAST_PHASE_BROADCAST"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 5480 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_EQUIP_ITEM_VISUAL_MULTICAST"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 175 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ZLIB_ENVELOPE_S2C"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 332 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SPAWN_SELF_COMPACT"
+value = { str = "compressed" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 6 (51 bytes) frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SPAWN_SELF_FULL"
+value = { str = "compressed" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: zlib envelope 6 (4374 bytes) frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SPAWN_FULL_LIST"
+value = { str = "compressed" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 808 (38 to 70 bytes), zlib envelope 285 (102 to 43856 bytes) frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SPAWN_COMPACT_REMOTE_LIST"
+value = { str = "compressed" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 1056 (6 to 88 bytes), zlib envelope 37 (125 to 724 bytes) frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_INVENTORY_FULL_SYNC"
+value = { str = "compressed" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: zlib envelope 4 (10644 to 13477 bytes) frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_TOWN_TELEPORT_REJECT"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 27 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_MAX_WALK_SPEED_SET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_WRITE_LOG_FROM_SERVER"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 85 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_INVENTORY_MOVE_STACK_RESULT"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 8 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_INVENTORY_REFRESH"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_EQUIP_ITEM_RESULT"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 19 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_UNEQUIP_ITEM_RESULT"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 4 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ITEM_DURABILITY_UPDATE_SELF"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 2983 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ITEM_DURABILITY_UPDATE_ACTOR"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_NAME_MESSAGE_HP_2"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 3126 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PLAYER_ATTACK_EVENT"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 527 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_ATTACK_RESULT"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 1596 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TYPE3_TIME_DAMAGE_SELF"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 4 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_ACTOR"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: never recorded: the official recordings of 2026-12-12 and 2026-12-22 hold no s2c 0x25/0x02; cipher like s2c 0x25/0x01 magic_type3_time_damage_self, the other record of the opcode, cipher in all its recorded frames (docs/phase-4/re-c3-recordings.md section 5)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_CHARGE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_ATTACK_ARROW_APPLY"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 2041 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TYPE4_DAMAGE"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 194 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_BP_U8_U32_U8_UPDATE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 50 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_STATUS_UPDATE"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 42 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_AI_PLAY_MONTAGE"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 1256 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_STEALTH_SKILL_NOTICE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: never recorded; cipher like s2c 0x11, the other skill-panel record, which the recordings show as cipher (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_SKILL_LOCK_REMOVED_BROADCAST"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 242 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PLAYER_CHANGE_MOUNT"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: plain 52 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recordings of 2026-12-22 with this build: cipher 71 frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_CHAT_ITEM_LINK"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_CLAN_MEMBERSHIP_SET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (Phase 6)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04 (observed there: frame 22146 of full-proxy-20261206-190608), not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_SEEKING_SET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (Phase 6)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_EVENT_NOTIFY"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (Phase 7)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_EVENT_SCORE_UPDATE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (Phase 7)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+[[constant]]
+name = "TCP_FRAME_TYPE_SQUAD_GAME_SIGNAL"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (Phase 7)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (Phase 6; no record of opcode 0x84 in the recordings of docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04 (Phase 6; the records 0x08/0x00, 0x08/0x01 and 0x08/0x03 are plain in the recordings of docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_TARGET_SET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04 (Phase 6)"
+status = "guessed"

@@ -176,6 +176,19 @@ public sealed class SpawnClassTests
     }
 }
 
+/// <summary>Phase 7 Task 2: the start gate and the finish of the mount race are level classes of the export.</summary>
+public sealed class MountRaceClassTests
+{
+    [Theory]
+    [InlineData("MountRace_StartPoint_C")]
+    [InlineData("MountRace_EndPoint_C")]
+    public void The_start_and_the_finish_are_mapped(string cls)
+    {
+        Assert.Equal(cls, RoUexport.Levels.LevelClasses.MatchingPattern(new[] { cls, "/Script/Engine.Actor" }));
+        Assert.Contains(cls, RoUexport.Levels.LevelClasses.AllPatterns);
+    }
+}
+
 /// <summary>Phase 4 Task 26 (K197): the upgrade anvils, Bp_Anvil_C and its Blueprint subclasses (DorionAnvil_C).</summary>
 public sealed class AnvilClassTests
 {

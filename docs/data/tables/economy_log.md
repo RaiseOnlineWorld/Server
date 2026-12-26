@@ -131,6 +131,7 @@ No column is added: two members of the server enums say what the existing column
 |---|---|
 | `counterpart_kind` 8, `EconomyCounterpartKind::CashShopOrder` | `counterpart_id` is the `cash_shop_order_id` the row paid. Every Cash row of a purchase (`kind` 3) carries it; the order row names the product, the buyer and a gift's recipient |
 | `reason` 1008, `ServerEconomyReason::CashShopGift` | Cash paid for a gift to another account; an own purchase stays 1006. (1007 is `CharacterService`, Phase 4 Task 34) |
+| `reason` 1030, `ServerEconomyReason::DungeonKey` | the key an entry into a dungeon uses up (Phase 7 Task 10); a key that comes back is a gain with the reason of a reward. (1020 to 1023 are Phase 6's) |
 
 Cash rows written before this change, and the rows of purchases paid with Action Points or gold and of deliveries, keep `counterpart_kind` 7 (`CashShop`) with the product's number.
 

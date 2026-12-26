@@ -14,6 +14,7 @@
 mod ai;
 mod anvil;
 mod awake;
+pub mod bingo;
 mod cash_shop;
 mod channel_rule;
 mod character;
@@ -22,9 +23,11 @@ mod chest;
 pub mod clan_building;
 mod clan_cape;
 pub mod creation;
+pub mod deathmatch;
 mod drop;
 mod drop_bounds;
 mod drop_report;
+pub mod event;
 pub mod fishing;
 mod gap;
 mod gate;
@@ -32,8 +35,10 @@ pub mod gathering;
 pub mod ground;
 mod item;
 pub mod item_service;
+pub mod king_title;
 mod level_rule;
 mod load;
+pub mod lucky_draw;
 mod magic;
 mod magic_effect;
 mod magic_trigger;
@@ -52,15 +57,19 @@ pub mod rune;
 mod rune_score;
 mod set_bonus;
 mod shop;
+pub mod sign_in;
 mod skill_actor;
 mod skill_area;
 mod snapshot;
 mod spawn;
 mod spawn_report;
+mod spawn_select;
+pub mod spin_board;
 mod swing_skill;
 #[cfg(feature = "test-support")]
 pub mod test_support;
 mod title_bonus;
+mod trigger_pool;
 pub mod upgrade;
 mod zone;
 
@@ -91,6 +100,7 @@ pub use character_new::{
 pub use chest::{ChestChance, ChestLot, ChestTable, EQUAL_OUTCOME_WEIGHT, reward_pieces};
 pub use clan_building::{ClanBuildingTable, ClanCostVersion};
 pub use clan_cape::{ClanCape, ClanCapeTable};
+pub use deathmatch::DeathmatchTable;
 pub use drop::{
     BoxMode, DropCoverage, DropGroupId, DropLimit, DropMember, DropRate, DropReward, DropSlotDef,
     DropTableDef, DropTables, Expiration, ItemDropLimits, MemberConditions, MonsterGroupMember,
@@ -100,6 +110,9 @@ pub use drop_bounds::{
     LOTTERY_CELLS, MEMBER_AMOUNT_MAXIMUM, RuneLayout,
 };
 pub use drop_report::{GroupFill, GroupReport, GroupReportSummary};
+pub use event::bonus::{BONUS_PERCENT_MAXIMUM, BonusConfig, BonusKind};
+pub use event::dungeon::{Dungeon, DungeonDifficulty, DungeonTable};
+pub use event::{EventProblem, EventTable};
 pub use gap::ContentGap;
 pub use gate::floor::{FloorGateActor, FloorTarget};
 pub use gate::{
@@ -118,6 +131,7 @@ pub use item_service::{
     CostumeRune, CrossExchangeGroup, ITEM_CHANGE_RATE_SCALE, ItemChange, ItemRecovery,
     ItemServiceTable,
 };
+pub use king_title::{KingTitle, KingTitleId, KingTitleProblem, KingTitleTable};
 pub use level_rule::LevelRuleTable;
 pub use load::load_content;
 pub use magic::{
@@ -132,8 +146,8 @@ pub use magic_effect::{
 };
 pub use magic_trigger::{MagicTrigger, MagicTriggerId, MagicTriggerTable, SkillTreeTable};
 pub use mechanic::{
-    CmKey, CountKey, FactorKey, GoldKey, MechanicKey, MechanicProblem, MechanicSettings,
-    MechanicUnit, MechanicValue, MsKey, PercentKey,
+    CmKey, CountKey, EventSettingKey, EventSettings, FactorKey, GoldKey, MechanicKey,
+    MechanicProblem, MechanicSettings, MechanicUnit, MechanicValue, MsKey, PercentKey,
 };
 pub use mount::{Mount, MountTable};
 pub use navmesh::{NavManifestError, NavMesh, NavMeshError, NavMeshes, NavReport, PolyRef};
@@ -158,8 +172,9 @@ pub use set_bonus::{
     SetBonus, SetBonusTable, extra_set_index, piece_weight, set_index, upgrade_level,
 };
 pub use shop::{SellingGroupId, ShopList, ShopTable, TEST_SHOP};
+pub use sign_in::{SignInEvent, SignInProblem, SignInReward, SignInTable};
 pub use skill_actor::{ActorShape, blueprint_shape};
-pub use skill_area::{SkillArea, SkillAreaTable, SkillRuleList};
+pub use skill_area::{SkillArea, SkillAreaProblem, SkillAreaRegion, SkillAreaTable, SkillRuleList};
 pub use snapshot::ContentHandle;
 pub use spawn::{
     ClassVerdict, NamedSlot, SpawnEntryDef, SpawnGroupRef, SpawnLocationDef, SpawnPointDef,
@@ -168,8 +183,10 @@ pub use spawn::{
 pub use spawn_report::{
     EntryDrop, LevelSpawnReport, MonsterLines, SpawnReportLine, SpawnableReport,
 };
+pub use spawn_select::{ChannelLimit, SpawnRules};
 pub use swing_skill::{SwingSkill, SwingSkillTable};
 pub use title_bonus::{BonusClamp, TitleBonus, TitleBonusTable};
+pub use trigger_pool::{PoolSkill, TriggerPoolId, TriggerPoolTable};
 pub use upgrade::{
     AccessoryUpgrade, AnvilOperation, AnvilUpgrade, ExternalBooster, NoUpgrade, RecipeScroll,
     RewindableRecipe, UpgradeGroup, UpgradeMaterial, UpgradeRate, UpgradeTable,
@@ -242,6 +259,8 @@ pub struct Content {
     pub magic: MagicTable,
     /// The charge triggers (`content.magic_trigger`).
     pub magic_triggers: MagicTriggerTable,
+    /// The skill pools a set's proc may name (`content.trigger_skill_pool_skill`).
+    pub trigger_pools: TriggerPoolTable,
     /// The skill points each skill needs and the skill-tree pages.
     pub skill_tree: SkillTreeTable,
     /// The server values of NPCs and monsters (`content.npc_stat`).
@@ -254,6 +273,8 @@ pub struct Content {
     pub ai: AiProfileTable,
     /// The named constants of the mechanics (`content.mechanic_setting`, D-7).
     pub mechanics: MechanicSettings,
+    /// The server's own numbers of the events and duels (the same table, Phase 7).
+    pub event_settings: EventSettings,
     /// The shield defence share per class (`content.class_reduce`).
     pub class_reduce: ClassReduceTable,
     /// The bonus limits (`content.bonus_max_limit`).
@@ -266,6 +287,8 @@ pub struct Content {
     pub runes: RuneTable,
     /// The bonuses of titles and rankings (`content.specific_title_bonus`).
     pub title_bonuses: TitleBonusTable,
+    /// The titles a king gives (`content.king_title`, `king_title_bonus`; Phase 7 Task 26).
+    pub king_titles: KingTitleTable,
     /// What upgrades an item, with its cost, chance and result (Phase 4 Task 11b).
     pub upgrades: UpgradeTable,
     /// The upgrade anvils of the levels (`content.map_anvil`, Phase 4 Task 26).
@@ -276,6 +299,21 @@ pub struct Content {
     pub skill_areas: SkillAreaTable,
     /// The quests and the skill quests (`content.quest*`, `content.skill_quest*`, Phase 5 Task 2).
     pub quests: QuestCatalog,
+    /// The events with their schedules, settings and rewards (`content.event_*`, Phase 7 Task 3).
+    pub events: EventTable,
+    /// The dungeons (`content.dungeon`, `dungeon_difficulty`, `dungeon_feature`; Phase 7 Task 3).
+    pub dungeons: DungeonTable,
+    /// The daily sign-in lists (`content.sign_in_event`, `sign_in_reward`; Phase 7 Task 27).
+    pub sign_ins: SignInTable,
+    /// The bingo of the New Year (`content.bingo_event`, `bingo_reward`; Phase 7 Task 29).
+    pub bingo: bingo::BingoTable,
+    /// The lucky draws (`content.lucky_draw`, `lucky_draw_cost`, `lucky_draw_reward`; Phase 7 Task 30a).
+    pub lucky_draws: lucky_draw::LuckyDrawTable,
+    /// The wheels of the spin board (`content.spin_board_group`, `spin_board_item`; Phase 7 Task 28).
+    pub spin_board: spin_board::SpinBoardTable,
+    /// The prepared characters of Deathmatch and Snowball War (`content.deathmatch_character_data`,
+    /// Phase 7 Task 17).
+    pub deathmatch: DeathmatchTable,
     /// The areas a player must stand in for the kills of some quests (`content.map_region`, Phase 5 Task 10).
     pub quest_areas: QuestAreaTable,
     /// What a clan can build (`content.clan_building_*`, Phase 6 Task 12b).
@@ -327,13 +365,17 @@ impl Content {
             premium_bands: self.premiums.bands().len(),
             magic: self.magic.len(),
             magic_triggers: self.magic_triggers.len(),
+            trigger_pools: self.trigger_pools.len(),
             skill_tree_pages: self.skill_tree.page_count(),
             npc_stats: self.npc_stats.len(),
             spawn_points: self.spawns.point_count(),
             spawn_entries: self.spawns.entry_count(),
             spawn_locations: self.spawns.location_count(),
             ai_profiles: self.ai.len(),
-            mechanic_settings: self.mechanics.len(),
+            mechanic_settings: self
+                .mechanics
+                .len()
+                .saturating_add(self.event_settings.len()),
             class_reduce: self.class_reduce.len(),
             bonus_limits: self.bonus_limits.len(),
             set_bonuses: self.set_bonuses.counts().0,
@@ -361,6 +403,12 @@ impl Content {
             quests_offered: self.quests.offered_count(),
             quest_registrations: self.quests.registration_count(),
             skill_quests: self.quests.skill_quest_count(),
+            events: self.events.definitions().count(),
+            event_schedules: self.events.schedules().len(),
+            event_rewards: self.events.rewards().len(),
+            event_calendar_rewards: self.events.calendar_rewards().len(),
+            dungeons: self.dungeons.len(),
+            deathmatch_characters: self.deathmatch.len(),
             quest_areas: self.quest_areas.len(),
             gathering_nodes: self.gathering.all_nodes().count(),
         }
@@ -440,6 +488,8 @@ pub struct ContentCounts {
     pub magic: usize,
     /// `content.magic_trigger` rows.
     pub magic_triggers: usize,
+    /// Pools of `content.trigger_skill_pool_skill`.
+    pub trigger_pools: usize,
     /// Skill-tree pages with skills (`content.skill_tree_page_skill`).
     pub skill_tree_pages: usize,
     /// `content.npc_stat` rows.
@@ -508,6 +558,18 @@ pub struct ContentCounts {
     pub quest_registrations: usize,
     /// `content.skill_quest` rows.
     pub skill_quests: usize,
+    /// `content.event_definition` rows.
+    pub events: usize,
+    /// `content.event_schedule` rows.
+    pub event_schedules: usize,
+    /// `content.event_completion_reward` rows that are switched on.
+    pub event_rewards: usize,
+    /// `content.event_calendar_reward` rows.
+    pub event_calendar_rewards: usize,
+    /// `content.dungeon` rows.
+    pub dungeons: usize,
+    /// `content.deathmatch_character_data` rows.
+    pub deathmatch_characters: usize,
     /// `content.map_region` rows with a `quest_area_type`.
     pub quest_areas: usize,
     /// `content.map_gathering_node` rows.
@@ -686,6 +748,49 @@ pub enum ContentError {
     /// server does not start.
     #[error("content.quest: {0}")]
     Quests(quest::BrokenQuests),
+    /// A row of the event or dungeon tables cannot be used ([`EventProblem`]); the server does not
+    /// start.
+    #[error("content.{table}: {row}: {problem}")]
+    Event {
+        /// Table in the `content` schema.
+        table: &'static str,
+        /// The row: the event's code, or its keys.
+        row: String,
+        /// What is wrong.
+        problem: EventProblem,
+    },
+    /// A daily sign-in event that could not run as it is stored (Phase 7 Task 27); the server does not
+    /// start.
+    #[error("content.sign_in_event: event {event}: {problem}")]
+    SignIn {
+        /// `sign_in_event_id`.
+        event: i32,
+        /// What is wrong.
+        problem: SignInProblem,
+    },
+    /// A bingo event that could not run as it is stored (Phase 7 Task 29); the server does not start.
+    #[error("content.bingo_event: event {event}: {problem}")]
+    Bingo {
+        /// `bingo_event_id`.
+        event: i32,
+        /// What is wrong.
+        problem: bingo::BingoProblem,
+    },
+    /// A lucky draw that could not take place as it is stored (Phase 7 Task 30a); the server does not start.
+    #[error("content.lucky_draw: {0}")]
+    LuckyDraw(#[from] lucky_draw::LuckyDrawProblem),
+    /// A wheel of the spin board that cannot be spun as it is stored; the server does not start.
+    #[error("content.spin_board: {0}")]
+    SpinBoard(#[from] spin_board::SpinBoardProblem),
+    /// A title of the king that could not be held as it is stored (Phase 7 Task 26); the server does not
+    /// start.
+    #[error("content.king_title: title {title}: {problem}")]
+    KingTitle {
+        /// `title_id`.
+        title: i16,
+        /// What is wrong.
+        problem: KingTitleProblem,
+    },
     /// A gate of `content.map_gate` does not resolve (map_gate.md decision 1); the server does not start.
     #[error("content.map_gate: {level_path} {actor_name}: {problem}")]
     Gate {

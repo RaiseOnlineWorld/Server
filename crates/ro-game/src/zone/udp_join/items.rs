@@ -10,6 +10,7 @@ use super::{
 use crate::character_service::CharacterRequest;
 use crate::character_service::records::ServiceCall;
 use crate::craft::wire::CraftCall;
+use crate::daily::sign_in::SignInCall;
 use crate::item::service::ServiceRpc;
 use crate::item::service::protect::ProtectRequest;
 use ro_net_ue::Bits;
@@ -318,10 +319,16 @@ impl UdpSession {
                 self.write_controller_call(&pc::ClinetKostumRuneItemParams {}, zone)
             }
             ItemCall::ActionPoints(p) => self.write_pawn_call(&p, zone),
+            ItemCall::Dungeon(call) => self.write_dungeon_call(*call, zone),
             ItemCall::PointReset(p) => self.write_pawn_call(&p, zone),
             ItemCall::TeleportBlock(p) => self.write_pawn_call(&p, zone),
             ItemCall::CrossExchange(p) => self.write_social_call(&p, zone),
+            ItemCall::SignIn(call) => match *call {
+                SignInCall::Details(p) => self.write_social_call(&p, zone),
+                SignInCall::Result(p) => self.write_social_call(&p, zone),
+            },
             ItemCall::ChestResult(p) => self.write_social_call(p.as_ref(), zone),
+            ItemCall::Bingo(p) => self.write_social_call(p.as_ref(), zone),
             ItemCall::Craft(call) => match *call {
                 CraftCall::Status(p) => self.write_social_call(&p, zone),
                 CraftCall::Result(p) => self.write_social_call(&p, zone),
@@ -337,6 +344,8 @@ impl UdpSession {
             ItemCall::AnimalAdded(p) => self.write_controller_call(&p, zone),
             ItemCall::WebShopAnswer(p) => self.write_controller_call(&p, zone),
             ItemCall::Trade(call) => self.write_trade_call(*call, zone),
+            ItemCall::Duel(call) => self.write_duel_call(*call, zone),
+            ItemCall::Event(call) => self.write_event_call(*call, zone),
             ItemCall::Stall(call) => self.write_stall_call(*call, zone),
             ItemCall::CharacterService(call) => match *call {
                 ServiceCall::Name(p) => self.write_social_call(&p, zone),

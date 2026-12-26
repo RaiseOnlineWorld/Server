@@ -1,0 +1,56 @@
+target = "game.lucky_draw_ticket"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 30a)"
+origin = "none"
+
+[[column]]
+target = "event_run_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the round (foreign key)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the player (foreign key)"
+
+[[column]]
+target = "ticket_count"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "tickets in the draw, free ones included; it only grows"
+
+[[column]]
+target = "paid_gold"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "gold paid for all of them"
+
+[[column]]
+target = "paid_items"
+ty = "jsonb"
+status = "guessed"
+basis = "server: new"
+note = "items paid for all of them: `{\"<item id>\": pieces}`"
+
+[[column]]
+target = "winning_group"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "the prize that was won (`group_number`)"
+
+[[column]]
+target = "refunded_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "when the price was paid back"

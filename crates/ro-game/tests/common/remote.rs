@@ -264,6 +264,34 @@ impl Harness {
         Self::joined(zone, interest)
     }
 
+    /// [`Harness::new`] whose level NPCs are placed actors for the client (client build 2026-12-04), whatever
+    /// the served build takes them as.
+    pub async fn with_placed_npcs(setup: ZoneSetup, tuning: &InterestTuning) -> Self {
+        let interest = tuning.setup(setup.level_classes()).unwrap();
+        let mut zone =
+            crate::zone_join::zone_with_player(empty_setup(), FIRST_ACTOR_ID, START_MS).await;
+        zone.instance.set_zone_with_npc_form(setup, false).unwrap();
+        Self::joined(zone, interest)
+    }
+
+    /// [`Harness::with_placed_npcs`] whose instance registers its metrics (violation counters) on `recorder`.
+    pub async fn with_placed_npcs_recorded(
+        setup: ZoneSetup,
+        tuning: &InterestTuning,
+        recorder: &metrics_exporter_prometheus::PrometheusRecorder,
+    ) -> Self {
+        let interest = tuning.setup(setup.level_classes()).unwrap();
+        let mut zone = crate::zone_join::zone_with_player_recorded(
+            empty_setup(),
+            FIRST_ACTOR_ID,
+            START_MS,
+            recorder,
+        )
+        .await;
+        zone.instance.set_zone_with_npc_form(setup, false).unwrap();
+        Self::joined(zone, interest)
+    }
+
     /// [`Harness::new`] with `content` as the instance's content (spawn rows, NPC stats and templates
     /// of the spawned NPC tests, Phase 3 Task 20).
     pub async fn with_content(setup: ZoneSetup, tuning: &InterestTuning, content: Content) -> Self {
@@ -451,6 +479,7 @@ impl Harness {
             transfer: Arc::new(ro_game::gm::NoZoneTransfer),
             development: true,
             notices: None,
+            events: None,
         }
     }
 
@@ -483,6 +512,38 @@ impl Harness {
             .collect()
     }
 
+    /// The calls of `R` on the viewer's controller's `SocialSystemComponent_C` since the client's delivery `from`.
+    pub fn social_calls_since<R: ro_protocol::rep::Rpc>(&self, from: usize) -> Vec<R> {
+        let channel = self.pc_channel();
+        self.client.delivered[from..]
+            .iter()
+            .filter(|d| d.channel == channel && !d.open)
+            .flat_map(|d| crate::ue_client::items(d, &udp::MMO_PLAYER_CONTROLLER_C))
+            .filter_map(|item| match item {
+                crate::ue_client::Item::SubRpc(_, name, params) if name == R::INFO.name => {
+                    Some(crate::ue_client::decode::<R>(&params))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The calls of `R` on the viewer's own PlayerState since the client's delivery `from`.
+    pub fn state_calls_since<R: ro_protocol::rep::Rpc>(&self, from: usize) -> Vec<R> {
+        let channel = self.channel_of(self.session().actor_ids().unwrap().state);
+        self.client.delivered[from..]
+            .iter()
+            .filter(|d| d.channel == channel && !d.open)
+            .flat_map(|d| crate::ue_client::items(d, &udp::MMO_PLAYER_STATE_C))
+            .filter_map(|item| match item {
+                crate::ue_client::Item::Rpc(name, params) if name == R::INFO.name => {
+                    Some(crate::ue_client::decode::<R>(&params))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
     /// The calls of `R` on the viewer's own controller since the client's delivery `from`.
     pub fn controller_calls_since<R: ro_protocol::rep::Rpc>(&self, from: usize) -> Vec<R> {
         let channel = self.pc_channel();
@@ -497,6 +558,22 @@ impl Harness {
                 _ => None,
             })
             .collect()
+    }
+
+    /// The client says it entered the game (`AuthorizeEnterGame` on its controller): from then on the server writes
+    /// the calls of the controller's `SocialSystemComponent` (`udp_join::receive`).
+    #[allow(
+        dead_code,
+        reason = "not every binary of the harness asks for the social component"
+    )]
+    pub fn authorize_enter_game(&mut self) {
+        let channel = self.pc_channel();
+        let call = crate::ue_client::call(
+            &ro_protocol::rpcs::mmo_player_controller_c::AuthorizeEnterGameParams {},
+            &udp::MMO_PLAYER_CONTROLLER_C,
+        );
+        let bunch = self.client.actor_calls(channel, true, &[call]);
+        self.send(&[bunch]);
     }
 
     /// Queues `msg` as the viewer's zone TCP input and runs a tick.

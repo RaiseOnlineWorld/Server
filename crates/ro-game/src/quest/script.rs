@@ -178,6 +178,13 @@ pub trait QuestScripts: Send {
     /// script declares nothing.
     fn needs(&self, quest: QuestId) -> Option<&QuestNeeds>;
 
+    /// Whether `calls` further calls still fit into the script time of this tick. An accept and a turn-in
+    /// ask it for all their hooks before the first one, so a request that has to wait asks no hook twice
+    /// ("every turn-in asks the script once"). Without a budget there is always room.
+    fn has_room(&self, _calls: u64) -> bool {
+        true
+    }
+
     /// Asks the script.
     ///
     /// # Errors

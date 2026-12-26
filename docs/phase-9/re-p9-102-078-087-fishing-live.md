@@ -1,7 +1,7 @@
 # Phase-9 P9-102 + P9-078/087 — fishing, live capture (2026-12-25)
 
 Live read of a real fishing spot (FishArea_2 / FishArea_C) and the fishing enums on the running client
-(pid 14232, build 3794, our dev server) while the user was fishing. Supersedes the earlier "needs-capture"
+ while the user was fishing. Supersedes the earlier "needs-capture"
 settle for both rows. Fish/rod names are game data. No player data.
 
 ## P9-102 — the stance and the fish at the bite  ✅ SOLVED
@@ -42,5 +42,5 @@ extent. The special skill area is `SpecialAreaType::SkillArea(4)`.
 ---
 Rows ticked: P9-102 (PlayerFishingState stance + MMOFishingState + MMOFishInfo LevelNDrop catalog + rods),
 P9-078/087 (FishAreaSplineBox = spline-swept box, SegmentLength 1000, bounds = SplineCurves points;
-SkillArea=4). Evidence: live FishArea_2 / FishArea_C read + fishing enums (pid 14232, our dev server). Game
+SkillArea=4). Evidence: live FishArea_2 / FishArea_C read + fishing enums. Game
 data (fish/rod/mesh names) only; no player data, no network addresses, no keys.

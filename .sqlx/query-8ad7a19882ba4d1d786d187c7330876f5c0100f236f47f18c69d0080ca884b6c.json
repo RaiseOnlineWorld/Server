@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.character_event_room\n         WHERE event_room_run_id = $1\n           AND NOT (character_id = ANY($2::int8[]) AND arrived_at IS NOT NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8ad7a19882ba4d1d786d187c7330876f5c0100f236f47f18c69d0080ca884b6c"
+}

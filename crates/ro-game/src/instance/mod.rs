@@ -19,6 +19,8 @@ mod api;
 mod appearance;
 mod awake;
 mod bag_use;
+mod bingo_card;
+mod bonus;
 mod budget;
 mod buffs;
 mod cast_landing;
@@ -30,8 +32,12 @@ mod combat;
 mod companions;
 pub(crate) mod craft;
 mod death;
+mod detached;
+mod duel;
+mod dungeon;
 mod dynamic;
 mod equipment;
+mod event;
 mod fishing;
 mod gathering;
 mod gm;
@@ -75,17 +81,23 @@ mod quest_time;
 mod quest_turn_in;
 mod quest_wheel;
 mod regen;
+mod rewards;
+mod room;
 mod serials;
 mod session_slot;
 mod shop;
+mod sign_in;
 mod skill_quest;
 mod skill_revive;
 mod social;
+mod spawn_groups;
+mod spin;
 mod stall;
 mod stealth;
 mod stored;
 mod supervisor;
 mod tick;
+mod titles;
 mod trade;
 mod triggers;
 mod upgrade;
@@ -96,6 +108,7 @@ pub(crate) mod web_shop;
 
 pub use actor_id::{ActorIdAllocator, ActorIdRange, ActorIdsExhausted};
 pub use budget::OpenBudget;
+pub use event::{EventEffect, EventRpc, VoteRpc};
 pub(crate) use inbound::dispatch_tcp;
 pub use inbound::{InboundRpc, InboundTcp};
 pub use input::{
@@ -345,6 +358,10 @@ pub struct Instance {
     next_txn_id: u64,
     /// The web shop purchases that wait for their commit (Phase 4 Task 28, `web_shop.rs`).
     shop_purchases: Vec<web_shop::WaitingPurchase>,
+    /// The dungeon desk and the run of a dungeon's room (Phase 7 Tasks 10 and 11a, `dungeon.rs`).
+    dungeons: dungeon::DungeonSide,
+    /// The spins of the spin board (Phase 7 Task 28, `spin.rs`).
+    spins: spin::Spins,
     /// The spawned NPCs (Phase 3 Task 18, `npcs.rs`).
     npcs: NpcArena,
     /// The spawn schedule of the instance's level; empty until [`Instance::populate_npcs`].
@@ -358,6 +375,10 @@ pub struct Instance {
     pets: crate::pet::Pets,
     /// The trades (Phase 4 Task 10, `trade/`).
     trades: trade::Trades,
+    /// The duels (Phase 7 Task 19, `duel.rs`).
+    duels: crate::duel::DuelBook,
+    /// The bonus events of the server (Phase 7 Task 24, `bonus.rs`).
+    bonuses: crate::event::bonus::BonusUpdate,
     /// The stalls players stand behind (Phase 6 Task 16a, `stall.rs`).
     stalls: stall::Stalls,
     /// The merchants that stand here and what the players ask of the market (Phase 6 Task 16b,
@@ -372,6 +393,8 @@ pub struct Instance {
     /// The quest scripts (Phase 5 Task 9a, `quest_scripts.rs`); the data alone until
     /// [`Instance::follow_quest_scripts`].
     quest_scripts: quest_scripts::ScriptHost,
+    /// The running events (Phase 7 Task 6, `event.rs`).
+    events: event::Events,
     /// The quest rules of our own ([`crate::quest::rules`]).
     quest_settings: crate::quest::rules::QuestSettings,
     /// The quest wheel (Phase 5 Task 14, `quest_wheel.rs`).

@@ -13,6 +13,8 @@
     reason = "test code"
 )]
 
+#[path = "npc_spawn_real/channels.rs"]
+mod channels;
 #[path = "common/mod.rs"]
 mod common;
 #[path = "npc_spawn_real/ground.rs"]
@@ -66,7 +68,7 @@ const HAGARD_ZONE: ZoneId = ZoneId(4000);
 const NARUN_TOWER_ZONE: ZoneId = ZoneId(19000);
 
 /// The tables the content loader reads for the NPCs, as `ro-content::phase3_npc_magic_real`.
-const MAPPINGS: [&str; 30] = [
+const MAPPINGS: [&str; 31] = [
     "premium_type",
     "premium_exp",
     "npc_template",
@@ -95,6 +97,7 @@ const MAPPINGS: [&str; 30] = [
     "map_region",
     "map_region_point",
     "map_region_skill_rule",
+    "item_base",
     // The skill quests, for the cast gate of the quest skills (`skill_quests.rs`, Phase 5 Task 16).
     "skill_quest",
     "skill_quest_cost_item",
@@ -207,11 +210,13 @@ fn dorion_level(content: &Content) -> String {
 
 /// A manager of Dorion channel 1, populated from `content` at `now`.
 fn populate(content: &Content, now: Instant) -> SpawnManager {
-    populate_level(content, &dorion_level(content), now)
+    populate_zone(content, DORION_ZONE, now)
 }
 
-/// A manager of channel 1 of `level`, populated from `content` at `now`.
-fn populate_level(content: &Content, level: &str, now: Instant) -> SpawnManager {
+/// A manager of channel 1 of `zone` in the level it loaded with the imported build ([`served_level`]), populated
+/// from `content` at `now`.
+fn populate_zone(content: &Content, zone: ZoneId, now: Instant) -> SpawnManager {
+    let level = served_level(content, zone);
     let mut manager = SpawnManager::new(
         1,
         false,
@@ -223,7 +228,7 @@ fn populate_level(content: &Content, level: &str, now: Instant) -> SpawnManager 
             max_per_instance: NonZeroU32::new(2000).unwrap(),
         },
     );
-    let at_once = manager.populate(level, content, &mut StdRng::seed_from_u64(18), now);
+    let at_once = manager.populate(zone, &level, content, &mut StdRng::seed_from_u64(18), now);
     assert!(at_once.is_empty(), "{level} has no dungeon boss");
     manager
 }
@@ -474,7 +479,7 @@ async fn served_zones_schedule_their_monsters() {
         } = expected(&db, &level).await;
         assert_eq!(field_bodies + boss_bodies, bodies, "{level}");
         assert_eq!(templates, monsters, "{level}");
-        let manager = populate_level(&content, &level, start);
+        let manager = populate_zone(&content, zone, start);
         assert_eq!(
             i64::try_from(manager.pending()).unwrap(),
             field_bodies + boss_bodies,

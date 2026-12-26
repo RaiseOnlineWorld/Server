@@ -18,6 +18,7 @@
 mod abnormal;
 pub mod correction;
 mod derived;
+mod detached;
 mod load;
 pub mod money;
 mod owed;
@@ -27,10 +28,12 @@ pub mod remote_tcp;
 pub mod replicated;
 pub mod rpc_out;
 mod rune_flags;
+mod season;
 pub mod shortcuts;
 pub mod stats;
 mod stealth;
 pub mod tcp_out;
+pub mod titles;
 
 use glam::Vec3;
 use jiff::Timestamp;
@@ -215,6 +218,9 @@ pub struct Player {
     pub appearance: Appearance,
     /// The zone the character is in (its main number).
     pub zone: ZoneId,
+    /// The room it is in (Phase 7 Task 4a); every save then writes the place it came from
+    /// ([`crate::world::RoomSeat::home`]). `None` on a channel.
+    pub room: Option<crate::world::RoomSeat>,
     /// The channel of `zone` the character is on: the instance's (set at entry,
     /// `zone::tcp_session::enter`); saved with the character (K127).
     pub channel: u16,
@@ -245,10 +251,18 @@ pub struct Player {
     pub combat: CombatStats,
     /// What the last stat recalc wrote ([`stats::recalc`]): the fields the damage body reads.
     pub derived: DerivedStats,
-    /// The titles the character holds, `(ranking, place)`: empty until the rankings exist (Phase 7).
+    /// The ranks the character holds, `(ranking, grade)` ([`titles::HeldTitles`]).
     pub titles: Vec<(ro_protocol::enums::EPlayerRankingGroups, i32)>,
-    /// The bonuses of [`Self::titles`] the last recalc took; the damage body reads them too.
+    /// The king's title it holds.
+    pub king_title: Option<ro_content::KingTitleId>,
+    /// The king's title whose bonuses the last recalc took; `None` while the external titles are off.
+    pub king_title_used: Option<ro_content::KingTitle>,
+    /// The bonuses of [`Self::titles`] and [`Self::king_title_used`] the last recalc took; the damage body
+    /// and the gains read them too.
     pub external: crate::combat::stats::ExternalBonuses,
+    /// What the bonus events add where the player stands ([`crate::gain`]); written by the instance before
+    /// each tick is applied, never stored.
+    pub area_rates: crate::gain::AreaRates,
     /// When the next worn item, rune or clan bonus ends, in Unix seconds ([`Self::gear_expired`]).
     gear_expires_at: Option<i64>,
     /// Weights.
@@ -257,6 +271,8 @@ pub struct Player {
     pub loyalty: i64,
     /// National points of the month.
     pub loyalty_monthly: i64,
+    /// The season [`Self::loyalty_monthly`] belongs to ([`Self::open_season`]); `None` = not known yet.
+    pub loyalty_period: Option<crate::world::ranking::RankingPeriodId>,
     /// Awakening level.
     pub awake_level: i32,
     /// Action points.
@@ -280,6 +296,10 @@ pub struct Player {
     pub animals: crate::animal::Animals,
     /// The time of the player helper (Phase 4 Task 33, [`crate::helper`]).
     pub helper: crate::helper::HelperTime,
+    /// The places in the daily sign-in lists (Phase 7 Task 27, [`crate::daily::sign_in`]).
+    pub sign_ins: crate::daily::sign_in::SignIns,
+    /// The account's bingo cards (Phase 7 Task 29, [`crate::daily::bingo`]).
+    pub bingo: crate::daily::bingo::BingoCards,
     /// The professions and the running craft (Phase 4 Task 32, [`crate::craft`]).
     pub professions: crate::craft::Professions,
     /// Repair warnings.
@@ -310,6 +330,8 @@ pub struct Player {
     /// Every quest skill the character has unlocked, of each class and nation it had (Phase 5 Task 16);
     /// [`Self::unlocked_skills`] is the part of it that is open now.
     pub skill_unlocks: crate::quest::unlocks::SkillUnlocks,
+    /// The rewards given in memory or just delivered (Phase 7 Task 7, [`crate::reward::ledger`]).
+    pub rewards: crate::reward::ledger::RewardLedger,
     /// Session values.
     pub session: PlayerSession,
     /// Total play time stored with the character.
@@ -351,6 +373,8 @@ pub struct Player {
     trading: bool,
     /// The party the player is in, as World last told its instance (Phase 5 Task 7, [`crate::party`]).
     pub party: Option<crate::party::PartyTag>,
+    /// Nothing of this stay is written (Phase 7 Task 17, [`Self::is_detached`]).
+    detached: bool,
     /// The clan the player is in, as the clans' owner last told its instance (Phase 6 Task 4,
     /// [`crate::social::clan`]): none until it answered the entry.
     pub clan: Option<std::sync::Arc<crate::social::ClanTag>>,

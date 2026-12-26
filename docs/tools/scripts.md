@@ -21,7 +21,7 @@ The comment is for people. **The data decides**: to change a count, a level or a
 
 The key is the asset path without `/Game/MMO/Quests/` and without the repeated name: `Haddar/85Quest/Kesme/SweepingUndeads`.
 
-**Limits.** The host's steps, times, memory and actions per call are the section `[quest_script_limits]` of the server's settings (P9-294; ours, `guessed`). Limits that do not fit together (a call with more steps than a tick, a call with more than half of a VM's memory, a zero) stop the boot.
+**Limits.** The host's steps, times, memory and actions per call are the section `[quest_script_limits]` of the server's settings (P9-294; ours, `guessed`). Limits that do not fit together (a tick that cannot hold the steps of the two hooks of one accept or turn-in, which the instance reserves before the first, P9-363; a call with more than half of a VM's memory; a zero) stop the boot.
 
 ## A plain quest
 

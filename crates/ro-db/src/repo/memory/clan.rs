@@ -58,6 +58,7 @@ fn conflict<T>(what: &'static str) -> Result<T, ClanError> {
 struct Points {
     loyalty: i64,
     loyalty_monthly: i64,
+    loyalty_period: Option<i64>,
     action_points: i32,
     day: Option<Date>,
     cash: i64,
@@ -66,9 +67,9 @@ struct Points {
 impl Points {
     /// [`crate::repo::points::add`] in memory.
     fn add(&mut self, delta: &PointDelta, in_month: bool) {
-        let sum = |stored: i64, delta: i64| stored.saturating_add(delta).max(0);
-        self.loyalty = sum(self.loyalty, delta.battle_points);
-        self.loyalty_monthly = sum(self.loyalty_monthly, delta.battle_points_monthly);
+        self.loyalty = self.loyalty.saturating_add(delta.battle_points).max(0);
+        self.loyalty_monthly = delta.monthly_after(self.loyalty_monthly, self.loyalty_period);
+        self.loyalty_period = delta.season_after(self.loyalty_period);
         if !in_month {
             return;
         }
@@ -139,6 +140,7 @@ impl Work<'_> {
         Ok(Points {
             loyalty: row.loyalty,
             loyalty_monthly: row.loyalty_monthly,
+            loyalty_period: row.loyalty_period,
             action_points: row.action_points,
             day: row.action_points_reset_day,
             cash: self.repo.accounts.cash(row.account).unwrap_or(0),
@@ -1041,6 +1043,7 @@ impl MemClanRepo {
             if let Some((row, _)) = characters.rows.iter_mut().find(|(r, _)| r.id == character) {
                 row.loyalty = points.loyalty;
                 row.loyalty_monthly = points.loyalty_monthly;
+                row.loyalty_period = points.loyalty_period;
                 row.action_points = points.action_points;
                 row.action_points_reset_day = points.day;
                 self.characters.accounts.set_cash(row.account, points.cash);
@@ -1060,6 +1063,9 @@ impl MemClanRepo {
                 counterpart,
                 occurred_at: record.at,
                 shop_order: None,
+                reward: None,
+                sign_in: None,
+                bingo: None,
                 skill_unlock: None,
                 quest: None,
             };

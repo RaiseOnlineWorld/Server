@@ -54,7 +54,6 @@ use ro_game::item::{Container, CountingSerials, Inventory, ItemInstance, ItemTxn
 use ro_game::persist::{ItemTxnJob, PersistHandle, PersistJob};
 use ro_game::player::Player;
 use ro_game::zone::world_actors::ZoneSetup;
-use ro_net_ue::NetGuid;
 use ro_protocol::enums::{EBankaServer, ItemFlag};
 use ro_protocol::rep::Rpc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
@@ -327,15 +326,10 @@ impl Bank {
 
     /// The NetGUID of the level actor `name` in the instance's cache.
     pub fn npc(&self, name: &str) -> ObjectRef {
-        let cache = self.h.instance.zone().unwrap().netguids();
-        let guid = (1..=100_000u64)
-            .map(NetGuid)
-            .find(|guid| {
-                cache
-                    .lookup(*guid)
-                    .and_then(|object| object.path.as_ref())
-                    .is_some_and(|path| path.name.to_text().ok().as_deref() == Some(name))
-            })
+        // Its NetGUID: a dynamic one where the build spawns the level's NPCs (client 17.0.0).
+        let zone = self.h.instance.zone().unwrap();
+        let guid = zone
+            .level_actor_guid(name)
             .unwrap_or_else(|| panic!("{name} is not in the cache"));
         ObjectRef::new(guid.0)
     }

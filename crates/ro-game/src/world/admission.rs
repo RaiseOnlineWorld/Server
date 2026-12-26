@@ -35,7 +35,8 @@ impl AdmissionId {
 /// through [`LeaveReporter::report`] or [`WorldHandle::player_left`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SaveCommitted {
-    /// The final save is committed.
+    /// The final save is committed; or the stay was detached from the stored character and wrote nothing
+    /// ([`crate::player::Player::is_detached`]), so the last committed row is the right one.
     Saved,
     /// The player was never fully loaded, so there was nothing to save; the barrier opens all the
     /// same (K94 P10).
@@ -115,6 +116,9 @@ pub struct TcpAdmission {
     pub guid_hash: GuidHash,
     /// The character as stored, loaded after the handover barrier.
     pub row: CharacterRow,
+    /// The room the character enters (Phase 7 Task 4a): `row` then names the room's zone and start
+    /// place, and this keeps the stored ones. `None` = a channel.
+    pub room: Option<super::RoomSeat>,
     /// The account's bank money (`game.account.bank_money`), loaded with the character (not taken
     /// from `/login`: the bank may change between the login and the entry).
     pub bank_money: Gold,
@@ -144,6 +148,12 @@ pub struct TcpAdmission {
     pub quest_resets: ro_db::QuestResets,
     /// The quest skills the character has unlocked, loaded with the row (Phase 5 Task 16).
     pub unlocked_skills: Vec<ro_db::SkillUnlock>,
+    /// The account's places in the daily sign-in lists, loaded with the row (Phase 7 Task 27, K250).
+    pub sign_ins: Vec<ro_db::AccountSignIn>,
+    /// The account's bingo cards, loaded with the row (Phase 7 Task 29, K309 (1)).
+    pub bingo: Vec<ro_db::StoredBingoCard>,
+    /// The character comes from the character list, not from another zone or channel (Phase 7 Task 27).
+    pub is_fresh_entry: bool,
     /// The earliest next spin of the quest wheel, loaded with the row (Phase 5 Task 14).
     pub next_wheel_spin: Option<jiff::Timestamp>,
     /// When the account last switched its premium in its login session (Phase 4 Task 14).
@@ -170,6 +180,7 @@ impl TcpAdmission {
             instance,
             guid_hash,
             row,
+            room,
             bank_money,
             seal_password,
             premiums,
@@ -184,6 +195,9 @@ impl TcpAdmission {
             quests,
             quest_resets,
             unlocked_skills,
+            sign_ins,
+            bingo,
+            is_fresh_entry,
             next_wheel_spin,
             last_premium_switch,
             last_job_change,
@@ -209,6 +223,7 @@ impl TcpAdmission {
             instance,
             guid_hash,
             row,
+            room,
             bank_money,
             seal_password,
             premiums,
@@ -223,6 +238,9 @@ impl TcpAdmission {
             quests,
             quest_resets,
             unlocked_skills,
+            sign_ins,
+            bingo,
+            is_fresh_entry,
             next_wheel_spin,
             last_premium_switch,
             last_job_change,
@@ -252,6 +270,8 @@ pub struct HandedOver {
     pub guid_hash: GuidHash,
     /// The character as stored, loaded after the handover barrier.
     pub row: CharacterRow,
+    /// The room the character enters ([`TcpAdmission::room`]).
+    pub room: Option<super::RoomSeat>,
     /// The account's bank money, loaded with the character.
     pub bank_money: Gold,
     /// The account's item protection password, loaded with the character (Phase 4 Task 11c).
@@ -280,6 +300,12 @@ pub struct HandedOver {
     pub quest_resets: ro_db::QuestResets,
     /// The quest skills the character has unlocked, loaded with the row (Phase 5 Task 16).
     pub unlocked_skills: Vec<ro_db::SkillUnlock>,
+    /// The account's places in the daily sign-in lists, loaded with the row (Phase 7 Task 27, K250).
+    pub sign_ins: Vec<ro_db::AccountSignIn>,
+    /// The account's bingo cards, loaded with the row (Phase 7 Task 29, K309 (1)).
+    pub bingo: Vec<ro_db::StoredBingoCard>,
+    /// The character comes from the character list, not from another zone or channel (Phase 7 Task 27).
+    pub is_fresh_entry: bool,
     /// The earliest next spin of the quest wheel, loaded with the row (Phase 5 Task 14).
     pub next_wheel_spin: Option<jiff::Timestamp>,
     /// When the account last switched its premium in its login session (Phase 4 Task 14).

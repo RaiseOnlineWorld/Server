@@ -18,7 +18,7 @@
 //!
 //! The level is the receiver's before the kill's own level-up.
 
-use ro_content::{Content, NpcStat};
+use ro_content::NpcStat;
 use ro_util::Exp;
 
 use crate::player::Player;
@@ -118,26 +118,4 @@ pub fn by_level(share: Exp, player_level: i32, npc: &NpcStat) -> Exp {
     let half = PERCENT / 2;
     let up = rest > half || (rest == half && whole % 2 != 0);
     Exp(whole.saturating_add(i64::from(up)))
-}
-
-/// `share` raised by what `player` has: its premium by its level's percent, its worn runes and sets, and
-/// its running experience boost within the levels of its item ([`crate::buff::gains`]), each a
-/// percent of the share, all **added** (observed, official recording 2026-12-22: 9 times the share = 1 + 5
-/// of the XP premium + 3 of a server event), each truncated by itself (guessed: whole multiples cannot
-/// show it; Phase 4 Tasks 14 and 37, G-P4-26, K222).
-///
-/// The one place that combines them: an event's rate (Phase 7) joins here as one more percent.
-pub fn raised(share: Exp, player: &Player, content: &Content) -> Exp {
-    let premium = player
-        .premiums
-        .modifiers(&content.premiums)
-        .experience_percent(player.level);
-    let worn = u16::from(player.derived.gear.experience_gain);
-    let boost = player.boosted_experience_percent(content);
-    // Its clan's buildings and Clan Premium (Phase 6 Task 12b).
-    let clan = player.clan_bonuses.experience_percent;
-    Exp(crate::premium::raised_by(
-        share.0,
-        [premium, worn, boost, clan],
-    ))
 }

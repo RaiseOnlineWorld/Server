@@ -28,6 +28,9 @@ pub struct GmContext {
     /// Where World hands the banner of a global notice (every verified clan socket, the players
     /// in no instance included); `None` sends no banner (tests without side services).
     pub notices: Option<tokio::sync::mpsc::Sender<super::GmNotice>>,
+    /// The event service, for the bonus events of the panel (Phase 7 Task 5); `None` serves none (tests
+    /// without events).
+    pub events: Option<crate::world::event::service::EventDirectorHandle>,
 }
 
 impl std::fmt::Debug for GmContext {

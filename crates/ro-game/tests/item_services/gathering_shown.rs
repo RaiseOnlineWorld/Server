@@ -20,9 +20,12 @@ fn tape(d: &Delivered) -> Tape {
     let mut r = d.data.reader();
     if d.open {
         let actor = read_new_actor(&mut r, true, &mut AnyRefs).unwrap();
-        assert!(
-            actor.spawn.is_none(),
-            "a placed actor has no spawn information"
+        // A node opened by its path has no spawn information; one spawned from its class (client 17.0.0 and
+        // later, fact `udp.gathering_node.placed_is_spawned`) has it.
+        assert_eq!(
+            actor.spawn.is_some(),
+            ro_protocol::facts::UDP_GATHERING_NODE_PLACED_IS_SPAWNED,
+            "the node's open follows the build's form"
         );
     }
     let header = read_content_block_header(&mut r, true, &mut AnyRefs).unwrap();
@@ -44,12 +47,9 @@ fn state(tape: &Tape) -> (Option<MmoObjeStatus>, Option<u8>) {
 /// The delivered index of the open of the node `name`.
 fn open_of(s: &Services, name: &str) -> usize {
     let zone = s.h.instance.zone().unwrap();
-    let is_node = |guid: NetGuid| {
-        zone.netguids()
-            .lookup(guid)
-            .and_then(|object| object.path.as_ref())
-            .is_some_and(|path| path.name.to_text().is_ok_and(|text| text == name))
-    };
+    // Its NetGUID: a dynamic one where the build spawns the level's nodes (client 17.0.0 and later).
+    let own = zone.level_actor_guid(name);
+    let is_node = |guid: NetGuid| own == Some(guid);
     let delivered = &s.h.client.delivered;
     let opens: Vec<usize> = (0..delivered.len())
         .filter(|i| delivered[*i].open && is_node(new_actor(&delivered[*i]).actor))
@@ -60,8 +60,12 @@ fn open_of(s: &Services, name: &str) -> usize {
 
 #[tokio::test]
 async fn a_node_is_opened_with_its_turns_and_updated_by_every_turn() {
-    // The checksum the official server exports for every node (142 channels of 2026-12-06 and 2026-12-12).
-    assert_eq!(udp::NATIVE_OBJECT_BASE_ACTOR_C.checksum, Some(0x2624_4241));
+    // The checksum the official server exports for every node: 0x26244241 up to client build 2026-12-04 (142
+    // channels of 2026-12-06 and 2026-12-12), 0xf7f575da since 2026-12-17 (every node archetype of 2026-12-22).
+    assert!(matches!(
+        udp::NATIVE_OBJECT_BASE_ACTOR_C.checksum,
+        Some(0x2624_4241 | 0xf7f5_75da)
+    ));
     let mut s = at_the_quarry().await;
     let viewer: PlayerId = s.h.viewer;
     let at = s.player().unit.position;
@@ -75,13 +79,18 @@ async fn a_node_is_opened_with_its_turns_and_updated_by_every_turn() {
     assert_eq!(state(&opened), (Some(MmoObjeStatus::WaitPosses), Some(2)));
     assert_eq!(opened.values.role.value(), Some(&ENetRole::RoleAuthority));
     let class = &udp::NATIVE_OBJECT_BASE_ACTOR_C;
-    let sent = [
+    let mut sent = vec![
         "RemoteRole",
         "ReplicatedMovement",
         "Role",
         "ObjeStatus",
         "TurnItemCurrentCount",
     ];
+    // Since client build 2026-12-17 the class has `TurnItemMaxCount`, and a spawned node always carries it
+    // (`docs/phase-5/re-gathering.md` section 1a: the content does not keep the class default).
+    if class.field_index("TurnItemMaxCount").is_some() {
+        sent.push("TurnItemMaxCount");
+    }
     assert_eq!(opened.received, FieldMask::of_names(class, &sent).unwrap());
     let channel = s.h.client.delivered[open].channel;
     let updates = |s: &Services| -> Vec<(Option<MmoObjeStatus>, Option<u8>)> {

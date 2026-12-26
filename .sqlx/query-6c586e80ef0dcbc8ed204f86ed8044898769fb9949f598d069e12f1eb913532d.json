@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.event_run\n                   (event_id, schedule_number, planned_start_at, trigger, requested_by, zone_id,\n                    channel_number, exclusive_group, state, started_at, ends_at, updated_at)\n               VALUES ($1, $2, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond', $4, $5, $6, $11, $7, $8,\n                       TIMESTAMPTZ 'epoch' + $9::int8 * INTERVAL '1 microsecond',\n                       TIMESTAMPTZ 'epoch' + $10::int8 * INTERVAL '1 microsecond',\n                       TIMESTAMPTZ 'epoch' + $9::int8 * INTERVAL '1 microsecond')\n               ON CONFLICT DO NOTHING\n               RETURNING event_run_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_run_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.event_run",
+            "name": "event_run_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Int8",
+        "Text",
+        "Text",
+        "Int4",
+        "Text",
+        "Int2",
+        "Int8",
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6c586e80ef0dcbc8ed204f86ed8044898769fb9949f598d069e12f1eb913532d"
+}

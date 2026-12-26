@@ -1,0 +1,68 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.level_path, p.slot_object_name,\n                  (p.parameters->>'wave_interval_seconds')::real AS \"interval?\",\n                  (p.parameters->>'wave_break_every_seconds')::real AS \"break_every?\",\n                  (p.parameters->>'wave_break_seconds')::real AS \"break_length?\",\n                  (p.parameters->>'door_open_after_seconds')::real AS \"door_after?\"\n           FROM content.spawn_point AS p\n           JOIN content.spawn_group AS g ON g.spawn_group_code = p.spawn_group_code\n               AND g.level_path = p.level_path\n           WHERE p.spawner_class = $1 AND p.is_enabled AND g.is_enabled\n           ORDER BY p.level_path COLLATE \"C\", p.slot_object_name COLLATE \"C\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "slot_object_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "slot_object_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "interval?",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "break_every?",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "break_length?",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "door_after?",
+        "type_info": "Float4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "97a4079d0e2a1a887f38666b7b8f6795b26bcf6c7ad0b48196dafb51e37ca77b"
+}

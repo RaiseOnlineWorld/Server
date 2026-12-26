@@ -1,0 +1,50 @@
+# Input of derive_rpcs.py for client build 2026-12-23 (17.0.1). No recording of this build exists yet, so no class
+# lists recorded calls: every index comes from the class net cache of the object dump (cache-2026-12-23.json, written
+# by make_cache.py from the dump of the running 17.0.1 client). Add `calls` when a recording of 17.0.1 is cut.
+# `cache`: the class whose cache is meant, where a subclass adds no field.
+
+build = "2026-12-23"
+# Records of a beacon, not of a replicated actor: no index in any layer.
+no_cache = ["MMOOnlineBeaconClientServer"]
+
+[[class]]
+name = "ModularPlayerCharacter_C"
+
+[[class]]
+name = "NPC_C"
+
+[[class]]
+name = "MMOPlayerController_C"
+
+[[class]]
+name = "MMOPlayerState_C"
+
+[[class]]
+name = "SocialSystemComponent_C"
+# Client 17.0.1 sends the fish message as an FText (object dump of 17.0.1): a localized text, history Base,
+# namespace MMOFishingArea, key PossesPlayer_Log<NN> (official capture, docs/phase-9/re-1701-ftext-rpc-net-serialization.md).
+param_types = [{ call = "Client_PossesFishMessage", name = "MessageFish", type = "ftext_source", status = "verified" }]
+
+[[class]]
+name = "CharacterHelperComponent_C"
+
+[[class]]
+name = "ChatAreaMaradon_C"
+cache = "ChatArea_Base_C"
+
+[[class]]
+name = "ChatArea_Base_C"
+
+[[class]]
+name = "MerchantProxyLite_C"
+
+# The hired merchant (Phase 6 Task 17): no dump has held an object of it. Derived as for 2026-12-17: the cache of
+# BP_NPC_Base_C and its own two fields after it in name order, MultiCastPazarPreview before PazarPreviewItem.
+[[class]]
+name = "MerchantProxy_C"
+base = "BP_NPC_Base_C"
+own = [
+    { name = "MultiCastPazarPreview", kind = "rpc" },
+    { name = "PazarPreviewItem", kind = "property" },
+]
+source = "derived (K272 (2)) as for 2026-12-17: the class net cache of MerchantProxy_C is that of BP_NPC_Base_C in client build 2026-12-23 (tools/build-layer/cache-2026-12-23.json) and its own two fields in name order, as in every captured class"

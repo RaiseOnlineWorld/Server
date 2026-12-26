@@ -56,7 +56,7 @@ The paths dropped by the extractor (with their reasons) are listed in the block 
 | Object | Name | Definition | Reason |
 |---|---|---|---|
 | Primary key | `dungeon_pkey` | `(zone_id)` | 9 distinct; the wire identifies a dungeon by it (dungeonPort) |
-| Checked reference | none (no database key) | `zone_id` -> server-owned `content.zone_definition(zone_id)` (14f) | checked by the loader and the import report (R-DATA-4); `[[reference]]` with `expected_violations = 1`: 15500 (Dragon's Lair) is seeded by 14f as provisional zone -5 |
+| Checked reference | none (no database key) | `zone_id` -> server-owned `content.zone_definition(zone_id)` (14f) | checked by the loader and the import report (R-DATA-4); `[[reference]]` with `expected_violations = 0`: 15500 (Dragon's Lair) has its zone row since K316 (content 0550; it was provisional zone -5 before) |
 | Unique | `dungeon_dungeon_key_key` | `(dungeon_key)` | 9 distinct |
 
 No other index: content is loaded completely at boot (spec 11.4).
@@ -76,7 +76,7 @@ No other index: content is loaded completely at boot (spec 11.4).
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
 | 1 | A max players value of 0 means "mode not offered" (4 dungeons have only one non-zero mode); confirm by observation. | nothing in Phase 0 | observation (K33) |
-| 2 | Dungeon 15500 (Dragon's Lair) has no row in `content.zone_definition`: 14f seeds it as provisional zone -5, so the checked reference `zone_id -> content.zone_definition` has 1 violation (`expected_violations = 1`). Which zone number the server gives it, and whether the 14f seed changes to 15500, is open. | nothing in Phase 0 (no database key; the import report lists it) | 14f zone seed / observation of the dungeon entry (K33) |
+| 2 | **Answered (K316, content 0550):** dungeon 15500 (Dragon's Lair) has its row in `content.zone_definition`, copied from the provisional zone -5, so the checked reference `zone_id -> content.zone_definition` has no violation (`expected_violations = 0`). Before K316, 14f seeded it as provisional zone -5 only. | nothing in Phase 0 (no database key; the import report lists it) | 14f zone seed / observation of the dungeon entry (K33) |
 
 ## 6. Verification
 

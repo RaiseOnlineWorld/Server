@@ -65,6 +65,12 @@ pub enum TransferKind {
     /// cooldown, which it neither checks nor starts (the GM's action, not the player's); the asked
     /// channel still needs a seat.
     GmChannelMove,
+    /// Into a room (Phase 7 Task 4a): ordered by World, never asked for. The final save keeps the place
+    /// the player leaves, so a client that never arrives is still there.
+    RoomEntry,
+    /// Home from a room: ordered by World, never asked for. Saved at the destination, like a zone
+    /// transfer.
+    RoomReturn,
 }
 
 impl TransferKind {

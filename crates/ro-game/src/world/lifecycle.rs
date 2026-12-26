@@ -46,7 +46,7 @@ impl<C: CharacterRepo + 'static> World<C> {
 
     /// Sends the drop-cap counts so far to a channel that opened (fix round 1 of the task review,
     /// I-2): it starts from World's counts, not from 0.
-    fn send_drop_limit_counts(&self, tx: tokio::sync::mpsc::Sender<InstanceInput>) {
+    pub(super) fn send_drop_limit_counts(&self, tx: tokio::sync::mpsc::Sender<InstanceInput>) {
         let counts = self.drop_limits.snapshot();
         if counts.is_empty() {
             return;
@@ -147,7 +147,9 @@ impl<C: CharacterRepo + 'static> World<C> {
             );
             return;
         };
-        self.in_game.remove(&account);
+        if let Some(player) = self.in_game.remove(&account) {
+            self.room_player_left(player.instance, account, leave.character, now);
+        }
         if let Some(at) = leave.premium_switch {
             self.sessions.record_premium_switch(account, at);
         }
@@ -266,6 +268,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             // the zone's other channels list one channel less
             self.send_channel_list(zone, before);
         }
+        self.room_ended(id, closed.panicked);
         self.tickets.remove_instance(id);
         self.guid_hashes.remove_instance(id);
         self.teleport_hashes.remove_instance(id);

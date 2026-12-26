@@ -6,16 +6,16 @@
 //! itself requests it too ([`crate::tasks`]); the process then ends with an error.
 //!
 //! The sequence itself is [`crate::boot::Running::shutdown`], which consumes the running server and
-//! so can run only once: stop login, the zone endpoints and the side services from accepting →
-//! the owners of clans, market and friends finish what runs → the instances push their players'
-//! final saves → the persistence queue drains until
+//! so can run only once: the events that end with the server (Phase 7 Task 5) → stop login, the zone endpoints
+//! and the side services from accepting → the owners of clans, market and friends finish what runs → the
+//! instances push their players' final saves → the persistence queue drains until
 //! `persistence.drain_deadline_s`, every character not saved logged at `error` (K94 P9) → World →
 //! the admin API last → the database pool. Every step is a `shutdown:` line (K95).
 //!
 //! Every step is bounded, so the whole shutdown takes at most `drain_deadline_s` +
 //! [`WORST_CASE_FIXED`] (2 × [`ACCEPT_STOP_LIMIT`] for login and the side services,
-//! [`SOCIAL_STOP_LIMIT`], [`INSTANCE_STOP_LIMIT`], the admin API's 5 s, [`POOL_CLOSE_LIMIT`]):
-//! 30 s + 35 s = 65 s with the committed configuration. A service manager's stop timeout (systemd `TimeoutStopSec`, default
+//! [`EVENT_STOP_LIMIT`], [`SOCIAL_STOP_LIMIT`], [`INSTANCE_STOP_LIMIT`], the admin API's 5 s,
+//! [`POOL_CLOSE_LIMIT`]): 30 s + 40 s = 70 s with the committed configuration. A service manager's stop timeout (systemd `TimeoutStopSec`, default
 //! 90 s) must be above it. A healthy shutdown ends as soon as the queue is empty.
 //!
 //! Windows limits the time a process has after a console close or a system shutdown (a few
@@ -41,6 +41,10 @@ use crate::wiring::Game;
 /// `guessed`.
 pub const ACCEPT_STOP_LIMIT: Duration = Duration::from_secs(5);
 
+/// How long the event service gets to end what ends with the server (Phase 7 Task 5); the next boot ends the
+/// rest. `guessed`.
+pub const EVENT_STOP_LIMIT: Duration = Duration::from_secs(5);
+
 /// How long the running changes of clans, market and friend lists get to end. They wait for the database;
 /// one that does not end is written or not, and the next start reads which. `guessed`.
 pub const SOCIAL_STOP_LIMIT: Duration = Duration::from_secs(5);
@@ -61,6 +65,7 @@ pub const ADMIN_STOP_LIMIT: Duration = Duration::from_secs(5);
 /// The bounded steps of the shutdown besides the persistence drain (module documentation).
 pub const WORST_CASE_FIXED: Duration = Duration::from_secs(
     ACCEPT_STOP_LIMIT.as_secs() * 2
+        + EVENT_STOP_LIMIT.as_secs()
         + SOCIAL_STOP_LIMIT.as_secs()
         + INSTANCE_STOP_LIMIT.as_secs()
         + ADMIN_STOP_LIMIT.as_secs()
@@ -214,7 +219,10 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
         world_task,
         writer_task,
         persist,
-        instances,
+        mut instances,
+        rooms: _,
+        events,
+        rooms_task,
         endpoint_tasks,
         services,
         social_task,
@@ -224,6 +232,16 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
         addrs: _,
         drain_deadline,
     } = game;
+
+    // First the events: a room is closed and its row ended while its players are still connected; nothing
+    // starts after it.
+    tracing::info!(target: subsystem::SHUTDOWN, "ending the events that end with the server");
+    if tokio::time::timeout(EVENT_STOP_LIMIT, events.shut_down())
+        .await
+        .is_err()
+    {
+        tracing::error!(target: subsystem::SHUTDOWN, "events not ended in time; the next boot settles them");
+    }
 
     tracing::info!(target: subsystem::SHUTDOWN, "stopping login, the zone endpoints and the side services from accepting");
     stop_accepting.send_replace(true);
@@ -250,6 +268,17 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
         social_task.stopped().await;
     }
 
+    // From here on no room opens and nobody enters one; the open ones stop like the channels. Their players
+    // are saved at the places they came from, and the next boot releases their records (Phase 7 Task 4a).
+    match tokio::time::timeout(ACCEPT_STOP_LIMIT, world.stop_rooms()).await {
+        Ok(Ok(rooms)) => instances.extend(rooms),
+        Ok(Err(error)) => {
+            tracing::error!(target: subsystem::SHUTDOWN, %error, "World did not name the open rooms; they are not stopped");
+        }
+        Err(_) => {
+            tracing::error!(target: subsystem::SHUTDOWN, "World did not name the open rooms in time; they are not stopped");
+        }
+    }
     // Before the instances and the writer: a running payment needs both (Phase 6 Task 4).
     if tokio::time::timeout(SOCIAL_STOP_LIMIT, services.stop())
         .await
@@ -302,6 +331,7 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
     drop(instances);
     tracing::info!(target: subsystem::SHUTDOWN, stopped, instances = total, "instances stopped");
     let lost = log_players_of(&world, &hung).await;
+    rooms_task.abort();
 
     tracing::info!(
         target: subsystem::SHUTDOWN,
@@ -482,8 +512,9 @@ mod tests {
 
     #[test]
     fn the_documented_worst_case_holds() {
-        // shutdown.rs module docs, docs/tools/logging.md and the guessed-values row say 35 s.
-        assert_eq!(WORST_CASE_FIXED, Duration::from_secs(35));
+        // shutdown.rs module docs, docs/tools/logging.md and the guessed-values row say 40 s (Phase 7 Task 5
+        // added the event service's 5 s).
+        assert_eq!(WORST_CASE_FIXED, Duration::from_secs(40));
     }
 
     /// I-1: a stop nobody asked for ends the process with an error even when every save was made.

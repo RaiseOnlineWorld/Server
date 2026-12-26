@@ -244,6 +244,12 @@ pub struct ItemTxn {
     counterpart: Counterpart,
     /// The web shop order the transaction delivers (Phase 4 Task 28).
     shop_order: Option<Box<crate::cash_shop::ShopWrite>>,
+    /// The daily sign-in gift it gives (Phase 7 Task 27, [`crate::daily::sign_in`]).
+    sign_in: Option<crate::daily::sign_in::SignInGift>,
+    /// The step of the account's bingo card it carries (Phase 7 Task 29, [`crate::daily::bingo`]).
+    bingo: Option<Box<ro_db::BingoWrite>>,
+    /// What it writes of a reward (Phase 7 Task 7, [`crate::reward::delivery`]).
+    reward: Option<Box<ro_db::RewardWrite>>,
 }
 
 impl ItemTxn {
@@ -274,6 +280,9 @@ impl ItemTxn {
             reason,
             counterpart,
             shop_order: None,
+            sign_in: None,
+            bingo: None,
+            reward: None,
         }
     }
 
@@ -284,6 +293,20 @@ impl ItemTxn {
             shop_order: Some(Box::new(write)),
             ..self
         }
+    }
+
+    /// The transaction, which also writes `write` of a reward (Phase 7 Task 7): the claim of an event, or
+    /// waiting lines that are delivered.
+    pub(crate) fn with_reward(self, write: ro_db::RewardWrite) -> Self {
+        Self {
+            reward: Some(Box::new(write)),
+            ..self
+        }
+    }
+
+    /// What the transaction writes of a reward.
+    pub fn reward(&self) -> Option<&ro_db::RewardWrite> {
+        self.reward.as_deref()
     }
 
     /// The web shop order the transaction delivers or buys.
@@ -392,6 +415,24 @@ impl ItemTxn {
         }
     }
 
+    /// The transaction, which also takes the place `gift` in the list of the daily sign-in (Phase 7
+    /// Task 27).
+    pub(crate) fn with_sign_in(self, gift: crate::daily::sign_in::SignInGift) -> Self {
+        Self {
+            sign_in: Some(gift),
+            ..self
+        }
+    }
+
+    /// The transaction, which also takes the step `write` of the account's bingo card (Phase 7 Task 29): the
+    /// card's rows are written with the transaction and the player's copy follows after the commit.
+    pub(crate) fn with_bingo(self, write: ro_db::BingoWrite) -> Self {
+        Self {
+            bingo: Some(Box::new(write)),
+            ..self
+        }
+    }
+
     /// The transaction, which also accepts or finishes a quest (Phase 5 Tasks 9b and 11): the quest row is
     /// written with the transaction and the quest log follows after the commit.
     pub(crate) fn with_quest(self, write: ro_db::QuestWrite) -> Self {
@@ -468,6 +509,16 @@ impl ItemTxn {
     /// What the transaction changes of the unlocked quest skills.
     pub fn skill_unlock(&self) -> Option<&ro_db::SkillUnlockChange> {
         self.skill_unlock.as_ref()
+    }
+
+    /// The daily sign-in gift the transaction gives.
+    pub fn sign_in(&self) -> Option<crate::daily::sign_in::SignInGift> {
+        self.sign_in
+    }
+
+    /// The step of the bingo card the transaction takes.
+    pub fn bingo(&self) -> Option<&ro_db::BingoWrite> {
+        self.bingo.as_deref()
     }
 
     /// The quest the transaction accepts or finishes.

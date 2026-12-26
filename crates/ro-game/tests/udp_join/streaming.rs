@@ -128,6 +128,34 @@ async fn a_package_the_level_does_not_stream_gets_no_answer_and_the_link_stays()
     assert_eq!(acks_since(&h, mark).len(), 1, "vacuum guard");
 }
 
+/// B-2: client 17.0.0 streams the World Partition cells of Dorion and reports them by their packages,
+/// `<level>/_Generated_/<cell>` (the trial server's wire log, 2026-12-23). A cell of the player's own
+/// level is acknowledged like a sublevel, with no violation, in a level that has no sublevel; a cell of
+/// another level stays refused.
+#[tokio::test]
+async fn a_cell_of_the_own_world_partition_level_is_acknowledged() {
+    let mut h = Harness::with_deps(|deps| {
+        deps.session.content = Arc::new(common::content_builder(common::dorion()).build().unwrap());
+    })
+    .await;
+    h.join();
+    let cell = format!(
+        "{}/_Generated_/CQ9638SQU9EVWAMYF7597TGU7",
+        common::DORION_LEVEL
+    );
+    let mark = h.mark();
+    h.pc_call(&[
+        many(vec![entry(&cell, None)]),
+        one(entry(&cell, Some(8))),
+        one(entry(
+            "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew/_Generated_/CQ9638SQU9EVWAMYF7597TGU7",
+            Some(9),
+        )),
+    ]);
+    assert_eq!(acks_since(&h, mark), [(Some(package(&cell)), 8)]);
+    assert!(h.closed.is_empty());
+}
+
 /// The client loads its floors by itself, so the join carries no streaming order.
 #[tokio::test]
 async fn the_server_never_orders_a_floor() {

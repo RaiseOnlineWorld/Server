@@ -127,8 +127,9 @@ impl<C: CharacterRepo + 'static> World<C> {
         Ok(())
     }
 
-    /// What only World can say about an invited player: it is in the game, of the inviter's nation
-    /// unless the zone mixes them, and has an id the wire holds.
+    /// What only World can say about an invited player: it is in the game, in the inviter's zone and channel
+    /// (K357 (4): a party plays in one), of the inviter's nation unless the zone mixes them, and has an id the
+    /// wire holds.
     fn may_be_invited(
         &self,
         by: CharacterId,
@@ -136,8 +137,11 @@ impl<C: CharacterRepo + 'static> World<C> {
         mixed_nations: bool,
     ) -> Result<(), PartyRefusal> {
         PartyMember::wire_id(to)?;
-        if self.party_place(to).is_none() {
+        let Some((_, channel)) = self.party_place(to) else {
             return Err(PartyRefusal::TargetNotPlaying);
+        };
+        if self.party_place(by).is_some_and(|(_, own)| own != channel) {
+            return Err(PartyRefusal::OtherChannel);
         }
         let nation = |character| {
             self.player_facts
@@ -161,15 +165,21 @@ impl<C: CharacterRepo + 'static> World<C> {
         Some((instance, self.registry.get(instance)?.key()))
     }
 
-    /// `character` was admitted to `channel`.
+    /// `character` was admitted to `channel`; `is_room`: a room of an event or a dungeon, which keeps the party
+    /// (K357: another channel or zone does not).
     pub(super) fn party_entered(
         &mut self,
         character: CharacterId,
         channel: ChannelKey,
+        is_room: bool,
         now: Instant,
     ) {
         // First the entry, then the sweep: whoever is admitted in time is not swept.
-        let updates = self.parties.entered(character, channel);
+        let updates = if is_room {
+            self.parties.entered_room(character, channel)
+        } else {
+            self.parties.entered(character, channel)
+        };
         self.publish_parties(updates, now);
         self.sweep_parties(now);
     }

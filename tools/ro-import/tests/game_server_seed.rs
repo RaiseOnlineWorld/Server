@@ -125,7 +125,7 @@ fn the_development_rows_carry_todays_ports_on_loopback() {
             (21, 8000, 28_000, 8000, 1),
             (22, 8500, 28_500, 8500, 1),
             (23, 9000, 29_000, 9000, 1),
-            (24, 16_000, 36_000, 16_000, 1),
+            (24, 15_000, 35_000, 15_000, 1),
             (25, 16_500, 36_500, 16_500, 1),
             (26, 17_000, 37_000, 17_000, 1),
             (27, 17_500, 37_500, 17_500, 1),
@@ -134,6 +134,10 @@ fn the_development_rows_carry_todays_ports_on_loopback() {
             (30, 12_000, 32_000, 12_000, 1),
             (31, 13_000, 33_000, 13_000, 1),
             (32, 18_000, 38_000, 18_000, 1),
+            // K316: Dragon's Lair on its guessed level
+            (33, 15_500, 35_500, 15_500, 1),
+            // K349: the Snowball War, its row channel 6 as recorded
+            (34, 18_501, 38_501, 18_501, 6),
         ]
     );
 }
@@ -146,7 +150,7 @@ async fn the_seed_never_overwrites_an_existing_row() {
     let seeded = repo.network(DEVELOPMENT_SERVER_ID).await.unwrap().unwrap();
     assert_eq!(seeded.server.name, DEVELOPMENT_SERVER_NAME);
     assert_eq!(seeded.listeners.len(), 9);
-    assert_eq!(seeded.zone_endpoints.len(), 25);
+    assert_eq!(seeded.zone_endpoints.len(), 27);
     assert_eq!(
         seeded.zone_endpoints[1].zones,
         [EndpointZone {
@@ -275,7 +279,10 @@ async fn the_documented_sql_completes_an_old_seed_and_may_run_again() {
         ("Narun Tower", 8),
         ("Narungard and Arden Valley", 10),
         ("Exile Island and Sevenfold", 12),
-        ("The closed zones", 25),
+        // K316 serves Dragon's Lair 15500 too
+        ("The closed zones", 26),
+        // K349: the Snowball War on endpoint 34, channel 6
+        ("The Snowball War", 27),
     ] {
         let sql = documented_sql(zones);
         assert!(

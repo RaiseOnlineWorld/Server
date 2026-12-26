@@ -8,13 +8,16 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use ro_game::game_day::DAILY_RESET_MINUTE_UTC;
 use ro_game::instance::ActorIdRange;
 use ro_game::party::PartyRules;
 use ro_game::quest::rules::QuestSettings;
+use ro_game::quest::wheel::WheelSettings;
 use ro_script::ScriptLimits;
 use ro_server::config::{
     DEFAULT_SERVER_ID, LogFileFormat, MAX_TICK_HZ, MIN_TICK_HZ, Mode, PartySection,
-    QuestScriptLimitsSection, QuestSection, REMOVED_KEYS, ZoneEndpointLimits, load_config,
+    QuestScriptLimitsSection, QuestSection, QuestWheelSection, REMOVED_KEYS, ZoneEndpointLimits,
+    load_config,
 };
 
 fn repo_config(name: &str) -> PathBuf {
@@ -86,6 +89,12 @@ permissive_equip = false
 [quest]
 maximum_accepted = 5
 script_wait_ms = 2000
+[quest_wheel]
+minimum_level = 84
+excluded_premium = 1
+wait_hours_after_success = 24
+wait_hours_after_failure = 48
+excludes_player_kill_quest = true
 [party]
 maximum_members = 8
 invite_lifetime_s = 30
@@ -107,7 +116,8 @@ call_cost = 1000
 #[test]
 fn development_config_parses() {
     let c = without_env(|| load_config(&repo_config("development.toml"))).unwrap();
-    assert_eq!(c.client_build.as_str(), "2026-12-04");
+    // K339: the repository serves client build 2026-12-23 (17.0.1).
+    assert_eq!(c.client_build.as_str(), "2026-12-23");
     assert_eq!(c.tick_hz, 30, "K91 (2)");
     assert_eq!(c.mode, Mode::Development);
     assert_eq!(c.admin.bind, "127.0.0.1:9130".parse().unwrap());
@@ -135,6 +145,8 @@ fn development_config_parses() {
 fn production_config_parses() {
     let c = without_env(|| load_config(&repo_config("production.toml"))).unwrap();
     assert_eq!(c.mode, Mode::Production);
+    // K272 (2): `scripts/build.*` and `scripts/ci.*` read this file's build.
+    assert_eq!(c.client_build.as_str(), "2026-12-23");
     assert_eq!(c.log.level, "info");
     // K174: during development the test shop is open in production too; the server setting decides
     // (closed when development ends, on the user's reminder).
@@ -804,6 +816,7 @@ fn the_committed_configs_hold_the_shop_and_ground_settings() {
         let text = std::fs::read_to_string(repo_config(name)).unwrap();
         for key in [
             "zones_dir",
+            "event_scripts_dir",
             "quest_scripts_dir",
             "market_not_ordered_file",
             "web_shop_dir",
@@ -814,9 +827,15 @@ fn the_committed_configs_hold_the_shop_and_ground_settings() {
         }
         let c = without_env(|| load_config(&repo_config(name))).unwrap();
         assert_eq!(c.zones_dir, Path::new("data/zones"), "{name}");
+        // K339: the quest scripts of build 2026-12-23
+        assert_eq!(
+            c.event_scripts_dir,
+            Path::new("scripts/lua/events"),
+            "{name}"
+        );
         assert_eq!(
             c.quest_scripts_dir,
-            Path::new("scripts/lua/quests"),
+            Path::new("scripts/lua/quests-2026-12-23"),
             "{name}"
         );
         assert_eq!(
@@ -838,7 +857,8 @@ fn the_committed_configs_hold_the_shop_and_ground_settings() {
 fn the_quest_party_and_script_rules_are_settings() {
     for name in ["development.toml", "production.toml"] {
         let c = without_env(|| load_config(&repo_config(name))).unwrap();
-        assert_eq!(c.quest.settings(), QuestSettings::default(), "{name}");
+        assert_eq!(c.quest_settings(), QuestSettings::default(), "{name}");
+        assert_eq!(c.daily_reset_minute_utc, DAILY_RESET_MINUTE_UTC, "{name}");
         assert_eq!(c.party.rules(), PartyRules::default(), "{name}");
         assert_eq!(
             c.quest_script_limits.limits(),
@@ -847,6 +867,7 @@ fn the_quest_party_and_script_rules_are_settings() {
         );
         // what code that builds a `Config` by hand takes
         assert_eq!(c.quest, QuestSection::default(), "{name}");
+        assert_eq!(c.quest_wheel, QuestWheelSection::default(), "{name}");
         assert_eq!(c.party, PartySection::default(), "{name}");
         assert_eq!(
             c.quest_script_limits,
@@ -859,13 +880,36 @@ fn the_quest_party_and_script_rules_are_settings() {
         .replace("script_wait_ms = 2000", "script_wait_ms = 1500")
         .replace("maximum_members = 8", "maximum_members = 6")
         .replace("vitals_interval_ms = 2000", "vitals_interval_ms = 500")
-        .replace("tick_time_ms = 4", "tick_time_ms = 6");
+        .replace("tick_time_ms = 4", "tick_time_ms = 6")
+        .replace("minimum_level = 84", "minimum_level = 80")
+        .replace("excluded_premium = 1", "excluded_premium = 0")
+        .replace(
+            "wait_hours_after_failure = 48",
+            "wait_hours_after_failure = 36",
+        )
+        .replace(
+            "mode = \"development\"",
+            "mode = \"development\"\ndaily_reset_minute_utc = 1200",
+        );
+    let c = without_env(|| load_str(VALID)).unwrap();
+    assert_eq!(
+        c.daily_reset_minute_utc, DAILY_RESET_MINUTE_UTC,
+        "the default of a file without the key"
+    );
     let c = without_env(|| load_str(&changed)).unwrap();
     assert_eq!(
-        c.quest.settings(),
+        c.quest_settings(),
         QuestSettings {
             maximum_accepted: 3,
             script_wait: Duration::from_millis(1_500),
+            daily_reset_minute_utc: 1_200,
+            wheel: WheelSettings {
+                minimum_level: 80,
+                excluded_premium: ro_protocol::enums::EPremiumType::None,
+                wait_hours_after_success: 24,
+                wait_hours_after_failure: 36,
+                excludes_player_kill_quest: true,
+            },
         }
     );
     let party = c.party.rules();
@@ -919,12 +963,32 @@ fn quest_party_and_script_rules_that_cannot_work_are_refused() {
             "quest_script_limits",
         ),
         ("vm_bytes = 16777216", "vm_bytes = 0", "quest_script_limits"),
+        (
+            "minimum_level = 84",
+            "minimum_level = 0",
+            "quest_wheel.minimum_level",
+        ),
+        (
+            "excluded_premium = 1",
+            "excluded_premium = 200",
+            "is not a premium type",
+        ),
+        (
+            "mode = \"development\"",
+            "mode = \"development\"\ndaily_reset_minute_utc = 1440",
+            "daily_reset_minute_utc",
+        ),
     ] {
         let error = rejected(from, to);
         assert!(error.contains(key), "{to}: {error}");
     }
     // vacuum guard: each section is required
-    for section in ["[quest]\n", "[party]\n", "[quest_script_limits]\n"] {
+    for section in [
+        "[quest]\n",
+        "[quest_wheel]\n",
+        "[party]\n",
+        "[quest_script_limits]\n",
+    ] {
         assert!(VALID.contains(section), "{section}");
     }
     let party = "[party]\nmaximum_members = 8\ninvite_lifetime_s = 30\nabsence_grace_s = 60\nvitals_interval_ms = 2000\n";

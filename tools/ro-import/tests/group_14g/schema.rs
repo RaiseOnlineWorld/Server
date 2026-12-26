@@ -27,7 +27,7 @@ const OTHER_TABLE_COMMENTS: [(&str, &str); 9] = [
     ),
     (
         "game.character_event_reward",
-        "server: new; exactly-once grant record of an event reward (K66)",
+        "server: new; exactly-once grant record of an event reward, per room or per occurrence (K66, K229)",
     ),
     (
         "game.collection_race_run",
@@ -181,7 +181,7 @@ async fn every_table_and_column_is_as_its_mapping_says_with_its_rise_name() {
     // 23: content.collection_race is schema_only since client 17.0.0 dropped its DataTable.
     assert_eq!(imported, 23);
     // vacuum guard: the columns of the 32 mappings (morph_random_limit: 7, Phase 2 Task 38)
-    assert_eq!(columns, 199);
+    assert_eq!(columns, 200);
 }
 
 async fn constraints(pool: &PgPool, table: &str) -> Vec<String> {
@@ -366,7 +366,8 @@ fn designed_constraints() -> Vec<(&'static str, Vec<String>)> {
             vec![
                 fk("character_event_reward_character_id_fkey", "character_id", "game.\"character\"(character_id)"),
                 fk("character_event_reward_event_run_id_fkey", "event_run_id", "game.event_run(event_run_id)"),
-                pkey("character_event_reward", "character_id, event_run_id"),
+                fk("character_event_reward_event_room_run_id_fkey", "event_room_run_id", "game.event_room_run(event_room_run_id)"),
+                "character_event_reward_run_check CHECK (((event_run_id IS NULL) <> (event_room_run_id IS NULL)))".to_owned(),
                 "character_event_reward_placement_check CHECK (((placement IS NULL) OR (placement >= 1)))".to_owned(),
             ],
         ),
@@ -411,7 +412,11 @@ async fn keys_checks_and_indexes_are_as_the_table_documents_say() {
         assert_eq!(stored, expected, "{table}");
         let wanted: Vec<&str> = match table {
             "game.character_event_reward" => vec![
+                "CREATE INDEX character_event_reward_character_id_fk_idx ON game.character_event_reward USING btree (character_id)",
+                "CREATE INDEX character_event_reward_event_room_run_id_idx ON game.character_event_reward USING btree (event_room_run_id)",
                 "CREATE INDEX character_event_reward_event_run_id_idx ON game.character_event_reward USING btree (event_run_id)",
+                "CREATE UNIQUE INDEX character_event_reward_character_id_event_room_run_id_key ON game.character_event_reward USING btree (character_id, event_room_run_id) WHERE (event_room_run_id IS NOT NULL)",
+                "CREATE UNIQUE INDEX character_event_reward_character_id_event_run_id_key ON game.character_event_reward USING btree (character_id, event_run_id) WHERE (event_run_id IS NOT NULL)",
             ],
             // covering indexes of foreign keys (content 0015, game 0011, K109)
             "content.dungeon_quest" => vec![
@@ -589,6 +594,42 @@ async fn the_operator_and_game_tables_refuse_rows_that_break_their_rules() {
         "INSERT INTO game.character_event_reward VALUES (1, 2, NULL, 1, NULL, now()); \
          DELETE FROM game.event_run WHERE event_run_id = 2",
         "character_event_reward_event_run_id_fkey",
+    )
+    .await;
+    // a second grant for the same run, a grant for no run, and one for a room that does not exist
+    refused_with_character(
+        pool,
+        "INSERT INTO game.character_event_reward VALUES (1, 2, NULL, 1, NULL, now()); \
+         INSERT INTO game.character_event_reward VALUES (1, 2, NULL, 2, NULL, now())",
+        "character_event_reward_character_id_event_run_id_key",
+    )
+    .await;
+    refused_with_character(
+        pool,
+        "INSERT INTO game.character_event_reward VALUES (1, NULL, NULL, 1, NULL, now())",
+        "character_event_reward_run_check",
+    )
+    .await;
+    refused_with_character(
+        pool,
+        "INSERT INTO game.character_event_reward VALUES (1, 2, NULL, 1, NULL, now(), 1)",
+        "character_event_reward_run_check",
+    )
+    .await;
+    refused_with_character(
+        pool,
+        "INSERT INTO game.character_event_reward VALUES (1, NULL, NULL, 1, NULL, now(), 99)",
+        "character_event_reward_event_room_run_id_fkey",
+    )
+    .await;
+    // the same for a room
+    refused_with_character(
+        pool,
+        "INSERT INTO game.event_room_run (event_room_run_id, event_id, zone_id, room_id, opened_by, state) \
+         OVERRIDING SYSTEM VALUE VALUES (1, -1, 7000, 1, 'player', 0); \
+         INSERT INTO game.character_event_reward VALUES (1, NULL, NULL, 1, NULL, now(), 1); \
+         INSERT INTO game.character_event_reward VALUES (1, NULL, NULL, 1, NULL, now(), 1)",
+        "character_event_reward_character_id_event_room_run_id_key",
     )
     .await;
     // the character tables need a game.character row; without one the key refuses first

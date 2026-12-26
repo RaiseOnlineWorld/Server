@@ -366,6 +366,12 @@ pub enum ClanCommand {
     },
     /// The player left the zone: that is its last logout, unless it is seen again.
     Gone,
+    /// The castle war began (`running`) or ended (Phase 7 Task 23a): while it runs no alliance is formed,
+    /// accepted or ended (Phase 6 T13, B-2). A command of the event director; memory only.
+    CastleWar {
+        /// Whether it runs now.
+        running: bool,
+    },
     /// End the own clan. Only the leader can.
     Disband,
 }

@@ -9,7 +9,7 @@ use super::common::texts;
 use super::{GROUP, mapping};
 
 /// Table comments (N-24; the 14h documents name none, so they are chosen here and asserted).
-const TABLE_COMMENTS: [(&str, &str); 15] = [
+const TABLE_COMMENTS: [(&str, &str); 16] = [
     (
         "content.spawn_group",
         "server: new; named set of spawn points in one level that zones and events switch on and off (K64)",
@@ -55,6 +55,10 @@ const TABLE_COMMENTS: [(&str, &str); 15] = [
         "Rise: SDK NativeEVTRoomBase, MMOEventRoom; one run of an event (also every collection race run, K69)",
     ),
     (
+        "game.event_room_run",
+        "Rise: SDK MMOEventRoom; one opened room of an event or dungeon (K226)",
+    ),
+    (
         "game.character_event_room",
         "Rise: SDK PlayerInfoDb OldZone, RoomID, EventId, PRoomType, TeamNumber, PvPGold (the event-room record of 14a, K68)",
     ),
@@ -92,10 +96,13 @@ fn expected_comment(column: &Column) -> String {
 }
 
 /// The default the table documents give (section 3: "Booleans default to `false`, except `is_enabled`
-/// (`true`)"); the identity of `game.event_run` ("Surrogate key (identity)").
+/// (`true`)"); the identities of `game.event_run` and `game.event_room_run` ("Surrogate key
+/// (identity)").
 fn expected_default(table: &str, column: &Column) -> &'static str {
     match (table, column.target.as_str(), column.ty) {
-        ("game.event_run", "event_run_id", _) => "identity always",
+        ("game.event_run", "event_run_id", _) | ("game.event_room_run", "event_room_run_id", _) => {
+            "identity always"
+        }
         (_, "is_enabled", ColumnType::Boolean) => "default true",
         (_, _, ColumnType::Boolean) => "default false",
         _ => "",
@@ -146,8 +153,9 @@ pub async fn every_table_and_column_is_as_its_mapping_says_with_its_rise_name(po
         assert_eq!(stored, designed, "{table}");
         columns += designed.len();
     }
-    // vacuum guard: 7 + 22 + 13 + 9 + 6 + 22 + 24 + 8 + 8 + 20 + 25 + 9 + 12 + 6 + 3
-    assert_eq!(columns, 194);
+    // vacuum guard: 8 + 22 + 13 + 9 + 6 + 22 + 24 + 8 + 8 + 20 + 25 + 15 + 14 + 12 + 7 + 3 (Phase 7: the
+    // channel limit of a spawn group, the columns of a room's player, the event of a leave ban)
+    assert_eq!(columns, 216);
 }
 
 async fn constraints(pool: &PgPool, table: &str) -> Vec<String> {
@@ -195,6 +203,7 @@ fn designed_constraints() -> Vec<(&'static str, Vec<String>)> {
     vec![
         ("content.spawn_group", vec![
             "spawn_group_channel_number_check CHECK (((channel_number IS NULL) OR (channel_number >= 1)))".to_owned(),
+            "spawn_group_maximum_channel_number_check CHECK (((maximum_channel_number IS NULL) OR (maximum_channel_number >= 1)))".to_owned(),
             "spawn_group_pkey PRIMARY KEY (spawn_group_code)".to_owned(),
             row_status("spawn_group"),
             "spawn_group_spawn_group_code_level_path_key UNIQUE (spawn_group_code, level_path)".to_owned(),
@@ -286,10 +295,25 @@ fn designed_constraints() -> Vec<(&'static str, Vec<String>)> {
             "event_run_trigger_check CHECK (((trigger = ANY (ARRAY['schedule'::text, 'admin'::text, 'script'::text])) AND ((trigger = 'schedule'::text) = (schedule_number IS NOT NULL))))".to_owned(),
             fk("event_run_zone_id_fkey", "zone_id", "content.zone_definition(zone_id)"),
         ]),
+        ("game.event_room_run", vec![
+            "event_room_run_difficulty_check CHECK (((difficulty IS NULL) OR (difficulty >= 0)))".to_owned(),
+            "event_room_run_end_check CHECK ((((ended_at IS NULL) = (end_reason IS NULL)) AND ((ended_at IS NULL) OR (started_at IS NULL) OR (ended_at >= started_at))))".to_owned(),
+            fk("event_room_run_event_id_fkey", "event_id", "content.event_definition(event_id)"),
+            "event_room_run_event_room_run_id_event_id_key UNIQUE (event_room_run_id, event_id)".to_owned(),
+            fk("event_room_run_event_run_id_event_id_fkey", "event_run_id, event_id", "game.event_run(event_run_id, event_id)"),
+            "event_room_run_opened_by_check CHECK ((opened_by = ANY (ARRAY['match'::text, 'player'::text, 'admin'::text])))".to_owned(),
+            "event_room_run_pkey PRIMARY KEY (event_room_run_id)".to_owned(),
+            fk("event_room_run_zone_id_fkey", "zone_id", "content.zone_definition(zone_id)"),
+        ]),
         ("game.character_event_room", vec![
+            "character_event_room_arrived_at_check CHECK (((arrived_at IS NULL) OR (arrived_at >= entered_at)))".to_owned(),
             fk("character_event_room_character_id_fkey", "character_id", "game.\"character\"(character_id)"),
+            "character_event_room_charge_item_count_check CHECK (((charge_item_count IS NULL) OR (charge_item_count > 0)))".to_owned(),
+            fk("character_event_room_charge_item_id_fkey", "charge_item_id", "content.item(item_id)"),
+            "character_event_room_charge_shape_check CHECK ((((entry_charge = 'count'::text) = (charge_day IS NOT NULL)) AND ((entry_charge = 'item'::text) = (charge_item_id IS NOT NULL)) AND ((charge_item_id IS NULL) = (charge_item_count IS NULL))))".to_owned(),
+            "character_event_room_entry_charge_check CHECK ((entry_charge = ANY (ARRAY['free'::text, 'count'::text, 'item'::text])))".to_owned(),
             fk("character_event_room_event_id_fkey", "event_id", "content.event_definition(event_id)"),
-            fk("character_event_room_event_run_id_event_id_fkey", "event_run_id, event_id", "game.event_run(event_run_id, event_id)"),
+            fk("character_event_room_event_room_run_id_event_id_fkey", "event_room_run_id, event_id", "game.event_room_run(event_room_run_id, event_id)"),
             fk("character_event_room_old_zone_id_fkey", "old_zone_id", "content.zone_definition(zone_id)"),
             "character_event_room_pkey PRIMARY KEY (character_id)".to_owned(),
             "character_event_room_pvp_gold_check CHECK ((pvp_gold >= 0))".to_owned(),
@@ -297,11 +321,12 @@ fn designed_constraints() -> Vec<(&'static str, Vec<String>)> {
         ("game.event_state", vec![
             "event_state_data_check CHECK ((jsonb_typeof(data) = 'object'::text))".to_owned(),
             fk("event_state_event_id_fkey", "event_id", "content.event_definition(event_id)"),
+            "event_state_event_id_zone_id_channel_number_key UNIQUE NULLS NOT DISTINCT (event_id, zone_id, channel_number)".to_owned(),
             "event_state_gold_balance_check CHECK (((gold_balance IS NULL) OR (gold_balance >= 0)))".to_owned(),
-            "event_state_pkey PRIMARY KEY (event_id, zone_id, channel_number)".to_owned(),
             fk("event_state_zone_id_fkey", "zone_id", "content.zone_definition(zone_id)"),
         ]),
         ("game.character_event_ban", vec![
+            fk("character_event_ban_banned_after_run_id_fkey", "banned_after_run_id", "game.event_run(event_run_id)"),
             fk("character_event_ban_character_id_fkey", "character_id", "game.\"character\"(character_id)"),
             "character_event_ban_count_check CHECK (((escape_count >= 0) AND (ban_count >= 0)))".to_owned(),
             "character_event_ban_pkey PRIMARY KEY (character_id, zone_id)".to_owned(),
@@ -324,8 +349,10 @@ pub async fn keys_checks_and_indexes_are_as_the_table_documents_say(pool: &PgPoo
         assert_eq!(&constraints(pool, table).await, designed, "{table}");
         checked += designed.len();
     }
-    // vacuum guard: 4 + 6 + 5 + 4 + 4 + 8 + 12 + 4 + 8 + 9 + 7 + 6 + 5 + 4 + 4
-    assert_eq!(checked, 90);
+    // vacuum guard: the designed constraints of the tables above, 99 before Phase 7 (4 + 6 + 5 + 4 + 4 + 8 + 12 + 4
+    // + 8 + 9 + 7 + 8 + 7 + 5 + 4 + 4) and the 6 its migrations added (the channel limit of a spawn group, the room
+    // and leave records of Tasks 4a and 11a, the server-wide event state of K289)
+    assert_eq!(checked, 105);
 
     // indexes besides those of the keys (table documents, section 3; N-28; the `_fk_idx` covering
     // indexes of foreign keys: content 0015 and game 0011, K109)
@@ -394,10 +421,19 @@ pub async fn keys_checks_and_indexes_are_as_the_table_documents_say(pool: &PgPoo
             ],
         ),
         (
+            "game.event_room_run",
+            vec![
+                "CREATE INDEX event_room_run_event_id_event_run_id_fk_idx ON game.event_room_run USING btree (event_id, event_run_id)",
+                "CREATE UNIQUE INDEX event_room_run_open_room_key ON game.event_room_run USING btree (zone_id, room_id) WHERE (ended_at IS NULL)",
+                "CREATE INDEX event_room_run_zone_id_idx ON game.event_room_run USING btree (zone_id)",
+            ],
+        ),
+        (
             "game.character_event_room",
             vec![
-                "CREATE INDEX character_event_room_event_id_event_run_id_fk_idx ON game.character_event_room USING btree (event_id, event_run_id)",
-                "CREATE INDEX character_event_room_event_run_id_idx ON game.character_event_room USING btree (event_run_id)",
+                "CREATE INDEX character_event_room_charge_item_id_idx ON game.character_event_room USING btree (charge_item_id)",
+                "CREATE INDEX character_event_room_event_id_event_room_run_id_fk_idx ON game.character_event_room USING btree (event_id, event_room_run_id)",
+                "CREATE INDEX character_event_room_event_room_run_id_idx ON game.character_event_room USING btree (event_room_run_id)",
                 "CREATE INDEX character_event_room_old_zone_id_idx ON game.character_event_room USING btree (old_zone_id)",
             ],
         ),
@@ -408,6 +444,7 @@ pub async fn keys_checks_and_indexes_are_as_the_table_documents_say(pool: &PgPoo
         (
             "game.character_event_ban",
             vec![
+                "CREATE INDEX character_event_ban_banned_after_run_id_idx ON game.character_event_ban USING btree (banned_after_run_id)",
                 "CREATE INDEX character_event_ban_zone_id_idx ON game.character_event_ban USING btree (zone_id)",
             ],
         ),
@@ -429,7 +466,8 @@ pub async fn keys_checks_and_indexes_are_as_the_table_documents_say(pool: &PgPoo
         assert_eq!(indexes(pool, table).await, designed, "{table}");
         checked += designed.len();
     }
-    // vacuum guard: 10 of the group's migrations, 6 of the cross-group migration, 1 of 0012 (N-28) and
-    // 7 covering indexes of foreign keys (K109)
-    assert_eq!(checked, 24);
+    // vacuum guard: 9 of the group's migrations, 6 of the cross-group migration, 1 of 0012 (N-28), 6
+    // covering indexes of foreign keys (K109), 5 of game 0300 (K226), and 2 of Phase 7: the ban's run
+    // (game 0540) and the item a room's entry charges (game 0320)
+    assert_eq!(checked, 29);
 }

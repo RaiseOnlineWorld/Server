@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character SET action_points = action_points + $2\n                 WHERE character_id = $1 AND deleted_at IS NULL\n                   AND $2 > 0 AND action_points::int8 + $2 <= 2147483647",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "74edd7f4cfe2c814a441bc0a24e7ac3c33e30c4a24ce057daf1e1d8dfa899a9d"
+}

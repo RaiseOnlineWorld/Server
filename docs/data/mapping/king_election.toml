@@ -1,0 +1,71 @@
+target = "game.king_election"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 36)"
+origin = "none"
+
+[[column]]
+target = "king_election_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "key (identity)"
+
+[[column]]
+target = "nation"
+ty = "integer"
+enum = "Nation"
+status = "guessed"
+basis = "server: new"
+note = "the nation"
+
+[[column]]
+target = "nomination_starts_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "nominations begin"
+
+[[column]]
+target = "voting_starts_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "votes begin"
+
+[[column]]
+target = "counting_starts_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "the count begins"
+
+[[column]]
+target = "reign_starts_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "the new king reigns"
+
+[[column]]
+target = "reign_ends_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "the next king reigns"
+
+[[column]]
+target = "elected_character_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "the king (foreign key); NULL = open, or the throne is empty"
+
+[[column]]
+target = "closed_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "when the count was stored; NULL = open"

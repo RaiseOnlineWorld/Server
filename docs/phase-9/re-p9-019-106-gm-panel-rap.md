@@ -35,6 +35,17 @@ The GM-panel "widget not found" blocker is removed: it is the **RAP** system (`W
 (no rounding → untouched page is not an edit). P9-106 answered to the category level (Item/Gold/Cash/Coin via
 `iRewardType`); the exact per-category byte is the one residual (combobox enum / a live read).
 
+## 2026-12-25 addendum — the residual byte domain
+A re-scan of `WBP_RAP_UserPage` kismet (Ingame_1701) pins the residual: `GmGiveRewardEx` is called with
+`iRewardType` as a **byte literal, domain {1, 2, 3, 4}** across four call sites (plus one dynamic path
+that feeds `iRewardType` from an `EX_SwitchValue`). So the four categories **Item / Gold / Cash / Coin**
+map onto bytes **1..4**. The one micro-detail still not statically pinned is the exact pairing (which
+byte is which category); the labels are not kismet string literals and `GmGiveRewardEx` takes a bare u8
+(no enum), so the pairing settles with a **button-handler trace** (which `btnGive*` event reaches which
+byte) or a **live GM-give read** (send one of each category and read the byte on the wire — a GM *write*
+that needs the user's own grant, not startable from here). Domain + categories known; pairing is the
+only open micro-item. (Supersedes the throwaway `re-p9-106-019-gm-panel-rap-unblock.md`, now removed.)
+
 ---
 Rows ticked: P9-019 (no rounding), P9-106 (GM panel = WBP_RAP_UserPage; categories Item/Gold/Cash/Coin;
 byte-values residual). Evidence: kismet of `WBP_RAP_*` (build-17) + GmGiveRewardEx shape (live batch 3).

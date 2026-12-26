@@ -16,17 +16,22 @@ use crate::{Content, ContentError, InvalidValue, ValueStatus};
 mod ai;
 mod anvil;
 mod awake;
+mod bingo;
 mod cash_shop;
 mod character;
 mod clan_building;
 mod clan_cape;
+mod deathmatch;
 mod drops;
+mod event;
 mod fishing;
 mod gathering;
 mod gear;
 mod item_service;
 mod items;
+mod king_title;
 mod level_rule;
+mod lucky_draw;
 mod magic;
 mod magic_correction;
 mod mechanic;
@@ -37,8 +42,10 @@ mod profession;
 mod quest;
 mod quest_area;
 mod rune;
+mod sign_in;
 mod skill_area;
 mod spawn;
+mod spin_board;
 mod swing_skill;
 mod upgrade;
 mod world;
@@ -78,7 +85,14 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
     let upgrades = upgrade::read_upgrades(conn, &items).await?;
     let npcs = read_npcs(conn).await?;
     let quests = quest::read_quests(conn, &items, &npcs).await?;
-    let content = Content {
+    let events = event::read_events(conn, &items, &zones).await?;
+    let sign_ins = sign_in::read_sign_ins(conn, &items).await?;
+    let bingo = bingo::read_bingo(conn, &items).await?;
+    let lucky_draws = lucky_draw::read_lucky_draws(conn, &items).await?;
+    let spin_board = spin_board::read_spin_board(conn, &items).await?;
+    let deathmatch = deathmatch::read_deathmatch(conn, &items).await?;
+    let (mechanics, event_settings) = mechanic::read_mechanics(conn).await?;
+    let mut content = Content {
         classes: read_classes(conn).await?,
         levels: read_levels(conn).await?,
         awake: awake::read_awake(conn).await?,
@@ -103,23 +117,33 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         premiums,
         magic,
         magic_triggers,
+        trigger_pools: magic::read_trigger_pools(conn).await?,
         skill_tree,
         npc_stats: npc_stat::read_npc_stats(conn).await?,
         swing_skills: swing_skill::read_swing_skills(conn).await?,
         spawns: spawn::read_spawns(conn).await?,
         ai: ai::read_ai_profiles(conn).await?,
-        mechanics: mechanic::read_mechanics(conn).await?,
+        mechanics,
+        event_settings,
         class_reduce: mechanic::read_class_reduce(conn).await?,
         bonus_limits: mechanic::read_bonus_limits(conn).await?,
         set_bonuses: gear::read_set_bonuses(conn).await?,
         rune_scores: gear::read_rune_scores(conn).await?,
         runes: rune::read_runes(conn).await?,
         title_bonuses: gear::read_title_bonuses(conn).await?,
+        king_titles: king_title::read_king_titles(conn).await?,
         upgrades,
         anvils: anvil::read_anvils(conn).await?,
         cash_shop: cash_shop::read_cash_shop(conn).await?,
         skill_areas: skill_area::read_skill_areas(conn).await?,
         quests,
+        events,
+        dungeons: event::read_dungeons(conn).await?,
+        sign_ins,
+        bingo,
+        lucky_draws,
+        spin_board,
+        deathmatch,
         quest_areas: quest_area::read_quest_areas(conn).await?,
         clan_buildings: clan_building::read_clan_buildings(conn).await?,
         clan_capes: clan_cape::read_clan_capes(conn).await?,
@@ -127,6 +151,8 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         // The grids are files, not tables: the server's boot reads them (Phase 4 Task 4b).
         ground: crate::GroundGrids::new(),
     };
+    let quest_items = gathered_quest_items(&content);
+    content.gathering.set_quest_items(quest_items);
     check_start_zones(&content.classes, &content.zones)?;
     check_start_templates(&content.classes, &content.items, &content.start_templates)?;
     check_sell_back(&content.shops, &content.items)?;
@@ -138,6 +164,21 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         &content.chests,
     )?;
     Ok(content)
+}
+
+/// The items the quests' bring tasks ask for that no crafting recipe takes and no NPC shop sells: a gathering
+/// turn gives them by a chance (K298 (2), [`crate::gathering::quest_only_items`]).
+fn gathered_quest_items(content: &Content) -> std::collections::BTreeSet<ro_util::ItemId> {
+    let asked = content
+        .quests
+        .iter()
+        .flat_map(|quest| quest.tasks.bring_tasks().iter().map(|task| task.item));
+    let materials = content
+        .professions
+        .recipes()
+        .flat_map(|recipe| recipe.inputs.iter().map(|input| input.item));
+    let sold = content.shops.lists().flat_map(|list| list.items());
+    crate::gathering::quest_only_items(asked, materials.chain(sold))
 }
 
 /// `class_start.zone_id -> zone_definition` is not a foreign key (an imported table must not depend on

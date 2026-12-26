@@ -127,7 +127,7 @@ pub(super) async fn read_zones(conn: &mut PgConnection) -> Result<ZoneTable, Con
     let rows = sqlx::query!(
         "SELECT level_path, actor_name, location_x, location_y, location_z, rotation_pitch, \
          rotation_yaw, rotation_roll, town_nation, random_radius, nation, minimum_level, \
-         maximum_level, level_number, gate_name \
+         maximum_level, level_number, gate_name, player_level_cap \
          FROM content.map_start_point ORDER BY level_path, actor_name"
     )
     .fetch_all(&mut *conn)
@@ -148,6 +148,7 @@ pub(super) async fn read_zones(conn: &mut PgConnection) -> Result<ZoneTable, Con
             maximum_level: r.maximum_level,
             level_number: r.level_number,
             gate_name: r.gate_name,
+            player_level_cap: r.player_level_cap,
         });
     }
     Ok(ZoneTable::new(definitions, levels, start_points))

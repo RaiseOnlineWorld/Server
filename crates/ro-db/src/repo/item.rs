@@ -286,6 +286,54 @@ pub struct ItemTxnRecord {
     pub occurred_at: Timestamp,
     /// The web shop order the transaction delivers (Phase 4 Task 28, K204 (4)), if any.
     pub shop_order: Option<Box<ShopOrderWrite>>,
+    /// The daily sign-in gift the transaction gives (`game.account_sign_in`, Phase 7 Task 27, K217),
+    /// if any: refused as a conflict when it is not the account's next one or its day is taken.
+    pub sign_in: Option<super::sign_in::SignInClaim>,
+    /// The step of the account's bingo card the transaction carries (`game.account_bingo_*`, Phase 7 Task 29), if
+    /// any: refused as a conflict when the card is not as the server read it.
+    pub bingo: Option<super::bingo::BingoWrite>,
+    /// What the transaction writes of a reward (Phase 7 Task 7), if anything.
+    pub reward: Option<Box<RewardWrite>>,
+}
+
+/// What an item transaction writes of a reward (Phase 7 Task 7, [`super::event_reward`],
+/// [`super::pending_reward`]). The items and the gold it gives are the transaction's own.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RewardWrite {
+    /// The character takes the reward of an event: the claim that the server's own write uses too, so one of
+    /// the two pays. Refused as a conflict when it exists ([`REWARD_TAKEN`]).
+    Claim {
+        /// The event.
+        key: super::event_reward::EventKey,
+        /// Why these lines.
+        basis: super::event_reward::RewardBasis,
+        /// The lines the transaction does not give itself: no room in the bag, or experience and points,
+        /// which a save delivers.
+        waiting: Vec<super::pending_reward::RewardLineRow>,
+    },
+    /// Waiting lines are delivered: each row once, or the whole transaction is refused ([`REWARD_TAKEN`]).
+    Deliver {
+        /// `pending_reward_id` of each line, no number twice.
+        rows: Vec<i64>,
+        /// The action points among them, not negative.
+        action_points: i32,
+    },
+    /// The transaction writes the experience counter as a number that holds these waiting lines already (an
+    /// awakening): they are settled with it, as a save would do.
+    Settle {
+        /// `pending_reward_id` of each line.
+        rows: Vec<i64>,
+    },
+    /// The transaction takes the key of a dungeon, and the character enters the room with it (Phase 7 Task
+    /// 10): the room record and the key are one transaction. Refused as a conflict when the room has ended
+    /// or the character is in one already ([`ENTRY_REFUSED`]).
+    EnterRoom(super::event_room::EnterBatch),
+    /// The transaction pays for tickets of a lucky draw (Phase 7 Task 30a). Refused as a conflict when no
+    /// ticket is sold any more or the player has too many ([`TICKET_REFUSED`]).
+    LuckyTicket(super::lucky_draw::LuckyTicket),
+    /// The transaction pays for a spin and gives its prize (Phase 7 Task 28). Refused as a conflict when the limit of
+    /// the day is reached ([`SPIN_REFUSED`]).
+    Spin(super::spin::SpinCount),
 }
 
 impl ItemTxnRecord {
@@ -399,6 +447,16 @@ pub const ORDER_NOT_WAITING: &str = "the order is not a waiting order of the acc
 pub const ACTION_POINTS_REFUSED: &str = "the character's Action Points would fall below 0";
 /// The conflict of a purchase of a product that is sold out.
 pub const SOLD_OUT: &str = "the product is sold out";
+/// The conflict of a reward that was paid or delivered before.
+pub const REWARD_TAKEN: &str = "the reward was paid or delivered before";
+/// The conflict of a key for a room that cannot be entered (any more).
+pub const ENTRY_REFUSED: &str = "the room is not open or the character is in a room";
+/// The conflict of a ticket for a lucky draw that is over, or of one too many.
+pub const TICKET_REFUSED: &str = "no ticket of the lucky draw is sold or the player has too many";
+/// The conflict of a spin beyond the limit of the day.
+pub const SPIN_REFUSED: &str = "the daily limit of the spin board is reached";
+/// The conflict of action points that would pass what the column holds.
+pub const ACTION_POINTS_FULL: &str = "the character's Action Points would pass the maximum";
 /// The conflict of an awakening whose awake level is another by now or whose action points do not
 /// cover its cost.
 pub(crate) const AWAKE_REFUSED: &str =

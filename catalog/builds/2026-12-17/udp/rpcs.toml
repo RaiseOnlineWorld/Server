@@ -58,6 +58,13 @@ source = "class net cache from the object dump of the client (tools/build-layer/
 status = "verified"
 
 [[rpc]]
+class = "MerchantProxy_C"
+name = "MultiCastPazarPreview"
+index = 197
+source = "derived (K272 (2)): the class net cache of MerchantProxy_C is that of BP_NPC_Base_C in client build 2026-12-17 (0 to 196, tools/build-layer/cache-2026-12-17.json) and its own two fields in name order, as in every captured class and as derived for 2026-12-04"
+status = "guessed"
+
+[[rpc]]
 class = "MerchantProxyLite_C"
 name = "UpdatePazarPreview"
 index = 15
@@ -5332,6 +5339,7 @@ name = "Server_CraftingStart"
 index = 87
 source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
 status = "verified"
+params = [{ name = "CraftingExchangeInfo", removed = true }]
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -6011,3 +6019,7 @@ name = "server_CommandNpckill"
 index = 193
 source = "class net cache from the object dump of the client (tools/build-layer/make_cache.py)"
 status = "verified"
+
+# Not in this build; no index, so they cannot be sent. The records stay for the code (K248):
+#   SocialSystemComponent_C.Client_PossesRiverMessage
+#   SocialSystemComponent_C.Server_PossesRiverSlot

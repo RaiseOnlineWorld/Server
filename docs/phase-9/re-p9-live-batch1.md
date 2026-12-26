@@ -1,20 +1,20 @@
-# P9 live batch 1 (2026-12-24, in-world pid 10384, OUR server)
+# P9 live batch 1 (2026-12-24, in-world, OUR server)
 
 Live reads harvested while the client was in-world. The native **code_addr**s are module-relative
 (base 0x140000000 → 1:1 with the Ghidra program), so the blocked native rows can now be Ghidra-
 decompiled **offline** after the game closes.
 
 ## Native code_addrs (unblocks the static native rows → offline Ghidra)
-| P9 | Function | func_addr (live) | **code_addr (Ghidra)** |
+| P9 | Function | func_addr | **code_addr (Ghidra)** |
 |---|---|---|---|
-| P9-004 | `FlySkillConsume` (quiver/arrow count) | 0x7FE8DE4FCF18 | **0x145570910** |
-| P9-007 | `AllSkillPointChangeClinet` | 0x7FE8DE4F5F18 | **0x14555C2E0** |
-| P9-018 | `ServerSendWebShop` (HASH length) | 0x7FE8DE536A38 | **0x145647EA0** |
-| P9-022 | `Server_ChangeDamageOverrideByClassToClass` | 0x7FE8DE54BBF8 | **0x145648300** |
-| P9-024 | `GetTargetResistances` | 0x7FE8DE547F98 | **0x14563CC40** |
-| P9-024 | `SetTargetResistances` | 0x7FE8DE550D58 | **0x145652FD0** |
-| P9-028 | `AuctionHouse_Remove_Items_Client` | 0x7FE8DE4F67D8 | **0x14555D450** |
-| P9-069 | `ServerSetSpectatorLocation` | 0x7FE8DE39A918 | **0x1431282E0** (UE engine region) |
+| P9-004 | `FlySkillConsume` (quiver/arrow count) | | **0x145570910** |
+| P9-007 | `AllSkillPointChangeClinet` | | **0x14555C2E0** |
+| P9-018 | `ServerSendWebShop` (HASH length) | | **0x145647EA0** |
+| P9-022 | `Server_ChangeDamageOverrideByClassToClass` | | **0x145648300** |
+| P9-024 | `GetTargetResistances` | | **0x14563CC40** |
+| P9-024 | `SetTargetResistances` | | **0x145652FD0** |
+| P9-028 | `AuctionHouse_Remove_Items_Client` | | **0x14555D450** |
+| P9-069 | `ServerSetSpectatorLocation` | | **0x1431282E0** (UE engine region) |
 
 These are the UFunction exec-thunk entries; decompile each in Ghidra and follow the call to the impl
 (as with CanAttack). That resolves P9-004/007/018/022/024/028/069 offline — no further live needed.
@@ -46,5 +46,5 @@ holds the 30-min monument-hold per 7-18; NPC/crystal HP from NpcTable). Answers 
 doors / levers / ways-in / skill-area actors; the exact open-logic + HP = server (and the lever→door
 wiring is the door BP bytecode, a follow-up kismet).
 
-Evidence: ue5cedumper live reads (pid 10384, our server) + `L_CastleDefenceWar.umap` export. Game
+Evidence: ue5cedumper live reads + `L_CastleDefenceWar.umap` export. Game
 data; no network addresses / player data / keys.

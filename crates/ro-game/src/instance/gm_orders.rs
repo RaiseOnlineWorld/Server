@@ -206,14 +206,15 @@ impl Instance {
         }
         let placements = spawn::placements(center, order.radius_cm, order.count, &mut self.rng);
         let corpse_ms = self.spawns.gm_corpse_ms(order.npc);
-        let level_path = self
-            .content()
-            .zones
-            .default_level(self.def.zone)
-            .map(|level| level.level_path.clone())
-            .unwrap_or_default();
+        // The level the instance runs, an event or rotation level too (Phase 4 audit C-7).
+        let level_path = self.player_level().map(str::to_owned).unwrap_or_default();
         let mut spawned: u16 = 0;
         for placement in placements {
+            // The ids of the bodies that are still to come (a boss that waits, a group of an event) are not
+            // the GM's to take: a body without an id would never spawn (Phase 7 Task 8).
+            if self.spawns.free_actor_ids() == 0 {
+                break;
+            }
             let slot = SpawnSlot {
                 point: SpawnPointId {
                     level_path: level_path.clone(),

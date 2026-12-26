@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (coalesce(max(line_number), 0) + 1)::int2 AS \"line!\",\n                      (extract(epoch FROM now()) * 1000000)::int8 AS \"now_us!\"\n               FROM game.pending_reward\n               WHERE character_id = $1 AND source_kind = $2 AND source_id = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "line!",
+        "type_info": "Int2",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "now_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "659aee5a65c7a0359c63b0d5281cf9559bb59fe446a1cd7575516f728d34a375"
+}

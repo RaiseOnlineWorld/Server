@@ -21,7 +21,7 @@ use super::{
 };
 use crate::world::ChannelKey;
 use ro_util::CharacterId;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
 /// A party and the members that are not in the game.
@@ -62,6 +62,11 @@ pub struct PartyBook {
     forming: BTreeMap<CharacterId, Forming>,
     /// The open invites by invited character: at most one each.
     invites: BTreeMap<CharacterId, OpenInvite>,
+    /// The channel a member left last ([`Self::left`]): coming back into another one takes it out of its party
+    /// (K357).
+    last_channel: BTreeMap<CharacterId, ChannelKey>,
+    /// The members in a room of an event or a dungeon ([`Self::entered_room`]): a room is no change of channel.
+    in_room: BTreeSet<CharacterId>,
 }
 
 impl PartyBook {
@@ -77,6 +82,11 @@ impl PartyBook {
     pub fn party_of(&self, character: CharacterId) -> Option<&PartyView> {
         let id = self.party_of.get(&character)?;
         self.parties.get(id).map(|party| &party.view)
+    }
+
+    /// The party `id`.
+    pub fn party(&self, id: PartyId) -> Option<&PartyView> {
+        self.parties.get(&id).map(|party| &party.view)
     }
 
     /// Everything the book knows of `character` at `now`.
@@ -187,8 +197,33 @@ impl PartyBook {
         updates
     }
 
-    /// `character` entered `channel`.
+    /// `character` entered `channel`. All members of a party play in one zone and channel (K357, the user's
+    /// official play): a member that comes into another zone or channel than the one it left is no member any
+    /// more (cause [`PartyCause::Left`]); one that comes back into the same channel (a new login, a room's way
+    /// home) keeps its place.
     pub fn entered(&mut self, character: CharacterId, channel: ChannelKey) -> Vec<PartyUpdate> {
+        self.in_room.remove(&character);
+        let came_from = self.last_channel.remove(&character);
+        if let Some(id) = self.party_of.get(&character).copied()
+            && came_from.is_some_and(|from| from != channel)
+        {
+            return self.remove(id, character, PartyCause::Left);
+        }
+        self.enter(character, channel)
+    }
+
+    /// `character` entered a room of an event or a dungeon (Phase 7 Task 4a) at `channel`: the party goes in with
+    /// it, so it keeps its place, and its way home is judged against the channel it left for the room.
+    pub fn entered_room(
+        &mut self,
+        character: CharacterId,
+        channel: ChannelKey,
+    ) -> Vec<PartyUpdate> {
+        self.in_room.insert(character);
+        self.enter(character, channel)
+    }
+
+    fn enter(&mut self, character: CharacterId, channel: ChannelKey) -> Vec<PartyUpdate> {
         if let Some(forming) = self.forming.get_mut(&character) {
             forming.absent_since = None;
             forming.inviter.channel = Some(channel);
@@ -210,6 +245,15 @@ impl PartyBook {
 
     /// `character` left its channel at `now` and keeps its place for the grace.
     pub fn left(&mut self, character: CharacterId, now: Instant) -> Vec<PartyUpdate> {
+        // The channel it left, unless that was a room: where it comes back decides whether it stays (K357).
+        if !self.in_room.contains(&character)
+            && let Some(channel) = self
+                .party_of(character)
+                .and_then(|view| view.member(character))
+                .and_then(|member| member.channel)
+        {
+            self.last_channel.insert(character, channel);
+        }
         if let Some(forming) = self.forming.get_mut(&character) {
             forming.absent_since = Some(now);
             forming.inviter.channel = None;
@@ -377,6 +421,22 @@ impl PartyBook {
             return Err(PartyRefusal::AlreadyInParty);
         }
         let inviter = self.open_invite(me, party, now)?.inviter;
+        // A party plays in one zone and channel (K357 (4)): the invitee may have moved since the invite.
+        let party_channel = match self.parties.get(&party) {
+            Some(existing) => existing
+                .view
+                .member(existing.view.leader)
+                .and_then(|leader| leader.channel),
+            None => self
+                .forming
+                .get(&inviter)
+                .and_then(|forming| forming.inviter.channel),
+        };
+        if let (Some(theirs), Some(mine)) = (party_channel, by.channel)
+            && theirs != mine
+        {
+            return Err(PartyRefusal::OtherChannel);
+        }
         if let Some(existing) = self.parties.get(&party) {
             if existing.view.members.len() >= self.rules.maximum_members {
                 return Err(PartyRefusal::PartyFull);
@@ -486,6 +546,8 @@ impl PartyBook {
     /// game, by the longest-standing one when nobody is. The party ends when one member is left.
     fn remove(&mut self, party: PartyId, who: CharacterId, cause: PartyCause) -> Vec<PartyUpdate> {
         self.party_of.remove(&who);
+        self.last_channel.remove(&who);
+        self.in_room.remove(&who);
         if let Some(party) = self.parties.get_mut(&party) {
             party.absent.remove(&who);
         }

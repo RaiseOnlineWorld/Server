@@ -31,6 +31,13 @@ use crate::item::request::{TxnError, TxnLimits};
 use crate::item::txn::{Counterpart, ItemTxn};
 use crate::player::Player;
 
+/// The saves a turn-in that waits for the clearing of its quest's owed points queues itself before it gives
+/// up (`guessed`, ours: the official server has no such wait). A mark that this many confirmed or lost saves
+/// did not clear will not clear (its completion's row is gone or holds another count): the turn-in is
+/// dropped with [`TurnInRefusal::NotWritten`] and logged as an error instead of queueing saves for as long as
+/// the player stays.
+pub const MOST_CLEARING_SAVES: u8 = 3;
+
 /// Why a quest is not turned in. Nothing changed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum TurnInRefusal {

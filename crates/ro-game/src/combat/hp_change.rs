@@ -115,6 +115,21 @@ pub struct HpChange {
     pub dies: bool,
 }
 
+impl HpChange {
+    /// The hit of a duel's opponent (Phase 7 Task 19): it leaves the last HP instead of killing, and wears
+    /// no item on either side. Whether it would have killed: the duel is decided.
+    pub fn spare(&mut self) -> bool {
+        self.dealt_wear = None;
+        self.taken_wear = None;
+        if !self.dies {
+            return false;
+        }
+        self.dies = false;
+        self.hp_after = 1;
+        true
+    }
+}
+
 /// The HP change of `amount` (negative damage, positive healing) on `t` from `source`; `stream` is
 /// the target's stream A (the chance reduction's draw).
 ///

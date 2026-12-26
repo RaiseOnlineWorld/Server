@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.ranking_period\n             SET closed_at = GREATEST(started_at, TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond')\n             WHERE ranking_period_id = $1 AND closed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a9d594edfda6f54f80d1325dd17ca7e3958782131a650011d071bad80d228e80"
+}

@@ -1,6 +1,6 @@
 # Live batch 2 (trial-17, 2026-12-23) — P6-R6b, B11, Server_ExecuteServerCommand
 
-Live `read_class` / `read_function_code` on the running 17.0.0 client (pid 13552, trial-17).
+Live `read_class` / `read_function_code` on the running 17.0.0 client.
 
 ## P6-R6b — ClinetGetGuildMemberInfo.Flag width  [verified]
 `read_class` of `SocialSystemComponent_C.ClinetGetGuildMemberInfo` params:
@@ -37,5 +37,5 @@ CanAttack → vtable+0xFF0 → blind body (K281/K282): the client is at login/lo
 (object_count ~202k, no player pawn yet). Will read the live pawn's vtable slot → native
 code_addr → decompile once the user is in a zone.
 
-Evidence: UE5CEDumper read_class/read_function_code on trial-17 pid 13552. Offsets/types are
+Evidence: UE5CEDumper read_class/read_function_code on trial-17. Offsets/types are
 game data; no network addresses / player data / keys.

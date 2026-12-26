@@ -30,7 +30,7 @@ async fn empty() -> TestDb {
         db.pool(),
         &format!(
             "INSERT INTO content.build_info VALUES (1, '{BUILD}'); {}",
-            ro_content::test_support::NO_PREMIUM_OVERRIDES
+            ro_content::test_support::NO_IMPORTED_NAMES
         ),
     )
     .await;
@@ -1281,6 +1281,8 @@ async fn a_single_useless_row_is_reported() {
             ("rewindable_upgrade", vec!["379000000"]),
             ("item_cross_exchange", vec!["none"]),
             ("upgrade_enchant_scroll", vec!["77"]),
+            // The list the migration seeds: its items are not imported here.
+            ("sign_in_event", vec!["1"]),
         ]
     );
 }

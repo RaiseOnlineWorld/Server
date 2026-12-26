@@ -25,10 +25,11 @@ impl Instance {
         let character = placed.player.character;
         // `admitted` also refuses while an exchange of the player waits, so two requests in one tick
         // cannot pay twice.
-        let planned = if admitted(placed, self.tick_at).is_err() {
-            Err(OpenRefusal::NotNow)
-        } else {
-            plan_opening(&placed.player, params, &content)
+        let planned = match self.quest_time() {
+            Some(now) if admitted(placed, self.tick_at).is_ok() => {
+                plan_opening(&placed.player, params, &content, now)
+            }
+            _ => Err(OpenRefusal::NotNow),
         };
         match planned {
             Ok(opening) => {
@@ -42,11 +43,10 @@ impl Instance {
             Err(refusal) => {
                 tracing::debug!(character_id = character.0, ?refusal, "skill quest refused");
                 if refusal == OpenRefusal::Impossible {
-                    let violation = super::tick::client_violation(
+                    self.record_violation(&super::tick::client_violation(
                         character,
                         "skill quest the client never offers",
-                    );
-                    self.record_violation(&violation);
+                    ));
                 }
                 self.service_line(id, refusal_text(refusal), false);
             }

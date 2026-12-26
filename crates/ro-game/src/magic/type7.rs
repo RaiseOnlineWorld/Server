@@ -11,7 +11,8 @@
 //!   effects tick, the think clock is not consumed. A hit ends it (Rise's rule; HDKO's faint does not
 //!   end on a hit, `ME:6883`). Players are never affected. "Doesn't work on bosses" (the potions'
 //!   text): a monster whose `npc_rank` is `EMonsterRankTypes::UnsleepMonster` or `BossMonster`
-//!   resists (the rank to enum link is by value, guessed, `tables/npc_template.md`).
+//!   resists (the rank to enum link is by value, guessed, `tables/npc_template.md`), and so does a boss of
+//!   the official action point list (a dungeon's boss, Thalgor; the user's official play).
 //! - **`target_change` 1, taunt** (`Taunt`, `Aggro`): the monster attacks the caster, a forced target
 //!   through Task 21's target hook ([`crate::ai::AiMemory::forced`]) for `duration_seconds`; it
 //!   "loses its attention when you're out of monster's range" (the description): the AI drops it at
@@ -92,7 +93,14 @@ pub fn effects(
                             .get(npc.template)
                             .and_then(|s| s.rank)
                             .map(|r| r.value);
-                        if sleepless(rank) {
+                        // A boss of the official action point list sleeps no more than a boss rank does
+                        // (the user's official play, the potions' text).
+                        let listed = crate::progression::action_points::ListedBoss::of(
+                            npc.template,
+                            npc.listed_boss,
+                        )
+                        .is_some();
+                        if sleepless(rank) || listed {
                             Err(EffectRefusal::Immune)
                         } else {
                             Ok(Effect::ApplyBuff {

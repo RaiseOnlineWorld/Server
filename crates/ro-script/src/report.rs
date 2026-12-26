@@ -4,9 +4,6 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use ro_game::quest::script::QuestHook;
-
-use crate::api::hook_name;
 use crate::error::Failure;
 
 /// The metric of failed calls, label `kind`.
@@ -26,8 +23,8 @@ impl Reporter {
         &mut self,
         now: Instant,
         (place, file): (usize, &str),
-        quest: &str,
-        hook: QuestHook,
+        entry: &str,
+        hook: &'static str,
         failure: &Failure,
     ) {
         metrics::counter!(ERRORS, "kind" => failure.kind.as_str()).increment(1);
@@ -43,12 +40,12 @@ impl Reporter {
         tracing::error!(
             file,
             line = failure.line,
-            quest,
-            hook = hook_name(hook),
+            entry,
+            hook,
             kind = failure.kind.as_str(),
             reason = %failure.message,
             unlogged,
-            "a quest script failed"
+            "a script failed"
         );
     }
 }

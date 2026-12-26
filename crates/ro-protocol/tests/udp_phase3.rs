@@ -1,5 +1,5 @@
 //! Phase 3 UDP catalog records (plan Phase 3 Task 17): the parameter codec of every Phase 3 RPC
-//! (round trip and malformed input, R-PROTO-8), the two classes Task 17 added, `BP_NPC_Base_C`
+//! (round trip and malformed input, R-PROTO-8; the Phase 5 RPCs too, `phase_five.rs`), the two classes Task 17 added, `BP_NPC_Base_C`
 //! (the spawned NPCs) and `DropBox_C` (the loot box), with an initial state and a property update
 //! each, and the relevancy facts of the spawned NPCs (R3-05).
 //!
@@ -137,6 +137,8 @@ macro_rules! case {
 mod bank;
 #[path = "udp_phase3/cases.rs"]
 mod cases;
+#[path = "udp_phase3/duel.rs"]
+mod duel;
 #[path = "udp_phase3/item_services.rs"]
 mod item_services;
 #[path = "udp_phase3/level_info.rs"]
@@ -145,6 +147,8 @@ mod level_info;
 mod moved;
 #[path = "udp_phase3/party.rs"]
 mod party;
+#[path = "udp_phase3/phase_five.rs"]
+mod phase_five;
 #[path = "udp_phase3/player_helper.rs"]
 mod player_helper;
 #[path = "udp_phase3/round_trips.rs"]

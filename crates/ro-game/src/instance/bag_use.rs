@@ -5,6 +5,7 @@
 //! | Item | Use |
 //! |---|---|
 //! | a skill book ([`SKILL_BOOKS`]) | nothing: a skill is opened from the skill window, whose request is `NativeServerPlayerSkillQuest` (Phase 5 Task 16, `skill_quest.rs`), as on the official server (K293 (2)) |
+//! | the Skill Recovery Scroll ([`SKILL_RECOVERY_SCROLL`]) | nothing: the skill transfer after a change of nation spends it (`Server_CharacterSkillTransferRequest`, K232 (1)) |
 //! | a Fortune Teller chest (in the client's wheel list, whatever its kind: K313 (2); [`ro_content::ChestTable::is_wheel`]) | nothing (K313): it opens only at the Fortune Teller's window (`Server_ExchangeItemRun`); the official server refuses the equip, commits nothing and sends nothing (RE 79d247862), so no answer is sent |
 //! | a chest (`content.chests` has its lots) | the opening of `Server_ExchangeItemRun` without an NPC ([`crate::loot::chest`]) |
 //! | an item whose own magic uses it up (a scroll, a potion: [`crate::buff::saved::item_buff`]) | the bag use, the cast of that magic naming the stack ([`crate::item::consume::use_item`]); the cast's gates (cooldown, a buff that runs) refuse a second one |
@@ -24,13 +25,14 @@ use crate::item::SlotRef;
 use crate::unit::PlayerId;
 
 /// The skill books: the two items `content.skill_quest_cost_item` names (`Skill book` 389044000 and
-/// 389045000, `docs/data/tables/skill_quest_cost_item.md` §3) and their sibling 389046000 (`Skill book 2`,
-/// kind 97 as the two, `ITEMEXT_22` of build 2026-12-17).
-const SKILL_BOOKS: [ItemId; 3] = [
-    ItemId(389_044_000),
-    ItemId(389_045_000),
-    ItemId(389_046_000),
-];
+/// 389045000, `docs/data/tables/skill_quest_cost_item.md` §3).
+const SKILL_BOOKS: [ItemId; 2] = [ItemId(389_044_000), ItemId(389_045_000)];
+
+/// The Skill Recovery Scroll (389046000, kind 97 as the skill books, `ITEMEXT_22` of build 2026-12-17):
+/// not a skill book. It is spent by the skill transfer after a change of nation
+/// (`Server_CharacterSkillTransferRequest`, K232 (1), [`crate::character_service`]), so its right-click
+/// does nothing.
+const SKILL_RECOVERY_SCROLL: ItemId = crate::character_service::SKILL_SCROLL;
 
 /// An NPC reference that names no NPC: the chest is opened from the bag (`Server_ExchangeItemRun`'s
 /// `pTargetNpc` 0).
@@ -57,6 +59,14 @@ impl Instance {
                 character_id = character.0,
                 item_id = item.0,
                 "right-click of a skill book: the skill window opens skills"
+            );
+            return;
+        }
+        if item == SKILL_RECOVERY_SCROLL {
+            tracing::debug!(
+                character_id = character.0,
+                item_id = item.0,
+                "right-click of the Skill Recovery Scroll: the skill transfer spends it (K232 (1))"
             );
             return;
         }

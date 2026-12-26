@@ -137,8 +137,8 @@ pub enum PersistJob {
     /// queued, so a save queued after it commits after it.
     ItemTxn(ItemTxnJob),
     /// A trade of two characters (Phase 4 Task 10): both sides in one database transaction. It keeps its
-    /// place in the order of both characters: the writer runs it once it is the oldest job of each. Boxed: it
-    /// holds two item transactions.
+    /// place in the order of both characters: the writer runs it once it is the oldest job of each. Boxed: both
+    /// sides' records make it the largest job by far.
     Trade(Box<TradeJob>),
     /// An item transaction with the change of a social service it pays for, one database transaction
     /// (Phase 6 Task 4, [`crate::social`]). It keeps its place like an [`Self::ItemTxn`].

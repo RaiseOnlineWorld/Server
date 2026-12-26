@@ -22,7 +22,7 @@ fn share(value: i64, percent: i64) -> i64 {
 
 impl Player {
     /// The title bonus `kind` for `value` (`0x1457C84D0`).
-    fn title_bonus(&self, kind: EExternalBonusTypes, value: i64) -> i64 {
+    pub(crate) fn title_bonus(&self, kind: EExternalBonusTypes, value: i64) -> i64 {
         let value = i32::try_from(value).unwrap_or(i32::MAX);
         i64::from(self.external.ext(u8::from(kind), value))
     }
@@ -98,7 +98,8 @@ impl Player {
 
     /// The experience a craft of `base` experience of `kind` gives (`0x1457CA030`, then the roll for the
     /// double). The body's percentage `+0x12AA` (above 100) is taken as the crafting experience foods' (kind
-    /// 209, `ExpPct` 110 and 115; `guessed`, G-P4-111); the clan's is neutral.
+    /// 209, `ExpPct` 110 and 115; `guessed`, G-P4-111); the clan's is neutral. A bonus event adds its own
+    /// share ([`crate::gain`]).
     pub(super) fn craft_experience(
         &self,
         kind: CraftSytemType,
@@ -120,6 +121,7 @@ impl Player {
                 base,
                 i64::from(self.profession_buff_percent(kind, Raised::Experience, content)),
             ))
+            .saturating_add(share(base, i64::from(self.area_rates.crafting)))
             .saturating_add(self.title_bonus(EExternalBonusTypes::CraftingXp, base));
         if gained == 0 {
             return 0;

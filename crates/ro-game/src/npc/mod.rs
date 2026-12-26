@@ -14,8 +14,10 @@
 //! TCP ([`tcp_out`]) and its movement as s2c 0x02/0x02 ([`broadcast`]).
 
 mod arena;
+mod attach;
 pub(crate) mod boss;
 pub mod broadcast;
+mod dungeon;
 mod placement;
 mod queue;
 pub mod replicated;
@@ -26,6 +28,7 @@ mod spawn;
 pub mod tcp_out;
 
 pub use arena::{Npc, NpcArena, NpcKey, NpcLife, SpawnSlot, Vitals};
+pub use attach::{AttachMode, AttachRefused, Leave, SpawnOwner};
 pub use replicated::{NpcAnimationKind, NpcNet};
 pub use spawn::{SpawnManager, SpawnSettings};
 

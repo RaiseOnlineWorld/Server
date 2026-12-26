@@ -581,13 +581,16 @@ fn rpc_fields_have_the_engine_form() {
     let params = ClientSetHudParams::read_params(&mut r, &mut NoObjects).unwrap();
     assert_eq!(params.new_hud_class, Some(ObjectRef::new(hud.0)));
     assert_eq!(r.remaining(), 0);
+    // The bound is the build's net cache size plus one (193 + 1 in 2026-12-04, 199 + 1 since 2026-12-17); the
+    // index equal to the size names no field.
+    let size = u32::from(udp::MMO_PLAYER_CONTROLLER_C.net_field_count.unwrap());
     let mut bad = BitWriter::new();
-    bad.write_int_wrapped(193, 194);
+    bad.write_int_wrapped(size, size + 1);
     bad.write_int_packed(0);
     let (b, n) = reader(&bad);
     assert!(read_field_header(&mut BitReader::new(&b, n), &udp::MMO_PLAYER_CONTROLLER_C).is_err());
     let mut long = BitWriter::new();
-    long.write_int_wrapped(20, 194);
+    long.write_int_wrapped(20, size + 1);
     long.write_int_packed(64);
     let (b, n) = reader(&long);
     assert!(read_field_header(&mut BitReader::new(&b, n), &udp::MMO_PLAYER_CONTROLLER_C).is_err());

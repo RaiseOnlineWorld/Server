@@ -11,6 +11,8 @@
 use ro_content::ZoneDefinition;
 
 use super::stats::CombatFields;
+use crate::duel::{Relation, relation};
+use crate::event::side::may_fight;
 use crate::unit::{Faction, Life, Unit, UnitRef};
 
 /// The zone's PvP rule (`content.zone_definition`, Phase 2 `ZoneTable`).
@@ -97,6 +99,25 @@ pub fn validate(
     }
     if !target.can_be_attacked {
         return Err(TargetRefusal::Protected);
+    }
+    // A duel comes before the zone's rule (Phase 7 Task 19): its two are enemies anywhere, and nobody
+    // else fights them (K304 (2)).
+    match relation((attacker.who, attacker.unit), (target.who, target.unit)) {
+        Relation::Opponents => return Ok(()),
+        Relation::Apart => return Err(TargetRefusal::Friendly),
+        Relation::Unbound => {}
+    }
+    // Then the sides of an event's room (Phase 7 Task 6): the nations do not matter there.
+    if let (UnitRef::Player(_), UnitRef::Player(_)) = (attacker.who, target.who) {
+        let sides = (
+            attacker.unit.combat.event_side,
+            target.unit.combat.event_side,
+        );
+        match may_fight(sides.0, sides.1) {
+            Some(true) => return Ok(()),
+            Some(false) => return Err(TargetRefusal::Friendly),
+            None => {}
+        }
     }
     if hostile(
         attacker.fields,

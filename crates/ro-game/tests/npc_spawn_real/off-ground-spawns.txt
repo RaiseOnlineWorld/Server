@@ -16,7 +16,7 @@
 #   spots lie on the ground, the other opened zones spawn nothing): computed by a script that reproduces every spot and
 #   every offset of the six levels above. Narun Tower: 47 of its 61 slots, up to 5.6 m above and 38 cm below the floor
 #   of their storey (median 1.9 m); Arden Valley and Sevenfold: every slot hangs in the air (median 1.9 m and 1.0 m,
-#   at most 4.6 m and 3.0 m); Narungard: the seasonal boss point and two of its three locations. Sevenfold's
+#   at most 4.6 m and 3.0 m); Narungard's seasonal boss point stands in its event's group since K331 and is not checked here. Sevenfold's
 #   Turtle112_8 stands outside the level's grid (`NO_GROUND` in ground.rs).
 # - The official monsters of L_LunaskarKingdom stand on the grid, not at the slot heights: 12 kinds in the 2026-12-12
 #   capture walk a median 91 to 93 cm (their capsule's half height) above the grid's layer (section 8).
@@ -946,9 +946,6 @@
 /Game/Maps/NarunTower/L_NarunTower WildShroom1 -278151 -856207 116
 /Game/Maps/NarunTower/L_NarunTower WildShroom2 -275730 -850732 116
 /Game/Maps/NarunTower/L_NarunTower WildShroom3 -272858 -856216 112
-/Game/Maps/Narungard/L_Narungard BossBloodspiller_0 2360 101568 203
-/Game/Maps/Narungard/L_Narungard BossBloodspiller_0#1 4430 101810 -16
-/Game/Maps/Narungard/L_Narungard BossBloodspiller_0#2 2270 99190 300
 /Game/Maps/SevenFold/L_SevenFold Turtle112_0 -18532 30285 102
 /Game/Maps/SevenFold/L_SevenFold Turtle112_11 -17102 26075 102
 /Game/Maps/SevenFold/L_SevenFold Turtle112_12 -18702 26075 102

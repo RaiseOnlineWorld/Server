@@ -25,7 +25,6 @@ use ro_protocol::ue::ObjectRef;
 use tokio::sync::oneshot;
 
 use super::Instance;
-use crate::combat::target::ZoneRules;
 use crate::item::{ItemCall, ItemTxnFailure, TxnId};
 use crate::moderation::punishment::Forbidden;
 use crate::player::Player;
@@ -185,10 +184,13 @@ impl Trades {
     }
 }
 
-/// Whether `player` may ask for a trade or accept one: [`may_trade`], and no exchange of its waits for its
-/// commit.
+/// Whether `player` may ask for a trade or accept one: [`may_trade`], no exchange of its waits for its commit,
+/// and it is registered for no event and no dungeon group (G-P4-79).
 fn may_start_trade(placed: &super::InstancePlayer) -> bool {
-    may_trade(placed) && !placed.player.has_pending_txn()
+    may_trade(placed)
+        && !placed.player.has_pending_txn()
+        && !placed.is_registered
+        && !placed.is_in_pool
 }
 
 /// Whether `player` may go on with the trade it is in, up to its confirmation: alive, no stall, no
@@ -280,13 +282,7 @@ impl Instance {
 
     /// Whether `a` and `b` stand close enough to trade and are no enemies.
     pub(super) fn may_trade_together(&self, a: &Player, b: &Player) -> bool {
-        let rules = self
-            .session
-            .content
-            .zones
-            .definition(self.def.zone)
-            .map(ZoneRules::of)
-            .unwrap_or_default();
+        let rules = self.event_rules().zone;
         let enemies = if a.nation == b.nation {
             rules.attack_same_nation
         } else {
@@ -368,6 +364,10 @@ impl Instance {
         if !may_start_trade(asker) || asker.player.trading() {
             return Some("the asker is busy");
         }
+        // The official request refuses while either side has a `ComBatPlayer` (G-P4-79).
+        if self.duels.is_busy(id) || asked.is_some_and(|asked| self.duels.is_busy(asked)) {
+            return Some("a duel");
+        }
         let too_soon = self
             .trades
             .last_request
@@ -429,6 +429,8 @@ impl Instance {
             (Some(pa), Some(pb)) => {
                 may_start_trade(pa)
                     && may_start_trade(pb)
+                    && !self.duels.is_busy(a)
+                    && !self.duels.is_busy(b)
                     && self.may_trade_together(&pa.player, &pb.player)
             }
             _ => false,

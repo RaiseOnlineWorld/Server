@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::time::Duration;
 
 use jiff::{SignedDuration, Timestamp};
-use ro_content::ChannelRule;
+use ro_content::{BonusKind, ChannelRule};
 use ro_game::craft::exchange;
 use ro_game::item::{ItemInstance, ItemTxnFailure};
 use ro_protocol::enums::{
@@ -25,7 +25,7 @@ use crate::{PURSE, Services, asset, held, inv, rows, services, services_with};
 async fn ready() -> Services {
     let mut s = services().await;
     s.set_items(&materials(5, 1));
-    s.social_rpc(&social::ServerCraftingStartParams {});
+    s.social_rpc(&social::ServerCraftingStartParams::default());
     s.h.clock.advance(Duration::from_secs(40));
     s.h.tick();
     s
@@ -84,7 +84,7 @@ fn ticks(at: Timestamp) -> i64 {
 async fn a_start_and_a_cancel_are_told_and_a_cancelled_craft_gives_nothing() {
     let mut s = ready().await;
     let mark = s.mark();
-    s.social_rpc(&social::ServerCraftingStartParams {});
+    s.social_rpc(&social::ServerCraftingStartParams::default());
     s.social_rpc(&social::ServerCraftingCancelParams {});
     let told: Vec<bool> = s
         .controller_calls::<social::ClientCraftingProcessStatusChangeParams>(mark)
@@ -255,7 +255,7 @@ async fn a_channel_without_crafting_crafts_nothing() {
         })
         .await;
         s.set_items(&materials(5, 1));
-        s.social_rpc(&social::ServerCraftingStartParams {});
+        s.social_rpc(&social::ServerCraftingStartParams::default());
         s.h.clock.advance(Duration::from_secs(40));
         let mark = s.mark();
         s.social_rpc(&craft(PLAIN));
@@ -457,6 +457,18 @@ async fn only_a_full_gm_changes_its_profession_experience() {
     assert_eq!(s.violations("unauthorized_gm"), 1.0);
 }
 
+/// A bonus event for crafting raises the experience of the recipe by its percent (Phase 7 Task 24).
+#[tokio::test]
+async fn a_bonus_event_raises_the_experience_of_a_craft() {
+    let mut s = ready().await;
+    s.start_bonus(BonusKind::CraftingExperience, 50);
+    s.social_rpc(&craft(PLAIN));
+    s.answer(Ok(()));
+    let gained = held_experience(&s, ALCHEMY);
+    // 12 and 50 %, or twice that on the one roll in 10,001.
+    assert!(gained == 18 || gained == 36, "{gained}");
+}
+
 /// A refused craft draws no seed of the instance's generator (M-5): the plan asks for one only once every
 /// check passed.
 #[tokio::test]
@@ -495,8 +507,10 @@ async fn a_stunned_player_crafts_nothing() {
     s.next_job();
 }
 
+// covers-skill: buff-206 buff-225
 /// The crafting foods (Phase 5, after Task 15b): the speed potion is the process speed of the body, its
 /// percent of the 40 s, at most 50 % (the byte's 100 ..= 150); a gathering speed scroll does nothing here.
+// covers-skill: buff-225
 #[tokio::test]
 async fn the_crafting_speed_potion_shortens_a_craft_up_to_half() {
     use ro_game::buff::BuffType;
@@ -517,8 +531,10 @@ async fn the_crafting_speed_potion_shortens_a_craft_up_to_half() {
     assert_eq!(seconds(&s), 20.0, "the byte stops at 150");
 }
 
+// covers-skill: buff-209
 /// The crafting experience food adds its percent of the recipe's experience: 12 + 50 % = 18, or twice that
 /// on the one roll in 10,001.
+// covers-skill: buff-209
 #[tokio::test]
 async fn the_crafting_experience_food_raises_what_a_craft_teaches() {
     use ro_game::buff::BuffType;

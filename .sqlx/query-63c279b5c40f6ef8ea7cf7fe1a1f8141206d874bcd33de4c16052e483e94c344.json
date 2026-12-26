@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.king_election\n             SET closed_at = TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond',\n                 elected_character_id = $2\n             WHERE king_election_id = $1 AND closed_at IS NULL\n             RETURNING nation",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.king_election",
+            "name": "nation"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "63c279b5c40f6ef8ea7cf7fe1a1f8141206d874bcd33de4c16052e483e94c344"
+}

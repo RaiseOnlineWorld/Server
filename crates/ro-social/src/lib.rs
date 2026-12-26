@@ -44,11 +44,15 @@ pub use chat::mute::{Mute, MuteSink, MutedLines};
 pub use chat::notice::{NoticeScope, NoticeSink, POSITION_OTHER, POSITION_TOP, ServerNotice};
 pub use chat::presence::{Presence, PresenceSink, PresenceUpdate};
 pub use clan::ClanSockets;
+pub use clan::boss::{BossAsk, BossDesk, BossRoom};
+pub use clan::games::{GameDesk, LuckyAnswer};
+pub use clan::king::KingDesk;
 pub use clan::service::{
     ApplicationView, Asked, BuildingBonus, BuildingEffect, BuildingView, CapePay, CapeShelf,
     CapeView, ClanAct, ClanAmounts, ClanForm, ClanGood, ClanMemberView, ClanMoney, ClanRole,
     ClanSearch, ClanService, ClanTerms, ClanView, ClanYard, Construction, Need,
 };
+pub use clan::{king, lucky, spin};
 pub use companions::{
     BoardAnswer, BoardAsk, BoardDraft, BoardEntry, BoardFilter, CompanionDesk, CompanionSockets,
     FriendEntry, FriendsAnswer, FriendsAsk,

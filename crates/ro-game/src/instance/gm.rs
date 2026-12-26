@@ -564,7 +564,8 @@ impl Instance {
                 } => {
                     self.notice(text, *top, true, &mut effects);
                 }
-                GmCall::Notice { global: true, .. } => {
+                // The event director starts and closes them (Phase 7 Task 24).
+                GmCall::Notice { global: true, .. } | GmCall::BonusEvent { .. } => {
                     self.forward(character, call.clone());
                 }
                 GmCall::Teleport { name, summon } => {

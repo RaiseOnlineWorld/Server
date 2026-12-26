@@ -1,0 +1,33 @@
+target = "game.character_spin_count"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 28)"
+origin = "none"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the character (foreign key)"
+
+[[column]]
+target = "group_type"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "the wheel"
+
+[[column]]
+target = "counted_day"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "game day of the count, days since 1970-01-01; it only moves forward"
+
+[[column]]
+target = "spin_count"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "spins of that day"

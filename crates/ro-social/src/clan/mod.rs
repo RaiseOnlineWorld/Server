@@ -4,14 +4,22 @@
 //! On connect the socket gets `handshake_login` when the session of its `session_key` selected
 //! exactly the character its `character_id` claims, with its clan. The members and the changes of a clan are
 //! [`seat`]'s (Phase 6 Task 11), its buildings and donations [`buildings`]' (Task 12b), over the
-//! [`service::ClanService`] the server puts in. Every other clan event is logged by name and
+//! [`service::ClanService`] the server puts in. The lucky draw and the spin board are [`games`]' (Phase 7 Tasks 28
+//! and 30b), the kingdom window is [`king`]'s (Task 36), the
+//! clan boss [`boss`]'s (Task 11c). Every other clan event is logged by name and
 //! ignored: its keys, or those of its answer, are not known (R-PROTO-1).
 
 mod buildings;
+pub mod games;
 mod seat;
 pub mod service;
 mod windows;
 mod wire;
+
+pub mod boss;
+pub mod king;
+pub mod lucky;
+pub mod spin;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -179,10 +187,15 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
     match tokio::time::timeout(DIRECTORY_TIMEOUT, lookup).await {
         Ok(Some(character)) if character.id == claimed => {
             let clan = state.clans.clan(character.id).await;
-            let message = HandshakeLogin::new(
-                wire::character(&character, clan.as_ref()),
-                clan.as_ref().map(wire::clan),
-            );
+            let mut own = wire::character(&character, clan.as_ref());
+            // The page of the king opens by this key. No recording of a king's login shows where the official
+            // server puts it (`guessed`), so nobody else gets it.
+            if state.clans.is_king(character.id).await
+                && let Some(own) = own.as_object_mut()
+            {
+                own.insert("is_king".to_owned(), json!(1));
+            }
+            let message = HandshakeLogin::new(own, clan.as_ref().map(wire::clan));
             clan_seat.verified(character.id, key);
             seat.verified(&socket, character.id);
             sio::emit(&tap, &socket, SERVICE, HandshakeLogin::EVENT, &message);

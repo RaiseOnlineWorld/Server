@@ -100,6 +100,9 @@ pub enum InstanceInput {
     /// World's answer to a zone transfer this instance asked for (Phase 2 Task 27,
     /// [`crate::world::TransferPort`]): the destination and its TeleportHash, or the refusal.
     Transfer(Box<TransferAnswer>),
+    /// World moves a player into a room or home from one (Phase 7 Task 4a, [`crate::world::room`]);
+    /// applied as the transfer answer it amounts to.
+    Room(Box<crate::world::RoomOrder>),
     /// The persistence writer answered an item transaction of a player (spec 11.4, Phase 3 Task
     /// 15): committed, or why not. The instance makes this input itself, in its input phase, from
     /// the reply channel of the transaction (`instance::items`); nothing else sends it.
@@ -121,6 +124,19 @@ pub enum InstanceInput {
     /// A web shop purchase paid with the character's Action Points or gold (Phase 4 Task 28, K203):
     /// answered once its transaction committed or was refused.
     ShopPurchase(Box<crate::cash_shop::ShopPurchaseOrder>),
+    /// Rewards of a player wait in the database (Phase 7 Task 7, [`crate::reward`]): the server's own write
+    /// committed them. The input phase only notes it (`instance::rewards`); the lines are read off the
+    /// tick.
+    RewardParked {
+        /// The character they wait for.
+        character: CharacterId,
+    },
+    /// The clan socket asks for the spin board (Phase 7 Task 28, [`crate::daily::spin_board`]). The input phase keeps
+    /// it for the end of the apply phase (`instance::spin`).
+    Spin(Box<crate::daily::spin_board::SpinInput>),
+    /// The dungeon desk speaks (Phase 7 Task 10, [`crate::event::dungeon::port`]). The input phase keeps it for
+    /// the end of the apply phase (`instance::dungeon`).
+    Dungeon(Box<crate::event::dungeon::port::DungeonInput>),
     /// A social service has something for one of the players (Phase 6 Task 4, [`crate::social`]): its side
     /// of a payment, its new state, or a refusal.
     Social(Box<crate::social::SocialDelivery>),
@@ -151,6 +167,14 @@ pub enum InstanceInput {
     /// What World tells the instance about the parties of its players (Phase 5 Task 7,
     /// [`crate::party`]). World queues it without waiting and in order.
     Party(crate::party::PartyInput),
+    /// What the event director tells the instance (Phase 7 Task 6, [`crate::event::message`]).
+    Event(crate::event::message::EventInput),
+    /// The titles of a character, whenever World's boards or the king change them, and after its entry
+    /// (Phase 7 Task 26). A character that left is ignored.
+    Titles(Box<crate::world::ranking::title::TitleUpdate>),
+    /// The bonus events that run on the server (Phase 7 Task 24): World sends the whole list to every
+    /// instance when it changes, and to a channel or room when it opens.
+    Bonuses(crate::event::bonus::BonusUpdate),
 }
 
 /// Asks for the characters whose players see `character`'s pawn now (the observer index, Task 14).
@@ -290,6 +314,7 @@ impl InstanceInput {
             | Self::PlayerLeave { character, .. }
             | Self::Tcp { character, .. }
             | Self::Udp { character, .. }
+            | Self::RewardParked { character }
             | Self::ItemTxnDone { character, .. }
             | Self::Punished { character, .. } => Some(*character),
             Self::DevSendPosition(dev) => Some(dev.character),
@@ -297,10 +322,17 @@ impl InstanceInput {
             Self::ShopPurchase(order) => Some(order.character),
             Self::Social(delivery) => Some(delivery.to.character),
             Self::Transfer(answer) => Some(answer.character),
+            Self::Room(order) => Some(order.character),
+            // A question about a player that joins in this tick waits behind the join.
+            Self::Dungeon(input) => input.character(),
+            Self::Spin(input) => Some(input.character()),
+            Self::Titles(update) => Some(update.character),
             Self::Shutdown
             | Self::ChannelList(_)
             | Self::Gm(_)
             | Self::Party(_)
+            | Self::Event(_)
+            | Self::Bonuses(_)
             | Self::DropLimitCounts { .. }
             | Self::TradeDone { .. } => None,
         }
@@ -371,10 +403,26 @@ impl Instance {
     }
 
     fn take_input(&mut self, input: InstanceInput) {
+        let input = match input {
+            InstanceInput::Dungeon(input) => {
+                self.keep_dungeon_input(*input);
+                return;
+            }
+            InstanceInput::Spin(input) => {
+                self.keep_spin_input(*input);
+                return;
+            }
+            input => input,
+        };
         match &input {
             // Lifecycle, not game state: the task ends after this tick.
             InstanceInput::Shutdown => self.stopping = true,
             InstanceInput::PlayerJoin(join) => self.joining.push(join.admission.character),
+            // A question to ask, not game state.
+            InstanceInput::RewardParked { character } => {
+                self.reward_parked(*character);
+                return;
+            }
             _ => {}
         }
         self.inputs.push(Some(input));

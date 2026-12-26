@@ -52,7 +52,8 @@ fn service_cases() -> Vec<Case> {
             ],
         ),
         // Phase 4 Task 32: crafting and dismantling. `CraftSytemType` is 5 bits wide.
-        with(case!(social::ServerCraftingStartParams, []), &[]),
+        // Client 17.0.1 names the recipe (CraftingExchangeInfo, an object of class CraftingExchangeAsset).
+        with(case!(social::ServerCraftingStartParams, []), &[&asset]),
         with(case!(social::ServerCraftingCancelParams, []), &[]),
         with(
             case!(social::ClientCraftingProcessStatusChangeParams, []),

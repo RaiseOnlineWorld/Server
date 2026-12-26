@@ -1,6 +1,6 @@
 # Phase-9 live batch 4 (2026-12-24): passive native reads (FlySkillConsume, auction remove, nation change)
 
-Second in-world sitting (our dev server, client 17.0.0, DLL build 3794, pid 28300, in-world). Passive
+Second in-world sitting (our dev server, client 17.0.0, DLL build 3794, in-world). Passive
 reads only — no game writes, no dev-DB writes, no player/character data. Code addrs are module-stable
 (same build) so the Ghidra decompiles hold across the pid change.
 
@@ -40,5 +40,5 @@ not drive it). Answered: request = nation-only; appearance keep/reset = server-s
 
 ---
 Rows ticked: P9-004 (consume path; ReqLevel half separate), P9-028 (confirmed FUN_14580a300), P9-071
-(request nation-only, appearance server-side). Evidence: live `read_function_code` on pid 28300 (build
+(request nation-only, appearance server-side). Evidence: live `read_function_code` on (build
 3794) + Ghidra decompile. Binary addresses only; no network addresses, no player/character data, no keys.

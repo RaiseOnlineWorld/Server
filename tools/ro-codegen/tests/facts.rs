@@ -953,7 +953,7 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
     // that later phases own (K112 implementation matrix, Task 39b) keep theirs. A later phase adds
     // the kind of a message it sends: guessed when no capture holds it, observed from a later
     // capture otherwise (ADDED_LATER).
-    const ADDED_LATER: [&str; 33] = [
+    const ADDED_LATER: [&str; 36] = [
         // Phase 2 gate level text: s2c 0x27/0x15 write_log_from_server, captured (observed: cipher).
         "TCP_FRAME_TYPE_WRITE_LOG_FROM_SERVER",
         // Phase 2 Task 25: s2c 0x38 town_teleport_reject, never captured (guessed: cipher).
@@ -1017,6 +1017,11 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
         // Phase 5 Task 3: the two results of a rune socket (never captured, guessed: cipher).
         "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE",
         "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS",
+        // Phase 7 Tasks 6 and 14: the two records of an event and the squad signal (never captured, guessed:
+        // cipher).
+        "TCP_FRAME_TYPE_EVENT_NOTIFY",
+        "TCP_FRAME_TYPE_EVENT_SCORE_UPDATE",
+        "TCP_FRAME_TYPE_SQUAD_GAME_SIGNAL",
         // Phase 6 Task 14: s2c 0x84/0x06 actor_merchant_state_update (never captured, guessed: plain).
         "TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE",
         // Phase 6 Task 7: s2c 0x08/0x04 party_member_remove_skill (captured without its frame type,

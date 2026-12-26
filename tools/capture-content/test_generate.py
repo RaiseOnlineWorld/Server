@@ -259,6 +259,20 @@ JOIN content.npc_stat AS s USING (npc_id);
         self.assertEqual(stats[52018]["money"][0], 5)
         self.assertNotIn("old_experience", stats[70002])
 
+    def test_an_update_of_one_npc_without_a_monster_row_is_passed_over(self):
+        # Content 0542: a quest NPC's row (no `damage`) set by `WHERE npc_id = <n>`; a monster's is refused.
+        update = """UPDATE content.npc_stat SET
+    name = 'Ayaz Ata', npc_type = 0, level = 70, maximum_health = 1000000
+WHERE npc_id = %d;
+"""
+        self.put(generate.MIGRATIONS + "/0542_event.sql", update % 62019)
+        stats = base.monster_stats(self.root / generate.MIGRATIONS)
+        self.assertNotIn(62019, stats)
+        self.assertEqual(stats[70002]["maximum_health"][0], 16480)
+        self.put(generate.MIGRATIONS + "/0542_event.sql", update % 70002)
+        with self.assertRaises(InputError):
+            base.monster_stats(self.root / generate.MIGRATIONS)
+
     def test_a_limit_the_general_rule_explains_is_only_listed(self):
         level = stat(npc=70002, column="level", value="60")
         limit = stat(npc=70002, column="maximum_gold_drop_level", value="90", low="90", high="90")
@@ -290,6 +304,35 @@ JOIN (VALUES ('a', 'guessed', 'level'), ('b', 'guessed', 'K161 guessed, rule r4 
         self.assertEqual(self.run_it(), [])
         self.run_it(monsters=[stat(npc=2, column="damage", value="150")])
         self.assertIn("(2, 'damage', 122, 150, 'observed',", self.migration(9002))
+
+    def test_a_family_estimate_stands_in_front_of_the_rule_and_a_measurement_in_front_of_it(self):
+        self.put(generate.MIGRATIONS + "/0036_more.sql", """INSERT INTO content.npc_stat (npc_id, level, maximum_health, damage, defense) VALUES
+    (1, 20, 500, 24, 105), (2, 20, 500, 24, 105), (3, 20, 500, 24, 105);
+INSERT INTO content.npc_stat_value_status (npc_id, column_name, value_status, value_basis, recorded_at)
+SELECT r.npc_id, c.column_name, b.value_status, b.value_basis, TIMESTAMPTZ '2026-12-15 00:00:00+00'
+FROM (VALUES (1, ARRAY['a', 'h', 'b', 'c']), (2, ARRAY['a', 'h', 'b', 'c']), (3, ARRAY['a', 'o', 'b', 'c'])) AS r (npc_id, codes)
+CROSS JOIN LATERAL unnest(ARRAY['level', 'maximum_health', 'damage', 'defense'], r.codes) AS c (column_name, code)
+JOIN (VALUES ('a', 'guessed', 'level'), ('h', 'guessed', 'K161 guessed, rule r2 (x)'), ('o', 'observed', 'seen'),
+      ('b', 'guessed', 'K161 guessed, rule r4 (x)'), ('c', 'guessed', 'K161 guessed, rule r5 (x)')) AS b (code, value_status, value_basis)
+ON b.code = c.code;
+""")
+        self.put(generate.FOLDER + "/" + rules.ESTIMATES, "npc_id,column_name,value,level,basis\n"
+                 "1,maximum_health,900,20,K355 family Orc (26) x0.5 over 5 measured\n"
+                 "1,damage,150,20,K355 family Orc (26) x0.8 over 2 measured\n"
+                 "3,maximum_health,900,20,K355 family Orc (26) x0.5 over 5 measured\n")
+        self.run_it()
+        rows = {(r["npc_id"], r["column_name"]): (r["value"], r["status"], r["confidence"]) for r in self.rows("monster-values.csv")}
+        self.assertEqual(rows["1", "maximum_health"], ("900", "guessed", "family"))
+        self.assertEqual(rows["1", "damage"], ("150", "guessed", "family"))
+        self.assertEqual(rows["1", "defense"], (str(rules.value("defense", 20)), "guessed", "rule"))  # no estimate: the rule
+        self.assertNotIn(("2", "maximum_health"), rows)  # rule r2 without an estimate stays as written
+        self.assertNotIn(("3", "maximum_health"), rows)  # observed: an estimate never touches it
+        migration = self.migration()
+        self.assertIn("(1, 'maximum_health', 500, 900, 'guessed', 'K355 family Orc (26) x0.5 over 5 measured')", migration)
+        self.assertIn("TIMESTAMPTZ '2026-12-26 00:00:00+00'", migration)
+        self.assertEqual(self.run_it(), [])  # the same files again: nothing new
+        self.run_it(monsters=[stat(npc=1, column="maximum_health", value="777")])
+        self.assertIn("(1, 'maximum_health', 900, 777, 'observed',", self.migration(9002))
 
     def test_a_seen_value_that_disagrees_with_the_rule_stays_visible(self):
         self.put(generate.MIGRATIONS + "/0036_more.sql", """INSERT INTO content.npc_stat (npc_id, level, damage) VALUES (1, 20, 24), (2, 20, 24);

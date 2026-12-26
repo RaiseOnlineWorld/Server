@@ -55,8 +55,15 @@ async fn time_bosses_towers_monuments_and_portals_are_not_spawnable() {
         ("Dead", "BP_DeadSpawnerSlot_C"),
         ("Dungeon", "dungeonSpawner_C"),
     ];
+    // A wave spawner carries its times, as every one of the level export (Phase 7 Task 11a).
+    const WAVE_TIMES: &str = r#"'{"wave_interval_seconds": 30, "wave_break_every_seconds": 300, "wave_break_seconds": 60, "door_open_after_seconds": 10}'"#;
     for (name, class) in classes {
-        point(pool, name, LEVEL_GROUP, class, &[]).await;
+        let extra: &[(&str, &str)] = if name == "Wave" {
+            &[("parameters", WAVE_TIMES)]
+        } else {
+            &[]
+        };
+        point(pool, name, LEVEL_GROUP, class, extra).await;
         entry(pool, name, 0, 21001, Some((20.0, 0.0, 60.0))).await;
     }
     // A time boss: a bossSpawner_C in an event group, entry with NULL times.

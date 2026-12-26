@@ -1,6 +1,7 @@
 //! Loading what worn gear gives besides the item row: the set tables, the rune gear score table and the
 //! title bonuses (Phase 4 Task 12).
 
+use ro_protocol::enums::EExternalBonusTypes;
 use sqlx::PgConnection;
 
 use crate::ContentError;
@@ -257,6 +258,13 @@ pub(super) async fn read_title_bonuses(
             },
         ));
     }
+    Ok(TitleBonusTable::new(titles, read_bonus_clamps(conn).await?))
+}
+
+/// `content.bonus_clamp_limit`: the bounds of the bonuses of titles, kings and clans.
+pub(super) async fn read_bonus_clamps(
+    conn: &mut PgConnection,
+) -> Result<Vec<(EExternalBonusTypes, BonusClamp)>, ContentError> {
     let rows = sqlx::query!(
         "SELECT bonus_type, minimum_clamp, maximum_clamp, minimum_clamp_percent, \
          maximum_clamp_percent FROM content.bonus_clamp_limit ORDER BY bonus_type"
@@ -273,5 +281,5 @@ pub(super) async fn read_title_bonuses(
             },
         ));
     }
-    Ok(TitleBonusTable::new(titles, clamps))
+    Ok(clamps)
 }

@@ -7,14 +7,14 @@ needs the engine FText serializer, not a quick lookup. No player data.
 ## The form is UE's FTextProperty net serialize
 An FText RPC parameter is serialized by the engine's **`FTextProperty::NetSerializeItem` → `FText::
 NetSerialize`** (UE 5.08). The on-wire shape is deterministic per engine build:
-- a **flags** `uint8`, then
-- the **`FTextHistory`**: an `int8` **history type**, then type-specific data:
+- a **flags** `int32` (4 bytes — confirmed against the build's captured FText writer; **not** a u8), then
+- the **`FTextHistory`**: an `int8` **history type** (1 byte), then type-specific data:
   - **Base** (type 0, the usual for a server-built localized text): `Namespace` (FString) + `Key` (FString) +
     `SourceString` (FString) — three length-prefixed strings;
   - **culture-invariant / `FText::FromString`** (the common case for a *dynamic* error string): the display
     string only (no namespace/key);
   - **None/empty**: just the type byte.
-So `LootError.Failed`'s bytes = `[flags u8][historyType i8][ … FString(s) per type]`. Which variant depends on
+So `LootError.Failed`'s bytes = `[flags i32][historyType i8][ … FString(s) per type]`. Which variant depends on
 **how the server builds the FText**: `FText::FromString("…")` → culture-invariant (string only); a string-table
 / `LOCTEXT` → Base (namespace+key+source). For a server loot-refusal message the culture-invariant form (flags
 + type + one FString) is the most likely.
@@ -31,8 +31,8 @@ Our server can emit LootError as `[flags=0][historyType=invariant][FString(messa
 property deserializer will read it.
 
 ---
-Row: P9-162 — LootError.Failed FText net form = engine `FTextProperty::NetSerializeItem` output: `[flags u8]
-[historyType i8][FString(s)]`; culture-invariant (`FromString`) = one FString, Base = namespace+key+source.
+Row: P9-162 — LootError.Failed FText net form = engine `FTextProperty::NetSerializeItem` output: `[flags i32
+(4 bytes)][historyType i8][FString(s)]`; culture-invariant (`FromString`) = one FString, Base = namespace+key+source.
 Client-decidable via the exe's FText serializer (one engine decompile) + our server's FText construction; not
 official-only (0 official calls). Evidence: UE FText net-serialize structure + the catalog row. Game data only;
 no player data, no network addresses, no keys.

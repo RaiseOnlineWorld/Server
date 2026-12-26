@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.event_state\n               SET gold_balance = COALESCE(gold_balance, 0)\n                       + GREATEST(0, LEAST($5::int8, $6::int8 - COALESCE(gold_balance, 0))),\n                   updated_at = TIMESTAMPTZ 'epoch' + $7::int8 * INTERVAL '1 microsecond'\n               WHERE event_id = $1 AND zone_id IS NOT DISTINCT FROM $2::int4 AND channel_number = $3 AND owner_clan_id = $4\n               RETURNING gold_balance AS \"balance!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "balance!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.event_state",
+            "name": "gold_balance"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int2",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "ed7d00a11107f4183ccf96c93528c51cc0dab7bd2080baeaed3722d9b7d27733"
+}

@@ -512,3 +512,80 @@ where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects
 client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, items"
+
+# Re-judged against the engine of phase-5-ahead b50c353d5 (Phase 5 close audit D-3, P9-314).
+
+[[fixed]]
+ids = [30029196]
+date = "2026-12-22"
+evidence = "f2b4fd54a: every used item asks its levels: the cast refuses a player outside the item's levels with CastRefusal::ItemLevel (magic/cast.rs, buff::gains::level_admits); test every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it (the same gate, on the boosts)"
+
+[[fixed]]
+ids = [30029859]
+date = "2026-12-22"
+evidence = "f2b4fd54a: every used item asks its levels: the cast refuses a player outside the item's levels with CastRefusal::ItemLevel (magic/cast.rs, buff::gains::level_admits); test every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it (the same gate, on the boosts)"
+
+[[fixed]]
+ids = [30075587]
+date = "2026-12-22"
+evidence = "f2b4fd54a: every used item asks its levels: the cast refuses a player outside the item's levels with CastRefusal::ItemLevel (magic/cast.rs, buff::gains::level_admits); test every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it (the same gate, on the boosts)"
+
+[[fixed]]
+ids = [30075588]
+date = "2026-12-22"
+evidence = "f2b4fd54a: every used item asks its levels: the cast refuses a player outside the item's levels with CastRefusal::ItemLevel (magic/cast.rs, buff::gains::level_admits); test every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it (the same gate, on the boosts)"
+
+[[fixed]]
+ids = [30075645]
+date = "2026-12-22"
+evidence = "f2b4fd54a: every used item asks its levels: the cast refuses a player outside the item's levels with CastRefusal::ItemLevel (magic/cast.rs, buff::gains::level_admits); test every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it (the same gate, on the boosts)"
+
+[[fixed]]
+ids = [30075646]
+date = "2026-12-22"
+evidence = "f2b4fd54a: every used item asks its levels: the cast refuses a player outside the item's levels with CastRefusal::ItemLevel (magic/cast.rs, buff::gains::level_admits); test every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it (the same gate, on the boosts)"
+
+[[fixed]]
+ids = [30029258]
+date = "2026-12-22"
+evidence = "34812bc51: an MP row of direct type 2 with only its over-time part is built and restores its MP in steps of 2 s (magic/type3.rs builds, OverTimeKind::Mana); test an_mp_row_with_only_its_over_time_part_lands"
+
+[[fixed]]
+ids = [30029265]
+date = "2026-12-22"
+evidence = "34812bc51: an MP row of direct type 2 with only its over-time part is built and restores its MP in steps of 2 s (magic/type3.rs builds, OverTimeKind::Mana); test an_mp_row_with_only_its_over_time_part_lands"
+
+[[fixed]]
+ids = [30029864]
+date = "2026-12-22"
+evidence = "34812bc51: an MP row of direct type 2 with only its over-time part is built and restores its MP in steps of 2 s (magic/type3.rs builds, OverTimeKind::Mana); test an_mp_row_with_only_its_over_time_part_lands"
+
+[[fixed]]
+ids = [30029865]
+date = "2026-12-22"
+evidence = "34812bc51: an MP row of direct type 2 with only its over-time part is built and restores its MP in steps of 2 s (magic/type3.rs builds, OverTimeKind::Mana); test an_mp_row_with_only_its_over_time_part_lands"
+
+[[fixed]]
+ids = [30029863]
+date = "2026-12-22"
+evidence = "34812bc51: an MP row of direct type 2 with only its over-time part is built and restores its MP in steps of 2 s (magic/type3.rs builds, OverTimeKind::Mana); test an_mp_row_with_only_its_over_time_part_lands; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30029866]
+date = "2026-12-22"
+evidence = "34812bc51: an MP row of direct type 2 with only its over-time part is built and restores its MP in steps of 2 s (magic/type3.rs builds, OverTimeKind::Mana); test an_mp_row_with_only_its_over_time_part_lands; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30075619]
+date = "2026-12-22"
+evidence = "8f3a3ff07: a thrown item deals the amount of its row (-10), not formula F9 (magic/type3.rs thrown_damage, magic/row_effects.rs); test none"
+
+[[fixed]]
+ids = [30075620]
+date = "2026-12-22"
+evidence = "8f3a3ff07: a thrown item deals the amount of its row (-10), not formula F9 (magic/type3.rs thrown_damage, magic/row_effects.rs); test none"
+
+[[played]]
+ids = [30075397]
+date = "2026-12-23"
+record = "Phase 4 plan, Task 37: \"Repair Hammer confirmed in the game on 2026-12-23.\" (client 17.0.0, build 8c8741d4a)"

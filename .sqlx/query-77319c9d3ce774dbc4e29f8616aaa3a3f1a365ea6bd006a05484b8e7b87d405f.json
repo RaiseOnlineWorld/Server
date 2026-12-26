@@ -1,0 +1,184 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.level_path, p.slot_object_name, p.slot_name, p.position_x, p.position_y, p.position_z, p.yaw, p.radius, p.is_final_boss, p.is_swamp_monster, e.difficulty, e.npc_id, e.count, e.disappear_time_seconds FROM content.spawn_point AS p JOIN content.spawn_group AS g ON g.spawn_group_code = p.spawn_group_code AND g.level_path = p.level_path JOIN content.spawn_point_entry AS e ON e.level_path = p.level_path AND e.slot_object_name = p.slot_object_name WHERE p.spawner_class = $1 AND (p.is_enabled OR p.is_final_boss) AND g.is_enabled ORDER BY p.level_path COLLATE \"C\", p.slot_object_name COLLATE \"C\", e.entry_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "slot_object_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "slot_object_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slot_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "slot_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "position_x",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "position_x"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "position_y",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "position_y"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "position_z",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "position_z"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "yaw",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "radius",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "radius"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_final_boss",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "is_final_boss"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "is_swamp_monster",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "is_swamp_monster"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "difficulty",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "difficulty"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "npc_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "count"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "disappear_time_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "disappear_time_seconds"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "77319c9d3ce774dbc4e29f8616aaa3a3f1a365ea6bd006a05484b8e7b87d405f"
+}

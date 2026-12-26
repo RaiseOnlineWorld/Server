@@ -434,6 +434,9 @@ impl Work {
             counterpart: None,
             occurred_at: self.at,
             shop_order: None,
+            reward: None,
+            sign_in: None,
+            bingo: None,
             skill_unlock: None,
             quest: None,
         };

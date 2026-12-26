@@ -1,0 +1,33 @@
+target = "game.hunting_race_score"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 31)"
+origin = "none"
+
+[[column]]
+target = "event_run_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the race (foreign key)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the player (foreign key)"
+
+[[column]]
+target = "points"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "840 a kill, divided equally among the members of a party"
+
+[[column]]
+target = "reached_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "time of the last counted kill; at equal points the earlier one is ahead"

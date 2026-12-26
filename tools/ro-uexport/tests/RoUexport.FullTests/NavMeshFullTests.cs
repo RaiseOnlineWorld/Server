@@ -7,13 +7,15 @@ using Xunit;
 namespace RoUexport.FullTests;
 
 /// <summary>
-/// The committed navmeshes against the installed client: those of its build, 2026-12-17 (data/navmesh/2026-12-17,
-/// K263), the only build with committed navmeshes. Needs the client configuration (docs/tools/ro-uexport.md
-/// section 2) and the committed export; fails without them.
+/// The committed navmeshes of the served build 2026-12-23 (17.0.1, data/navmesh/2026-12-23, K263, K341) against a
+/// client of that build. The client is that of RO_CLIENT_PAKS_DIR_2026_12_23, else of RO_CLIENT_PAKS_DIR when its
+/// program is of that build (<see cref="ClientPaths"/>, K337); the usmap RO_USMAP_PATH_2026_12_23, else
+/// RO_USMAP_PATH. Needs the client configuration (docs/tools/ro-uexport.md
+/// sections 2 and 2a) and the committed export; fails without them.
 /// </summary>
 public sealed class NavMeshFullTests
 {
-    private const string Build = "2026-12-17";
+    private const string Build = "2026-12-23";
 
     private static readonly string Repo = Cli.FindRepoRoot();
 
@@ -27,13 +29,13 @@ public sealed class NavMeshFullTests
         var outDir = Path.Combine(Repo, "tmp", "navmesh-full-test", Guid.NewGuid().ToString("N"));
         try
         {
-            var config = ExportConfig.Load(Environment.GetEnvironmentVariable, Repo);
+            var config = ExportConfig.LoadForBuild(Environment.GetEnvironmentVariable, Repo, Build);
             Secrets.Key = config.AesKey;
             using var pp = PinnedProvider.Open(config, EnumNames.Load(Path.Combine(Repo, "tools", "ro-uexport", "enum-names.json")), _ => { });
             // The manifest names the usmap of the export: a re-export with another one cannot be byte-equal.
             var made = (string)((JObject)Json.Parse(File.ReadAllText(Path.Combine(Meshes, NavMeshExporter.ManifestFile))))["usmapSha256"]!;
             Assert.True(made == pp.UsmapSha256,
-                $"RO_USMAP_PATH names a usmap with SHA-256 {pp.UsmapSha256}; the committed export of {Build} was made with {made}: set it to the usmap of the installed client");
+                $"{config.UsmapSource} names a usmap with SHA-256 {pp.UsmapSha256}; the committed export of {Build} was made with {made}: set {ClientPaths.PerBuildVariable(ExportConfig.UsmapVariable, Build)} to the usmap of that build");
             var levels = new HeightmapExporter(pp, HeightmapExporter.DefaultCellSize, _ => { }).Levels();
             new NavMeshExporter(pp, _ => { }).Run(outDir, Build, levels);
             Assert.Equal(committed, Files(outDir));
@@ -57,7 +59,7 @@ public sealed class NavMeshFullTests
     {
         static JArray Levels(string dir) => (JArray)Json.Parse(File.ReadAllText(Path.Combine(dir, NavMeshExporter.ManifestFile)))["levels"]!;
         var ground = Levels(Path.Combine(Repo, "data", "zones", Build)).Where(l => ((int?)l["navmeshTiles"] ?? 0) > 0).Select(l => (string)l["level"]!).ToList();
-        // 34 levels with navmesh tiles in 2026-12-17 (33 in 2026-12-04).
+        // 34 levels with navmesh tiles in 2026-12-23, as in 2026-12-17 (33 in 2026-12-04).
         Assert.Equal(34, ground.Count);
         Assert.Equal(ground, Levels(Meshes).Where(l => (string?)l["file"] is not null).Select(l => (string)l["level"]!).ToList());
     }

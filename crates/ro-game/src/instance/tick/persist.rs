@@ -111,6 +111,17 @@ impl Instance {
                 joined_at,
                 destination,
             } = departure;
+            if player.is_detached() {
+                // The stored character stands as the save before this stay left it (Phase 7 Task 17).
+                tracing::info!(
+                    character_id = player.character.0,
+                    admission = admission.get(),
+                    reason = reason.as_str(),
+                    "player left without a save: the stay is detached from the stored character"
+                );
+                leave.report(SaveCommitted::Saved);
+                continue;
+            }
             let in_game = now.saturating_duration_since(joined_at);
             let mut snapshot = player.snapshot_after(in_game, logged_out_at);
             // K173 (1): every use kept in memory and not written yet goes with the final save,
@@ -122,7 +133,8 @@ impl Instance {
                 .map(crate::item::Consumed::record)
                 .collect();
             // The points earned since the last write go the same way (Phase 6 Task 12).
-            snapshot.points = period.map(|period| player.take_points(period));
+            let points = period.map(|period| player.take_points(period));
+            player.settle_point_rewards(&mut snapshot, points);
             // The buffs the final save keeps (Task 28, K158, `crate::buff::saved`): the item buffs
             // and the ones still waiting for their replay (review I-2), each ending its time left
             // after the logout instant; a save without a wall clock leaves the stored ones.
@@ -220,17 +232,21 @@ pub(in crate::instance) fn queue_due_save(
 /// the points it earned, in the month `period` (Phase 6 Task 12; without one they wait).
 /// A snapshot the queue refuses is logged and counted by the queue and gives both back: the
 /// next save, or the next transaction that touches them, carries them. One that deletes removed
-/// premiums or has a quest part comes back with the writer's word once it committed (`confirm_saves`).
+/// premiums or has a quest part comes back with the writer's word once it committed (`confirm_saves`). A
+/// detached player is never saved ([`crate::player::Player::is_detached`]).
 pub(in crate::instance) fn queue_snapshot(
     persist: &crate::persist::PersistHandle,
     placed: &mut InstancePlayer,
     mut snapshot: ro_db::CharacterSnapshot,
     period: Option<ro_db::PointPeriod>,
 ) {
+    if placed.player.is_detached() {
+        return;
+    }
     let taken = placed.player.consumed_mut().take_all();
     snapshot.item_decrements = taken.iter().map(crate::item::Consumed::record).collect();
     let points = period.map(|period| placed.player.take_points(period));
-    snapshot.points = points;
+    placed.player.settle_point_rewards(&mut snapshot, points);
     // Only a snapshot that carries the premiums deletes their removed rows: one queued while a web shop
     // delivery of premiums waits carries none (`Player::premium_write_pending`, Phase 4 Task 28).
     let deletes = if snapshot.premiums.is_some() {

@@ -1,6 +1,6 @@
 # K313 — Fortune Teller chest opening on right-click (item 385152000) (2026-12-25)
 
-Static (decrypted DB + catalog + SDK) and live reflection (pid 14232, build 3794, our dev server). The chest
+Static (decrypted DB + catalog + SDK) and live reflection. The chest
 is item **385152000 "Twitch Elite Chest"** ("obtain it by watching Rise Online World streams on Twitch").
 No player data.
 
@@ -14,7 +14,7 @@ It is an **`ExchangeID` in `RATE_INFO_EXCHANGE`** — opening it draws one of th
 The inventory right-click dispatch is **Slot-driven**: `ModularPlayerCharacter_C.EquipItemInventory(ItemInfo,
 **TargetSlot : EquipmentType**, IsNotDefaultMesh)` maps the item's **`Slot`** to an `EquipmentType` and, when
 that slot is non-zero/equippable, the client sends **`ServerEquipItem`** (c2s, `MMO_Native_Player`
-@0x7FE8DE518038). Because this chest's **`Slot = 15`** (= `EquipmentType::COSP_HELMET`), the client treats it
+). Because this chest's **`Slot = 15`** (= `EquipmentType::COSP_HELMET`), the client treats it
 as equippable and sends `ServerEquipItem` to slot 15 — exactly the dev-log line **"equip refused, slot code
 15."** It does **not** send `ServerUseItem` and does **not** send a 0x29 bag-use for this item; the right-click
 never reaches the use/open path because the non-zero Slot captures it into the equip path first.
@@ -49,5 +49,5 @@ Rows settled: K313 Q1 = client sends `ServerEquipItem` (slot 15), Slot-driven; Q
 RATE_INFO_EXCHANGE ExchangeID (no dedicated flag; the bad field is Slot 15, should be 0); Q3 = official refuses
 the equip with no open and no notice text — the open is exchange-UI only; the committed exchange is our
 server's bug. Evidence: DB (ITEMEXT_22, RATE_INFO_EXCHANGE), live EquipItemInventory/ServerEquipItem/
-ServerUseItem + WBP_ExchangeItem_Overlay (pid 14232, our dev server). Game data only; no player data, no
+ServerUseItem + WBP_ExchangeItem_Overlay. Game data only; no player data, no
 network addresses, no keys.

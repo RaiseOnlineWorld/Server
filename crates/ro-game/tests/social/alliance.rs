@@ -221,6 +221,34 @@ async fn after_an_alliance_both_clans_wait_a_week() {
     assert_eq!(f.ally(bears).await, None);
 }
 
+/// Phase 6 T13, carried as B-2 (P9-415) to Phase 7 Task 23a: while a castle war runs no alliance is formed,
+/// accepted or ended; the director tells the clans' owner when the war begins and ends.
+#[tokio::test(start_paused = true)]
+async fn alliances_do_not_change_while_a_castle_war_runs() {
+    let mut f = Fixture::new().await;
+    let bears = f.second_clan().await;
+    let war = |running| ClanCommand::CastleWar { running };
+    f.done(f.leader, ClanCommand::AskAlly(f.scout)).await;
+    f.done(f.leader, war(true)).await;
+    let accepted = f.refused(f.scout, accept(f.clan)).await;
+    assert_eq!(accepted, SocialRefusal::CastleWarRuns);
+    let asked = f.refused(f.scout, ClanCommand::AskAlly(f.leader)).await;
+    assert_eq!(asked, SocialRefusal::CastleWarRuns);
+    f.done(f.leader, war(false)).await;
+    f.done(f.scout, accept(f.clan)).await;
+    assert_eq!(
+        f.ally(bears).await,
+        Some(f.clan),
+        "vacuum guard: allied after the war"
+    );
+    f.done(f.leader, war(true)).await;
+    let ended = f.refused(f.leader, ClanCommand::EndAlly(None)).await;
+    assert_eq!(ended, SocialRefusal::CastleWarRuns);
+    f.done(f.leader, war(false)).await;
+    f.done(f.leader, ClanCommand::EndAlly(None)).await;
+    assert_eq!(f.ally(bears).await, None);
+}
+
 /// The client forgets or takes over its clan only when it is told.
 #[tokio::test(start_paused = true)]
 async fn the_sockets_hear_who_is_in_a_clan_and_who_is_not() {

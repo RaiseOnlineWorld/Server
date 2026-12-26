@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.ranking_period (started_at, ends_at)\n             VALUES (TIMESTAMPTZ 'epoch' + $1::int8 * INTERVAL '1 microsecond',\n                     TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond')\n             RETURNING ranking_period_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ranking_period_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.ranking_period",
+            "name": "ranking_period_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "752e29d0151a7362d82779a502178e1e3b322caab843a22024bc39c6da1ae8d2"
+}

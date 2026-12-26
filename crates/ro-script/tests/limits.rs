@@ -109,24 +109,50 @@ fn the_vm_answers_after_a_runtime_error() {
     }
 }
 
+/// The two hooks of one request fit into a tick together (`ScriptLimits::validate`); each call of the busy
+/// script takes more than half of `call_steps`, so the third call of a tick finds no room.
 #[test]
 fn requests_over_the_tick_budget_run_in_the_next_tick() {
     let limits = ScriptLimits {
         call_steps: 1_000,
-        tick_steps: 1_500,
+        tick_steps: 2_000,
         ..ScriptLimits::default()
     };
     let busy = "quest.define(\"Zone/A\", { accepted = function() for i = 1, 600 do end end })";
     let sources = ScriptSources::from_texts([("rest.luau", REST), ("a.luau", busy)]);
     let mut scripts = LuaScripts::build(&sources, index(), limits, clock()).unwrap();
     scripts.begin_tick();
+    assert!(
+        scripts.has_room(2),
+        "a fresh tick holds both hooks of a request"
+    );
     assert_eq!(scripts.call(QuestHook::Accepted, A, &context()), standard());
+    assert!(scripts.has_room(1));
+    assert!(!scripts.has_room(2), "the reservation counts what was used");
+    assert_eq!(scripts.call(QuestHook::Accepted, A, &context()), standard());
+    assert!(!scripts.has_room(1));
     assert_eq!(
         scripts.call(QuestHook::Accepted, A, &context()),
         Err(QuestScriptError::OverBudget)
     );
     scripts.begin_tick();
+    assert!(scripts.has_room(2));
     assert_eq!(scripts.call(QuestHook::Accepted, A, &context()), standard());
+}
+
+#[test]
+fn limits_whose_tick_cannot_hold_both_hooks_of_a_request_are_refused() {
+    let limits = ScriptLimits {
+        call_steps: 1_000,
+        tick_steps: 1_999,
+        ..ScriptLimits::default()
+    };
+    assert!(matches!(limits.validate(), Err(ScriptError::Limits(_))));
+    let sources = ScriptSources::from_texts([("rest.luau", REST)]);
+    assert!(matches!(
+        LuaScripts::build(&sources, index(), limits, clock()),
+        Err(ScriptError::Limits(_))
+    ));
 }
 
 #[test]

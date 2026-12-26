@@ -35,14 +35,23 @@ $Root = Split-Path $PSScriptRoot -Parent
 $BackupDir = 'C:\rizeonline-private\db-backups'
 # The migration of each build that measures drop chances on its own lists: it runs before the import, on the lists
 # of the older build, so it is run again once the new lists are in (data/official-values/README.md).
-$ListChances = @{ '2026-12-17' = 'migrations\content\9004_measured_list_chances.sql' }
+$ListChances = @{
+    '2026-12-17' = 'migrations\content\9004_measured_list_chances.sql'
+    # 17.0.1 has the lists of 17.0.0 (but for monster 70037, which no chance names)
+    '2026-12-23' = 'migrations\content\9004_measured_list_chances.sql'
+}
 # The chance file ro-import copy-drops reads for each build (tools/ro-import/src/drops/official.rs).
 $ChanceFile = @{
     '2026-12-04' = 'data\official-values\drop-chances.csv'
     '2026-12-17' = 'data\official-values\build-2026-12-17\drop-chances.csv'
+    '2026-12-23' = 'data\official-values\build-2026-12-17\drop-chances.csv'
 }
 # The quest scripts of each build (docs/phase-5/quests-17-diff.md section 6, step 5).
-$QuestScripts = @{ '2026-12-04' = 'scripts/lua/quests'; '2026-12-17' = 'scripts/lua/quests-2026-12-17' }
+$QuestScripts = @{
+    '2026-12-04' = 'scripts/lua/quests'
+    '2026-12-17' = 'scripts/lua/quests-2026-12-17'
+    '2026-12-23' = 'scripts/lua/quests-2026-12-23'
+}
 
 function Step([string]$Text) { Write-Host "== $Text" }
 if ($Build -notmatch '^\d{4}-\d{2}-\d{2}$') { throw "-Build $Build is no client build" }

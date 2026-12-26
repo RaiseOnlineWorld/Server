@@ -17,15 +17,23 @@
 //! - **What it changes.** Nothing: no field of the server keeps it. Who sees whom, where a player stands
 //!   and which gate it may use follow the server's own positions, so a client that claims a level it does
 //!   not have gains nothing by it.
-//! - **A package that is no sublevel of the level** is a violation and gets no answer. The engine closes
-//!   the connection there; one line in the log is enough, because the claim has no effect.
+//! - **World Partition cells.** Client 17.0.0 cooks six maps (Dorion, Lunaskar New, Protean New,
+//!   Hagard New, Haddar New, Isle of Conquest; `docs/tools/level-data-17.0.0.md`) as World Partition
+//!   levels and reports the cells it streams by their packages, `<level>/_Generated_/<cell>` (the trial
+//!   server's wire log of 2026-12-23, `docs/data/tables/map_anvil.md`). A cell of the instance's own level
+//!   is answered like a sublevel and changes nothing either.
+//! - **A package that is neither a sublevel nor a cell of the level** is a violation and gets no answer.
+//!   The engine closes the connection there; one line in the log is enough, because the claim has no
+//!   effect.
 
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::ue::{LevelVisibilityInfo, Name};
 
-/// The most entries of one `ServerUpdateMultipleLevelsVisibility` (guessed, our bound: the client names
-/// each sublevel once, and the tower has 20).
-pub(crate) const MAX_VISIBILITY_ENTRIES: usize = 64;
+/// The most entries of one `ServerUpdateMultipleLevelsVisibility` (guessed, our bound). The client names
+/// each package it shows once: Narun Tower has 20 sublevels, and the largest World Partition level of
+/// client 17.0.0, Lunaskar New, 301 cells (`docs/tools/level-data-17.0.0.md` section 1), which a report
+/// after the join may list all at once; the bound leaves room above that.
+pub(crate) const MAX_VISIBILITY_ENTRIES: usize = 512;
 
 /// Why a visibility message is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,9 +54,14 @@ impl VisibilityRefusal {
     }
 }
 
-/// The answers to one visibility message about the sublevels `sublevels` of the level, in entry order.
-/// A message with one entry that is refused is refused whole.
+/// The folder of a World Partition level's cell packages under the level's own package (client 17.0.0,
+/// `docs/tools/ro-uexport.md` section 4d; the same folder as `level_actors::CELL_FOLDER`).
+const CELL_FOLDER: &str = "/_Generated_/";
+
+/// The answers to one visibility message about the level `level_path` with the sublevels `sublevels`,
+/// in entry order. A message with one entry that is refused is refused whole.
 pub(crate) fn answers(
+    level_path: &str,
     sublevels: &[String],
     entries: &[LevelVisibilityInfo],
 ) -> Result<Vec<pc::ClientAckUpdateLevelVisibilityParams>, VisibilityRefusal> {
@@ -57,7 +70,7 @@ pub(crate) fn answers(
     }
     if !entries
         .iter()
-        .all(|e| is_one_of(sublevels, &e.package_name))
+        .all(|e| is_streamed(level_path, sublevels, &e.package_name))
     {
         return Err(VisibilityRefusal::UnknownPackage);
     }
@@ -74,14 +87,33 @@ pub(crate) fn answers(
         .collect())
 }
 
-/// Whether `name` is one of the packages. Names compare without case, as the engine's do; the number
-/// of a package name is 0.
-fn is_one_of(packages: &[String], name: &Name) -> bool {
+/// Whether `name` is one of the level's sublevels or one World Partition cell of the level itself:
+/// `<level_path>/_Generated_/<cell>` with one non-empty cell name. Names compare without case, as the
+/// engine's do; the number of a package name is 0.
+fn is_streamed(level_path: &str, sublevels: &[String], name: &Name) -> bool {
     let Name::Text { name, number: 0 } = name else {
         return false;
     };
-    name.to_text()
-        .is_ok_and(|text| packages.iter().any(|p| p.eq_ignore_ascii_case(&text)))
+    name.to_text().is_ok_and(|text| {
+        sublevels.iter().any(|p| p.eq_ignore_ascii_case(&text)) || is_cell_of(level_path, &text)
+    })
+}
+
+/// Whether `package` is one cell package of the level `level_path`.
+fn is_cell_of(level_path: &str, package: &str) -> bool {
+    let prefix_len = level_path.len().saturating_add(CELL_FOLDER.len());
+    let (Some(level), Some(folder), Some(cell)) = (
+        package.get(..level_path.len()),
+        package.get(level_path.len()..prefix_len),
+        package.get(prefix_len..),
+    ) else {
+        return false;
+    };
+    !level_path.is_empty()
+        && level.eq_ignore_ascii_case(level_path)
+        && folder.eq_ignore_ascii_case(CELL_FOLDER)
+        && !cell.is_empty()
+        && !cell.contains('/')
 }
 
 #[cfg(test)]
@@ -91,6 +123,7 @@ mod tests {
     use ro_protocol::ue::{CookPackageName, LevelVisibilityTransactionId};
 
     const FLOOR: &str = "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat1_P";
+    const TOWER: &str = "/Game/Maps/NarunTower/L_NarunTower";
 
     fn sublevels() -> Vec<String> {
         vec![
@@ -126,7 +159,7 @@ mod tests {
             entry(package(FLOOR, 0), None),
             entry(package(FLOOR, 0), Some(7)),
         ];
-        let acks = answers(&sublevels(), &list).unwrap();
+        let acks = answers(TOWER, &sublevels(), &list).unwrap();
         assert_eq!(acks.len(), 1, "a report without a request gets no answer");
         assert_eq!(acks[0].package_name, Some(package(FLOOR, 0)));
         assert_eq!(
@@ -143,7 +176,7 @@ mod tests {
     fn unknown_package_is_refused() {
         let known = entry(package(&FLOOR.to_ascii_lowercase(), 0), Some(1));
         assert_eq!(
-            answers(&sublevels(), std::slice::from_ref(&known))
+            answers(TOWER, &sublevels(), std::slice::from_ref(&known))
                 .unwrap()
                 .len(),
             1
@@ -156,26 +189,90 @@ mod tests {
         ] {
             let list = [known.clone(), entry(unknown.clone(), Some(2))];
             assert_eq!(
-                answers(&sublevels(), &list),
+                answers(TOWER, &sublevels(), &list),
                 Err(VisibilityRefusal::UnknownPackage),
                 "{unknown:?}"
             );
         }
         // An ordinary level streams nothing, so it knows no package.
         assert_eq!(
-            answers(&[], &[known]),
+            answers(TOWER, &[], &[known]),
             Err(VisibilityRefusal::UnknownPackage)
         );
+    }
+
+    /// B-2: client 17.0.0 cooks six maps (Dorion among them) as World Partition levels and reports
+    /// the cells it streams, `<level>/_Generated_/<cell>`, observed on the trial server's wire log of
+    /// 2026-12-23 (`docs/data/tables/map_anvil.md`). A cell of the instance's own level is answered like
+    /// a sublevel; a cell of another level, or anything that is not one cell, stays a violation.
+    #[test]
+    fn a_cell_of_the_own_world_partition_level_is_answered() {
+        const DORION: &str = "/Game/Maps/Dorion/L_Dorion";
+        const CELL: &str = "/Game/Maps/Dorion/L_Dorion/_Generated_/CQ9638SQU9EVWAMYF7597TGU7";
+        let cells = [
+            entry(package(CELL, 0), Some(4)),
+            entry(package(&CELL.to_ascii_lowercase(), 0), None),
+        ];
+        let acks = answers(DORION, &[], &cells).unwrap();
+        assert_eq!(acks.len(), 1, "vacuum guard: the request is answered");
+        assert_eq!(acks[0].package_name, Some(package(CELL, 0)));
+        for other in [
+            "/Game/Maps/Lunaskar/L_Lunaskar/_Generated_/CQ9638SQU9EVWAMYF7597TGU7",
+            "/Game/Maps/Dorion/L_Dorion2/_Generated_/CQ9638SQU9EVWAMYF7597TGU7",
+            "/Game/Maps/Dorion/L_Dorion/_Generated_/",
+            "/Game/Maps/Dorion/L_Dorion/_Generated_/CQ9638SQU9EVWAMYF7597TGU7/B",
+            "/Game/Maps/Dorion/L_Dorion/CQ9638SQU9EVWAMYF7597TGU7",
+            DORION,
+        ] {
+            assert_eq!(
+                answers(DORION, &[], &[entry(package(other, 0), Some(5))]),
+                Err(VisibilityRefusal::UnknownPackage),
+                "{other}"
+            );
+        }
+        // The number of a package name is 0 for a cell as for a sublevel.
+        assert_eq!(
+            answers(DORION, &[], &[entry(package(CELL, 1), Some(6))]),
+            Err(VisibilityRefusal::UnknownPackage)
+        );
+        // A cell of the level is answered in a level that also has sublevels.
+        assert_eq!(
+            answers(
+                DORION,
+                &sublevels(),
+                &[entry(package(FLOOR, 0), Some(1)), cells[0].clone()]
+            )
+            .unwrap()
+            .len(),
+            2
+        );
+    }
+
+    /// A client of a World Partition level may report every cell it shows in one message after the
+    /// join; the largest such level of build 2026-12-17, Lunaskar New, has 301 cells
+    /// (`docs/tools/level-data-17.0.0.md` section 1). Such a report is no violation.
+    #[test]
+    fn the_bound_holds_every_cell_of_the_largest_world_partition_level() {
+        const LUNASKAR: &str = "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew";
+        let cells: Vec<LevelVisibilityInfo> = (0..301)
+            .map(|i| entry(package(&format!("{LUNASKAR}/_Generated_/CELL{i}"), 0), None))
+            .collect();
+        assert_eq!(answers(LUNASKAR, &[], &cells), Ok(Vec::new()));
     }
 
     #[test]
     fn visibility_list_is_bounded() {
         let list = |n: usize| vec![entry(package(FLOOR, 0), Some(1)); n];
-        assert_eq!(answers(&sublevels(), &list(64)).unwrap().len(), 64);
         assert_eq!(
-            answers(&sublevels(), &list(65)),
+            answers(TOWER, &sublevels(), &list(MAX_VISIBILITY_ENTRIES))
+                .unwrap()
+                .len(),
+            MAX_VISIBILITY_ENTRIES
+        );
+        assert_eq!(
+            answers(TOWER, &sublevels(), &list(MAX_VISIBILITY_ENTRIES + 1)),
             Err(VisibilityRefusal::TooMany)
         );
-        assert_eq!(answers(&sublevels(), &[]).unwrap(), Vec::new());
+        assert_eq!(answers(TOWER, &sublevels(), &[]).unwrap(), Vec::new());
     }
 }

@@ -134,6 +134,14 @@ pub enum EconomyReason {
     /// pays (gold, Rise Cash, Action Points) `ServerEconomyReason::CashShopPurchase` (no member of
     /// `EGoldLossType` names the shop).
     CashShop,
+    /// A reward of an event or a daily system (Phase 7 Task 7, [`crate::reward`]): items and gold received,
+    /// nothing given. Its action points are logged under the gold's reason.
+    Reward {
+        /// The reason of the items.
+        gain: EGiveItemType,
+        /// The reason of the gold.
+        gold: EGoldLossType,
+    },
     /// An awakening (Phase 4 Task 27, [`crate::awake`]): the items it costs are removed
     /// (`DeleteOperationAwakeningLevelChange`) and its fee is paid (`EGoldLossType::AwakeningLevelChange`);
     /// nothing is received.
@@ -146,6 +154,9 @@ pub enum EconomyReason {
     /// A skill opened by its quest (Phase 5 Task 16): its items are removed (`DeleteOperationQuest`) and
     /// its gold is paid (`EGoldLossType::Skill`), both `guessed`; nothing is received.
     SkillQuest,
+    /// Tickets of the lucky draw (Phase 7 Task 30a): their price in items is removed
+    /// (`DeleteOperationLuckyDraw`), in gold paid (`EGoldLossType::LuckyDraw`), either or both.
+    LuckyTicket,
     /// Goods bought at a hired merchant (Phase 6 Task 15, [`crate::social::market`]): they are
     /// `EGiveItemType::AuctionHouse`, the price is `EGoldLossType::Pazar`.
     MarketPurchase,
@@ -201,6 +212,9 @@ impl EconomyReason {
         fee: Some(EGoldLossType::RuneCost),
     };
 
+    /// A spin of the spin board (Phase 7 Task 28): the prize, and the coins it costs.
+    pub const SPIN: Self = Self::ItemGain(EGiveItemType::SpinBoardEvent);
+
     /// What a gathering node gives (Phase 5 Task 15b).
     pub const GATHERING: Self = Self::ItemGain(EGiveItemType::ObjectDrop);
 
@@ -210,6 +224,7 @@ impl EconomyReason {
     fn paired_gold(self) -> Option<EGoldLossType> {
         match self {
             Self::ItemGain(EGiveItemType::NpcShop) => Some(EGoldLossType::NpcBuy),
+            Self::ItemGain(EGiveItemType::SpinBoardEvent) => Some(EGoldLossType::SpinBoardEvent),
             Self::ItemRemoval(EItemDeleteOperationType::DeleteOperationNpcSelling) => {
                 Some(EGoldLossType::NpcSell)
             }
@@ -218,6 +233,7 @@ impl EconomyReason {
             Self::Awakening => Some(EGoldLossType::AwakeningLevelChange),
             Self::Quest => Some(EGoldLossType::Guest),
             Self::SkillQuest => Some(EGoldLossType::Skill),
+            Self::LuckyTicket => Some(EGoldLossType::LuckyDraw),
             Self::MarketPurchase | Self::MarketSold { .. } => Some(EGoldLossType::Pazar),
             _ => None,
         }
@@ -229,6 +245,7 @@ impl EconomyReason {
             Self::Gold(reason) => Some(reason),
             Self::ItemService { fee, .. } => fee,
             Self::Profession { fee, .. } => Some(fee),
+            Self::Reward { gold, .. } => Some(gold),
             other => other.paired_gold(),
         }
     }
@@ -257,9 +274,10 @@ impl EconomyReason {
             ) => false,
             Self::Upgrade => removed && gold_delta <= 0,
             Self::Profession { .. } => gained && gold_delta <= 0,
-            Self::Awakening | Self::SkillQuest => {
+            Self::Awakening | Self::SkillQuest | Self::LuckyTicket => {
                 !gained && gold_delta <= 0 && (removed || gold_delta < 0)
             }
+            Self::Reward { .. } => !removed && gold_delta >= 0 && (gained || gold_delta > 0),
             Self::Server(ServerEconomyReason::BankDeposit) => removed && !gained && gold_delta == 0,
             Self::Server(
                 ServerEconomyReason::MarketListed | ServerEconomyReason::ClanMaterialDonated,
@@ -283,6 +301,7 @@ impl EconomyReason {
                 // Its item, or the gold of battle points (K220 (1)), never both.
                 !gained && ((removed && gold_delta == 0) || (!removed && gold_delta < 0))
             }
+            Self::Server(ServerEconomyReason::DungeonKey) => removed && !gained && gold_delta == 0,
             Self::Server(ServerEconomyReason::BankWithdrawal) => {
                 gained && !removed && gold_delta == 0
             }
@@ -339,6 +358,10 @@ impl EconomyReason {
             Self::SkillQuest => Some(u16::from(u8::from(
                 EItemDeleteOperationType::DeleteOperationQuest,
             ))),
+            Self::LuckyTicket => Some(u16::from(u8::from(
+                EItemDeleteOperationType::DeleteOperationLuckyDraw,
+            ))),
+            Self::Reward { gain, .. } => Some(u16::from(u8::from(gain))),
             Self::MarketPurchase => Some(u16::from(u8::from(EGiveItemType::AuctionHouse))),
             Self::MarketSold { .. } => None,
         }
@@ -422,6 +445,33 @@ mod tests {
             (false, false, 0, false),
             (true, true, -5, false),
             (false, true, 5, false),
+        ] {
+            assert_eq!(
+                reason.fits(gained, removed, gold),
+                fits,
+                "{gained} {removed} {gold}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_reward_gives_items_and_gold_and_takes_nothing() {
+        use ro_protocol::enums::EGoldLossType;
+        let reason = EconomyReason::Reward {
+            gain: EGiveItemType::EventReward,
+            gold: EGoldLossType::EventReward,
+        };
+        assert_eq!(
+            (reason.item_code(1), reason.gold_code()),
+            (Some(15), Some(26))
+        );
+        for (gained, removed, gold, fits) in [
+            (true, false, 0, true),
+            (true, false, 5, true),
+            (false, false, 5, true),
+            (false, false, 0, false),
+            (true, false, -5, false),
+            (true, true, 0, false),
         ] {
             assert_eq!(
                 reason.fits(gained, removed, gold),

@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT event_id, schedule_number AS \"schedule_number!\",\n                      (extract(epoch FROM max(planned_start_at)) * 1000000)::bigint AS \"planned_us!\"\n               FROM game.event_run\n               WHERE schedule_number IS NOT NULL AND planned_start_at IS NOT NULL\n               GROUP BY event_id, schedule_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.event_run",
+            "name": "event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "schedule_number!",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.event_run",
+            "name": "schedule_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "planned_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "cba7f1727d29b8c8f6b62e385606a79550f9f1132d6491388e0916751e4198ee"
+}

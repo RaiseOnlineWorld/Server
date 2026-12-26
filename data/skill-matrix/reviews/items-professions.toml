@@ -548,3 +548,31 @@ where = "crates/ro-game/src/buff/columns.rs:78"
 client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, items"
+
+# Phase 5 close audit D-3 (P9-314): the checks of 2026-12-22 that the code has answered since.
+[[fixed]]
+ids = [
+    30029192, 30029193, 30029198, 30029200, 30029286, 30029206, 30029207, 30029208, 30029209,
+    30029248, 30029249, 30029252, 30029253, 30029254, 30029255, 30029273, 30029274, 30029280,
+    30029281, 30029285, 30029301, 30029287, 30029299, 30029304, 30029305, 30029306, 30029307,
+    30029308, 30029309, 30029310, 30029311, 30030848, 30030849, 30030850, 30030851, 30030852,
+    30030853, 30030854, 30030904, 30030905, 30030906, 30030907, 30030908, 30030909, 30030910,
+    30030911
+]
+date = "2026-12-23"
+evidence = "3c23cc567: the profession kinds 182 to 206, 209 and 225 add their percent to a gathering turn, a catch or a craft (buff::profession, K222); the three Gathering Speed Scrolls add the percent of their texts (K269 (1)); tests every_profession_kind_writes_the_percent_of_its_text, the_gathering_speed_scrolls_follow_their_texts, the_speed_foods_shorten_a_turn, an_experience_food_raises_what_a_turn_teaches, the_fishing_foods_speed_up_teach_more_and_catch_more, the_crafting_speed_potion_shortens_a_craft_up_to_half, the_crafting_experience_food_raises_what_a_craft_teaches"
+
+[[fixed]]
+ids = [30029197, 30029210]
+date = "2026-12-23"
+evidence = "3c23cc567: BuffType 194 and 196 add their percent to a catch (buff::profession, K222); test the_fishing_foods_speed_up_teach_more_and_catch_more; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30029264, 30029290, 30029297]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 16 adds its percent to the gold of a kill (buff::kinds, AppliedAmounts::gold_percent); test every_kind_writes_the_numbers_of_its_text"
+
+[[fixed]]
+ids = [30029284, 30029302, 30030902, 30030903]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 213 adds its percent to the experience of a kill beside the scroll of 11 (buff::kinds, FOOD_EXPERIENCE); test every_kind_writes_the_numbers_of_its_text; the text-against-data remark stays for the re-check"

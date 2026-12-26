@@ -108,6 +108,21 @@ impl ItemTxn {
                 reason,
             });
         }
+        // The Action Points of delivered rewards (Phase 7 Task 7).
+        if let Some(ro_db::RewardWrite::Deliver { action_points, .. }) = self.reward()
+            && let Some(delta) = NonZeroI64::new(i64::from(*action_points))
+        {
+            let reason = self
+                .reason()
+                .and_then(EconomyReason::gold_code)
+                .and_then(ReasonCode::new)
+                .ok_or(ItemTxnFailure::Stale)?;
+            log.push(EconomyLogEntry::Currency {
+                currency: ro_db::LoggedCurrency::ActionPoints,
+                delta,
+                reason,
+            });
+        }
         // The Action Points an awakening takes (economy_log kind 4 with the fee's reason,
         // `EGoldLossType::AwakeningLevelChange`; Phase 6 Task 18, audit A-1).
         if let Some(awakening) = self.awake()
@@ -155,6 +170,9 @@ impl ItemTxn {
             counterpart: self.counterpart().log(),
             occurred_at,
             shop_order: self.shop_order().map(|write| Box::new(shop_record(write))),
+            sign_in: self.sign_in().map(|gift| gift.claim),
+            bingo: self.bingo().cloned(),
+            reward: self.reward().cloned().map(Box::new),
         })
     }
 }

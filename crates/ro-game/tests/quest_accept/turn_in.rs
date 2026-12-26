@@ -554,6 +554,15 @@ async fn the_wrong_npc_is_refused() {
     s.player_mut().unit.position = at + Vec3::X * 5_000.0;
     s.turn_in(HIDES, 0, Some(giver.clone()));
     s.player_mut().unit.position = at;
+    let names = s.names(mark);
+    let far = names
+        .iter()
+        .filter(|name| **name == "NpcMesafeError")
+        .count();
+    assert_eq!(
+        far, 1,
+        "only the far player hears the client's own line (P9-344)"
+    );
     assert_refused(&mut s, mark, &[]);
     // A delivery ends at the other one, and only there.
     s.give_quest(MAIL);
@@ -894,6 +903,54 @@ async fn a_second_turn_in_waits_for_the_clearing_save() {
     assert_eq!(s.wealth().1, 2 * AFAR_EXPERIENCE);
 }
 
+/// A mark that no save can clear (its completion's row is gone: every save confirms and clears nothing) does
+/// not make a waiting turn-in queue saves for ever (P9-358): after
+/// `MOST_CLEARING_SAVES` saves of its own it is dropped with the status-3 line, and the saves stop.
+#[tokio::test]
+async fn a_turn_in_whose_mark_never_clears_stops_queueing_saves() {
+    use ro_game::quest::turn_in::MOST_CLEARING_SAVES;
+
+    let mut s = carrier().await;
+    s.give_quest(AFAR);
+    s.turn_in(AFAR, 0, None);
+    s.answer(Ok(()));
+    s.give_quest(AFAR);
+    let mark = s.mark();
+    s.turn_in(AFAR, 0, None);
+    // Answers every save with a report that clears nothing; how many it answered.
+    let confirm = |s: &mut Stay| {
+        let mut answered = 0;
+        while let Ok(job) = s.jobs.try_recv() {
+            match job {
+                PersistJob::NoticedSnapshot { committed, .. } => {
+                    committed.send(ro_db::SaveReport::default()).unwrap();
+                    answered += 1;
+                }
+                PersistJob::ItemTxn(_) => panic!("the quest is never paid twice"),
+                _ => {}
+            }
+        }
+        answered
+    };
+    let mut answered = 0;
+    for _ in 0..40 {
+        answered += confirm(&mut s);
+        s.h.tick();
+    }
+    assert!(
+        answered > usize::from(MOST_CLEARING_SAVES),
+        "vacuum guard: the turn-in asked for its saves ({answered})"
+    );
+    assert_eq!(s.exchanges().len(), 0);
+    assert_eq!([s.logged(mark), s.said(mark)].concat(), [FAILED]);
+    let mut later = 0;
+    for _ in 0..40 {
+        later += confirm(&mut s);
+        s.h.tick();
+    }
+    assert_eq!(later, 0, "no save is asked for any more");
+}
+
 #[tokio::test]
 async fn a_held_turn_in_ends_with_the_quest() {
     let mut s = carrier().await;
@@ -1026,6 +1083,32 @@ async fn a_script_without_an_answer_takes_and_gives_nothing() {
         hand_in(&mut s, HIDES, 0);
         assert_eq!(s.exchanges().len(), 1, "vacuum guard");
     }
+}
+
+/// A turn-in asks each of its hooks once (P9-363): while the tick has no room for both, neither is asked,
+/// so `CanTurnIn` never runs again because `TurnedIn` found no script time.
+#[tokio::test]
+async fn a_turn_in_that_waits_for_script_time_asks_each_hook_once() {
+    let mut s = ready(HIDES).await;
+    let scripts = Scripts::new(WITH_A_SAY, Vec::new());
+    scripts.set_room(Some(1));
+    s.script(&scripts);
+    hand_in(&mut s, HIDES, 0);
+    s.h.tick();
+    assert_eq!(s.exchanges().len(), 0);
+    assert_eq!(scripts.asked(), [], "no hook before both fit");
+    scripts.set_room(None);
+    s.h.tick();
+    s.answer(Ok(()));
+    assert_eq!(
+        s.wealth(),
+        AFTER,
+        "vacuum guard: it waited, it was not dropped"
+    );
+    assert_eq!(
+        scripts.asked(),
+        [(QuestHook::CanTurnIn, HIDES), (QuestHook::TurnedIn, HIDES)]
+    );
 }
 
 #[tokio::test]

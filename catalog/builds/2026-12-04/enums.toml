@@ -1,0 +1,22 @@
+# Enum values of client build 2026-12-04 that a later build changed (R-PROTO-11, spec 18.4).
+
+[[enum]]
+name = "PlayerResHpType"
+source = "object dump of client build 2026-12-04 (dump-20261204-193545-Ingame.jsonl): PlayerResHpType ends with Player_USER_MAX 11; the 13 values 11 to 23 came with 17.0.1 (catalog/enums/rise/character.toml)"
+status = "verified"
+values = [
+    { name = "PlayerResHpType::Player_USER_IS_FILL_WATER_SMALL", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_FILL_WATER_MEDIUM", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_FILL_WATER_BIG", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_STONEMASONRY", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_ALCHEMY", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_ARMORSMITHING", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_BLACKSMITHING", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_CARPENTRY", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_COOKING", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_JEWELCRAFTING", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_TAILORING", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_WEAPONCRAFTING", removed = true },
+    { name = "PlayerResHpType::Player_USER_IS_CRAFT_LEATHERWORKING", removed = true },
+    { name = "PlayerResHpType::Player_USER_MAX", value = 11 },
+]

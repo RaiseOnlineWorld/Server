@@ -3680,7 +3680,9 @@ status = "verified"
 [[rpc.params]]
 name = "JobID"
 type = "i32"
-meaning = ""
+meaning = "the job of the prepared character (DeathMatchCharacterData.JobID, content.deathmatch_character_data.job_id)"
+status = "guessed"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK); the gender value is not settled"
 
 [[rpc.params]]
 name = "gender"

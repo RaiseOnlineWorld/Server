@@ -5,7 +5,7 @@
 | Kind | server-owned seed, read from the client's level file |
 | Task | Phase 5 Task 5c (K219 (2)) |
 | Table status | verified |
-| Approval | **not approved yet** (proposal, 2026-12-22) |
+| Approval | approved 2026-12-25 (K326), recorded in `docs/data/tables/_approvals.md` |
 | Migration | `migrations/content/0280_narun_tower.sql` |
 | Rows | 39: up and down of the gates 2 to 19, up and "Go Dorion" of gate 1, down of gate 20 |
 

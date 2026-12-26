@@ -22,8 +22,8 @@ use ro_db::{
 };
 use ro_server::config::{ChannelCapacity, Mode, ZoneEndpointLimits, load_config};
 use ro_server::network::{
-    Network, build_network, channel_capacities, check_channel_wire_numbers, service_uses_tls,
-    validate_network,
+    Network, build_network, channel_capacities, check_channel_wire_numbers, check_lone_channels,
+    service_uses_tls, validate_network,
 };
 use ro_util::ZoneId;
 
@@ -276,6 +276,24 @@ fn boot_refuses_a_channel_numbered_like_another_content_zone() {
     );
     // vacuum guard: channel 1 is its zone's own number, and a free wire number passes
     check_channel_wire_numbers(&dorion, |z| z.0 == 7000).unwrap();
+}
+
+/// K349: a zone served by one row of another channel than 1 is a room zone whose rooms tell the client that
+/// channel (the Snowball War's row is channel 6); any other zone without a channel 1 is refused at the boot.
+#[test]
+fn only_a_room_zone_is_served_without_a_channel_one() {
+    let rows = rows(vec![
+        endpoint(1, 7000, vec![zone(7000, 1)]),
+        endpoint(34, 18501, vec![zone(18501, 6)]),
+    ]);
+    validate_network(&rows, Mode::Development).unwrap();
+    let planned = network(&rows);
+    check_lone_channels(&planned, |z| z.0 == 18501).unwrap();
+    let text = check_lone_channels(&planned, |_| false).unwrap_err();
+    assert!(
+        text.contains("zone 18501 is served at channel 6 without a channel 1"),
+        "{text}"
+    );
 }
 
 // ------------------------------------------------------------------------------------------------

@@ -98,13 +98,49 @@ impl ZoneSetup {
         if zone.is_provisional() {
             return Err(ZoneSetupError::Provisional(zone.0));
         }
+        if content.zones.definition(zone).is_none() {
+            return Err(ZoneSetupError::NoDefinition(zone.0));
+        }
+        let level = content
+            .zones
+            .default_level(zone)
+            .ok_or(ZoneSetupError::NoLevel(zone.0))?;
+        Self::for_level(
+            content,
+            zone,
+            &level.level_path,
+            channel,
+            world_settings,
+            npc_actor_ids,
+            spawned_actor_ids,
+        )
+    }
+
+    /// [`Self::from_content`] for another level of the zone than its default one: the room of an event that
+    /// names its level (Phase 7 Task 4a).
+    ///
+    /// # Errors
+    /// As [`Self::from_content`]; [`ZoneSetupError::NoLevel`] when `level_path` is no level of the zone.
+    pub fn for_level(
+        content: &Content,
+        zone: ZoneId,
+        level_path: &str,
+        channel: u32,
+        world_settings: Option<String>,
+        npc_actor_ids: ActorIdRange,
+        spawned_actor_ids: ActorIdRange,
+    ) -> Result<Self, ZoneSetupError> {
+        if zone.is_provisional() {
+            return Err(ZoneSetupError::Provisional(zone.0));
+        }
         let definition = content
             .zones
             .definition(zone)
             .ok_or(ZoneSetupError::NoDefinition(zone.0))?;
         let level = content
             .zones
-            .default_level(zone)
+            .levels(zone)
+            .find(|level| level.level_path == level_path)
             .ok_or(ZoneSetupError::NoLevel(zone.0))?;
         let placed = content.npcs.level_actors(&level.level_path);
         let is_world_settings =

@@ -380,14 +380,15 @@ fn check_room(player: &Player, need: RewardRoom, content: &Content) -> Result<()
 /// `EItemDeleteOperationType::DeleteOperationItemExchange` rows). A chest without a lot that takes
 /// part is refused and kept (`exchange_reward.md` 2d step 2); then the room of the largest reward set
 /// is checked; `seed` (the roll's stream) is drawn only when both pass. A lot that takes part always
-/// gives (a group lot names a group with a member, whose weights the load checks to be at least 1),
-/// so a chest is used up without a reward only by a server fault. `now` is the opening's time, from
-/// which a reward's minutes of life count.
+/// gives (a group lot names a group with a member, whose weights the load checks to be at least 1);
+/// should the drawn lot give nothing all the same (a server fault), the opening is refused and the
+/// chest kept, logged at `error` ([`TxnError::NoReward`], K294: every opening gives exactly one
+/// reward). `now` is the opening's time, from which a reward's minutes of life count.
 ///
 /// # Errors
 /// [`TxnError`]: the slot does not hold the chest, it is protected, no lot takes part
-/// ([`TxnError::NoCandidate`]), the largest reward set does not fit (no room, weight), or the
-/// planner refused.
+/// ([`TxnError::NoCandidate`]), the largest reward set does not fit (no room, weight), the drawn lot
+/// gives nothing ([`TxnError::NoReward`]), or the planner refused.
 pub fn open(
     player: &Player,
     chest: ItemId,
@@ -399,8 +400,8 @@ pub fn open(
     opening(player, chest, slot, content, now, seed).map(|o| o.txn)
 }
 
-/// A chest opening ready to start: its Exchange and the lot it gives (K294: always one; `None` only on
-/// a server fault, a drawn group without a member to give, when the chest is used up alone).
+/// A chest opening ready to start: its Exchange and the lot it gives (K294: always one; a drawn lot that
+/// gives nothing refuses the opening, [`TxnError::NoReward`]).
 #[derive(Debug, Clone)]
 pub struct ChestOpening {
     /// The Exchange.
@@ -445,23 +446,23 @@ pub fn opening(
     }
     check_room(player, largest_rewards(chest, content, opener), content)?;
     let mut stream = FRandomStream::with_seed(seed());
-    let rolled = roll_lot(chest, content, opener, now, &mut stream);
-    let won = rolled.as_ref().map(|(won, _)| won.clone());
-    let mut rewards: Vec<NewItem> = rolled.into_iter().map(|(_, item)| item).collect();
-    for reward in &mut rewards {
-        // An item the content does not hold is refused by the plan.
-        if let Some(def) = content.items.get(reward.item) {
-            (reward.amount, reward.duration) = reward_pieces(def, reward.amount, reward.duration);
-        }
-        reward.duration = super::pickup::received_duration(content, reward.item, reward.duration);
+    // K294: every opening gives exactly one reward. A lot took part, so a draw that gives nothing is a
+    // server fault (a group member of weight 0 passed the load): refused, and the chest kept.
+    let Some((won, mut reward)) = roll_lot(chest, content, opener, now, &mut stream) else {
+        tracing::error!(
+            chest = chest.0,
+            "a chest lot took part but the draw gave no item; the opening is refused"
+        );
+        return Err(TxnError::NoReward(chest));
+    };
+    // An item the content does not hold is refused by the plan.
+    if let Some(def) = content.items.get(reward.item) {
+        (reward.amount, reward.duration) = reward_pieces(def, reward.amount, reward.duration);
     }
-    let reason = if rewards.is_empty() {
-        EconomyReason::ItemRemoval(EItemDeleteOperationType::DeleteOperationItemExchange)
-    } else {
-        EconomyReason::ItemExchange {
-            gain: EGiveItemType::ExchangeSystem,
-            removal: EItemDeleteOperationType::DeleteOperationItemExchange,
-        }
+    reward.duration = super::pickup::received_duration(content, reward.item, reward.duration);
+    let reason = EconomyReason::ItemExchange {
+        gain: EGiveItemType::ExchangeSystem,
+        removal: EItemDeleteOperationType::DeleteOperationItemExchange,
     };
     let txn = plan(
         &player.inventory,
@@ -472,7 +473,7 @@ pub fn opening(
             id: TxnId::DRAFT,
             character: player.character,
             action: TxnAction::Exchange(Exchange {
-                receive: rewards.into_iter().map(Receive::New).collect(),
+                receive: vec![Receive::New(reward)],
                 give: vec![Give {
                     at: slot,
                     count: CHEST_PIECES,
@@ -483,5 +484,8 @@ pub fn opening(
             }),
         },
     )?;
-    Ok(ChestOpening { txn, won })
+    Ok(ChestOpening {
+        txn,
+        won: Some(won),
+    })
 }

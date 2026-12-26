@@ -189,6 +189,10 @@ fn row_parts(
             Ok(type18::Action::Mount) => built(PartKind::Mount, "needs its entry".to_owned()),
             Ok(type18::Action::Pet) => built(PartKind::Pet, "needs its entry".to_owned()),
             Ok(type18::Action::PlacedActor) => built(PartKind::PlacedActor, String::new()),
+            Ok(type18::Action::Mark) => built(
+                PartKind::Action(row.action_type),
+                "the caster only (K344, guessed)".to_owned(),
+            ),
             Err(why) => Part::new(
                 PartKind::Action(row.action_type),
                 Support::Refused,

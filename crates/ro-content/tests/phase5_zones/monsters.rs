@@ -12,8 +12,12 @@ use sqlx::PgPool;
 use super::{HADDAR_LEVEL, HAGARD_LEVEL, content};
 
 const DEATH_VALLEY_LEVEL: &str = "/Game/Maps/DeathValley/L_IsleOfConquest_Revize";
-/// The monsters of a served level that have no row on purpose: seasonal, they wait for their event.
-const SEASONAL: [i32; 1] = [62005];
+/// The monsters of the ten boss points of `L_ClanDungeon`, Dragon's Lair's guessed level (K316, content 0550): Scared
+/// Rae 90027 and 90028, placed for zone 9000 with `IsLoadDB` false. No monster of a dungeon has a row yet, so
+/// they do not spawn.
+const CLAN_DUNGEON_BOSSES: [i32; 2] = [90027, 90028];
+/// The boss points of `L_ClanDungeon` (the level export).
+const CLAN_DUNGEON_BOSS_POINTS: usize = 10;
 
 /// The levels the development rows serve.
 fn served_levels(c: &Content) -> BTreeSet<String> {
@@ -54,7 +58,9 @@ async fn every_kill_target_of_a_served_zone_has_stats() {
     let mut wanted = BTreeSet::new();
     let mut missing = BTreeSet::new();
     let levels = served_levels(&c);
-    assert_eq!(levels.len(), 9 + 2 + 13, "the served levels: {levels:?}");
+    // K316 serves L_ClanDungeon for Dragon's Lair 15500; Land of Despair 15000 took L_SoloDungeon over from 16000.
+    // K349 serves L_SnowBall as the default level of the Snowball War's own zone 18501 (content 0553).
+    assert_eq!(levels.len(), 9 + 2 + 15, "the served levels: {levels:?}");
     for level in &levels {
         let points = c.spawns.for_level(level);
         for point in points.iter().filter(|p| {
@@ -76,16 +82,23 @@ async fn every_kill_target_of_a_served_zone_has_stats() {
         }
     }
     // Build 2026-12-17 brings three monsters into these levels: 62002 Snowman and 62006 Chestmunch in Dorion,
-    // 70037 Hexcaller in both castles; they need their rows too. Narungard's seasonal Santa Claus has no row on
-    // purpose: without one he does not spawn until his event (content 0301).
-    assert_eq!(missing, BTreeSet::from(SEASONAL), "no complete row");
+    // 70037 Hexcaller in both castles; they need their rows too. Narungard's boss point stands in the group of its
+    // 23:00 event since K331 (content 0552, the seed's `SEASONS`), with Ayaz Ata 62018 for the level's Santa Claus.
+    assert_eq!(
+        missing,
+        BTreeSet::from(CLAN_DUNGEON_BOSSES),
+        "no complete row"
+    );
     // vacuum guard: the field slots and bosses of the seven default levels of build 2026-12-17: Dorion
     // 353 + 2, the renewed Lunaskar 176 + 2 and Protean 189 + 2, Death Valley 92 + 15, the renewed Haddar
-    // and Hagard 131 each, Narun Tower 61 (1154); Narungard 1 and Arden Valley 7, Sevenfold's 47 field slots
+    // and Hagard 131 each, Narun Tower 61 (1154); Arden Valley 7, Sevenfold's 47 field slots
     // (content 0304; Exile Island has none) and the one boss point of the closed dungeons and arenas (Balrog
     // 21005 in L_ClanBoss_5v5, content 0311; Phase 5 Task 5b), counted in build 2026-12-04 (their levels did not
-    // change their slots in 2026-12-17, docs/tools/level-data-17.0.0.md); and kill targets of each
-    assert_eq!(slots, 1154 + 1 + 7 + 47 + 1);
+    // change their slots in 2026-12-17, docs/tools/level-data-17.0.0.md); and kill targets of each. Dorion's 30
+    // slots of the Snowmen and the Chestmunch (15 each) stand in the New Year's own group `L_Dorion/christmas`,
+    // not in the level's group: only the event brings them (Phase 7, content 0542, the seed's `SEASONS`); so does
+    // Narungard's one boss point (K331, content 0552).
+    assert_eq!(slots, 1154 - 30 + 7 + 47 + 1 + CLAN_DUNGEON_BOSS_POINTS);
     assert!(wanted.len() > 100, "{}", wanted.len());
     for npc in [52001, 40001, 60004, 70001, 70036] {
         assert!(wanted.contains(&npc), "{npc}");
@@ -126,7 +139,7 @@ const FITTED: [(i32, i32, i32); 2] = [(70009, 2579, 371), (70021, 4374, 834)];
 /// The values the generated migrations (content 9001 on; `data/official-values/monster-values.csv`)
 /// wrote over the rows: K244 (3)'s attack and defence of a monster nobody measured, and the measured ones
 /// (K238, K268). `(npc, column) -> value`.
-fn official() -> BTreeMap<(i32, String), i32> {
+pub(crate) fn official() -> BTreeMap<(i32, String), i32> {
     let file = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../data/official-values/monster-values.csv"
@@ -151,6 +164,26 @@ fn official() -> BTreeMap<(i32, String), i32> {
     assert!(written.len() > 100, "{}", written.len());
     written
 }
+/// The level, HP and MP cells of `data/official-values/monster-values.csv` that a recording observed (K238, K357).
+fn observed_cells() -> BTreeSet<(i32, String)> {
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/official-values/monster-values.csv"
+    );
+    std::fs::read_to_string(file)
+        .unwrap()
+        .lines()
+        .skip(1)
+        .filter_map(|line| {
+            let mut cells = line.splitn(5, ',');
+            let (npc, column, _value, status) =
+                (cells.next()?, cells.next()?, cells.next()?, cells.next()?);
+            (status == "observed" && ["level", "maximum_health", "maximum_mana"].contains(&column))
+                .then(|| (npc.parse().unwrap(), column.to_owned()))
+        })
+        .collect()
+}
+
 /// Rule r1a: monsters without a kill quest, the lowest r1 level of their map. Client build 2026-12-17 gives
 /// 70034 a kill quest of level 60 (`Haddar/Repeatable/RepeatableUD`): rule r1, the same 64 (content 0332).
 const NO_QUEST: [(i32, i32); 3] = [(55003, 64), (55004, 64), (84101, 64)];
@@ -182,6 +215,7 @@ async fn the_new_rows_follow_the_fill_rule() {
     let targets = kill_targets(db.pool()).await;
     let official = official();
     let written = |id: i32, column: &str| official.get(&(id, column.to_owned())).copied();
+    let recorded = observed_cells();
     let mut by_generator = 0;
     let mut observed = 0;
     for id in ROWS {
@@ -216,9 +250,24 @@ async fn the_new_rows_follow_the_fill_rule() {
         let damage = written(id, "damage").unwrap_or(damage);
         let defense = written(id, "defense").unwrap_or(defense);
         by_generator += usize::from(written(id, "damage").is_some());
-        assert_eq!(s.level.unwrap().value, level, "{id}: level");
-        assert_eq!(s.maximum_health.unwrap().value, hp, "{id}: HP");
-        assert_eq!(s.maximum_mana.unwrap().value, mp, "{id}: MP");
+        // a recording's level, HP and MP (K238, K357) or a family estimate of the HP (K355) stand in front of the
+        // rule; the values the rule derives from the level and the HP (money, experience, rates) keep the rule's
+        let stored = |column: &str, rule: i32| written(id, column).unwrap_or(rule);
+        assert_eq!(
+            s.level.unwrap().value,
+            stored("level", level),
+            "{id}: level"
+        );
+        assert_eq!(
+            s.maximum_health.unwrap().value,
+            stored("maximum_health", hp),
+            "{id}: HP"
+        );
+        assert_eq!(
+            s.maximum_mana.unwrap().value,
+            stored("maximum_mana", mp),
+            "{id}: MP"
+        );
         assert_eq!(s.damage.unwrap().value, damage, "{id}: damage");
         assert_eq!(s.defense.unwrap().value, defense, "{id}: defence");
         let r = &s.resistances;
@@ -266,17 +315,23 @@ async fn the_new_rows_follow_the_fill_rule() {
             assert!(limit.allows(level + 10), "{id}");
             assert_eq!(limit.allows(level + 11), castle, "{id}");
         }
+        // The rows of the 2026-12-26 recording (content 9009) have their level, HP and MP observed.
+        let recorded_here = ["level", "maximum_health", "maximum_mana"]
+            .iter()
+            .filter(|column| recorded.contains(&(id, (**column).to_owned())))
+            .count();
         assert_eq!(
             observed_count(s),
-            if seen.is_some() { 4 } else { 0 },
+            if seen.is_some() { 4 } else { recorded_here },
             "{id}"
         );
         observed += observed_count(s);
     }
-    assert_eq!(observed, 20);
+    // the 20 of the five observed rows, and the level, HP and MP of 22 rows of the 2026-12-26 recording
+    assert_eq!(observed, 20 + 22 * 3);
     // K244 (3) gave the attack of every row but 70021's own fit (70009's is measured)
     assert_eq!(by_generator, 53);
-    // every value has its status row with a basis, and only the 20 are observed (R-PROTO-10)
+    // every value has its status row with a basis, and only the recorded ones are observed (R-PROTO-10)
     let (rows, seen): (i64, i64) = sqlx::query_as(
         "SELECT count(*), count(*) FILTER (WHERE value_status = 'observed') \
          FROM content.npc_stat_value_status WHERE npc_id = ANY($1) AND value_basis <> ''",
@@ -285,5 +340,5 @@ async fn the_new_rows_follow_the_fill_rule() {
     .fetch_one(db.pool())
     .await
     .unwrap();
-    assert_eq!((rows, seen), (54 * 31, 20));
+    assert_eq!((rows, seen), (54 * 31, 20 + 22 * 3));
 }

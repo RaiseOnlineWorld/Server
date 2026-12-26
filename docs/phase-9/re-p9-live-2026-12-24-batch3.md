@@ -1,13 +1,13 @@
 # Phase-9 live batch 3 (2026-12-24): GM-vs-player skill RPCs, GM give-reward, skill-point wire
 
-Same live sitting (our dev server, client 17.0.0, DLL build 3794, pid 22396, in-world). Passive reads +
+Same live sitting (our dev server, client 17.0.0, DLL build 3794, in-world). Passive reads +
 Ghidra decompile of live `code_addr`s. No writes, no dev-DB writes, no player/character data.
 
 Two components matter here (resolved live):
-- **`SocialSystemNativeComponet`** (class @0x7FE8DDFCC330) — the native base of `SocialSystemComponent_C`;
+- **`SocialSystemNativeComponet`** (class) — the native base of `SocialSystemComponent_C`;
   holds the GM/admin + social command RPCs (`Server_Gm*`, `SetTargetResistances`, `ChangeDamageOverride`,
   and `Client_UpdateSkillMain`/`Type1..18`).
-- **`MMO_Native_Player`** (class @0x7FE8DDFC4560) — the player pawn; holds the per-player skill RPCs
+- **`MMO_Native_Player`** (class) — the player pawn; holds the per-player skill RPCs
   (`Client_UpdateSkillCooldownReduceOrAdd`, `AllSkillPointChangeClinet`, `SkillPointChangeClinet`,
   `FlySkillConsume`).
 
@@ -51,5 +51,5 @@ items (the "+"-button gates, reset callback codes, redistribution cost, preset a
 
 ---
 Rows ticked: P9-020 (full), P9-106 (shape; type values pending GM panel), P9-007 (wire shapes; window
-gates pending). Evidence: live `read_function_code`/`read_class` on pid 22396 (build 3794) + Ghidra
+gates pending). Evidence: live `read_function_code`/`read_class` on (build 3794) + Ghidra
 decompile. Binary addresses only; no network addresses, no player/character data, no keys.

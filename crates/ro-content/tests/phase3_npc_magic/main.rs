@@ -14,9 +14,10 @@ use std::time::Duration;
 use ro_content::{
     AiProfile, BoxMode, CastRange, CharacterClass, ClassVerdict, CmKey, ContentError, CountKey,
     DamageReaction, DropLevelLimit, EffectSlot, EntryDrop, EnumBehaviorType, EnumIdleType,
-    EnumScanType, MagicEffect, MagicId, MagicTriggerId, MechanicKey, MechanicProblem, MsKey,
-    NpcStat, PercentKey, RawAiDelay, RawAiSpeed, RawCastTime, SkillPointCategory, SkillRuleList,
-    SpawnReportLine, SpawnerClass, TagTrigerGroup, ValueStatus, load_content,
+    EnumScanType, EventSettingKey, EventSettings, MagicEffect, MagicId, MagicTriggerId,
+    MechanicKey, MechanicProblem, MsKey, NpcStat, PercentKey, RawAiDelay, RawAiSpeed, RawCastTime,
+    SkillPointCategory, SkillRuleList, SpawnReportLine, SpawnerClass, TagTrigerGroup, ValueStatus,
+    load_content,
 };
 use ro_db::PgPool;
 use ro_db::test_support::TestDb;
@@ -53,10 +54,10 @@ async fn empty() -> TestDb {
              DELETE FROM content.spawn_point_entry; \
              DELETE FROM content.spawn_point; \
              DELETE FROM content.zone_spawn_group \
-             WHERE spawn_group_code IN ('L_IsleOfConquest_Revize/level', 'L_Dorion/event_npc'); \
+             WHERE spawn_group_code IN ('L_IsleOfConquest_Revize/level', 'L_IsleOfConquest_Revize/skill_book', 'L_Dorion/event_npc'); \
              DELETE FROM content.spawn_group \
-             WHERE spawn_group_code IN ('L_IsleOfConquest_Revize/level', 'L_Dorion/event_npc'); {}",
-            ro_content::test_support::NO_PREMIUM_OVERRIDES
+             WHERE spawn_group_code IN ('L_IsleOfConquest_Revize/level', 'L_IsleOfConquest_Revize/skill_book', 'L_Dorion/event_npc'); {}",
+            ro_content::test_support::NO_IMPORTED_NAMES
         ),
     )
     .await;
@@ -317,4 +318,5 @@ mod mechanic;
 mod npc_stat;
 mod phase3_rows;
 mod spawn;
+mod spawn_channels;
 mod tables;

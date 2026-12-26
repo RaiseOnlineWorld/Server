@@ -196,7 +196,7 @@ pub async fn content() -> Content {
     let db = TestDb::pooled().await;
     sqlx::raw_sql(AssertSqlSafe(format!(
         "INSERT INTO content.build_info VALUES (1, '{BUILD}'); {}",
-        ro_content::test_support::NO_PREMIUM_OVERRIDES
+        ro_content::test_support::NO_IMPORTED_NAMES
     )))
     .execute(db.pool())
     .await

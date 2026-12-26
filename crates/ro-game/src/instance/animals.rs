@@ -50,6 +50,14 @@ impl Instance {
             return;
         };
         let player = &mut placed.player;
+        // A duel is fought on foot (Phase 7 Task 19, guessed).
+        if mount.is_some() && player.unit.combat.in_duel() {
+            tracing::debug!(
+                character_id = player.character.0,
+                "mount in a duel not ridden"
+            );
+            return;
+        }
         if let Some(item) = mount
             && !holds(player, item, now_unix_s)
         {

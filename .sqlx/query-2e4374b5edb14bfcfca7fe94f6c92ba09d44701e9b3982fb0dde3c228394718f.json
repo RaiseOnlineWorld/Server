@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account_id, counted_day, entry_count FROM game.account_dungeon_entry\n             WHERE account_id = ANY($1::int8[]) AND zone_id = $2 ORDER BY account_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account_dungeon_entry",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "counted_day",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.account_dungeon_entry",
+            "name": "counted_day"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "entry_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.account_dungeon_entry",
+            "name": "entry_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2e4374b5edb14bfcfca7fe94f6c92ba09d44701e9b3982fb0dde3c228394718f"
+}

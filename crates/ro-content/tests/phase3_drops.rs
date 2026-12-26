@@ -101,7 +101,7 @@ async fn content_db(items: &[i32]) -> TestDb {
         db.pool(),
         &format!(
             "INSERT INTO content.build_info VALUES (1, '{BUILD}'); {}",
-            ro_content::test_support::NO_PREMIUM_OVERRIDES
+            ro_content::test_support::NO_IMPORTED_NAMES
         ),
     )
     .await;

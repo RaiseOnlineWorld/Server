@@ -73,10 +73,10 @@ async fn build_mismatch_refuses_boot() {
     let db = TestDb::pooled_empty().await;
     let s = setup(&db, Mode::Development, "2099-01-01");
     let e = s.boot_given().await.err().unwrap();
-    assert_eq!(CLIENT_BUILD, "2026-12-04", "vacuum guard: catalog build");
+    assert_eq!(CLIENT_BUILD, "2026-12-23", "vacuum guard: catalog build");
     assert!(
         matches!(e, BootError::BuildMismatch { ref config, ref catalog, .. }
-            if config == "2099-01-01" && catalog == "2026-12-04"),
+            if config == "2099-01-01" && catalog == "2026-12-23"),
         "{e:?}"
     );
 }
@@ -235,7 +235,7 @@ async fn prod_boot_with_an_incomplete_import_names_the_tables_and_the_command() 
         "{e:?}"
     );
     assert!(
-        text.contains("ro-import import --build 2026-12-04"),
+        text.contains("ro-import import --build 2026-12-23"),
         "{text}"
     );
     assert!(

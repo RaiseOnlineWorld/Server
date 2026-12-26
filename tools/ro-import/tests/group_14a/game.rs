@@ -334,11 +334,12 @@ async fn characters_refuse_what_the_design_forbids() {
         );
     }
     // a zone a character stands in cannot be deleted (character_zone_id_fkey, ON DELETE RESTRICT); zone
-    // 15000 (Land of Despair) has no zone_map row, so only the character holds it
+    // 16000 (the old number of L_SoloDungeon) has no zone_map row since K316 (content 0550), so only the
+    // character holds it
     assert_eq!(
         one(
             pool,
-            "UPDATE game.character SET zone_id = 15000 WHERE name = 'Hero_1'".to_owned()
+            "UPDATE game.character SET zone_id = 16000 WHERE name = 'Hero_1'".to_owned()
         )
         .await,
         Ok(())
@@ -346,7 +347,7 @@ async fn characters_refuse_what_the_design_forbids() {
     assert_eq!(
         violated(
             pool,
-            "DELETE FROM content.zone_definition WHERE zone_id = 15000"
+            "DELETE FROM content.zone_definition WHERE zone_id = 16000"
         )
         .await
         .as_deref(),

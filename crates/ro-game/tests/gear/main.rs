@@ -28,6 +28,7 @@ mod zone_join;
 mod awake;
 mod entry;
 mod flow;
+mod held_titles;
 mod low_hp;
 mod official;
 mod runes;

@@ -9,7 +9,7 @@ Mapping: [`../mapping/event_state.toml`](../mapping/event_state.toml). Group ove
 | Table status | guessed (typed columns from CDWOptions and SevenFoldOptions (verified); the data keys are this design (guessed)) |
 | Approval | approved 2026-12-07 (K64); recorded in `_approvals.md` |
 | Extractor | none |
-| Rows | written by the server; one row per event and scope (Castle Defense War, Sevenfold today) |
+| Rows | written by the server; one row per event and scope (Castle Defense War, Sevenfold; bonus events since Phase 7 Task 24: `state` 0, `data` = `{"percent": n}`, the rate of the last start there) |
 | Depends on | content.event_definition; 14f content.zone_definition |
 
 ## 1. Sources
@@ -34,7 +34,7 @@ Which source wins: the level export and the blueprint bytecode decide structure 
 | New name | Original | Type | Meaning (Rise definition) | Unit | Enum | Null | Status | Basis / note |
 |---|---|---|---|---|---|---|---|---|
 | `event_id` | — | integer | Event | — | — | no | guessed | server: new |
-| `zone_id` | — | integer | Zone the state belongs to | — | — | no | guessed | server: new |
+| `zone_id` | — | integer | Zone the state belongs to; NULL = the whole server (K289, game migration 0542: the former 0 had no zone row): the bonus rate of an event everywhere and the run memory of an attached event of no zone (P9-281) | — | — | yes | guessed | server: new |
 | `channel_number` | — | smallint | Channel; 0 = the whole zone (Server_RegisterCDWTaxPrice takes a ChannelId) | — | — | no | guessed | server: new |
 | `state` | `EventState` | smallint | Module state (ECastleDefenseWarStatement or ESevenFoldState); the enum is chosen by the event module | — | — | no | verified | SevenFoldOptions.EventState; CDW status update enum unresolved: ECastleDefenseWarStatement or ESevenFoldState, chosen by the module |
 | `next_state_change_at` | `dtNextStateChange` | timestamptz | When the state changes next (also CDW NextDate) | — | — | yes | verified | DateTime |
@@ -66,9 +66,9 @@ None.
 
 | Object | Name | Definition | Reason |
 |---|---|---|---|
-| Primary key | event_state_pkey | (event_id, zone_id, channel_number) |  |
+| Unique | event_state_event_id_zone_id_channel_number_key | UNIQUE NULLS NOT DISTINCT (event_id, zone_id, channel_number) | one row per event, zone and channel, the whole server (NULL) counted once; it replaced the primary key event_state_pkey when zone_id became nullable (K289, game 0542) |
 | Foreign key | event_state_event_id_fkey | → content.event_definition ON DELETE RESTRICT |  |
-| Foreign key | event_state_zone_id_fkey | zone_id → content.zone_definition ON DELETE RESTRICT | 14f (negative provisional ids allowed there); created by the cross-group migration game 0010 (ruling P64) |
+| Foreign key | event_state_zone_id_fkey | zone_id → content.zone_definition ON DELETE RESTRICT | 14f (negative provisional ids allowed there); created by the cross-group migration game 0010 (ruling P64); holds only for a set zone (K289) |
 | Check | event_state_gold_balance_check | gold_balance IS NULL OR gold_balance >= 0 |  |
 | Check | event_state_data_check | jsonb_typeof(data) = 'object' |  |
 | Index | event_state_zone_id_idx | (zone_id) | N-28; game 0010 (P64) |
@@ -80,12 +80,14 @@ Every column is NOT NULL unless the table in section 2 says otherwise.
 | # | Decision | Reason | Source |
 |---|---|---|---|
 | 1 | One generic table with the shared owner columns typed | castle and Sevenfold both have owner, next change and state; money is typed bigint (R-RUST-3), small settings in data | SDK |
+| 2 | `gold_balance` of the castle is written only relatively: the director adds the share of the tax (at most once a minute, up to the cap), the leader's withdrawal subtracts inside the item transaction that gives the gold. Both name `owner_clan_id` in their condition | an absolute write would bring back gold that was withdrawn meanwhile (Phase 7 Task 23b) | design |
+| 3 | A change of the owner leaves `gold_balance` as it is: the gold belongs to the castle | guessed; asked with Phase 7 Task 23b | design |
 
 ## 5. Open questions
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | MaxTaxGoldBalanceValue: a cap of the balance? (meaning from the name) | Phase 7 | observation |
+| 1 | MaxTaxGoldBalanceValue: a cap of the balance? (meaning from the name; RE 7-18 reads it so too). Our cap is the setting `castle_war.maximum_tax_balance`, none today | the shown value | observation |
 
 ## 6. Verification
 

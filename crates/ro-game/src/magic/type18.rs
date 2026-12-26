@@ -39,7 +39,10 @@
 //! - **2 and 3, a mount and a pet** (Phase 4 Task 13, [`crate::animal::ride`]): the caster's living
 //!   registered entry of the skill is ridden or summoned, or ended when it is out; a caster without
 //!   such an entry is refused ([`EffectRefusal::NoAnimal`]).
-//! - Refused: **10**, the monster summon (which monsters is in no table); **255** (open).
+//! - **255, `Mark the Weakling`** (K344, guessed): the enemy player with the lowest physical defence within 20 m is
+//!   marked for the caster alone (s2c 0x19 of the effecting phase with it as the target; the party record is not
+//!   known).
+//! - Refused: **10**, the monster summon (which monsters is in no table).
 
 use std::time::{Duration, Instant};
 
@@ -68,6 +71,10 @@ pub const ACTION_EMOTE: i32 = 4;
 pub const ACTION_DASH: i32 = 5;
 /// `action_type` 10: a monster summon.
 pub const ACTION_MONSTER_SUMMON: i32 = 10;
+/// `action_type` 255: `Mark the Weakling` (K344).
+pub const ACTION_MARK: i32 = 255;
+/// How far `Mark the Weakling` looks, cm: its text, "in 20m radius" (MAGIC 30161359; the row's `radious` is 0).
+pub const MARK_RADIUS_CM: f32 = 2_000.0;
 
 /// The most placed actors one caster keeps alive at once. Source: HDKO's live cap of a caster's
 /// summons (`kMonsterSummonMaxLivePerCasterDefault` = 5, `hdko/game/common/constants/Core.h:1601`,
@@ -111,6 +118,8 @@ pub enum Action {
     Mount,
     /// 3: a pet.
     Pet,
+    /// 255: `Mark the Weakling` (K344).
+    Mark,
 }
 
 impl Action {
@@ -126,6 +135,7 @@ impl Action {
             ACTION_MOUNT => Ok(Self::Mount),
             ACTION_PET => Ok(Self::Pet),
             ACTION_MONSTER_SUMMON => Err(Unbuilt::Summon),
+            ACTION_MARK => Ok(Self::Mark),
             _ => Err(Unbuilt::OpenAction),
         }
     }
@@ -443,6 +453,29 @@ pub fn effects(
                     shape,
                     yaw_deg: caster.unit.yaw_deg,
                 },
+            }])
+        }
+        Action::Mark => {
+            // K344 (guessed): the enemy player with the lowest physical defence within the skill's 20 m, the
+            // lower arena order first among equals; the mark is shown to the caster alone.
+            let UnitRef::Player(id) = caster.who else {
+                return Err(EffectRefusal::TargetGone);
+            };
+            let weakest = super::area::enemy_players_within(caster, MARK_RADIUS_CM, view)
+                .into_iter()
+                .filter_map(|unit| match unit {
+                    UnitRef::Player(p) => view
+                        .player(p)
+                        .map(|placed| (placed.player.combat.defense, unit)),
+                    _ => None,
+                })
+                .min()
+                .map(|(_, unit)| unit)
+                .ok_or(EffectRefusal::TargetGone)?;
+            Ok(vec![Effect::MarkTarget {
+                caster: id,
+                magic: def.base.magic_id,
+                target: weakest,
             }])
         }
         Action::Dash => Ok(

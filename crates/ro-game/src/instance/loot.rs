@@ -246,7 +246,12 @@ impl Instance {
         let drop_npc = DropNpc {
             npc: template,
             level,
-            money: stat.money_amount().unwrap_or(0),
+            // At the percent of a dungeon's difficulty (Phase 7 Task 11a).
+            money: i32::try_from(super::dungeon::at_percent(
+                i64::from(stat.money_amount().unwrap_or(0)),
+                self.dungeon_percents().1,
+            ))
+            .unwrap_or(i32::MAX),
             maximum_gold_drop_level: stat
                 .maximum_gold_drop_level
                 .map_or(DropLevelLimit::Unlimited, |l| l.value),

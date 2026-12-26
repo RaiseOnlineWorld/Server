@@ -25,7 +25,7 @@ struct ChanceFile {
 }
 
 /// The tracked files, by build.
-const FILES: [ChanceFile; 2] = [
+const FILES: [ChanceFile; 3] = [
     ChanceFile {
         build: "2026-12-04",
         name: "data/official-values/drop-chances.csv",
@@ -33,6 +33,13 @@ const FILES: [ChanceFile; 2] = [
     },
     ChanceFile {
         build: "2026-12-17",
+        name: "data/official-values/build-2026-12-17/drop-chances.csv",
+        text: include_str!("../../../../data/official-values/build-2026-12-17/drop-chances.csv"),
+    },
+    // 17.0.1: the display lists equal those of 17.0.0 except monster 70037 (RATE_INFO_MONSTER rows 4013 and 4014
+    // gone; no chance names it), so the numbers of the slots are the same (docs/phase-9/build-17.0.1-comparison.md).
+    ChanceFile {
+        build: "2026-12-23",
         name: "data/official-values/build-2026-12-17/drop-chances.csv",
         text: include_str!("../../../../data/official-values/build-2026-12-17/drop-chances.csv"),
     },
@@ -308,6 +315,16 @@ mod tests {
         // vacuum guard: both files are read whole
         assert!(newer.0.len() > 100, "{}", newer.0.len());
         assert_ne!(older, newer);
+    }
+
+    /// The lists of 17.0.1 (2026-12-23) are those of 17.0.0 but for monster 70037, which lost two rows that no
+    /// chance names (`docs/phase-9/build-17.0.1-comparison.md`): the build reads the file of 2026-12-17.
+    #[test]
+    fn the_lists_of_2026_12_23_take_the_chances_of_2026_12_17() {
+        let newer = OfficialChances::for_build(NEWER).unwrap();
+        let latest = OfficialChances::for_build("2026-12-23").unwrap();
+        assert_eq!(latest, newer);
+        assert!(latest.0.len() > 100, "{}", latest.0.len());
     }
 
     /// A build without its own file gets no chances of another one.

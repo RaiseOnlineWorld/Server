@@ -253,15 +253,18 @@ pub(crate) fn combat_window(content: &Content) -> Duration {
     Duration::from_millis(u64::from(window))
 }
 
-/// The town points of `player`'s nation in the instance's level that have ground under them
-/// ([`TownPoint::on_ground`]; empty without a zone or a point).
+/// The town points of `player`'s nation and level in the instance's level that have ground under them
+/// ([`TownPoint::on_ground`]; empty without a zone or a point): below the castle town's `PlayerLevelCap` the
+/// nation's camp (K343, `ZoneTable::town_points_at`).
 pub(crate) fn points_of(instance: &Instance, player: &Player) -> Vec<TownPoint> {
     instance
         .zone()
         .map(|zone| {
             let content = instance.content();
             floor::landing_disks(
-                content.zones.town_points(&zone.level_path, player.nation),
+                content
+                    .zones
+                    .town_points_at(&zone.level_path, player.nation, player.level),
                 content,
             )
         })

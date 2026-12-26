@@ -1,0 +1,96 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.character_id, c.arrived_at IS NOT NULL AS \"arrived!\", c.entry_charge, c.charge_day,\n                  c.charge_item_id, c.charge_item_count, p.account_id\n           FROM game.character_event_room AS c\n           JOIN game.character AS p ON p.character_id = c.character_id\n           WHERE c.event_room_run_id = $1\n             AND NOT (c.character_id = ANY($2::int8[]) AND c.arrived_at IS NOT NULL)\n           ORDER BY c.character_id FOR UPDATE OF c",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_room",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "arrived!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "entry_charge",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_room",
+            "name": "entry_charge"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "charge_day",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_room",
+            "name": "charge_day"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "charge_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_room",
+            "name": "charge_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "charge_item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_room",
+            "name": "charge_item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "account_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "b26a6c371010658a798e16304bbc2492a7c977e46537c0eb58695d4b90083f23"
+}

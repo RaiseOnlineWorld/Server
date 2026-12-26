@@ -64,6 +64,32 @@ fn a_stop_names_the_line() {
     assert!(matches!(failure.line, Some(2..=4)), "{failure:?}");
 }
 
+/// Steps, not time, end a script (R-ARCH-8): the same endless script on a clock that stands still
+/// stops at the same step and in the same line, in the same VM and in a fresh one (plan T4 step 2).
+#[test]
+fn the_same_script_stops_at_the_same_step() {
+    let source = "local x = 1\nwhile true do\n  x += 1\nend";
+    let first_vm = vm(&[]);
+    let (first, first_result) = run(&first_vm, source);
+    let first_failure = first_result.unwrap_err();
+    assert_eq!(first_failure.kind, FailureKind::Timeout);
+    let stop = first.stop.unwrap();
+    assert_eq!(stop.reason, StopReason::Steps);
+    assert!(stop.line.is_some(), "vacuum guard: the stop names a line");
+    assert_eq!(
+        first.steps, BUDGET.steps,
+        "vacuum guard: the run used its steps"
+    );
+
+    let (again, again_result) = run(&first_vm, source);
+    assert_eq!(again, first, "the same VM, a second run");
+    assert_eq!(again_result.unwrap_err(), first_failure);
+
+    let (fresh, fresh_result) = run(&vm(&[]), source);
+    assert_eq!(fresh, first, "a fresh VM");
+    assert_eq!(fresh_result.unwrap_err(), first_failure);
+}
+
 #[test]
 fn garbage_of_many_runs_stays_far_below_the_limit() {
     let vm = vm(&[]);

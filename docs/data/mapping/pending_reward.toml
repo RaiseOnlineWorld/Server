@@ -1,0 +1,114 @@
+target = "game.pending_reward"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new. The client has no mailbox and no RPC for a waiting reward; the item columns are the fields of its InventorySlotInfo (Phase 7 plan P1)"
+origin = "none (no Rise struct)"
+
+[[column]]
+target = "pending_reward_id"
+ty = "bigint"
+note = "Surrogate key (identity)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "Who gets it (foreign key to game.character)"
+
+[[column]]
+target = "source_kind"
+ty = "text"
+note = "What it is for: 'event_room' (the end of a room), 'event_run' (an occurrence without rooms), 'lucky_draw', 'lucky_draw_refund', 'ranking', 'bingo', 'collection_race' or 'entry_key' (the key of an entry that was not used)"
+
+[[column]]
+target = "source_id"
+ty = "bigint"
+note = "The number of that thing: event_room_run_id for 'event_room' and 'entry_key', event_run_id for 'event_run' and the lucky draw, ranking_period_id for 'ranking'"
+
+[[column]]
+target = "line_number"
+ty = "smallint"
+note = "The line of the reward, from 1"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+nullable = true
+note = "Item of the line (content.item, checked when it is delivered, no database key); NULL for an amount"
+
+[[column]]
+target = "item_count"
+ty = "integer"
+nullable = true
+note = "Pieces; never more than one slot holds"
+
+[[column]]
+target = "item_duration"
+ty = "integer"
+nullable = true
+original = "Duration"
+note = "Duration the created item gets"
+
+[[column]]
+target = "remaining_rental_time"
+ty = "integer"
+nullable = true
+original = "RemainingRentalTime"
+note = "Rental time the created item gets, as the reward row holds it"
+
+[[column]]
+target = "expiration_time"
+ty = "integer"
+nullable = true
+original = "ExpirationTime"
+note = "0 = never, below 10,000,000 = minutes after the delivery, else Unix seconds"
+
+[[column]]
+target = "item_flag"
+ty = "smallint"
+nullable = true
+original = "bFlag"
+enum = "ItemFlag"
+note = "Binding and trade restriction the created item gets"
+
+[[column]]
+target = "gold"
+ty = "bigint"
+nullable = true
+note = "Gold of the line"
+
+[[column]]
+target = "experience"
+ty = "bigint"
+nullable = true
+note = "Experience of the line"
+
+[[column]]
+target = "loyalty"
+ty = "bigint"
+nullable = true
+note = "Battle points of the line; they raise the total and the season's points"
+
+[[column]]
+target = "action_points"
+ty = "bigint"
+nullable = true
+note = "Action points of the line"
+
+[[column]]
+target = "created_at"
+ty = "timestamptz"
+note = "When the reward was written, together with its claim"
+
+[[column]]
+target = "delivered_at"
+ty = "timestamptz"
+nullable = true
+note = "When the character got it; NULL = waits"
+
+[[column]]
+target = "held_until"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "a player without a connection has until then to come back for it; NULL = free (K240 (1))"

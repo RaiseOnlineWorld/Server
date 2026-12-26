@@ -1,7 +1,7 @@
 //! The way of one quest: accept, do, turn in, be paid, relog, and be refused a second pay.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use jiff::Timestamp;
@@ -15,11 +15,11 @@ use ro_game::party::{PartyCause, PartyId, PartyInput, PartyMember, PartyUpdate, 
 use ro_game::player::Player;
 use ro_game::quest::QuestRpc;
 use ro_game::quest::progress::Victim;
-use ro_game::quest::rules::expires_at;
+use ro_game::quest::rules::{AcceptPlace, QuestSettings, can_accept, expires_at};
 use ro_game::server_zone::ServerZone;
 use ro_protocol::enums::EQuestAreaType;
 use ro_script::ScriptDesk;
-use ro_util::{CharacterId, ItemId, ZoneId};
+use ro_util::{CharacterId, Clock, ItemId, ZoneId};
 
 use crate::content::{GIVER, RECEIVER};
 use crate::player::{Stay, Who};
@@ -322,17 +322,32 @@ pub async fn finish_once(
     };
     let mut s = Stay::new(content, scripts, &who).await?;
 
+    // The instance's own lines of the accept: what it refused, for the message below.
+    let lines = Lines::default();
+    let guard = lines.install();
     accept(&mut s, quest);
     let taken = s.until(|player| is_accepted(player, quest)).await;
+    drop(guard);
     check(taken, || {
         let player = s.player();
+        // The rule's own answer, so that a refusal names its reason.
+        let place = AcceptPlace { npc: GIVER, zone };
+        let rule = can_accept(
+            player,
+            quest,
+            &place,
+            &content.quests,
+            &QuestSettings::default(),
+            Timestamp::from_millisecond(s.clock.unix_millis()).unwrap(),
+        );
         format!(
-            "not accepted (level {}, nation {:?}, class {:?}, a transaction waits: {}, finished: {})",
+            "not accepted (level {}, nation {:?}, class {:?}, a transaction waits: {}, finished: {}, the rules: {rule:?}; the instance: {})",
             player.level,
             player.nation,
             player.class,
             player.has_pending_txn(),
             player.quests.has_finished(quest),
+            lines.quest_lines(),
         )
     })?;
     let (index, rewards) = rewards_for(quest, family);
@@ -469,4 +484,48 @@ pub async fn cannot_be_finished(
     let is_open = is_accepted(s.player(), quest) && !has_completed(s.player(), quest);
     let is_same = Wealth::of(s.player(), content) == before;
     check(is_open && is_same, || "it was turned in".to_owned())
+}
+
+/// The log lines of the instance while a [`Lines::install`] guard lives (the test runs its tasks on this thread).
+#[derive(Clone, Default)]
+struct Lines(Arc<Mutex<Vec<u8>>>);
+
+impl Lines {
+    fn install(&self) -> tracing::subscriber::DefaultGuard {
+        let writer = self.clone();
+        let subscriber = tracing_subscriber::fmt()
+            .with_writer(move || writer.clone())
+            .with_ansi(false)
+            .with_max_level(tracing::Level::DEBUG)
+            .finish();
+        tracing::subscriber::set_default(subscriber)
+    }
+
+    /// The first four lines that name a quest, an NPC or a script (the script host's own report of a failed
+    /// call names its file, line and reason), one line each.
+    fn quest_lines(&self) -> String {
+        let text = String::from_utf8_lossy(&self.0.lock().unwrap()).into_owned();
+        let lines: Vec<&str> = text
+            .lines()
+            .filter(|line| {
+                line.contains("quest")
+                    || line.contains("npc")
+                    || line.contains("NPC")
+                    || line.contains("script")
+            })
+            .take(4)
+            .collect();
+        lines.join(" | ")
+    }
+}
+
+impl std::io::Write for Lines {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(buf);
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
 }

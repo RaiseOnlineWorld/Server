@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.event_run\n             SET ends_at = TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond',\n                 updated_at = TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'\n             WHERE event_run_id = $1 AND ended_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d2f6122838371d60bfad67b99f85f5490338595c66f764e90021defe1bd6cf0d"
+}

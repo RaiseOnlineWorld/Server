@@ -1,6 +1,6 @@
 //! What this server does when a player uses an item: through a skill, or outside the magic engine (the
-//! assistant's hours, a chest, a coupon, a character service, an upgrade scroll). Every answer is the one
-//! of the function that carries the use out.
+//! assistant's hours, a chest, a coupon, a character service, an upgrade scroll or booster, a rune stone,
+//! the skill transfer). Every answer is the one of the function that carries the use out.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -9,7 +9,7 @@ use ro_protocol::facts;
 use ro_util::ItemId;
 
 use crate::character_service::plan::coupon_kind;
-use crate::character_service::{NAME_SCROLL, NATION_SCROLL, RACE_SCROLL};
+use crate::character_service::{NAME_SCROLL, NATION_SCROLL, RACE_SCROLL, SKILL_SCROLL};
 use crate::equipment::rules::kind_of;
 use crate::helper::item::time_of;
 use crate::progression::points::RESET_ITEM;
@@ -35,6 +35,15 @@ pub enum ItemUse {
     BagExpansion,
     /// The anvil takes it as a scroll.
     UpgradeScroll,
+    /// The anvil takes it as a booster beside a scroll (`upgrade::anvil`: the Arcana Scroll, the Lucky
+    /// Charm and the two guaranteed scrolls).
+    UpgradeBooster,
+    /// The rune socket service spends it (`ro_content::rune::rune_stone`: a rune stone, a tome, a slot
+    /// scroll; tcp 0x40).
+    RuneStone,
+    /// The skill transfer after a change of nation spends it (the Skill Recovery Scroll, K232 (1),
+    /// `Server_CharacterSkillTransferRequest`).
+    SkillTransfer,
     /// It gives a costume its rune.
     CostumeRune,
     /// The recovery service turns it back.
@@ -56,6 +65,9 @@ impl ItemUse {
             Self::PointReset => "point reset",
             Self::BagExpansion => "bag expansion",
             Self::UpgradeScroll => "upgrade scroll",
+            Self::UpgradeBooster => "upgrade booster",
+            Self::RuneStone => "rune socket",
+            Self::SkillTransfer => "skill transfer",
             Self::CostumeRune => "costume rune",
             Self::Recovery => "item recovery",
             Self::Worn => "worn",
@@ -118,6 +130,12 @@ pub fn item_uses(content: &Content, skills: &SkillsOfItems, def: &ItemDef) -> Ve
         facts::UDP_BAG_MATERIAL_EXPANSION_ITEM,
         facts::UDP_BAG_CRAFTED_EXPANSION_ITEM,
     ];
+    let boosters = [
+        facts::UDP_UPGRADE_ITEM_ARCANA_SCROLL,
+        facts::UDP_UPGRADE_ITEM_LUCKY_CHARM,
+        facts::UDP_UPGRADE_ITEM_GUARANTEED_SCROLL,
+        facts::UDP_UPGRADE_ITEM_GUARANTEED_REFINED_SCROLL,
+    ];
     let services = &content.item_services;
     for (holds, use_) in [
         (content.chests.lots(item).is_some(), ItemUse::Chest),
@@ -126,9 +144,18 @@ pub fn item_uses(content: &Content, skills: &SkillsOfItems, def: &ItemDef) -> Ve
             [NAME_SCROLL, NATION_SCROLL, RACE_SCROLL].contains(&item),
             ItemUse::CharacterService,
         ),
+        (item == SKILL_SCROLL, ItemUse::SkillTransfer),
         (item == RESET_ITEM, ItemUse::PointReset),
         (bags.contains(&i64::from(item.0)), ItemUse::BagExpansion),
         (skills.scrolls.contains(&item), ItemUse::UpgradeScroll),
+        (
+            boosters.contains(&i64::from(item.0)) && !skills.scrolls.contains(&item),
+            ItemUse::UpgradeBooster,
+        ),
+        (
+            ro_content::rune::rune_stone(item).is_some(),
+            ItemUse::RuneStone,
+        ),
         (services.costume_rune(item).is_some(), ItemUse::CostumeRune),
         (services.recovery_of(item).is_some(), ItemUse::Recovery),
         (kind_of(def).is_ok(), ItemUse::Worn),

@@ -22,15 +22,18 @@ use super::dynamic_actors::DynamicActors;
 use super::level_actors::{LevelActors, PlacedForm};
 use super::remote_actors::{RemotePawns, update_every_ticks};
 use super::str_eq;
+use crate::event::castle_war::owner::CastleOwner;
 use crate::instance::ActorIdRange;
 use crate::unit::LevelActorIndex;
+use crate::world::ranking::service::KingHolders;
 use crate::world::{ChannelListUpdate, ChannelNo, wire_zone_number};
 use glam::Vec3;
+use ro_content::KingTitleId;
 use ro_net_ue::netguid::{Load, NetGuidError, NetworkChecksum, ObjectPath};
 use ro_net_ue::replication::ChangeVersions;
 use ro_net_ue::{NetGuid, NetGuidCache};
 use ro_protocol::enums::ENetRole;
-use ro_protocol::rep::Replicated;
+use ro_protocol::rep::{Rep, Replicated};
 use ro_protocol::tables::ClassInfo;
 use ro_protocol::udp::{SocialGameStateCRep, WorldSettingsRep};
 use ro_protocol::ue::{Name, ObjectRef};
@@ -165,6 +168,8 @@ pub struct ZoneNet {
     pub(crate) dynamic: DynamicActors,
     /// The quest assets the instance's players were told of (Phase 5 Task 9a).
     pub(crate) quest_assets: crate::quest::wire::QuestAssets,
+    /// The running events of the server, as the director last told them (Phase 7 Task 5).
+    pub(crate) event_status: std::sync::Arc<Vec<crate::event::message::StatusLine>>,
     /// The actor ids of the NPCs the instance spawns (K148).
     spawned_actor_ids: ActorIdRange,
     /// The instance's ticks per second, for the classes' update periods.
@@ -212,6 +217,16 @@ impl ZoneNet {
     /// The actor name of a placed level actor (`content.map_replicated_actor`), for logs and tests.
     pub fn level_actor_name(&self, index: LevelActorIndex) -> Option<&str> {
         self.level_actors.get(index.get()).map(|a| a.name.as_str())
+    }
+
+    /// The NetGUID of the placed level actor `name`: the one the client names it by, a dynamic one where the build
+    /// spawns its NPCs (fact `udp.npc.placed_is_spawned`, client 17.0.0). For tools and tests.
+    pub fn level_actor_guid(&self, name: &str) -> Option<NetGuid> {
+        self.level_actors
+            .actors()
+            .iter()
+            .find(|actor| actor.name == name)
+            .map(|actor| actor.guid)
     }
 
     /// The class name and position of the placed level actor `index`, if it has a position.
@@ -420,6 +435,7 @@ impl ZoneNet {
             remote: RemotePawns::default(),
             dynamic: DynamicActors::default(),
             quest_assets: crate::quest::wire::QuestAssets::default(),
+            event_status: std::sync::Arc::default(),
             spawned_actor_ids,
             tick_hz,
             start: now,
@@ -484,6 +500,101 @@ impl ZoneNet {
             return;
         }
         field.set(value);
+    }
+
+    /// Apply phase: who holds the titles of the kings (Phase 7 Task 26): the king of each nation, then the list of its
+    /// 16 titles in the client's order. A field nobody was ever named in keeps its class default, 0. The tax beside the
+    /// king is not sent: it is not known what the client does with it.
+    pub(crate) fn set_kings(&mut self, holders: &KingHolders) {
+        let rep = &mut self.game_state.rep;
+        let set = |field: &mut Rep<i32>, holder: i32| {
+            if holder != 0 || field.value().is_some() {
+                field.set(holder);
+            }
+        };
+        let [lunaskar, ..] = holders.lunaskar;
+        let [protean, ..] = holders.protean;
+        set(
+            &mut rep.king_system_info_lunaskar_king_system_details_character_id,
+            lunaskar,
+        );
+        set(
+            &mut rep.king_system_info_protean_king_system_details_character_id,
+            protean,
+        );
+        let places: [(
+            &[i32; KingTitleId::COUNT],
+            [&mut Rep<i32>; KingTitleId::COUNT],
+        ); 2] = [
+            (
+                &holders.lunaskar,
+                [
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_king,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_queen,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_prince,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_general,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_warlord,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_archmage,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_healer,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_guard_captain,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_bounty_hunter,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_gatherer,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_crafter,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_gambler,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_trader,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_greedy,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_scholar,
+                    &mut rep.king_title_owner_info_lunaskar_title_data_title_foolish,
+                ],
+            ),
+            (
+                &holders.protean,
+                [
+                    &mut rep.king_title_owner_info_protean_title_data_title_king,
+                    &mut rep.king_title_owner_info_protean_title_data_title_queen,
+                    &mut rep.king_title_owner_info_protean_title_data_title_prince,
+                    &mut rep.king_title_owner_info_protean_title_data_title_general,
+                    &mut rep.king_title_owner_info_protean_title_data_title_warlord,
+                    &mut rep.king_title_owner_info_protean_title_data_title_archmage,
+                    &mut rep.king_title_owner_info_protean_title_data_title_healer,
+                    &mut rep.king_title_owner_info_protean_title_data_title_guard_captain,
+                    &mut rep.king_title_owner_info_protean_title_data_title_bounty_hunter,
+                    &mut rep.king_title_owner_info_protean_title_data_title_gatherer,
+                    &mut rep.king_title_owner_info_protean_title_data_title_crafter,
+                    &mut rep.king_title_owner_info_protean_title_data_title_gambler,
+                    &mut rep.king_title_owner_info_protean_title_data_title_trader,
+                    &mut rep.king_title_owner_info_protean_title_data_title_greedy,
+                    &mut rep.king_title_owner_info_protean_title_data_title_scholar,
+                    &mut rep.king_title_owner_info_protean_title_data_title_foolish,
+                ],
+            ),
+        ];
+        for (numbers, fields) in places {
+            for (field, holder) in fields.into_iter().zip(numbers) {
+                set(field, *holder);
+            }
+        }
+    }
+
+    /// Apply phase: who holds the castle (Phase 7 Task 26, [`CastleOwner`]): `CDWOptions.OwnerClanId` and
+    /// `CDWOptions.OwnerClanAllianceID`, and the same clan and alliance in `m_iHearthOfCrystalOwnerClan` and
+    /// `m_iHearthOfCrystalOwnerClanAlliance`, the holder of the castle's "Hearth of the Castle" monument (inferred,
+    /// `docs/phase-4/re-p7r2-hearth-of-crystal.md`: the name pairs with `OwnHearthOfCastleCrystal`; the client has
+    /// no setter, the server writes the member and it replicates). A field that was never set keeps its class
+    /// default, 0; the tax fields beside them are not sent (Task 23b).
+    pub(crate) fn set_castle(&mut self, owner: CastleOwner) {
+        let rep = &mut self.game_state.rep;
+        let (clan, alliance) = owner.wire();
+        for (field, value) in [
+            (&mut rep.cdw_options_owner_clan_id, clan),
+            (&mut rep.cdw_options_owner_clan_alliance_id, alliance),
+            (&mut rep.m_i_hearth_of_crystal_owner_clan, clan),
+            (&mut rep.m_i_hearth_of_crystal_owner_clan_alliance, alliance),
+        ] {
+            if value != 0 || field.value().is_some() {
+                field.set(value);
+            }
+        }
     }
 
     /// This channel (Task 28).

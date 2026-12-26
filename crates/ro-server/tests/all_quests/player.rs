@@ -83,7 +83,6 @@ pub struct Stay {
     account: AccountRow,
     world: WorldHandle,
     inbound: mpsc::Sender<InstanceInput>,
-    level_path: String,
     now: Option<(AdmissionId, PlayerId)>,
     /// The client end of the connection, which must stay open.
     client: Option<DuplexStream>,
@@ -146,8 +145,9 @@ fn start_items(who: &Who<'_>, content: &Content) -> Result<Vec<StartItem>, Strin
         .collect()
 }
 
-/// A level with the two NPCs alone, as the zone `zone`. Which level the character stands in changes nothing
-/// for a quest but its zone and the quest areas, and the server reads both from the content.
+/// A level with the two NPCs alone, as the zone `zone`: its own default level, whose quest areas the instance reads
+/// (Phase 4 audit C-7: the level the instance runs), with Dorion's other parts. Which level the character stands in
+/// changes nothing else for a quest.
 fn setup(content: &Content, zone: ZoneId) -> ZoneSetup {
     let ids = |first, last| ActorIdRange { first, last };
     let (placed, spawned) = (ids(1, 999), ids(20_000, 29_999));
@@ -171,8 +171,13 @@ fn setup(content: &Content, zone: ZoneId) -> ZoneSetup {
         },
         seed: Some(content.npcs.init_seed(npc).unwrap().clone()),
     };
+    let level_path = content
+        .zones
+        .default_level(zone)
+        .map_or_else(|| base.level_path.clone(), |level| level.level_path.clone());
     ZoneSetup {
         zone,
+        level_path,
         level_actors: vec![
             npc(GIVER_NAME, GIVER, PLACE + Vec3::X * 300.0),
             npc(RECEIVER_NAME, RECEIVER, PLACE - Vec3::X * 300.0),
@@ -366,7 +371,6 @@ impl Stay {
             channel: 1,
         };
         let setup = setup(content, who.zone);
-        let level_path = setup.level_path.clone();
         let mut instance = Instance::new(InstanceId(1), def, deps, rx);
         instance.set_zone(setup).unwrap();
         instance.follow_quest_scripts(scripts.host().map_err(text)?);
@@ -410,7 +414,6 @@ impl Stay {
             account,
             world,
             inbound,
-            level_path,
             now: None,
             client: None,
         };
@@ -532,15 +535,20 @@ impl Stay {
         by_names(&[package, name])
     }
 
-    /// The NPC [`GIVER`] or [`RECEIVER`] as the client names it.
+    /// The NPC [`GIVER`] or [`RECEIVER`] as the client names it: by its NetGUID, which is a dynamic one where the
+    /// build spawns its NPCs (client 17.0.0, the served build since K272 (2)), so no path names it.
     pub fn npc(&self, npc: NpcId) -> ObjectRef {
-        let level = self.level_path.rsplit('/').next().unwrap();
         let name = if npc == GIVER {
             GIVER_NAME
         } else {
             RECEIVER_NAME
         };
-        by_names(&[&self.level_path, level, "PersistentLevel", name])
+        let guid = self
+            .instance
+            .zone()
+            .and_then(|zone| zone.level_actor_guid(name))
+            .expect("the NPC stands in the level");
+        ObjectRef::new(guid.0)
     }
 
     /// The stored row of `quest`.

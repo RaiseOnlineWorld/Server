@@ -1,0 +1,1152 @@
+#![allow(
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "test code"
+)]
+
+use std::sync::Mutex;
+
+use ro_content::king_title::KingTitleRow;
+use ro_content::test_support::ContentBuilder;
+use ro_db::StoredScore;
+use ro_db::moderation::{PunishmentOwner, PunishmentRow};
+use ro_db::{
+    Appearance, KingNote, MORPH_ARRAY_LEN, PastKing, StoredCandidate, StoredElection,
+    StoredElectionTimes, StoredVote,
+};
+use ro_protocol::enums::EPunishmentTypes;
+use ro_util::{AccountId, ClientBuild, ManualClock};
+
+use super::super::clans::{ClanFuture, RankedClan};
+use super::super::election::LONGEST_NOTE_CHARS;
+use super::super::ledger::RankingFuture;
+use super::*;
+
+const HERO: CharacterId = CharacterId(1);
+const RIVAL: CharacterId = CharacterId(2);
+const HALL: InstanceId = InstanceId(7);
+const OTHER_HALL: InstanceId = InstanceId(8);
+/// The clock starts here, seconds.
+const START: i64 = 1_797_000_000;
+
+fn ready<'a, T: Send + 'a>(value: T) -> RankingFuture<'a, T> {
+    Box::pin(std::future::ready(Ok(value)))
+}
+
+fn second(seconds: i64) -> Timestamp {
+    Timestamp::from_second(START + seconds).unwrap()
+}
+
+/// The table: one open season, and what was written at each end.
+#[derive(Default)]
+struct Table {
+    open: i64,
+    ends_at: Option<Timestamp>,
+    scores: Vec<StoredScore>,
+    ends: Vec<(i64, Vec<SeasonPlace>)>,
+    holders: Vec<KingTitleHolder>,
+    elections: Vec<StoredElection>,
+    /// The living characters.
+    characters: Vec<CharacterRow>,
+    /// The kings that were elected, by nation.
+    crowned: Vec<(i32, Option<CharacterId>)>,
+    /// The punishments of all accounts and characters.
+    punishments: Vec<PunishmentRow>,
+    /// The kings' own notes (K331).
+    king_notes: Vec<KingNote>,
+    /// The next end of a season is refused by the database.
+    is_down: bool,
+}
+
+#[derive(Default)]
+struct Memory(Mutex<Table>);
+
+impl RankingLedger for Memory {
+    fn open_season(&self, _: Timestamp, _: Option<Timestamp>) -> RankingFuture<'_, StoredSeason> {
+        let table = self.0.lock().unwrap();
+        ready(StoredSeason {
+            id: table.open,
+            ends_at: table.ends_at,
+        })
+    }
+
+    fn scores(&self, _: i64) -> RankingFuture<'_, Vec<StoredScore>> {
+        ready(self.0.lock().unwrap().scores.clone())
+    }
+
+    fn close_season<'a>(
+        &'a self,
+        id: i64,
+        places: &'a [SeasonPlace],
+        _: Timestamp,
+        ends_at: Option<Timestamp>,
+    ) -> RankingFuture<'a, Option<StoredSeason>> {
+        let mut table = self.0.lock().unwrap();
+        if std::mem::take(&mut table.is_down) {
+            return Box::pin(std::future::ready(Err(DbError::StoredValue("down"))));
+        }
+        if table.open != id {
+            return ready(None);
+        }
+        table.open += 1;
+        table.ends_at = ends_at;
+        table.ends.push((id, places.to_vec()));
+        ready(Some(StoredSeason {
+            id: table.open,
+            ends_at,
+        }))
+    }
+
+    fn king_holders(&self) -> RankingFuture<'_, Vec<KingTitleHolder>> {
+        ready(self.0.lock().unwrap().holders.clone())
+    }
+
+    fn king_notes(&self) -> RankingFuture<'_, Vec<KingNote>> {
+        ready(self.0.lock().unwrap().king_notes.clone())
+    }
+
+    fn set_king_note<'a>(
+        &'a self,
+        nation: i32,
+        king: CharacterId,
+        note: Option<&'a str>,
+        _: Timestamp,
+    ) -> RankingFuture<'a, bool> {
+        let mut table = self.0.lock().unwrap();
+        let reigns = table
+            .holders
+            .iter()
+            .any(|h| h.nation == nation && h.title == 1 && h.character == king);
+        if !reigns {
+            return ready(false);
+        }
+        table.king_notes.retain(|n| n.nation != nation);
+        table.king_notes.extend(note.map(|note| KingNote {
+            nation,
+            king,
+            note: note.to_owned(),
+        }));
+        ready(true)
+    }
+
+    fn give_title(
+        &self,
+        _: KingTitleHolder,
+        _: Option<CharacterId>,
+        _: Timestamp,
+    ) -> RankingFuture<'_, bool> {
+        ready(true)
+    }
+
+    fn take_title(&self, _: KingTitleHolder) -> RankingFuture<'_, bool> {
+        ready(true)
+    }
+
+    fn character(&self, id: CharacterId) -> RankingFuture<'_, Option<CharacterRow>> {
+        let table = self.0.lock().unwrap();
+        ready(table.characters.iter().find(|row| row.id == id).cloned())
+    }
+
+    fn character_called<'a>(&'a self, name: &'a str) -> RankingFuture<'a, Option<CharacterId>> {
+        let table = self.0.lock().unwrap();
+        ready(
+            table
+                .characters
+                .iter()
+                .find(|row| row.name == name)
+                .map(|row| row.id),
+        )
+    }
+
+    fn has_premium_but(&self, _: AccountId, _: i16, _: Timestamp) -> RankingFuture<'_, bool> {
+        ready(true)
+    }
+
+    fn elections(&self) -> RankingFuture<'_, Vec<StoredElection>> {
+        ready(self.0.lock().unwrap().elections.clone())
+    }
+
+    fn start_election<'a>(
+        &'a self,
+        nation: i32,
+        times: &'a StoredElectionTimes,
+    ) -> RankingFuture<'a, bool> {
+        let mut table = self.0.lock().unwrap();
+        if table.elections.iter().any(|open| open.nation == nation) {
+            return ready(false);
+        }
+        let id = i64::try_from(table.crowned.len()).unwrap() + 1;
+        table.elections.push(StoredElection {
+            id,
+            nation,
+            times: *times,
+            candidates: Vec::new(),
+            votes: Vec::new(),
+        });
+        ready(true)
+    }
+
+    fn nominate<'a>(&'a self, election: i64, who: &'a StoredCandidate) -> RankingFuture<'a, bool> {
+        let mut table = self.0.lock().unwrap();
+        let open = table
+            .elections
+            .iter_mut()
+            .find(|e| e.id == election)
+            .unwrap();
+        open.candidates.push(who.clone());
+        ready(true)
+    }
+
+    fn set_note<'a>(
+        &'a self,
+        election: i64,
+        candidate: CharacterId,
+        note: Option<&'a str>,
+        _: Timestamp,
+    ) -> RankingFuture<'a, bool> {
+        let mut table = self.0.lock().unwrap();
+        let open = table.elections.iter_mut().find(|e| e.id == election);
+        let stored = open.and_then(|open| {
+            open.candidates
+                .iter_mut()
+                .find(|c| c.character == candidate)
+        });
+        let Some(stored) = stored else {
+            return ready(false);
+        };
+        stored.note = note.map(str::to_owned);
+        ready(true)
+    }
+
+    fn punishments(
+        &self,
+        account: AccountId,
+        character: CharacterId,
+    ) -> RankingFuture<'_, Vec<PunishmentRow>> {
+        let table = self.0.lock().unwrap();
+        let own = |row: &&PunishmentRow| match row.owner {
+            PunishmentOwner::Account(of) => of == account,
+            PunishmentOwner::Character(of) => of == character,
+        };
+        ready(table.punishments.iter().filter(own).cloned().collect())
+    }
+
+    fn vote<'a>(&'a self, election: i64, vote: &'a StoredVote) -> RankingFuture<'a, bool> {
+        let mut table = self.0.lock().unwrap();
+        let open = table
+            .elections
+            .iter_mut()
+            .find(|e| e.id == election)
+            .unwrap();
+        if open
+            .votes
+            .iter()
+            .any(|(account, _)| *account == vote.account)
+        {
+            return ready(false);
+        }
+        open.votes.push((vote.account, vote.candidate));
+        ready(true)
+    }
+
+    fn close_election<'a>(
+        &'a self,
+        election: i64,
+        king: Option<CharacterId>,
+        next: Option<&'a StoredElectionTimes>,
+        _: Timestamp,
+    ) -> RankingFuture<'a, bool> {
+        let mut table = self.0.lock().unwrap();
+        let place = table
+            .elections
+            .iter()
+            .position(|e| e.id == election)
+            .unwrap();
+        let nation = table.elections.remove(place).nation;
+        table.crowned.push((nation, king));
+        // The count writes the king's row anew: his note goes with it.
+        table.king_notes.retain(|n| n.nation != nation);
+        table.holders = king
+            .map(|character| KingTitleHolder {
+                nation,
+                title: 1,
+                character,
+            })
+            .into_iter()
+            .collect();
+        table.elections.extend(next.map(|times| StoredElection {
+            id: election + 1,
+            nation,
+            times: *times,
+            candidates: Vec::new(),
+            votes: Vec::new(),
+        }));
+        ready(true)
+    }
+
+    fn past_kings(&self, _: i64) -> RankingFuture<'_, Vec<PastKing>> {
+        ready(Vec::new())
+    }
+}
+
+/// The instances of the test.
+struct Hall(Vec<InstanceHandle>);
+
+impl Halls for Hall {
+    fn instances(&self) -> Listing<'_> {
+        Box::pin(std::future::ready(Some(self.0.clone())))
+    }
+}
+
+/// The clans of the test, the first one leads.
+#[derive(Default)]
+struct Clans(Mutex<Vec<RankedClan>>);
+
+impl RankedClans for Clans {
+    fn leading(&self, count: usize) -> ClanFuture<'_, Vec<RankedClan>> {
+        let clans = self.0.lock().unwrap().iter().take(count).cloned().collect();
+        Box::pin(std::future::ready(Some(clans)))
+    }
+
+    fn of(&self, character: CharacterId) -> ClanFuture<'_, Option<RankedClan>> {
+        let clans = self.0.lock().unwrap();
+        let own = clans
+            .iter()
+            .find(|clan| clan.members.contains(&character))
+            .cloned();
+        Box::pin(std::future::ready(Some(own)))
+    }
+}
+
+struct Scene {
+    service: RankingService,
+    memory: Arc<Memory>,
+    clans: Arc<Clans>,
+    clock: Arc<ManualClock>,
+    hall: mpsc::Receiver<InstanceInput>,
+    other: mpsc::Receiver<InstanceInput>,
+    handle: RankingHandle,
+}
+
+async fn scene(table: Table) -> Scene {
+    let clock = Arc::new(ManualClock::new(START * 1_000));
+    let memory = Arc::new(Memory(Mutex::new(table)));
+    let (tx, hall) = mpsc::channel(100);
+    let (other_tx, other) = mpsc::channel(100);
+    let halls = Hall(vec![
+        InstanceHandle { id: HALL, tx },
+        InstanceHandle {
+            id: OTHER_HALL,
+            tx: other_tx,
+        },
+    ]);
+    let (handle, commands) = RankingHandle::channel();
+    let content = ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
+        .king_title(KingTitleRow {
+            title: 2,
+            name: "Queen".to_owned(),
+            required_class: None,
+            required_gender: None,
+        })
+        .build()
+        .unwrap();
+    let clans = Arc::new(Clans::default());
+    let deps = RankingDeps {
+        clans: Arc::clone(&clans) as Arc<dyn RankedClans>,
+        halls: Arc::new(halls),
+        ledger: Arc::clone(&memory) as Arc<dyn RankingLedger>,
+        content: Arc::new(content),
+        clock: Arc::clone(&clock) as Arc<dyn Clock>,
+        rule: None,
+    };
+    let service = RankingService::boot(deps, commands).await.unwrap();
+    Scene {
+        service,
+        memory,
+        clans,
+        clock,
+        hall,
+        other,
+        handle,
+    }
+}
+
+fn score(character: CharacterId, points: i64) -> StoredScore {
+    StoredScore {
+        character,
+        nation: 1,
+        overall: points,
+        season: points,
+    }
+}
+
+/// What an instance was told.
+#[derive(Debug, Default, PartialEq)]
+struct Told {
+    connected: Vec<RankingPeriodId>,
+    resets: Vec<Arc<SeasonReset>>,
+    /// The character, its place above the head and its number of ranks.
+    titles: Vec<(CharacterId, Option<usize>, usize)>,
+    kings: Vec<Arc<KingHolders>>,
+}
+
+fn told(queue: &mut mpsc::Receiver<InstanceInput>) -> Told {
+    let mut told = Told::default();
+    while let Ok(input) = queue.try_recv() {
+        match input {
+            InstanceInput::Event(EventInput::Ranking(RankingInput::Connect { season, .. })) => {
+                told.connected.push(season);
+            }
+            InstanceInput::Event(EventInput::Ranking(RankingInput::NewSeason(reset))) => {
+                told.resets.push(reset);
+            }
+            InstanceInput::Event(EventInput::Ranking(RankingInput::Kings(holders))) => {
+                told.kings.push(holders);
+            }
+            InstanceInput::Titles(update) => told.titles.push((
+                update.character,
+                update.titles.personal_place,
+                update.titles.ranks.len(),
+            )),
+            other => panic!("{other:?}"),
+        }
+    }
+    told
+}
+
+impl Scene {
+    /// `character` is in `instance` with these points of the open season.
+    fn reports(&mut self, character: CharacterId, instance: InstanceId, points: i64, is_new: bool) {
+        let period = self.service.board.period();
+        self.service.take_report(&RankingReport::Score {
+            score: CharacterScore {
+                character,
+                nation: Nation::Karus,
+                overall: points,
+                season: points,
+                period,
+            },
+            instance,
+            is_new,
+        });
+    }
+
+    async fn passes(&mut self, time: Duration) {
+        self.clock.advance(time);
+        assert!(self.service.pass().await);
+    }
+}
+
+#[tokio::test]
+async fn a_player_hears_its_titles_when_it_enters_and_when_they_change() {
+    let mut s = scene(Table {
+        open: 3,
+        scores: vec![score(HERO, 50), score(RIVAL, 60)],
+        ..Table::default()
+    })
+    .await;
+    s.passes(TICK).await;
+    assert_eq!(told(&mut s.hall).connected, [RankingPeriodId(3)]);
+    s.reports(HERO, HALL, 50, true);
+    s.passes(TICK).await;
+    assert_eq!(told(&mut s.hall).titles, [(HERO, Some(2), 1)]);
+    // It passes its rival; the ranks are looked at once a minute.
+    s.reports(HERO, HALL, 70, false);
+    s.passes(TICK).await;
+    assert_eq!(told(&mut s.hall), Told::default());
+    s.passes(RANK_INTERVAL).await;
+    assert_eq!(told(&mut s.hall).titles, [(HERO, Some(1), 1)]);
+    // Another instance knows nothing of it.
+    s.reports(HERO, OTHER_HALL, 70, true);
+    s.service.take_report(&RankingReport::Left {
+        character: HERO,
+        instance: HALL,
+    });
+    s.passes(TICK).await;
+    assert!(told(&mut s.hall).titles.is_empty());
+    assert_eq!(told(&mut s.other).titles, [(HERO, Some(1), 1)]);
+}
+
+#[tokio::test]
+async fn the_operator_ends_a_season_once_and_every_instance_hears_it() {
+    let mut s = scene(Table {
+        open: 3,
+        ..Table::default()
+    })
+    .await;
+    s.reports(HERO, HALL, 50, true);
+    s.passes(TICK).await;
+    let _ = (told(&mut s.hall), told(&mut s.other));
+    let (reply, answer) = oneshot::channel();
+    s.service.take_command(Command::CloseSeason { reply }).await;
+    assert_eq!(answer.await.unwrap().unwrap(), 4);
+    s.passes(TICK).await;
+    let reset = SeasonReset {
+        closed: RankingPeriodId(3),
+        open: RankingPeriodId(4),
+        held: [(HERO, 50)].into(),
+    };
+    for queue in [&mut s.hall, &mut s.other] {
+        let told = told(queue);
+        assert_eq!(told.resets, [Arc::new(reset.clone())]);
+        assert!(told.connected.is_empty());
+    }
+    let ends = s.memory.0.lock().unwrap().ends.clone();
+    assert_eq!(
+        ends,
+        [(
+            3,
+            vec![SeasonPlace {
+                nation: 1,
+                place: 1,
+                character: HERO,
+                points: 50,
+            }]
+        )]
+    );
+}
+
+#[tokio::test]
+async fn a_period_end_missed_while_down_closes_once_at_boot() {
+    let mut s = scene(Table {
+        open: 3,
+        ends_at: Some(second(-5)),
+        scores: vec![score(HERO, 50)],
+        ..Table::default()
+    })
+    .await;
+    assert_eq!(s.service.board.period(), RankingPeriodId(4));
+    s.passes(TICK).await;
+    s.passes(TICK).await;
+    assert_eq!(s.memory.0.lock().unwrap().ends.len(), 1);
+    // The instances start with the new season.
+    assert_eq!(told(&mut s.hall).connected, [RankingPeriodId(4)]);
+}
+
+#[tokio::test]
+async fn a_failed_end_is_tried_again_and_changes_nothing_before() {
+    let mut s = scene(Table {
+        open: 3,
+        ends_at: Some(second(10)),
+        scores: vec![score(HERO, 50)],
+        is_down: true,
+        ..Table::default()
+    })
+    .await;
+    s.passes(TICK * 10).await;
+    assert_eq!(s.service.board.period(), RankingPeriodId(3));
+    s.passes(TICK).await;
+    assert_eq!(s.service.board.period(), RankingPeriodId(3), "not at once");
+    s.passes(CLOSE_RETRY).await;
+    assert_eq!(s.service.board.period(), RankingPeriodId(4));
+}
+
+#[tokio::test]
+async fn an_unknown_character_gets_no_title_and_a_title_is_taken() {
+    let queen = KingTitleId::new(2).unwrap();
+    let mut s = scene(Table {
+        open: 1,
+        holders: vec![KingTitleHolder {
+            nation: 1,
+            title: 2,
+            character: HERO,
+        }],
+        ..Table::default()
+    })
+    .await;
+    assert!(matches!(
+        s.service
+            .give_title(TitleGiver::GameMaster, queen, RIVAL)
+            .await,
+        Err(RankingError::UnknownCharacter(2))
+    ));
+    assert_eq!(
+        s.service
+            .take_title(TitleGiver::GameMaster, queen, Nation::Karus)
+            .await
+            .unwrap(),
+        HERO
+    );
+    assert!(matches!(
+        s.service
+            .take_title(TitleGiver::GameMaster, queen, Nation::Karus)
+            .await,
+        Err(RankingError::Refused(TitleRefusal::NotHeld))
+    ));
+    // Nobody reads the commands any more: the operator is told.
+    drop(s.service);
+    assert!(matches!(s.handle.overview().await, Err(RankingError::Gone)));
+}
+
+/// A character of Lunaskar that may vote and stand.
+fn citizen(id: i64, name: &str) -> CharacterRow {
+    CharacterRow {
+        id: CharacterId(id),
+        account: AccountId(id + 100),
+        name: name.to_owned(),
+        level: 80,
+        slot: 0,
+        nation: 1,
+        race: 12,
+        class: 101,
+        experience: 0,
+        health: 1,
+        mana: 1,
+        strength: 1,
+        stamina: 1,
+        dexterity: 1,
+        intelligence: 1,
+        charisma: 1,
+        stat_points: 0,
+        skill_points: [0; 11],
+        awake_level: 0,
+        action_points: 0,
+        action_points_reset_day: None,
+        gold: 0,
+        loyalty: 5,
+        loyalty_monthly: 5,
+        loyalty_period: None,
+        verify_rank: 0,
+        zone_id: 7000,
+        channel: None,
+        position: glam::IVec3::ZERO,
+        rotation_yaw: 0.0,
+        appearance: Appearance {
+            skin_color_index: 0,
+            eye_index: 0,
+            hair_index: 0,
+            hair_color: 0,
+            eye_color: 0,
+            lip_edge_color: 0,
+            lip_center_color: 0,
+            eye_shadow_color: 0,
+            eyelash_color: 0,
+            head_tattoo_image_index: 0,
+            tattoo_color: 0,
+            mask_scalar: 0,
+            fade_distance: 0,
+            morph_array: vec![0; MORPH_ARRAY_LEN],
+        },
+        game_total_seconds: 0,
+        logged_out_at: None,
+        created_at: Timestamp::UNIX_EPOCH,
+        resurrection_gate_name: None,
+    }
+}
+
+fn wolves() -> RankedClan {
+    RankedClan {
+        clan: 12,
+        name: "Wolves".to_owned(),
+        nation: Some(Nation::Karus),
+        grade: 1,
+        leader: HERO,
+        members: vec![HERO, RIVAL],
+    }
+}
+
+const DAY: Duration = Duration::from_secs(86_400);
+
+#[tokio::test]
+async fn a_nation_elects_its_king_who_gives_the_titles() {
+    let table = Table {
+        open: 1,
+        characters: vec![citizen(1, "Hero"), citizen(2, "Rival"), citizen(3, "Voter")],
+        ..Table::default()
+    };
+    let mut s = scene(table).await;
+    s.clans.0.lock().unwrap().push(wolves());
+    s.passes(Duration::from_secs(1)).await;
+    told(&mut s.hall);
+    assert!(s.service.start_election(Nation::Karus).await.unwrap());
+    assert!(!s.service.start_election(Nation::Karus).await.unwrap());
+
+    let voter = CharacterId(3);
+    let name = |candidate| KingAsk::Nominate {
+        candidate,
+        note: String::new(),
+    };
+    let done = |answer: &KingAnswer| matches!(answer, KingAnswer::Done(_));
+    // A member names nobody, the leader names one.
+    let answer = s.service.answer_king(RIVAL, name(RIVAL)).await.unwrap();
+    assert!(!done(&answer), "{answer:?}");
+    assert!(done(
+        &s.service.answer_king(HERO, name(RIVAL)).await.unwrap()
+    ));
+    assert!(!done(
+        &s.service.answer_king(HERO, name(HERO)).await.unwrap()
+    ));
+    let vote = KingAsk::Vote { candidate: RIVAL };
+    let early = s.service.answer_king(voter, vote.clone()).await.unwrap();
+    assert!(!done(&early), "the nominations still run");
+    s.passes(DAY).await;
+    assert!(done(
+        &s.service.answer_king(voter, vote.clone()).await.unwrap()
+    ));
+    assert!(
+        !done(&s.service.answer_king(voter, vote).await.unwrap()),
+        "once"
+    );
+    let KingAnswer::Applicants(views) = s
+        .service
+        .answer_king(voter, KingAsk::Applicants)
+        .await
+        .unwrap()
+    else {
+        panic!("the candidates")
+    };
+    assert_eq!(views.len(), 1);
+    assert_eq!(
+        (views[0].clan.as_str(), views[0].vote_percent),
+        ("Wolves", 100)
+    );
+
+    s.passes(DAY + Duration::from_secs(600)).await;
+    assert_eq!(s.memory.0.lock().unwrap().crowned, [(1, Some(RIVAL))]);
+    let kings = told(&mut s.hall).kings;
+    assert_eq!(kings.last().unwrap().lunaskar[0], 2);
+    assert_eq!(kings.last().unwrap().protean, [0; 16]);
+    // The next election is open, and nobody counts twice.
+    s.passes(Duration::from_secs(60)).await;
+    assert_eq!(s.memory.0.lock().unwrap().crowned.len(), 1);
+
+    let give = |title, name: &str| KingAsk::GiveTitle {
+        title,
+        name: name.to_owned(),
+    };
+    let by_hero = s.service.answer_king(HERO, give(2, "Voter")).await.unwrap();
+    assert!(!done(&by_hero), "only the king: {by_hero:?}");
+    assert!(!done(
+        &s.service
+            .answer_king(RIVAL, give(1, "Voter"))
+            .await
+            .unwrap()
+    ));
+    assert!(!done(
+        &s.service
+            .answer_king(RIVAL, give(2, "Nobody"))
+            .await
+            .unwrap()
+    ));
+    let given = s
+        .service
+        .answer_king(RIVAL, give(2, "Voter"))
+        .await
+        .unwrap();
+    assert!(done(&given), "{given:?}");
+    let taken = KingAsk::TakeTitle { title: 2 };
+    assert!(done(&s.service.answer_king(RIVAL, taken).await.unwrap()));
+}
+
+/// Every member of one of the first clans has its place, and loses it with the clan's.
+#[tokio::test]
+async fn members_of_a_leading_clan_have_its_title() {
+    let mut s = scene(Table {
+        open: 1,
+        ..Table::default()
+    })
+    .await;
+    s.clans.0.lock().unwrap().push(wolves());
+    s.reports(HERO, HALL, 0, true);
+    s.passes(Duration::from_secs(1)).await;
+    assert_eq!(told(&mut s.hall).titles, [(HERO, None, 1)]);
+    s.clans.0.lock().unwrap().clear();
+    s.passes(RANK_INTERVAL).await;
+    assert_eq!(told(&mut s.hall).titles, [(HERO, None, 0)]);
+}
+
+fn nation_of_wolves() -> Table {
+    Table {
+        open: 1,
+        characters: vec![citizen(1, "Hero"), citizen(2, "Rival"), citizen(3, "Voter")],
+        ..Table::default()
+    }
+}
+
+/// The election of the wolves with Rival as their candidate, in the days of the votes.
+async fn voting() -> Scene {
+    let mut s = scene(nation_of_wolves()).await;
+    s.clans.0.lock().unwrap().push(wolves());
+    s.passes(Duration::from_secs(1)).await;
+    s.service.start_election(Nation::Karus).await.unwrap();
+    let name = KingAsk::Nominate {
+        candidate: RIVAL,
+        note: "For the wolves".to_owned(),
+    };
+    let named = s.service.answer_king(HERO, name).await.unwrap();
+    assert!(matches!(named, KingAnswer::Done(_)), "{named:?}");
+    s.passes(DAY).await;
+    s
+}
+
+/// Two characters of one account, of which the service has heard only one: the row decides, and the count has one vote.
+#[tokio::test]
+async fn two_votes_of_an_account_at_the_same_moment_count_once() {
+    let mut s = voting().await;
+    let voter = CharacterId(3);
+    // The other vote was written, and its answer was lost.
+    let account = AccountId(103);
+    s.memory.0.lock().unwrap().elections[0]
+        .votes
+        .push((account, RIVAL));
+    let vote = KingAsk::Vote { candidate: RIVAL };
+    let answer = s.service.answer_king(voter, vote).await.unwrap();
+    assert!(matches!(answer, KingAnswer::Refused(_)), "{answer:?}");
+    let asked = s.service.answer_king(voter, KingAsk::Applicants).await;
+    let KingAnswer::Applicants(views) = asked.unwrap() else {
+        panic!("the candidates")
+    };
+    assert_eq!(views[0].vote_percent, 100, "the written vote is shown");
+    s.passes(DAY + Duration::from_secs(600)).await;
+    let table = s.memory.0.lock().unwrap();
+    assert_eq!(table.crowned, [(1, Some(RIVAL))]);
+}
+
+/// The end was committed, but its answer was lost: the next election is not counted in its place.
+#[tokio::test]
+async fn a_lost_answer_of_the_count_ends_no_second_election() {
+    let mut s = voting().await;
+    {
+        let mut table = s.memory.0.lock().unwrap();
+        let mut next = table.elections.remove(0);
+        next.id += 1;
+        next.candidates.clear();
+        let later = |at: &mut Timestamp| *at += DAY * 15;
+        for at in [
+            &mut next.times.nomination_starts_at,
+            &mut next.times.voting_starts_at,
+            &mut next.times.counting_starts_at,
+            &mut next.times.reign_starts_at,
+            &mut next.times.reign_ends_at,
+        ] {
+            later(at);
+        }
+        table.elections.push(next);
+        table.holders = vec![KingTitleHolder {
+            nation: 1,
+            title: 1,
+            character: RIVAL,
+        }];
+    }
+    s.passes(DAY + Duration::from_secs(600)).await;
+    assert!(s.memory.0.lock().unwrap().crowned.is_empty());
+    let asked = s.service.answer_king(RIVAL, KingAsk::IsKing).await.unwrap();
+    assert_eq!(
+        asked,
+        KingAnswer::IsKing(true),
+        "the king of the lost answer reigns"
+    );
+}
+
+/// A restart in each state of an election: what the rows say goes on, and a count that is due is made up for.
+#[tokio::test]
+async fn an_election_goes_on_after_a_restart_in_each_state() {
+    // Nominations, votes, the time of the count, and long after it.
+    for (wait, crowned) in [
+        (Duration::ZERO, false),
+        (DAY, false),
+        (DAY * 2, false),
+        (DAY * 2 + Duration::from_secs(600), true),
+        (DAY * 4, true),
+    ] {
+        let s = voting().await;
+        let mut stored = s.memory.0.lock().unwrap().elections[0].clone();
+        stored.votes.push((AccountId(103), RIVAL));
+        let mut again = scene(Table {
+            elections: vec![stored.clone()],
+            ..nation_of_wolves()
+        })
+        .await;
+        let start = wall(&*again.clock);
+        let shift = start.duration_since(stored.times.nomination_starts_at);
+        assert!(
+            shift <= jiff::SignedDuration::ZERO,
+            "the test clock starts anew"
+        );
+        let to = stored
+            .times
+            .nomination_starts_at
+            .duration_since(start)
+            .unsigned_abs()
+            + wait;
+        again.passes(to).await;
+        let table = again.memory.0.lock().unwrap();
+        assert_eq!(!table.crowned.is_empty(), crowned, "{wait:?}");
+        assert_eq!(table.elections.len(), 1, "one is open in every state");
+    }
+}
+
+/// A king that is deleted reigns no more, and one that has a new name is shown by it.
+#[tokio::test]
+async fn a_king_that_is_deleted_or_renamed_is_seen_so() {
+    let mut s = scene(Table {
+        holders: vec![
+            KingTitleHolder {
+                nation: 1,
+                title: 1,
+                character: RIVAL,
+            },
+            KingTitleHolder {
+                nation: 1,
+                title: 2,
+                character: HERO,
+            },
+        ],
+        ..nation_of_wolves()
+    })
+    .await;
+    s.passes(Duration::from_secs(1)).await;
+    assert_eq!(
+        told(&mut s.hall).kings.last().unwrap().lunaskar[..2],
+        [2, 1]
+    );
+    let voter = CharacterId(3);
+    let king = |answer: KingAnswer| match answer {
+        KingAnswer::Current(reigns) => reigns.lunaskar,
+        other => panic!("{other:?}"),
+    };
+    let current = s
+        .service
+        .answer_king(voter, KingAsk::Current)
+        .await
+        .unwrap();
+    assert_eq!(king(current).as_deref(), Some("Rival"));
+    s.memory.0.lock().unwrap().characters[1].name = "Cem".to_owned();
+    s.passes(Duration::from_secs(60)).await;
+    let current = s
+        .service
+        .answer_king(voter, KingAsk::Current)
+        .await
+        .unwrap();
+    assert_eq!(king(current).as_deref(), Some("Cem"));
+
+    // Hero, who holds a title, is deleted: the king gives it to somebody else.
+    let drop_character = |s: &Scene, id| {
+        let mut table = s.memory.0.lock().unwrap();
+        table.characters.retain(|row| row.id != id);
+        table.holders.retain(|holder| holder.character != id);
+    };
+    drop_character(&s, HERO);
+    let give = KingAsk::GiveTitle {
+        title: 2,
+        name: "Voter".to_owned(),
+    };
+    let given = s.service.answer_king(RIVAL, give).await.unwrap();
+    assert!(matches!(given, KingAnswer::Done(_)), "{given:?}");
+    // And the king itself.
+    drop_character(&s, RIVAL);
+    s.passes(Duration::from_secs(60)).await;
+    told(&mut s.hall);
+    let current = s
+        .service
+        .answer_king(voter, KingAsk::Current)
+        .await
+        .unwrap();
+    assert_eq!(king(current), None);
+    s.passes(Duration::from_secs(1)).await;
+    assert_eq!(told(&mut s.hall).kings.last().unwrap().lunaskar[0], 0);
+}
+
+/// K325, K331: the king writes a note of his own while he reigns, with the window's `applicant_note` (guessed);
+/// `current` shows it for his nation; a restart keeps it; nobody else writes it, and the next king starts without one.
+#[tokio::test]
+async fn the_king_writes_a_note_of_his_own() {
+    let mut s = scene(Table {
+        holders: vec![KingTitleHolder {
+            nation: 1,
+            title: 1,
+            character: RIVAL,
+        }],
+        ..nation_of_wolves()
+    })
+    .await;
+    s.passes(Duration::from_secs(1)).await;
+    let write = |note: &str| KingAsk::Note {
+        note: note.to_owned(),
+    };
+    let notes = |answer: KingAnswer| match answer {
+        KingAnswer::Current(reigns) => (reigns.lunaskar_note, reigns.protean_note),
+        other => panic!("{other:?}"),
+    };
+    let current = s.service.answer_king(HERO, KingAsk::Current).await;
+    assert_eq!(notes(current.unwrap()), (None, None), "none yet");
+    let answer = s
+        .service
+        .answer_king(RIVAL, write("  For the realm "))
+        .await
+        .unwrap();
+    assert!(matches!(answer, KingAnswer::Done(_)), "{answer:?}");
+    assert_eq!(
+        s.memory.0.lock().unwrap().king_notes,
+        [KingNote {
+            nation: 1,
+            king: RIVAL,
+            note: "For the realm".to_owned(),
+        }]
+    );
+    let current = s.service.answer_king(HERO, KingAsk::Current).await;
+    assert_eq!(
+        notes(current.unwrap()),
+        (Some("For the realm".to_owned()), None)
+    );
+    // Not the king: no election is open, so there is nothing to write.
+    let answer = s.service.answer_king(HERO, write("Mine")).await.unwrap();
+    assert!(matches!(answer, KingAnswer::Refused(_)), "{answer:?}");
+    let too_long = write(&"x".repeat(LONGEST_NOTE_CHARS + 1));
+    let answer = s.service.answer_king(RIVAL, too_long).await.unwrap();
+    assert!(matches!(answer, KingAnswer::Refused(_)), "{answer:?}");
+    // A restart reads it again.
+    s.service.load_kings().await.unwrap();
+    let current = s.service.answer_king(HERO, KingAsk::Current).await;
+    assert_eq!(
+        notes(current.unwrap()),
+        (Some("For the realm".to_owned()), None)
+    );
+    // Another king: the note was his predecessor's.
+    {
+        let mut table = s.memory.0.lock().unwrap();
+        table.holders[0].character = HERO;
+    }
+    s.service.load_kings().await.unwrap();
+    let current = s.service.answer_king(HERO, KingAsk::Current).await;
+    assert_eq!(notes(current.unwrap()), (None, None));
+    // Taken away with an empty note.
+    let answer = s.service.answer_king(HERO, write("Mine")).await.unwrap();
+    assert!(matches!(answer, KingAnswer::Done(_)), "{answer:?}");
+    let answer = s.service.answer_king(HERO, write("")).await.unwrap();
+    assert!(matches!(answer, KingAnswer::Done(_)), "{answer:?}");
+    assert_eq!(s.memory.0.lock().unwrap().king_notes, []);
+}
+
+/// A mute of the chat, given to `owner` without an end./// A mute of the chat, given to `owner` without an end.
+fn mute(owner: PunishmentOwner) -> PunishmentRow {
+    PunishmentRow {
+        id: 1,
+        owner,
+        kind: i16::from(u8::from(EPunishmentTypes::ChatWithoutWhisperPunishment)),
+        starts_at: Timestamp::UNIX_EPOCH,
+        ends_at: None,
+    }
+}
+
+/// The note of each candidate in the window's list.
+async fn notes(s: &mut Scene) -> Vec<(CharacterId, Option<String>)> {
+    let asked = s.service.answer_king(HERO, KingAsk::Applicants).await;
+    let KingAnswer::Applicants(views) = asked.unwrap() else {
+        panic!("the candidates")
+    };
+    views.into_iter().map(|v| (v.character, v.note)).collect()
+}
+
+/// K258 (1): the leader's note comes with the nomination, the candidate changes it until the count, and a restart keeps
+/// it, because the row holds it.
+#[tokio::test]
+async fn a_candidates_note_is_kept_shown_and_changed_by_the_candidate() {
+    let mut s = voting().await;
+    let stored = s.memory.0.lock().unwrap().elections[0].candidates[0]
+        .note
+        .clone();
+    assert_eq!(stored.as_deref(), Some("For the wolves"));
+    assert_eq!(
+        notes(&mut s).await,
+        [(RIVAL, Some("For the wolves".to_owned()))]
+    );
+
+    let write = |note: &str| KingAsk::Note {
+        note: note.to_owned(),
+    };
+    let by_leader = s.service.answer_king(HERO, write("Mine")).await.unwrap();
+    assert!(
+        matches!(by_leader, KingAnswer::Refused(_)),
+        "only the candidate: {by_leader:?}"
+    );
+    let too_long = write(&"x".repeat(LONGEST_NOTE_CHARS + 1));
+    let answer = s.service.answer_king(RIVAL, too_long).await.unwrap();
+    assert!(matches!(answer, KingAnswer::Refused(_)), "{answer:?}");
+    let answer = s
+        .service
+        .answer_king(RIVAL, write("  Vote Rival "))
+        .await
+        .unwrap();
+    assert!(matches!(answer, KingAnswer::Done(_)), "{answer:?}");
+    assert_eq!(
+        notes(&mut s).await,
+        [(RIVAL, Some("Vote Rival".to_owned()))]
+    );
+
+    s.service.load_elections().await.unwrap();
+    assert_eq!(
+        notes(&mut s).await,
+        [(RIVAL, Some("Vote Rival".to_owned()))],
+        "after a restart"
+    );
+    let answer = s.service.answer_king(RIVAL, write("")).await.unwrap();
+    assert!(matches!(answer, KingAnswer::Done(_)), "{answer:?}");
+    assert_eq!(notes(&mut s).await, [(RIVAL, None)], "taken away");
+    assert_eq!(
+        s.memory.0.lock().unwrap().elections[0].candidates[0].note,
+        None
+    );
+
+    s.passes(DAY).await;
+    let late = s.service.answer_king(RIVAL, write("Late")).await.unwrap();
+    assert!(
+        matches!(late, KingAnswer::Refused(_)),
+        "the count has begun: {late:?}"
+    );
+}
+
+/// K258 (1): a muted leader names its candidate, but its note is not stored; a muted candidate cannot change its note.
+#[tokio::test]
+async fn a_muted_player_writes_no_note() {
+    let mut table = nation_of_wolves();
+    table.punishments = vec![
+        mute(PunishmentOwner::Character(HERO)),
+        mute(PunishmentOwner::Account(AccountId(RIVAL.0 + 100))),
+    ];
+    let mut s = scene(table).await;
+    s.clans.0.lock().unwrap().push(wolves());
+    s.passes(Duration::from_secs(1)).await;
+    s.service.start_election(Nation::Karus).await.unwrap();
+    let name = KingAsk::Nominate {
+        candidate: RIVAL,
+        note: "For the wolves".to_owned(),
+    };
+    let named = s.service.answer_king(HERO, name).await.unwrap();
+    assert!(matches!(named, KingAnswer::Done(_)), "{named:?}");
+    assert_eq!(
+        s.memory.0.lock().unwrap().elections[0].candidates[0].note,
+        None
+    );
+    assert_eq!(notes(&mut s).await, [(RIVAL, None)]);
+    let write = KingAsk::Note {
+        note: "Vote Rival".to_owned(),
+    };
+    let answer = s.service.answer_king(RIVAL, write).await.unwrap();
+    assert!(matches!(answer, KingAnswer::Refused(_)), "{answer:?}");
+    assert_eq!(
+        s.memory.0.lock().unwrap().elections[0].candidates[0].note,
+        None
+    );
+}
+
+/// A nomination whose note the table would refuse is refused as a whole: nothing is written.
+#[tokio::test]
+async fn a_nomination_with_a_note_too_long_names_nobody() {
+    let mut s = scene(nation_of_wolves()).await;
+    s.clans.0.lock().unwrap().push(wolves());
+    s.passes(Duration::from_secs(1)).await;
+    s.service.start_election(Nation::Karus).await.unwrap();
+    let name = KingAsk::Nominate {
+        candidate: RIVAL,
+        note: "x".repeat(LONGEST_NOTE_CHARS + 1),
+    };
+    let answer = s.service.answer_king(HERO, name).await.unwrap();
+    assert!(matches!(answer, KingAnswer::Refused(_)), "{answer:?}");
+    assert!(
+        s.memory.0.lock().unwrap().elections[0]
+            .candidates
+            .is_empty()
+    );
+}

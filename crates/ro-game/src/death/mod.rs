@@ -118,6 +118,9 @@ pub enum DeathCall {
     /// `ClinetRegenePlayerWait` on the dead player's own pawn: a revive offer (Task 31 fix round 2,
     /// [`skill_revive`]).
     ReviveOffer(pawn::ClinetRegenePlayerWaitParams),
+    /// `ClinetUpdateAngerGauge` on the dead player's own pawn (Phase 7 Task 20,
+    /// [`crate::combat::anger`]).
+    AngerGauge(pawn::ClinetUpdateAngerGaugeParams),
 }
 
 impl DeathCall {
@@ -129,6 +132,7 @@ impl DeathCall {
             Self::LoyaltyChange(_) => "SendClinetLoyaltyChange",
             Self::Notice(_) => "ClinetNativeDeatNotice",
             Self::ReviveOffer(_) => "ClinetRegenePlayerWait",
+            Self::AngerGauge(_) => pawn::ClinetUpdateAngerGaugeParams::NAME,
         }
     }
 }

@@ -37,7 +37,7 @@ const DEATH_VALLEY: &str = "/Game/Maps/DeathValley/L_IsleOfConquest_Revize";
 const CASTLE_DEFENCE_WAR: &str = "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar";
 
 /// The tables the Task 14 loaders read, plus `item` and `event_calendar` for the spawn seed.
-const MAPPINGS: [&str; 29] = [
+const MAPPINGS: [&str; 32] = [
     "premium_type",
     "premium_exp",
     "npc_template",
@@ -61,6 +61,9 @@ const MAPPINGS: [&str; 29] = [
     // The actor of a placed skill (SK-1).
     "skill_actor",
     "magic_trigger",
+    // The skill pools of the item triggers (Phase 7 Task 38).
+    "trigger_skill_pool",
+    "trigger_skill_pool_skill",
     "skill_tree_page",
     "skill_tree_page_skill",
     "class_reduce",
@@ -68,6 +71,7 @@ const MAPPINGS: [&str; 29] = [
     "map_region",
     "map_region_point",
     "map_region_skill_rule",
+    "item_base",
 ];
 
 /// Imported for the spawn seed only.
@@ -143,7 +147,7 @@ async fn the_snapshot_template_is_built() {
 async fn dorion_and_lunaskar_spawn_points_load_with_entries() {
     let (_db, c) = content().await;
     // Vacuum guard: the seed counts of `level_spawner` (spawn_point.md, spawn_point_entry.md,
-    // spawn_point_location.md rows), and the two event NPCs.
+    // spawn_point_location.md rows) and the two event NPCs (content 0240).
     let counts = c.counts();
     assert_eq!(
         (
@@ -180,10 +184,12 @@ async fn dorion_and_lunaskar_spawn_points_load_with_entries() {
         );
         // Every field slot has the name the quests use (Phase 5 Task 18); a boss is none of them.
         assert_eq!(c.spawns.named_slots(level).len(), slots, "{level}");
+        // The New Year's group (content 0542) is no level group: only its event brings it.
         assert!(
             c.spawns
                 .for_level(level)
                 .iter()
+                .filter(|p| p.group.code != "L_Dorion/christmas")
                 .all(|p| p.group.is_level_group && p.group.is_enabled),
             "{level}: every point stands in an enabled level group"
         );
@@ -342,6 +348,15 @@ async fn every_magic_type_loads() {
     // magic_trigger.md: 24 rows; class_reduce.md: rogue 50; bonus_max_limit.md: 60 rows.
     assert_eq!(c.counts().magic_triggers, 24);
     assert!(c.magic_triggers.get(MagicTriggerId(0)).is_none());
+    // trigger_skill_pool.md: 13 pools, numbered 1 to 13, each of whose shares sum to 10000.
+    assert_eq!(c.counts().trigger_pools, 13);
+    for pool in 1..=13 {
+        assert_eq!(
+            c.trigger_pools.total(ro_content::TriggerPoolId(pool)),
+            Some(10_000),
+            "pool {pool}"
+        );
+    }
     assert_eq!(c.counts().class_reduce, 4);
     assert_eq!(
         c.class_reduce
@@ -353,6 +368,9 @@ async fn every_magic_type_loads() {
     let areas = c.skill_areas.areas_in(CASTLE_DEFENCE_WAR);
     assert_eq!(areas.len(), 1);
     assert_eq!(c.counts().skill_area_rules, 8);
+    // G-P3-34: its box in the world, one centimetre to each side of the west face.
+    assert!(areas[0].contains(glam::Vec3::new(-21_170.0, 17_530.0, 2120.0)));
+    assert!(!areas[0].contains(glam::Vec3::new(-21_171.0, 17_530.0, 2120.0)));
     assert_eq!(
         areas[0].skills(SkillRuleList::Blocked, CharacterClass::Rogue),
         [

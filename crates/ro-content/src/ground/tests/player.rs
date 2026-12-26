@@ -320,6 +320,7 @@ fn the_levels_players_land_in_without_ground_are_named() {
         maximum_level: 85,
         level_number: 0,
         gate_name: String::new(),
+        player_level_cap: 0,
     };
     // Ordered by level path and actor name (`ZoneTable::new`).
     let zones = ZoneTable::new(

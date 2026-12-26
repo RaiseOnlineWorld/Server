@@ -208,9 +208,12 @@ impl Player {
             gold: ascii(&self.gold.0.to_string(), "gold")?,
             // the channel's wire zone number (K127; channel 1 = the main zone)
             zone: self.wire_zone()?.0,
-            room_id: ID_NONE,
-            event_id: ID_NONE,
-            room_type: RoomType::None,
+            // The room the player is in (Phase 7 Task 4a); -1, -1, None on a channel.
+            room_id: self.room.map_or(ID_NONE, |seat| seat.key.room),
+            event_id: self.room.map_or(ID_NONE, |seat| seat.wire_event_id()),
+            room_type: self
+                .room
+                .map_or(RoomType::None, |seat| seat.wire_room_type()),
             bank_money: ascii(&self.bank_money.0.to_string(), "bank_money")?,
             // The client's premium panel is built from these (Phase 4 Task 14).
             premium_type: self.premiums.wire_kind(),

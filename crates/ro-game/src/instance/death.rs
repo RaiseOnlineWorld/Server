@@ -20,6 +20,7 @@ use crate::death::pvp::{KillStreak, PvpLoyalty};
 use crate::death::revive::{ReviveRpc, town_spot};
 use crate::death::{Credited, DeathCall, DeathRecord, exp_loss};
 use crate::effect::Effect;
+use crate::event::module::Fallen;
 use crate::npc::NpcKey;
 use crate::teleport::{TeleportKind, teleport_within_zone, town};
 use crate::unit::{Life, PlayerId, UnitRef};
@@ -40,14 +41,24 @@ impl Instance {
             );
             return;
         }
-        // Task 28: a death ends every buff and the freeze (observed: the dead Priest's five buffs
-        // ended in its death frame, each with s2c 0x13/0x02 and 0x11; `official-session-mining.md` §9).
+        // Task 28: a death ends every skill's buff and the freeze (observed: the dead Priest's five buffs
+        // ended in its death frame, each with s2c 0x13/0x02 and 0x11; `official-session-mining.md` §9); the
+        // buffs of consumed items stay (K352 (2)).
         self.buffs_on_death(UnitRef::Player(id));
         // Phase 4 Task 13: a death ends the mount (guessed); the pet stays (observed).
         self.mount_down(id);
+        // Phase 7 Task 19: a death in the middle of a duel loses it, or closes its stake window.
+        self.duel_on_death(id);
         let killer = killer.filter(|k| *k != UnitRef::Player(id));
         let killed_by_player = matches!(killer, Some(UnitRef::Player(_)));
-        let lost_exp = self.death_loss(id, killed_by_player);
+        // What a death costs in the room of an event (K229 (2), plan decision D8).
+        let cost = self.event_rules().death;
+        // K354 (2): a death inside a dungeon's run loses no experience, whatever opened the room.
+        let lost_exp = if cost.takes_experience && !self.in_dungeon_run() {
+            self.death_loss(id, killed_by_player)
+        } else {
+            Exp(0)
+        };
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };
@@ -97,9 +108,36 @@ impl Instance {
         if let Some(UnitRef::Player(attacker)) = killer {
             self.kill_passive(UnitRef::Player(attacker));
             self.death_notices(attacker, id);
-            if self.pvp_reward(attacker, id) {
+            if cost.pays_battle_points && self.pvp_reward(attacker, id) {
                 self.quest_credit_of_player(attacker, id);
             }
+            self.anger_rises(id);
+        }
+        let by = match killer {
+            Some(UnitRef::Player(attacker)) => self.players.get(attacker).map(|p| p.character()),
+            _ => None,
+        };
+        self.events.note_death(Fallen::Player(character), by);
+    }
+
+    /// The anger gauge of `victim`, killed by a player (Phase 7 Task 20, [`crate::combat::anger`]).
+    fn anger_rises(&mut self, victim: PlayerId) {
+        let feeds = self
+            .session
+            .content
+            .zones
+            .definition(self.def.zone)
+            .is_some_and(crate::combat::anger::feeds);
+        if !feeds {
+            return;
+        }
+        let Some(placed) = self.players.get_mut(victim) else {
+            return;
+        };
+        let gauge = &mut placed.player.unit.combat.anger;
+        if gauge.rise() {
+            let call = DeathCall::AngerGauge(gauge.record());
+            self.queue_death_call(victim, call);
         }
     }
 
@@ -191,22 +229,10 @@ impl Instance {
         let Some(loyalty) = loyalty else {
             return true;
         };
-        // "Battle Points per Kill" of the killer's premium, the battle points of its clan and those of its
-        // worn runes and sets and of a running buff (`Scroll of Valor`, K222), a number of points each and no
-        // percent, on a kill the zone rewards (guessed, Phase 4 Tasks 14 and 37, Phase 6 Task 12b).
-        let bonus = if loyalty.killer > 0 {
-            let player = &placed.player;
-            player
-                .premiums
-                .modifiers(&self.session.content.premiums)
-                .kill_loyalty()
-                .saturating_add(i64::from(player.derived.gear.battle_points))
-                .saturating_add(player.boosted_battle_points(&self.session.content))
-                .saturating_add(i64::from(player.clan_bonuses.battle_points))
-        } else {
-            0
-        };
-        let gained = loyalty.killer.saturating_add(bonus);
+        // The killer's own bonuses, on a kill the zone rewards ([`crate::gain`]).
+        let gained = placed
+            .player
+            .kill_battle_points(loyalty.killer, &self.session.content);
         for (id, delta) in [(attacker, gained), (victim, loyalty.victim)] {
             let Some(placed) = self.players.get_mut(id) else {
                 continue;
@@ -216,6 +242,7 @@ impl Instance {
                 self.queue_death_call(id, call);
             }
         }
+        self.rank_kill(attacker, victim, gained);
         if loyalty.killer > 0
             && let Some(at) = self.players.get(victim).map(|p| p.player.unit.position)
         {
@@ -263,6 +290,8 @@ impl Instance {
         // Loot (Task 30, [`crate::loot`]): the loot of the body life, rolled once at the death,
         // after the experience.
         self.drop_loot(key, template, owner);
+        // The point of a dungeon's monster, or the end of its run (Phase 7 Task 11a).
+        self.dungeon_kill(key);
         // The action points of a listed boss (Phase 6 Task 18, K324); an ordinary monster gives none.
         self.action_points_of_monster(key, template, owner);
         // The quests (Phase 5 Task 10, `quest_kill.rs`): the owner's or every damager's, and their parties'.

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.ranking_period (started_at)\n             SELECT TIMESTAMPTZ 'epoch' + $1::int8 * INTERVAL '1 microsecond'\n             WHERE NOT EXISTS (SELECT FROM game.ranking_period WHERE closed_at IS NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8a76780ac197fb760a29a04c7a08826304a29c988d4d4aa744be17913c82c4d6"
+}

@@ -13,6 +13,10 @@ use crate::sources::{Open, Sources, zone_name};
 pub const DUNGEONS: &str = "its monsters or items are only in dungeons: Phase 7 Task 11";
 pub const EVENT_NPC: &str = "its NPC 8325 is an event NPC, not switched on: K219 (4)";
 pub const CHRISTMAS: &str = "Christmas quest of zone 7500: Phase 7 Task 6";
+/// The New Year quests of Ayaz Ata 62019 in Dorion, offered since K342 (1): their item comes from the Snowmen, which
+/// stand only while the New Year event runs (the seed's `SEASONS`, content 0542).
+#[allow(dead_code)] // only the 2026-12-17 list (all_quests_17) names it
+pub const NEW_YEAR: &str = "the Snowmen stand only while the New Year event runs: Phase 7 Task 6";
 
 /// The offered quests nobody can finish yet, each with the decision or the task it waits for (one of the three
 /// texts above). Each build's test names its own list; the task that opens a zone removes its lines, and a quest

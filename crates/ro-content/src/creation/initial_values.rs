@@ -122,16 +122,28 @@ pub fn initial_character<R: CryptoRng>(
         .start_templates
         .template(req.nation, req.character_class)
         .ok_or(CreateRejection::ClassNotCreatable)?;
-    let spot = random_point_within(start.location_cm, start.random_radius_cm, rng);
-    // K306: on the ground of the start zone's level; a start point without ground under it is a
-    // content gap.
     let level = content
         .zones
         .default_level(start.zone_id)
         .map(|level| level.level_path.as_str());
+    // K343 (guessed): a level-1 character starts at its nation's camp where the level's castle town is for
+    // higher levels (`PlayerLevelCap`); elsewhere at the class's start point.
+    let camp = level.and_then(|path| {
+        content
+            .zones
+            .town_points_at(path, req.nation, START_LEVEL)
+            .into_iter()
+            .find(|point| point.player_level_cap == 0 && point.level_number == 0)
+    });
+    let (center, radius) = camp.map_or((start.location_cm, start.random_radius_cm), |point| {
+        (point.location_cm, point.random_radius_cm)
+    });
+    let spot = random_point_within(center, radius, rng);
+    // K306: on the ground of the start zone's level; a start point without ground under it is a
+    // content gap.
     let position = content
         .ground
-        .player_landing(level, start.location_cm, start.random_radius_cm, spot)
+        .player_landing(level, center, radius, spot)
         .ok_or(CreateRejection::ClassNotCreatable)?;
     let start_grant = grant(template, &content.items, rng)?;
     Ok(NewCharacter {

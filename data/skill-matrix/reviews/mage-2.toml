@@ -347,6 +347,98 @@ client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, mage-priest"
 
+# P9-314 (Phase 5 close audit D-3): findings the engine answers since the check, by the generated pages of
+# 2026-12-24 and the code.
+[[fixed]]
+ids = [29923582, 29926342]
+date = "2026-12-23"
+evidence = "f241270b9: Shocking Footsteps lays a trail with its row's radius, which lands Actor Shocking Footsteps on enemies that step in (K290 (2)); a slow slows monsters too (34812bc51); test footsteps_without_a_blueprint_trail_their_caster_with_the_rows_radius; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [29924566, 29979086]
+date = "2026-12-23"
+evidence = "f241270b9: the type-4 row is copied from the Lunaskar twin (content 0180, guessed); test footsteps_without_a_blueprint_trail_their_caster_with_the_rows_radius"
+
+[[fixed]]
+ids = [30154765, 30320557]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 10 feeds magic power into the magic damage (buff::kinds); test magic_attack_enters_the_magic_damage"
+
+[[fixed]]
+ids = [30154767, 30320559]
+date = "2026-12-22"
+evidence = "08e44f6b5: the low-HP passives start at 30 % HP (magic::passive) and give their +20 % defence; test undying_starts_at_thirty_percent"
+
+[[fixed]]
+ids = [30154806, 30320470]
+date = "2026-12-22"
+evidence = "34812bc51: a silenced player casts no weapon skill (magic::gates); its 70 % chance in avoid_rate is not rolled (the engine rolls success_rate), which stays for the re-check; test a_silenced_player_uses_no_weapon_skill_but_its_spells"
+
+[[fixed]]
+ids = [30154807, 30320471]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 10 feeds magic power into the magic damage (buff::kinds); test magic_attack_enters_the_magic_damage"
+
+[[fixed]]
+ids = [30154810, 30320474]
+date = "2026-12-22"
+evidence = "33b2cc2a4: BuffType 10 feeds magic power into the magic damage (buff::kinds); test magic_attack_enters_the_magic_damage"
+
+[[fixed]]
+ids = [30154811, 30320475]
+date = "2026-12-22"
+evidence = "2af62f1d2, bb40adeab: Fresh Mind lets the next skill go without its cooldown; test fresh_mind_lets_one_skill_be_used_twice"
+
+[[fixed]]
+ids = [30154856, 30320520]
+date = "2026-12-22"
+evidence = "08e44f6b5: BuffType 25 returns a share of a hit to its attacker; test a_reflecting_shield_sends_the_first_hit_of_a_player_back"
+
+[[fixed]]
+ids = [30154869, 30320533]
+date = "2026-12-22"
+evidence = "34812bc51: a blind interrupts the victim's cast and a second blind is refused for 15 s; test a_blind_interrupts_the_cast_and_does_not_come_again_for_15_s"
+
+[[fixed]]
+ids = [30154870]
+date = "2026-12-23"
+evidence = "f241270b9: Shocking Footsteps lays a trail with its row's radius, which lands Actor Shocking Footsteps on enemies that step in (K290 (2)); test footsteps_without_a_blueprint_trail_their_caster_with_the_rows_radius; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30154877, 30162021, 30319493, 30320541]
+date = "2026-12-22"
+evidence = "12b60467c: Fire Release and Vampiric Shock drain from players only (magic::type3); test fire_release_drains_hp_from_players_only"
+
+[[fixed]]
+ids = [30154922, 30162002, 30319602, 30320586]
+date = "2026-12-22"
+evidence = "afc88884b: Seal of Magic stuns by its damage over time (magic::riders); test seal_of_magic_stuns_by_its_damage_over_time"
+
+[[fixed]]
+ids = [30161950]
+date = "2026-12-23"
+evidence = "f241270b9: Shocking Footsteps lays a trail with its row's radius, which lands Actor Shocking Footsteps on enemies that step in (K290 (2)); test footsteps_without_a_blueprint_trail_their_caster_with_the_rows_radius; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30162008]
+date = "2026-12-23"
+evidence = "2ce899e80: Thunder Shock stuns with 5 % as its other copies (content.magic_server_setting, K244 (2)); test a_chance_of_the_server_stands_in_for_the_imported_one"
+
+[[fixed]]
+ids = [30319550]
+date = "2026-12-23"
+evidence = "f241270b9: Shocking Footsteps lays a trail with its row's radius, which lands Actor Shocking Footsteps on enemies that step in (K290 (2)); test footsteps_without_a_blueprint_trail_their_caster_with_the_rows_radius; the text-against-data remark stays for the re-check"
+
+[[fixed]]
+ids = [30319608]
+date = "2026-12-23"
+evidence = "2ce899e80: the skill takes the type-3 and type-4 rows of its Lunaskar twin (content 0134, guessed); test a_skill_without_its_effect_row_takes_its_twins"
+
+[[fixed]]
+ids = [30320534]
+date = "2026-12-23"
+evidence = "f241270b9: Shocking Footsteps lays a trail with its row's radius, which lands Actor Shocking Footsteps on enemies that step in (K290 (2)); test footsteps_without_a_blueprint_trail_their_caster_with_the_rows_radius; the text-against-data remark stays for the re-check"
+
 [[fixed]]
 ids = [30154858, 30320522]
 date = "2026-12-25"

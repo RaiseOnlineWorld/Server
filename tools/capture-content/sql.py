@@ -3,6 +3,7 @@ value this repository wrote before; a row that holds anything else is an operato
 """
 
 from base import GENERATED
+from rules import FAMILY_DAY
 from values import PLACEHOLDER, REALS
 
 
@@ -116,7 +117,8 @@ def migration(chances, values, first, header):
         out.append(CHANCE_WARNING)
     if values:
         out.append(VALUES % table((r["npc_id"], r["column_name"], old, r["value"], r["status"], basis(r)) for r, old in values))
-        day = max([RULE_DAY, *(d for r, _ in values for d in r["capture_dates"].split(";"))])
+        day = max([RULE_DAY, *(FAMILY_DAY for r, _ in values if r["confidence"] == "family"),
+                   *(d for r, _ in values for d in r["capture_dates"].split(";"))])
         for column in sorted({r["column_name"] for r, _ in values}):
             out.append(ONE_COLUMN.format(column=column, kind="real" if column in REALS else "integer", day=day))
         out.append(VALUE_WARNING)
@@ -128,6 +130,8 @@ def basis(row):
         return "decided: %s" % row["basis"]
     if row["confidence"] == "rule":
         return "K244 (3), rule: %s" % row["basis"]
+    if row["confidence"] == "family":
+        return row["basis"]  # starts with "K355 " (tools/monster-family/estimate.py)
     interval = "" if row["low"] in ("", None) or row["low"] == row["high"] else ", interval %s to %s" % (row["low"], row["high"])
     return "K238 %s: %s; %s observation(s)%s; recorded %s, client build %s" % (
         row["confidence"], row["basis"].rstrip("."), row["observations"], interval,

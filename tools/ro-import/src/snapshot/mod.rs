@@ -5,6 +5,7 @@
 
 mod dumps;
 mod facts;
+mod from_gamedb;
 mod gamedb;
 mod guard;
 mod list;
@@ -15,6 +16,9 @@ mod scan;
 mod take;
 
 pub use crate::paths::MANIFEST_FILE;
+pub use from_gamedb::{
+    FROM_GAMEDB_TOOL, FromGameDbOptions, FromGameDbSummary, ram_tables_from_gamedb,
+};
 pub use guard::snapshot_file_allowed;
 pub(crate) use list::SCHEMA_TARGET;
 pub use list::{
@@ -70,6 +74,10 @@ pub enum SnapshotError {
         "the gamedb export and the ramtables dump share no table, so they could not be compared"
     )]
     OriginsShareNoTable,
+
+    /// A table cannot be written from the database export in the form of the RAM dump (K340).
+    #[error("table {table}: cannot be written in the form of the RAM dump: {detail}")]
+    RamForm { table: String, detail: String },
 
     #[error("{0}: the ro-ramtables check of this table failed; fix the extraction first")]
     CheckFailed(String),

@@ -1,0 +1,48 @@
+target = "content.sign_in_reward"
+kind = "server_owned"
+status = "observed"
+basis = "Client_UpdateSequentialDetails of the official session of 2026-12-04, decoded to the last bit (docs/phase-7/sign-in-rewards.csv)"
+origin = "SDK SequentialRewardData, InventorySlotInfo"
+
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "sign_in_event_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "content.sign_in_event"
+
+[[column]]
+target = "reward_index"
+ty = "smallint"
+note = "place in the list, from 0: what the client sends as RewardID; day = index + 1"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+original = "ItemNum"
+
+[[column]]
+target = "item_count"
+ty = "integer"
+original = "Amount"
+note = "pieces of a stack; 1 for an item that does not stack"
+
+[[column]]
+target = "duration"
+ty = "integer"
+original = "Duration"
+note = "what the created item holds: uses of a scroll or potion, hours of a pet, mount or dance, pieces of a Magic Puppet (K217 (5))"
+
+[[column]]
+target = "unused_expiry_minutes"
+ty = "integer"
+original = "ExpirationTime"
+unit = "minutes"
+nullable = true
+note = "the item disappears this long after it was received; NULL = never"

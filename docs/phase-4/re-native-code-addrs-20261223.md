@@ -1,6 +1,6 @@
 # Native code_addrs harvested live (trial-17, 2026-12-23) — for the Ghidra static pass
 
-`read_function_code` on the running 17.0.0 client (pid 28084) gives each reflected native
+`read_function_code` on the running 17.0.0 client gives each reflected native
 UFunction's **module-relative code address** (base 0x140000000), stable and 1:1 with the
 Ghidra image. This is the live-only step; the decompiles/answers (B5/B6/B8/B10/C7/SK) are the
 static pass that follows, off these addresses. All on class `MMO_Native_Player` unless noted.
@@ -47,5 +47,5 @@ combat-damage helpers that are inlined, `OnCraftingProcessSpeedBonus` (BP event)
 write, +0xF20 for SkillRangeDebug) need a live pawn vtable read (no live instance was
 resolvable this session) or a Ghidra vtable trace.
 
-Evidence: UE5CEDumper read_function_code on trial-17 pid 28084. Addresses are module-relative
+Evidence: UE5CEDumper read_function_code on trial-17. Addresses are module-relative
 RVAs (game data), no network addresses / player data / keys.

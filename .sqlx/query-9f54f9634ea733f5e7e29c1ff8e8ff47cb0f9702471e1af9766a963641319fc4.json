@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT zone_id, spawn_group_code, channel_number FROM content.zone_spawn_group",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.zone_spawn_group",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "spawn_group_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.zone_spawn_group",
+            "name": "spawn_group_code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "channel_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.zone_spawn_group",
+            "name": "channel_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "9f54f9634ea733f5e7e29c1ff8e8ff47cb0f9702471e1af9766a963641319fc4"
+}

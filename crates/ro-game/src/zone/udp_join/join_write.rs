@@ -216,7 +216,8 @@ impl UdpSession {
             return Ok(());
         };
         let spawn = actor.spawn.as_ref().map(|spawn| {
-            let at = spawn.location;
+            // An event NPC or a gathering node may have been moved since.
+            let at = actor.position.unwrap_or(spawn.location);
             SpawnInfo::from_transform(
                 spawn.archetype,
                 zone.level,
@@ -314,16 +315,12 @@ impl UdpSession {
                     Ok(())
                 }
             },
-            Reply::EventStatusMap => self.write_calls(ActorKey::State, true, zone, |ctx, w| {
-                rpc_block(
-                    &wire,
-                    &rpc_out::event_status_map(),
-                    &target,
-                    ps_class,
-                    ctx,
-                    w,
-                )
-            }),
+            Reply::EventStatusMap => {
+                let map = crate::event::notice::status_map(&zone.event_status, zone.zone, now);
+                self.write_calls(ActorKey::State, true, zone, |ctx, w| {
+                    rpc_block(&wire, &map, &target, ps_class, ctx, w)
+                })
+            }
             Reply::QuestState => {
                 let (quests, animals, craft, skills) = player.quest_state(&zone.quest_assets);
                 self.write_calls(ActorKey::Pawn, true, zone, |ctx, w| {

@@ -10,7 +10,7 @@ Recipe asset: **`CraftingExchangeAsset`** (`.Build` @0x145508FA0) — a `CraftEx
 
 **c2s (`SocialSystemNativeComponet`):**
 - **`Server_CraftingStart`** (@thunk 0x1427AF4C0) — begin crafting the selected recipe (the recipe id/type + count; exact params need live read). Sent from the `Crafting` widget after a requirements check (`Check Craft Exp Data`, material/level/exp gates).
-- **`Server_CraftingCancel`** (@thunk 0x142776980) — cancel the in-progress craft (the widget calls `GetSocialComponent().Server_CraftingCancel()`).
+- **`Server_CraftingCancel`** (@thunk 0x142776980) — cancel the in-progress craft (the widget calls `GetSocialComponent.Server_CraftingCancel`).
 
 **s2c (client handlers / BIEs):**
 - **`OnCraftionProcessStatusChange`** — the craft process state changed (start/progress/finish/fail) → drives `CraftingProggesBar`.
@@ -51,9 +51,9 @@ From the real server body `Server_RunCraftingExchange` (`SocialSystemNativeCompo
 - (Supersedes this doc's earlier "consume inputs at Start / run the server timer then grant" wording — the consume+grant is the END step `Server_RunCraftingExchange`; Start only stamps the timer.)
 
 ## LIVE — authoritative profession RPC param layouts (#2, read_functions on SocialSystemNativeComponet, 2026-12-22)
-Real UFunction params behind the shared thunks (class @0x7FE8DDFC9E10):
-- **`Server_CraftingStart()`** — NO params. The recipe/craft selection is carried in the component's pre-set craft state (set before Start), not passed. (So T32's `TimeDuration[cType]` stamp reads cType from that state, not a Start arg.)
-- **`Server_CraftingCancel()`** — no params.
+Real UFunction params behind the shared thunks (class):
+- **`Server_CraftingStart`** — NO params. The recipe/craft selection is carried in the component's pre-set craft state (set before Start), not passed. (So T32's `TimeDuration[cType]` stamp reads cType from that state, not a Start arg.)
+- **`Server_CraftingCancel`** — no params.
 - **`Server_RunCraftingExchange(CraftingExchangeInfo: CraftingExchangeAsset*)`** — the exchange that consumes materials + produces output (the END step; cf. T32 consume-at-end).
 - **`Server_RunDismantle(DismantleAsset: DismantleExchangeAsset*, SlotIndex: int, ItemId: int)`** — dismantle a specific slot/item via a dismantle recipe asset.
 - **`Server_CraftingXPManupulation(cType: enum, xpAmount: int64, ManupulationType: byte)`** — server/GM XP adjust per profession.

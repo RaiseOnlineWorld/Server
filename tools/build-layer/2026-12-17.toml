@@ -126,6 +126,8 @@ calls = [
 
 [[class]]
 name = "SocialSystemComponent_C"
+# Client 17.0.1 added the parameter; 2026-12-17 sends none (object dump of 2026-12-23 02:05).
+removed_params = [{ call = "Server_CraftingStart", params = ["CraftingExchangeInfo"] }]
 calls = [
     { name = "Client_GetBingoTicketData", index = 23, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
     { name = "Client_GetDailySignInRewardItemResult", index = 24, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
@@ -153,3 +155,15 @@ name = "ChatArea_Base_C"
 
 [[class]]
 name = "MerchantProxyLite_C"
+
+# The hired merchant (Phase 6 Task 17): the dump holds no object of it. Derived as for 2026-12-04: the cache of
+# BP_NPC_Base_C (whose checksum 2026-12-17 keeps, with ten more functions) and its own two fields after it in name
+# order, MultiCastPazarPreview before PazarPreviewItem.
+[[class]]
+name = "MerchantProxy_C"
+base = "BP_NPC_Base_C"
+own = [
+    { name = "MultiCastPazarPreview", kind = "rpc" },
+    { name = "PazarPreviewItem", kind = "property" },
+]
+source = "derived (K272 (2)): the class net cache of MerchantProxy_C is that of BP_NPC_Base_C in client build 2026-12-17 (0 to 196, tools/build-layer/cache-2026-12-17.json) and its own two fields in name order, as in every captured class and as derived for 2026-12-04"

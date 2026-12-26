@@ -38,13 +38,14 @@ const LUNASKAR_CASTLE_GATE: &str = "87799856-43645365-364DDD96-812968C5";
 const DEATH_VALLEY_LUNASKAR_GATE: &str = "21358AC8-4B5C5C80-1AF6D29B-F93D23CD";
 
 /// The tables the loader reads (as in `tests/load.rs`) plus the three gate tables.
-const MAPPINGS: [&str; 16] = [
+const MAPPINGS: [&str; 17] = [
     "premium_type",
     "premium_exp",
     "level_exp",
     "class_coefficient",
     "class_start",
     "item",
+    "item_base",
     "npc_template",
     "map_start_point",
     "race_appearance_option",

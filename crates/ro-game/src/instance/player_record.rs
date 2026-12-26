@@ -55,6 +55,10 @@ pub struct InstancePlayer {
     pub(super) helper_run: Option<crate::helper::HelperRun>,
     /// The pace of its helper requests ([`crate::helper::pace`]).
     pub(super) helper_pace: crate::helper::HelperPace,
+    /// The pace of its daily sign-in requests ([`crate::daily::sign_in`], Phase 7 Task 27).
+    pub(super) sign_in_pace: crate::daily::sign_in::SignInPace,
+    /// The rates of the bonus events the player was last told of (Phase 7 Task 24).
+    pub(super) told_rates: crate::gain::AreaRates,
     /// The client turned its experience gain off (`Server_SetDisableXPGain`, Phase 3 Task 27).
     pub(super) xp_gain_disabled: bool,
     /// The kinds of skill the client disabled on the player (`Server_SetDisabledSkillUsage`; no
@@ -141,6 +145,14 @@ pub struct InstancePlayer {
     /// A removal of its expired items was refused: the next ones are asked for one by one
     /// (`item_expiry.rs`).
     pub(super) expire_apart: bool,
+    /// It is registered for an event, as the event service last said (Phase 7 Task 14).
+    pub(super) is_registered: bool,
+    /// It asked to end its registration, and no answer has come yet.
+    pub(super) has_given_up: bool,
+    /// It waits for a dungeon group, as the dungeon desk last said.
+    pub(super) is_in_pool: bool,
+    /// The rewards that wait for the player (Phase 7 Task 7, `rewards.rs`).
+    pub(super) rewards: super::rewards::WaitingRewards,
     /// The expired items whose own removal the database refused as a conflict: not asked for again
     /// until the next entry, which loads what is stored (`item_expiry.rs`, P9-325, K171).
     pub(super) expire_refused: std::collections::BTreeSet<ro_util::ItemSerial>,
@@ -190,6 +202,8 @@ impl InstancePlayer {
             unjudged_move_logged: None,
             helper_run: None,
             helper_pace: crate::helper::HelperPace::default(),
+            sign_in_pace: crate::daily::sign_in::SignInPace::default(),
+            told_rates: crate::gain::AreaRates::default(),
             xp_gain_disabled: false,
             skill_usage_disabled: Vec::new(),
             last_town_return_at: None,
@@ -211,6 +225,9 @@ impl InstancePlayer {
             save_words: Vec::new(),
             quest_jobs: VecDeque::new(),
             waiting_accept: None,
+            is_registered: false,
+            has_given_up: false,
+            is_in_pool: false,
             waiting_turn_in: None,
             quest_resets: ro_db::QuestResets::default(),
             is_quest_reset_ordered: false,
@@ -225,6 +242,7 @@ impl InstancePlayer {
             txn_replies: VecDeque::new(),
             leaving: None,
             expire_apart: false,
+            rewards: super::rewards::WaitingRewards::default(),
             expire_refused: std::collections::BTreeSet::new(),
             death,
             kill_streak: None,
@@ -441,8 +459,12 @@ pub(super) struct PendingTransfer {
 }
 
 impl PendingTransfer {
-    /// Where the final save puts the player once the transfer is issued.
+    /// Where the final save puts the player once the transfer is issued. `None` on the way into a room
+    /// (Phase 7 Task 4a): the player is saved where it stands, its saved zone never points into a room.
     pub(super) fn destination(&self) -> Option<Destination> {
+        if self.kind == crate::world::TransferKind::RoomEntry {
+            return None;
+        }
         self.issued.map(|(channel, _)| Destination {
             zone: self.zone,
             channel,

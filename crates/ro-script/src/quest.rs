@@ -9,7 +9,7 @@ use ro_game::quest::script::{
 };
 use ro_util::{Clock, QuestId};
 
-use crate::api::{ApiError, HookRun};
+use crate::api::{ApiError, HookRun, hook_name};
 use crate::error::{FailureKind, ScriptError};
 use crate::index::QuestIndex;
 use crate::limits::ScriptLimits;
@@ -134,8 +134,9 @@ impl LuaScripts {
                 self.health = Health::Damaged;
             }
             let place = (entry.file, file.path.as_str());
+            let now = self.clock.now();
             self.reporter
-                .failed(self.clock.now(), place, &entry.key, hook, &failure);
+                .failed(now, place, &entry.key, hook_name(hook), &failure);
             return Err(QuestScriptError::Failed);
         }
         Ok(match ended {
@@ -172,6 +173,13 @@ impl QuestScripts for LuaScripts {
         Some(&special.needs)
     }
 
+    fn has_room(&self, calls: u64) -> bool {
+        let limits = &self.set.limits;
+        let wanted = limits.call_steps.saturating_mul(calls);
+        self.tick_steps.saturating_add(wanted) <= limits.tick_steps
+            && self.tick_time < limits.tick_time
+    }
+
     fn call(
         &mut self,
         hook: QuestHook,
@@ -191,10 +199,7 @@ impl QuestScripts for LuaScripts {
                 Some(_) => Err(QuestScriptError::Failed),
             };
         }
-        let limits = &set.limits;
-        if self.tick_steps.saturating_add(limits.call_steps) > limits.tick_steps
-            || self.tick_time >= limits.tick_time
-        {
+        if !self.has_room(1) {
             return Err(QuestScriptError::OverBudget);
         }
         self.enter(&set, entry, hook, context)

@@ -2,6 +2,9 @@
 
 use super::*;
 
+use ro_game::event::message::EventInput;
+use ro_game::event::registration::{RegistrationEnd, RegistrationNotice};
+
 /// The requests the server refuses, each answered `ClinetTradeBaslatilmadi`: another kind than Normal, a
 /// partner whose option refuses requests, one too far, a dead one, and a second request at once.
 // covers: rpc:ModularPlayerCharacter_C.ClinetTradeBaslatilmadi
@@ -181,6 +184,37 @@ async fn a_character_service_during_a_trade_is_refused() {
         "no item transaction: {jobs:?}"
     );
     assert_eq!((t.viewer().name.clone(), t.viewer().class), before);
+}
+
+/// Phase 7 Task 14 (G-P4-79): who is registered for an event neither asks for a trade nor is asked, until the
+/// registration is over.
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn registered_player_cannot_trade() {
+    let mut t = beside_a_partner().await;
+    let (viewer, partner) = (t.h.viewer, t.partner);
+    for who in [viewer, partner] {
+        let character = t.h.instance.player(who).unwrap().player.character;
+        let registered = RegistrationNotice::Registered {
+            event: "war".to_owned(),
+            starts_in: 600,
+            is_squad: false,
+        };
+        let over = RegistrationNotice::Over(RegistrationEnd::Own);
+        for notice in [registered, over] {
+            let is_registered = notice.is_registered() == Some(true);
+            t.h.input(InstanceInput::Event(EventInput::Registration {
+                character,
+                notice,
+            }));
+            t.h.clock.advance(Duration::from_secs(3));
+            t.h.ack();
+            t.ask();
+            let trade = (!is_registered).then_some([viewer, partner]);
+            assert_eq!(t.trade_of(viewer), trade);
+        }
+        t.h.instance.trade_rpc(viewer, TradeRpc::CancelWait);
+        t.h.ack();
+    }
 }
 
 /// An offer of a slot outside the inventory is refused like any other and is a violation; the client names

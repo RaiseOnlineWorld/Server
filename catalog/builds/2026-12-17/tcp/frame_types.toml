@@ -295,6 +295,18 @@ source = "copied from the layer of 2026-12-04 (observed there: frame 22146 of fu
 status = "guessed"
 
 [[constant]]
+name = "TCP_FRAME_TYPE_EVENT_NOTIFY"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 7)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_EVENT_SCORE_UPDATE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 7)"
+status = "guessed"
+
+[[constant]]
 name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE"
 value = { str = "cipher" }
 source = "copied from the layer of 2026-12-04, not checked in this build"
@@ -304,6 +316,12 @@ status = "guessed"
 name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS"
 value = { str = "cipher" }
 source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_SQUAD_GAME_SIGNAL"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 7)"
 status = "guessed"
 
 [[constant]]

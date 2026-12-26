@@ -7,6 +7,7 @@
 
 use std::collections::BTreeMap;
 
+use ro_protocol::enums::ItemFlag;
 use serde_json::{Map, Value};
 
 use super::events::{
@@ -16,8 +17,9 @@ use super::events::{
 use super::export::LevelSpawners;
 use super::rewards::rewards;
 use super::rooms::EventRoom;
-use super::rows::{EventDefinition, EventSchedule, Provenance, RowStatus};
+use super::rows::{EventDefinition, EventReward, EventSchedule, Provenance, RowStatus};
 use super::seed::Context;
+use super::settings::{self, Settings};
 use crate::extract::EnumCatalog;
 
 /// One row of 14g `content.event_calendar`.
@@ -63,6 +65,8 @@ pub struct EventSpec {
     pub has_room: bool,
     /// The calendar `EventName` of its schedules.
     pub calendar_name: Option<&'static str>,
+    /// Its calendar schedules are switched on: the decision that says so. `None` = seeded disabled.
+    pub schedules_on: Option<&'static str>,
     /// `duration_minutes` from the room's `EventEndTime`.
     pub duration_from_room: bool,
     /// `winning_score` from the room's `WinningScore`.
@@ -76,8 +80,12 @@ pub struct EventSpec {
     pub preparation_minutes: Option<i32>,
     /// A single dated start (`once` schedule, seeded disabled), RFC 3339 with offset.
     pub once_start: Option<&'static str>,
+    /// A daily start the calendar does not have, minutes after midnight, with its source (seeded disabled).
+    pub daily_start: Option<(i16, &'static str)>,
     /// The source of these values, for `row_basis`; empty when there are none.
     pub research_source: &'static str,
+    /// What the room does not say (`settings.rs`); `None` = nothing is known beyond the room.
+    pub settings: Option<&'static Settings>,
 }
 
 /// Where the values of the researched rooms (K83) stand. None of them rests on the player guide (K220
@@ -100,6 +108,7 @@ pub const BASE: EventSpec = EventSpec {
     level: None,
     has_room: false,
     calendar_name: None,
+    schedules_on: None,
     duration_from_room: false,
     score_from_room: false,
     name_source: "",
@@ -107,10 +116,17 @@ pub const BASE: EventSpec = EventSpec {
     duration_minutes: None,
     preparation_minutes: None,
     once_start: None,
+    daily_start: None,
     research_source: "",
+    settings: None,
 };
 
 const CALENDAR: &str = "DT_EventCalender EventName";
+/// 19:00.
+const SNOWBALL_START_MINUTE: i16 = 1140;
+/// The source of the snowball mode's hour; migration content/0542 writes the same row into a database that was
+/// seeded before.
+const NEW_YEAR_2027: &str = "patch 17.0.0: Death Match in snowball mode, daily at 19:00 during the New Year event; seeded disabled";
 
 /// The approved lists: K77/K82 (task-14h-seed-report.md section 1) and the researched rooms of K83
 /// (every value guessed, the source in `research_source`).
@@ -128,6 +144,7 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: true,
         score_from_room: true,
         name_source: CALENDAR,
+        settings: Some(&settings::CRYSTAL_FORTRESS_WAR),
         ..BASE
     },
     EventSpec {
@@ -143,6 +160,7 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: true,
         score_from_room: true,
         name_source: CALENDAR,
+        settings: Some(&settings::BLOOD_VALLEY),
         ..BASE
     },
     EventSpec {
@@ -155,6 +173,8 @@ pub const EVENTS: [EventSpec; 19] = [
         level: None,
         has_room: false,
         calendar_name: Some("Lucky Draw"),
+        // Migration content/0543 does the same in a database that was seeded before.
+        schedules_on: Some("K247 (1)"),
         duration_from_room: false,
         score_from_room: false,
         name_source: CALENDAR,
@@ -174,6 +194,7 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: true,
         score_from_room: false,
         name_source: CALENDAR,
+        settings: Some(&settings::MOUNT_RACE),
         ..BASE
     },
     EventSpec {
@@ -189,6 +210,7 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: true,
         score_from_room: true,
         name_source: CALENDAR,
+        settings: Some(&settings::INFERNO_TEMPLE),
         ..BASE
     },
     EventSpec {
@@ -204,6 +226,7 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: true,
         score_from_room: true,
         name_source: CALENDAR,
+        settings: Some(&settings::DEATHMATCH),
         ..BASE
     },
     EventSpec {
@@ -219,6 +242,7 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: false,
         score_from_room: false,
         name_source: CALENDAR,
+        settings: Some(&settings::SEVENFOLD),
         ..BASE
     },
     EventSpec {
@@ -234,6 +258,8 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: true,
         score_from_room: true,
         name_source: "EEVTRoomType::SnowballWar (no client event name)",
+        daily_start: Some((SNOWBALL_START_MINUTE, NEW_YEAR_2027)),
+        settings: Some(&settings::SNOWBALL_WAR),
         ..BASE
     },
     EventSpec {
@@ -249,6 +275,7 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: true,
         score_from_room: false,
         name_source: "14f content.zone_definition 17500",
+        settings: Some(&settings::ABANDONERS_CAVE),
         ..BASE
     },
     EventSpec {
@@ -264,6 +291,7 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: true,
         score_from_room: false,
         name_source: "14f content.zone_definition 16500",
+        settings: Some(&settings::ARACHNES_DEN),
         ..BASE
     },
     EventSpec {
@@ -279,6 +307,7 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_from_room: true,
         score_from_room: false,
         name_source: "14f content.zone_definition 17000",
+        settings: Some(&settings::DARKNESS_CAVERN),
         ..BASE
     },
     EventSpec {
@@ -303,6 +332,7 @@ pub const EVENTS: [EventSpec; 19] = [
         has_room: true,
         duration_from_room: true,
         name_source: "14f content.zone_definition 8000",
+        settings: Some(&settings::CLAN_BOSS),
         ..BASE
     },
     EventSpec {
@@ -315,6 +345,7 @@ pub const EVENTS: [EventSpec; 19] = [
         has_room: true,
         duration_from_room: true,
         name_source: "EEVTRoomType::ClanDungeon and the level L_ClanDungeon",
+        settings: Some(&settings::DRAGONS_LAIR),
         ..BASE
     },
     EventSpec {
@@ -329,6 +360,7 @@ pub const EVENTS: [EventSpec; 19] = [
         name_source: "14f content.zone_definition 9000",
         minimum_level: Some(80),
         research_source: SOURCE_KALEB,
+        settings: Some(&settings::KALEBS_DUNGEON),
         ..BASE
     },
     EventSpec {
@@ -343,6 +375,7 @@ pub const EVENTS: [EventSpec; 19] = [
         name_source: "EEVTRoomType::SoloDungeon and the level L_SoloDungeon",
         minimum_level: Some(55),
         research_source: SOURCE_SOLO,
+        settings: Some(&settings::SOLO_DUNGEON),
         ..BASE
     },
     EventSpec {
@@ -357,6 +390,7 @@ pub const EVENTS: [EventSpec; 19] = [
         name_source: "14f content.zone_definition 8500",
         minimum_level: Some(80),
         research_source: SOURCE_SVALAND,
+        settings: Some(&settings::SVALAND),
         ..BASE
     },
     EventSpec {
@@ -384,6 +418,7 @@ pub const EVENTS: [EventSpec; 19] = [
         preparation_minutes: Some(10),
         once_start: Some("2026-01-03T21:30:00+03:00"),
         research_source: SOURCE_CASTLE,
+        settings: Some(&settings::CASTLE_DEFENCE_WAR),
         ..BASE
     },
 ];
@@ -430,7 +465,52 @@ pub fn room_events(levels: &[LevelSpawners], context: &Context) -> (EventSeed, V
             )),
         }
     }
+    if !context.room_events.is_empty() {
+        seed.rewards.extend(hunting_race_prizes(context));
+    }
     (seed, errors)
+}
+
+/// The weekly hunting race, which migration content/0544 writes (K233, K247 (3)).
+pub(super) const HUNTING_RACE_EVENT: i32 = -36;
+
+/// The prizes of the weekly hunting race (K247 (3)), whose event migration content/0544 writes; it writes these rows
+/// too where the items were imported before.
+fn hunting_race_prizes(context: &Context) -> Vec<EventReward> {
+    const EVENT: i32 = HUNTING_RACE_EVENT;
+    const ROYAL_CHEST: i32 = 385_054_000;
+    // K304 (4): the prizes cannot be traded (`ItemFlag::ItemFlagNotTrade`).
+    const NOT_TRADE: i16 = ItemFlag::ItemFlagNotTrade as i16;
+    if !context.known_items.contains(&ROYAL_CHEST) {
+        return Vec::new();
+    }
+    [(1_i16, 3), (2, 2), (3, 1)]
+        .into_iter()
+        .map(|(place, amount)| EventReward {
+            event_id: EVENT,
+            reward_number: place,
+            result: "any".to_owned(),
+            gift_group: None,
+            difficulty: None,
+            minimum_gear_score: None,
+            maximum_gear_score: None,
+            minimum_rank: Some(place),
+            maximum_rank: Some(place),
+            item_id: ROYAL_CHEST,
+            amount,
+            duration: 0,
+            remaining_rental_time: 0,
+            expiration_time: 0,
+            flag: NOT_TRADE,
+            drop_rate: None,
+            rune_details: None,
+            is_enabled: true,
+            provenance: Provenance::new(
+                RowStatus::Guessed,
+                "K247 (3): prizes of the weekly hunting race for the first three; K304 (4): not tradeable",
+            ),
+        })
+        .collect()
 }
 
 type Built<'l> = (
@@ -485,7 +565,13 @@ fn event<'l>(
         None => None,
     };
     let levels_range = level_range(calendar)?;
-    let mut configuration = Map::new();
+    let settings = spec.settings;
+    let mut configuration: Map<String, Value> = match settings {
+        Some(settings) => {
+            serde_json::from_str(settings.configuration).map_err(|e| format!("settings.rs: {e}"))?
+        }
+        None => Map::new(),
+    };
     if let Some((_, room)) = room
         && let (Some(pool), Some(draws)) = (&room.pool, room.pool_draws)
         && !pool.gifts.is_empty()
@@ -512,16 +598,19 @@ fn event<'l>(
         run_mode: spec.run_mode.to_owned(),
         minimum_level: levels_range.map_or(spec.minimum_level, |(minimum, _)| Some(minimum)),
         maximum_level: levels_range.map(|(_, maximum)| maximum),
-        minimum_battle_point: None,
+        minimum_battle_point: settings.and_then(|s| s.minimum_battle_point),
         duration_minutes: room
             .filter(|_| spec.duration_from_room)
             .and_then(|(_, r)| r.end_time_minutes)
-            .or(spec.duration_minutes),
-        preparation_minutes: spec.preparation_minutes,
+            .or(spec.duration_minutes)
+            .or(settings.and_then(|s| s.duration_minutes)),
+        preparation_minutes: spec
+            .preparation_minutes
+            .or(settings.and_then(|s| s.preparation_minutes)),
         pause_minutes: None,
-        winning_score: room
+        winning_score: settings.and_then(|s| s.winning_score).or(room
             .filter(|_| spec.score_from_room)
-            .map(|(_, r)| r.winning_score),
+            .map(|(_, r)| r.winning_score)),
         priority: DEFAULT_PRIORITY,
         exclusive_group: None,
         rule_override: Map::new(),
@@ -531,7 +620,7 @@ fn event<'l>(
         provenance: Provenance::new(
             RowStatus::Guessed,
             format!(
-                "{}: provisional event number (decision 7); name from {}; zone from content.zone_map{}{}; module and run mode are design choices{}",
+                "{}: provisional event number (decision 7); name from {}; zone from content.zone_map{}{}; module and run mode are design choices{}{}",
                 if spec.research_source.is_empty() {
                     "K77/K82"
                 } else {
@@ -544,17 +633,31 @@ fn event<'l>(
                     String::new()
                 } else {
                     format!("; researched (guessed): {}", spec.research_source)
-                }
+                },
+                settings.map_or_else(String::new, |s| format!("; {}", s.basis))
             ),
         ),
     };
     let mut schedules = calendar
         .iter()
         .enumerate()
-        .map(|(index, row)| schedule(spec.event_id, index, row))
+        .map(|(index, row)| schedule(spec, index, row))
         .collect::<Result<Vec<_>, _>>()?;
     if let Some(start) = spec.once_start {
         schedules.push(once(spec, schedules.len(), start)?);
+    }
+    if let Some((minute, source)) = spec.daily_start {
+        let number = i16::try_from(schedules.len().saturating_add(1)).map_err(|e| e.to_string())?;
+        schedules.push(EventSchedule {
+            event_id: spec.event_id,
+            schedule_number: number,
+            kind: KIND_DAILY.to_owned(),
+            start_minute_of_day: Some(minute),
+            channel_scope: CHANNEL_SCOPE_ALL.to_owned(),
+            missed_start: MISSED_SKIP.to_owned(),
+            is_enabled: false,
+            ..empty_schedule(Provenance::new(RowStatus::Guessed, source))
+        });
     }
     Ok((definition, schedules, room))
 }
@@ -609,8 +712,19 @@ fn level_range(calendar: &[&CalendarRow]) -> Result<Option<(i32, i32)>, String> 
     Ok(range)
 }
 
-/// One calendar row as a disabled schedule.
-fn schedule(event_id: i32, index: usize, row: &CalendarRow) -> Result<EventSchedule, String> {
+/// Calendar rows whose hour the official text corrects: key, hour, minute, why. The user's decision K302 (4)
+/// takes the official hour where the client's calendar and the official text differ.
+const HOUR_CORRECTIONS: [(&str, i32, i32, &str); 1] = [(
+    "LuckyEvent",
+    14,
+    0,
+    "K302 (4): the first Lucky Draw is at 14:00 (PN 3.2.3 and the official events page); the client's 14:30 has no official support",
+)];
+
+/// One calendar row as a schedule, disabled unless a decision switched the event on. A start missed while the
+/// server was down is skipped (K299 (1): a war that fell due during an outage is not held after it, the week's
+/// run is lost).
+fn schedule(spec: &EventSpec, index: usize, row: &CalendarRow) -> Result<EventSchedule, String> {
     let at = |what: &str| format!("calendar row {}: {what}", row.event_key);
     let hour: i32 = row
         .event_hour
@@ -624,6 +738,13 @@ fn schedule(event_id: i32, index: usize, row: &CalendarRow) -> Result<EventSched
         .ok()
         .filter(|m| (0..MINUTES_PER_HOUR).contains(m))
         .ok_or_else(|| at(&format!("EventMinute `{}` is no minute", row.event_minute)))?;
+    let (hour, minute, corrected) = match HOUR_CORRECTIONS
+        .iter()
+        .find(|(key, ..)| *key == row.event_key)
+    {
+        Some((_, hour, minute, why)) => (*hour, *minute, format!("; {why}")),
+        None => (hour, minute, String::new()),
+    };
     let start = i16::try_from(hour.saturating_mul(MINUTES_PER_HOUR).saturating_add(minute))
         .map_err(|e| at(&e.to_string()))?;
     let (kind, weekday_mask) = match row.event_day {
@@ -636,20 +757,24 @@ fn schedule(event_id: i32, index: usize, row: &CalendarRow) -> Result<EventSched
         }
     };
     let number = i16::try_from(index.saturating_add(1)).map_err(|e| at(&e.to_string()))?;
+    let state = spec.schedules_on.map_or_else(
+        || "seeded disabled (decision 6)".to_owned(),
+        |decision| format!("on ({decision})"),
+    );
     Ok(EventSchedule {
-        event_id,
+        event_id: spec.event_id,
         schedule_number: number,
         kind: kind.to_owned(),
         weekday_mask,
         start_minute_of_day: Some(start),
         channel_scope: CHANNEL_SCOPE_ALL.to_owned(),
         missed_start: MISSED_SKIP.to_owned(),
-        is_enabled: false,
+        is_enabled: spec.schedules_on.is_some(),
         calendar_event_key: Some(row.event_key.clone()),
         ..empty_schedule(Provenance::new(
             RowStatus::Guessed,
             format!(
-                "content.event_calendar {} (DT_EventCalender, shown as GMT+3): EventDay {}, EventHour {}, EventMinute {}; EventDay 1 = Monday assumed; seeded disabled (decision 6)",
+                "content.event_calendar {} (DT_EventCalender, shown as GMT+3): EventDay {}, EventHour {}, EventMinute {}; EventDay 1 = Monday assumed; {state}{corrected}",
                 row.event_key, row.event_day, row.event_hour, row.event_minute
             ),
         ))

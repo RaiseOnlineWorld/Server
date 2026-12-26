@@ -160,6 +160,12 @@ pub struct CombatState {
     pub stealth: Option<crate::magic::type9::Stealth>,
     /// The unit's detection of stealthed units (Task 31, `Sharp Eye`).
     pub detection: Option<crate::magic::type9::Detection>,
+    /// The duel of a player (Phase 7 Task 19, [`crate::duel`]): who may harm and help it.
+    pub duel: Option<crate::duel::DuelTie>,
+    /// The side of a player in the room of an event (Phase 7 Task 6, [`crate::event::side`]).
+    pub event_side: Option<crate::event::side::EventSide>,
+    /// The anger gauge of a player (Phase 7 Task 20).
+    pub anger: crate::combat::anger::AngerGauge,
     /// Until when the unit cannot be blinded again ([`crate::magic::debuff::BLIND_IMMUNITY`]).
     pub blind_free_at: Option<Instant>,
 }

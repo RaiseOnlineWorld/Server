@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT lucky_draw_id, title, schedule_number, ticket_cooldown_seconds, minimum_participants, maximum_participants, maximum_tickets_per_player, duration_minutes, is_enabled FROM content.lucky_draw ORDER BY lucky_draw_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lucky_draw_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw",
+            "name": "lucky_draw_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "schedule_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw",
+            "name": "schedule_number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "ticket_cooldown_seconds",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw",
+            "name": "ticket_cooldown_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "minimum_participants",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw",
+            "name": "minimum_participants"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "maximum_participants",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw",
+            "name": "maximum_participants"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "maximum_tickets_per_player",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw",
+            "name": "maximum_tickets_per_player"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "duration_minutes",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw",
+            "name": "duration_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.lucky_draw",
+            "name": "is_enabled"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a9ce330e888ea44352bf75a8d2d9254912e17b9737e88c23b2a2f83fb318c7ba"
+}

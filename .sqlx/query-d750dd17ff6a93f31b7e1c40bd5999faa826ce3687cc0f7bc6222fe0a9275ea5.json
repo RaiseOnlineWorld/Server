@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.pending_reward AS p SET delivered_at = GREATEST(p.created_at, now())\n         FROM game.character AS c\n         WHERE p.character_id = $1 AND c.character_id = p.character_id\n           AND p.pending_reward_id = ANY($2::int8[]) AND p.delivered_at IS NULL\n           AND (p.loyalty IS NOT NULL\n                OR (p.experience IS NOT NULL AND ($3::int4 IS NULL OR c.awake_level = $3::int4)))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d750dd17ff6a93f31b7e1c40bd5999faa826ce3687cc0f7bc6222fe0a9275ea5"
+}

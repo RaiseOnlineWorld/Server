@@ -148,9 +148,10 @@ class Coverage(unittest.TestCase):
         self.assertIn("K271", tower.reason)
         self.assertEqual(found["Dorion/Off"].state, "not offered")
 
-    def test_the_real_decisions_switch_narun_tower_on(self):
+    def test_the_real_decisions_follow_the_build_in_every_zone(self):
+        # K342 (1): Narun Tower follows the build's registrations; no zone is switched on by us.
         text = (ROOT / "tools/ro-import/src/quest_decisions.rs").read_text(encoding="utf-8")
-        self.assertEqual(coverage.switched_on_zones(text), {19000})
+        self.assertEqual(coverage.switched_on_zones(text), set())
 
     def test_the_quest_of_an_event_npc_waits_for_it(self):
         self.quest("Dorion/Ramadan", npc=EVENT_GIVER, BringTasks=[bring(GROWN)])
@@ -257,9 +258,10 @@ class Coverage(unittest.TestCase):
     def test_the_real_decisions_give_every_switched_off_row(self):
         text = (ROOT / "tools/ro-import/src/quest_decisions.rs").read_text(encoding="utf-8")
         rows = coverage.decisions(text)
-        # as the unit test of quest_decisions.rs counts them: 33 sponsor quests, 9 of them at two NPCs, ten New Year
-        self.assertEqual(len(rows), 33 + 9 + 10)
-        self.assertIn(("DorionQuest/Chat/Xmass/Dino", 1, 62019, 7000), rows)
+        # as the unit test of quest_decisions.rs counts them: 33 sponsor quests, 9 of them at two NPCs; the New Year
+        # quests follow the build (K342 (1))
+        self.assertEqual(len(rows), 33 + 9)
+        self.assertNotIn(("DorionQuest/Chat/Xmass/Dino", 1, 62019, 7000), rows)
 
     def test_the_monster_rows_of_the_build_count_with_those_of_every_build(self):
         ready = coverage.ready_monsters(coverage.MIGRATIONS)

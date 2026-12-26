@@ -1,0 +1,41 @@
+target = "game.ranking_result"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (Phase 7 Task 25)"
+origin = "none"
+
+[[column]]
+target = "ranking_period_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the season (foreign key)"
+
+[[column]]
+target = "nation"
+ty = "integer"
+enum = "Nation"
+status = "guessed"
+basis = "server: new"
+note = "1 or 2"
+
+[[column]]
+target = "placement"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "the place in the nation, from 1"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "who held it (foreign key)"
+
+[[column]]
+target = "battle_points"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "with how many points of the season"

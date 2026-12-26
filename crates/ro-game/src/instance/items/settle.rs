@@ -257,6 +257,12 @@ pub(in crate::instance) struct Outcome {
     pub(super) helper: Option<ro_db::HelperCharge>,
     /// What it changes of the unlocked quest skills (Phase 5 Task 16).
     pub(super) skill_unlock: Option<ro_db::SkillUnlockChange>,
+    /// The daily sign-in gift it gives (Phase 7 Task 27).
+    pub(super) sign_in: Option<crate::daily::sign_in::SignInGift>,
+    /// The step of the bingo card it takes (Phase 7 Task 29).
+    pub(super) bingo: Option<ro_db::BingoWrite>,
+    /// What it writes of a reward, and the gold it gives with it (Phase 7 Task 7).
+    pub(super) reward: Option<(ro_db::RewardWrite, i64)>,
 }
 
 impl Outcome {
@@ -289,6 +295,18 @@ impl Outcome {
         }
         if let Some(change) = &self.skill_unlock {
             player.skill_unlocks.apply(change);
+        }
+        if let Some(gift) = &self.sign_in {
+            player.sign_ins.take(gift);
+        }
+        if let Some(write) = &self.bingo {
+            player.bingo.take(write);
+        }
+        if let Some((write, gold)) = &self.reward {
+            if let ro_db::RewardWrite::Deliver { action_points, .. } = write {
+                player.action_points = player.action_points.saturating_add(*action_points);
+            }
+            player.rewards.committed(write, *gold);
         }
         Effect::InventoryChanged {
             player: id,
@@ -356,5 +374,8 @@ pub(in crate::instance) fn outcome_of(
             .collect(),
         helper: txn.helper(),
         skill_unlock: txn.skill_unlock().cloned(),
+        sign_in: txn.sign_in(),
+        bingo: txn.bingo().cloned(),
+        reward: txn.reward().map(|write| (write.clone(), txn.gold_delta())),
     })
 }

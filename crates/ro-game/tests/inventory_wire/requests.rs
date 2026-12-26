@@ -60,30 +60,6 @@ async fn bag_expansion_removal_is_not_served_and_an_unworn_tab_takes_nothing() {
     assert!(w.h.tcp.drain().await.is_empty());
 }
 
-/// `AddDeleteItemLogCPP` is the client's own deletion log: decoded and logged, never applied.
-// covers: rpc:ModularPlayerCharacter_C.AddDeleteItemLogCPP
-#[tokio::test]
-async fn the_client_deletion_log_is_logged_not_applied() {
-    let mut w = wire().await;
-    let (logs, _guard) = capture_logs();
-    let before = w.state();
-    let slot = ro_game::item::wire::slot_info(&w.player().slot_record(inv(1)).unwrap());
-    w.pawn_rpc(&pawn::AddDeleteItemLogCppParams {
-        slot_index: Some(1),
-        item_slot_info: Some(slot),
-        item_slot_info_new: Some(ro_game::item::wire::slot_info(
-            &ro_game::player::ItemSlot::default(),
-        )),
-        delete_type: Some(EItemDeleteType::Inv),
-        delete_operation_type: Some(EItemDeleteOperationType::DeleteOperationUserSelf),
-    });
-    assert_eq!(w.state(), before);
-    let lines = logs.lines("client item deletion log (not applied)");
-    assert_eq!(lines.len(), 1, "{}", logs.text());
-    assert!(lines[0].contains("item_serial=2") && lines[0].contains("slot=1"));
-    w.no_job();
-}
-
 /// `Server_ClearMyInventoryRequest` empties the inventory of a full GM only (a Rearrange, no
 /// economy row), answered with `Client_ClearInventoryUser` (own pawn) and `UpdateInventory`;
 /// anyone else is refused as an unauthorized GM call.

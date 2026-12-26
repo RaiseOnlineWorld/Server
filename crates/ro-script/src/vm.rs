@@ -49,6 +49,18 @@ impl Vm {
         stage: &Arc<StageCell>,
         extra: &[&str],
     ) -> mlua::Result<Self> {
+        Self::build(bytes, clock, extra, |lua, environment| {
+            api::install(lua, environment, stage)
+        })
+    }
+
+    /// Builds a VM whose API `install` puts into the environment; it returns the table every hook gets.
+    pub(crate) fn build(
+        bytes: usize,
+        clock: Arc<dyn Clock>,
+        extra: &[&str],
+        install: impl FnOnce(&Lua, &Table) -> mlua::Result<Table>,
+    ) -> mlua::Result<Self> {
         let libraries = library::OPENED
             .into_iter()
             .fold(StdLib::NONE, |all, library| all | library);
@@ -56,7 +68,7 @@ impl Vm {
         lua.set_memory_limit(bytes)?;
 
         let environment = library::environment(&lua, extra)?;
-        let context = api::install(&lua, &environment, stage)?;
+        let context = install(&lua, &environment)?;
         library::close(&lua, &environment, "the script environment")?;
         // The scripts never see the VM's own globals; frozen all the same.
         lua.sandbox(true)?;
@@ -139,7 +151,12 @@ impl Vm {
             .exec()
     }
 
-    /// The `ctx` every hook gets.
+    /// The VM, to make the arguments of a hook. Only inside [`Self::run`].
+    pub(crate) fn lua(&self) -> &Lua {
+        &self.lua
+    }
+
+    /// The `ctx` (quests) or `ev` (events) every hook gets.
     pub(crate) fn context(&self) -> &Table {
         &self.context
     }

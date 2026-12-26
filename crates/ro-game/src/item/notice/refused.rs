@@ -127,8 +127,11 @@ impl TxnNotice {
                 out.tcp.push(line(player, text, false));
             }
             // A refused equip, unequip or repair is answered with nothing (R3-02, Task 22).
-            // The instance answers a craft ([`crate::craft`]) and a quest ([`crate::quest`]).
+            // The instance answers a craft ([`crate::craft`]), a sign-in claim ([`crate::daily`]) and a quest
+            // ([`crate::quest`]).
             Self::Crafted(_)
+            | Self::SignIn
+            | Self::Bingo { .. }
             | Self::Quest(_)
             | Self::Gathered(_)
             | Self::Changed

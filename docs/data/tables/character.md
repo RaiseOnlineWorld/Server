@@ -103,6 +103,7 @@ The HTTP `/characters` entry needs `id`, `user_id`, `name`, `class`, `nation`, `
 | `gold` | `Gold` | bigint | carried money | — | — | no | verified | FString; default 0 |
 | `loyalty` | `Loyalty` | bigint | battle points | — | — | no | verified | FString; default 0 |
 | `loyalty_monthly` | `LoyaltyMonthly` | bigint | battle points of the season | — | — | no | verified | int32, `bigint` by N-16; default 0 |
+| `loyalty_period_id` | — | bigint | the season (`game.ranking_period`) `loyalty_monthly` belongs to; NULL = saved in none yet | — | — | yes | guessed | server: new; approved K244 (4) (P19 of the Phase 7 plan, migration game 0541) |
 | `verify_rank` | `VerifyRank` | smallint | assigned rank mark | — | — | no | verified | 0 in every capture; default 0 |
 | `zone_id` | `Zone` | integer | zone to return to | — | — | no | verified | 7000, 2000, 6000 seen |
 | `resurrection_gate_name` | — | text | the resurrection point the character chose, by `content.map_start_point.gate_name`; `Escape` goes there, and to the town without one | — | — | yes | guessed | server: new (K242 (4)); NULL = none chosen; nothing writes it until the request is known |
@@ -153,6 +154,8 @@ See 1c.
 | Unique index | `character_account_id_slot_key` | `(account_id, slot) WHERE deleted_at IS NULL` | at most four living characters, also when two creation requests arrive together |
 | Index | `character_account_id_nation_idx` | `(account_id, nation)` | N-28 |
 | Index | `character_race_nation_class_idx`, `character_level_idx`, `character_zone_id_idx` | `(race, nation, class)`, `(level)`, `(zone_id)` | N-28 |
+| Foreign key | `character_loyalty_period_id_fkey` | `loyalty_period_id` → `game.ranking_period` ON DELETE RESTRICT | K244 (4), game 0541 |
+| Index | `character_loyalty_period_id_idx` | `(loyalty_period_id)` | N-28; K244 (4), game 0541 |
 | Check | `character_name_check` | `name ~ '^[A-Za-z0-9_]{3,20}$'` | below |
 | Check | `character_slot_check` | `slot BETWEEN 0 AND 3` | client limit |
 | Check | `character_character_id_check` | `character_id <= 2147483647` | must fit the int32 field of the wire; see "Identifier limit" below |

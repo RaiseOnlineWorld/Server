@@ -5,7 +5,7 @@
 //! - an item: a new item ([`Receive::New`], its serial drawn when the instance applies the
 //!   transaction, K58) of `EGiveItemType::MonsterDrop`; the server picks the slot (a stack of the
 //!   item first), so a full inventory or the weight refuses it (`LootNoRoom`);
-//! - the gold, raised by the percents of the player's premium and gear ([`gold_of`]): a gold credit of
+//! - the gold with every bonus of the player ([`gold_of`]): a gold credit of
 //!   `EGoldLossType::NpcDrop` within `GoldCarryCap` (refused, never clamped). A gold entry of 0 pieces (the generator pushes it, `fpl` §5.3) is taken without a
 //!   transaction: nothing changes hands.
 //!
@@ -194,23 +194,11 @@ pub fn plan_take(
     })
 }
 
-/// The gold an entry credits `player` (0 for an item): its pieces raised by the percent of the
-/// player's active premium, by the coin bonus of its worn runes and sets (`m_bItemNoahGainAmount`,
-/// `+0x14B7`) by its clan's (`+0x1E3C`) and by a running gold food (Phase 4 Task 38c), each a percent of the pieces (`0x1457CAC60`, called by the pick-up `0x1455CCC30`; Phase 4
-/// Task 14). The box shows its pieces.
+/// The gold an entry credits `player` (0 for an item): its pieces with every bonus of the player
+/// ([`Player::loot_gold`]; `0x1457CAC60`, called by the pick-up `0x1455CCC30`). The box shows its pieces.
 pub fn gold_of(player: &Player, entry: &DropEntry, content: &Content) -> Gold {
     if entry.is_gold() {
-        let percent = player.premiums.modifiers(&content.premiums).gold_percent();
-        let worn = u16::from(player.derived.gear.coin_gain);
-        Gold(crate::premium::raised_by(
-            i64::from(entry.count.max(0)),
-            [
-                percent,
-                worn,
-                player.boosted_gold_percent(content),
-                player.clan_bonuses.gold_percent,
-            ],
-        ))
+        player.loot_gold(i64::from(entry.count), content)
     } else {
         Gold(0)
     }

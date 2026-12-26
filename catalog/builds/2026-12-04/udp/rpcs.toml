@@ -5264,6 +5264,7 @@ name = "Server_CraftingStart"
 index = 87
 source = "class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_CraftingStart in the class net cache of SocialSystemComponent_C"
 status = "verified"
+params = [{ name = "CraftingExchangeInfo", removed = true }]
 
 [[rpc]]
 class = "SocialSystemComponent_C"

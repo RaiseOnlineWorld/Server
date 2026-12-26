@@ -3,7 +3,8 @@
 //! `ro_social::ActorDirectory`). Built by World from its own records on request; no credential value
 //! is ever part of it (R-SEC-1).
 
-use crate::instance::InstanceId;
+use crate::instance::{InstanceHandle, InstanceId};
+use ro_db::EventRoomRunId;
 use ro_util::{AccountId, CharacterId, ZoneId};
 use serde::Serialize;
 
@@ -54,6 +55,19 @@ pub struct SessionView {
     pub instance_id: Option<u32>,
     /// The admission the character came in with.
     pub admission: Option<u64>,
+}
+
+/// An open channel or room and where it stands, for the event service.
+#[derive(Debug, Clone)]
+pub struct InstancePlace {
+    /// The instance.
+    pub handle: InstanceHandle,
+    /// The zone.
+    pub zone: ZoneId,
+    /// The channel; the zone's first one for a room.
+    pub channel: u16,
+    /// The room's row; `None` for a channel.
+    pub room: Option<EventRoomRunId>,
 }
 
 /// One registered instance (channel).

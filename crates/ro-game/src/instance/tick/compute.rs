@@ -105,8 +105,13 @@ impl Instance {
                 InstanceInput::ChannelList(update) => {
                     out.push(Effect::ChannelList(update.clone()));
                 }
+                InstanceInput::Titles(update) => out.push(Effect::Titles(update.clone())),
+                InstanceInput::Bonuses(update) => out.push(Effect::Bonuses(update.clone())),
                 InstanceInput::Party(_) => out.push(Effect::Party(
                     crate::party::PartyEffect::Input(InputIndex::new(index)),
+                )),
+                InstanceInput::Event(_) => out.push(Effect::Event(
+                    crate::instance::EventEffect::Input(InputIndex::new(index)),
                 )),
                 InstanceInput::Gm(order) => {
                     self.compute_gm(InputIndex::new(index), &order.action, now, out);
@@ -119,11 +124,13 @@ impl Instance {
                 }),
                 // Taken by the social pass at the end of apply (`instance::social`).
                 InstanceInput::Social(_) => {}
+                InstanceInput::Transfer(_) | InstanceInput::Room(_) => {
+                    out.push(Effect::TransferAnswered {
+                        input: InputIndex::new(index),
+                    })
+                }
                 // Taken at the end of apply (`instance::punished`).
                 InstanceInput::Punished { .. } => {}
-                InstanceInput::Transfer(_) => out.push(Effect::TransferAnswered {
-                    input: InputIndex::new(index),
-                }),
                 InstanceInput::ItemTxnDone {
                     character,
                     txn,
@@ -133,6 +140,10 @@ impl Instance {
                     txn: *txn,
                     result: *result,
                 }),
+                // Taken by the input phase.
+                InstanceInput::RewardParked { .. }
+                | InstanceInput::Dungeon(_)
+                | InstanceInput::Spin(_) => {}
                 InstanceInput::TradeDone { trade, result } => out.push(Effect::TradeDone {
                     trade: *trade,
                     result: *result,

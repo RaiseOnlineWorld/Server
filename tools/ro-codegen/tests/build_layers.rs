@@ -294,7 +294,20 @@ fn the_new_layer_is_the_class_net_cache_of_the_dump() {
         }
     }
     let indexed = new.rpcs.iter().filter(|r| r.index.is_some()).count();
-    // ChatAreaMaradon_C has its parent's one call and no cache of its own.
-    assert_eq!(compared + 1, indexed);
+    // The classes with indexed calls but no cache of their own: ChatAreaMaradon_C has its parent's one call;
+    // MerchantProxy_C is derived from BP_NPC_Base_C's cache with its own MultiCastPazarPreview (K272 (2),
+    // tools/build-layer/derive_rpcs.py), because the dump holds no object of it.
+    let classes = cache["classes"].as_object().unwrap();
+    let mut uncached: BTreeMap<&str, usize> = BTreeMap::new();
+    for r in new.rpcs.iter().filter(|r| r.index.is_some()) {
+        if !classes.contains_key(r.class.as_str()) {
+            *uncached.entry(r.class.as_str()).or_default() += 1;
+        }
+    }
+    assert_eq!(
+        uncached,
+        BTreeMap::from([("ChatAreaMaradon_C", 1), ("MerchantProxy_C", 1)])
+    );
+    assert_eq!(compared + uncached.values().sum::<usize>(), indexed);
     assert!(compared > 850, "vacuum guard: {compared}");
 }
