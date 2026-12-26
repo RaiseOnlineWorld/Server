@@ -101,7 +101,8 @@ pub(super) fn every_phase3_call(target: ObjectRef, player: &str) -> (Vec<BitWrit
             },
             component(),
         ),
-        // The rows whose meanings are open (registered, moved to phase 8): still GM calls.
+        // A row whose meaning is open (`iRewardType`), the added attack and the values of one target
+        // (Phase 8 Task 22c), the class damage switch: all GM calls.
         call(
             &social::ServerGmGiveRewardExParams {
                 str_player_name: name(player),
@@ -130,6 +131,31 @@ pub(super) fn every_phase3_call(target: ObjectRef, player: &str) -> (Vec<BitWrit
                 s_magic_r: Some(1.0),
                 s_disease_r: Some(1.0),
                 s_poison_r: Some(1.0),
+            },
+            component(),
+        ),
+        call(
+            &social::GetTargetAttackRateDeffenceParams {
+                p_target: Some(target.clone()),
+            },
+            component(),
+        ),
+        call(
+            &social::SetTargetAttackRateDeffenceParams {
+                p_target: Some(target.clone()),
+                f_hit_rate: Some(2.5),
+                f_evade_rate: Some(3.5),
+                s_damage: Some(70),
+                s_ac: Some(20),
+                i_hp_point: Some(900),
+                by_family: Some(4),
+                by_rank: Some(2),
+            },
+            component(),
+        ),
+        call(
+            &social::GetTargetResistancesParams {
+                p_target: Some(target.clone()),
             },
             component(),
         ),

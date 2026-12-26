@@ -262,6 +262,25 @@ fn the_additions_of_build_2026_12_17_change_no_row_of_nodes_and_points() {
 }
 
 #[test]
+fn an_attached_root_stops_the_import_and_a_null_attach_parent_does_not() {
+    // G-Q-36: `Actor::transform` reads the root's relative transform as the actor's place in the
+    // level; that holds only for a root attached to nothing.
+    let mut level = level();
+    at(&mut level, 3)["properties"]["AttachParent"] = json!(null);
+    // vacuum guard: the area whose root was read gives its row
+    assert_eq!(rows("map_fishing_area", &level).unwrap().len(), 1);
+    let error = refusal("map_fishing_area", |level| {
+        at(level, 3)["properties"]["AttachParent"] =
+            reference("SplineComponent", "FishArea1", "Spline", 12);
+    });
+    assert!(
+        error.contains("FishArea1")
+            && error.contains("the root component is attached to another component"),
+        "{error}"
+    );
+}
+
+#[test]
 fn a_placed_node_class_that_is_not_listed_stops_the_import() {
     let error = refusal("map_gathering_node", |level| {
         at(level, 0)["class"] = json!("NewNode_C");

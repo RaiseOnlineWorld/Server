@@ -66,7 +66,7 @@ fn plan_spin(
         .premiums
         .entries()
         .iter()
-        .any(|entry| entry.works_here() && !entry.has_ended(now.as_second()));
+        .any(|entry| player.premiums.works_here(entry) && !entry.has_ended(now.as_second()));
     let spinner = Spinner {
         level: u16::try_from(player.level).unwrap_or(0),
         has_premium,

@@ -93,6 +93,9 @@ pub enum UpgradeRefusal {
     /// The last attempt was too recent.
     #[error("the last upgrade was too recent")]
     Cooldown,
+    /// The player has to solve a captcha first (Phase 8 Task 20).
+    #[error("a captcha is open")]
+    Captcha,
     /// The item core refused the planned exchange for a reason the checks above do not name (a server
     /// fault).
     #[error("the exchange was refused: {0}")]
@@ -112,6 +115,7 @@ impl UpgradeRefusal {
                 Code::UpgradeBoosterNotUseable
             }
             Self::Cooldown => Code::UpgradeCoolDown,
+            Self::Captcha => Code::UpgradeMacro,
             Self::NoWeight => Code::UpgradeWeightProblem,
             Self::Planner(_) => Code::UpgradeSteady,
             Self::UnknownType(_)

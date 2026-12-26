@@ -5,6 +5,15 @@
     reason = "test helpers"
 )]
 
+#[path = "repo_character/economy_purge.rs"]
+mod economy_purge;
+#[path = "repo_character/export.rs"]
+mod export;
+#[path = "repo_character/jail.rs"]
+mod jail;
+#[path = "repo_character/start_gift.rs"]
+mod start_gift;
+
 use glam::Vec3;
 use jiff::Timestamp;
 use ro_db::test_support::TestDb;
@@ -28,6 +37,12 @@ const LEVELS: [i32; 2] = [1, 82];
 /// class coefficient, a class_start row per nation, two levels and two zones.
 async fn seeded_db() -> TestDb {
     let db = TestDb::pooled().await;
+    seed(&db).await;
+    db
+}
+
+/// The content rows of [`seeded_db`] in `db`.
+async fn seed(db: &TestDb) {
     let pool = db.pool();
     sqlx::query("INSERT INTO content.class_coefficient VALUES ($1, 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1) ON CONFLICT DO NOTHING")
         .bind(CLASS)
@@ -67,7 +82,6 @@ async fn seeded_db() -> TestDb {
         .await
         .unwrap();
     }
-    db
 }
 
 async fn account(db: &TestDb, login: &str) -> AccountRow {
@@ -388,6 +402,7 @@ async fn snapshot_roundtrips_zone_position_and_appearance() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -424,6 +439,7 @@ async fn snapshot_roundtrips_zone_position_and_appearance() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         ..snap.clone()
     })
     .await
@@ -441,6 +457,7 @@ async fn snapshot_roundtrips_zone_position_and_appearance() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            hides_equipment_info: None,
             ..snap
         })
         .await,
@@ -490,6 +507,7 @@ async fn deleted_character_frees_its_name() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            hides_equipment_info: None,
             points: None,
             quests: ro_db::QuestSave::default(),
             settled_rewards: Vec::new(),
@@ -615,6 +633,8 @@ fn grant(first_serial: i64) -> StartGrant {
             slot: 9,
             magic_id: SKILL,
         }],
+        // Not logged here; `start_gift.rs` tests the log of the grant (P9-306).
+        gift_reason: None,
     }
 }
 
@@ -1019,6 +1039,7 @@ async fn the_channel_is_stored_and_loaded() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),

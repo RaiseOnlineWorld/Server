@@ -80,8 +80,16 @@ pub fn names(fields: &[TcpField]) -> Vec<&str> {
 
 /// Keys every record keeps by hand and the rerun comparison never looks at: the user decisions on
 /// records (`decision`, `decision_reason`, K85) and the implementation matrix keys (`phase`,
-/// `impl`, K112, Task 39b; the import writes the capture-derived Phase 1 marks as `phase`).
-pub const MATRIX_KEYS: [&str; 4] = ["decision", "decision_reason", "phase", "impl"];
+/// `impl`, K112, Task 39b; the import writes the capture-derived Phase 1 marks as `phase`;
+/// `refusal` and `never_sent`, K219 (7)).
+pub const MATRIX_KEYS: [&str; 6] = [
+    "decision",
+    "decision_reason",
+    "phase",
+    "impl",
+    "refusal",
+    "never_sent",
+];
 
 /// The keys that identify a record within its table, in the order they make up its id.
 const ID_KEYS: [&str; 6] = ["class", "name", "id", "sub_id", "direction", "when"];

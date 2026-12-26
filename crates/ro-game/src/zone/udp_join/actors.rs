@@ -49,6 +49,21 @@ impl ActorKey {
         }
     }
 
+    /// The phase of the actor `guid` of this key in its update period
+    /// ([`ActorChannel::phase`]): the NetGUID's index for an actor interest management shows, so
+    /// the actors of a class spread over every tick of the period (Task 19 review M-1). The index,
+    /// not the NetGUID: its low bit is the static flag (`FNetworkGUID::CreateFromIndex`), the same
+    /// for every actor of a kind, and would leave every second phase empty for an even period
+    /// (G-Q-69). 0 for the player's own actors and the world actors.
+    pub(super) fn update_phase(self, guid: NetGuid) -> u64 {
+        match self {
+            Self::Level(_) | Self::Remote(_) | Self::Dynamic(_) => guid.0 >> 1,
+            Self::Controller | Self::State | Self::Pawn | Self::GameState | Self::WorldSettings => {
+                0
+            }
+        }
+    }
+
     /// The channel of a subject interest management shows; `None` for a unit that is no actor of
     /// the world.
     pub(super) fn of(subject: UnitRef) -> Option<Self> {
@@ -96,9 +111,10 @@ pub(super) struct ActorChannel {
     pub(super) guid: NetGuid,
     /// Ticks between two property updates of its class (`NetUpdateFrequency`), fixed at the open.
     pub(super) every: u64,
-    /// Its phase in that period: the NetGUID of an actor interest management shows (the actors of a
-    /// class spread over the period, review M-1), 0 for the player's own actors and the world
-    /// actors, whose updates follow the zone's tick cadence (the game state's clock).
+    /// Its phase in that period ([`ActorKey::update_phase`]): the NetGUID's index of an actor
+    /// interest management shows (the actors of a class spread over the period, review M-1), 0 for
+    /// the player's own actors and the world actors, whose updates follow the zone's tick cadence
+    /// (the game state's clock).
     pub(super) phase: u64,
     /// A placed level actor out of the player's view: its channel stays open, its property updates
     /// wait until it is shown again.
@@ -177,6 +193,8 @@ pub(super) enum Stage {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Reply {
     RetryRestart,
+    /// The client closes its game (Phase 8 Task 19).
+    QuitGame,
     ViewTarget,
     LoadPlayer,
     ZoneName,
@@ -195,6 +213,16 @@ pub(super) enum Reply {
     /// `SocialSystemComponent` sub-object (K136: official frame 1547, between
     /// `ClientSetViewTarget` and `Client_LoadPlayer`).
     ZoneEntryMessage,
+    /// `Client_CharacterNFTMintResult`, the answer to every `CreateNftCharter` (Phase 8 Task 17).
+    NftMintRefused,
+    /// Development only (K278): one of the calls no recording shows, to the player's own client.
+    DebugCall(crate::gm::DebugCall),
+    /// `Client_GetServerTime`, the answer to `Server_GetServerTimes` (Phase 8 Task 24).
+    ServerTimes,
+    /// The client opens its captcha window (Phase 8 Task 20).
+    Captcha(ro_protocol::enums::ECaptchaType),
+    /// `ClinetPing`, the answer to `ServerPing` (Phase 8 Task 24).
+    Ping,
 }
 
 /// What an actor's open writes before its properties, and the default sub-objects after them.
@@ -221,4 +249,37 @@ impl Open {
 pub(super) struct SentRecord {
     pub(super) exports: Vec<Vec<NetGuid>>,
     pub(super) props: Option<ActorKey>,
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, reason = "tests")]
+
+    use super::*;
+
+    /// G-Q-69: six actors of one kind in a row (consecutive NetGUID indices, all static or all
+    /// dynamic) take all six phases of a 6-tick period; their NetGUIDs alone would take three.
+    #[test]
+    fn the_actors_of_a_kind_spread_over_every_phase_of_an_even_period() {
+        const PERIOD: u64 = 6;
+        for is_static in [true, false] {
+            let guids: Vec<NetGuid> = (40..46)
+                .map(|index| NetGuid::from_index(index, is_static).unwrap())
+                .collect();
+            let mut phases: Vec<u64> = guids
+                .iter()
+                .map(|g| ActorKey::Level(0).update_phase(*g) % PERIOD)
+                .collect();
+            phases.sort_unstable();
+            assert_eq!(phases, [0, 1, 2, 3, 4, 5], "static {is_static}");
+            let mut by_guid: Vec<u64> = guids.iter().map(|g| g.0 % PERIOD).collect();
+            by_guid.sort_unstable();
+            by_guid.dedup();
+            assert_eq!(by_guid.len(), 3, "control: the low bit halves the spread");
+        }
+        let guid = NetGuid::from_index(41, false).unwrap();
+        assert_eq!(ActorKey::Remote(PlayerId::default()).update_phase(guid), 41);
+        assert_eq!(ActorKey::Pawn.update_phase(guid), 0);
+        assert_eq!(ActorKey::GameState.update_phase(guid), 0);
+    }
 }

@@ -9,7 +9,7 @@ Mapping: [`../mapping/cash_shop_product.toml`](../mapping/cash_shop_product.toml
 | Table status | observed |
 | Approval | approved 2026-12-20 (K196; `_approvals.md`); migrations content 0054, and 0055 for the products of K200; `is_giftable`: 2026-12-22, K212, migration content/0057 |
 | Extractor | none |
-| Rows | 373: every product of the official shop on 2026-12-20; 370 on sale, 3 not |
+| Rows | 373: every product of the official shop on 2026-12-20; 371 on sale (548 Watcher since content 0292, G-P8-71), 2 not |
 
 ## 1. Sources
 

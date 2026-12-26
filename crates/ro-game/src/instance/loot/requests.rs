@@ -21,6 +21,7 @@ use crate::loot::container::LootClaim;
 use crate::loot::pickup::{self, LootRefusal};
 use crate::loot::{LootBoxId, MAX_DROP_ENTRIES};
 use crate::loot::{chest, eligible};
+use crate::punished_action::PunishedAction;
 use crate::unit::PlayerId;
 
 impl Instance {
@@ -33,6 +34,24 @@ impl Instance {
 
     /// Apply phase: a loot request of the player `id`.
     pub(in crate::instance) fn on_loot_rpc(&mut self, id: PlayerId, rpc: LootRpc) {
+        // Phase 8 Task 19: a punishment of the drop (kind 12, or 24) stops taking from a box, by hand and by the
+        // Magical Looter; one of the item exchange (kind 17, or 24) stops `Server_ExchangeItemRun` (guessed:
+        // the Fortune Teller's window is the client's "exchange"). The player reads the client's line; the
+        // wheel, which waits for its result, gets its refusal too.
+        let action = match &rpc {
+            LootRpc::TryToLootBox(_) | LootRpc::LootItem(_) | LootRpc::MagicLoot(_) => {
+                PunishedAction::TakeDrop
+            }
+            LootRpc::OpenChest { .. } => PunishedAction::ExchangeItem,
+        };
+        if self.forbids_action(id, action) {
+            self.tell_punished(id, action);
+            if let LootRpc::OpenChest { item, .. } = rpc {
+                let text = chest::NOT_OPENED_TEXT;
+                self.chest_refused(id, ItemId(item), ChestResult::Mismatch, text, true);
+            }
+            return;
+        }
         let result = match rpc {
             LootRpc::TryToLootBox(target) => self.open_loot_box(id, &target),
             LootRpc::LootItem(slot) => self.take_loot(id, slot),
@@ -40,14 +59,9 @@ impl Instance {
                 self.open_chest(id, &npc, item, slot, true);
                 Ok(())
             }
+            // The loot requests nothing serves are refused before they get here (Phase 8, the table of
+            // decided refusals), so there is no `Unserved` request.
             LootRpc::MagicLoot(target) => self.magic_loot(id, &target),
-            LootRpc::Unserved(name) => {
-                tracing::debug!(
-                    rpc = name,
-                    "loot request not served: no evidence of its use"
-                );
-                Ok(())
-            }
         };
         if let Err(refusal) = result {
             let character = self.players.get(id).map(|p| p.player.character.0);

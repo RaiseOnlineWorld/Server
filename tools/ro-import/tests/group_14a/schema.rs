@@ -189,12 +189,12 @@ async fn every_table_and_column_carries_its_rise_name() {
             columns += 1;
         }
     }
-    // vacuum guard: 2 + 16 + 20 + 12 + 61 + 9 + 4 + 3 columns (account and character with the
+    // vacuum guard: 2 + 16 + 20 + 12 + 63 + 9 + 4 + 3 columns (account and character with the
     // K123 columns of game 0017, the item protection password of game 0047, the K127 channel of
     // game 0019 and the resurrection point of game 0092 (K242 (4), commit d1f7f8ef0), the Rise
-    // Cash of game 0051, the action points' reset day of game 0235, Phase 6 Task 3, and the season of the
-    // loyalty points of game 0541, Phase 7 Task 25)
-    assert_eq!(columns, 130);
+    // Cash of game 0051, the equipment setting of game 0454, the action points' reset day of game 0235, Phase 6
+    // Task 3, and the season of the loyalty points of game 0541, Phase 7 Task 25)
+    assert_eq!(columns, 131);
 }
 
 #[tokio::test]
@@ -232,9 +232,9 @@ async fn the_tables_have_the_designed_columns_and_the_game_tables_no_rows() {
         };
         assert_eq!(mapping.kind, expected_kind, "{table}");
     }
-    // the same 130 columns (the vacuum guard above; Phase 6 Task 3 added `action_points_reset_day`, Phase 7
-    // Task 25 `loyalty_period_id`)
-    assert_eq!(compared, 130);
+    // the same 131 columns (the vacuum guard above; Phase 6 Task 3 added `action_points_reset_day`, Phase 7
+    // Task 25 `loyalty_period_id`, game 0454 `hides_equipment_info`)
+    assert_eq!(compared, 131);
     for table in GAME {
         assert_eq!(count(db.pool(), table).await, 0, "{table}");
     }
@@ -294,6 +294,8 @@ async fn identities_and_defaults_are_as_designed() {
             "character.verify_rank = 0",
             "character.game_total_seconds = 0",
             "character.created_at = now()",
+            // game 0454 (K258 (3)): everybody's equipment is shown at first
+            "character.hides_equipment_info = false",
             "character_punishment.is_ip_address_affected = false",
             "character_punishment.is_hardware_affected = false",
             "character_punishment.parameters = ''::text",
@@ -499,6 +501,8 @@ async fn game_constraints_and_indexes_are_as_designed() {
         indexes(pool, "game.account").await,
         [
             "account_account_id_nation_key: CREATE UNIQUE INDEX account_account_id_nation_key ON game.account USING btree (account_id, nation)",
+            // added by game 0459 (K309 (2)): one account per e-mail address, without regard to case
+            "account_email_key: CREATE UNIQUE INDEX account_email_key ON game.account USING btree (lower((email COLLATE \"C\")))",
             "account_login_name_key: CREATE UNIQUE INDEX account_login_name_key ON game.account USING btree (lower((login_name COLLATE \"C\")))",
             "account_pkey: CREATE UNIQUE INDEX account_pkey ON game.account USING btree (account_id)",
             "account_sub_key: CREATE UNIQUE INDEX account_sub_key ON game.account USING btree (sub)",

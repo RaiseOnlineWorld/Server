@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT place::smallint AS \"place!\" FROM generate_series(0, $2::integer - 1) AS place\n               WHERE NOT EXISTS (SELECT 1 FROM game.character\n                                 WHERE account_id = $1 AND slot = place AND deleted_at IS NULL)\n               ORDER BY place LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "place!",
+        "type_info": "Int2",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "8274cb789fbba2e5a411cc8f223e8f0c250042eb389b2f3de54f7a751c548f51"
+}

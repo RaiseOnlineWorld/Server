@@ -16,11 +16,11 @@ The in-game shop window (`WebShopWidget`) opens a page of this server. A purchas
 
 | Step | Where |
 |---|---|
-| The page: our template with the official class names, the official `<style>` blocks inlined from the design folder, pictures from the design folder, products from `content.cash_shop_*` | `crates/ro-login/src/webshop/` |
+| The page: our template with the official class names, the official `<style>` blocks from the design folder as one file, `/shop.css`, pictures from the design folder, products from `content.cash_shop_*` | `crates/ro-login/src/webshop/` |
 | Session: `session_key` must name a live login session whose account is `user_id` and whose character is in the game; a page token (memory only) carries it to the page's calls; every call checks again | `webshop/handlers.rs`, `ro-server/src/web_shop.rs` (`ShopBridge::open`) |
 | A purchase: on sale, stock, every row deliverable (the items exist, a mount or pet row fits the P list, the premium kinds exist), nation, class, gender, level (the stored row), price; then `cash − price` (`WHERE cash >= price`), `stock − 1` (`WHERE stock > 0`), the order row and its Cash row in one transaction | `ro_game::cash_shop::{check_sale, check_buyer, check_price}`, `ro_db::PgCashShop::buy_with_cash` |
 | The orders box: the account's orders; a waiting one carries its token | `ShopBridge::orders`, `ro_game::cash_shop::token` |
-| The send: `ID` = order number, `HASH` = product number, `SECRET` = HMAC-SHA256(order, product, account, session key) under a key drawn at boot; the instance checks it, then plans one Exchange (items, `EGiveItemType::ShopingMall`, counterpart `CashShop`) that also marks the order delivered (`WHERE delivered_at IS NULL`, once) and writes the product's premiums | `crates/ro-game/src/instance/web_shop.rs`, `ro_game::cash_shop::plan_delivery`, `ro_db` `deliver_order` |
+| The send: `ID` = order number, `HASH` = product number and what the order was sold with (`54;i<item>,<count>,<uses>,<hours>,<bound>,<limits>;p<premium>,<hours>`, `<bound>` the item's `bound_hours` and `<limits>` three digits `1`/`0` for traded, sold, banked (K374 (2)); `ro_game::cash_shop::OrderContents`; Phase 8 Task 12), `SECRET` = HMAC-SHA256(order, `HASH`, account, session key) under a key drawn at boot; the instance checks it, then plans one Exchange (items, `EGiveItemType::ShopingMall`, counterpart `CashShop`) that also marks the order delivered (`WHERE delivered_at IS NULL`, once) and writes the product's premiums | `crates/ro-game/src/instance/web_shop.rs`, `ro_game::cash_shop::plan_delivery`, `ro_db` `deliver_order` |
 | Outcome: a chat line in the game (our text, `guessed`); the page reads the box again | `instance/web_shop.rs` |
 | Admin: `POST /cmd/cash_give <character> <amount>` (negative takes; never below 0; the character need not be online) | `ro-server/src/web_shop.rs` |
 
@@ -62,13 +62,15 @@ A purchase whose commit is unknown is not told as refused: the page points to th
 | Gift | the buyer names a character (letters in any case) of another account; either nation. The product must be for Rise Cash and `is_giftable` (not 315, 486); nation, class, gender and level are checked against the **recipient's** stored row before the payment |
 | Where it lands | in the orders box of the recipient's account, with the giver's character and the message (one paragraph of at most 200 characters, in an element of its own); any character of that account may send it into the game. The recipient sees no price; the giver sees "Given", no token, and not whether it was taken |
 | Refusals | one text for an unknown, deleted or closed recipient, one for every limit; 10 gifts a minute per account (`guessed`). The Cash is checked first, so an account that cannot pay learns nothing about a character; one that can may still tell nation, class and gender apart |
+| Refusing a gift (K223 (2), Phase 8 Task 12) | the recipient refuses a waiting gift in the orders box (`/ajax/gift/refuse`) or in the account web panel; the Cash goes back to the giver in the same transaction, and the giver sees it |
+| Waiting gifts | at most 20 of one account for one other account, checked in the purchase's transaction |
 | Orders box | what waits comes first, then the newest 100 others; the page shows them in three tabs (waiting, history, gifts sent) |
 | A waiting order given away | the official shop's way: `/ajax/orders/gift`, the same checks of the recipient, nothing paid again. An order that is sent into the game and given away at the same moment goes one way only (`PgCashShop::give_waiting_order`) |
 | A premium | the premium and each of its free pieces are orders of their own (K256 (3)); `HASH` of a piece is `product/item`, and its token fits that piece alone |
 
 The calls: `/ajax/cart`, `/ajax/cart/{add,update,delete,buy}`, `/ajax/gift` (`webshop/cart_routes.rs`), `/ajax/orders`, `/ajax/orders/gift` (`webshop/order_routes.rs`). Several orders are sent into the game one after the other; the comparison with the official windows and the cases of a send: [`shop-reference.md`](shop-reference.md). The gift window is our own: the official pages we could read hold only its empty shell.
 
-The economy log names the order each Cash row paid and gives a gift its own reason (`economy_log.md` section 8). A recipient cannot refuse or hide a gift yet (G-P4-97).
+The economy log names the order each Cash row paid and gives a gift its own reason (`economy_log.md` section 8).
 
 ## 6. Not served yet
 
@@ -80,8 +82,9 @@ The shop shares the login's listener, so what a browser does there must never co
 
 | Bound | Value | Where |
 |---|---|---|
-| Connections of the shop, apart from the login's 1024: a connection moves over with its first request for the shop's host; without a free place it gets 503 (a JSON refusal for `/ajax/`, so the page never calls an unasked purchase unconfirmed) and is closed. 200 players who open the shop within the 10 s an idle connection lives need 200 × 6 = 1200; a quarter to spare | 1536 | `ro_login::config::SHOP_MAX_CONNECTIONS`, `places.rs` |
-| Connections of one client address, login and shop together; one more is closed right after accept. 40 players behind one address may all open the shop at once; loopback is exempt, an IPv6 address counts with its /64 network | 256 | `MAX_CONNECTIONS_PER_ADDRESS`, `places.rs` |
+| Connections of the shop, apart from the login's: a connection moves over when its TLS handshake or its first request names the shop's host; without a free place it gets 503 (a JSON refusal for `/ajax/`, so the page never calls an unasked purchase unconfirmed) and is closed. 200 players who open the shop within the 10 s an idle connection lives need 200 × 6 = 1200; a quarter to spare | 1536 | `[limits] shop_connections`, `ro_login::config::SHOP_MAX_CONNECTIONS`, `places.rs` |
+| Connections of one client address, login and shop counted apart (Phase 8 Task 3, G-P4-99): 4 and 6 for each of the players that may share one address (`players_per_address`, 100); 50 of the login once three quarters of its 2048 places are taken. Loopback is exempt, an IPv6 address counts with its /64 network | 400 and 600 | `[limits]`, `ro_login::LoginLimits::for_players`, `places.rs` |
+| Connections above a limit that still get an answer, 503 (G-P4-98); the next one is closed right after accept | 64, 8 of one address | `[limits] refusal_connections`, `REFUSAL_CONNECTIONS_PER_SOURCE` |
 | A client that takes nothing of its answer is cut off (every connection of the login listener; measured below TLS, so a slow line is not a stalled one) | 10 s | `WRITE_TIMEOUT` |
 | Memory of a connection: files are read in chunks as the client takes them | 64 KiB a chunk, 64 KiB a buffer | `assets::CHUNK_BYTES`, `CONNECTION_BUFFER_BYTES` |
 | The largest file served | 8 MiB | `assets::MAX_FILE_BYTES` |
@@ -103,7 +106,7 @@ The answers `not confirmed: …` (the commit was sent, its answer lost) and `com
 
 ## 10. Rules for a migration that changes products
 
-1. **A paid order is never changed.** An order keeps only its product number, and the send gives the product's present items (G-P4-182). So the items, uses, hours and premiums of a product that has been sold are not changed or deleted. A different content is a new product number; the old product goes off sale (`is_on_sale = false`) and keeps its rows. **`tools/cash-shop/generate.py` cannot write a new product:** `--later` only updates products the database has, so the row of a new number in `content.cash_shop_product`, with its price, stock, on-sale mark, categories and pictures, is written by hand in the migration, before the generated lines (Phase 8 T12 teaches the tool). Without that row the foreign key of the items stops the migration.
+1. **A paid order is never changed.** Since Phase 8 Task 12 an order keeps what it was sold with (`game.cash_shop_order_item`), so a changed product no longer changes it. A different content is still a new product number, so that the history tells what was sold; the old product goes off sale (`is_on_sale = false`) and keeps its rows. `tools/cash-shop/generate.py --new` prints the rows of a new product. Each order has its own lines: the order of a premium its premiums, the order of a free piece its item alone.
 2. A correction in the buyer's favour is allowed when no order of the product waits, or when every waiting buyer gains by it. The migration says which.
 3. **`price`, `old_price`, `stock` and `is_on_sale` belong to the running shop.** A purchase lowers the stock, and the operator changes the others. A migration changes them only if that is its purpose. `tools/cash-shop/generate.py --later` leaves them out.
 

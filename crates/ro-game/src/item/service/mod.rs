@@ -51,10 +51,14 @@ use super::weight::weight_of;
 use super::{Container, Inventory, ItemInstance, SlotRef};
 use crate::instance::InstancePlayer;
 use crate::player::{Player, RuneSlot};
+use crate::punished_action::PunishedAction;
 use ro_content::Content;
 use ro_protocol::enums::ItemFlag;
 
-pub use desk::{SealCheck, SealDesk, SealVerdict, spawn_seal_desk};
+pub use desk::{
+    SealChanged, SealChanges, SealCheck, SealDesk, SealVerdict, spawn_seal_desk,
+    spawn_seal_desk_with_changes,
+};
 pub use password::SealPassword;
 
 /// The least time between two services of one player. The client has a text for a cross exchange asked too
@@ -102,6 +106,32 @@ pub enum ServiceRpc {
     FishSlot(social::ServerPossesFishSlotParams),
     /// `Server_PossesObject(PossesObject)`: a gathering node.
     GatherObject(social::ServerPossesObjectParams),
+}
+
+impl ServiceRpc {
+    /// What a punishment of Phase 8 Task 19 stops of it ([`PunishedAction`]); `None` = no punishment does. The
+    /// crafting exchange is kind 13; starting and cancelling the crafting window, and the crafting experience the
+    /// client reports, are no exchange (guessed).
+    pub const fn punished_action(&self) -> Option<PunishedAction> {
+        match self {
+            Self::CraftExchange(_) => Some(PunishedAction::Craft),
+            Self::Dismantle(_) => Some(PunishedAction::Dismantle),
+            Self::FishSlot(_) => Some(PunishedAction::Fish),
+            Self::GatherObject(_) => Some(PunishedAction::Gather),
+            Self::Protect(_)
+            | Self::CrossExchange(_)
+            | Self::Combine(_)
+            | Self::CostumeRune(_)
+            | Self::Recover(_)
+            | Self::AwakeWindow
+            | Self::AwakeUpgrade
+            | Self::OpenSkill(_)
+            | Self::Character(_)
+            | Self::CraftingStart
+            | Self::CraftingCancel
+            | Self::CraftExperience(_) => None,
+        }
+    }
 }
 
 /// Why no service is given now, whatever was asked.

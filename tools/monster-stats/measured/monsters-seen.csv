@@ -1,0 +1,47 @@
+monster_id,name,level,hp,mp,seen,map,build,capture_dates,nation,speeds,client_speeds,client_scale,regeneration_percent,regeneration_seen,regeneration_seconds,our_level,our_hp,our_mp,our_status
+40001,Troll,26,1250,1264,14,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 300,"300.0 idle, 700.0 chase",10.0,5,11 of 11,9.02,26,1250,1264,observed
+40001,Troll,26,1250,1264,16,L_ProteanKingdomNew,2026-12-17,2026-12-22,3,50 300,"300.0 idle, 700.0 chase",10.0,5,19 of 19,9.02,26,1250,1264,observed
+40002,Elder Troll,27,1550,1440,10,L_ProteanKingdomNew,2026-12-17,2026-12-22,3,50 300,"300.0 idle, 700.0 chase",11.0,,,,27,1550,1440,observed
+40008,Zombie Hammerman,30,1050,1103,4,L_LunaskarKingdom,2026-12-04,2026-12-12,3,,"150.0 idle, 350.0 chase",1.0,,,,30,1050,1103,observed
+40018,Awful Beast,36,3184,4473,15,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 290,"290.0 idle, 700.0 chase",7.2,5,4 of 4,,36,3184,4473,observed
+40021,Beast,38,2226,2824,1,L_LunaskarKingdom,2026-12-04,2026-12-06,3,50 300,"300.0 idle, 700.0 chase",15.0,,,,38,2226,2824,observed
+40031,Frost Soldier,46,1445,5064,3,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 145 235 420 450,"150.0 idle, 700.0 chase",7.0,,,,46,1445,5064,observed
+40036,Treant,49,3440,5991,6,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 145 320 410 450,"200.0 idle, 700.0 chase",0.8,5,1 of 1,,49,3440,5991,observed
+40038,Stalker,51,2896,1440,10,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 260 700,"260.0 idle, 700.0 chase",1.0,5,4 of 4,,51,2896,1440,observed
+40039,Bandit Mage,52,3296,1631,10,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 450 700,"250.0 idle, 700.0 chase",1.0,5,2 of 2,,52,3296,1631,observed
+40042,Axe Brute,53,4700,3115,5,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 145 230 450,"250.0 idle, 700.0 chase",1.0,,,,53,4700,3115,observed
+40046,Saboteur,55,1740,5491,7,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 300,"300.0 idle, 700.0 chase",3.0,,,,55,1740,5491,observed
+40053,Fat Ogre,59,3525,5491,5,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 145 450,"250.0 idle, 700.0 chase",1.0,,,,59,3525,5491,observed
+40054,Poisonous Rock,60,11370,5492,9,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 140 450,"250.0 idle, 700.0 chase",10.0,,,,60,11370,5492,observed
+40055,Charming Centaur,61,18590,5492,2,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 300,"300.0 idle, 700.0 chase",10.0,,,,61,18590,5492,observed
+40057,Flame Rock,63,16390,5492,5,L_LunaskarKingdom,2026-12-04,2026-12-12,3,50 230 450,"200.0 idle, 700.0 chase",15.0,5,1 of 1,,63,16390,5492,observed
+52001,Turtle,2,18,80,20,7000/L_Dorion,2026-12-17,2026-12-22,3,70 450,"200.0 idle, 700.0 chase",1.0,,,,2,18,80,observed
+52002,Ragabound,3,30,143,24,7000/L_Dorion,2026-12-17,2026-12-22,3,300,"300.0 idle, 700.0 chase",1.2,,,,3,30,143,observed
+52003,Rabbitus,3,34,48,17,7000/L_Dorion,2026-12-17,2026-12-22,3,300,"300.0 idle, 700.0 chase",1.2,,,,3,34,48,observed
+52004,Slythertooth,6,46,120,28,7000/L_Dorion,2026-12-17,2026-12-22,3,70 450,"150.0 idle, 450.0 chase",1.2,,,,6,46,120,observed
+52006,Lepicorn,7,55,443,26,7000/L_Dorion,2026-12-17,2026-12-22,3,300,"300.0 idle, 700.0 chase",1.2,5,1 of 1,,7,55,443,observed
+52008,Glimmerwing,9,140,489,9,7000/L_Dorion,2026-12-17,2026-12-22,3,75 450 700,"150.0 idle, 700.0 chase",1.2,,,,9,140,489,observed
+52009,Manki,10,210,642,24,L_Dorion,2026-12-04,2026-12-10 2026-12-12,3,450,"150.0 idle, 700.0 chase",1.2,,,,10,210,642,observed
+52009,Manki,10,210,642,26,L_Dorion,2026-12-17,2026-12-22,3,450,"150.0 idle, 700.0 chase",1.2,5,1 of 1,,10,210,642,observed
+52010,Monkster,13,280,1182,2,L_Dorion,2026-12-04,2026-12-10 2026-12-12,3,55 450,"200.0 idle, 700.0 chase",1.2,,,,13,280,1182,observed
+52010,Monkster,13,280,1182,1,L_Dorion,2026-12-17,2026-12-22,3,60 450 700,"200.0 idle, 700.0 chase",1.2,5,1 of 1,,13,280,1182,observed
+52011,Gnoll Worker,13,500,2000,7,L_Dorion,2026-12-17,2026-12-22,3,300,"300.0 idle, 700.0 chase",1.2,5,16 of 16,9.91,13,500,2000,observed
+52012,Gnoll Archer,14,312,1731,5,L_Dorion,2026-12-17,2026-12-22,3,300,"300.0 idle, 700.0 chase",1.5,5,10 of 10,,14,312,1731,observed
+52013,Gnoll Warrior,15,380,1731,4,L_Dorion,2026-12-17,2026-12-22,3,300,"300.0 idle, 700.0 chase",1.2,5,6 of 6,,15,380,1731,observed
+52014,Gnoll Shaman,14,335,2058,4,L_Dorion,2026-12-17,2026-12-22,3,300,"300.0 idle, 700.0 chase",1.2,,,,14,335,2058,observed
+52015,Kobold,16,850,642,5,L_Dorion,2026-12-17,2026-12-22,3,300,"300.0 idle, 700.0 chase",1.2,5,8 of 9,,16,850,642,observed
+52018,Ogre,22,1850,1631,1,L_Dorion,2026-12-17,2026-12-22,3,300,"300.0 idle, 700.0 chase",1.2,,,,22,1850,1631,observed
+52021,Azurak,10,210,642,2,7000/L_Dorion,2026-12-17,2026-12-22,3,70 450 700,"150.0 idle, 700.0 chase",1.2,,,,10,210,642,observed
+52022,Dire Boar,9,153,1351,6,L_Dorion,2026-12-17,2026-12-22,3,450 700,"150.0 idle, 700.0 chase",1.2,5,6 of 6,8.88,9,153,1351,observed
+52023,Ravenous Boar,10,176,537,6,L_Dorion,2026-12-17,2026-12-22,3,450,"150.0 idle, 700.0 chase",1.2,5,9 of 9,9.0,10,176,537,observed
+55006,Chicken,4,20,120,135,2000/L_LunaskarKingdom,2026-12-04,2026-12-06 2026-12-10 2026-12-12,3,50 300,"300.0 idle, 700.0 chase",1.2,,,,4,20,120,observed
+55006,Chicken,4,20,120,18,L_ProteanKingdomNew,2026-12-17,2026-12-22,3,50 300,"300.0 idle, 700.0 chase",1.2,,,,4,20,120,observed
+62002,Snowman,70,200,25,15,L_Dorion,2026-12-17,2026-12-22,3,450,"150.0 idle, 700.0 chase",1.0,5,3 of 3,8.41,,,,
+62006,Chestmunch,70,200,25,15,L_Dorion,2026-12-17,2026-12-22,3,300 600,"300.0 idle, 700.0 chase",3.0,5,1 of 1,,,,,
+70001,Tyrant,72,54400,5492,5,L_HaddarLighlands,2026-12-04,2026-12-12,3,300,"300.0 idle, 700.0 chase",15.0,,,,,,,
+70002,Mountain Harpie,60,16480,5492,45,L_HaddarLighlands,2026-12-04,2026-12-12,3,50 300,"300.0 idle, 700.0 chase",1.0,5,23 of 23,9.02,60,16480,5492,observed
+70003,Cunning Harpie,63,27952,5492,20,L_HaddarLighlands,2026-12-04,2026-12-12,3,50 300,"300.0 idle, 700.0 chase",1.1,5,3 of 3,9.0,63,27952,5492,observed
+70009,Gloomgong,68,37900,641,10,L_HaddarLighlands,2026-12-04,2026-12-12,3,50 450 700,"250.0 idle, 700.0 chase",1.0,5,3 of 3,9.0,,,,
+70011,Venom Golem,65,13870,5492,9,L_HaddarLighlands,2026-12-04,2026-12-12,3,50 145 450 700,"250.0 idle, 700.0 chase",12.0,,,,,,,
+70020,Lizardman,61,21200,5491,5,L_HaddarLighlands,2026-12-04,2026-12-12,3,235 300,"300.0 idle, 700.0 chase",10.0,,,,,,,
+70021,Ogre,70,51820,5491,5,L_HaddarLighlands,2026-12-04,2026-12-12,3,50 300,"300.0 idle, 700.0 chase",2.0,,,,,,,

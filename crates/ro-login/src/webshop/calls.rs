@@ -1,5 +1,6 @@
 //! The bound on an account's calls of the web shop (area review I-2): every page and every JSON call
-//! asks World and the database, so one account must not make them without end.
+//! asks World and the database, so one account must not make them without end. The account web panel
+//! ([`crate::panel`]) counts its own calls the same way.
 
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
@@ -29,13 +30,13 @@ struct AccountCalls {
 
 /// Every account's calls (server memory only).
 #[derive(Debug, Default)]
-pub(super) struct CallLimit {
+pub(crate) struct CallLimit {
     accounts: Mutex<HashMap<i64, AccountCalls>>,
 }
 
 /// A call that runs; it ends when this is dropped.
 #[derive(Debug)]
-pub(super) struct RunningCall {
+pub(crate) struct RunningCall {
     limit: Arc<CallLimit>,
     account: i64,
 }
@@ -44,7 +45,7 @@ impl CallLimit {
     /// Counts one call of `account` at `now`; `None` beyond [`CALLS_PER_WINDOW`] or
     /// [`CALLS_AT_ONCE`]. An account that is new to the table first drops those whose window ended
     /// and that run nothing, so the table holds the accounts of the last minute.
-    pub(super) fn begin(self: &Arc<Self>, account: i64, now: Instant) -> Option<RunningCall> {
+    pub(crate) fn begin(self: &Arc<Self>, account: i64, now: Instant) -> Option<RunningCall> {
         let mut accounts = locked(&self.accounts);
         let ended =
             |calls: &AccountCalls| now.saturating_duration_since(calls.window_start) >= CALL_WINDOW;

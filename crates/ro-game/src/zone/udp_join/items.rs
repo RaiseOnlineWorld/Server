@@ -20,19 +20,6 @@ use ro_protocol::rep::Rpc;
 use ro_protocol::tables::ClassInfo;
 use ro_protocol::ue::ObjectRef;
 
-/// The wire-log outcome of a decoded inventory request: `RobBagExpansionSlots` is decoded and
-/// logged, not served (a GM tool of phase 8), like the GM panel calls
-/// Phase 2 does not serve.
-pub(super) fn outcome(request: &ItemRpc) -> Outcome {
-    match request {
-        ItemRpc::BagExpansion { .. }
-        | ItemRpc::Service(ServiceRpc::Character(CharacterRequest::EngineRename)) => {
-            Outcome::NotServed
-        }
-        _ => Outcome::Handled,
-    }
-}
-
 /// A character service request (Phase 4 Task 34).
 fn service(request: CharacterRequest) -> ItemRpc {
     ItemRpc::Service(ServiceRpc::Character(request))
@@ -150,10 +137,6 @@ pub(super) fn decode_item_rpc(which: ItemRpcName, payload: &Bits) -> Result<Item
             let p = params::<pc::ServerExchangePremiumCouponParams>(payload)?;
             service(CharacterRequest::Coupon(p))
         }
-        ItemRpcName::EngineRename => {
-            params::<pc::ServerChangeNameParams>(payload)?;
-            service(CharacterRequest::EngineRename)
-        }
         ItemRpcName::CraftingStart => {
             params::<social::ServerCraftingStartParams>(payload)?;
             ItemRpc::Service(ServiceRpc::CraftingStart)
@@ -181,11 +164,6 @@ pub(super) fn decode_item_rpc(which: ItemRpcName, payload: &Bits) -> Result<Item
         ItemRpcName::GatherObject => ItemRpc::Service(ServiceRpc::GatherObject(params::<
             social::ServerPossesObjectParams,
         >(payload)?)),
-        ItemRpcName::BagExpansion => ItemRpc::BagExpansion {
-            index: params::<pawn::RobBagExpansionSlotsParams>(payload)?
-                .i_bag_index
-                .unwrap_or(0),
-        },
         ItemRpcName::ClearMyInventory => {
             params::<social::ServerClearMyInventoryRequestParams>(payload)?;
             ItemRpc::ClearMyInventory
@@ -229,9 +207,8 @@ impl UdpSession {
     ) {
         let outcome = match decode_item_rpc(which, params) {
             Ok(request) if self.stage == Stage::Joined => {
-                let outcome = outcome(&request);
                 received.rpcs.push(InboundRpc::Item(request));
-                outcome
+                Outcome::Handled
             }
             Ok(_) => {
                 received.violations.push(violation(
@@ -406,5 +383,47 @@ impl UdpSession {
         self.write_calls(ActorKey::Pawn, reliable, zone, |ctx, w| {
             rpc_block(&wire, rpc, &ContentObject::Actor, PAWN_CLASS, ctx, w)
         })
+    }
+
+    /// Development only (K278): one send of `call` on the player's own pawn channel, unreliable as its
+    /// catalog record says. A multicast goes this way too, so only the player's own client gets it.
+    pub(super) fn write_debug_call(
+        &mut self,
+        call: crate::gm::DebugCall,
+        zone: &ZoneNet,
+    ) -> Result<(), SessionError> {
+        use crate::gm::DebugCall;
+        use ro_protocol::rpcs::modular_player_character_c as pawn;
+        match call {
+            DebugCall::PlayerMultiSetRotation { value, yaw_bits } => self.write_pawn_call(
+                &pawn::PlayerMultiSetRotationParams {
+                    value: Some(value),
+                    yaw: Some(f64::from_bits(yaw_bits)),
+                },
+                zone,
+            ),
+            DebugCall::SkillRangeDebugClient {
+                skill_id,
+                range_bits,
+                damage,
+            } => self.write_pawn_call(
+                &pawn::SkillRangeDebugClientParams {
+                    skill_id: Some(skill_id),
+                    range: Some(f32::from_bits(range_bits)),
+                    damage: Some(damage),
+                },
+                zone,
+            ),
+            DebugCall::Ahmedtest { type_value } => self.write_pawn_call(
+                &pawn::AhmedtestParams {
+                    type_value: Some(type_value),
+                },
+                zone,
+            ),
+            DebugCall::MultiCast => self.write_pawn_call(&pawn::BpfMultiCastPfParams {}, zone),
+            DebugCall::RunOnOwnerClient => {
+                self.write_pawn_call(&pawn::BpfRunOnOwnerClinetPfParams {}, zone)
+            }
+        }
     }
 }

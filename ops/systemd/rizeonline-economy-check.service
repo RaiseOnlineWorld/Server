@@ -1,0 +1,10 @@
+[Unit]
+Description=RiseOnline: does the economy log explain every change of gold, Cash and items
+After=postgresql.service
+[Service]
+Type=oneshot
+ExecStart=/opt/rizeonline/current/scripts/db/economy-check.sh check
+# The game comes first.
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=30min

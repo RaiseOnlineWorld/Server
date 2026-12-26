@@ -36,7 +36,6 @@ use ro_game::movement::{
     MovementConfig, MovementSettings, MovementSettingsError, Placement, PolicySetting,
     SpeedCheckConfig, ViolationPolicy, check_move, server_set_position,
 };
-use ro_game::nav::AlwaysWalkable;
 use ro_game::player::Authority;
 use ro_game::player::correction::{
     CLIENT_ADJUST_POSITION, CLIENT_SET_LOCATION, CandidateLookup, CorrectionCandidate,
@@ -47,7 +46,7 @@ use ro_game::player::{Player, SkillShortcut};
 use ro_game::teleport::TeleportKind;
 use ro_game::unit::PlayerId;
 use ro_game::unit::{AsUnit, UnitRef};
-use ro_game::violation::ViolationKind;
+use ro_game::violation::{LOG_INTERVAL, ViolationKind};
 use ro_game::world::AdmissionId;
 use ro_game::zone::world_actors::ZoneSetup;
 use ro_net_ue::NetGuidCache;

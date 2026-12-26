@@ -134,6 +134,7 @@ fn snapshot(row: &CharacterRow, premiums: Option<AccountPremiumSave>) -> Charact
         premiums,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),

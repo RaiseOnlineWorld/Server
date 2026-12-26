@@ -32,6 +32,11 @@ pub const EGGPLANT: i32 = 30_029_200;
 pub const WITHER: i32 = 30_900_001;
 /// A short defence buff of `BuffType` 2 (`AC` 50, 10 s; test row).
 pub const GUARD: i32 = 30_900_002;
+/// A scroll: `BuffType` 11 (`ExpPct` 150), 3600 s, no class and using up [`SCROLL_ITEM`], so an item
+/// buff (K158's rule, K323; test row).
+pub const SCROLL: i32 = 30_900_011;
+/// The item [`SCROLL`] uses up (test row).
+pub const SCROLL_ITEM: i32 = 810_900_011;
 /// An item buff: a scroll's skill outside the class pages that uses up its item (`BuffType` 7, `Str` 10,
 /// 1800 s; test row; the form of `Scroll of Valor`, `UseItem` 800027000, `Skill` 0).
 pub const STRENGTH_SCROLL: i32 = 30_900_007;
@@ -121,12 +126,26 @@ pub fn every_buff() -> Vec<(MagicBase, Vec<MagicEffect>)> {
         ),
         skill(row(GUARD, 2, 10, |r| r.defense = 50), SkillMoral::MoralSelf),
         sprint(),
-        scroll(row(STRENGTH_SCROLL, 7, 1800, |r| r.strength = 10)),
+        scroll(),
+        strength_scroll(row(STRENGTH_SCROLL, 7, 1800, |r| r.strength = 10)),
     ]
 }
 
-/// An item buff of `row`: no class page, the item it uses up, cast at its user.
-pub fn scroll(row: MagicType4) -> (MagicBase, Vec<MagicEffect>) {
+/// [`SCROLL`]: the buff of an item, outside every class page.
+pub fn scroll() -> (MagicBase, Vec<MagicEffect>) {
+    let (mut base, rows) = skill(
+        row(SCROLL, 11, 3600, |r| r.experience_percent = 150),
+        SkillMoral::MoralSelf,
+    );
+    base.skill_page_id = 0;
+    base.class = None;
+    base.category = None;
+    base.required_item = Some(ro_util::ItemId(SCROLL_ITEM));
+    (base, rows)
+}
+
+/// An item buff of `row` ([`STRENGTH_SCROLL`]): no class page, the item it uses up, cast at its user.
+pub fn strength_scroll(row: MagicType4) -> (MagicBase, Vec<MagicEffect>) {
     let mut base = rows::base(
         row.magic_id.0,
         0,

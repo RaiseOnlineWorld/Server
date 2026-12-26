@@ -87,13 +87,21 @@ pub struct InstancePlayer {
     pub(super) mirrors: crate::appearance::Mirrors,
     /// When the player last showed an item in the chat (Phase 4 Task 35).
     pub(super) last_item_link_at: Option<Instant>,
+    /// When the player last asked to see another one's equipment (Phase 8 Task 35).
+    pub(super) last_equipment_look_at: Option<Instant>,
     /// Which change of its punishments the player has (Phase 6 Task 19); 0: those it was loaded with.
     pub(super) punished_version: u64,
+    /// Whether this client was told that a teleport punishment (kind 9 or 24) blocks its teleports
+    /// (`Client_TeleportBlockStatusRep(true)`, K365 (4)); false at the join, since the pawn is new.
+    pub(super) teleport_punishment_told: bool,
     /// The protection whose password is being checked off the tick (Phase 4 Task 11c): one at a time.
     pub(super) seal_check: Option<super::item_service::AwaitedSeal>,
     /// The stamp of the player's last upgrade attempt, in whole seconds of the server's clock: the next
     /// one waits until the second after it (Phase 4 Task 11b, `udp.upgrade.cooldown_s`).
     pub(super) last_upgrade_s: Option<i64>,
+    /// The upgrade attempts since the last solved upgrade captcha, an earlier stay's included (K324,
+    /// [`crate::upgrade::tally`]).
+    pub(super) upgrade_tally: crate::upgrade::tally::UpgradeTally,
     /// When the account last switched its premium, in an earlier stay of its login session too
     /// (Phase 4 Task 14): the cooldown of the next switch (`PremiumSwitchCooldownMs`).
     pub(super) last_premium_switch_at: Option<Instant>,
@@ -120,7 +128,8 @@ pub struct InstancePlayer {
     /// the player leaves or World refuses it.
     pub(super) transfer: Option<PendingTransfer>,
     /// The GM order that started the pending channel change or move, answered when World answers
-    /// it (Phase 2 Task 28 fix round 1). Dropped with the player: the GM then learns it left.
+    /// it (Phase 2 Task 28 fix round 1). Answered [`crate::gm::GmReply::NotHere`] when the player
+    /// leaves first (`Instance::remove_player`, G-Q-73): the GM then learns it left.
     pub(super) transfer_reply: Option<tokio::sync::oneshot::Sender<crate::gm::GmReply>>,
     /// When the client's last 0x02 state was taken; the entry time before the first (K108).
     pub(super) last_movement_state: Instant,
@@ -216,9 +225,12 @@ impl InstancePlayer {
             repeated_flags: crate::pace::REPEATED_FLAGS.bucket(),
             mirrors: crate::appearance::Mirrors::default(),
             last_item_link_at: None,
+            last_equipment_look_at: None,
             punished_version: 0,
+            teleport_punishment_told: false,
             seal_check: None,
             last_upgrade_s: None,
+            upgrade_tally: crate::upgrade::tally::UpgradeTally::default(),
             last_premium_switch_at: None,
             last_job_change_at: None,
             gathering: crate::gathering::rules::GatherMemory::default(),
@@ -340,6 +352,11 @@ impl InstancePlayer {
     /// The character's last job change this server knows of, if any (Phase 4 Task 34).
     pub fn last_job_change_at(&self) -> Option<Instant> {
         self.last_job_change_at
+    }
+
+    /// The upgrade attempts since the last solved upgrade captcha (K324).
+    pub fn upgrade_tally(&self) -> crate::upgrade::tally::UpgradeTally {
+        self.upgrade_tally
     }
 
     /// The player's death, while it is dead (Phase 3 Task 26).

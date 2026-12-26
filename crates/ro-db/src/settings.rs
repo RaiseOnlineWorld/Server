@@ -48,6 +48,29 @@ impl PgServerSettings {
     }
 }
 
+impl PgServerSettings {
+    /// Changes the setting `key`, which must exist: a new one comes with a migration and its description.
+    /// Returns the value it had, `None` when there is no such setting.
+    ///
+    /// # Errors
+    /// [`DbError`] of the database.
+    pub async fn set(&self, key: &str, value: &str) -> Result<Option<String>, DbError> {
+        let before = sqlx::query_scalar!(
+            "WITH before AS (
+                 SELECT key, value FROM game.server_settings WHERE key = $1 FOR UPDATE
+             )
+             UPDATE game.server_settings AS s SET value = $2, updated_at = now()
+             FROM before WHERE s.key = before.key
+             RETURNING before.value AS \"value!\"",
+            key,
+            value,
+        )
+        .fetch_optional(&self.pool)
+        .await?;
+        Ok(before)
+    }
+}
+
 impl ServerSettingsRepo for PgServerSettings {
     fn get(&self, key: &str) -> impl Future<Output = Result<Option<String>, DbError>> + Send {
         let pool = self.pool.clone();

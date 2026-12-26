@@ -31,9 +31,10 @@ use super::{
 use crate::effect::Effect;
 use crate::instance::{InstancePlayer, InstanceView};
 use crate::item::{
-    Counterpart, EconomyReason, Exchange, Give, ItemInstance, ItemTxn, TxnAction, TxnId, TxnLimits,
-    TxnNotice, TxnRequest, plan,
+    Counterpart, EconomyReason, Exchange, Give, ItemInstance, ItemTxn, SlotRef, TxnAction, TxnId,
+    TxnLimits, TxnNotice, TxnRequest, plan,
 };
+use crate::item_recovery;
 use crate::npc_interaction::{NpcActorRef, NpcFunction, gate};
 use crate::player::Player;
 use crate::unit::PlayerId;
@@ -78,6 +79,18 @@ fn flag_refuses(item: &ItemInstance) -> bool {
 /// # Errors
 /// [`SellRefusal`], one variant per cause.
 pub fn check(player: &Player, lines: &[SellLine], content: &Content) -> Result<i64, SellRefusal> {
+    check_lines(player, lines, content).map(|(total, _)| total)
+}
+
+/// One sold line as [`check_lines`] prices it: the slot, the pieces and the gold they pay.
+type PricedLine = (SlotRef, u32, i64);
+
+/// [`check`], with the price of every line it sells (K319: each line is kept for a buy-back).
+fn check_lines(
+    player: &Player,
+    lines: &[SellLine],
+    content: &Content,
+) -> Result<(i64, Vec<PricedLine>), SellRefusal> {
     if player.is_dead() {
         return Err(ShopRefusal::Dead);
     }
@@ -93,6 +106,7 @@ pub fn check(player: &Player, lines: &[SellLine], content: &Content) -> Result<i
         .modifiers(&content.premiums)
         .item_sell_percent();
     let mut total: i64 = 0;
+    let mut priced = Vec::with_capacity(lines.len());
     for line in lines.iter().filter(|line| line.item.0 != 0) {
         let held = player
             .inventory
@@ -143,8 +157,9 @@ pub fn check(player: &Player, lines: &[SellLine], content: &Content) -> Result<i
             return Err(ShopRefusal::GoldCap);
         }
         total = total.checked_add(paid).ok_or(ShopRefusal::Overflow)?;
+        priced.push((line.at, pieces, paid));
     }
-    Ok(total)
+    Ok((total, priced))
 }
 
 /// The sale `request` to `shop` by `player`, who passed the interaction gate: the ported check, then
@@ -159,7 +174,7 @@ pub fn sell(
     request: &SellRequest,
     content: &Content,
 ) -> Result<ItemTxn, SellRefusal> {
-    let total = check(player, request.lines(), content)?;
+    let (total, priced) = check_lines(player, request.lines(), content)?;
     let mut give = Vec::with_capacity(request.lines().len());
     for line in request.lines() {
         let count = u32::try_from(line.count).map_err(|_| ShopRefusal::BadCount(line.count))?;
@@ -185,6 +200,23 @@ pub fn sell(
         },
     )
     .map_err(ShopRefusal::of_planner)
+    .map(|txn| keep_sold(txn, player, &priced))
+}
+
+/// The sale `txn`, which also keeps every line of `priced` for a buy-back (K319, [`item_recovery::sold`]).
+fn keep_sold(txn: ItemTxn, player: &Player, priced: &[PricedLine]) -> ItemTxn {
+    let kept: Vec<_> = priced
+        .iter()
+        .filter_map(|(at, pieces, paid)| {
+            let held = player.inventory.get(*at)?;
+            item_recovery::sold(held, *pieces, *paid)
+        })
+        .collect();
+    if kept.is_empty() {
+        txn
+    } else {
+        txn.with_recovery(ro_db::RecoveryWrite::Keep(kept))
+    }
 }
 
 /// The sale a `SendServerShopSelling` asks for: shape, interaction gate, [`sell`].

@@ -10,23 +10,33 @@ file that still holds a moved key (`login.bind`, `login.dev_bind`, `login.server
 in now.
 
 The zone endpoints' timers and queue sizes are config tunables: the optional section
-`[zone_endpoint_limits]` (`tcp_handshake_timeout_ms`, `udp_login_timeout_ms`,
-`udp_idle_timeout_ms`, `udp_recently_closed_ms`, `udp_max_pending`, `udp_poll_interval_ms`,
-`udp_outbound_queue`, `udp_inbound`; unknown keys refused) applies to every endpoint; each key defaults to
-the code default. `udp_inbound` is what one UDP link may send, `{ packets_per_s, bytes_per_s, burst }`:
-an absent key keeps the UDP default; a datagram over it is dropped, the link stays. The connection cap is the row's `max_connections`.
+`[zone_endpoint_limits]` applies to every endpoint; both configuration files show it, commented out, with the
+defaults. Unknown keys are refused. The connection cap is the row's `max_connections`.
+
+| Key | What it bounds |
+|---|---|
+| `tcp_handshake_timeout_ms` | until a new TCP connection has exchanged its keys |
+| `udp_login_deadline_ms` | a UDP login from the handshake to the login message |
+| `udp_login_timeout_ms` | silence of a link while the client still loads its map |
+| `udp_idle_timeout_ms` | silence of a link afterwards; also how long a player without one stays |
+| `udp_recently_closed_ms` | late packets of a closed link are ignored so long |
+| `udp_max_pending` | UDP logins under way at once |
+| `udp_poll_interval_ms` | how often the timers are looked at |
+| `udp_outbound_queue` | packets that wait to be sent |
+| `udp_receive_bytes_per_connection` | bytes one client may leave unfinished |
+| `udp_inbound` | what one UDP link may send, `{ packets_per_s, bytes_per_s, burst }`; an absent key keeps the default; a datagram over it is dropped, the link stays |
 
 The rows are read once at boot, before any listener binds, and checked; a change (admin API or SQL)
 applies at the next start. Nothing is rebound while the server runs.
 
-## Tables (migration `migrations/game/0012_game_server.sql`)
+## Tables (migration `migrations/game/0012_game_server.sql`; `crafting_recipe_list`: `migrations/game/0561_game_server_crafting_recipe_list.sql`)
 
 | Table | One row per | Columns |
 |---|---|---|
-| `game.game_server` | server | `game_server_id` (the `/servers` `ID`, 1..), `name` (the `/servers` `Name`), `shard_name` (clan `get-server` reply), `state` (`open` = listed by `/servers`, `closed` = not listed), `sort_order` (order of the `/servers` entries), `lan_public_ip` (NULL by default: the LAN's public address, written as the pre-login ticket's `ip` claim for a peer inside the LAN; Task 42, guessed; neither unspecified nor loopback), `created_at`, `updated_at` |
+| `game.game_server` | server | `game_server_id` (the `/servers` `ID`, 1..), `name` (the `/servers` `Name`), `shard_name` (clan `get-server` reply), `state` (`open` = listed by `/servers`, `closed` = not listed), `sort_order` (order of the `/servers` entries), `lan_public_ip` (NULL by default: the LAN's public address, written as the pre-login ticket's `ip` claim for a peer inside the LAN; Task 42, guessed; neither unspecified nor loopback), `crafting_recipe_list` (game 0561, K374; NULL by default: the server offers the crafting recipe list of its own `game_server_id`, as its clients' crafting windows show it; 0 to 7 offers that number's list instead, 0 Default, 1 AArvad, 2 Tournament, 3 test server, 4 to 7 Galantis, and refuses the recipes of the list the window shows; set by SQL or a rows file, no admin command; shown by `GET /game-servers`), `created_at`, `updated_at` |
 | `game.game_server_listener` | listening socket | `listener_id` (generated; the admin command names it), `game_server_id`, `service`, `listen_ip`, `port` (0: the system chooses, tests), `advertised_host` (NULL: the catalog host), `tls`, `enabled`, `sort_order` (bind order within the service, then the port), timestamps |
 | `game.game_server_zone_endpoint` | zone endpoint (ZonePort pair) | `game_server_id`, `endpoint_id`, `listen_ip`, `advertised_ip` (the login API's `ZoneIP`, IPv4), `udp_port` (the `ZonePort`), `max_connections` (TCP), `enabled`, timestamps |
-| `game.game_server_endpoint_zone` | channel an endpoint serves | `game_server_id`, `endpoint_id`, `zone_id` (the content zone *M*), `channel` (*n*, from 1); key `(server, endpoint, zone, channel)`, unique `(server, zone, channel)`: one instance is started per row |
+| `game.game_server_endpoint_zone` | channel an endpoint serves | `game_server_id`, `endpoint_id`, `zone_id` (the content zone *M*), `channel` (*n*, from 1); key `(server, endpoint, zone, channel)`, unique `(server, zone, channel)`: one instance per row, the first of a zone with several rows at the boot and the others by load (Phase 8 Task 25) |
 
 **Zones of rooms (Phase 7 Task 4a).** The zone of an event or dungeon that runs in rooms (`content.event_definition.run_mode` = `instance`) is never opened as a channel: its row here (channel 1) names the endpoint its rooms are reached at, any number of rooms on one endpoint. Without a row the event stays off, and the boot names it with a warning.
 
@@ -41,6 +51,7 @@ Services (`game_server_listener.service`):
 | `clan_http` | HTTPS (`true`), served by the clan router | 8084 (`socketio.clan_http.port`) | must stay NULL: built into the client |
 | `subevent` | WSS (`true`) | 8435 (`socketio.subevent.port`) | must stay NULL: built into the client |
 | `game_events` | plain WebSocket (`false`, K94 P11) | 3492 (`socketio.game_events.port`) | must stay NULL: built into the client |
+| `account_panel` | HTTPS for ordinary browsers (`true`; `false` only on loopback) | 9250 (ours) | must stay NULL: its address is `[panel] origin` of the configuration ([`web-panel.md`](../phase-8/web-panel.md)) |
 
 The zone endpoint's TCP port is never stored: the client adds the catalog's `tcp.port_offset`
 (20000) to the `ZonePort` itself, so TCP = `udp_port + 20000` (Dorion: UDP 7000, TCP 27000).
@@ -53,14 +64,21 @@ puts every endpoint in the database, which supersedes the "fixed count from conf
 the endpoint list. The enabled channels of a zone must be 1..*n* without a gap, so disabling an
 endpoint never renumbers the others (the boot refuses the gap instead).
 
+**Channels by load (Phase 8 Task 25, K113 Q3).** The rows of a zone with more than one row are its pool:
+the boot opens only its first channel, the next one opens while the server runs when every open channel
+of the zone has 80 % of its seats taken, and a channel that stayed empty for ten minutes closes, never
+the first (both guessed, `docs/phase-8/guessed-values.md`). A channel that opens is planned from its row
+like the boot's channels and is a new instance each time; no port is made up, and the endpoints are bound
+at the boot for every row, so nothing is bound later. A zone with one row keeps it open.
+
 ## Boot checks (`crates/ro-server/src/network.rs`)
 
 The boot refuses, naming the server and the row:
 
 - no row for the config's `server_id`;
 - no enabled `login_tls`, `chat_auction` or `clan` listener, or no enabled zone endpoint; more than
-  one enabled `login_tls` or `login_dev` listener;
-- a `tls` value that does not match the service;
+  one enabled `login_tls`, `login_dev` or `account_panel` listener;
+- a `tls` value that does not match the service (an `account_panel` row may be plain on loopback);
 - an enabled `login_dev` listener in production, or one that does not listen on loopback;
 - an advertised host anywhere but the first enabled `clan` row, or one that is neither a host name
   nor a reachable address;
@@ -121,7 +139,8 @@ advertised as `127.0.0.1` (`tools/ro-import/src/seed.rs`, `DEVELOPMENT_ZONES`):
 The official server runs the zones on separate server addresses; locally every zone runs in this
 one process. Each instance opens its zone's default level (`content.zone_map`, Task 9). In
 development each Dorion channel has 2 seats (`[[channel_capacity]]` in `config/development.toml`,
-guessed) for the fill-first check: the third player goes to channel 2; production keeps
+guessed) for the fill-first check: the second player opens channel 2 (2 of 2 seats is over 80 %),
+the third goes there; production keeps
 `world.instance_capacity` (500, K34). The `login_dev` row is written **disabled**, so the seed
 also boots in production; enable it in development with
 `UPDATE game.game_server_listener SET enabled = true WHERE game_server_id = 1 AND service = 'login_dev';`.
@@ -308,7 +327,9 @@ Protean's ZonePort is UDP 1000 and the login API's TLS port 443. On Linux (K29) 
 below 1024 needs the capability `CAP_NET_BIND_SERVICE`; without it the boot stops with the
 listen error of that endpoint. Give it to the binary
 (`sudo setcap 'cap_net_bind_service=+ep' target/release/ro-server`; repeat after each build) or to the
-service (`AmbientCapabilities=CAP_NET_BIND_SERVICE` in a systemd unit). Windows needs nothing.
+service (`AmbientCapabilities=CAP_NET_BIND_SERVICE`, as `ops/systemd/ro-server.service` does). Windows
+needs nothing. The production firewall is written from these rows: `scripts/ops/firewall.sh`
+([deployment.md](deployment.md)); there no zone may use a UDP port from 30000 on.
 
 ## `/servers`
 
@@ -358,7 +379,11 @@ Rows are added or removed with SQL; the admin API changes existing rows only.
 `ro-import game-server-rows --file <rows.toml> [--replace] [--db <url>]` applies pending migrations
 and writes the rows of a TOML file: only into an empty `game.game_server` (exit code 1 when rows
 exist), or with `--replace` over every row of the file's server id (listeners, zone endpoints and
-channels; other servers untouched). The format (`tools/ro-import/src/game_server_rows.rs`; unknown
+channels; other servers untouched). A replace prints what it deleted first (`replaced server 1:
+deleted 1 server row, 9 listeners, 5 zone endpoints, 5 channels`), so a wrong `RO_DB_URL` or server
+id shows at once. The tool checks only the table constraints; the boot's rules (`validate_network`:
+the LAN address, channel gaps, port clashes) are applied by the next boot, which refuses rows that
+break them. The format (`tools/ro-import/src/game_server_rows.rs`; unknown
 keys refused, `tls` follows the service, optional keys default as shown):
 
 ```toml
@@ -366,7 +391,7 @@ keys refused, `tls` follows the service, optional keys default as shown):
 id = 1
 name = "Rizeonline"
 shard_name = "Rizeonline"
-# state = "open", sort_order = 0, lan_public_ip = "203.0.113.6"
+# state = "open", sort_order = 0, lan_public_ip = "203.0.113.6", crafting_recipe_list = 4
 
 [[listener]]
 service = "login_tls"

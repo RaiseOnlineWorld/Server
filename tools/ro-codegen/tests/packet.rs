@@ -343,15 +343,15 @@ fn broken_packet_layouts_are_errors() {
 
 #[test]
 fn reset_constant_of_a_history_is_checked() {
-    let constant = |value: i64, module: &str| {
+    let typed = |value: i64, module: &str, ty: &str| {
         format!(
             "[[constant]]
 name = \"RESET\"
-{module}type = \"u8\"
-value = {{ int = {value} }}
+{module}{ty}value = {{ int = {value} }}
 {META}"
         )
     };
+    let constant = |value: i64, module: &str| typed(value, module, "type = \"u8\"\n");
     let history = |reset: &str| {
         packet(&format!(
             r#"{{ name = "c", type = "uint", bits = 2, meaning = "m" }},
@@ -360,12 +360,20 @@ value = {{ int = {value} }}
     };
     let module = "module = \"packet\"
 ";
-    // The reset code of a 2-bit count is 3.
+    // The reset code of a 2-bit count is 3; `u8`, `u16` and `u32` convert to `u32`.
     let good = constant(3, module);
     assert_eq!(
         errors(&[("p.toml", &history("RESET")), ("k.toml", &good)]),
         []
     );
+    for ty in ["u16", "u32"] {
+        let other = typed(3, module, &format!("type = \"{ty}\"\n"));
+        assert_eq!(
+            errors(&[("p.toml", &history("RESET")), ("k.toml", &other)]),
+            [],
+            "{ty}"
+        );
+    }
     for (name, files) in [
         (
             "wrong value",
@@ -381,6 +389,29 @@ value = {{ int = {value} }}
         (
             "missing",
             vec![("p.toml", history("NOPE")), ("k.toml", good.clone())],
+        ),
+        // The generated code reads the constant with `u32::from` (G-Q-39): an untyped constant
+        // (`i64`) or a signed or 64-bit one does not convert.
+        (
+            "untyped",
+            vec![
+                ("p.toml", history("RESET")),
+                ("k.toml", typed(3, module, "")),
+            ],
+        ),
+        (
+            "type i32",
+            vec![
+                ("p.toml", history("RESET")),
+                ("k.toml", typed(3, module, "type = \"i32\"\n")),
+            ],
+        ),
+        (
+            "type u64",
+            vec![
+                ("p.toml", history("RESET")),
+                ("k.toml", typed(3, module, "type = \"u64\"\n")),
+            ],
         ),
         (
             "not a history",

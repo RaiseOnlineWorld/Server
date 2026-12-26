@@ -2,12 +2,17 @@
 //! shape, the means and the cooldown. A refusal changes nothing and draws no roll.
 
 use jiff::Timestamp;
+use ro_game::gm::{GmCommand, execute};
 use ro_game::item::ItemInstance;
 use ro_protocol::enums::{
-    EGameUpgradeErrorCodes as Code, ItemFlag, PlayerResHpType, SpinBoardPriceType,
+    ECaptchaType, EGameUpgradeErrorCodes as Code, ItemFlag, PlayerResHpType, SpinBoardPriceType,
 };
-use ro_protocol::rpcs::modular_player_character_c as pawn;
+use ro_protocol::rpcs::{mmo_player_controller_c as pc, modular_player_character_c as pawn};
+use ro_protocol::udp;
 use ro_util::Gold;
+use std::time::Duration;
+
+use crate::ue_client::call;
 
 use super::fixture::*;
 
@@ -243,6 +248,138 @@ async fn attempts_wait_for_the_cooldown() {
     refused(&mut s, &request, Code::UpgradeCoolDown);
     s.rest();
     let _job = s.attempt(&request, 0);
+}
+
+/// Phase 8 Task 20: while the captcha of the anvil waits, an upgrade is answered with `UpgradeMacro` and takes
+/// nothing; another captcha does not stop it.
+#[tokio::test]
+async fn an_open_captcha_stops_upgrades_and_charges_nothing() {
+    let mut s = smith().await;
+    s.set_items(&pair(held(1, BRACERS_1, 1)));
+    let request = anvil(1, 0, &[1]);
+    ask(&mut s, ECaptchaType::UpgradeCount).await;
+    refused(&mut s, &request, Code::UpgradeMacro);
+    let mut s = smith().await;
+    s.set_items(&pair(held(1, BRACERS_1, 1)));
+    ask(&mut s, ECaptchaType::MacroReporting).await;
+    let _job = s.attempt(&request, 0);
+}
+
+/// A GM asks the smith for a captcha.
+async fn ask(s: &mut Smith, kind: ECaptchaType) {
+    let ctx = s.h.gm_context();
+    let character = s.h.character;
+    let command = GmCommand::Captcha { character, kind };
+    let task = tokio::spawn(async move { execute(&ctx, command).await });
+    s.h.run_until(task).await.unwrap();
+}
+
+/// The windows of the upgrade captcha the client was told to open after `mark`.
+fn upgrade_captchas(s: &Smith, mark: usize) -> usize {
+    s.h.controller_calls_since::<pc::ClientForceUpgradeCaptchaParams>(mark)
+        .len()
+}
+
+/// One upgrade attempt of the +1 bracers that the database commits; the cooldown passes after it.
+fn upgrade_once(s: &mut Smith) {
+    s.set_items(&pair(held(1, BRACERS_1, 1)));
+    let job = s.attempt(&anvil(1, 0, &[1]), 0);
+    s.answer(job, Ok(()));
+    s.rest();
+}
+
+/// The upgrade attempts the player has counted since its last solved upgrade captcha.
+fn counted(s: &Smith) -> u32 {
+    s.h.instance
+        .player(s.h.viewer)
+        .unwrap()
+        .upgrade_tally()
+        .count()
+}
+
+/// The client answers the upgrade captcha, after the time somebody needs to type it.
+fn solve_upgrade_captcha(s: &mut Smith) {
+    s.h.clock.advance(Duration::from_secs(3));
+    let channel = s.h.pc_channel();
+    let fields = [call(
+        &pc::ServerResponseCptParams {
+            captcha_type: Some(ECaptchaType::UpgradeCount),
+        },
+        &udp::MMO_PLAYER_CONTROLLER_C,
+    )];
+    let bunch = s.h.client.actor_calls(channel, true, &fields);
+    s.h.send(&[bunch]);
+}
+
+/// K324 (patch notes 2.0.8, 3.0.0): the 49th upgrade opens no captcha, the 50th goes ahead and opens the
+/// captcha of the anvil, and the next request is refused with `UpgradeMacro`, taking nothing.
+// covers: rpc:MMOPlayerController_C.ClientForceUpgradeCaptcha
+#[tokio::test]
+async fn the_fiftieth_upgrade_opens_the_captcha_and_the_forty_ninth_does_not() {
+    let mut s = smith().await;
+    let start = s.mark();
+    for _ in 0..49 {
+        upgrade_once(&mut s);
+    }
+    assert_eq!(counted(&s), 49, "vacuum guard: 49 attempts were counted");
+    assert_eq!(upgrade_captchas(&s, start), 0, "none after the 49th");
+    let mark = s.mark();
+    s.set_items(&pair(held(1, BRACERS_1, 1)));
+    let job = s.attempt(&anvil(1, 0, &[1]), 0);
+    s.answer(job, Ok(()));
+    // `attempt` drew the 50th roll and found its Exchange queued: the 50th went ahead.
+    assert_eq!(counted(&s), 50);
+    assert_eq!(upgrade_captchas(&s, mark), 1, "the 50th opened it");
+    s.rest();
+    s.set_items(&pair(held(1, BRACERS_1, 1)));
+    refused(&mut s, &anvil(1, 0, &[1]), Code::UpgradeMacro);
+    assert_eq!(counted(&s), 50, "a refused request does not count");
+    assert_eq!(
+        upgrade_captchas(&s, start),
+        1,
+        "one window, not one per request"
+    );
+}
+
+/// K324: the setting changes the number; a solved captcha lets the upgrades go on and starts the count
+/// again.
+// covers: rpc:MMOPlayerController_C.Server_ResponseCpt
+#[tokio::test]
+async fn the_setting_changes_the_number_and_a_solved_captcha_starts_the_count_again() {
+    let mut s = smith().await;
+    s.h.instance.set_upgrade_captcha_every(3);
+    let start = s.mark();
+    upgrade_once(&mut s);
+    upgrade_once(&mut s);
+    assert_eq!(upgrade_captchas(&s, start), 0, "none after the 2nd");
+    upgrade_once(&mut s);
+    assert_eq!(counted(&s), 3);
+    assert_eq!(upgrade_captchas(&s, start), 1, "the 3rd opened it");
+    s.set_items(&pair(held(1, BRACERS_1, 1)));
+    refused(&mut s, &anvil(1, 0, &[1]), Code::UpgradeMacro);
+    solve_upgrade_captcha(&mut s);
+    assert_eq!(counted(&s), 0, "solved: the count starts again");
+    s.rest();
+    upgrade_once(&mut s);
+    assert_eq!(
+        counted(&s),
+        1,
+        "vacuum guard: the upgrade after the answer went ahead"
+    );
+    assert_eq!(upgrade_captchas(&s, start), 1);
+}
+
+/// K324: 0 turns the upgrade captcha off.
+#[tokio::test]
+async fn no_upgrade_captcha_comes_with_the_setting_at_zero() {
+    let mut s = smith().await;
+    s.h.instance.set_upgrade_captcha_every(0);
+    let start = s.mark();
+    for _ in 0..3 {
+        upgrade_once(&mut s);
+    }
+    assert_eq!(counted(&s), 3, "vacuum guard: the attempts were counted");
+    assert_eq!(upgrade_captchas(&s, start), 0);
 }
 
 #[tokio::test]

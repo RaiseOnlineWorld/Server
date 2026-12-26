@@ -724,18 +724,18 @@ status = "verified"
 name = "HANDSHAKE_RESTART_MESSAGES_PER_PERIOD"
 module = "packet"
 type = "u32"
-value = { int = 512 }
+value = { int = 8192 }
 meaning = "most RestartHandshake answers to connection packets from addresses without connection per HANDSHAKE_RESTART_MESSAGE_PERIOD_S (server policy against reflection, decision K107)"
-source = "our design (K107): the engine answers every such packet (StatelessConnectHandlerComponent.cpp:1343-1356, no limit); the values are those of the engine's VersionUpgrade limit (cpp:1410-1411)"
+source = "our design (K107): the engine answers every such packet (StatelessConnectHandlerComponent.cpp:1343-1356, no limit). Phase 8 Task 4: 5000 clients of a full server send about 40 packets a second each until they are answered; one source has a share of its own (ro-game zone::source_gate)"
 status = "guessed"
 
 [[constant]]
 name = "HANDSHAKE_RESTART_MESSAGE_PERIOD_S"
 module = "packet"
 type = "u32"
-value = { int = 300 }
+value = { int = 10 }
 meaning = "length of the period of HANDSHAKE_RESTART_MESSAGES_PER_PERIOD"
-source = "our design (K107), the engine's VersionUpgrade period (StatelessConnectHandlerComponent.cpp:1411)"
+source = "our design (K107); Phase 8 Task 4: short, so a flood from forged addresses stops the answers only while it lasts"
 status = "guessed"
 
 # --- Channels and bunches (Task 30) -------------------------------------------------------------

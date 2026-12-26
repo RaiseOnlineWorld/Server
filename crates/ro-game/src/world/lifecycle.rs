@@ -39,6 +39,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             capacity,
             "channel opened"
         );
+        self.send_test_shop(&tx);
         self.send_drop_limit_counts(tx);
         self.send_channel_list(key.zone, before);
         Ok(())
@@ -150,11 +151,22 @@ impl<C: CharacterRepo + 'static> World<C> {
         if let Some(player) = self.in_game.remove(&account) {
             self.room_player_left(player.instance, account, leave.character, now);
         }
+        // A kick by account (K365) is answered now; the barrier below lets the waiting login go on.
+        self.account_kicks
+            .left(account, leave.admission, leave.character);
         if let Some(at) = leave.premium_switch {
             self.sessions.record_premium_switch(account, at);
         }
         if let Some(at) = leave.job_change {
             self.sessions.record_job_change(leave.character, at);
+        }
+        if let Some(count) = leave.upgrades {
+            self.sessions.record_upgrades(leave.character, count);
+        }
+        // Before the barrier opens: the next admission of the account takes it along.
+        if let Some(ledger) = leave.ledger {
+            let now = self.clock.now();
+            self.ledgers.put(account, *ledger, now);
         }
         self.announce(PresenceUpdate {
             character: leave.character,
@@ -258,9 +270,21 @@ impl<C: CharacterRepo + 'static> World<C> {
     ///
     /// Releasing a barrier here instead would let the next admission load the row before a final
     /// save still in flight commits.
+    ///
+    /// A channel (not a room) that ended by a panic opens again by itself (K274 (3), G-P8-24;
+    /// [`World::reopen_crashed`]), after the culprit is noted, so the held-back rule brakes it.
     pub(super) fn on_instance_closed(&mut self, closed: InstanceClosed) {
-        self.maintain();
+        let now = self.maintain();
         let id = closed.id;
+        if let Some(character) = closed.culprit {
+            self.note_culprit(character, now);
+        }
+        let crashed_channel = self
+            .registry
+            .channels()
+            .find(|registered| registered.handle.id == id)
+            .map(Registered::key)
+            .filter(|_| closed.panicked);
         let zone = self.registry.get(id).map(Registered::zone);
         if let Some(zone) = zone {
             let before = self.registry.of_zone(zone).count();
@@ -290,5 +314,8 @@ impl<C: CharacterRepo + 'static> World<C> {
             players,
             "instance closed; removed from the registry; its players' leave reports follow"
         );
+        if let Some(key) = crashed_channel {
+            self.reopen_crashed(key, id, closed.culprit.is_some(), now);
+        }
     }
 }

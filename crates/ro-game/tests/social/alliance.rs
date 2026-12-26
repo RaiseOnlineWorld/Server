@@ -124,6 +124,48 @@ async fn a_cape_is_paid_once() {
     assert_eq!(again, SocialRefusal::HasCape);
 }
 
+/// Phase 8 Task 22: a reload of the content reaches the owner of the clans before its next command. Before it
+/// the cape costs 60 and the higher one wants grade 1; after it the higher one wants grade 0 and costs 25.
+#[tokio::test(start_paused = true)]
+async fn a_cape_after_a_reload_costs_what_the_new_content_says() {
+    let mut f = Fixture::new().await;
+    let gift = f.donate(f.leader, 100);
+    let (by, payment) = f.payment().await;
+    f.pay(by, payment).await;
+    assert_eq!(gift.await.unwrap(), Ok(ClanAnswer::Done));
+    // The rows of the start.
+    f.done(f.leader, ClanCommand::BuyCape(CAPE)).await;
+    let high = f.refused(f.leader, ClanCommand::BuyCape(HIGH_CAPE)).await;
+    assert_eq!(high, SocialRefusal::GradeTooLow);
+    let clan = f.clans.read(f.clan).await.unwrap().unwrap();
+    assert_eq!(
+        (clan.clan.cape_id, clan.clan.balances.gold),
+        (Some(CAPE), 40)
+    );
+    let edited = capes().map(|(id, cape)| {
+        if id == HIGH_CAPE {
+            let cheap = ClanCape {
+                required_grade: 0,
+                price: 25,
+                ..cape
+            };
+            (id, cheap)
+        } else {
+            (id, cape)
+        }
+    });
+    f.content
+        .replace(content_of(edited, super::building::buildings()))
+        .unwrap();
+    f.done(f.leader, ClanCommand::BuyCape(HIGH_CAPE)).await;
+    let clan = f.clans.read(f.clan).await.unwrap().unwrap();
+    assert_eq!(
+        (clan.clan.cape_id, clan.clan.balances.gold),
+        (Some(HIGH_CAPE), 15)
+    );
+    assert_eq!(f.look().await.unwrap().as_ref(), &clan);
+}
+
 /// Both leaders agree; a question is answered once and in its 30 seconds, only by who was asked.
 #[tokio::test(start_paused = true)]
 async fn an_alliance_needs_both_leaders() {

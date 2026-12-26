@@ -61,13 +61,47 @@ async fn a_full_gm_turns_the_bound_item_into_its_free_version() {
     assert!(matches!(&s.lines().await[..], [(_, true)]));
 }
 
+/// No player recovery window sends `Server_RecoverItem` (the player's reclaim is the clan socket's
+/// `item-recovery` buy, `docs/phase-9/re-k319-item-recovery-reclamation.md`): from anyone but a full GM it
+/// is an unauthorized GM call, and nothing changes.
 #[tokio::test]
-async fn nobody_else_is_served() {
+async fn a_players_request_is_refused_and_changes_nothing() {
     let mut s = services().await;
     s.set_items(&[(inv(0), bound())]);
     s.controller_rpc(&request(0, SWORD, RECOVERY));
     s.no_job();
     assert_eq!(s.item(inv(0)), Some(bound()));
+    assert_eq!(s.player().gold, PURSE);
+    assert_eq!(s.violations("unauthorized_gm"), 1.0);
+    assert!(s.lines().await.is_empty());
+}
+
+/// The authority is the account's of now, at every call (K240 (5)): a GM whose authority is taken refuses
+/// on the next request.
+#[tokio::test]
+async fn the_authority_is_read_at_every_call() {
+    let mut s = services().await;
+    s.player_mut().authority = AuthorityTypes::AuthorityGameMaster;
+    s.set_items(&[(inv(0), bound())]);
+    s.controller_rpc(&request(0, SWORD, RECOVERY));
+    s.answer(Ok(()));
+    assert_eq!(
+        s.item(inv(0)).map(|item| item.item),
+        Some(FREE_SWORD),
+        "vacuum guard: served"
+    );
+    assert_eq!(s.player().gold, Gold(PURSE.0 - RECOVERY_PRICE));
+    let _ = s.lines().await;
+
+    s.player_mut().authority = AuthorityTypes::AuthorityPlayer;
+    // A bound sword again; `set_items` fills the purse, so the player keeps what the conversion left.
+    let left = s.player().gold;
+    s.set_items(&[(inv(0), bound())]);
+    s.player_mut().gold = left;
+    s.controller_rpc(&request(0, SWORD, RECOVERY));
+    s.no_item_job();
+    assert_eq!(s.item(inv(0)), Some(bound()));
+    assert_eq!(s.player().gold, Gold(PURSE.0 - RECOVERY_PRICE));
     assert_eq!(s.violations("unauthorized_gm"), 1.0);
     assert!(s.lines().await.is_empty());
 }

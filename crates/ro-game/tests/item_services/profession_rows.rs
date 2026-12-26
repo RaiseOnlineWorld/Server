@@ -42,7 +42,7 @@ pub const BAG_RECIPE: &str = "/Game/Test/Exchanging/Bag.Bag";
 pub const HIDDEN: &str = "/Game/Test/Exchanging/Hidden.Hidden";
 /// As [`PLAIN`], in lists this server does not offer only.
 pub const UNLISTED: &str = "/Game/Test/Exchanging/Unlisted.Unlisted";
-/// The list of the server number 1 (`CraftingRecipeListServer`).
+/// The list of the server number 1 (`ServerNumber::DEVELOPMENT`, `Set_DBInfo` 1 AArvad).
 const OFFERED_LIST: &str = "DT_CraftExchange_AArvadDB";
 pub const RULE: &str = "/Game/Test/Dismantle/RareWeapon.RareWeapon";
 pub const RULE_OFF: &str = "/Game/Test/Dismantle/Off.Off";
@@ -210,7 +210,7 @@ pub fn profession_rows(mut builder: ContentBuilder) -> ContentBuilder {
             },
         ],
         lists: [
-            // The list of the server number 1 (`CraftingRecipeListServer`), written in another case as
+            // The list of the server number 1 (`ServerNumber::DEVELOPMENT`), written in another case as
             // the client may; the lists of other numbers; the one every number offers.
             (OFFERED_LIST, HARD),
             (OFFERED_LIST, FULL),

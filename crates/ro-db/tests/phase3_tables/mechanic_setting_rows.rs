@@ -260,16 +260,6 @@ pub(super) fn expected() -> Vec<ExpectedRow> {
             ),
         ),
         (
-            "CraftingRecipeListServer",
-            "1",
-            Some("count"),
-            "verified",
-            "client Crafting widget, Set_DBInfo: the list follows MMOInstance.ServerId, the ID of /servers; K65 27-A",
-            Some(
-                "the server number whose recipe list is offered: 0 Default, 1 AArvad, 2 Tournament, 3 test server, 4 to 7 Galantis; the same number as game.game_server",
-            ),
-        ),
-        (
             "DamageSpreadFactor",
             "0.2",
             Some("factor"),

@@ -3,7 +3,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{Dir, ImplState, Meta, RepTy, Status};
+use super::{Dir, ImplState, Meta, NeverSentMark, RefusalMark, RepTy, Status};
 
 /// A replicated actor or component class. Key: `name`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -185,6 +185,13 @@ pub struct Rpc {
     /// matrix (`implementation-matrix.toml`).
     #[serde(rename = "impl", default, skip_serializing_if = "Option::is_none")]
     pub impl_state: Option<ImplState>,
+    /// The client may send it and the server refuses it on purpose (K219 (7)); the record is
+    /// `implemented` then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refusal: Option<RefusalMark>,
+    /// The server could send it and never does, on purpose; the record is `implemented` then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub never_sent: Option<NeverSentMark>,
     /// Provenance.
     #[serde(flatten)]
     pub meta: Meta,

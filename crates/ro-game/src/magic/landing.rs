@@ -130,7 +130,7 @@ pub enum EffectRefusal {
     TargetDead,
     /// The target is not affected (Task 31: a player by a taunt or a sleep, a sleepless monster).
     Immune,
-    /// A warp to the resurrection point inside the town return's reason 2 or 3 window (Task 31).
+    /// A warp to the resurrection point inside the town return's reason 2 window (Task 31; damage taken, P9-150).
     TownWindow,
     /// A warp or a placed actor without a destination (Task 31).
     NoDestination,

@@ -26,12 +26,12 @@ pub struct SwitchCheck {
     pub busy: bool,
 }
 
-/// Whether `entry` can be the active premium at `now_s` (Unix seconds).
+/// Whether `entry`, one of `premiums`, can be the active premium at `now_s` (Unix seconds).
 ///
 /// # Errors
 /// `InvalidServer` for a premium of another server, `PremiumHasExpired` for an ended one.
-pub fn usable(entry: PremiumEntry, now_s: i64) -> Result<(), Code> {
-    if !entry.works_here() {
+pub fn usable(premiums: &Premiums, entry: PremiumEntry, now_s: i64) -> Result<(), Code> {
+    if !premiums.works_here(&entry) {
         return Err(Code::InvalidServer);
     }
     if entry.has_ended(now_s) {
@@ -52,7 +52,7 @@ pub fn check(premiums: &Premiums, index: u8, check: SwitchCheck) -> Result<Premi
         .get(usize::from(index))
         .copied()
         .ok_or(Code::InvalidPremiumType)?;
-    usable(entry, check.now_s)?;
+    usable(premiums, entry, check.now_s)?;
     let cooling = check
         .last_switch_at
         .is_some_and(|at| check.now.saturating_duration_since(at) < check.cooldown);

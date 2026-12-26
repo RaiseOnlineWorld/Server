@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ON (e.column_name)\n                  e.content_edit_id, e.account_id, a.login_name, e.column_name,\n                  (extract(epoch FROM e.occurred_at) * 1000000)::bigint AS \"at_micros!\",\n                  e.old_value::text AS old_value, e.new_value::text AS new_value,\n                  e.reverts_edit_id, e.reason\n           FROM game.content_edit e JOIN game.account a USING (account_id)\n           WHERE e.table_name = $1 AND e.row_key = $2::text::jsonb\n           ORDER BY e.column_name, e.content_edit_id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "content_edit_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "content_edit_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "login_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "login_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "column_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "column_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "at_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "old_value",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "new_value",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "reverts_edit_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "reverts_edit_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "reason"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      true,
+      false
+    ]
+  },
+  "hash": "3c601793477359a94cd3bafc94b8e83827cbfccfd43bce854ebbef7e0969a204"
+}

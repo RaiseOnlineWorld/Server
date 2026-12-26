@@ -14,6 +14,7 @@ use ro_db::moderation::PunishmentRow;
 use ro_db::{CharacterRepo, CharacterRow, DbError};
 use ro_util::credential::SessionKey;
 use ro_util::{AccountId, CharacterId, ZoneId};
+use std::net::IpAddr;
 use std::sync::Arc;
 use std::time::Instant;
 use tokio::sync::oneshot;
@@ -44,6 +45,7 @@ impl<C: CharacterRepo + 'static> World<C> {
     pub(super) fn ask_session(
         &self,
         account: SessionAccount,
+        from: Option<IpAddr>,
         reply: oneshot::Sender<Result<SessionKey, WorldError>>,
     ) {
         let repo = Arc::clone(&self.characters);
@@ -54,6 +56,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             let _ = loads
                 .send(Loaded::Session {
                     account,
+                    from,
                     punishments,
                     reply,
                 })
@@ -65,6 +68,7 @@ impl<C: CharacterRepo + 'static> World<C> {
     fn finish_session(
         &mut self,
         account: SessionAccount,
+        from: Option<IpAddr>,
         punishments: Result<Vec<PunishmentRow>, DbError>,
         now: Instant,
     ) -> Result<SessionKey, WorldError> {
@@ -76,19 +80,20 @@ impl<C: CharacterRepo + 'static> World<C> {
             );
             return Err(WorldError::Punished);
         }
-        self.open_session(account, now)
+        self.open_session(account, from, now)
     }
 
     pub(super) fn open_session(
         &mut self,
         account: SessionAccount,
+        from: Option<IpAddr>,
         now: Instant,
     ) -> Result<SessionKey, WorldError> {
         let key = self.draw(CredentialKind::SessionKey, new_session_key, |w, k| {
             w.sessions.contains(k) || w.tickets.contains(k, now)
         })?;
         let account_id = account.id;
-        if let Some(old) = self.sessions.open(account, key.clone(), now) {
+        if let Some(old) = self.sessions.open(account, key.clone(), from, now) {
             self.tickets.remove(&old);
             // The old session's zone transfer cannot be completed with the new key (review M-3).
             self.teleport_hashes.remove_account(account_id);
@@ -166,10 +171,11 @@ impl<C: CharacterRepo + 'static> World<C> {
         match loaded {
             Loaded::Session {
                 account,
+                from,
                 punishments,
                 reply,
             } => {
-                let result = self.finish_session(account, punishments, now);
+                let result = self.finish_session(account, from, punishments, now);
                 let _ = reply.send(result);
             }
             Loaded::Select {
@@ -211,6 +217,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 result,
                 reply,
             } => self.finish_identity(&change, result, reply),
+            Loaded::Channel { key, started } => self.on_channel_started(key, *started),
         }
     }
 
@@ -237,6 +244,7 @@ impl<C: CharacterRepo + 'static> World<C> {
         let row = row?
             .filter(|r| r.account == account)
             .ok_or(WorldError::CharacterNotOwned(character))?;
+        self.may_enter(character)?;
         let punishments = Punishments::from_rows(&punishments?);
         if punishments.forbids(Forbidden::Login, self.wall_time()) {
             tracing::info!(

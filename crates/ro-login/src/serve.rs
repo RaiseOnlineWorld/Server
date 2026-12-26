@@ -1,13 +1,15 @@
 //! The listeners of the login API: TLS on `bind` and, optionally, plain HTTP on `dev_bind`.
 //!
-//! Per connection, in this order: connection cap (closed right after accept), TLS handshake with a
+//! Per connection, in this order: connection cap (one above it is answered with 503 while there is a
+//! place for that, else closed right after accept), TLS handshake with a
 //! timeout, then HTTP/1.1 with a header-read timeout and a write timeout (a client that does not read
 //! its answer is cut off). The peer address is added to every request as `ConnectInfo<SocketAddr>`
 //! (`ip` of `/login`, K94 P2).
 //!
-//! **Places** ([`Slots`]). A connection starts in the login's places; its first request for the web
-//! shop's host moves it to the shop's own places ([`ConnectionSlot::move_to_shop`]), so the shop
-//! cannot take the login's. One client address holds a bounded number of both.
+//! **Places** ([`Slots`]). A connection starts in the login's places; a TLS handshake that names the web
+//! shop's host, or its first request for that host, moves it to the shop's own places
+//! ([`ConnectionSlot::move_to_shop`]), so the shop cannot take the login's. One client address holds a
+//! bounded number of each.
 //!
 //! **Stop.** The listeners close first; each connection then finishes the request it is at and ends.
 //! What is still open after [`CONNECTION_STOP_LIMIT`] is closed. No connection outlives
@@ -21,10 +23,13 @@ use std::time::Duration;
 
 use axum::Extension;
 use axum::Router;
-use axum::extract::ConnectInfo;
+use axum::extract::{ConnectInfo, Request};
+use axum::http::{HeaderValue, header};
+use axum::response::{IntoResponse, Response};
 use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
 use hyper_util::server::conn::auto;
 use hyper_util::service::TowerToHyperService;
+use ro_util::Clock;
 use ro_util::stream::WriteTimeout;
 use rustls::ServerConfig;
 use tokio::io::{AsyncRead, AsyncWrite};
@@ -34,15 +39,20 @@ use tokio::task::{JoinError, JoinSet};
 use tokio_rustls::TlsAcceptor;
 
 use crate::config::{
-    CONNECTION_BUFFER_BYTES, CONNECTION_STOP_LIMIT, ConnectionLimits, HEADER_READ_TIMEOUT,
-    LoginConfig, TLS_HANDSHAKE_TIMEOUT, WRITE_TIMEOUT,
+    CONNECTION_BUFFER_BYTES, CONNECTION_STOP_LIMIT, HEADER_READ_TIMEOUT, LoginConfig, LoginLimits,
+    TLS_HANDSHAKE_TIMEOUT, WRITE_TIMEOUT,
 };
-use crate::error::LoginError;
-use crate::places::{ConnectionSlot, NoPlace, Slots};
+use crate::error::{LoginError, Refusal};
+use crate::places::{ConnectionSlot, RefusalPlace, Slots};
+use crate::request_rate::{self, RequestRate};
 use crate::router::router;
 use crate::state::LoginState;
 use crate::tls;
 use crate::webshop::{self, ShopState};
+
+mod panel;
+
+pub use panel::PanelListener;
 
 /// Pause after a failed accept (typically file-descriptor exhaustion), so the loop does not spin.
 const ACCEPT_BACKOFF: Duration = Duration::from_millis(50);
@@ -62,6 +72,7 @@ pub struct LoginListeners {
     dev_listener: Option<TcpListener>,
     tls: Arc<ServerConfig>,
     shop: Option<Arc<ShopState>>,
+    limits: LoginLimits,
 }
 
 impl LoginListeners {
@@ -84,6 +95,7 @@ impl LoginListeners {
             dev_listener,
             tls,
             shop: None,
+            limits: cfg.limits.clone(),
         })
     }
 
@@ -113,7 +125,7 @@ impl LoginListeners {
             self.dev_listener,
             self.tls,
             (state, self.shop),
-            ConnectionLimits::default(),
+            self.limits,
             shutdown,
         )
         .await;
@@ -149,7 +161,7 @@ pub async fn serve_listeners(
         dev_listener,
         tls,
         (state, None),
-        ConnectionLimits::default(),
+        LoginLimits::default(),
         shutdown,
     )
     .await;
@@ -161,24 +173,35 @@ pub async fn serve_listeners_with(
     dev_listener: Option<TcpListener>,
     tls: Arc<ServerConfig>,
     (state, shop): (LoginState, Option<Arc<ShopState>>),
-    limits: ConnectionLimits,
+    limits: LoginLimits,
     shutdown: impl Future<Output = ()> + Send,
 ) {
-    let app = match shop {
-        Some(shop) => {
-            let shop_router = webshop::router(Arc::clone(&shop));
-            router(state).layer(axum::middleware::from_fn_with_state(
-                (shop, shop_router),
-                webshop::by_host,
-            ))
-        }
-        None => router(state),
+    let clock = Arc::clone(&state.inner().clock);
+    let requests = RequestRate::new(&limits, Arc::clone(&clock));
+    let login = router(state).layer(axum::middleware::from_fn_with_state(
+        requests,
+        request_rate::limit,
+    ));
+    let app = App {
+        busy: busy_router(shop.clone()),
+        served: match &shop {
+            Some(shop) => {
+                let shop_router = webshop::router(Arc::clone(shop));
+                login.layer(axum::middleware::from_fn_with_state(
+                    (Arc::clone(shop), shop_router),
+                    webshop::by_host,
+                ))
+            }
+            None => login,
+        },
+        shop,
+        clock,
     };
     if let Ok(addr) = tls_listener.local_addr() {
         tracing::info!(%addr, "login API listening (TLS)");
     }
-    let slots = Slots::new(limits);
-    let dev_slots = slots.another_listener(limits);
+    let slots = Slots::new(&limits);
+    let dev_slots = slots.another_listener();
     let (stop, stop_rx) = watch::channel(false);
     let tls_loop = accept_loop(
         tls_listener,
@@ -206,6 +229,57 @@ pub async fn serve_listeners_with(
     }
 }
 
+/// What the listeners serve.
+#[derive(Clone)]
+struct App {
+    /// The login API, with the web shop on its host.
+    served: Router,
+    /// The answer to a connection without a place.
+    busy: Router,
+    shop: Option<Arc<ShopState>>,
+    clock: Arc<dyn Clock>,
+}
+
+/// Answers every request with 503 and closes its connection: nothing was asked of World or the
+/// database, and the client can tell that from a lost answer (G-P4-98).
+fn busy_router(shop: Option<Arc<ShopState>>) -> Router {
+    Router::new().fallback(move |request: Request| {
+        let is_shop = shop.as_ref().is_some_and(|shop| {
+            shop.serves(
+                request
+                    .headers()
+                    .get(header::HOST)
+                    .and_then(|value| value.to_str().ok()),
+            )
+        });
+        let answer = if is_shop {
+            webshop::busy(
+                webshop::texts::Lang::of_call(request.headers()),
+                request.uri().path(),
+            )
+        } else {
+            closing(Refusal::SERVER_ERROR.into_response())
+        };
+        std::future::ready(answer)
+    })
+}
+
+/// `response`, after which the connection closes.
+fn closing(mut response: Response) -> Response {
+    response
+        .headers_mut()
+        .insert(header::CONNECTION, HeaderValue::from_static("close"));
+    response
+}
+
+/// What a connection holds until it ends.
+enum Place {
+    /// A place among the login's or the shop's.
+    Served(Arc<ConnectionSlot>),
+    /// A place to be refused in.
+    Refused(#[expect(dead_code, reason = "held until the connection ends")] RefusalPlace),
+}
+
 /// Resolves when the listeners stop (or their owner is gone).
 async fn stopped(stop: &mut watch::Receiver<bool>) {
     let _ = stop.wait_for(|stop| *stop).await;
@@ -215,7 +289,7 @@ async fn stopped(stop: &mut watch::Receiver<bool>) {
 async fn accept_loop(
     listener: TcpListener,
     acceptor: Option<TlsAcceptor>,
-    app: Router,
+    app: App,
     slots: Slots,
     mut stop: watch::Receiver<bool>,
 ) {
@@ -238,17 +312,17 @@ async fn accept_loop(
                 continue;
             }
         };
-        let slot = match slots.connection(peer.ip()) {
-            Ok(slot) => slot,
-            Err(NoPlace::Full) => {
-                tracing::warn!(peer = %peer.ip(), "login connection limit reached, connection closed");
-                continue;
-            }
-            Err(NoPlace::Address { first }) => {
-                if first {
-                    tracing::warn!(peer = %peer.ip(), "connection limit of a client address reached, connections closed (logged once)");
+        let now = app.clock.now();
+        let place = match slots.connection(peer.ip(), now) {
+            Ok(slot) => Place::Served(slot),
+            Err(no_place) => {
+                if let Some(refused_since_last_line) = no_place.log {
+                    tracing::warn!(peer = %peer.ip(), limit = no_place.limit, refused_since_last_line, "login connection limit reached, connection refused");
                 }
-                continue;
+                match slots.refusal(peer.ip(), now) {
+                    Some(place) => Place::Refused(place),
+                    None => continue,
+                }
             }
         };
         connections.spawn(serve_accepted(
@@ -256,7 +330,7 @@ async fn accept_loop(
             peer,
             acceptor.clone(),
             app.clone(),
-            slot,
+            place,
             stop.clone(),
         ));
     }
@@ -292,8 +366,8 @@ async fn serve_accepted<S>(
     stream: S,
     peer: SocketAddr,
     acceptor: Option<TlsAcceptor>,
-    app: Router,
-    slot: Arc<ConnectionSlot>,
+    app: App,
+    place: Place,
     mut stop: watch::Receiver<bool>,
 ) where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
@@ -302,14 +376,24 @@ async fn serve_accepted<S>(
     // slow line takes within the limit (re-review N-4).
     let stream = WriteTimeout::new(stream, WRITE_TIMEOUT);
     let Some(acceptor) = acceptor else {
-        return serve_connection(stream, peer, app, slot, stop).await;
+        return serve_connection(stream, peer, app, place, stop).await;
     };
     let handshake = tokio::select! {
         () = stopped(&mut stop) => return,
         handshake = tokio::time::timeout(TLS_HANDSHAKE_TIMEOUT, acceptor.accept(stream)) => handshake,
     };
     match handshake {
-        Ok(Ok(stream)) => serve_connection(stream, peer, app, slot, stop).await,
+        Ok(Ok(stream)) => {
+            // A browser opens connections ahead of their first request: the name in the handshake
+            // already tells whose place such a one takes. Without a free place of the shop it keeps
+            // the login's until its first request is refused ([`webshop::by_host`]).
+            if let (Place::Served(slot), Some(shop)) = (&place, &app.shop)
+                && shop.serves(stream.get_ref().1.server_name())
+            {
+                let _ = slot.move_to_shop(app.clock.now());
+            }
+            serve_connection(stream, peer, app, place, stop).await;
+        }
         Ok(Err(error)) => {
             tracing::debug!(peer = %peer.ip(), %error, "TLS handshake failed");
         }
@@ -322,15 +406,17 @@ async fn serve_accepted<S>(
 async fn serve_connection<S>(
     stream: S,
     peer: SocketAddr,
-    app: Router,
-    slot: Arc<ConnectionSlot>,
+    app: App,
+    place: Place,
     mut stop: watch::Receiver<bool>,
 ) where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
-    let app = app
-        .layer(Extension(ConnectInfo(peer)))
-        .layer(Extension(slot));
+    let router = match &place {
+        Place::Served(slot) => app.served.layer(Extension(Arc::clone(slot))),
+        Place::Refused(_) => app.busy,
+    };
+    let router = router.layer(Extension(ConnectInfo(peer)));
     let mut builder = auto::Builder::new(TokioExecutor::new());
     builder
         .http1()
@@ -339,7 +425,7 @@ async fn serve_connection<S>(
         .max_buf_size(CONNECTION_BUFFER_BYTES);
     let builder = builder.http1_only();
     let mut connection =
-        pin!(builder.serve_connection(TokioIo::new(stream), TowerToHyperService::new(app),));
+        pin!(builder.serve_connection(TokioIo::new(stream), TowerToHyperService::new(router)));
     let served = tokio::select! {
         served = connection.as_mut() => served,
         () = stopped(&mut stop) => {
@@ -350,23 +436,44 @@ async fn serve_connection<S>(
     if let Err(error) = served {
         tracing::debug!(peer = %peer.ip(), %error, "login connection ended with an error");
     }
+    drop(place);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::ConnectionLimits;
+    use ro_util::ManualClock;
     use std::net::{IpAddr, Ipv4Addr};
+    use std::time::Instant;
     use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
     const PEER: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
 
     /// One place.
     fn slots() -> Slots {
-        Slots::new(ConnectionLimits {
-            login: 1,
-            shop: 1,
-            per_address: 1,
+        Slots::new(&LoginLimits {
+            connections: ConnectionLimits {
+                login: 1,
+                shop: 1,
+                ..ConnectionLimits::default()
+            },
+            ..LoginLimits::default()
         })
+    }
+
+    /// A place of `slots`, which has one.
+    fn place(slots: &Slots) -> Place {
+        Place::Served(slots.connection(PEER, Instant::now()).unwrap())
+    }
+
+    fn app(served: Router) -> App {
+        App {
+            served,
+            busy: busy_router(None),
+            shop: None,
+            clock: Arc::new(ManualClock::new(0)),
+        }
     }
 
     /// C-1: a client that asks for a large answer and does not read it is cut off, and its place is
@@ -374,18 +481,21 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_client_that_does_not_read_is_cut_off_and_frees_its_place() {
         let slots = slots();
-        let slot = slots.connection(PEER).unwrap();
-        assert!(slots.connection(PEER).is_err(), "vacuum guard: one place");
+        let held = place(&slots);
+        assert!(
+            slots.connection(PEER, Instant::now()).is_err(),
+            "vacuum guard: one place"
+        );
         let (server_side, mut client) = tokio::io::duplex(1024);
-        let app = Router::new().fallback(|| async { vec![b'x'; 1 << 20] });
+        let served = Router::new().fallback(|| async { vec![b'x'; 1 << 20] });
         let (_stop_tx, stop) = watch::channel(false);
         let started = tokio::time::Instant::now();
         let connection = tokio::spawn(serve_accepted(
             server_side,
             "127.0.0.1:4000".parse().unwrap(),
             None,
-            app,
-            slot,
+            app(served),
+            held,
             stop,
         ));
         client
@@ -397,7 +507,7 @@ mod tests {
             .expect("the connection is still held")
             .unwrap();
         assert!(started.elapsed() >= WRITE_TIMEOUT);
-        assert!(slots.connection(PEER).is_ok());
+        assert!(slots.connection(PEER, Instant::now()).is_ok());
     }
 
     /// A client that reads slowly but steadily gets the whole answer.
@@ -406,14 +516,14 @@ mod tests {
         const ANSWER: usize = 64 * 1024;
         let slots = slots();
         let (server_side, mut client) = tokio::io::duplex(4096);
-        let app = Router::new().fallback(|| async { vec![b'x'; ANSWER] });
+        let served = Router::new().fallback(|| async { vec![b'x'; ANSWER] });
         let (_stop_tx, stop) = watch::channel(false);
         tokio::spawn(serve_accepted(
             server_side,
             "127.0.0.1:4000".parse().unwrap(),
             None,
-            app,
-            slots.connection(PEER).unwrap(),
+            app(served),
+            place(&slots),
             stop,
         ));
         client
@@ -485,14 +595,14 @@ mod tests {
             }
             to_client.shutdown().await.unwrap();
         });
-        let app = Router::new().fallback(|| async { vec![b'x'; ANSWER] });
+        let served = Router::new().fallback(|| async { vec![b'x'; ANSWER] });
         let (_stop_tx, stop) = watch::channel(false);
         tokio::spawn(serve_accepted(
             server_side,
             "127.0.0.1:4000".parse().unwrap(),
             Some(acceptor),
-            app,
-            slots.connection(PEER).unwrap(),
+            app(served),
+            place(&slots),
             stop,
         ));
         let mut client = connector
@@ -507,5 +617,33 @@ mod tests {
         // The error of a line that was cut off is the assertion below.
         let _ = client.read_to_end(&mut answer).await;
         assert!(answer.len() > ANSWER, "cut off after {}", answer.len());
+    }
+
+    /// A connection without a place is told so and closed; the login API is not asked.
+    #[tokio::test]
+    async fn a_refused_connection_gets_an_answer_and_is_closed() {
+        let slots = slots();
+        let refused = Place::Refused(slots.refusal(PEER, Instant::now()).unwrap());
+        let (server_side, mut client) = tokio::io::duplex(4096);
+        let served = Router::new().fallback(|| async { "served" });
+        let (_stop_tx, stop) = watch::channel(false);
+        tokio::spawn(serve_accepted(
+            server_side,
+            "127.0.0.1:4000".parse().unwrap(),
+            None,
+            app(served),
+            refused,
+            stop,
+        ));
+        client
+            .write_all(b"POST /login HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n")
+            .await
+            .unwrap();
+        let mut answer = String::new();
+        client.read_to_string(&mut answer).await.unwrap();
+        assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
+        assert!(answer.contains("connection: close"), "{answer}");
+        assert!(answer.contains(r#""type":"error""#), "{answer}");
+        assert!(!answer.contains("served"), "{answer}");
     }
 }

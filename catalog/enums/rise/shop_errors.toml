@@ -8,6 +8,14 @@
 # logs them through `GameLogsLogShopError` (the names of the POC's Blueprint dumps
 # `MMOPlayerCharacter.json`, `NpcSellTablo.json`). That the official server sends the same numbers is
 # what session B or E2E-A confirms (docs/phase-3/guessed-values.md).
+#
+# The text each code shows (P9-148, docs/phase-9/re-r3-p9-148-shop-error-text.md, verified from the
+# Kismet of NpcSellTablo.ShopError): the event branches on SellingMode, then a Select whose index is
+# the raw ErrorCode picks an inline source string (typos of the ship build kept). A code without a
+# case of its own (0, 11, 111, 112) hits the Select's default, the placeholder "UnkNow": the window
+# has no text for it. The text of each value is the comment after it. The server sends the client's
+# own code for each of the client's causes; a cause only the server knows takes the code whose text
+# names it, or 112 when no text does (crates/ro-game/src/shop/refusal.rs).
 
 [[enum]]
 name = "BuyingErrorCode"
@@ -15,14 +23,15 @@ source = "the client's purchase check IsBuyingSucces, body 0x145798D70 (its only
 status = "verified"
 underlying = "i32"
 values = [
-    { name = "BuyingErrorCode::ItemNotOffered", value = 1 },
-    { name = "BuyingErrorCode::NotCountable", value = 3 },
-    { name = "BuyingErrorCode::Overweight", value = 4 },
-    { name = "BuyingErrorCode::TotalAboveCap", value = 5 },
-    { name = "BuyingErrorCode::NotEnoughGold", value = 6 },
-    { name = "BuyingErrorCode::NoFreeSlot", value = 7 },
-    { name = "BuyingErrorCode::OwnerControllerBlocked", value = 111 },
-    { name = "BuyingErrorCode::BuyerBusy", value = 112 },
+    { name = "BuyingErrorCode::ItemNotOffered", value = 1 }, # "You can't carry more than 9999 of this item. " (also for an unknown, unlisted or unpriced item)
+    { name = "BuyingErrorCode::NotCountable", value = 3 }, # "You can't buy multiple amount of this item"
+    { name = "BuyingErrorCode::Overweight", value = 4 }, # "You can not exceed max weight"
+    { name = "BuyingErrorCode::TotalAboveCap", value = 5 }, # "You can not exceed max gold"
+    { name = "BuyingErrorCode::NotEnoughGold", value = 6 }, # "You don't have enough gold"
+    { name = "BuyingErrorCode::NoFreeSlot", value = 7 }, # "Your inventory is full"
+    { name = "BuyingErrorCode::OwnerControllerBlocked", value = 111 }, # no text ("UnkNow")
+    { name = "BuyingErrorCode::BuyerBusy", value = 112 }, # no text ("UnkNow")
+    # No purchase code 2: the buy mode's case 2 holds the placeholder "unkow", and no check sends 2.
 ]
 
 [[enum]]
@@ -31,12 +40,12 @@ source = "the client's sale check IsSellinSucces, thunk 0x1455466D0, body 0x1457
 status = "verified"
 underlying = "i32"
 values = [
-    { name = "SellingErrorCode::BadCount", value = 1 },
-    { name = "SellingErrorCode::NotEnoughPieces", value = 2 },
-    { name = "SellingErrorCode::NotCountable", value = 3 },
-    { name = "SellingErrorCode::GoldAboveCap", value = 4 },
-    { name = "SellingErrorCode::NotSellable", value = 5 },
-    { name = "SellingErrorCode::SlotHoldsAnotherItem", value = 11 },
-    { name = "SellingErrorCode::OwnerControllerBlocked", value = 111 },
-    { name = "SellingErrorCode::SellerBusy", value = 112 },
+    { name = "SellingErrorCode::BadCount", value = 1 }, # "You can't carry more than 9999 of this item. "
+    { name = "SellingErrorCode::NotEnoughPieces", value = 2 }, # "You don't have enough amount"
+    { name = "SellingErrorCode::NotCountable", value = 3 }, # "You can't buy multiple amount of this item" (the sell mode's own copy)
+    { name = "SellingErrorCode::GoldAboveCap", value = 4 }, # "Max Gold "
+    { name = "SellingErrorCode::NotSellable", value = 5 }, # "You can't sell this item."
+    { name = "SellingErrorCode::SlotHoldsAnotherItem", value = 11 }, # no text ("UnkNow")
+    { name = "SellingErrorCode::OwnerControllerBlocked", value = 111 }, # no text ("UnkNow")
+    { name = "SellingErrorCode::SellerBusy", value = 112 }, # no text ("UnkNow")
 ]

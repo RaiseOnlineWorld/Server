@@ -19,8 +19,8 @@ use ro_db::{
     NewCharacter, PasswordHash,
 };
 use ro_game::gm::{
-    CharacterChange, GmAction, GmCall, GmCommand, GmContext, GmForward, GmReply, GmTarget, Grant,
-    Identity, NoZoneTransfer, PremiumOrder, SpawnOrder, execute_call,
+    CharacterChange, DebugCall, GmAction, GmCall, GmCommand, GmContext, GmForward, GmReply,
+    GmTarget, Grant, Identity, NoZoneTransfer, PremiumOrder, SpawnOrder, execute_call,
 };
 use ro_game::instance::{InstanceHandle, InstanceId, InstanceInput};
 use ro_game::world::{
@@ -28,11 +28,13 @@ use ro_game::world::{
     WorldDeps, spawn_world,
 };
 use ro_server::admin_commands::{
-    MAX_NOTICE_CHARS, PHASE3_ROUTES, PHASE4_ROUTES, authority_handler, gm_handler, parse_channel,
-    parse_class, parse_give_item, parse_gold, parse_inspect, parse_inventory, parse_kick,
-    parse_kill, parse_level, parse_notice, parse_players, parse_spawn, parse_speed_limit_override,
-    parse_summon, parse_teleport, register_gm_commands, set_authority, spawn_gm_forward,
+    MAX_NOTICE_CHARS, PHASE3_ROUTES, PHASE4_ROUTES, authority_handler, gm_handler, parse_captcha,
+    parse_channel, parse_cheat_move, parse_class, parse_debug_call, parse_give_item, parse_gold,
+    parse_inspect, parse_inventory, parse_kick, parse_kill, parse_level, parse_notice,
+    parse_players, parse_spawn, parse_speed_limit_override, parse_summon, parse_teleport,
+    register_gm_commands, set_authority,
 };
+use ro_server::gm_panel::{Desks, spawn_gm_forward};
 use ro_util::credential::SessionKey;
 use ro_util::{CharacterId, Clock, Gold, ItemId, ManualClock, NpcId, ZoneId};
 use serde_json::json;
@@ -40,6 +42,11 @@ use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::sync::mpsc;
+
+#[path = "admin_commands/gm_panel.rs"]
+mod gm_panel;
+#[path = "admin_commands/load_permit.rs"]
+mod load_permit;
 
 const DORION: ZoneId = ZoneId(7000);
 const LUNASKAR: ZoneId = ZoneId(2000);
@@ -61,7 +68,7 @@ fn context(development: bool) -> (GmContext, Arc<MemAccountRepo>) {
             queue_capacity: NonZeroUsize::new(16).unwrap(),
         },
         WorldDeps {
-            clock: clock as Arc<dyn Clock>,
+            clock: clock.clone() as Arc<dyn Clock>,
             rng: Box::new(StdRng::seed_from_u64(29)),
             characters,
         },
@@ -72,6 +79,8 @@ fn context(development: bool) -> (GmContext, Arc<MemAccountRepo>) {
             transfer: Arc::new(NoZoneTransfer),
             development,
             notices: None,
+            clock,
+            audit: None,
             events: None,
         },
         accounts,
@@ -121,10 +130,17 @@ async fn admin_commands_only_on_loopback() {
     let mut registry = CommandRegistry::new();
     let public = "0.0.0.0:9130".parse().unwrap();
     assert!(!register_gm_commands(&mut registry, &gm, accounts.clone(), public).unwrap());
-    for name in ["teleport", "notice", "kick", "authority", "summon"]
-        .into_iter()
-        .chain(phase3)
-        .chain(phase4)
+    for name in [
+        "teleport",
+        "notice",
+        "kick",
+        "authority",
+        "summon",
+        "cheat_move",
+    ]
+    .into_iter()
+    .chain(phase3)
+    .chain(phase4)
     {
         assert!(free(&mut registry, name), "{name} on a public admin API");
     }
@@ -139,6 +155,7 @@ async fn admin_commands_only_on_loopback() {
         "authority",
         "summon",
         "speed_limit_override",
+        "cheat_move",
     ]
     .into_iter()
     .chain(phase3)
@@ -146,6 +163,84 @@ async fn admin_commands_only_on_loopback() {
     {
         assert!(!free(&mut registry, name), "{name} registered on loopback");
     }
+}
+
+/// Phase 8 Task 20: the five kinds, nothing else.
+#[test]
+fn a_captcha_names_one_of_five_kinds() {
+    assert_eq!(
+        parse_captcha(&args("7 3")),
+        Ok(GmCommand::Captcha {
+            character: CharacterId(7),
+            kind: ro_protocol::enums::ECaptchaType::UpgradeCount,
+        })
+    );
+    for bad in ["7", "7 0", "7 6", "7 256", "x 3", "7 3 1", ""] {
+        assert!(parse_captcha(&args(bad)).is_err(), "{bad}");
+    }
+}
+
+/// Phase 8 Task 21: a cheat move names a character and one of the three modes, nothing else.
+#[test]
+fn a_cheat_move_names_fly_ghost_or_walk() {
+    for (text, mode) in [
+        ("7 fly", ro_game::gm::CheatMove::Fly),
+        ("7 ghost", ro_game::gm::CheatMove::Ghost),
+        ("7 walk", ro_game::gm::CheatMove::Walk),
+    ] {
+        assert_eq!(
+            parse_cheat_move(&args(text)),
+            Ok(GmCommand::CheatMove {
+                character: CharacterId(7),
+                mode,
+            }),
+            "{text}"
+        );
+    }
+    for bad in ["7", "7 swim", "7 Fly", "x fly", "7 fly 1", ""] {
+        assert!(parse_cheat_move(&args(bad)).is_err(), "{bad}");
+    }
+}
+
+/// K278: the four calls of the nine that no client of this build takes are the catalog's `never_sent` rows.
+/// The server writes none of them: the `debug_call` route refuses each by its number, with or without
+/// parameters, with its reason, and builds no command (`docs/tools/debug-calls.md`).
+// covers: rpc:ModularPlayerCharacter_C.multiCastSetMovementMode
+// covers: rpc:ModularPlayerCharacter_C.DebugDrawCinet
+// covers: rpc:ModularPlayerCharacter_C.RootMotionDebugClientPrintOnScreen
+// covers: rpc:MMOPlayerController_C.OnServerStartedVisualLogger
+#[test]
+fn the_debug_call_route_refuses_the_four_calls_this_client_does_not_take() {
+    let not_this_build = "not a call of this client build (17.0.0)";
+    let engine_debug = "an engine debug call, a no-op in a Shipping client";
+    let withheld = [
+        ("2", "multiCastSetMovementMode", not_this_build),
+        ("3", "DebugDrawCinet", not_this_build),
+        ("4", "RootMotionDebugClientPrintOnScreen", engine_debug),
+        ("9", "OnServerStartedVisualLogger", engine_debug),
+    ];
+    for (number, name, why) in withheld {
+        let refusal = Err(format!("call {number} ({name}) is not offered: {why}"));
+        assert_eq!(
+            parse_debug_call(&args(&format!("7 {number} 1"))),
+            refusal,
+            "{name}"
+        );
+        assert_eq!(
+            parse_debug_call(&args(&format!("7 {number} 1 1 2 3"))),
+            refusal,
+            "{name} with parameters"
+        );
+    }
+    // Vacuum guard: an offered call of the same shape builds its command.
+    assert_eq!(
+        parse_debug_call(&args("7 8 1")),
+        Ok(GmCommand::DebugCall {
+            character: CharacterId(7),
+            call: DebugCall::RunOnOwnerClient,
+            repeat: 1,
+        })
+    );
 }
 
 /// The Phase 3 routes parse their arguments strictly (Task 32).
@@ -395,6 +490,8 @@ struct Fixture {
     players: Vec<HandedOver>,
     /// Their login sessions, in the same order.
     keys: Vec<SessionKey>,
+    /// The authority of the next account ([`Self::playing_as`]); 1, a player.
+    rank: i32,
 }
 
 impl Fixture {
@@ -410,7 +507,7 @@ impl Fixture {
                 queue_capacity: NonZeroUsize::new(16).unwrap(),
             },
             WorldDeps {
-                clock: clock as Arc<dyn Clock>,
+                clock: clock.clone() as Arc<dyn Clock>,
                 rng: Box::new(StdRng::seed_from_u64(29)),
                 characters: characters.clone(),
             },
@@ -421,12 +518,15 @@ impl Fixture {
                 transfer: Arc::new(NoZoneTransfer),
                 development,
                 notices: None,
+                clock,
+                audit: None,
                 events: None,
             },
             accounts,
             characters,
             players: Vec::new(),
             keys: Vec::new(),
+            rank: 1,
         }
     }
 
@@ -458,6 +558,14 @@ impl Fixture {
         self.playing_from(login, zone, None).await
     }
 
+    /// [`Self::playing`] in Dorion with the authority `rank`.
+    async fn playing_as(&mut self, login: &str, rank: i32) -> CharacterId {
+        self.rank = rank;
+        let character = self.playing(login, DORION).await;
+        self.rank = 1;
+        character
+    }
+
     /// [`Self::playing`] with the zone TCP login coming from `peer`.
     async fn playing_from(
         &mut self,
@@ -469,7 +577,11 @@ impl Fixture {
             "$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$Zml4dHVyZWZpeHR1cmU",
         )
         .unwrap();
-        let account = self.accounts.create(login, &hash).await.unwrap();
+        let mut account = self.accounts.create(login, &hash).await.unwrap();
+        ro_db::AccountAuthority::set_authority(self.accounts.as_ref(), login, self.rank)
+            .await
+            .unwrap();
+        account.authority = self.rank;
         let character = self
             .characters
             .create(&new_character(account.id, login, zone))
@@ -547,6 +659,15 @@ async fn answer(rx: &mut mpsc::Receiver<InstanceInput>, reply: GmReply) -> GmAct
             }
             Some(_) => {}
             None => panic!("the instance's queue closed"),
+        }
+    }
+}
+
+/// The next order of the instance of `rx` whose answer nobody waits for.
+async fn told(rx: &mut mpsc::Receiver<InstanceInput>) -> GmAction {
+    loop {
+        if let InstanceInput::Gm(order) = rx.recv().await.unwrap() {
+            return order.action;
         }
     }
 }
@@ -731,12 +852,12 @@ async fn forwarded_gm_panel_calls_are_carried_out_and_audited() {
     let mut f = Fixture::new(false);
     let mut dorion = f.open(DORION, 1).await;
     let mut lunaskar = f.open(LUNASKAR, 2).await;
-    let gm = f.playing("Ali", DORION).await;
+    let gm = f.playing_as("Ali", 0).await;
     let kaan = f.playing("Kaan", DORION).await;
     let _away = f.playing("Uzak", LUNASKAR).await;
     let logs = Lines::default();
     let guard = logs.install();
-    let tx = spawn_gm_forward(f.gm.clone());
+    let tx = spawn_gm_forward(f.gm.clone(), f.accounts.clone(), Desks::default());
     let kick = GmCall::Disconnect {
         name: "Kaan_hero".to_owned(),
     };
@@ -749,6 +870,12 @@ async fn forwarded_gm_panel_calls_are_carried_out_and_audited() {
             position: Vec3::new(1.0, 2.0, 3.0),
         };
         tx.send(GmForward { gm, call }).await.unwrap();
+        // The GM is told why (Phase 8 Task 21).
+        let GmAction::Line { character, text } = told(&mut dorion).await else {
+            panic!("expected a line for the GM");
+        };
+        assert_eq!(character, gm);
+        assert!(text.starts_with("Not done: "), "{text}");
     }
     let mut text = String::new();
     for _ in 0..200 {
@@ -1091,7 +1218,7 @@ async fn audit_lines_carry_no_login_and_no_notice_text() {
         PasswordHash::new("$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$Zml4dHVyZWZpeHR1cmU")
             .unwrap();
     let id = accounts.create("Kappa", &hash).await.unwrap().id;
-    let authority = authority_handler(accounts.clone());
+    let authority = authority_handler(&gm, accounts.clone());
     let (outcome, log) = call(&authority, "kappa 0").await;
     assert!(outcome.is_ok(), "vacuum guard: the authority was set");
     let lines = audit_lines(&log, "authority");
@@ -1177,7 +1304,7 @@ async fn surplus_numeric_arguments_are_logged_by_length_only() {
         ),
         (
             "authority",
-            authority_handler(accounts.clone()),
+            authority_handler(&gm, accounts.clone()),
             "kappa 0 31337",
             "numbers=0 ",
             10,
@@ -1333,6 +1460,7 @@ async fn a_zone_change_is_no_end_of_the_shops_session() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            hides_equipment_info: None,
             points: None,
             quests: ro_db::QuestSave::default(),
             settled_rewards: Vec::new(),

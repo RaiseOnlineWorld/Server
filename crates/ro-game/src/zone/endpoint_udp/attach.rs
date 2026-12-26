@@ -2,13 +2,14 @@
 //! answer comes back to the socket task as an [`Event`], and the connection moves to the instance
 //! as [`InstanceInput::UdpAttach`]. The socket never waits for World or for a full instance queue.
 
-use super::{Closed, Endpoint, LinkState, detach, send};
+use super::links::{Closed, LinkState, detach, guarded_transmit};
+use super::{Endpoint, send};
 use crate::instance::{InstanceHandle, InstanceInput, UdpAttach};
-use crate::world::{UdpAdmission, WorldError};
+use crate::violation::{Severity, ViolationKind};
+use crate::world::{AdmissionId, UdpAdmission, WorldError};
 use crate::zone::udp_conn::{UdpConnector, UdpLinkId};
-use crate::zone::udp_login::LoginStage;
+use crate::zone::udp_login::{LoginStage, UdpCredential};
 use ro_util::CharacterId;
-use ro_util::credential::GuidHash;
 use std::time::Instant;
 use tokio::sync::mpsc::error::TrySendError;
 use tracing::Instrument;
@@ -26,18 +27,24 @@ pub(super) enum Event {
         delivered: bool,
         instance: InstanceHandle,
         character: CharacterId,
+        admission: AdmissionId,
     },
 }
 
 impl<C: UdpConnector> Endpoint<C> {
-    /// Asks World for the GuidHash's admission without blocking the socket.
-    pub(super) fn resolve(&self, link: UdpLinkId, guid_hash: GuidHash) {
+    /// Asks World for the GuidHash's admission without blocking the socket. World compares the source
+    /// address of the link's login datagram with the login of a GM's session (K309 (6)).
+    pub(super) fn resolve(&self, link: UdpLinkId, credential: UdpCredential) {
         let world = self.world.clone();
         let events = self.events_tx.clone();
         let endpoint = self.endpoint;
+        let peer = self.links.get(&link).map(|entry| entry.addr.ip());
         tokio::spawn(
             async move {
-                let result = world.resolve_udp_login(endpoint, guid_hash.as_str()).await;
+                let UdpCredential { guid_hash, claimed } = credential;
+                let result = world
+                    .resolve_udp_login_as(endpoint, guid_hash.as_str(), claimed, peer)
+                    .await;
                 // The endpoint is gone only at shutdown.
                 let _ = events.send(Event::Resolved { link, result }).await;
             }
@@ -54,14 +61,18 @@ impl<C: UdpConnector> Endpoint<C> {
                 delivered,
                 instance,
                 character,
+                admission,
             } => {
                 let attaching = self
                     .links
                     .get(&link)
                     .is_some_and(|entry| matches!(entry.state, LinkState::Attaching { .. }));
                 if !attaching {
-                    // The link closed while the attach waited; close_link could not reach the
-                    // instance then, because the connection was not there yet.
+                    // The link closed while the attach waited. If the endpoint closed it,
+                    // `close_link` sent a `UdpDetached` already, but from another task than this
+                    // attach: it may have reached the instance first, where it named no connection
+                    // and was ignored. This one follows the delivered attach, so the instance
+                    // always hears of the close; it may be the second (`UdpDetached` doc).
                     if delivered {
                         detach(instance, character, link);
                     }
@@ -73,6 +84,7 @@ impl<C: UdpConnector> Endpoint<C> {
                     entry.state = LinkState::Attached {
                         instance,
                         character,
+                        admission,
                     };
                 }
             }
@@ -98,9 +110,21 @@ impl<C: UdpConnector> Endpoint<C> {
         }
         let admission = match result {
             Ok(admission) => admission,
+            Err(WorldError::IdentityMismatch) => {
+                let violation = (
+                    ViolationKind::UnexpectedMessage,
+                    Severity::High,
+                    "udp login user id is not the session's account",
+                );
+                self.record(id, violation, now);
+                self.close_link(id, now, Closed::ByEndpoint("login refused"));
+                return;
+            }
             Err(error) => {
                 // WorldError never carries a credential value (R-SEC-1).
-                tracing::info!(link = id.0, %error, "zone udp login refused");
+                if let Some(repeats) = self.lines.due("login", now) {
+                    tracing::info!(link = id.0, %error, repeats, "zone udp login refused");
+                }
                 self.close_link(id, now, Closed::ByEndpoint("login refused"));
                 return;
             }
@@ -115,12 +139,21 @@ impl<C: UdpConnector> Endpoint<C> {
         let attaching = LinkState::Attaching {
             instance: instance.clone(),
             character,
+            admission: admission_id,
         };
         let LinkState::Login(mut login) = std::mem::replace(&mut link.state, attaching) else {
             return;
         };
+        login
+            .conn
+            .set_receive_limit(self.limits.udp_receive_bytes_per_connection.get());
         // What the connection still has to send leaves before it changes owner.
-        for datagram in login.conn.poll_transmit(now) {
+        let Some(datagrams) = guarded_transmit(&mut login.conn, now) else {
+            self.metrics.panics.increment(1);
+            self.close_link(id, now, Closed::ByInstance("panic"));
+            return;
+        };
+        for datagram in datagrams {
             send(&self.socket, addr, &datagram).await;
         }
         let attach = InstanceInput::UdpAttach(Box::new(UdpAttach {
@@ -145,6 +178,7 @@ impl<C: UdpConnector> Endpoint<C> {
                             delivered,
                             instance: handle,
                             character,
+                            admission: admission_id,
                         })
                         .await;
                 });
@@ -165,6 +199,7 @@ impl<C: UdpConnector> Endpoint<C> {
                     link.state = LinkState::Attached {
                         instance,
                         character,
+                        admission: admission_id,
                     };
                 }
             }

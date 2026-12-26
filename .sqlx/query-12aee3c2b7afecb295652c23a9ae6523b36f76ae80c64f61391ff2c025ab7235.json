@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT table_name, client_build, source_sha256 FROM content.import_meta ORDER BY table_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "table_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.import_meta",
+            "name": "table_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "client_build",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.import_meta",
+            "name": "client_build"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "source_sha256",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.import_meta",
+            "name": "source_sha256"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "12aee3c2b7afecb295652c23a9ae6523b36f76ae80c64f61391ff2c025ab7235"
+}

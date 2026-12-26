@@ -35,7 +35,7 @@ HDKO (K40): none.
 
 ### 2a. Guessed columns
 
-None. Two gaps in the data need a server rule: the weights of the four stones in `DT_DefaultRuneValue` are all 0, and the weights of the permanent armor and weapon stones add up to 6300..8200 instead of 10000 (E-13).
+None. Two gaps in the data need a server rule: the weights of the four stones in `DT_DefaultRuneValue` are all 0, and the weights of the permanent armor and weapon stones add up to 6300..8200 instead of 10000 (E-13). The second is decided: the weights are relative (K324).
 
 ## 3. Keys, constraints, indexes
 
@@ -49,12 +49,15 @@ None. Two gaps in the data need a server rule: the weights of the four stones in
 | # | Decision | Reason |
 |---|---|---|
 | 1 | Weights are imported as stored | the missing share to 10000 is an open question, not a value to fill in |
+| 2 | The weights are relative: a bonus comes with its weight over the sum of the weights of the bonuses the item may get (those of `rune_excluded_bonus` left out), so a rune that takes always gets one (`ro_game::item::rune::pick_bonus`) | K324 |
+| 3 | Rows of every place's `_Expirated` table are read (`ro_content::rune::RuneBonusTable`: the weapons, the shield and the five armour pieces). An ended timed rune is refreshed to the record of its place's table: kept as `Reforgable` where a record holds its bonus and value, else an empty temporary socket (`ro_game::item::rune::ended_rune`). In the build only the three weapon tables hold rows | P9-139, `docs/phase-9/re-r2-p9-139-expirated-runes.md`; decided by K329 |
+| 4 | `rune_flag` and `limited_slot` are checked before a rune is written: every bonus the stone can write must have the socket's flag and a `limited_slot` of a hand the item is worn in, else the request is refused (`ro_game::item::rune`, `Asked::accepts`, guessed rows in `docs/phase-8/guessed-values.md` "Runes"). In the build every pool has one flag and one `limited_slot`: the permanent tables `None`/`None`, the shoulder's `Reforgable`/`None`, `DT_WeaponOneHandRuneValue_Expirated` and `DT_WeaponShieldRuneValue_Expirated` `Expirated`/`LeftHand`, `DT_WeaponTwoHandRuneValue_Expirated` `Expirated`/`RightHand` (the rows of weight 0 are never written). So a one-hand weapon's Arcstone counts only in the left hand (K329) | C-11, `docs/phase-9/re-c11-runeslot-socket-types.md`; K329 |
 
 ## 5. Open questions
 
 | # | Question | Blocks | How to resolve |
 |---|---|---|---|
-| 1 | What happens with the missing 1800..3700 of 10000: nothing rolled, or are the weights relative? **Relative** (K214 (7), `guessed`; `ro_content::rune`) | – | capture of rune insertions |
+| 1 | ~~What happens with the missing 1800..3700 of 10000: nothing rolled, or are the weights relative?~~ **Relative**, decided by K324 (first K214 (7), `guessed`; `ro_content::rune`) | – | closed |
 
 ## 6. Verification
 

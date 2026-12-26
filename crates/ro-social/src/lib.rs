@@ -17,9 +17,13 @@ mod companions;
 mod config;
 mod game_events;
 mod listener;
+mod recovery;
+mod refused;
+mod session_end;
 mod shape;
 mod sio;
 mod subevent;
+mod tickets;
 pub mod tls;
 mod violation;
 
@@ -29,8 +33,9 @@ use std::sync::Arc;
 
 use ro_protocol::socketio::Service;
 use ro_protocol::wire_dump::WireDump;
+use ro_util::source_places::SourcePlaces;
 use socketioxide::SocketIo;
-use tokio::sync::watch;
+use tokio::sync::{mpsc, watch};
 use tokio_rustls::TlsAcceptor;
 
 pub use actor::{ActorDirectory, ClanCharacter, NoActors, SessionKey};
@@ -57,9 +62,15 @@ pub use companions::{
     BoardAnswer, BoardAsk, BoardDraft, BoardEntry, BoardFilter, CompanionDesk, CompanionSockets,
     FriendEntry, FriendsAnswer, FriendsAsk,
 };
-pub use config::{DEVELOPMENT_MAX_CONNECTIONS, SocialConfig};
+pub use config::{
+    CONNECTIONS_PER_PLAYER, DEVELOPMENT_MAX_CONNECTIONS, PLAYERS_PER_ADDRESS, SocialConfig,
+};
+pub use recovery::{BuyRefusal, RecoveryClaim, RecoveryEntry, RecoveryWindow, RecoveryWindows};
+pub use session_end::SessionSockets;
+pub use sio::MAX_MESSAGE_BYTES;
+pub use tickets::{TicketDesk, TicketLine, TicketNote, TicketRefusal, TicketThread};
 pub use tls::{TlsConfig, TlsError};
-pub use violation::{SocialViolation, VIOLATIONS_TOTAL};
+pub use violation::{REPORT_QUEUE, SocialReport, SocialViolation, VIOLATIONS_TOTAL};
 
 /// Libraries under ro-social that write raw Socket.IO packets or WebSocket frames, session keys
 /// included, at `debug` and `trace` (socketioxide `client.rs` "received message", engineioxide
@@ -75,6 +86,21 @@ pub const PACKET_LOGGING_TARGETS: [&str; 4] = [
 
 /// The level [`PACKET_LOGGING_TARGETS`] are capped at.
 pub const PACKET_LOGGING_CAP: &str = "info";
+
+/// Library modules whose `error` lines a client can cause at will: socketioxide's `client.rs` writes
+/// one for every connect to an unknown namespace once the client no longer reads, so a stranger could
+/// fill the disk with packets of a few bytes (Phase 8 Task 34). It has no other line above `debug`
+/// that can happen here: the root namespace always exists.
+pub const SILENCED_TARGETS: [&str; 1] = ["socketioxide::client"];
+
+/// The directives that switch [`SILENCED_TARGETS`] off. The server's log filter adds them at every
+/// level.
+pub fn silenced_log_directives() -> Vec<String> {
+    SILENCED_TARGETS
+        .iter()
+        .map(|target| format!("{target}=off"))
+        .collect()
+}
 
 /// `tracing_subscriber::EnvFilter` directives (`target=level`) that cap every
 /// [`PACKET_LOGGING_TARGETS`] entry at [`PACKET_LOGGING_CAP`]. The server's log filter adds them
@@ -134,10 +160,14 @@ pub struct SocialServer {
     ios: Vec<SocketIo>,
     presence: PresenceSink,
     notices: NoticeSink,
+    reports: Option<mpsc::Receiver<SocialReport>>,
+    recovery: recovery::RecoverySlot,
+    tickets: tickets::TicketSlot,
     mutes: MuteSink,
     companions: CompanionSockets,
     clans: ClanSockets,
     market: MarketSlot,
+    sessions: SessionSockets,
 }
 
 impl std::fmt::Debug for SocialServer {
@@ -180,6 +210,7 @@ impl SocialServer {
             None
         };
 
+        let (reports, reports_rx) = violation::Reports::channel();
         let market = MarketSlot::default();
         let (chat_layer, chat_io) = sio::socket_io();
         let links = chat::attach(
@@ -188,6 +219,7 @@ impl SocialServer {
                 directory: chat,
                 limits: cfg.chat_limits,
                 wire: wire.clone(),
+                reports: reports.clone(),
                 auction: auction::AuctionState {
                     market: market.clone(),
                     directory: Arc::clone(&directory),
@@ -195,10 +227,13 @@ impl SocialServer {
             },
         );
         let (clan_layer, clan_io) = sio::socket_io();
+        let recovery: recovery::RecoverySlot = Arc::new(std::sync::OnceLock::new());
+        let tickets: tickets::TicketSlot = Arc::new(std::sync::OnceLock::new());
         let clan_slot = clan::ClanSlot::default();
         let clans = ClanSockets::new(clan_io.clone(), clan_slot.clone());
         let desk = companions::DeskSlot::default();
         let companions = CompanionSockets::new(clan_io.clone(), desk.clone());
+        let sessions = SessionSockets::new(clan_io.clone(), chat_io.clone(), links.ends.clone());
         clan::attach(
             &clan_io,
             Arc::new(clan::ClanState {
@@ -206,6 +241,10 @@ impl SocialServer {
                 directory,
                 wire: wire.clone(),
                 chat: links.clan,
+                lookups: std::sync::Mutex::new(cfg.rate()),
+                reports,
+                recovery: Arc::clone(&recovery),
+                tickets: Arc::clone(&tickets),
                 companions: desk,
                 clans: clan_slot,
                 market: market.clone(),
@@ -255,10 +294,14 @@ impl SocialServer {
             ios: vec![chat_io, clan_io, subevent_io, events_io],
             presence: links.presence,
             notices: links.notices,
+            reports: Some(reports_rx),
+            recovery,
+            tickets,
             mutes: links.mutes,
             companions,
             clans,
             market,
+            sessions,
         };
         for (kind, service, addrs, app, with_tls) in services {
             for &addr in addrs {
@@ -274,7 +317,12 @@ impl SocialServer {
                     service,
                     listener: bound,
                     tls: if with_tls { acceptor.clone() } else { None },
-                    slots: Arc::new(tokio::sync::Semaphore::new(cfg.max_connections)),
+                    slots: SourcePlaces::new(
+                        cfg.places(),
+                        cfg.sources.clone(),
+                        listener::REFUSED_LOG_INTERVAL,
+                    ),
+                    new_connections: cfg.rate(),
                     app: app.clone(),
                 });
             }
@@ -291,6 +339,29 @@ impl SocialServer {
     /// Where the GM notices for the clan sockets go: the clan-socket `notice-message` banner.
     pub fn notices(&self) -> NoticeSink {
         self.notices.clone()
+    }
+
+    /// Opens the item windows of the clan socket (K319) over `windows`: until then their requests are refused with
+    /// a logged reason. The first call counts; a later one is ignored (logged).
+    pub fn open_recovery(&self, windows: Arc<dyn RecoveryWindows>) {
+        if self.recovery.set(windows).is_err() {
+            tracing::warn!("the item windows were opened already, a second desk is ignored");
+        }
+    }
+
+    /// Opens the ticket window of the clan socket (`clan-tickets`, K301 (3)) over `desk`: until then its requests are
+    /// refused with a logged reason and a notice. The first call counts; a later one is ignored (logged).
+    pub fn open_tickets(&self, desk: Arc<dyn TicketDesk>) {
+        if self.tickets.set(desk).is_err() {
+            tracing::warn!("the ticket window was opened already, a second desk is ignored");
+        }
+    }
+
+    /// The violations of sockets whose character the server knows (P9-288): the server wiring hands them to
+    /// the player's instance. Only the first call gets them; untaken, they are dropped once
+    /// [`REPORT_QUEUE`] wait.
+    pub fn take_reports(&mut self) -> Option<mpsc::Receiver<SocialReport>> {
+        self.reports.take()
     }
 
     /// Where the mutes of the players go: the chat task drops the lines of a muted player.
@@ -312,6 +383,11 @@ impl SocialServer {
     /// The place of the market, whose lists the auction sockets show (Phase 6 Task 17).
     pub fn market(&self) -> MarketSlot {
         self.market.clone()
+    }
+
+    /// Where the server wiring closes the sockets of a login session World ended (Phase 8 Task 19).
+    pub fn sessions(&self) -> SessionSockets {
+        self.sessions.clone()
     }
 
     /// The bound addresses of `service`, in configuration order.

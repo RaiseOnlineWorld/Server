@@ -89,13 +89,15 @@ pub fn rpc_name(class: &str, name: &str) -> Option<ReviveRpcName> {
     }
 }
 
-/// Where a town revive puts the player and the way it faces: a spot within a town point of `points`, drawn with `rng`
-/// and put on the ground of `level` (K306); `None` when the level has no town point of the player's nation.
+/// Where a town revive puts the player and the way it faces: a spot within a town point of `points`, drawn with `rng`,
+/// moved onto the level's navmesh `nav` (Phase 8 Task 18) and put on the ground of `level` (K306); `None` when the
+/// level has no town point of the player's nation.
 pub fn town_spot(
     points: &[TownPoint],
     ground: &GroundGrids,
     level: Option<&str>,
+    nav: &dyn crate::nav::NavValidator,
     rng: &mut impl rand::Rng,
 ) -> Option<Placement> {
-    TownPoint::draw_landing(points, ground, level, rng)
+    TownPoint::draw_landing(points, ground, level, nav, rng)
 }

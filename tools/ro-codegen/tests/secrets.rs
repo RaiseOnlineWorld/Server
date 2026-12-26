@@ -722,11 +722,28 @@ fn words(name: &str) -> Vec<String> {
     out
 }
 
+/// Machine words as they appear run together in a lower-case name (`clientip`, `userhwid`): such a
+/// name is one word to [`words`], so these are looked for inside every word. Each is long or rare
+/// enough not to occur in another word (`ip` alone would: `ship`, `equip`, `tooltip`).
+const MACHINE_INFIXES: [&str; 12] = [
+    "hwid",
+    "ipaddr",
+    "clientip",
+    "remoteip",
+    "localip",
+    "publicip",
+    "userip",
+    "macaddr",
+    "hardwareid",
+    "deviceid",
+    "machineid",
+    "motherboard",
+];
+
 fn names_a_machine(names: &[String]) -> bool {
-    names
-        .iter()
-        .flat_map(|n| words(n))
-        .any(|w| MACHINE_WORDS.contains(&w.as_str()))
+    names.iter().flat_map(|n| words(n)).any(|w| {
+        MACHINE_WORDS.contains(&w.as_str()) || MACHINE_INFIXES.iter().any(|i| w.contains(i))
+    })
 }
 
 /// Checks that every row `matches` selects has the flag `marked` picks, unless `allowed` lists it
@@ -816,6 +833,36 @@ fn every_field_named_like_a_machine_identifier_is_marked_sensitive() {
         assert!(matched.contains(want), "{want} not matched: {matched:#?}");
     }
     assert!(matched.len() >= 11, "{}", matched.len());
+}
+
+#[test]
+fn run_together_lower_case_machine_names_are_found() {
+    let machine = |name: &str| names_a_machine(&[name.to_owned()]);
+    // G-Q-61: one lower-case word each, which the split at case changes does not separate.
+    for name in [
+        "clientip",
+        "ipaddr",
+        "remoteipaddress",
+        "userhwid",
+        "macaddress",
+        "devicehardwareid",
+        "machineidstr",
+        "Player_clientip",
+    ] {
+        assert!(machine(name), "{name} not found");
+    }
+    // Vacuum guard: words that only contain the letters of a machine word stay unmatched.
+    for name in [
+        "ship",
+        "equip",
+        "tooltip",
+        "macro",
+        "description",
+        "zipcode",
+        "mace_r",
+    ] {
+        assert!(!machine(name), "{name} found");
+    }
 }
 
 #[test]

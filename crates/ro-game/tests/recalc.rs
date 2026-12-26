@@ -30,20 +30,21 @@ use ro_protocol::enums::{ItemFlag, PlayerResHpType};
 /// `LevelCap` (`0x14BEEB660`, content `0023`): the bound of the warrior passive.
 const LEVEL_CAP: u8 = 85;
 
-/// Class 112 (`Paladin`) of `content.class_coefficient` (`fad` §1.9: `club` 0.00025, `Ac` 1.0,
+/// Class 112 (`Paladin`) of `content.class_coefficient`, the whole row as the client's `COEFFICIENT` table
+/// holds it (`dump_ram_COEFFICIENT.jsonl`, builds 2026-12-04 and 2026-12-17; P4-C39) (`fad` §1.9: `club` 0.00025, `Ac` 1.0,
 /// `Hitrate` = `Evasionrate` = 0.015; `hp` = `mp` 0.0015, `SP` 0; class_coefficient.md sample row).
 fn paladin() -> ClassCoefficient {
     ClassCoefficient {
         class_code: 112,
-        short_sword: 0.00025,
+        short_sword: 0.0,
         sword: 0.00025,
-        axe: 0.00025,
+        axe: 0.0,
         club: 0.00025,
-        spear: 0.00025,
-        pole: 0.00025,
+        spear: 0.0,
+        pole: 0.0001,
         staff: 0.00015,
-        bow: 0.00025,
-        jamadar: 0.00025,
+        bow: 0.0,
+        jamadar: 0.0,
         health_factor: 0.0015,
         intelligence_mana_factor: 0.0015,
         stamina_mana_factor: 0.0,

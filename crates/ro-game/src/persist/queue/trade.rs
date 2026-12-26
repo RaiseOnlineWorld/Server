@@ -103,6 +103,7 @@ mod tests {
             bingo: None,
             reward: None,
             quest: None,
+            recovery: None,
         }
     }
 

@@ -175,8 +175,9 @@ impl Instance {
 
     /// Apply of [`Effect::LowHpTriggers`]: the stamps of the attempts and of the triggers that fired, and
     /// the heal of the 20 % trigger (`HpChange(u, value, attacker = u)`, so the under-N % stamps see it
-    /// first). A fired skill is logged only: `ExecuteSkill` on the unit itself was not read, and the one
-    /// skill any set row names (30028744) has an effect type that is not built (gap list, G-P3-130).
+    /// first). A fired skill is logged only: `ExecuteSkill` on the unit itself was not read (gap list,
+    /// G-P3-130); the effect of the one skill any set row names (30028744, direct type 51) is built
+    /// since K323 ([`crate::magic::type3::DIRECT_PERCENT_OF_MAXIMUM_HP`]).
     pub(super) fn low_hp_triggered(&mut self, id: PlayerId, outcome: LowHpOutcome) {
         let me = UnitRef::Player(id);
         if !self.alive(me) {

@@ -1,8 +1,9 @@
 //! The town return in combat (Phase 3 Task 26; K126, R3-08): reason 2 within 3.0 s of damage taken
 //! or of the last return (official session 2026-12-12, `official-session-mining.md` §10, values
-//! the seconds left), reason 3 within 3.0 s of damage dealt (guessed), reason 1 below half the maximum
-//! HP before both (official recording 2026-12-22), no town return for the dead, and the same-tick
-//! double request (G-Q-71).
+//! the seconds left), no refusal for damage dealt alone (P9-150: the official 17.0.1 session of
+//! 2026-12-25 accepted a return right after the player hit a monster that had not hit it), reason 1
+//! below half the maximum HP before reason 2 (official recording 2026-12-22), no town return for the
+//! dead, and the same-tick double request (G-Q-71).
 
 use std::time::Duration;
 
@@ -35,7 +36,7 @@ async fn town(h: &mut Harness) -> Vec<TcpMessage> {
 
 // covers: tcp:0x38:town_teleport_reject
 #[tokio::test]
-async fn town_return_within_three_seconds_of_damage_is_refused_with_reason_2_or_3() {
+async fn town_return_within_three_seconds_of_damage_is_refused_with_reason_2() {
     let (mut h, npc, _jobs) = harness(content(1500)).await;
     let viewer = UnitRef::Player(h.viewer);
     // Damage taken (the Ogre's hit at 1106.918), then requests 1.4 s and 2.4 s later: reason 2 with
@@ -53,15 +54,64 @@ async fn town_return_within_three_seconds_of_damage_is_refused_with_reason_2_or_
     assert_eq!(transforms(&msgs).len(), 1, "{msgs:?}");
     later(&mut h, Duration::from_millis(282));
     assert_eq!(refusals(&town(&mut h).await), [(2, left(2718))]);
-    // Damage dealt (guessed reason 3): the viewer hits the monster, requests 1 s later.
-    later(&mut h, Duration::from_secs(3));
+}
+
+/// The viewer's two damage clocks: the last damage it took and the last it dealt.
+fn damage_clocks(h: &Harness) -> (Option<std::time::Instant>, Option<std::time::Instant>) {
+    let combat = &h.instance.player(h.viewer).unwrap().player.unit.combat;
+    (combat.last_damage_taken_at, combat.last_damage_dealt_at)
+}
+
+/// P9-150 (official 17.0.1 session, 2026-12-25 18:33): a town return right after the player hit a
+/// monster that had not hit it was accepted (`TeleportUserSucces` with an empty `TeleportError`). The
+/// player's own attack starts no refusal window; only damage taken does (reason 2).
+// covers: tcp:0x38:town_teleport_reject
+#[tokio::test]
+async fn town_return_right_after_hitting_a_monster_that_did_not_hit_back_is_accepted() {
+    let (mut h, npc, _jobs) = harness(content(1500)).await;
+    let viewer = UnitRef::Player(h.viewer);
+    // Past any re-use window.
+    later(&mut h, Duration::from_secs(4));
+    let monster_before = h.instance.npc(npc).unwrap().unit.health;
     apply(&mut h, vec![hit(viewer, UnitRef::Npc(npc), 10)]);
-    later(&mut h, Duration::from_secs(1));
-    assert_eq!(refusals(&town(&mut h).await), [(3, left(2000))]);
-    // Both windows running: reason 2 first (the observed one).
+    // Vacuum guards: the hit landed and stamped the dealt clock now (the old reason 3 would have
+    // refused with the whole 3.0 s left); the monster has not hit the viewer.
+    assert_eq!(
+        h.instance.npc(npc).unwrap().unit.health,
+        monster_before - 10,
+        "the hit landed"
+    );
+    assert_eq!(damage_clocks(&h), (None, Some(h.clock.now())));
+    let at = h.viewer_at();
+    let msgs = town(&mut h).await;
+    assert!(refusals(&msgs).is_empty(), "{msgs:?}");
+    assert_eq!(transforms(&msgs).len(), 1, "{msgs:?}");
+    assert_ne!(h.viewer_at(), at, "the return landed");
+}
+
+/// P9-150: the window runs from the hit the player took: within it reason 2 with the exact seconds
+/// left, at its end (3.0 s after the hit) the return is accepted.
+// covers: tcp:0x38:town_teleport_reject
+#[tokio::test]
+async fn town_return_after_being_hit_is_refused_until_the_window_ends() {
+    let (mut h, npc, _jobs) = harness(content(1500)).await;
+    let viewer = UnitRef::Player(h.viewer);
+    later(&mut h, Duration::from_secs(4));
     apply(&mut h, vec![hit(UnitRef::Npc(npc), viewer, 1)]);
-    later(&mut h, Duration::from_millis(500));
-    assert_eq!(refusals(&town(&mut h).await), [(2, left(2500))]);
+    // Vacuum guard: the hit taken is stamped now, and the viewer dealt nothing.
+    assert_eq!(damage_clocks(&h), (Some(h.clock.now()), None));
+    // At once: the whole window left.
+    assert_eq!(refusals(&town(&mut h).await), [(2, left(3000))]);
+    // 1 ms before its end: 1 ms left.
+    later(&mut h, Duration::from_millis(2999));
+    let msgs = town(&mut h).await;
+    assert_eq!(refusals(&msgs), [(2, left(1))], "{msgs:?}");
+    assert!(transforms(&msgs).is_empty(), "{msgs:?}");
+    // At its end: accepted.
+    later(&mut h, Duration::from_millis(1));
+    let msgs = town(&mut h).await;
+    assert!(refusals(&msgs).is_empty(), "{msgs:?}");
+    assert_eq!(transforms(&msgs).len(), 1, "{msgs:?}");
 }
 
 /// The viewer's HP and maximum HP, as a recorded refusal had them.
@@ -139,7 +189,7 @@ async fn town_return_after_the_window_is_allowed() {
             hit(viewer, UnitRef::Npc(npc), 10),
         ],
     );
-    // Exactly 3.0 s later both windows are over.
+    // Exactly 3.0 s later the window of the hit taken is over.
     later(&mut h, Duration::from_secs(3));
     let msgs = town(&mut h).await;
     assert!(refusals(&msgs).is_empty(), "{msgs:?}");
@@ -192,10 +242,12 @@ async fn a_town_return_of_a_player_killed_in_the_same_pass_is_dropped() {
     assert!(transforms(&h.tcp.drain().await).is_empty());
 }
 
-/// Review m-3: apply checks reason 3 again, as it checks the death and reason 2: damage dealt
-/// earlier in the same apply pass refuses a return compute let through.
+/// P9-150 at apply: damage the player dealt earlier in the same apply pass does not refuse a return
+/// compute let through (the official server accepted a return right after the player's own hit); a hit
+/// it took does (reason 2, [`a_town_return_after_a_hit_below_half_in_the_same_pass_is_refused_with_reason_1`]
+/// and [`same_tick_double_town_return_is_refused`] for the window's apply check).
 #[tokio::test]
-async fn a_town_return_after_damage_dealt_in_the_same_pass_is_refused_with_reason_3() {
+async fn a_town_return_after_damage_dealt_in_the_same_pass_lands() {
     let (mut h, npc, _jobs) = harness(content(1500)).await;
     later(&mut h, Duration::from_secs(4));
     let at = h.viewer_at();
@@ -216,8 +268,12 @@ async fn a_town_return_after_damage_dealt_in_the_same_pass_is_refused_with_reaso
         ],
     );
     h.ack();
-    assert_eq!(h.viewer_at(), at);
-    assert_eq!(refusals(&h.tcp.drain().await), [(3, left(3000))]);
+    // Vacuum guard: the hit of the pass stamped the dealt clock at the return's time.
+    assert_eq!(damage_clocks(&h), (None, Some(now)));
+    assert_ne!(h.viewer_at(), at, "the return landed");
+    let msgs = h.tcp.drain().await;
+    assert!(refusals(&msgs).is_empty(), "{msgs:?}");
+    assert_eq!(transforms(&msgs).len(), 1, "{msgs:?}");
 }
 
 /// G-Q-71 (M1): two requests of one tick both pass compute; apply lands the first and refuses the
@@ -359,6 +415,80 @@ async fn a_teleport_block_is_pushed_at_its_landing_and_at_its_end() {
     assert_eq!(pushes(&h), [true]);
     later(&mut h, Duration::from_secs(3));
     assert_eq!(pushes(&h), [true, false]);
+}
+
+/// The viewer's rows: a teleport punishment (kind 9, the jail's) from the start of the clock on without an
+/// end, or none once it is lifted; set in the memory the instance asks, as World's `Punished` input does.
+fn punish_teleport(h: &mut Harness, is_punished: bool) {
+    use jiff::Timestamp;
+    use ro_db::moderation::{PunishmentOwner, PunishmentRow};
+    use ro_game::moderation::punishment::Punishments;
+    use ro_protocol::enums::EPunishmentTypes as Kind;
+    let player = h.instance.player_mut(h.viewer).unwrap();
+    let rows: Vec<PunishmentRow> = is_punished
+        .then_some(PunishmentRow {
+            id: 1,
+            owner: PunishmentOwner::Character(player.character),
+            kind: i16::from(u8::from(Kind::TeleportPunishment)),
+            starts_at: Timestamp::UNIX_EPOCH,
+            ends_at: None,
+        })
+        .into_iter()
+        .collect();
+    player.punishments = std::sync::Arc::new(Punishments::from_rows(&rows));
+}
+
+/// K365 (4): a teleport punishment pushes `Client_TeleportBlockStatusRep(true)` at its start and `(false)` at
+/// its end, each within the instance's look of a second. A `TP Block` that lands and ends while the punishment
+/// holds pushes nothing: the client's flag stays set. Vacuum guard: without the punishment the same buff pushes
+/// its `(true)` and `(false)` as before.
+#[tokio::test]
+async fn a_teleport_punishment_is_pushed_at_its_start_and_at_its_end() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    later(&mut h, Duration::from_secs(4));
+    let pawn = h.pawn_channel();
+    let mark = h.client.delivered.len();
+    let pushes = |h: &Harness| -> Vec<bool> {
+        h.calls_since::<pawn::ClientTeleportBlockStatusRepParams>(mark, pawn)
+            .into_iter()
+            .map(|call| call.b_status)
+            .collect()
+    };
+    let teleport_block = |h: &Harness| {
+        let Effect::ApplyBuff { to, mut buff } = stun_viewer(h, Duration::from_secs(1)) else {
+            unreachable!()
+        };
+        buff.kind = ro_game::buff::BuffType::NO_TELEPORT;
+        Effect::ApplyBuff { to, buff }
+    };
+    later(&mut h, Duration::from_secs(1));
+    assert_eq!(pushes(&h), Vec::<bool>::new(), "vacuum guard: unpunished");
+    punish_teleport(&mut h, true);
+    later(&mut h, Duration::from_secs(1));
+    assert_eq!(pushes(&h), [true], "the start");
+    later(&mut h, Duration::from_secs(1));
+    assert_eq!(pushes(&h), [true], "told once");
+    let buff = teleport_block(&h);
+    apply(&mut h, vec![buff]);
+    later(&mut h, Duration::from_secs(2));
+    let blocked = h
+        .instance
+        .player(h.viewer)
+        .unwrap()
+        .player
+        .unit
+        .buffs
+        .get(ro_game::buff::BuffType::NO_TELEPORT)
+        .is_some();
+    assert!(!blocked, "the buff ended");
+    assert_eq!(pushes(&h), [true], "the buff's landing and end during it");
+    punish_teleport(&mut h, false);
+    later(&mut h, Duration::from_secs(1));
+    assert_eq!(pushes(&h), [true, false], "the end");
+    let buff = teleport_block(&h);
+    apply(&mut h, vec![buff]);
+    later(&mut h, Duration::from_secs(2));
+    assert_eq!(pushes(&h), [true, false, true, false], "the buff alone");
 }
 
 /// The viewer's facing now.

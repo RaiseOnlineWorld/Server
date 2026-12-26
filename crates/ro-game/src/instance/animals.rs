@@ -15,7 +15,9 @@
 //! - The ends the server decides: a death ends the ride (guessed) and not the pet, a teleport inside
 //!   the zone neither (both observed, capture 2026-12-22; [`Instance::pet_teleports`]). A zone or
 //!   channel change, a logout and a relog end them by themselves: the state is kept in memory only and
-//!   a new entry starts on foot. A hit does not dismount (observed).
+//!   a new entry starts on foot. A hit does not dismount: the rider only loses health (observed; K352
+//!   (1)). Monsters choose a rider as they choose one on foot (guessed: K352 (1) saw both, one session
+//!   without and one capture with hits on a rider).
 
 use std::sync::Arc;
 

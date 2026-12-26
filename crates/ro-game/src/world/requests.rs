@@ -27,6 +27,14 @@ impl<C: CharacterRepo + 'static> World<C> {
                 let result = self.close_channel(key, now);
                 let _ = reply.send(result);
             }
+            Request::ManageChannels { pools, reply } => {
+                self.manage_channels(pools, now);
+                let _ = reply.send(Ok(()));
+            }
+            Request::ReviewChannels { reply } => {
+                self.review_channels(now);
+                let _ = reply.send(Ok(()));
+            }
             Request::OpenRoom { open, reply } => {
                 let _ = reply.send(Ok(self.open_room(*open, now)));
             }
@@ -55,18 +63,35 @@ impl<C: CharacterRepo + 'static> World<C> {
                 let _ = reply.send(Ok(()));
             }
             Request::StopRooms { reply } => {
-                let _ = reply.send(Ok(self.stop_rooms()));
+                let mut started = self.stop_rooms();
+                // And the channels opened by load (Phase 8 Task 25): World started them, not the boot.
+                started.extend(self.stop_managing());
+                let _ = reply.send(Ok(started));
             }
             Request::Rooms { reply } => {
                 let _ = reply.send(Ok(self.room_views()));
             }
-            Request::OpenSession { account, reply } => self.ask_session(account, reply),
-            Request::Session { key, reply } => {
-                let account = self.sessions.account(&key, now).cloned().ok_or(
-                    WorldError::CredentialRejected {
+            Request::OpenSession {
+                account,
+                from,
+                reply,
+            } => self.ask_session(account, from, reply),
+            Request::Session {
+                key,
+                from,
+                door,
+                reply,
+            } => {
+                // A GM's key from elsewhere ends the session first (K309 (6)): then it is not live.
+                let refused = self.refuses_elsewhere(&key, from, door);
+                let account = self
+                    .sessions
+                    .account(&key, now)
+                    .filter(|_| !refused)
+                    .cloned()
+                    .ok_or(WorldError::CredentialRejected {
                         kind: CredentialKind::SessionKey,
-                    },
-                );
+                    });
                 let _ = reply.send(account);
             }
             Request::Select {
@@ -79,24 +104,39 @@ impl<C: CharacterRepo + 'static> World<C> {
                 endpoint,
                 key,
                 character,
+                claimed,
                 peer,
+                duplicate,
                 reply,
-            } => self.resolve_tcp(endpoint, &key, character, peer, reply, now),
+            } => {
+                let claimed = claimed.as_ref();
+                self.resolve_tcp(
+                    endpoint, &key, character, claimed, peer, duplicate, reply, now,
+                );
+            }
             Request::ResolveUdp {
                 endpoint,
                 guid_hash,
+                claimed,
+                from,
                 reply,
             } => {
-                let _ = reply.send(self.resolve_udp(endpoint, &guid_hash, now));
+                let claimed = claimed.as_ref();
+                let result = self.resolve_udp(endpoint, &guid_hash, claimed, from, now);
+                let _ = reply.send(result);
             }
             Request::ResolveTeleport {
                 endpoint,
                 key,
                 hash,
                 character,
+                claimed,
                 peer,
                 reply,
-            } => self.resolve_teleport(endpoint, &key, &hash, character, peer, reply, now),
+            } => {
+                let claimed = claimed.as_ref();
+                self.resolve_teleport(endpoint, &key, &hash, character, claimed, peer, reply, now);
+            }
             Request::Transfer { request } => self.transfer(request, now),
             Request::Logout { key } => {
                 let account = self.sessions.account(&key, now).map(|a| a.id);
@@ -110,8 +150,25 @@ impl<C: CharacterRepo + 'static> World<C> {
                     tracing::info!(session = %key, "session closed");
                 }
             }
-            Request::SessionCharacter { key, reply } => {
-                let _ = reply.send(Ok(self.session_character(&key, now)));
+            Request::EndAccount { account, reply } => {
+                self.end_account(account, "its password was changed");
+                let _ = reply.send(Ok(()));
+            }
+            Request::KickAccountCharacter { account, reply } => {
+                self.kick_account_character(account, reply);
+            }
+            Request::SessionCharacter {
+                key,
+                from,
+                door,
+                reply,
+            } => {
+                let found = if self.refuses_elsewhere(&key, from, door) {
+                    None
+                } else {
+                    self.session_character(&key, now)
+                };
+                let _ = reply.send(Ok(found));
             }
             Request::Overview { reply } => {
                 let _ = reply.send(Ok(self.overview(now)));
@@ -190,6 +247,18 @@ impl<C: CharacterRepo + 'static> World<C> {
             Request::Instances { reply } => {
                 let _ = reply.send(Ok(self.registry.iter().map(|r| r.handle.clone()).collect()));
             }
+            Request::ChannelLoads { reply } => {
+                let load = |r: &super::routing::Registered| {
+                    let here = self.in_game.values().filter(|p| p.instance == r.handle.id);
+                    super::ChannelLoad {
+                        entry: r.entry.clone(),
+                        players: u32::try_from(here.count()).unwrap_or(u32::MAX),
+                        capacity: r.capacity,
+                        port: r.address.map(|address| address.port()),
+                    }
+                };
+                let _ = reply.send(Ok(self.registry.iter().map(load).collect()));
+            }
             Request::Places { reply } => {
                 let _ = reply.send(Ok(self.places()));
             }
@@ -216,6 +285,37 @@ impl<C: CharacterRepo + 'static> World<C> {
                         let _ = tx.send(input).await;
                     });
                 }
+            }
+            Request::Cause {
+                from,
+                cause,
+                account,
+            } => self.on_cause(from, cause, account, now),
+            Request::SideViolation {
+                character,
+                violation,
+            } => self.on_side_violation(character, violation, now),
+            Request::RestoreLedgers { ledgers, reply } => {
+                for (account, ledger) in ledgers {
+                    self.ledgers.put(account, ledger, now);
+                }
+                let _ = reply.send(Ok(()));
+            }
+            Request::BanNotice { notice, reply } => {
+                let _ = reply.send(Ok(self.announce_ban(&notice)));
+            }
+            Request::TestShop { is_open, reply } => {
+                let _ = reply.send(Ok(self.set_test_shop(is_open)));
+            }
+            Request::CloseTravel { closed, reply } => {
+                self.set_travel_closed(closed);
+                let _ = reply.send(Ok(()));
+            }
+            Request::HeldCharacters { reply } => {
+                let _ = reply.send(Ok(self.held_back.list()));
+            }
+            Request::ReleaseCharacter { character, reply } => {
+                let _ = reply.send(Ok(self.held_back.release(character)));
             }
             Request::Social {
                 to,

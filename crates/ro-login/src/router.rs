@@ -54,7 +54,8 @@ pub(crate) async fn request_timeout(request: Request, next: Next) -> Response {
     match tokio::time::timeout(REQUEST_TIMEOUT, next.run(request)).await {
         Ok(response) => response,
         Err(_) => {
-            tracing::info!("request not complete in time, connection closed");
+            // A client can cause it at will: no line above `debug`.
+            tracing::debug!("request not complete in time, connection closed");
             let mut response = Refusal::TIMED_OUT.into_response();
             response
                 .headers_mut()

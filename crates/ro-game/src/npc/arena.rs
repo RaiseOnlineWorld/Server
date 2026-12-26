@@ -102,6 +102,10 @@ pub struct Npc {
     /// it), kept across respawns; Thalgor is known by its template
     /// ([`crate::progression::action_points::ListedBoss::of`]).
     pub listed_boss: Option<crate::progression::action_points::ListedBoss>,
+    /// The values a GM set on this body (`SetTargetAttackRateDeffence`, `SetTargetResistances`; Phase 8
+    /// Task 22c, [`crate::gm::target`]): they lie over the stat row until the body dies, cleared at the
+    /// respawn; never saved.
+    pub gm_values: crate::gm::target::GmValues,
 }
 
 impl Npc {
@@ -152,6 +156,7 @@ impl Npc {
             // Seeded by the spawn's apply from the instance's RNG (G-P3-70).
             montage_stream: crate::random_stream::FRandomStream::default(),
             listed_boss: None,
+            gm_values: crate::gm::target::GmValues::default(),
         }
     }
 
@@ -204,6 +209,8 @@ impl Npc {
         };
         self.ledger.clear();
         self.credited = None;
+        // A GM's values belonged to the body that died (Phase 8 Task 22c).
+        self.gm_values = crate::gm::target::GmValues::default();
         self.memory = AiMemory::born(&clocks, placement.location_cm);
         self.clocks = clocks;
         self.net.moves.placed();

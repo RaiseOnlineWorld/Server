@@ -63,11 +63,12 @@ value_source = "client: the helper's current target"
 class = "CharacterHelperComponent_C"
 name = "StartHelperClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K368", reason = "K368 (4): the official recording of 2026-12-22 holds a running assistant (s2c 0x83 50 times, ChangePlayerHelper 56 times) and no StartHelperClinet; the start is answered with s2c 0x83" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: CharacterHelperSystem.StartHelperClinet, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official server answers StartHelperServer with s2c 0x83 (4 of 4 captured calls) and the client body of this RPC is an empty stub (vtable 0x149E9C690, slot +0x508, 0x1412B41B0), so it would do nothing (docs/phase-4/re-player-helper.md); moved by Phase 4 Task 33."
+source = "class-net-field-tables.json: CharacterHelperSystem.StartHelperClinet, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official server answers StartHelperServer with s2c 0x83 (4 of 4 captured calls) and the client body of this RPC is an empty stub (vtable 0x149E9C690, slot +0x508, 0x1412B41B0), so it would do nothing (docs/phase-4/re-player-helper.md); moved by Phase 4 Task 33. Owning phase 8 (K368: never_sent; the official recording of 2026-12-22 holds a running assistant, s2c 0x83 50 times and ChangePlayerHelper 56 times, and no StartHelperClinet)."
 status = "verified"
 
 [[rpc.params]]
@@ -112,9 +113,10 @@ value_source = "client: the start button of the assistant window"
 class = "CharacterHelperComponent_C"
 name = "TownForce"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: CharacterHelperSystem.TownForce, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 1, 2026-12-14): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none (docs/phase-3/row-triage.md); the town button sends c2s TCP 0x05/0x01 town_return_request (official session 2: 3 of 3 town returns; 2026-12-12: 7 accepted returns) and the dead dialog's town revive is RegeneServer (2026-12-12, frame 186269). Taken back by the task whose capture shows it sent.; recorded on 2026-12-22 (official, build 2026-12-17): 1 time, 0 bits, first at 21:37:04"
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a way to town that no client uses; the town button is TCP 0x05" }

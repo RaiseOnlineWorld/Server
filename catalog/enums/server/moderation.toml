@@ -1,0 +1,20 @@
+# The stored numbers of `game.account_event.violation_kind` (docs/data/tables/account_event.md; K234 (2)).
+# They have no client counterpart: the numbers are ours. Maintained by hand; a number is never given out
+# twice. The kinds and sources of the table are `ro_db::AccountEventKind` and `ro_db::AccountEventSource`.
+
+[[enum]]
+name = "AccountViolationKind"
+source = "Phase 8 Task 19: the stored numbers of ro_game::violation::ViolationKind, in the order of its ALL; server-defined, no client counterpart"
+status = "guessed"
+values = [
+    { name = "AccountViolationKind::SpeedExceeded", value = 1 },
+    { name = "AccountViolationKind::InvalidPosition", value = 2 },
+    { name = "AccountViolationKind::MalformedPacket", value = 3 },
+    { name = "AccountViolationKind::UnknownOpcode", value = 4 },
+    { name = "AccountViolationKind::FloodRate", value = 5 },
+    { name = "AccountViolationKind::UnexpectedMessage", value = 6 },
+    { name = "AccountViolationKind::UnauthorizedGm", value = 7 },
+    { name = "AccountViolationKind::DuplicateItem", value = 8 },
+    { name = "AccountViolationKind::RefusedCall", value = 9 },
+    { name = "AccountViolationKind::ClientReport", value = 10 },
+]

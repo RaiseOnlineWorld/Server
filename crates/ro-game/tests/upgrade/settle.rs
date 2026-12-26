@@ -53,7 +53,11 @@ async fn the_premium_lowers_the_fee() {
         expires_at: now + jiff::SignedDuration::from_hours(1),
         is_active: true,
     };
-    let premiums = Premiums::from_stored(&[craft], now.as_second());
+    let premiums = Premiums::from_stored(
+        &[craft],
+        now.as_second(),
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     assert_eq!(premiums.active().unwrap().kind, PremiumKind(6));
     s.player_mut().premiums = premiums;
     let job = s.attempt(&anvil(1, 0, &[1]), 0);
@@ -76,7 +80,11 @@ async fn the_clan_discount_lowers_the_fee_beside_the_premium() {
                 expires_at: now + jiff::SignedDuration::from_hours(1),
                 is_active: true,
             };
-            s.player_mut().premiums = Premiums::from_stored(&[craft], now.as_second());
+            s.player_mut().premiums = Premiums::from_stored(
+                &[craft],
+                now.as_second(),
+                ro_game::server_number::ServerNumber::DEVELOPMENT,
+            );
         }
         s.player_mut().clan_bonuses = ClanBonuses {
             discount_percent: 5,

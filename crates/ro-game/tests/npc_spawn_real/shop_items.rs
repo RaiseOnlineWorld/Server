@@ -35,10 +35,20 @@ const REPAIRS: [(i32, i32); 8] = [
     (650_006_200, 10),
 ];
 
-/// Sold bag items that no magic uses up: each works by a request or a rule of its own.
-const WITHOUT_A_MAGIC: [(i32, &str); 13] = [
+/// Sold bag items that no magic uses up: each works by a request or a rule of its own. Watcher (508220001, the
+/// scroll of `/playerinfo`, `ro_game::instance::EQUIPMENT_VIEW_COUPON`) joins them in a test that imports client
+/// build 2026-12-17 or later: this test imports build 2026-12-04, which has no such item ([`OF_A_LATER_BUILD`]).
+const WITHOUT_A_MAGIC: [(i32, &str); 16] = [
     (379_258_000, "Lucky Charm: laid into the anvil"),
+    (
+        389_041_000,
+        "Redemption Scroll: carried to the gate of Exile Island (K245 (2), K312)",
+    ),
     (389_046_000, "Skill Recovery Scroll: the skill transfer"),
+    (
+        391_010_101,
+        "Quiver of Eternity: carried, a shot takes no arrow (item/quiver.rs)",
+    ),
     (508_150_105, "Tome of Destruction: the rune socket"),
     (700_011_001, "Bag Expansion: worn as a bag"),
     (700_012_001, "Material Bag: worn as a bag"),
@@ -49,23 +59,40 @@ const WITHOUT_A_MAGIC: [(i32, &str); 13] = [
     (810_411_000, "Power Up: the player helper"),
     (810_411_200, "Arcana Scroll: laid into the anvil"),
     (810_411_700, "Gender Change: character services"),
+    (
+        810_412_000,
+        "Export Character Scroll: the transfer on the account page (K245 (1), K312)",
+    ),
     (810_413_000, "Magic Puppet: the player helper"),
 ];
 
+/// Products on sale whose item the imported build 2026-12-04 does not have, with that item: content/0292 (G-P8-71)
+/// puts product 548 "Watcher" on sale with item 508220001 of client build 2026-12-17 in every database since the
+/// switch to that build (K272 (2)). Its item cannot be judged here; every other sold item must be in the content.
+const OF_A_LATER_BUILD: [(i32, i32); 1] = [(548, 508_220_001)];
+
 /// Sold bag items without an effect on this server (K241: all of them get one). An item that is built moves
 /// to the list above, in the same change.
-const NOT_BUILT: [(i32, &str); 3] = [
-    (389_041_000, "Redemption Scroll"),
-    (391_010_101, "Quiver of Eternity"),
-    (810_412_000, "Export Character Scroll"),
-];
-/// The emotes, not built either (K241): `Kind` 223, registered like a mount.
+const NOT_BUILT: [(i32, &str); 0] = [];
+/// The emotes (K241, G-P4-85, built): `Kind` 223, registered like a mount and played by their own magic
+/// (`animal`).
 const EMOTE_KIND: i32 = 223;
 const EMOTES: usize = 22;
 /// Pets and mounts: registered, then called by their own magic.
 const ANIMAL_KINDS: [i32; 2] = [221, 222];
 /// `item.slot` codes from here on are worn slots (`item.md`): costumes, wings, regalia, relics.
 const FIRST_WORN_SLOT: i32 = 100;
+
+/// The two scrolls of K312 are the items the server looks for: the jail's gate for the Redemption Scroll, the
+/// transfer for the Export Character Scroll.
+#[test]
+fn the_scrolls_of_k312_are_the_items_their_rules_look_for() {
+    let named = |item: i32| WITHOUT_A_MAGIC.iter().any(|(listed, _)| *listed == item);
+    assert_eq!(ro_game::jail::REDEMPTION_SCROLL, ItemId(389_041_000));
+    assert_eq!(ro_db::character_export::EXPORT_SCROLL, 810_412_000);
+    assert!(named(ro_game::jail::REDEMPTION_SCROLL.0));
+    assert!(named(ro_db::character_export::EXPORT_SCROLL));
+}
 
 #[tokio::test]
 async fn every_sold_item_has_an_effect_and_the_gains_hold_their_texts() {
@@ -80,10 +107,15 @@ async fn every_sold_item_has_an_effect_and_the_gains_hold_their_texts() {
     let mut sold = 0;
     let mut skipped = BTreeSet::new();
     let mut emotes = BTreeSet::new();
+    let mut later = BTreeSet::new();
     for product in content.cash_shop.in_list_order() {
         for item in product.items.iter().filter(|_| product.is_on_sale) {
+            let Some(row) = content.items.get(item.item) else {
+                later.insert((product.id.0, item.item.0));
+                continue;
+            };
             if using(item.item).next().is_none() {
-                let def = &content.items.get(item.item).unwrap().item;
+                let def = &row.item;
                 if def.kind == EMOTE_KIND {
                     emotes.insert(item.item.0);
                 } else if def.slot < FIRST_WORN_SLOT && !ANIMAL_KINDS.contains(&def.kind) {
@@ -104,6 +136,11 @@ async fn every_sold_item_has_an_effect_and_the_gains_hold_their_texts() {
         }
     }
     assert!(sold >= 30, "vacuum guard: {sold}");
+    assert_eq!(
+        later,
+        OF_A_LATER_BUILD.into_iter().collect::<BTreeSet<_>>(),
+        "sold items the imported content does not have"
+    );
     let named = WITHOUT_A_MAGIC.iter().chain(&NOT_BUILT);
     let named: BTreeSet<i32> = named.map(|(item, _)| *item).collect();
     assert_eq!(skipped, named, "sold items that no magic uses up");

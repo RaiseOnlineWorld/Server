@@ -16,8 +16,10 @@ use ro_protocol::socketio::Service;
 use ro_social::{
     ActorDirectory, ChatDirectory, ChatGroup, ChatHandshake, ChatIdentity, ChatLimits, ChatScope,
     ClanCharacter, ClanSockets, CompanionSockets, IdentityKey, MarketSlot, MuteSink,
-    NoChatDirectory, NoticeSink, PresenceSink, SessionKey, SocialConfig, SocialServer, TlsConfig,
+    NoChatDirectory, NoticeSink, PresenceSink, RecoveryWindows, SessionKey, SessionSockets,
+    SocialConfig, SocialServer, TicketDesk, TlsConfig,
 };
+use ro_util::source_limit::Sources;
 use rustls::pki_types::{CertificateDer, ServerName};
 use serde_json::Value;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
@@ -196,6 +198,27 @@ pub const KNOWN_CHARACTER: i64 = 4242;
 /// The live session of [`OneCharacter`]; one whose key only begins with it can be ended ([`end_session`]).
 pub const KNOWN_SESSION: &str = "SessionOf4242";
 
+/// A session of [`OneCharacter`] that answers only a lookup with the client's address, and only from this
+/// machine: what World does with the session of a GM who logged in here (K309 (6)).
+pub const ADDRESSED_SESSION: &str = "SessionOfAGmHere";
+
+/// The character of [`KNOWN_SESSION`] and [`ADDRESSED_SESSION`].
+fn tester() -> ClanCharacter {
+    ClanCharacter {
+        id: KNOWN_CHARACTER,
+        user_id: 77,
+        name: "Tester".to_owned(),
+        level: 12,
+        loyalty: 345,
+        loyalty_monthly: 6,
+        clan_id: -1,
+        nation: 1,
+        class: 101,
+        race: 1,
+        awake_level: 0,
+    }
+}
+
 /// The sessions that ended.
 static ENDED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
@@ -209,21 +232,19 @@ impl ActorDirectory for OneCharacter {
         let key = key.expose();
         let has_ended = ENDED.lock().unwrap().iter().any(|ended| ended == key);
         let known = key.starts_with(KNOWN_SESSION) && !has_ended;
-        Box::pin(async move {
-            known.then(|| ClanCharacter {
-                id: KNOWN_CHARACTER,
-                user_id: 77,
-                name: "Tester".to_owned(),
-                level: 12,
-                loyalty: 345,
-                loyalty_monthly: 6,
-                clan_id: -1,
-                nation: 1,
-                class: 101,
-                race: 1,
-                awake_level: 0,
-            })
-        })
+        Box::pin(async move { known.then(tester) })
+    }
+
+    fn session_character_from(
+        &self,
+        key: &SessionKey,
+        from: IpAddr,
+    ) -> BoxFuture<'static, Option<ClanCharacter>> {
+        if key.expose() == ADDRESSED_SESSION {
+            let here = from.to_canonical().is_loopback();
+            return Box::pin(async move { here.then(tester) });
+        }
+        self.session_character(key)
     }
 }
 
@@ -453,6 +474,8 @@ pub fn test_config() -> SocialConfig {
         game_events: vec![any_port],
         shard_name: SHARD.to_owned(),
         max_connections: 64,
+        players_per_address: 100,
+        sources: Sources::default(),
         chat_limits: ChatLimits::DEVELOPMENT,
     }
 }
@@ -468,6 +491,8 @@ pub struct Running {
     pub presence: PresenceSink,
     /// Where the GM notices for the clan sockets go (the test plays the instances).
     pub notices: NoticeSink,
+    /// The violations of sockets whose character the server knows (P9-288; the test plays the wiring).
+    pub reports: tokio::sync::mpsc::Receiver<ro_social::SocialReport>,
     /// Where the mutes of the players go (the test plays World).
     pub mutes: MuteSink,
     /// The clan sockets as the friends reach them, and the place of the desk (the test plays both).
@@ -476,6 +501,8 @@ pub struct Running {
     pub clans: ClanSockets,
     /// The place of the market (the test plays it).
     pub market: MarketSlot,
+    /// Where the end of a login session closes its sockets (the test plays World, Phase 8 Task 19).
+    pub sessions: SessionSockets,
     _stop: oneshot::Sender<()>,
 }
 
@@ -494,26 +521,71 @@ pub async fn start_wired(wire: ro_protocol::wire_dump::WireDump) -> Running {
 }
 
 async fn start_with_wire(cfg: SocialConfig, wire: ro_protocol::wire_dump::WireDump) -> Running {
-    start_full(cfg, Arc::new(NoChatDirectory), wire).await
+    start_full(cfg, Arc::new(NoChatDirectory), wire, None, None).await
+}
+
+/// Starts a server whose clan socket serves the item windows over `windows` (K319).
+pub async fn start_recovery(windows: Arc<dyn RecoveryWindows>) -> Running {
+    start_full(
+        test_config(),
+        Arc::new(NoChatDirectory),
+        ro_protocol::wire_dump::WireDump::off(),
+        Some(windows),
+        None,
+    )
+    .await
+}
+
+/// Starts a server whose clan socket serves the ticket window over `desk` (K301 (3)).
+pub async fn start_tickets(desk: Arc<dyn TicketDesk>) -> Running {
+    start_full(
+        test_config(),
+        Arc::new(NoChatDirectory),
+        ro_protocol::wire_dump::WireDump::off(),
+        None,
+        Some(desk),
+    )
+    .await
 }
 
 /// Starts a server whose chat sockets are bound by `chat` (Phase 2 Task 18).
 pub async fn start_chat(chat: TestChat, limits: ChatLimits) -> Running {
     let mut cfg = test_config();
     cfg.chat_limits = limits;
-    start_full(cfg, Arc::new(chat), ro_protocol::wire_dump::WireDump::off()).await
+    start_full(
+        cfg,
+        Arc::new(chat),
+        ro_protocol::wire_dump::WireDump::off(),
+        None,
+        None,
+    )
+    .await
 }
 
 async fn start_full(
     cfg: SocialConfig,
     chat: Arc<dyn ChatDirectory>,
     wire: ro_protocol::wire_dump::WireDump,
+    windows: Option<Arc<dyn RecoveryWindows>>,
+    tickets: Option<Arc<dyn TicketDesk>>,
 ) -> Running {
     log_capture();
     let cert = test_cert(&ALL_HOSTS);
-    let server = SocialServer::bind_with_wire(&cfg, &cert.tls, Arc::new(OneCharacter), chat, wire)
-        .await
-        .unwrap();
+    let mut server =
+        SocialServer::bind_with_wire(&cfg, &cert.tls, Arc::new(OneCharacter), chat, wire)
+            .await
+            .unwrap();
+    if let Some(windows) = windows {
+        server.open_recovery(windows);
+    }
+    if let Some(tickets) = tickets {
+        server.open_tickets(tickets);
+    }
+    let reports = server.take_reports().unwrap();
+    assert!(
+        server.take_reports().is_none(),
+        "only the first call gets them"
+    );
     let first = |service| server.local_addrs(service)[0];
     let (chat_auction, clan, subevent, game_events) = (
         first(Service::ChatAuction),
@@ -527,6 +599,7 @@ async fn start_full(
     let companions = server.companions();
     let clans = server.clans();
     let market = server.market();
+    let sessions = server.sessions();
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::spawn(server.run(async move {
         let _ = stopped.await;
@@ -539,10 +612,12 @@ async fn start_full(
         game_events,
         presence,
         notices,
+        reports,
         mutes,
         companions,
         clans,
         market,
+        sessions,
         _stop: stop,
     }
 }

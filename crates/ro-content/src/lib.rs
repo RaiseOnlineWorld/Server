@@ -47,6 +47,7 @@ mod mount;
 pub mod navmesh;
 mod npc;
 mod npc_stat;
+pub mod overrides;
 mod pet;
 pub mod placement;
 mod premium;
@@ -133,7 +134,7 @@ pub use item_service::{
 };
 pub use king_title::{KingTitle, KingTitleId, KingTitleProblem, KingTitleTable};
 pub use level_rule::LevelRuleTable;
-pub use load::load_content;
+pub use load::{load_content, load_content_in};
 pub use magic::{
     CastRange, EffectSlot, MagicBase, MagicDef, MagicId, MagicServerSetting, MagicSpeedEffect,
     MagicTable, MissingEffectRow, RawCastTime, RawItemGroup, RawSuccessRate,
@@ -175,7 +176,7 @@ pub use shop::{SellingGroupId, ShopList, ShopTable, TEST_SHOP};
 pub use sign_in::{SignInEvent, SignInProblem, SignInReward, SignInTable};
 pub use skill_actor::{ActorShape, blueprint_shape};
 pub use skill_area::{SkillArea, SkillAreaProblem, SkillAreaRegion, SkillAreaTable, SkillRuleList};
-pub use snapshot::ContentHandle;
+pub use snapshot::{ContentHandle, ReplaceRefused};
 pub use spawn::{
     ClassVerdict, NamedSlot, SpawnEntryDef, SpawnGroupRef, SpawnLocationDef, SpawnPointDef,
     SpawnPointId, SpawnTable, SpawnerClass,
@@ -326,6 +327,11 @@ pub struct Content {
     /// grids of `data/zones/<build>/`, which the server's boot reads into it
     /// ([`GroundGrids::load_dir`]); empty after [`load_content`] (no ground data).
     pub ground: GroundGrids,
+    /// What the load made of the values GMs edited ([`overrides`]): those in force and those set aside.
+    pub edits: overrides::ApplyReport,
+    /// The skill and trigger rows that a GM ever edited, as they are in force: what the clients are told
+    /// ([`overrides::window`]).
+    pub client_rows: Vec<std::sync::Arc<overrides::window::WindowRow>>,
 }
 
 impl Content {
@@ -610,6 +616,13 @@ pub enum ContentError {
     /// The database failed (connection, query, transaction).
     #[error("content database error: {0}")]
     Db(#[from] sqlx::Error),
+    /// The same, below a repository.
+    #[error("content database error: {0}")]
+    Repository(#[from] ro_db::DbError),
+    /// [`load_content_in`] was asked to read in a transaction that sees every commit of others between two
+    /// statements: the content could be half old and half new.
+    #[error("the content is loaded in a transaction of isolation {0}, expected repeatable read")]
+    Isolation(String),
     /// `content.build_info` has no row: nothing was imported.
     #[error("no content imported (content.build_info is empty)")]
     NotImported,
@@ -801,6 +814,13 @@ pub enum ContentError {
         /// What is wrong.
         problem: GateProblem,
     },
+}
+
+impl ContentError {
+    /// The database failed; nothing is said about the content.
+    pub const fn is_of_the_database(&self) -> bool {
+        matches!(self, Self::Db(_) | Self::Repository(_))
+    }
 }
 
 /// The offending value of [`ContentError::InvalidValue`].

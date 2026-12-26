@@ -9,6 +9,7 @@ use sqlx::{PgConnection, Postgres, Transaction};
 use crate::character::{ClassTable, LinearColor};
 use crate::character_new::check_start_templates;
 use crate::drop::check_references;
+use crate::overrides::{ApplyReport, OverrideLayer};
 use crate::shop::check_sell_back;
 use crate::zone::ZoneTable;
 use crate::{Content, ContentError, InvalidValue, ValueStatus};
@@ -23,6 +24,7 @@ mod clan_building;
 mod clan_cape;
 mod deathmatch;
 mod drops;
+mod edits;
 mod event;
 mod fishing;
 mod gathering;
@@ -61,27 +63,54 @@ use world::{read_channel_rules, read_gates, read_zones};
 /// Loads all content in one `REPEATABLE READ`, read-only transaction. Fails if nothing was imported,
 /// if a value lies outside its enum or status set, if a class start names a zone that
 /// `content.zone_definition` does not hold, or if a start-template row breaks a rule of its table
-/// document (K101).
+/// document (K101). The values GMs edited lie over the imported ones; one that breaks a rule is set aside
+/// and named in [`Content::edits`], and never fails the load.
 pub async fn load_content(pool: &PgPool) -> Result<Content, ContentError> {
     let mut tx: Transaction<'_, Postgres> = pool.begin().await?;
     // runtime: transaction control (K81)
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         .execute(&mut *tx)
         .await?;
-    let content = read_all(&mut tx).await?;
+    let content = edits::read_with_edits(&mut tx).await?;
     tx.commit().await?;
     Ok(content)
 }
 
-async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
+/// [`load_content`] inside a transaction the caller has open, with everything that transaction wrote and
+/// has not committed: a GM's edit is written, loaded as at a start, and committed only if that load
+/// succeeds and [`Content::edits`] sets nothing aside (Phase 8 Task 22c, [`crate::overrides`]). The transaction is neither ended nor made read-only.
+///
+/// # Errors
+/// As [`load_content`]; [`ContentError::Isolation`] for a transaction below `REPEATABLE READ`. After a
+/// database error the transaction can only be rolled back.
+pub async fn load_content_in(conn: &mut PgConnection) -> Result<Content, ContentError> {
+    // runtime: a setting of the session (K81)
+    let isolation: String = sqlx::query_scalar("SHOW transaction_isolation")
+        .fetch_one(&mut *conn)
+        .await?;
+    if !matches!(isolation.as_str(), "repeatable read" | "serializable") {
+        return Err(ContentError::Isolation(isolation));
+    }
+    edits::read_with_edits(conn).await
+}
+
+fn is_database_fault(error: &ContentError) -> bool {
+    error.is_of_the_database()
+}
+
+/// One pass over every table, with the edits of `layer` over the rows.
+async fn read_over(
+    conn: &mut PgConnection,
+    layer: &mut OverrideLayer<'_>,
+) -> Result<Content, ContentError> {
     let build = read_build(conn).await?;
     let zones = read_zones(conn)
         .await?
         .with_closed(zone_entry::read_closed_zones(conn).await?);
     let gates = read_gates(conn, &zones).await?;
     let premiums = read_premiums(conn).await?;
-    let (magic, magic_triggers, skill_tree) = magic::read_magic(conn).await?;
-    let items = read_items(conn).await?;
+    let (magic, magic_triggers, skill_tree) = magic::read_magic(conn, layer).await?;
+    let items = read_items(conn, layer).await?;
     let upgrades = upgrade::read_upgrades(conn, &items).await?;
     let npcs = read_npcs(conn).await?;
     let quests = quest::read_quests(conn, &items, &npcs).await?;
@@ -106,7 +135,7 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         professions: profession::read_professions(conn).await?,
         fishing: fishing::read_fishing(conn).await?,
         gathering: gathering::read_gathering(conn).await?,
-        shops: read_shops(conn, premiums.highest_sell_percent()).await?,
+        shops: read_shops(conn, premiums.highest_sell_percent(), layer).await?,
         drops: read_drops(conn).await?,
         drop_limits: read_drop_limits(conn).await?,
         chests: read_chests(conn).await?,
@@ -119,7 +148,7 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         magic_triggers,
         trigger_pools: magic::read_trigger_pools(conn).await?,
         skill_tree,
-        npc_stats: npc_stat::read_npc_stats(conn).await?,
+        npc_stats: npc_stat::read_npc_stats(conn, layer).await?,
         swing_skills: swing_skill::read_swing_skills(conn).await?,
         spawns: spawn::read_spawns(conn).await?,
         ai: ai::read_ai_profiles(conn).await?,
@@ -127,7 +156,7 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         event_settings,
         class_reduce: mechanic::read_class_reduce(conn).await?,
         bonus_limits: mechanic::read_bonus_limits(conn).await?,
-        set_bonuses: gear::read_set_bonuses(conn).await?,
+        set_bonuses: gear::read_set_bonuses(conn, layer).await?,
         rune_scores: gear::read_rune_scores(conn).await?,
         runes: rune::read_runes(conn).await?,
         title_bonuses: gear::read_title_bonuses(conn).await?,
@@ -150,6 +179,8 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         build,
         // The grids are files, not tables: the server's boot reads them (Phase 4 Task 4b).
         ground: crate::GroundGrids::new(),
+        edits: ApplyReport::default(),
+        client_rows: Vec::new(),
     };
     let quest_items = gathered_quest_items(&content);
     content.gathering.set_quest_items(quest_items);

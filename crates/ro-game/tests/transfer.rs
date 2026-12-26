@@ -43,10 +43,18 @@ use tokio::sync::{mpsc, watch};
 
 #[path = "transfer/channels.rs"]
 mod channels;
+#[path = "transfer/gm_session.rs"]
+mod gm_session;
 #[path = "transfer/identity.rs"]
 mod identity;
+#[path = "transfer/ledger.rs"]
+mod ledger;
+#[path = "transfer/outage.rs"]
+mod outage;
 #[path = "transfer/punished.rs"]
 mod punished;
+#[path = "transfer/side_reports.rs"]
+mod side_reports;
 #[path = "transfer/stay.rs"]
 mod stay;
 #[path = "transfer/teleport.rs"]
@@ -435,6 +443,7 @@ impl Fixture {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                hides_equipment_info: None,
                 points: None,
                 quests: ro_db::QuestSave::default(),
                 settled_rewards: Vec::new(),
@@ -518,6 +527,7 @@ impl Fixture {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                hides_equipment_info: None,
                 points: None,
                 quests: ro_db::QuestSave::default(),
                 settled_rewards: Vec::new(),

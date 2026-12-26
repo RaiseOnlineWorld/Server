@@ -34,8 +34,8 @@ fn coordinate(text: &str, axis: &str) -> Result<f32, String> {
 /// the usage, and the audit line carries its length only.
 pub(super) fn reads_number(route: &str, index: usize) -> bool {
     match route {
-        // `kick <character>`, `inventory <character>`.
-        "kick" | "inventory" => index < 1,
+        // `kick <character>`, `inventory <character>`, `cheat_move <character> <fly|ghost|walk>`.
+        "kick" | "inventory" | "cheat_move" => index < 1,
         // `channel <character> <channel>`, `summon <character> <to-character>`,
         // `speed_limit_override <character> <cm/s or off>`, `kill <character> [npc actor id]`,
         // `level <character> <level>`, `class <character> <class>`, `gold <character> <amount>`,
@@ -48,6 +48,7 @@ pub(super) fn reads_number(route: &str, index: usize) -> bool {
         | "level"
         | "class"
         | "gold"
+        | "captcha"
         | "inspect" => index < 2,
         // `give_item <character> <item> [count]`, `premium_give <character> <kind> <hours>`.
         "give_item" | "premium_give" => index < 3,
@@ -56,6 +57,8 @@ pub(super) fn reads_number(route: &str, index: usize) -> bool {
         "premium_complete" | "premium_switch" | "premium_remove" => index < 2,
         // `teleport <character> <x> <y> <z> [zone]`.
         "teleport" => index < 5,
+        // `debug_call <character> <call> <repeat> [up to three parameters]`.
+        "debug_call" => index < 6,
         // `spawn <character> <npc> [count] [x y z]`.
         "spawn" => index < 6,
         // `punish <gm login> <account or character> <id> <kind> <minutes>`, `pardon <gm login> <id>`.
@@ -246,6 +249,48 @@ pub fn parse_level(args: &[String]) -> Result<GmCommand, String> {
     Ok(GmCommand::SetLevel {
         character: character(c)?,
         level: number(level, "a level")?,
+    })
+}
+
+/// `captcha <character> <kind>`: 1 selling, 2 macro reported, 3 upgrades, 4 native objects, 5 key presses.
+pub fn parse_captcha(args: &[String]) -> Result<GmCommand, String> {
+    let [c, kind] = args else {
+        return Err("usage: captcha <character> <kind 1 to 5>".to_owned());
+    };
+    let raw: u8 = number(kind, "a captcha kind")?;
+    Ok(GmCommand::Captcha {
+        character: character(c)?,
+        kind: ro_game::captcha::kind(raw)
+            .ok_or_else(|| format!("`{raw}` is no captcha kind (1 to 5)"))?,
+    })
+}
+
+/// `cheat_move <character> <fly|ghost|walk>` (Phase 8 Task 21): the engine's cheat move on the own pawn of a
+/// full GM ([`ro_game::gm::CheatMove`]).
+pub fn parse_cheat_move(args: &[String]) -> Result<GmCommand, String> {
+    let [c, mode] = args else {
+        return Err("usage: cheat_move <character> <fly|ghost|walk>".to_owned());
+    };
+    Ok(GmCommand::CheatMove {
+        character: character(c)?,
+        mode: ro_game::gm::CheatMove::parse(mode)
+            .ok_or_else(|| "the mode is fly, ghost or walk".to_owned())?,
+    })
+}
+
+/// `debug_call <character> <call 1-9> <repeat> [parameters]` (development only, K278): `repeat` sends of
+/// the call the RE answer numbers `call` to the GM's own client ([`ro_game::gm::debug_call`]).
+pub fn parse_debug_call(args: &[String]) -> Result<GmCommand, String> {
+    let [c, call, repeat, params @ ..] = args else {
+        return Err(
+            "usage: debug_call <character> <call 1-9> <repeat 1-10> [parameters]".to_owned(),
+        );
+    };
+    let which: u8 = number(call, "a call number")?;
+    Ok(GmCommand::DebugCall {
+        character: character(c)?,
+        call: ro_game::gm::DebugCall::parse(which, params)?,
+        repeat: number(repeat, "a repeat count")?,
     })
 }
 

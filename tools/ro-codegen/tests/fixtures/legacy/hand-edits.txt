@@ -6758,9 +6758,759 @@ udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreeAlanSkill" "s2c"]/params["Trin
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreeAlanSkill" "s2c"]/params["Tringer Anim"] | note | 1bfc855b4
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreeAlanSkill" "s2c"]/params["Tringer Anim"] | status | 1bfc855b4
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreeAlanSkill" "s2c"]/params["Tringer Anim"] | value_source | 1bfc855b4
+# commit 7fadedf2: Phase 8 Task 24, the three values of Client_GetServerTime (guessed from their names)
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDate"] | meaning | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDate"] | note | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDate"] | status | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDate"] | unit | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDate"] | value_source | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDateUTC"] | meaning | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDateUTC"] | note | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDateUTC"] | status | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDateUTC"] | unit | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalDateUTC"] | value_source | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalUnixTime"] | meaning | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalUnixTime"] | note | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalUnixTime"] | range | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalUnixTime"] | status | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalUnixTime"] | unit | 7fadedf2
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerTime" "s2c"]/params["GameGlobalUnixTime"] | value_source | 7fadedf2
+# commit 5f6f14dc: Phase 8 Task 20, the parameters of the captcha and of a player's report
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ForceCaptchaReason" "s2c"]/params["DataType"] | meaning | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ForceCaptchaReason" "s2c"]/params["DataType"] | value_source | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ForceCaptchaReason" "s2c"]/params["TerminationInterval"] | meaning | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ForceCaptchaReason" "s2c"]/params["TerminationInterval"] | note | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ForceCaptchaReason" "s2c"]/params["TerminationInterval"] | status | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ForceCaptchaReason" "s2c"]/params["TerminationInterval"] | unit | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ForceCaptchaReason" "s2c"]/params["TerminationInterval"] | value_source | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerReportingPlayer" "c2s"]/params["ReporterId"] | meaning | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerReportingPlayer" "c2s"]/params["ReporterId"] | note | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerReportingPlayer" "c2s"]/params["ReporterId"] | status | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerReportingPlayer" "c2s"]/params["ReporterId"] | value_source | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerReportingPlayer" "c2s"]/params["TargetPlayerCharacter"] | meaning | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerReportingPlayer" "c2s"]/params["TargetPlayerCharacter"] | value_source | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_ResponseCpt" "c2s"]/params["CaptchaType"] | meaning | 5f6f14dc
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_ResponseCpt" "c2s"]/params["CaptchaType"] | value_source | 5f6f14dc
+# commit 7a408fee: Phase 8 Task 22, the item, set, drop, skill and trigger pages of the GM window: the row structs by docs/data/mapping, KMONSTERITEMTABLE by the captured page, and the parameters
+udp/structs.toml | /struct["KMONSTERITEMTABLE"]/fields["sIndex"] | meaning | 7a408fee
+udp/structs.toml | /struct["KMONSTERITEMTABLE"]/fields["sIndex"] | value_source | 7a408fee
+udp/structs.toml | /struct["KMONSTERITEMTABLE"]/fields["iItem"] | meaning | 7a408fee
+udp/structs.toml | /struct["KMONSTERITEMTABLE"]/fields["iItem"] | value_source | 7a408fee
+udp/structs.toml | /struct["KMONSTERITEMTABLE"]/fields["sPercent"] | meaning | 7a408fee
+udp/structs.toml | /struct["KMONSTERITEMTABLE"]/fields["sPercent"] | value_source | 7a408fee
+udp/structs.toml | /struct["KMONSTERITEMTABLE"]/fields["RuinType"] | meaning | 7a408fee
+udp/structs.toml | /struct["KMONSTERITEMTABLE"]/fields["RuinType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["MagicIcon"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["MagicIcon"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["EnName"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["EnName"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["KrName"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["KrName"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Description"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Description"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["BeforeAction"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["BeforeAction"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["TargetAction"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["TargetAction"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["SelfEffect"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["SelfEffect"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["FlyingEffect"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["FlyingEffect"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["TargetEffect"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["TargetEffect"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Moral"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Moral"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["SkillLevel"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["SkillLevel"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Skill"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Skill"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Msp"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Msp"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["hp"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["hp"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["ItemGroup"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["ItemGroup"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["UseItem"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["UseItem"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["RegItem"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["RegItem"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["CastTime"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["CastTime"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["ReCastTime"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["ReCastTime"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["SuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["SuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Type1"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Type1"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Type2"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Type2"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Range"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Range"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Etc"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["Etc"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["UseStanding"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["UseStanding"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["mStamina"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["mStamina"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["AnimBreakSuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TABLE"]/fields["AnimBreakSuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["BaseNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["BaseNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["BaseType"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["BaseType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["NeedChargeCount"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["NeedChargeCount"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ChargeCooldown"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ChargeCooldown"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ResetChargeAfterDead"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ResetChargeAfterDead"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ChargeType"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ChargeType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["TriggerSuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["TriggerSuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ExecuteType"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ExecuteType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ExecuteMagicNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ExecuteMagicNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ChargeLifeTime"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TRIGGER"]/fields["ChargeLifeTime"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["TypeValue"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["TypeValue"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["Hitrate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["Hitrate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["hit"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["hit"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["Delay"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["Delay"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["AddDamage"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["AddDamage"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["ComboCount"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["ComboCount"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["ComboDamage"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["ComboDamage"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["ComboType"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["ComboType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["Range"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["Range"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForWarriors"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForWarriors"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForRogues"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForRogues"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForMages"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForMages"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForPriests"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForPriests"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForKurians"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForKurians"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForPriestAttacker"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sHitForPriestAttacker"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForWarriors"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForWarriors"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForRogues"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForRogues"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForMages"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForMages"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForPriests"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForPriests"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForKurians"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForKurians"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForPriestAttacker"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE1"]/fields["sAddForPriestAttacker"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["SkillId"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["SkillId"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["skillType"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["skillType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["lifreTime"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["lifreTime"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["radious"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE18"]/fields["radious"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["HitType"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["HitType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["Hitrate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["Hitrate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["AddDamage"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["AddDamage"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["AddRange"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["AddRange"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["NeedArrow"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["NeedArrow"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamageWarriors"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamageWarriors"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamageRogues"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamageRogues"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamageMages"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamageMages"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamagePriests"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamagePriests"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamageKurians"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE2"]/fields["sAddDamageKurians"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["DirectType"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["DirectType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["Angle"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["Angle"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["FirstDamage"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["FirstDamage"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["EndDamage"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["EndDamage"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["TimeDamage"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["TimeDamage"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["Radius"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["Radius"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["Duration"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["Duration"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["Attribute"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE3"]/fields["Attribute"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["BuffType"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["BuffType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Radius"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Radius"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Duration"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Duration"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["AttackSpeed"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["AttackSpeed"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Speed"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Speed"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Ac"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Ac"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["ACPct"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["ACPct"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["attack"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["attack"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MagicAttack"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MagicAttack"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MaxHp"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MaxHp"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MaxHPPct"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MaxHPPct"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MaxMP"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MaxMP"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MaxMPPct"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MaxMPPct"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Hitrate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Hitrate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["AvoidRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["AvoidRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["str"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["str"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Sta"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Sta"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["dex"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["dex"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Intel"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Intel"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Cha"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["Cha"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["FireR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["FireR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["ColdR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["ColdR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["LightningR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["LightningR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MagicR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["MagicR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["DiseaseR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["DiseaseR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["PoisonR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["PoisonR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["ExpPct"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["ExpPct"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialAmount"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialAmount"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialWarriorAmount"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialWarriorAmount"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialRogueAmount"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialRogueAmount"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialMageAmount"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialMageAmount"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialPriestAmount"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialPriestAmount"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialPriestAttackerAmount"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE4"]/fields["SpecialPriestAttackerAmount"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE5"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE5"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE5"]/fields["TypeValue"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE5"]/fields["TypeValue"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE5"]/fields["ExpRecover"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE5"]/fields["ExpRecover"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE5"]/fields["NeedStone"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE5"]/fields["NeedStone"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Name"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Name"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Description"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Description"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Size"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Size"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TransformID"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TransformID"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Duration"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Duration"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["MaxHp"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["MaxHp"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["MaxMP"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["MaxMP"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Speed"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Speed"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["AttackSpeed"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["AttackSpeed"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalHit"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalHit"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalAc"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalAc"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalHitRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalHitRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalEvasionRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalEvasionRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalFireR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalFireR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalColdR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalColdR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalLightningR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalLightningR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalMagicR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalMagicR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalDiseaseR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalDiseaseR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalPoisonR"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["TotalPoisonR"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Class"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Class"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["UserSkillUse"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["UserSkillUse"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["NeedItem"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["NeedItem"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["SkillSuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["SkillSuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["MonsterFriendly"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["MonsterFriendly"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Nation"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE6"]/fields["Nation"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["nIndex"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["nIndex"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["strName"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["strName"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["strNote"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["strNote"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byValidGroup"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byValidGroup"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byNatoinChange"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byNatoinChange"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["shMonsterNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["shMonsterNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byTargetChange"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byTargetChange"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byStateChange"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byStateChange"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byRadius"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byRadius"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["shHitrate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["shHitrate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["shDuration"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["shDuration"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["shDamage"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["shDamage"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byVisoin"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["byVisoin"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["nNeedItem"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE7"]/fields["nNeedItem"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["Name"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["Name"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["Description"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["Description"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["Target"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["Target"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["Radius"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["Radius"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["WarpType"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["WarpType"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["ExpRecover"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["ExpRecover"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["KickDistance"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE8"]/fields["KickDistance"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["iNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["iNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Name"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Name"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Description"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Description"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["ValidGroup"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["ValidGroup"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["NationChange"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["NationChange"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["MonsterNum"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["MonsterNum"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["TargetChange"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["TargetChange"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["StateChange"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["StateChange"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Radius"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Radius"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Hitrate"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Hitrate"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Duration"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Duration"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["AddDamage"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["AddDamage"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Vision"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["Vision"] | value_source | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["NeedItem"] | meaning | 7a408fee
+udp/structs.toml | /struct["MAGIC_TYPE9"]/fields["NeedItem"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["SetIndex"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["SetIndex"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["SetRealID"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["SetRealID"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["SetName"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["SetName"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["HPBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["HPBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["StrengthBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["StrengthBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["StaminaBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["StaminaBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["DexterityBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["DexterityBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IntelBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IntelBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CharismaBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CharismaBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FlameResistance"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FlameResistance"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GlacierResistance"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GlacierResistance"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["LightningResistance"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["LightningResistance"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["PoisonResistance"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["PoisonResistance"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MagicResistance"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MagicResistance"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CurseResistance"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CurseResistance"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["XPBonusPercent"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["XPBonusPercent"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CoinBonusPercent"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CoinBonusPercent"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["APBonusPercent"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["APBonusPercent"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["APBonusClassType"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["APBonusClassType"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["APBonusClassPercent"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["APBonusClassPercent"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ACBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ACBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ACBonusClassType"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ACBonusClassType"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ACBonusClassPercent"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ACBonusClassPercent"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MaxWeightBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MaxWeightBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["NPBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["NPBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAp1"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAp1"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyApBonus1"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyApBonus1"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAp2"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAp2"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyApBonus2"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyApBonus2"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAp3"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAp3"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyApBonus3"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyApBonus3"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAp4"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAp4"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyApBonus4"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyApBonus4"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAc1"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAc1"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAcBonus1"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAcBonus1"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAc2"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAc2"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAcBonus2"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAcBonus2"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAc3"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAc3"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAcBonus3"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAcBonus3"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAc4"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAc4"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAcBonus4"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAcBonus4"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAllApBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAllApBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAllACBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyAllACBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyBossApBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyBossApBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyBossACBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["FamilyBossACBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["WarriorApBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["WarriorApBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["WarriorACBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["WarriorACBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["RougueApBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["RougueApBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["RougueACBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["RougueACBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MageApBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MageApBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MageACBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MageACBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["PrestApBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["PrestApBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["PrestACBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["PrestACBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["HPDrainBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["HPDrainBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPDrainBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPDrainBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPDamageBonus"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPDamageBonus"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncDropRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncDropRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncSpeedDebuffRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncSpeedDebuffRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["DecSpeedDebuffRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["DecSpeedDebuffRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPRegenValue"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPRegenValue"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPPotionRecoverySuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPPotionRecoverySuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPPotionRecovery"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPPotionRecovery"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPRegenValue"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPRegenValue"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPPotionRecoverySuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPPotionRecoverySuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPPotionRecovery"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPPotionRecovery"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncDamageSuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncDamageSuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncDamageRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncDamageRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMountSpeed"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMountSpeed"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPRegenSuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPRegenSuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPRegenRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncHPRegenRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPRegenSuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPRegenSuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPRegenRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncMPRegenRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncUpgradeRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncUpgradeRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncRewindableUpgradeRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncRewindableUpgradeRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncDungeonMonsterDamageRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncDungeonMonsterDamageRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncreaseXPPartyMemberRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["IncreaseXPPartyMemberRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["TriggerExtrasID"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["TriggerExtrasID"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["UseSkillHP10"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["UseSkillHP10"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["UseSkillHP20"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["UseSkillHP20"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReceiveDamageSkillMonster"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReceiveDamageSkillMonster"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReceiveDamageSuccessRateMonster"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReceiveDamageSuccessRateMonster"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReceiveDamageSkillPlayer"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReceiveDamageSkillPlayer"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReceiveDamageSuccessRatePlayer"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReceiveDamageSuccessRatePlayer"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CauseDamageSkillMonster"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CauseDamageSkillMonster"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CauseDamageSuccessRateMonster"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CauseDamageSuccessRateMonster"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CauseDamageSkillPlayer"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CauseDamageSkillPlayer"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CauseDamageSuccessRatePlayer"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CauseDamageSuccessRatePlayer"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["UseAutomaticAntiDefSkill"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["UseAutomaticAntiDefSkill"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReduceDebuffDurationPct"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["ReduceDebuffDurationPct"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["HPLeechSuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["HPLeechSuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPLeechSuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPLeechSuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPBurnSuccessRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["MPBurnSuccessRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GatheringBonusGroup"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GatheringBonusGroup"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GatheringBonusRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GatheringBonusRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GatheringDoubleDropRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GatheringDoubleDropRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GatheringDoubleXPRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["GatheringDoubleXPRate"] | value_source | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CraftingDoubleXPRate"] | meaning | 7a408fee
+udp/structs.toml | /struct["SET_ITEMS"]/fields["CraftingDoubleXPRate"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetItemDataOnServer" "s2c"]/params["IsFounded"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetItemDataOnServer" "s2c"]/params["IsFounded"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetItemDataOnServer" "s2c"]/params["NewItemTable"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetItemDataOnServer" "s2c"]/params["NewItemTable"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetItemDropInfoOnServer" "s2c"]/params["IsFounded"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetItemDropInfoOnServer" "s2c"]/params["IsFounded"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetItemDropInfoOnServer" "s2c"]/params["MonsterItemTable"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetItemDropInfoOnServer" "s2c"]/params["MonsterItemTable"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSetItemDataOnServer" "s2c"]/params["IsFounded"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSetItemDataOnServer" "s2c"]/params["IsFounded"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSetItemDataOnServer" "s2c"]/params["NewSetItemTable"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSetItemDataOnServer" "s2c"]/params["NewSetItemTable"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSetItemDataOnServer" "s2c"]/params["IsSetExtra"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSetItemDataOnServer" "s2c"]/params["IsSetExtra"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateMagicTrigger" "s2c"]/params["pMagicTrigger"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateMagicTrigger" "s2c"]/params["pMagicTrigger"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillMain" "s2c"]/params["pSkillInfo"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillMain" "s2c"]/params["pSkillInfo"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType1" "s2c"]/params["pType1Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType1" "s2c"]/params["pType1Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType18" "s2c"]/params["pType18Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType18" "s2c"]/params["pType18Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType2" "s2c"]/params["pType2Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType2" "s2c"]/params["pType2Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType3" "s2c"]/params["pType3Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType3" "s2c"]/params["pType3Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType4" "s2c"]/params["pType4Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType4" "s2c"]/params["pType4Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType5" "s2c"]/params["pType5Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType5" "s2c"]/params["pType5Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType7" "s2c"]/params["pType7Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType7" "s2c"]/params["pType7Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType8" "s2c"]/params["pType8Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType8" "s2c"]/params["pType8Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType9" "s2c"]/params["pType9Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType9" "s2c"]/params["pType9Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetItemDataOnServer" "c2s"]/params["ItemId"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetItemDataOnServer" "c2s"]/params["ItemId"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetItemDropInfoOnServer" "c2s"]/params["sIndex"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetItemDropInfoOnServer" "c2s"]/params["sIndex"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetSetItemDataOnServer" "c2s"]/params["SetIndex"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetSetItemDataOnServer" "c2s"]/params["SetIndex"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetSetItemDataOnServer" "c2s"]/params["IsSetExtra"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetSetItemDataOnServer" "c2s"]/params["IsSetExtra"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDataOnServer" "c2s"]/params["NewItemTable"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDataOnServer" "c2s"]/params["NewItemTable"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["sIndex"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["sIndex"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetSetItemDataOnServer" "c2s"]/params["NewSetItemTable"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetSetItemDataOnServer" "c2s"]/params["NewSetItemTable"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetSetItemDataOnServer" "c2s"]/params["IsSetExtra"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetSetItemDataOnServer" "c2s"]/params["IsSetExtra"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateMagicTrigger" "c2s"]/params["pMagicTrigger"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateMagicTrigger" "c2s"]/params["pMagicTrigger"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillMain" "c2s"]/params["pSkillInfo"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillMain" "c2s"]/params["pSkillInfo"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType1" "c2s"]/params["pType1Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType1" "c2s"]/params["pType1Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType18" "c2s"]/params["pType18Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType18" "c2s"]/params["pType18Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType2" "c2s"]/params["pType2Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType2" "c2s"]/params["pType2Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType3" "c2s"]/params["pType3Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType3" "c2s"]/params["pType3Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType4" "c2s"]/params["pType4Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType4" "c2s"]/params["pType4Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType5" "c2s"]/params["pType5Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType5" "c2s"]/params["pType5Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType7" "c2s"]/params["pType7Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType7" "c2s"]/params["pType7Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType8" "c2s"]/params["pType8Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType8" "c2s"]/params["pType8Info"] | value_source | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType9" "c2s"]/params["pType9Info"] | meaning | 7a408fee
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType9" "c2s"]/params["pType9Info"] | value_source | 7a408fee
+# commit 73da300d: Phase 8 Task 19, the jail: JailEscape, Client_UpdatePunishment and PunishmentDetails by RE8-18, P6-R6 and character_punishment.md
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "JailEscape" "c2s"]/params["EscapeObje"] | meaning | 73da300d
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "JailEscape" "c2s"]/params["EscapeObje"] | value_source | 73da300d
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentType"] | meaning | 73da300d
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentType"] | value_source | 73da300d
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentDetails"] | meaning | 73da300d
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentDetails"] | value_source | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentGroup"] | meaning | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentGroup"] | value_source | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentType"] | meaning | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentType"] | value_source | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentStartAt"] | meaning | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentStartAt"] | value_source | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentEndAt"] | meaning | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentEndAt"] | value_source | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["AffectIP"] | meaning | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["AffectIP"] | value_source | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["AffectHardware"] | meaning | 73da300d
+udp/structs.toml | /struct["PunishmentDetails"]/fields["AffectHardware"] | value_source | 73da300d
 tcp/opcodes/character.toml | /opcode["player_change_mount" 0x33] | status | 8e7dee73c
 tcp/opcodes/character.toml | /opcode["player_change_mount" 0x33]/sub_opcodes["player_change_mount" "s2c"] | status | 8e7dee73c
 tcp/opcodes/combat.toml | /opcode["magic_attack_arrow" 0x21]/sub_opcodes["server_player_magic_attack_arrow_targeted" 0x01 "c2s"] | status | 8e7dee73c
+# commit c17f0fe1: Phase 8 Task 19, the GM client's claim (E106F975E) and the quit answer B9C2B9E: sources and the claim's meaning
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "B9C2B9E" "s2c"] | source | c17f0fe1
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "E106F975E" "c2s"] | source | c17f0fe1
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "E106F975E" "c2s"]/params["ClientIsGM?"] | meaning | c17f0fe1
+# commit 196e4f40: K312, the three fields of CreateNftCharter by P9-002 (RE live batch 1)
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "CreateNftCharter" "c2s"]/params["PlayerID"] | meaning | 196e4f40
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "CreateNftCharter" "c2s"]/params["ProtectionPassword"] | meaning | 196e4f40
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "CreateNftCharter" "c2s"]/params["WalletAddress"] | meaning | 196e4f40
+# commit dbb0dc2d: Phase 8 Task 21, four buttons of the GM panel (quest pool test, AI kill dumps, drop test): sources and parameter meanings
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TestRandomizeQuestPool" "c2s"] | source | dbb0dc2d
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TestRandomizeQuestPool" "c2s"]/params["isAccept"] | meaning | dbb0dc2d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "DumpAIKillArr" "c2s"] | source | dbb0dc2d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "DumpCheckExistsAIKillArr" "c2s"] | source | dbb0dc2d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "DumpCheckExistsAIKillArr" "c2s"]/params["MonsterId"] | meaning | dbb0dc2d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_DropTestRequest" "c2s"] | source | dbb0dc2d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_DropTestRequest" "c2s"]/params["DamegeHigger"] | meaning | dbb0dc2d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_DropTestRequest" "c2s"]/params["TestCount"] | meaning | dbb0dc2d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_DropTestRequest" "c2s"]/params["bClearInventoryBefore"] | meaning | dbb0dc2d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_DropTestRequest" "c2s"]/params["pTarget"] | meaning | dbb0dc2d
+# commit b6081c60: Phase 8 Task 21, the rest of the GM panel (user card, authority change, typed commands): parameter meanings
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_OutputUserInfoDetails" "s2c"]/params["PlayerClass"] | meaning | b6081c60
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_OutputUserInfoDetails" "s2c"]/params["PlayerNation"] | meaning | b6081c60
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_OutputUserInfoDetails" "s2c"]/params["PlayerRace"] | meaning | b6081c60
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_OutputUserInfoDetails" "s2c"]/params["UserName"] | meaning | b6081c60
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdatePlayerAuthority" "s2c"]/params["NewAuthority"] | meaning | b6081c60
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_ExecuteServerCommand" "c2s"]/params["Command"] | meaning | b6081c60
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_ExecuteServerCommand" "c2s"]/params["Message"] | meaning | b6081c60
+# commit e40d6c12: G-P8-64 / P9-021, the three lists of Server_SetItemDropInfoOnServer are array:i32 by the RE answer (re-live-batch2 B11), with meaning, unit, range and value source
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["iItem"] | type | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["iItem"] | meaning | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["iItem"] | status | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["iItem"] | note | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["iItem"] | unit | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["iItem"] | range | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["iItem"] | value_source | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["sPercent"] | type | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["sPercent"] | meaning | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["sPercent"] | status | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["sPercent"] | note | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["sPercent"] | unit | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["sPercent"] | range | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["sPercent"] | value_source | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["RuinType"] | type | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["RuinType"] | meaning | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["RuinType"] | status | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["RuinType"] | note | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["RuinType"] | unit | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["RuinType"] | range | e40d6c12
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetItemDropInfoOnServer" "c2s"]/params["RuinType"] | value_source | e40d6c12
 
 # commit 7df7f51e: the Phase 5 join of maps-stage2b: the members of LinearColor (meaning, value source, unit, range from the refused turn-in line) and the value sources, units and ranges of the MMOPartyFrame members
 udp/structs.toml | /struct["LinearColor"]/fields["A"] | meaning | 7df7f51e
@@ -7360,6 +8110,7 @@ udp/structs.toml | /struct["USER_RANKING"]/fields["m_socketID"] | <record> | d18
 # commit 0b3917cde: Merge phase-5-ahead (946362302) into phase-6-ahead: Phase 5's green batch with the pushed Phase 4 (K306, K297, K294)
 # commit a175ec770: feat(phase-6): the clan window's member list (ServerGetGuildMemberInfo -> ClinetGetGuildMemberInfo)
 # commit 05952fe02: fix: reds of p6-fix2b (Phase 6): column comments as mapped, the 17.0.0 layer's frame kinds, fact rules, secret and sensitive marks, wire dump and enum tests after the Phase 6 records, the warehouse block judged by the Clan Bank desk; Clan Bank types verified (RE C5)
+# commit e77161f6d: K377 (2) (corrected G-P8-56-a RE, 186b24893): the CharacterName meanings, value sources and statuses of Client_CommandBan and Client_CommandUnBan (the NOTICE chat line every player gets)
 tcp/opcodes/other.toml | /opcode["party_chat_clan" 0x27]/sub_opcodes["party_set_target" 0x31 "c2s"]/fields["target_id"] | meaning | 56349f543
 tcp/opcodes/other.toml | /opcode["party_chat_clan" 0x27]/sub_opcodes["party_target_set" 0x31 "s2c"]/fields["target_id"] | meaning | 56349f543
 udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncAllPartySkillDepot" "s2c"]/params["syncPlayerId"] | meaning | 5d2f49447
@@ -7436,3 +8187,9 @@ udp/structs.toml | /struct["ClanBuffBonuses"]/fields["STRStatBonusPercent"] | me
 udp/structs.toml | /struct["ClanBuffBonuses"]/fields["STRStatBonusValue"] | meaning | 93b9f3a17
 udp/structs.toml | /struct["ClanBuffBonuses"]/fields["XPBonusPercent"] | meaning | 93b9f3a17
 udp/structs.toml | /struct["ClanBuffBonuses"]/fields["XPBonusValue"] | meaning | 93b9f3a17
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandBan" "s2c"]/params["CharacterName"] | meaning | e77161f6d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandBan" "s2c"]/params["CharacterName"] | status | e77161f6d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandBan" "s2c"]/params["CharacterName"] | value_source | e77161f6d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandUnBan" "s2c"]/params["CharacterName"] | meaning | e77161f6d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandUnBan" "s2c"]/params["CharacterName"] | status | e77161f6d
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandUnBan" "s2c"]/params["CharacterName"] | value_source | e77161f6d

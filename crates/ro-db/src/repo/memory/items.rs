@@ -12,6 +12,7 @@
 
 use std::future::Future;
 
+use jiff::Timestamp;
 use ro_util::{AccountId, CharacterId};
 
 pub(super) use super::item_ops::{slots_shared, step, store, stored};
@@ -19,11 +20,16 @@ use super::{Characters, MemCharacterRepo, locked};
 use crate::DbError;
 use crate::repo::bingo::BINGO_REFUSED;
 use crate::repo::character::{BANK_CONTAINER, CharacterItem};
-use crate::repo::economy_log::{EconomyLogEntry, EconomyLogRow, KIND_GOLD, KIND_ITEM};
+use crate::repo::economy_log::{
+    EconomyLogEntry, EconomyLogRow, KIND_GOLD, KIND_ITEM, LogCounterpart,
+};
 use crate::repo::identity::IdentityChange;
 use crate::repo::item::{
     AWAKE_REFUSED, BANK_GOLD_REFUSED, GOLD_REFUSED, ItemRepo, ItemRepoError, ItemTxnRecord,
     NO_CHARACTER, SEAL_PASSWORD_EXISTS, SERVER_PLACE,
+};
+use crate::repo::recoverable_item::{
+    RECOVERY_NOT_CLAIMABLE, RecoverableItem, RecoverableItems, RecoverableSource, RecoveryWrite,
 };
 use crate::repo::service::{BATTLE_POINTS_HELD, SERVICE_STALE, ServiceChange, StoredIdentity};
 use crate::repo::sign_in::SIGN_IN_REFUSED;
@@ -64,53 +70,64 @@ pub(super) fn gold_after(
 /// Appends the economy log rows of `txn` to `log`.
 pub(super) fn write_log(log: &mut Vec<EconomyLogRow>, txn: &ItemTxnRecord) {
     for entry in &txn.log {
-        let log_id = i64::try_from(log.len())
-            .unwrap_or(i64::MAX)
-            .saturating_add(1);
-        let mut row = EconomyLogRow {
-            log_id,
-            occurred_at: txn.occurred_at,
-            character: txn.character,
-            kind: 0,
-            reason: 0,
-            item_serial: None,
-            item_id: None,
-            amount: None,
-            gold_delta: None,
-            currency_delta: None,
-            counterpart_kind: txn.counterpart.map(|c| i16::from(c.kind)),
-            counterpart_id: txn.counterpart.and_then(|c| c.id),
-        };
-        match *entry {
-            EconomyLogEntry::Item {
-                serial,
-                item_id,
-                amount,
-                reason,
-            } => {
-                row.kind = KIND_ITEM;
-                row.reason = reason.get();
-                row.item_serial = Some(serial);
-                row.item_id = Some(item_id);
-                row.amount = Some(amount.get());
-            }
-            EconomyLogEntry::Gold { delta, reason } => {
-                row.kind = KIND_GOLD;
-                row.reason = reason.get();
-                row.gold_delta = Some(delta.get());
-            }
-            EconomyLogEntry::Currency {
-                currency,
-                delta,
-                reason,
-            } => {
-                row.kind = currency.kind();
-                row.reason = reason.get();
-                row.currency_delta = Some(delta.get());
-            }
-        }
-        log.push(row);
+        push_log_row(log, txn.character, txn.occurred_at, txn.counterpart, entry);
     }
+}
+
+/// Appends the row of one `entry` of `character` to `log`, as `economy_log::insert` writes it.
+pub(super) fn push_log_row(
+    log: &mut Vec<EconomyLogRow>,
+    character: CharacterId,
+    occurred_at: Timestamp,
+    counterpart: Option<LogCounterpart>,
+    entry: &EconomyLogEntry,
+) {
+    let log_id = i64::try_from(log.len())
+        .unwrap_or(i64::MAX)
+        .saturating_add(1);
+    let mut row = EconomyLogRow {
+        log_id,
+        occurred_at,
+        character,
+        kind: 0,
+        reason: 0,
+        item_serial: None,
+        item_id: None,
+        amount: None,
+        gold_delta: None,
+        currency_delta: None,
+        counterpart_kind: counterpart.map(|c| i16::from(c.kind)),
+        counterpart_id: counterpart.and_then(|c| c.id),
+    };
+    match *entry {
+        EconomyLogEntry::Item {
+            serial,
+            item_id,
+            amount,
+            reason,
+        } => {
+            row.kind = KIND_ITEM;
+            row.reason = reason.get();
+            row.item_serial = Some(serial);
+            row.item_id = Some(item_id);
+            row.amount = Some(amount.get());
+        }
+        EconomyLogEntry::Gold { delta, reason } => {
+            row.kind = KIND_GOLD;
+            row.reason = reason.get();
+            row.gold_delta = Some(delta.get());
+        }
+        EconomyLogEntry::Currency {
+            currency,
+            delta,
+            reason,
+        } => {
+            row.kind = currency.kind();
+            row.reason = reason.get();
+            row.currency_delta = Some(delta.get());
+        }
+    }
+    log.push(row);
 }
 
 impl MemCharacterRepo {
@@ -358,6 +375,22 @@ impl MemCharacterRepo {
             ),
             None => None,
         };
+        // K319: a claim marks an unclaimed row of the character that is not too old, as Postgres does.
+        let claimed = match &txn.recovery {
+            Some(RecoveryWrite::Claim { id, kept_after }) => Some(
+                state
+                    .recoverable
+                    .iter()
+                    .position(|(owner, row)| {
+                        *owner == txn.character
+                            && row.id == *id
+                            && row.claimed_at.is_none()
+                            && row.kept_at > *kept_after
+                    })
+                    .ok_or(ItemRepoError::Conflict(RECOVERY_NOT_CLAIMABLE))?,
+            ),
+            Some(RecoveryWrite::Keep(_)) | None => None,
+        };
         // The last check, and at once its change: an identity change checks before it changes.
         let service = txn.service.as_deref();
         match service {
@@ -450,6 +483,23 @@ impl MemCharacterRepo {
         if let (Some(gold), Some((row, _))) = (gold, state.rows.get_mut(row_index)) {
             row.gold = gold;
         }
+        if let Some((_, row)) = claimed.and_then(|index| state.recoverable.get_mut(index)) {
+            row.claimed_at = Some(txn.occurred_at);
+        }
+        if let Some(RecoveryWrite::Keep(items)) = &txn.recovery {
+            for kept in items {
+                let id = i64::try_from(state.recoverable.len())
+                    .unwrap_or(i64::MAX)
+                    .saturating_add(1);
+                let row = RecoverableItem {
+                    id,
+                    kept: kept.clone(),
+                    kept_at: txn.occurred_at,
+                    claimed_at: None,
+                };
+                state.recoverable.push((txn.character, row));
+            }
+        }
         super::rewards::write(state, txn);
         if let (Some(points), Some((row, _))) = (reward_points, state.rows.get_mut(row_index)) {
             row.action_points = points;
@@ -503,6 +553,29 @@ impl MemCharacterRepo {
         }
         write_log(&mut state.economy_log, txn);
         Ok(())
+    }
+}
+
+impl RecoverableItems for MemCharacterRepo {
+    fn kept(
+        &self,
+        character: CharacterId,
+        source: RecoverableSource,
+        kept_after: Timestamp,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<RecoverableItem>, DbError>> + Send {
+        let mut rows: Vec<RecoverableItem> = locked(&self.state)
+            .recoverable
+            .iter()
+            .filter(|(owner, row)| {
+                *owner == character && row.kept.source == source && row.kept_at > kept_after
+            })
+            .map(|(_, row)| row.clone())
+            .collect();
+        // Newest first, as Postgres orders them.
+        rows.sort_by(|a, b| b.kept_at.cmp(&a.kept_at).then(b.id.cmp(&a.id)));
+        rows.truncate(usize::try_from(limit).unwrap_or(0));
+        async move { Ok(rows) }
     }
 }
 

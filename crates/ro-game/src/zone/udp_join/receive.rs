@@ -3,7 +3,7 @@
 
 use super::{
     ActorKey, ClientRefs, GS_CLASS, PAWN_CLASS, PC_CLASS, PS_CLASS, PlayerActors, Received, Reply,
-    SessionError, Stage, UdpSession, clamp_net_speed, control_name, take_bits, violation,
+    SessionError, Stage, UdpSession, clamp_net_speed, take_bits, violation,
 };
 use crate::instance::InboundRpc;
 use crate::player::{Player, PlayerActorIds, PlayerReplicated};
@@ -12,14 +12,19 @@ use crate::violation::{Severity, ViolationKind};
 use crate::zone::world_actors::{ZoneNet, archetype, class_object, fact_class};
 use ro_net_ue::netguid::NetworkChecksum;
 use ro_net_ue::replication::{ChangeVersions, ContentObject, read_content_block_header};
-use ro_net_ue::{Bits, ChannelIndex, Incoming};
+use ro_net_ue::{Bits, ChannelIndex, ConnError, Incoming};
 use ro_protocol::enums::EGmModeType;
 use ro_protocol::facts;
 use ro_protocol::nmt::NmtMessage;
+use ro_protocol::refusal::{control_name, refused_control};
 use ro_protocol::tables::ClassInfo;
 use ro_protocol::udp;
 use ro_protocol::wire_dump::{Flow, Outcome};
 use std::time::Instant;
+
+/// Actors the server opened and a client could not build, by class, once for each connection: an error of
+/// ours, and the player misses that actor.
+const ACTOR_FAILURES: &str = "ro_actor_channel_failures_total";
 
 impl UdpSession {
     /// Apply phase: reads one datagram of the client and acts on it.
@@ -34,7 +39,18 @@ impl UdpSession {
         zone: &mut ZoneNet,
     ) -> Result<Received, SessionError> {
         let mut received = Received::default();
-        let incoming = self.conn.on_datagram(datagram, now)?;
+        let incoming = match self.conn.on_datagram(datagram, now) {
+            Ok(incoming) => incoming,
+            Err(error) => {
+                // A control message that did not decode goes to the wire log before the link
+                // closes (G-Q-64).
+                if let ConnError::ControlDecode { message, .. } = &error {
+                    let bits = message.bits();
+                    self.wire.nmt_refused(bits.len(), bits.as_bytes());
+                }
+                return Err(error.into());
+            }
+        };
         for item in incoming {
             match item {
                 Incoming::Delivered(packet) => {
@@ -125,13 +141,24 @@ impl UdpSession {
         zone: &mut ZoneNet,
         received: &mut Received,
     ) -> Result<(), SessionError> {
+        // The third dispatch point of the decided refusals (Phase 8 Task 14).
+        let refusal = refused_control(&msg);
         let outcome = match msg {
-            NmtMessage::Netspeed(_) | NmtMessage::Join(_) | NmtMessage::ActorChannelFailure(_) => {
-                Outcome::Handled
-            }
+            NmtMessage::Netspeed(_)
+            | NmtMessage::Join(_)
+            | NmtMessage::ActorChannelFailure(_)
+            | NmtMessage::Abort(_)
+            | NmtMessage::Failure(_)
+            | NmtMessage::SecurityViolation(_)
+            | NmtMessage::CloseReason(_) => Outcome::Handled,
+            _ if refusal.is_some() => Outcome::Refused,
             _ => Outcome::NotServed,
         };
         self.wire.nmt(Flow::In, &msg, outcome);
+        if let Some(refusal) = refusal {
+            received.refusals.push(refusal);
+            return Ok(());
+        }
         match (self.stage, msg) {
             (_, NmtMessage::Netspeed(netspeed)) => {
                 self.net_speed = clamp_net_speed(netspeed.rate);
@@ -143,16 +170,61 @@ impl UdpSession {
                 Severity::Low,
                 "NMT_Join after the join",
             )),
-            (_, NmtMessage::ActorChannelFailure(failure)) => tracing::warn!(
+            (_, NmtMessage::ActorChannelFailure(failure)) => {
+                self.on_actor_failure(failure.channel_index)?;
+            }
+            // The link ends; the player leaves with its final save unless a new link comes in time
+            // (`endpoint_udp/links.rs`).
+            (
+                _,
+                msg @ (NmtMessage::Abort(_)
+                | NmtMessage::Failure(_)
+                | NmtMessage::SecurityViolation(_)),
+            ) => return Err(SessionError::GivenUp(control_name(&msg))),
+            // The engine sends it right before it closes the control channel, which ends the link. Its
+            // text is the client's own and stays out of the log.
+            (_, NmtMessage::CloseReason(_)) => tracing::debug!(
                 character_id = self.character.0,
-                channel = failure.channel_index,
-                "client could not open an actor channel"
+                "the client says why it closes"
             ),
             (_, other) => tracing::debug!(
                 character_id = self.character.0,
                 message = control_name(&other),
                 "control message ignored after the login"
             ),
+        }
+        Ok(())
+    }
+
+    /// The client could not build the actor of `index` (`UControlChannel::ReceivedBunch`): without its
+    /// controller the connection is broken; any other actor is missing on its screen.
+    fn on_actor_failure(&mut self, index: i32) -> Result<(), SessionError> {
+        let failed = self
+            .channels
+            .iter()
+            .find(|(_, c)| i64::from(c.channel.get()) == i64::from(index))
+            .map(|(key, c)| (*key, c.class.name));
+        let Some((key, class)) = failed else {
+            tracing::debug!(
+                character_id = self.character.0,
+                channel = index,
+                "client names a failed channel without an actor"
+            );
+            return Ok(());
+        };
+        // Once for each class, so a client cannot fill the log or the counter.
+        if !self.failed_classes.contains(&class) {
+            self.failed_classes.push(class);
+            metrics::counter!(ACTOR_FAILURES, "class" => class).increment(1);
+            tracing::error!(
+                character_id = self.character.0,
+                class,
+                actor = key.kind(),
+                "a client could not build an actor of the server: it is missing on its screen"
+            );
+        }
+        if key == ActorKey::Controller {
+            return Err(SessionError::GivenUp("ActorChannelFailure"));
         }
         Ok(())
     }

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ro-util", "crates/ro-bitstream", "crates/ro-zlib", "crates/ro-db", "crates/ro-admin", "crates/ro-protocol", "crates/ro-net-ue", "crates/ro-net-tcp", "crates/ro-server", "crates/ro-content", "tools/ro-codegen", "tools/ro-build-diff", "tools/ro-pcap", "tools/ro-import", "tools/ro-ramtables", "tools/ro-gamedb", "crates/ro-game", "crates/ro-social", "crates/ro-login", "crates/ro-script", "tools/ro-skill-matrix"]
+members = ["crates/ro-util", "crates/ro-bitstream", "crates/ro-zlib", "crates/ro-db", "crates/ro-admin", "crates/ro-protocol", "crates/ro-net-ue", "crates/ro-net-tcp", "crates/ro-server", "crates/ro-content", "tools/ro-codegen", "tools/ro-build-diff", "tools/ro-pcap", "tools/ro-import", "tools/ro-ramtables", "tools/ro-bench", "tools/ro-gamedb", "crates/ro-game", "crates/ro-social", "crates/ro-login", "crates/ro-script", "tools/ro-skill-matrix"]
 
 [workspace.package]
 edition = "2024"
@@ -36,6 +36,12 @@ futures = "0.3"
 # aws-lc-rs provider; the certificate and key are read from the PEM files config names (K91 item 11).
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12", "logging"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12", "logging"] }
+# SMTP of the account panel's mails (ro-login, K309 (3), approved by the user): over rustls with the
+# workspace's aws-lc-rs provider and the platform's root certificates. Not `builder` (its quoted_printable
+# is 0BSD, not allowed below in deny.toml; the panel writes its plain-text mail itself), not
+# `webpki-roots` (CDLA-Permissive-2.0), not native-tls. New crates: lettre (MIT), email_address
+# (MIT OR Apache-2.0), nom 8 (MIT), async-trait (MIT OR Apache-2.0).
+lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "tokio1", "tokio1-rustls", "aws-lc-rs", "rustls-native-certs"] }
 # Socket.IO side services (ro-social, K22): the library the Phase 0 spike proved against the real client
 # (docs/phase-0/socketio-spike.md). Pinned exactly: the spike ran this version.
 socketioxide = { version = "=0.19.1", default-features = false }
@@ -120,6 +126,9 @@ zeroize = "1.9"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
 tracing-appender = "0.2"
+# The tick profile in Tracy (Phase 8 Task 8, spec §16): only `ro-bench --features tracy` uses it, no
+# release build does.
+tracing-tracy = "0.11"
 # Windows only: switches the console to virtual-terminal mode so the coloured log level shows (K95).
 # Already in the tree through tracing-subscriber.
 nu-ansi-term = "0.50"

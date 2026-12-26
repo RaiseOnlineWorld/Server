@@ -17,6 +17,90 @@ impl ro_game::world::TransferPort for TransferRecorder {
     }
 }
 
+/// G-Q-72 (Task 27 re-review R2-M-1): an issued transfer is told only over a joined UDP session.
+/// A player whose UDP link is attached but has not joined yet is neither told nor charged, and the
+/// transfer ends (its TeleportHash expires unused); once joined, the next issued transfer goes out
+/// and is charged.
+#[tokio::test]
+async fn an_issued_transfer_before_the_udp_join_is_neither_sent_nor_charged() {
+    use ro_game::persist::PersistHandle;
+    use ro_game::world::{TransferAnswer, TransferIssued};
+    let port = Arc::new(TransferRecorder::default());
+    let (persist, _jobs) = PersistHandle::unattached(std::num::NonZeroUsize::new(16).unwrap());
+    let edit_port = port.clone();
+    let mut h = Harness::with_deps(move |deps| {
+        deps.session.transfers = edit_port;
+        deps.persist = persist;
+    })
+    .await;
+    let id = h.instance.player_id(h.character).unwrap();
+    let gold = ro_util::Gold(2 * common::GATE_COST);
+    h.instance.player_mut(id).unwrap().gold = gold;
+    let gate_request = |h: &mut Harness| {
+        h.input(InstanceInput::Tcp {
+            character: h.character,
+            admission: h.admission,
+            msg: TcpMessage::GateTeleportRequest(ro_protocol::tcp::GateTeleportRequest {
+                destination_index: 0,
+                gate_guid: ro_protocol::text::AnsiString::from_bytes(
+                    common::GATE_GUID.as_bytes().to_vec(),
+                ),
+            }),
+        });
+    };
+    let issue = |h: &mut Harness| {
+        h.input(InstanceInput::Transfer(Box::new(TransferAnswer {
+            character: h.character,
+            admission: h.admission,
+            zone: ZoneId(common::LUNASKAR),
+            outcome: Ok(TransferIssued {
+                hash: ro_util::credential::TeleportHash::new(
+                    "0123ABCD-4567EF01-89ABCDEF-01234567".to_owned(),
+                ),
+                zone: ZoneId(common::LUNASKAR),
+                channel: ChannelNo::new(1).unwrap(),
+                wire_zone: ZoneId(common::LUNASKAR),
+                address: std::net::SocketAddrV4::new(Ipv4Addr::new(203, 0, 113, 42), 2000),
+            }),
+        })));
+    };
+    let sent = |h: &Harness, mark: usize| {
+        h.rpcs_since(mark)
+            .iter()
+            .filter(|(_, name, ..)| *name == "TeleportUserSucces")
+            .count()
+    };
+
+    // Attached, not joined: World is asked, its issued transfer is not told and costs nothing.
+    assert!(!h.instance.udp_session(id).unwrap().is_joined());
+    gate_request(&mut h);
+    assert_eq!(port.0.lock().unwrap().len(), 1, "World is asked");
+    assert!(h.instance.player(id).unwrap().transfer_pending());
+    let mark = h.mark();
+    issue(&mut h);
+    assert_eq!(sent(&h, mark), 0, "not told");
+    assert!(!h.instance.player(id).unwrap().transfer_pending(), "ended");
+    assert_eq!(
+        h.instance.player(id).unwrap().player.gold,
+        gold,
+        "not charged"
+    );
+    assert!(h.closed.is_empty(), "the link stays");
+
+    // Joined: the next issued transfer is told and charged (control).
+    h.join();
+    assert!(h.instance.udp_session(id).unwrap().is_joined());
+    gate_request(&mut h);
+    assert_eq!(port.0.lock().unwrap().len(), 2);
+    let mark = h.mark();
+    issue(&mut h);
+    assert_eq!(sent(&h, mark), 1, "told once");
+    assert_eq!(
+        h.instance.player(id).unwrap().player.gold,
+        ro_util::Gold(common::GATE_COST)
+    );
+}
+
 // covers: rpc:MMOPlayerState_C.TeleportUserSucces
 // covers: tcp:0x05:gate_teleport_request
 #[tokio::test]

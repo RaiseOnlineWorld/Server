@@ -4,14 +4,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use ro_db::content_stamp::content_stamp;
 use ro_util::ClientBuild;
 use sha2::{Digest, Sha256};
 
-use crate::error::ImportError;
+use crate::error::{ImportError, io_error};
 use crate::extract::{ExtractorRegistry, SharedPasses};
 use crate::mapping::{Kind, Mapping, load_mappings};
 use crate::registry::{RegistryStep, RegistrySteps};
-use crate::snapshot::{FileEntry, Snapshot};
+use crate::snapshot::{FileEntry, MANIFEST_FILE, Snapshot};
 
 /// What to import or compare.
 #[derive(Debug, Clone)]
@@ -30,12 +31,10 @@ pub struct ImportOptions {
     pub repository_root: PathBuf,
 }
 
-/// An imported table and the identity of its source files.
+/// An imported table.
 #[derive(Debug)]
 pub(crate) struct SourceTableData {
     pub mapping: Arc<Mapping>,
-    /// Over the paths and hashes of all source files of the table.
-    pub source_sha256: String,
 }
 
 /// Checked input.
@@ -43,6 +42,10 @@ pub(crate) struct SourceTableData {
 pub(crate) struct Prepared {
     /// The selected mappings of kind `imported`, by table name; never empty.
     pub tables: Vec<SourceTableData>,
+    /// The stamp of the snapshot's manifest and the mapping files this run reads, recorded for every
+    /// table it writes (`content.import_meta.source_sha256`). The server compares it with the stamp
+    /// it was built with (`ro_db::stale_imports`, data review N-2).
+    pub source_stamp: String,
     /// The mappings of all other kinds.
     pub others: Vec<Mapping>,
     pub snapshot: Arc<Snapshot>,
@@ -144,10 +147,10 @@ fn prepare_blocking(options: &ImportOptions) -> Result<Prepared, ImportError> {
 
     let registries = registry_steps(&imported, &others, &options.registries)?;
 
-    let snapshot = Snapshot::open(
-        &options.builds_dir.join(options.build.as_str()),
-        &options.build,
-    )?;
+    let build_dir = options.builds_dir.join(options.build.as_str());
+    let snapshot = Snapshot::open(&build_dir, &options.build)?;
+    let source_stamp = content_stamp(&build_dir.join(MANIFEST_FILE), &options.mapping_dir)
+        .map_err(|e| io_error(&options.mapping_dir, e))?;
     let mut to_read: BTreeMap<String, FileEntry> = BTreeMap::new();
     let mut tables = Vec::with_capacity(imported.len());
     for mapping in imported {
@@ -158,7 +161,6 @@ fn prepare_blocking(options: &ImportOptions) -> Result<Prepared, ImportError> {
             }
         }
         tables.push(SourceTableData {
-            source_sha256: combined_sha256(files.values()),
             mapping: Arc::new(mapping),
         });
         to_read.append(&mut files);
@@ -182,6 +184,7 @@ fn prepare_blocking(options: &ImportOptions) -> Result<Prepared, ImportError> {
     Ok(Prepared {
         later,
         tables,
+        source_stamp,
         others,
         snapshot: Arc::new(snapshot),
         registry: Arc::new(options.registry.clone()),

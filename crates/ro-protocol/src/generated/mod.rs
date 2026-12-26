@@ -14,6 +14,8 @@ pub mod nmt;
 #[deny(clippy::indexing_slicing)]
 pub mod packet;
 #[deny(clippy::indexing_slicing)]
+pub mod refusals;
+#[deny(clippy::indexing_slicing)]
 pub mod rpcs;
 #[deny(clippy::indexing_slicing)]
 pub mod socketio;

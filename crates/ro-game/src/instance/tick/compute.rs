@@ -3,7 +3,7 @@
 
 use crate::effect::Effect;
 use crate::instance::input::InputIndex;
-use crate::instance::{Instance, InstanceInput, LeaveReason};
+use crate::instance::{Instance, InstanceInput, LeaveReason, TickPart};
 use crate::movement::{Placement, PlacementKind, server_set_position};
 use crate::teleport::gate;
 use crate::unit::UnitRef;
@@ -26,26 +26,43 @@ impl Instance {
     ) -> crate::ai::AiTickStats {
         // A premium that ended in this tick ends before apply reads it for anything else (Phase 4
         // Task 14); the compute phase below still sees it.
+        self.mark(TickPart::Premiums);
         self.compute_premiums(out);
+        self.mark(TickPart::Helpers);
         self.compute_helpers(now, out);
+        self.mark(TickPart::Regeneration);
         // The regeneration ticks first (Task 29): their effects meet the state they were computed
         // from.
         self.compute_regen(now, out);
+        self.mark(TickPart::Requests);
         self.compute_inputs(now, out);
+        self.mark(TickPart::PlayerTimers);
         self.compute_player_timers(now, out);
+        self.mark(TickPart::Trades);
         self.compute_trades(now, out);
+        self.mark(TickPart::Spawns);
         self.compute_npcs(now, out);
+        self.mark(TickPart::Loot);
         self.compute_loot(now, out);
         self.compute_pets(now, out);
+        self.mark(TickPart::ItemExpiry);
         self.compute_item_expiry(now, out);
+        self.mark(TickPart::Magic);
         self.compute_magic(now, out);
+        self.mark(TickPart::MagicTypes);
         self.compute_magic_types(now, out);
+        self.mark(TickPart::Buffs);
         self.compute_buffs(now, out);
+        self.mark(TickPart::Ai);
         let ai_stats = self.compute_ai(now, out);
+        self.mark(TickPart::Visibility);
         self.compute_visibility(now, out);
+        self.mark(TickPart::Systems);
         for system in &self.systems {
             system.run(self, now, out);
         }
+        // Whatever follows until the persist phase is the apply phase (`probe.rs`).
+        self.mark(TickPart::Apply);
         ai_stats
     }
 
@@ -55,6 +72,7 @@ impl Instance {
             let Some(input) = input else {
                 continue;
             };
+            self.mark_request(input);
             match input {
                 InstanceInput::PlayerJoin(_) => out.push(Effect::Admit {
                     input: InputIndex::new(index),
@@ -99,6 +117,13 @@ impl Instance {
                     input: InputIndex::new(index),
                     now,
                 }),
+                // Answered at the end of the tick (`replicate`).
+                InstanceInput::LatencyProbe(_) => {}
+                // Judged at the start of the apply phase (`policy`).
+                InstanceInput::Violation { .. } | InstanceInput::SharedFault { .. } => {}
+                // Taken at the start of the apply phase (`shop`).
+                InstanceInput::TestShop { .. } => {}
+                InstanceInput::BanNotice(notice) => out.push(Effect::BanNotice(notice.clone())),
                 InstanceInput::DevSendPosition(dev) => {
                     self.compute_dev_send_position(InputIndex::new(index), dev, now, out);
                 }
@@ -120,6 +145,9 @@ impl Instance {
                     input: InputIndex::new(index),
                 }),
                 InstanceInput::ShopPurchase(_) => out.push(Effect::ShopPurchase {
+                    input: InputIndex::new(index),
+                }),
+                InstanceInput::ItemRecoveryClaim(_) => out.push(Effect::ItemRecoveryClaim {
                     input: InputIndex::new(index),
                 }),
                 // Taken by the social pass at the end of apply (`instance::social`).

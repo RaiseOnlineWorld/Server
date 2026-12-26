@@ -439,6 +439,7 @@ impl Work {
             bingo: None,
             skill_unlock: None,
             quest: None,
+            recovery: None,
         };
         write_log(&mut self.characters.economy_log, &rows);
         Ok(())

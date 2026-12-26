@@ -24,7 +24,7 @@ use ro_protocol::facts;
 use ro_protocol::http::{CharacterListEntry, CharactersResponse, Endpoint, EquippedItem, HttpBody};
 use ro_util::ZoneId;
 
-use super::{Authenticated, authenticate, request_body, success};
+use super::{Authenticated, Peer, authenticate, peer_ip, request_body, success};
 use crate::error::Refusal;
 use crate::jwt::CharacterTicketClaims;
 use crate::state::{Inner, LoginState};
@@ -49,10 +49,11 @@ fn listed_channel(row: &CharacterRow, open: &[(ZoneId, u16)]) -> u16 {
 pub(crate) async fn handle(
     State(state): State<LoginState>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Bytes, BytesRejection>,
 ) -> Response {
     let inner = state.inner();
-    let server_id = match request_body(Endpoint::Characters, body) {
+    let server_id = match request_body(inner, Endpoint::Characters, body) {
         // GET carries no body: the list of this server.
         Ok(None) => inner.server_id,
         Ok(Some(HttpBody::CharactersRequest(request))) => {
@@ -68,7 +69,7 @@ pub(crate) async fn handle(
         Ok(Some(_)) => return Refusal::BAD_REQUEST.into_response(),
         Err(refusal) => return refusal.into_response(),
     };
-    let auth = match authenticate(inner, &headers).await {
+    let auth = match authenticate(inner, &headers, peer_ip(&peer)).await {
         Ok(auth) => auth,
         Err(refusal) => return refusal.into_response(),
     };

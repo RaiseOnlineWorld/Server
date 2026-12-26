@@ -25,6 +25,11 @@ const string Usage = """
                    (options: --build, --out, --enum-names, --cell <cm>, --only <package text>)
       navmesh      the navmesh of every level: <repo>/data/navmesh/<build>/*.ronm + manifest.json
                    (options: --build, --out, --enum-names, --only <package text>)
+      kismet       the Blueprint bytecode of the packages a pattern matches: <out>/kismet.jsonl + kismet-report.json
+                   (options: --build, --match <regex>, --out, --enum-names, --on-error stop|record)
+      list         the paths a pattern matches: <out>/filelist.txt (options: --build, --match, --out, --enum-names)
+      export       {path, exports} of the packages a pattern matches: <out>/export.jsonl (same options as list)
+                   (kismet, list, export: default output <repo>/tmp/match/<build>/; --match is case-insensitive)
 
     configuration (environment or .env, never on the command line):
       RO_CLIENT_PAKS_DIR, RO_PAK_AES_KEY, RO_USMAP_PATH
@@ -49,6 +54,11 @@ try
     if (command == "navmesh")
     {
         return Cli.NavMeshCommand(args.Skip(1).ToArray(), Log);
+    }
+
+    if (command is "kismet" or "list" or "export")
+    {
+        return Cli.MatchCommand(command, args.Skip(1).ToArray(), Log);
     }
 
     var steps = Cli.Steps(command);
@@ -178,6 +188,45 @@ internal static class Cli
         var total = new RoUexport.NavExport.NavMeshExporter(pp, log).Run(outDir, build, levels);
         log($"done -> {outDir} ({levels.Count} levels, {total} bytes of meshes)");
         return 0;
+    }
+
+    /// <summary>
+    /// The <c>kismet</c>, <c>list</c> and <c>export</c> commands (docs/tools/ro-uexport.md section 12): the packages or
+    /// paths whose path matches <c>--match</c>. <c>kismet</c> exits with 1 when a failure was recorded
+    /// (<c>--on-error record</c>): its file is then incomplete.
+    /// </summary>
+    public static int MatchCommand(string command, string[] args, Action<string> log)
+    {
+        var options = command == "kismet"
+            ? ParseOptions(args, "--build", "--match", "--out", "--enum-names", "--on-error")
+            : ParseOptions(args, "--build", "--match", "--out", "--enum-names");
+        var build = options.GetValueOrDefault("--build") ?? throw new UsageException("--build <name> is required (the client build, e.g. 2026-12-04)");
+        CheckBuildName(build);
+        var matchText = options.GetValueOrDefault("--match") ?? throw new UsageException("--match <regex> is required (e.g. ClanSubSystem)");
+        var pattern = RoUexport.Kismet.KismetExporter.Pattern(matchText);
+        var recordErrors = RoUexport.Kismet.KismetExporter.RecordErrors(options.GetValueOrDefault("--on-error"));
+        var repo = new Lazy<string>(FindRepoRoot);
+        var enumNames = EnumNames.Load(options.GetValueOrDefault("--enum-names") ?? Path.Combine(repo.Value, "tools", "ro-uexport", "enum-names.json"));
+        var outDir = options.GetValueOrDefault("--out") ?? Path.Combine(repo.Value, "tmp", "match", build);
+        var config = ExportConfig.Load(Environment.GetEnvironmentVariable, Directory.GetCurrentDirectory());
+        Secrets.Key = config.AesKey;
+        using var pp = PinnedProvider.Open(config, enumNames, log);
+        var failures = 0;
+        switch (command)
+        {
+            case "kismet":
+                failures = RoUexport.Kismet.KismetExporter.Run(pp, pattern, matchText, outDir, build, recordErrors, log);
+                break;
+            case "list":
+                RoUexport.Kismet.MatchedExport.List(pp, pattern, outDir, log);
+                break;
+            default:
+                RoUexport.Kismet.MatchedExport.Export(pp, pattern, outDir, log);
+                break;
+        }
+
+        log($"done -> {outDir}");
+        return failures == 0 ? 0 : 1;
     }
 
     public static Dictionary<string, string> ParseOptions(string[] args) => ParseOptions(args, "--build", "--out", "--native-defaults", "--enum-names");

@@ -33,6 +33,17 @@ pub(crate) const REGISTRATION_RATE: ChatLimits = ChatLimits {
     max_text_chars: 0,
 };
 
+/// The rate of all client events of one chat socket, taken before they enter the chat task's queue
+/// (Phase 8 Task 34). The queue is shared by every player, and an event of a socket that never named its
+/// character is refused only behind it, so without this rate one stranger's socket fills it and
+/// everybody's lines are dropped. 20 per second, bursts of 60 (guessed): ten times
+/// [`ChatLimits::DEVELOPMENT`], so a client over its chat limit is still told apart there.
+pub(crate) const INTAKE_RATE: ChatLimits = ChatLimits {
+    messages_per_s: 20,
+    burst: 60,
+    max_text_chars: 0,
+};
+
 /// Millitokens of one message in the bucket.
 const MILLI: u64 = 1000;
 

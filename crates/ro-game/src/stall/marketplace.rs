@@ -62,7 +62,9 @@ fn is_complete(premiums: &Premiums, now_s: i64) -> bool {
     ];
     parts.into_iter().all(|part| {
         premiums.entries().iter().any(|entry| {
-            entry.works_here() && !entry.has_ended(now_s) && kind_of(entry.kind) == Some(part)
+            premiums.works_here(entry)
+                && !entry.has_ended(now_s)
+                && kind_of(entry.kind) == Some(part)
         })
     })
 }
@@ -276,7 +278,7 @@ mod tests {
                 is_active: *kind == active,
             })
             .collect();
-        Premiums::from_stored(&rows, NOW)
+        Premiums::from_stored(&rows, NOW, crate::server_number::ServerNumber::DEVELOPMENT)
     }
 
     #[test]

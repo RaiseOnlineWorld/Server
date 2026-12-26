@@ -1,7 +1,11 @@
 # Production settings. Secrets are never stored here (R-SEC-1):
-# RO_DB_URL (full database URL with password) and RO_ADMIN_TOKEN come from the environment.
+# RO_DB_URL (full database URL with password), RO_ADMIN_TOKEN and, for the monitoring, RO_METRICS_TOKEN
+# come from the environment.
 client_build = "2026-12-23"
 mode = "production"
+# Closed start (Phase 8 Task 7): stays false here. scripts/deploy.sh sets RO_MAINTENANCE while a
+# deployment is unfinished, so that nobody comes in before the new server has proven itself.
+maintenance = false
 # Instance ticks per second: 30 Hz per K91 (2) (guessed).
 tick_hz = 30
 # K116: the game.game_server row this process runs. Its listeners, zone endpoints, advertised
@@ -10,6 +14,9 @@ server_id = 1
 # The ground heights of the levels (Phase 4 Task 4b, docs/phase-4/ground-height.md): one folder per
 # client build. Relative paths start at the working directory.
 zones_dir = "data/zones"
+# The navmeshes of the levels (Phase 8 Task 18, docs/tools/ro-uexport.md section 11): one folder per
+# client build. Without one a level accepts every position and its monsters walk straight.
+navmesh_dir = "data/navmesh"
 # The event scripts (Phase 7 Task 6, docs/tools/event-scripts.md); the admin command event_reload reads them again.
 event_scripts_dir = "scripts/lua/events"
 # The quest scripts of the client build (Phase 5 Task 12b, docs/tools/scripts.md; those of 2026-12-04 are in
@@ -24,6 +31,10 @@ market_not_ordered_file = "config/market-not-ordered.txt"
 web_shop_dir = ""
 # The host name in the client's hard-coded shop URL; requests for it go to the shop.
 web_shop_host = "shop.riseonlineworld.com"
+# The support ticket window (K308 (6), docs/phase-8/support-tickets.md), served with the shop: its host
+# (empty: the shop's) and path. The client's own address for it is not known yet (RE, needs live).
+support_ticket_host = ""
+support_ticket_path = "/support"
 # Hours the server's local time is ahead of UTC. The end of items, bindings, mounts, pets and premiums
 # is sent in it, as the official server does (docs/phase-4/wire-times.md); the database keeps UTC.
 server_utc_offset_hours = 3
@@ -33,10 +44,17 @@ daily_reset_minute_utc = 1140
 
 [db]
 url = "postgres://rizeonline@127.0.0.1:5432/rizeonline"
+# Days the economy log keeps its rows; older ones are removed once a day (K276).
+economy_log_keep_days = 30
 
 [admin]
 bind = "127.0.0.1:9130"
 allowed_cidrs = ["127.0.0.0/8", "::1/128"]
+
+[metrics]
+# The read-only listener of a monitoring program (Phase 8 Task 6, docs/tools/monitoring.md): /health and
+# /metrics, nothing else, loopback only. It runs once RO_METRICS_TOKEN is set in the environment.
+bind = "127.0.0.1:9131"
 
 [log]
 dir = "/var/log/rizeonline"
@@ -46,6 +64,8 @@ file_format = "json"
 console = true
 ring_lines = 1000
 max_files = 7
+# The most the log file grows in one day, in MiB; above it only error lines are written (guessed).
+max_mib_per_day = 1024
 
 # ---------------------------------------------------------------- Phase 1 (plan Task 34)
 # Every value below is ours unless a source is named; the guessed ones are rows of
@@ -58,9 +78,54 @@ tls = { cert_path = "certs/server-cert.pem", key_path = "certs/server-key.pem", 
 # Must equal world.session_ttl_s (World owns the session; 7200 s, guessed).
 session_ttl_s = 7200
 
+# GMs log in only from the networks in the environment variable RO_GM_NETWORKS (K234 (4), Phase 8 Task 21),
+# "203.0.113.0/28, 198.51.100.7", in the game and in the account web panel. Without it the list is not
+# enforced: a GM logs in from everywhere (K305 (1), until the user names networks). It is not kept here,
+# because it names addresses of people.
+
+[limits]
+# Phase 8 Task 3 (guessed, docs/phase-8/guessed-values.md). How many players may share one address: an
+# internet cafe, or the shared address of a mobile carrier. Every limit per address follows from it
+# (failed logins, new accounts, connections; since Task 4 also the zone's TCP and UDP connections and the
+# side services'). Behind a TCP proxy all players would be one address: the
+# protection in front of the server must keep the client's address.
+players_per_address = 100
+# Open connections of each login listener and of the web shop, counted apart. One address may hold at
+# most a quarter of the login's and half of the shop's, else the boot stops.
+login_connections = 2048
+shop_connections = 1536
+# Connections above a limit that are still told so (503) before they are closed.
+refusal_connections = 64
+# Networks a load test runs from ("192.0.2.0/24"); refused in production. Loopback is never limited.
+trusted_test_sources = []
+
+# The account web panel (Phase 8 Task 12, docs/phase-8/web-panel.md): off until there is a domain. It needs
+# an enabled account_panel row in game.game_server_listener (tls = true), its public address, and a
+# certificate that ordinary browsers accept; the login's certificate is the game's own.
+# [panel]
+# origin = "https://account.example.org"
+# connections = 1024
+# registration = true
+# The panel's mails (K308 (7), K309 (3)): "log" sends none; "smtp" (TLS, port 465) or "smtp-starttls"
+# (port 587) with RO_SMTP_* and RO_MAIL_FROM of server.env. "files" is refused here.
+# mail = "log"
+# [panel.tls]
+# cert_path = "certs/panel-cert.pem"
+# key_path = "certs/panel-key.pem"
+
+# The content editor of the GMs (Phase 8 Task 22, docs/phase-8/content-editor.md): full GMs change items, skills,
+# monsters and drops while the server runs. It listens on this machine only (loopback) and has no certificate; a GM
+# comes in through an SSH tunnel (ssh -L 9132:127.0.0.1:9132 <server>) with a GM's account of the game. Off until
+# somebody needs it: take the "#" away.
+#[editor]
+#bind = "127.0.0.1:9132"
+#origin = "http://localhost:9132"
+
 [social]
-# Open connections per listener (guessed).
-max_connections = 1024
+# Open connections per listener (guessed): 5,000 players with a chat and an auction socket each, and a
+# fifth to spare (docs/phase-8/client-rates.md). Each takes a file descriptor. One address holds at most
+# four for each of limits.players_per_address, and never more than a quarter.
+max_connections = 12000
 
 [social_tls]
 cert_path = "certs/server-cert.pem"
@@ -97,13 +162,41 @@ spawned_actor_ids = { first = 1024, last = 4095 }
 player_actor_ids = { first = 4096, last = 2147483647 }
 
 [persistence]
-# spec 11.4, K91 (9), K94 P9/P13; the defaults of ro_game::persist::PersistConfig (guessed).
-queue_capacity = 4096
+# spec 11.4, K91 (9), K94 P9/P13; the defaults of ro_game::persist::PersistConfig (guessed). The queue
+# holds a final save and an item transaction of each of 5,000 players and a spare (Phase 8 Task 11).
+queue_capacity = 12000
 retry_initial_ms = 250
 retry_max_ms = 10000
 drain_deadline_s = 30
 max_contended_attempts = 5
 save_interval_s = 60
+# G-P8-26: a save, item transaction or trade without an answer of the database for so many seconds
+# ends as an unknown outcome (guessed; twice the 60 s statement limit of every other caller).
+save_limit_s = 120
+
+[outage]
+# K234 (3): the database gives no answer for so many seconds while something waits to be saved: first
+# nobody logs in any more, then every player is moved out with a notice; their final saves wait. The
+# second value must be above the first.
+no_login_after_s = 60
+move_out_after_s = 300
+
+# The timers and queues of every zone endpoint. Leave them out unless a measurement says otherwise; these are
+# the values without the section (the two timeouts are the engine's, the others guessed). What each one is:
+# docs/tools/game-servers.md. udp_inbound: what one client may send; what is over it is dropped.
+#[zone_endpoint_limits]
+#tcp_handshake_timeout_ms = 3000
+#udp_login_timeout_ms = 360000
+#udp_login_deadline_ms = 30000
+#udp_idle_timeout_ms = 180000
+# A player whose UDP link was lost stays in the world this long (K275).
+#udp_lost_player_ms = 30000
+#udp_recently_closed_ms = 120000
+#udp_max_pending = 4096
+#udp_poll_interval_ms = 50
+#udp_outbound_queue = 4096
+#udp_receive_bytes_per_connection = 4194304
+#udp_inbound = { packets_per_s = 300, bytes_per_s = 131072, burst = 600 }
 
 [net]
 # Limits of every zone TCP connection (ro_net_tcp::TcpLimits defaults, guessed).
@@ -131,6 +224,21 @@ correction_min_interval_ms = 1000
 speed_exceeded = "correct"
 invalid_position = "correct"
 
+[violation]
+# What the server does by itself against a player who breaks the rules (docs/phase-8/violation-policy.md):
+# "log", "correct" (a refused move is set back), "warn" (a line to the player) or "kick" (the session ends;
+# the player may log in again at once). It never bans. A harder step that a rule asks for is written to
+# the log as held back.
+highest_step = "correct"
+# true: a client that claims to be a GM while its account is none is disconnected at once, as on the
+# official server. false: the claim is only logged and counted.
+gm_claim_disconnect = false
+# So many kicks in so many hours are a case for a GM.
+review_kicks = 3
+review_window_h = 24
+# The rules themselves are built in (docs/phase-8/guessed-values.md). [[violation_rule]] entries at the end
+# of the file replace all of them: kind, severity, count, window_s, action.
+
 [interest]
 # Interest management of every instance (spec 9.5, Phase 2 Tasks 14 and 19). The class radii come
 # from the catalog's relevancy facts (pawn and NPC_C 80 m, MerchantProxyLite_C 150 m); every value
@@ -149,13 +257,17 @@ budget = { per_connection_per_tick = 4 }
 [items]
 # Phase 3 Task 22 (K102, D-3): the equip rules always apply in production.
 permissive_equip = false
-# K174: the developer test shop (list 1000, K55) stays open in production while the project is in
-# development (the server setting game.server_settings.test_shop_open still decides); it is closed
-# (false) when development ends, on the user's reminder.
-test_shop_open = true
+# K233 (4): the developer test shop (list 1000, K55) is closed on the live server; the boot refuses true.
+test_shop_open = false
 # K211 (Phase 4 Task 33): the player helper ("ROW Assistant") runs on every channel this server serves.
 # false: content.zone_channel_rule decides (is_row_enable; the channels observed on the official server).
 helper_every_channel = true
+# K301 (2), K308 (5): the pick-up of a unique item (item_class 33, 34, 35) is announced to everybody
+# with the top banner; false turns it off.
+announce_rare_drops = true
+# K324 (patch notes 2.0.8, 3.0.0): the upgrade captcha comes after this many upgrade attempts (any window,
+# success or failure; K328); while it waits, upgrades are refused. 0 turns it off.
+upgrade_captcha_every = 50
 
 [npc]
 # Phase 3 Task 18 (docs/phase-3/guessed-values.md): the boot warns when an instance's level schedules

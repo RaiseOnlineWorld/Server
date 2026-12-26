@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account_id, authority FROM game.account WHERE account_id = ANY($1::bigint[])\n             ORDER BY account_id FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "authority",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "authority"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "467014de6ac55d33939728adb037d9fc0f9a1581bca92dff845e5698517be191"
+}

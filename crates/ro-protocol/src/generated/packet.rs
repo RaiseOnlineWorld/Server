@@ -31,10 +31,10 @@ pub const HANDSHAKE_MIN_VERSION: u8 = 3;
 pub const HANDSHAKE_NET_CL_UPGRADE_MESSAGE_VERSION: u8 = 4;
 /// `HANDSHAKE_PACKET_SIZE_BITS`. bits of InitialPacket, Challenge, Response and Ack from is_handshake to the cookie, without random padding and termination bit. Source: Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:215 (BASE_PACKET_SIZE_BITS + 225) (verified).
 pub const HANDSHAKE_PACKET_SIZE_BITS: u32 = 307;
-/// `HANDSHAKE_RESTART_MESSAGES_PER_PERIOD`. most RestartHandshake answers to connection packets from addresses without connection per HANDSHAKE_RESTART_MESSAGE_PERIOD_S (server policy against reflection, decision K107). Source: our design (K107): the engine answers every such packet (StatelessConnectHandlerComponent.cpp:1343-1356, no limit); the values are those of the engine's VersionUpgrade limit (cpp:1410-1411) (guessed).
-pub const HANDSHAKE_RESTART_MESSAGES_PER_PERIOD: u32 = 512;
-/// `HANDSHAKE_RESTART_MESSAGE_PERIOD_S`. length of the period of HANDSHAKE_RESTART_MESSAGES_PER_PERIOD. Source: our design (K107), the engine's VersionUpgrade period (StatelessConnectHandlerComponent.cpp:1411) (guessed).
-pub const HANDSHAKE_RESTART_MESSAGE_PERIOD_S: u32 = 300;
+/// `HANDSHAKE_RESTART_MESSAGES_PER_PERIOD`. most RestartHandshake answers to connection packets from addresses without connection per HANDSHAKE_RESTART_MESSAGE_PERIOD_S (server policy against reflection, decision K107). Source: our design (K107): the engine answers every such packet (StatelessConnectHandlerComponent.cpp:1343-1356, no limit). Phase 8 Task 4: 5000 clients of a full server send about 40 packets a second each until they are answered; one source has a share of its own (ro-game zone::source_gate) (guessed).
+pub const HANDSHAKE_RESTART_MESSAGES_PER_PERIOD: u32 = 8192;
+/// `HANDSHAKE_RESTART_MESSAGE_PERIOD_S`. length of the period of HANDSHAKE_RESTART_MESSAGES_PER_PERIOD. Source: our design (K107); Phase 8 Task 4: short, so a flood from forged addresses stops the answers only while it lasts (guessed).
+pub const HANDSHAKE_RESTART_MESSAGE_PERIOD_S: u32 = 10;
 /// `HANDSHAKE_UPGRADE_MESSAGES_PER_PERIOD`. most VersionUpgrade answers the server sends per HANDSHAKE_UPGRADE_MESSAGE_PERIOD_S (server policy against reflection). Source: Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:1410 (NumUpgradeMessagesPerPeriod), 1413-1426 (verified).
 pub const HANDSHAKE_UPGRADE_MESSAGES_PER_PERIOD: u32 = 512;
 /// `HANDSHAKE_UPGRADE_MESSAGE_PERIOD_S`. length of the period of HANDSHAKE_UPGRADE_MESSAGES_PER_PERIOD. Source: Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:1411 (UpgradeMessagePeriod) (verified).

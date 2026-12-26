@@ -10,7 +10,9 @@
 
 use super::Player;
 use ro_net_ue::NetGuid;
-use ro_protocol::enums::{EViewTargetBlendFunction, MmoESystemMessageType};
+use ro_protocol::enums::{
+    CharacterNftMintOpcodes, EViewTargetBlendFunction, MmoESystemMessageType,
+};
 use ro_protocol::packet::ENAME_DEFAULT;
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::mmo_player_state_c as ps;
@@ -79,8 +81,8 @@ impl Player {
         }
     }
 
-    /// `ClinetSendNft`: the character's NFT list, empty (no NFT system; the members of
-    /// `GameNftInfo` have no resolved meaning, K85).
+    /// `ClinetSendNft`: the character's NFT list. It is empty and stays so: NFT is not offered
+    /// (Phase 8 Task 17), so no character has one.
     pub fn nft_list(&self) -> pc::ClinetSendNftParams {
         pc::ClinetSendNftParams {
             new_nft_array: Some(Vec::new()),
@@ -250,6 +252,22 @@ pub fn clear_inventory_user(pawn: NetGuid) -> social::ClientClearInventoryUserPa
     }
 }
 
+/// `Client_CharacterNFTMintResult(ResultCode)` on the controller's `SocialSystemComponent`: the
+/// answer to every `CreateNftCharter` (Phase 8 Task 17). NFT is not offered, so no wallet is ever
+/// registered; the client shows "Character conversion process has failed, Your wallet not
+/// registered." for this code, and its window stops waiting.
+pub fn nft_mint_refused() -> social::ClientCharacterNftMintResultParams {
+    social::ClientCharacterNftMintResultParams {
+        result_code: Some(CharacterNftMintOpcodes::CnftMintWalletNotRegistered),
+    }
+}
+
+/// `B9C2B9E()`: the client closes its game (`QuitGame`, read from its bytecode). The official server sends
+/// it to a client that claims to be a GM and is none (Phase 8 Task 19).
+pub fn quit_game() -> pc::B9C2B9EParams {
+    pc::B9C2B9EParams {}
+}
+
 /// `ClientRetryClientRestart(NewPawn)`: the answer to a possession check while the client has not
 /// acknowledged its pawn (`ServerCheckClientPossessionReliable`).
 pub fn retry_restart(pawn: NetGuid) -> pc::ClientRetryClientRestartParams {
@@ -312,6 +330,13 @@ pub fn load_player() -> pc::ClientLoadPlayerParams {
 pub fn update_server_time(
     unix_millis: i64,
 ) -> Result<pc::ClientUpdateServerTimeParams, RpcOutError> {
+    Ok(pc::ClientUpdateServerTimeParams {
+        dt_server_time: Some(date_time(unix_millis)?),
+    })
+}
+
+/// `unix_millis` as an `FDateTime`.
+fn date_time(unix_millis: i64) -> Result<DateTime, RpcOutError> {
     if unix_millis < 0 {
         return Err(RpcOutError::ClockOutOfRange);
     }
@@ -319,7 +344,51 @@ pub fn update_server_time(
         .checked_mul(facts::UDP_DATE_TIME_TICKS_PER_MS)
         .and_then(|t| t.checked_add(facts::UDP_DATE_TIME_UNIX_EPOCH_TICKS))
         .ok_or(RpcOutError::ClockOutOfRange)?;
-    Ok(pc::ClientUpdateServerTimeParams {
-        dt_server_time: Some(DateTime { ticks }),
+    Ok(DateTime { ticks })
+}
+
+/// `Client_GetServerTime(GameGlobalDate, GameGlobalDateUTC, GameGlobalUnixTime)`: the answer to
+/// `Server_GetServerTimes` (Phase 8 Task 24). Never captured; the three meanings follow from the names. The
+/// local one is in the server's zone (`server_utc_offset_hours`, UTC+3 as officially, K219 (5)).
+///
+/// # Errors
+/// [`RpcOutError::ClockOutOfRange`] for a clock one of the three cannot hold.
+pub fn server_times(
+    unix_millis: i64,
+    zone: crate::server_zone::ServerZone,
+) -> Result<social::ClientGetServerTimeParams, RpcOutError> {
+    let ahead = zone
+        .wire_s(0)
+        .checked_mul(1000)
+        .and_then(|ahead_ms| unix_millis.checked_add(ahead_ms))
+        .ok_or(RpcOutError::ClockOutOfRange)?;
+    let seconds = i32::try_from(unix_millis.div_euclid(1000));
+    Ok(social::ClientGetServerTimeParams {
+        game_global_date: Some(date_time(ahead)?),
+        game_global_date_utc: Some(date_time(unix_millis)?),
+        game_global_unix_time: Some(seconds.map_err(|_| RpcOutError::ClockOutOfRange)?),
     })
+}
+
+/// `Client_ForceCaptchaReason(dataType, TerminationInterval)`: the client opens its captcha window.
+pub fn force_captcha(kind: ro_protocol::enums::ECaptchaType) -> pc::ClientForceCaptchaReasonParams {
+    pc::ClientForceCaptchaReasonParams {
+        data_type: Some(kind),
+        termination_interval: Some(crate::captcha::TOLD_INTERVAL_S),
+    }
+}
+
+/// `ClientForceUpgradeCaptcha()`: the captcha window of the anvil (kind 3).
+pub fn upgrade_captcha() -> pc::ClientForceUpgradeCaptchaParams {
+    pc::ClientForceUpgradeCaptchaParams {}
+}
+
+/// `OnClientRandomMacroCaptcha()`: the captcha window of the random check (kind 5).
+pub fn random_captcha() -> pc::OnClientRandomMacroCaptchaParams {
+    pc::OnClientRandomMacroCaptchaParams {}
+}
+
+/// `ClinetPing()`: the answer to `ServerPing` (Phase 8 Task 24); the client measures the time between.
+pub fn ping() -> social::ClinetPingParams {
+    social::ClinetPingParams {}
 }

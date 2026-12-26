@@ -475,9 +475,58 @@ proptest! {
     }
 }
 
+/// The bytes of the answer, 0 without one.
+fn answer_len(outcome: &HandshakeOutcome) -> usize {
+    match outcome {
+        HandshakeOutcome::Reply(bytes) => bytes.len(),
+        HandshakeOutcome::Ignore => 0,
+        HandshakeOutcome::Accepted { .. } => panic!("nothing was verified yet"),
+    }
+}
+
+/// Phase 8 Task 4: an address that has echoed no cookie may be forged, so the server never sends it
+/// more than it got. A RestartHandshake has one fixed, shortest length.
+#[test]
+fn no_unverified_answer_is_larger_than_its_request() {
+    let (mut hs, clock) = handler(14);
+    let from = addr("10.0.0.9:61000");
+    let (mut challenges, mut upgrades, mut restarts) = (0, 0, 0);
+    for round in 0..400 {
+        // Past the version-upgrade budget of a period now and then.
+        clock.advance(Duration::from_secs(1));
+        for padding in 8..=16 {
+            let request = |min_version: u8| {
+                datagram(
+                    0,
+                    &HandshakePacket {
+                        min_version,
+                        cur_version: HANDSHAKE_CURRENT_VERSION.max(min_version),
+                        random_padding: vec![0x5a; padding],
+                        ..client_packet(EHandshakePacketType::InitialPacket, 0)
+                    },
+                )
+            };
+            let initial = request(HANDSHAKE_MIN_VERSION);
+            let len = answer_len(&hs.on_packet(from, &initial));
+            assert!(len > 0 && len <= initial.len(), "round {round}: {len}");
+            challenges += 1;
+            // A client no version of which we speak.
+            let foreign = request(HANDSHAKE_CURRENT_VERSION + 1);
+            let len = answer_len(&hs.on_packet(from, &foreign));
+            assert!(len <= foreign.len(), "round {round}: {len}");
+            upgrades += usize::from(len > 0);
+        }
+        let len = answer_len(&hs.on_packet(from, &connection_packet(0)));
+        assert_eq!(len, ro_net_ue::handshake::RESTART_REPLY_BYTES);
+        restarts += 1;
+    }
+    assert_eq!((challenges, restarts), (3_600, 400));
+    assert!(upgrades > 0, "vacuum guard: no version upgrade was sent");
+}
+
 #[test]
 fn restart_replies_are_rate_limited() {
-    // K107: RestartHandshake answers are limited like the engine's VersionUpgrade answers
+    // K107: RestartHandshake answers are counted like the engine's VersionUpgrade answers
     // (HANDSHAKE_RESTART_MESSAGES_PER_PERIOD per HANDSHAKE_RESTART_MESSAGE_PERIOD_S).
     use ro_protocol::packet::{
         HANDSHAKE_RESTART_MESSAGE_PERIOD_S, HANDSHAKE_RESTART_MESSAGES_PER_PERIOD,

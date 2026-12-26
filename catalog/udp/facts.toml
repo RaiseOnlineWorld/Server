@@ -65,7 +65,9 @@ status = "observed"
 # The game's own DefaultEngine.ini could override them; the live UIpNetDriver has the properties at
 # the offsets named below (class dump), so a live read can confirm them.
 
-# A connection that is not open yet (handshake and NMT login) is closed after this long.
+# The client's idle limit of a connection until its PlayerController asks for the short timeout
+# (UNetConnection::GetTimeoutValue). The official server's own value is not observable: the server's
+# EndpointLimits::udp_login_timeout_ms takes this one as its own cap (docs/phase-1/guessed-values.md).
 [[fact]]
 key = "udp.net_driver.initial_connect_timeout_ms"
 value = 360000

@@ -1,4 +1,4 @@
-# `content.crafting_recipe_list` — recipe lists: the five server-profile lists and the non-career list (K65 27-A: all imported with their list name; a server setting picks the active profile list)
+# `content.crafting_recipe_list` — recipe lists: the five server-profile lists and the non-career list (K65 27-A: all imported with their list name; the server's number picks the active profile list, K374)
 
 Mapping: [`../mapping/crafting_recipe_list.toml`](../mapping/crafting_recipe_list.toml). Group sources and extractors: [`../profession-sources.md`](../profession-sources.md).
 
@@ -35,7 +35,7 @@ Read in the cooked Blueprint `Blueprints/UserInterface/Crafting/Crafting` (build
 - `Set_DBInfo_NonCareering` shows `DT_NonCareer_Craft_ExchangeDB` on every server.
 - Both skip a recipe whose `bIsActive` is false: 1 in each profile list, 43 in the non-career list.
 
-So a player on our server number 1 sees the AArvad list: 521 active recipes and 860 non-career ones. The setting `CraftingRecipeListServer` holds that number and the server refuses every other recipe (K65 27-A).
+So a player on our server number 1 sees the AArvad list: 521 active recipes and 860 non-career ones. The server offers the list of its own number (`game.game_server.game_server_id`, the config key `server_id`) and refuses every other recipe (K65 27-A; G-P8-63). One server may offer another number's list: its row's `game.game_server.crafting_recipe_list` (K374 (4), game 0561; NULL = its own number), which replaces the setting `CraftingRecipeListServer` that all servers of one database shared (removed by content 0554). Such an override refuses recipes the player's window shows, since the client still picks the list by the server's `ID`.
 
 ## 2. Columns
 

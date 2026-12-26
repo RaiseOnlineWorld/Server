@@ -68,10 +68,10 @@ client_events = [
     "item-failed-pool",
     "character-shortcuts",
     "nation-change",
-    # The claim of the Item-recovery window (FuncItemRecoveryEmit), the buy-back of lost and sold items:
-    # client Blueprint ClanSubSystem and Item-recovery bytecode (RE U14, docs/phase-9/
-    # re-u8-u12-u14-clan-party-socketio.md; docs/phase-4/re-combat.md B7). Its keys and its answer are not
-    # settled, so it has no record: logged by name as not modeled.
+    # item-recovery and item-failed-pool (K319): the Item-recovery and Gift of Reclamation windows (RE U14, U15,
+    # docs/phase-9/re-u8-u12-u14-clan-party-socketio.md, docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md);
+    # the client binds the server event item-recovery (docs/phase-4/re-combat.md B7). The request and answer keys of
+    # both windows: docs/phase-9/re-k319-item-recovery-reclamation.md (RE 2026-12-25).
     "item-recovery",
 ]
 server_events = [
@@ -168,7 +168,7 @@ event = "message"
 meaning = "Pushed once after the connection: the acting character and its clan."
 source = "prototype docs/auxiliary-sockets.md 6.2 (captured 2026-12-06); Node social-model.js:269-279; the spike saw the client accept it without a disconnect"
 status = "observed"
-note = "The inner objects have 12 (character) and 43 (clan) captured keys; ro-social builds them, they are passed on as JSON."
+note = "The inner objects have 12 (character) and 43 (clan) captured keys. The character is typed (HandshakeLoginCharacter, G-P6-07); ro-social builds the clan and passes it on as JSON."
 
 [[socketio_event.params]]
 name = "kind"
@@ -201,8 +201,87 @@ meaning = "Text of the message; always empty in the capture."
 [[socketio_event.params]]
 name = "character"
 json_name = "character"
-type = "json"
-meaning = "The acting character: id, user_id, name, level, loyalty, loyaltymonthly, nclan_id, nation, class, race, awakelevel, seek_open."
+type = "object"
+meaning = "The acting character, its 12 captured keys in the captured order (G-P6-07)."
+
+[[socketio_event.params.fields]]
+name = "id"
+json_name = "id"
+type = "i64"
+meaning = "The id of the character."
+
+[[socketio_event.params.fields]]
+name = "user_id"
+json_name = "user_id"
+type = "i64"
+meaning = "The id of the account that owns the character."
+
+[[socketio_event.params.fields]]
+name = "name"
+json_name = "name"
+type = "string"
+meaning = "The name of the character."
+
+[[socketio_event.params.fields]]
+name = "level"
+json_name = "level"
+type = "i32"
+meaning = "The level of the character."
+
+[[socketio_event.params.fields]]
+name = "loyalty"
+json_name = "loyalty"
+type = "string"
+meaning = "The national points of the character, written as a decimal string as captured."
+
+[[socketio_event.params.fields]]
+name = "loyalty_monthly"
+json_name = "loyaltymonthly"
+type = "i64"
+meaning = "The national points the character earned this month."
+
+[[socketio_event.params.fields]]
+name = "clan_id"
+json_name = "nclan_id"
+type = "i64"
+meaning = "The id of the clan of the character: the clan sent beside it, otherwise the value the clans' owner reports for a character without a clan."
+
+[[socketio_event.params.fields]]
+name = "nation"
+json_name = "nation"
+type = "i32"
+meaning = "The nation of the character."
+
+[[socketio_event.params.fields]]
+name = "class"
+json_name = "class"
+type = "i32"
+meaning = "The class of the character."
+
+[[socketio_event.params.fields]]
+name = "race"
+json_name = "race"
+type = "i32"
+meaning = "The race of the character."
+
+[[socketio_event.params.fields]]
+name = "awake_level"
+json_name = "awakelevel"
+type = "i32"
+meaning = "The awakening level of the character."
+
+[[socketio_event.params.fields]]
+name = "seek_open"
+json_name = "seek_open"
+type = "i64"
+meaning = "The state of the character on the party board, as in party_seek_state: 0 no entry, 1 it leads a party and looks for members, 2 it looks for a party (docs/phase-6/re-party.md). The handshake always writes the fact socketio.clan.handshake_login.seek_open (0); an entry that stands is told by party_seek_state after it."
+
+[[socketio_event.params.fields]]
+name = "is_king"
+json_name = "is_king"
+type = "i32"
+optional = true
+meaning = "1 for the character that is its nation's king: the king's page of the client opens by this key (Phase 7). Absent for everybody else. Not one of the 12 captured keys: no recording of a king's login shows where the official server puts it (guessed)."
 
 [[socketio_event.params]]
 name = "clan"
@@ -254,7 +333,7 @@ name = "notice_message"
 phase = 2
 impl = "implemented"
 event = "notice-message"
-meaning = "A server notice the client shows as a banner: a GM notice (Server_GmNotice to the clan sockets of the players of the GM's instance, Server_GmNoticeGlobal and the admin API's notice to every verified clan socket)."
+meaning = "A server notice the client shows as a banner: a GM notice (Server_GmNotice to the clan sockets of the players of the GM's instance, Server_GmNoticeGlobal and the admin API's notice to every verified clan socket), and the server's own announcement of a picked-up unique item to every verified clan socket (K308 (5), ro_game::loot::announce; this use and its text are ours, guessed: the official card of a drop, shout-iteminfo, was never captured with values), and the item-recovery window's notice of a refused buy or of one whose outcome is not certain, to the buying clan socket alone after the refreshed list (K329, ro_social::recovery; this use and its texts are ours, guessed: the window's own error form is not known)."
 source = "official session 3 S3.2 (docs/phase-2/official-session.md): s2c clan-socket notice-message {type, message, event, position}, the top-of-screen notice the user saw; peer read of the official captures (2026-12-11): broadcast to every connected clan socket, no relevancy and no per-connection rule; keys in the order type, message, event, position; type and event the string notice, position an integer (1 the top banner; 0 seen once for another placement)"
 status = "observed"
 
@@ -957,7 +1036,8 @@ service = "clan"
 direction = "c2s"
 name = "nation_change"
 phase = 6
-impl = "none"
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K376", reason = "the keys of the official answer (the price of the change) are not known: no recording and no RE read gives them, so the request is refused for now; research row P9-470" }
 event = "nation-change"
 meaning = "The client asks for the price of a change of the faction."
 source = "client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes"
@@ -1228,17 +1308,6 @@ status = "verified"
 [[socketio_event]]
 service = "clan"
 direction = "c2s"
-name = "item_failed_pool"
-phase = 6
-impl = "none"
-event = "item-failed-pool"
-meaning = "A list of items; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused."
-source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
-status = "guessed"
-
-[[socketio_event]]
-service = "clan"
-direction = "c2s"
 name = "character_shortcuts"
 phase = 6
 impl = "none"
@@ -1307,11 +1376,140 @@ service = "clan"
 direction = "c2s"
 name = "clan_tickets"
 phase = 8
-impl = "none"
+impl = "implemented"
 event = "clan-tickets"
-meaning = "The support tickets of the game (RE 7-26). The keys are not known: the payload is not read, the event is logged by name and refused."
-source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
-status = "guessed"
+meaning = "The in-game ticket window (TicketSystemGame_C) of the support tickets (K301 (3), P9-224): it lists the account's tickets (action list), reads one (action detail) or sends another message to one (action reply). It cannot open a ticket: tickets are opened in the web window (docs/phase-8/support-tickets.md). The account is always the one of the socket's verified character, never a key of the client."
+source = "client Blueprint TicketSystemGame_C kismet: FuncBalanceEmit_ClanEmit, FuncEmit_TicketDetail_0, FuncEmit_TicketDetail (docs/phase-8/re-clan-tickets.md section 2)"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "What the window asks: `list` (its tickets), `detail` (the messages of the ticket id) or `reply` (another message, content, to the ticket id)."
+
+[[socketio_event.params]]
+name = "route"
+json_name = "self"
+type = "string"
+meaning = "The client's handler of the answer, written back unchanged in the answer's `self`: `open` with action list, `detail` with action detail, `reply` with action reply."
+
+[[socketio_event.params]]
+name = "id"
+json_name = "id"
+type = "integral_number"
+optional = true
+meaning = "With action detail or reply: the ticket (the window's TickedID, an int the client writes as a JSON number)."
+
+[[socketio_event.params]]
+name = "content"
+json_name = "content"
+type = "string"
+optional = true
+meaning = "With action reply: the text the player typed; the window sends no empty text."
+sensitive = true
+note = "The text of a ticket is personal data (docs/phase-8/support-tickets.md section 4): the generated Debug prints it redacted, and no log line carries it."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_tickets_list"
+phase = 8
+impl = "implemented"
+event = "message"
+meaning = "Answer to clan-tickets with action list: the account's tickets, which the window's list shows (TicketInitList, InitClanTicket)."
+source = "client Blueprints MMOPlayerController.ClanGenericEvent (event clan-tickets, self open) and TicketSystemGame_C.InitClanTicket kismet (docs/phase-8/re-clan-tickets.md section 3)"
+status = "verified"
+note = "The texts of status, subject and created_at are ours (guessed, docs/phase-8/guessed-values.md): the client shows them as they come."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "clan-tickets"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "route"
+json_name = "self"
+type = "string"
+fixed = "open"
+meaning = "The client's handler: the list of the tickets."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One object per ticket, the last changed first: id (the ticket, a number), status (its state as text), subject (what it is about, as text), created_at (when it was opened, as text)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_tickets_detail"
+phase = 8
+impl = "implemented"
+event = "message"
+meaning = "Answer to clan-tickets with action detail: one ticket's messages, the oldest first, which the window shows as a conversation (TicketInitMessages, InitWidgetMSG); the client keeps id as the ticket a reply goes to."
+source = "client Blueprints MMOPlayerController.ClanGenericEvent (event clan-tickets, self detail) and TicketSystemGame_C.InitWidgetMSG kismet (docs/phase-8/re-clan-tickets.md section 3)"
+status = "verified"
+note = "The texts of created_at and sender, and the type of a player's message, are ours (guessed, docs/phase-8/guessed-values.md); only `admin` is the client's."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "clan-tickets"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "route"
+json_name = "self"
+type = "string"
+fixed = "detail"
+meaning = "The client's handler: the messages of one ticket."
+
+[[socketio_event.params]]
+name = "id"
+json_name = "id"
+type = "i64"
+meaning = "The ticket; the client keeps it (TickedID) for its next reply."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One object per message, the oldest first: type (`admin` for a GM's message, which the window puts on the GM's side; anything else is the player's), created_at (when, as text), message (the text), sender (who wrote it, as text)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_tickets_reply"
+phase = 8
+impl = "implemented"
+event = "message"
+meaning = "Answer to clan-tickets with action reply: the message is stored. The client asks for the ticket's messages again (TicketRefreshInfo, RefleshTicketInfo emits action detail for id)."
+source = "client Blueprints MMOPlayerController.ClanGenericEvent (event clan-tickets, self reply) and TicketSystemGame_C.RefleshTicketInfo kismet (docs/phase-8/re-clan-tickets.md section 3)"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "clan-tickets"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "route"
+json_name = "self"
+type = "string"
+fixed = "reply"
+meaning = "The client's handler: refresh the ticket's messages."
+
+[[socketio_event.params]]
+name = "id"
+json_name = "id"
+type = "i64"
+meaning = "The ticket the message went to; the client reads its messages again."
 
 [[socketio_event]]
 service = "clan"
@@ -2514,6 +2712,111 @@ json_name = "proc_idx"
 type = "string"
 meaning = "A number of the server that sent it."
 status = "guessed"
+
+# K319: the Item-recovery window (docs/phase-9/re-k319-item-recovery-reclamation.md Q1-Q3). The list is asked
+# without an action; a buy names the entry by buy_id and its list position by buy_index (the client sets both as
+# strings). The answer is item-recovery with results; the key type of an entry is left out (its meaning is not
+# known, R-PROTO-1).
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "item_recovery"
+phase = 8
+impl = "implemented"
+event = "item-recovery"
+meaning = "The Item-recovery window asks for its list (no action) or buys back one entry (action buy). The character is always the socket's verified one; a buy is checked against the list the window would show now (K319)."
+source = "client Blueprint Item-recovery_C kismet (FuncReocveryEmit: no action; FuncItemRecoveryEmit: SetStringField action, buy_id, buy_index), docs/phase-9/re-k319-item-recovery-reclamation.md Q1, Q2"
+status = "observed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+optional = true
+meaning = "Absent: the window asks for its list; buy: it buys back the entry buy_id."
+
+[[socketio_event.params]]
+name = "buy_id"
+json_name = "buy_id"
+type = "string_or_number"
+optional = true
+meaning = "With action buy: the entry bought back, the buy_id of the list's entry (the number of the kept item's row)."
+
+[[socketio_event.params]]
+name = "buy_index"
+json_name = "buy_index"
+type = "string_or_number"
+optional = true
+meaning = "With action buy: the entry's position in the list the window shows, the buy_index of the list's entry; a position that no longer holds that entry is refused."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "item_recovery_list"
+phase = 8
+impl = "implemented"
+event = "item-recovery"
+meaning = "The Item-recovery window's list: the answer to a list request and, refreshed, to every buy whatever its outcome (the window leaves its loading state and shows whether the entry is claimed). The client handler ItemGenericEvent fills the window with it."
+source = "client Blueprints MMOPlayerController.ItemGenericEvent (docs/phase-4/re-combat.md B7) and Item-recovery_C kismet (docs/phase-9/re-k319-item-recovery-reclamation.md Q2, Q3)"
+status = "observed"
+note = "Entry key types are ours (guessed, docs/phase-8/guessed-values.md): buy_index and buy_id as strings, the form the client sends back; buy_price, amount and itemId as numbers; is_claimed a boolean. The entry key type is left out: its meaning is not known."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One object per kept item the window lists, newest first: buy_index (its position in this list, from 0), buy_id (the kept item's number, which a buy names), buy_price (the gold a buy costs), amount (the pieces), itemId (the item number), is_claimed (whether it was bought back already)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "item_failed_pool_list"
+phase = 8
+impl = "implemented"
+event = "message"
+meaning = "The Gift of Reclamation window's list: the answer to item-failed-pool with action list."
+source = "client Blueprint WBP_GiftofReclamation kismet (reply keys results[] of character_name and item_id), docs/phase-9/re-k319-item-recovery-reclamation.md Q4, Q5; the reply event message, docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U15"
+status = "observed"
+note = "Entry key types are ours (guessed, docs/phase-8/guessed-values.md): character_name a string, item_id a number. The window also shows a cost whose key is not known; it is not sent."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One object per item the character lost in a failed upgrade and may still reclaim, newest first: character_name (the character's name) and item_id (the item number)."
+
+# K319: the Gift of Reclamation window. The list is answered; any other action (a reclaim among them) is refused
+# with a logged reason: the window emits only list, and how a reclaim is paid is not known
+# (docs/phase-9/re-k319-item-recovery-reclamation.md Q5, Q6).
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "item_failed_pool"
+phase = 8
+impl = "implemented"
+event = "item-failed-pool"
+meaning = "The Gift of Reclamation window (WBP_GiftofReclamation) asks for the items its character lost in failed upgrades (action list). The server compares character_name with the socket's verified character; another action is refused with a logged reason (K319)."
+source = "client Blueprint WBP_GiftofReclamation bytecode and the development server's wire log of 2026-12-25 (docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U15; docs/phase-9/re-k319-item-recovery-reclamation.md Q4, Q5: the window emits list only)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "What the window asks: list (observed, the only value the window emits) lists the pool."
+
+[[socketio_event.params]]
+name = "character_name"
+json_name = "character_name"
+type = "string"
+meaning = "The name of the character whose pool is asked for, as the client writes it; never trusted, compared with the socket's verified character."
+
+[[socketio_event.params]]
+name = "item_id"
+json_name = "item_id"
+type = "json"
+ignored = true
+ignored_reason = "the list needs none; the window emits no reclaim (RE K319 Q5), so the server never reads it"
 
 # ------------------------------------------------------------------------------------------------
 # Chat and auction events

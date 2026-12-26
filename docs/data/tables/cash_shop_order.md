@@ -7,7 +7,7 @@ The orders of our in-game web shop (K203, Phase 4 Task 28). Overview: [`docs/pha
 | Kind | dynamic (server-written) |
 | Task group | Phase 4, Task 28 |
 | Table status | guessed (Rise has no server-side order struct; the official shop's own order list is not visible to us) |
-| Approval | 2026-12-21, K203 (2) and K204 (2), (4) (`_approvals.md`); migration game/0051. The gift columns: 2026-12-22, K212; migration game/0052 |
+| Approval | 2026-12-21, K203 (2) and K204 (2), (4) (`_approvals.md`); migration game/0051. The gift columns: 2026-12-22, K212; migration game/0052. `refused_at` (Phase 8 Task 12): 2026-12-22, K240 (2); migration game/0442 |
 | Extractor | none |
 | Rows | none at install; one row per committed purchase, waiting in the orders box until it is sent into the game |
 
@@ -42,6 +42,7 @@ none
 | `recipient_account_id` | — | bigint | a gift: the account whose orders box holds the order; NULL = the buyer's own order | — | — | yes | guessed | FK `game.account`; never the buyer's account (decision 7) |
 | `recipient_character_id` | — | bigint | a gift: the character the buyer named | — | — | yes | guessed | FK `game.character`; stored by number, so a rename changes nothing |
 | `gift_message` | — | text | a gift: the buyer's message; NULL = none | — | — | yes | guessed | 1 to 200 characters (K212) |
+| `refused_at` | — | timestamptz | a gift: when its recipient refused it and the buyer got the Cash back; NULL = not refused | — | — | yes | guessed | **proposed**; K223 (2) (decision 9) |
 | `gifted_at` | — | timestamptz | a gift: when it was given away; NULL = no gift | — | — | yes | guessed | the purchase's time for a product bought as a gift (K256) |
 | `premium_order_id` | — | bigint | a free piece of a premium: the order of the premium it came with; NULL = a bought product | — | — | yes | guessed | K256 (3), decision 10 |
 | `reward_item_id` | — | integer | a free piece of a premium: its item, a `content.cash_shop_product_item` row of the product | — | — | yes | guessed | FK `content.item`; with `premium_order_id` or not at all |
@@ -73,6 +74,7 @@ All of them: the table is ours.
 | Foreign key | `cash_shop_order_recipient_character_id_fkey` | `→ game.character(character_id)` `ON DELETE RESTRICT` | |
 | Check | `cash_shop_order_recipient_check` | both recipient columns or neither; the recipient's account is not the buyer's | a gift to oneself is a purchase |
 | Check | `cash_shop_order_gift_message_check` | only with a recipient; 1 to 200 characters | K212 |
+| Check | `cash_shop_order_refused_check` | only a gift, and never one that was delivered | K223 (2) |
 | Check | `cash_shop_order_reward_check` | `premium_order_id` and `reward_item_id` both or neither; then price 0 | K256 (3) |
 | Check | `cash_shop_order_gifted_at_check` | only with a recipient | |
 | Foreign key | `cash_shop_order_premium_order_id_fkey` | `→ game.cash_shop_order(cash_shop_order_id)` `ON DELETE RESTRICT` | |
@@ -103,6 +105,8 @@ All of them: the table is ours.
 | 11 | A premium is given away with its waiting pieces, in one transaction, and only while none of them was sent; a piece alone is not given (`guessed`) | half a premium in two accounts helps nobody | K256; the refusal ours |
 | 12 | Premiums that waited before game/0093 got their pieces by migration game/0094; sent ones did not | nothing paid may be lost | — |
 | 13 | A costume's two items stay one order | the official shop lists a costume as one entry | observed |
+| 14 | **A waiting gift can be refused** by its recipient: the order is closed, the price goes back to the buyer and a Cash row (reason `CashShopGift`, a gain) names the order, in one transaction. `delivered_at IS NULL AND refused_at IS NULL` is the condition of the refusal and of the send, so one of them wins. The stock of a limited product does not come back (guessed). At most 20 gifts of one account wait for another | K223 (2) | K223 |
+| 15 | What an order gives stands in [`cash_shop_order_item`](cash_shop_order_item.md), copied at the purchase: each order its own (a premium's order its premiums, a free piece its item, any other order every item of its product) | a changed product must not change a paid order (G-P4-182) | K234 (2) |
 
 ## 5. Open questions
 

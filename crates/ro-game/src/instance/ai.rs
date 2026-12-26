@@ -16,6 +16,7 @@ use ro_util::NpcId;
 use super::Instance;
 use crate::ai::{self, AiMemory, AiSettings, AiState, AiTickStats};
 use crate::effect::Effect;
+use crate::nav::steer::Steer;
 use crate::npc::NpcKey;
 use crate::unit::UnitRef;
 
@@ -61,7 +62,10 @@ impl Instance {
     /// Apply of [`Effect::NpcMove`]: one step toward `to` at `speed_cm_s` for the time since the
     /// body's last step, at most one think interval (a body that stood still while its instance had
     /// no players does not jump), never past the goal ([`ai::advance`]), on the ground under it
-    /// (Phase 4 Task 4b: wander, chase, flee and the walk home all step here).
+    /// (Phase 4 Task 4b: wander, chase, flee and the walk home all step here). Where the level's
+    /// navmesh blocks the straight walk the step goes to the next corner of the body's way instead,
+    /// never past it, or the body stands while its search waits for the next tick's budget (Phase 8
+    /// Task 18, [`crate::nav::steer`]).
     pub(super) fn apply_npc_move(&mut self, key: NpcKey, to: Vec3, speed_cm_s: u32) {
         let now = self.tick_at;
         let max_step = AiSettings::from_mechanics(&self.session.content.mechanics).scan_interval;
@@ -86,13 +90,41 @@ impl Instance {
         let from = npc.unit.position;
         let facing = npc.unit.yaw_deg;
         let template = npc.template;
+        let chasing = matches!(npc.ai, AiState::Chase { .. });
+        let Some(goal) = self.way_point(key, template, (from, to), chasing) else {
+            // The search waits for the next tick, or a chase stands at the end of a partial way.
+            self.move_npc(key, from, facing, None);
+            return;
+        };
         // Phase 4 Task 4b: the step lands on the ground nearest to the body's feet (`ground.rs`);
         // without ground data it keeps the blended height.
-        let next = self.npc_stepped(template, from.z, ai::advance(from, to, speed_cm_s, dt));
+        let next = self.npc_stepped(template, from.z, ai::advance(from, goal, speed_cm_s, dt));
         let yaw_deg = ai::heading_deg(from, next).unwrap_or(facing);
         let seconds = dt.as_secs_f32();
         let velocity = (next != from && seconds > 0.0).then(|| (next - from) / seconds);
         self.move_npc(key, next, yaw_deg, velocity);
+    }
+
+    /// Where a body of `template` at `from` walks this tick on its way to `to` (locations): `to`
+    /// itself, the next corner of its way at the same height above the mesh, or `None` when it
+    /// stands ([`crate::nav::steer::Steering::steer`]; `chasing`: it stands at the end of a partial
+    /// way). The navmesh is asked at the height of the feet.
+    fn way_point(
+        &mut self,
+        key: NpcKey,
+        template: NpcId,
+        (from, to): (Vec3, Vec3),
+        chasing: bool,
+    ) -> Option<Vec3> {
+        let up = Vec3::new(0.0, 0.0, self.npc_half_height(template));
+        match self
+            .steering
+            .steer(self.nav.as_ref(), key, from - up, to - up, chasing)
+        {
+            Steer::Goal => Some(to),
+            Steer::Corner(corner) => Some(corner + up),
+            Steer::Hold => None,
+        }
     }
 
     /// Apply of [`Effect::NpcSetState`]: the state and the memory of a think. A strike or an assist
@@ -142,8 +174,13 @@ impl Instance {
         // A state that does not move stops the body in place, through the movement hook.
         let stops = (!state.moves() && npc.unit.motion.velocity.is_some())
             .then_some((npc.unit.position, npc.unit.yaw_deg));
+        let walks = state.moves();
         npc.ai = state;
         npc.memory = memory;
+        if !walks {
+            // A body that stops (an attack, a rest, its death) walks no way any more.
+            self.steering.forget(key);
+        }
         if heals {
             npc.unit.health = npc.unit.max_health;
             npc.unit.mana = npc.unit.max_mana;

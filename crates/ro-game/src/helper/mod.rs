@@ -17,11 +17,15 @@
 //! **The status** (`ServerGetStatus`) is answered with `ClinetGetStatus`: the numbers as they were last
 //! left. Captured in 2026: a player without a premium still gets the numbers of its last period.
 //!
+//! **The official rules** ([`rules`], P9-185): no crafting while it runs, a stop below half the health on
+//! a PvP map and on damage of the other nation in Death Valley, and 10 s between two starts or stops.
+//!
 //! **A party leader's target** (`SetParytTargetServer`): the official body (`0x1456B6B80`) sends it to the
 //! members of a leader's party as s2c 0x08/0x07. There are no parties yet (Phase 6), so nothing is sent.
 
 pub mod item;
 pub mod pace;
+pub mod rules;
 pub mod wire;
 
 use std::time::Instant;
@@ -79,6 +83,12 @@ pub enum HelperRefusal {
     Channel,
     /// No time is left.
     NoTime,
+    /// A start or stop within [`rules::SWITCH_COOLDOWN`] of the last one.
+    Cooldown,
+    /// A hit on a PvP map left less than half the health ([`rules::stop_on_hit`]).
+    LowHealth,
+    /// The other nation dealt damage in Death Valley ([`rules::stop_on_hit`]).
+    EnemyHit,
 }
 
 impl HelperRefusal {
@@ -88,6 +98,9 @@ impl HelperRefusal {
             Self::NoPremium => facts::TCP_PLAYER_HELPER_TEXT_NO_PREMIUM,
             Self::Channel => facts::TCP_PLAYER_HELPER_TEXT_CHANNEL,
             Self::NoTime => facts::TCP_PLAYER_HELPER_TEXT_NO_TIME,
+            Self::Cooldown => rules::TEXT_COOLDOWN,
+            Self::LowHealth => rules::TEXT_LOW_HEALTH,
+            Self::EnemyHit => rules::TEXT_ENEMY_HIT,
         }
     }
 }

@@ -24,7 +24,7 @@ pub use ro_game::instance::{
 };
 pub use ro_game::interest::{InterestConfig, InterestRadius};
 pub use ro_game::movement::SpeedCheckConfig;
-pub use ro_game::nav::AlwaysWalkable;
+pub use ro_game::nav::{AlwaysWalkable, NavValidator};
 pub use ro_game::npc::{Npc, NpcConfig, NpcKey};
 pub use ro_game::persist::PersistHandle;
 pub use ro_game::player::AbnormalType;
@@ -259,16 +259,34 @@ impl World {
     /// spawned until [`FIRST_DELAY`]. No interest management (players come from the instance's
     /// list).
     pub fn new(builder: ContentBuilder, seed: u64) -> Self {
-        Self::build(builder, seed, None)
+        Self::build(builder, seed, None, Arc::new(AlwaysWalkable))
+    }
+
+    /// [`World::new`] over the navigation `nav` (Phase 8 Task 18), ticked to the first spawn as
+    /// [`World::spawned`] is.
+    pub fn spawned_with_nav(builder: ContentBuilder, nav: Arc<dyn NavValidator>) -> Self {
+        let mut w = Self::build(builder, 21, None, nav);
+        w.tick_at(FIRST_DELAY);
+        w
     }
 
     /// [`World::new`] with interest management on, as development and production run it: the
     /// AI's scans read the players from the interest grid.
     pub fn with_interest(builder: ContentBuilder, seed: u64) -> Self {
-        Self::build(builder, seed, Some(interest_setup()))
+        Self::build(
+            builder,
+            seed,
+            Some(interest_setup()),
+            Arc::new(AlwaysWalkable),
+        )
     }
 
-    fn build(builder: ContentBuilder, seed: u64, interest: Option<InterestSetup>) -> Self {
+    fn build(
+        builder: ContentBuilder,
+        seed: u64,
+        interest: Option<InterestSetup>,
+        nav: Arc<dyn NavValidator>,
+    ) -> Self {
         let content = builder.build().unwrap();
         let clock = Arc::new(ManualClock::new(0));
         let start = clock.now();
@@ -289,7 +307,7 @@ impl World {
                 },
             },
             clock: clock.clone(),
-            nav: Arc::new(AlwaysWalkable),
+            nav,
             systems: Vec::new(),
             world: WorldNotifier::new(world_tx),
             session: TcpSessionDeps {
@@ -305,6 +323,7 @@ impl World {
                 wire: ro_protocol::wire_dump::WireDump::off(),
                 transfers: Arc::new(ro_game::world::NoTransfers),
                 server_zone: ro_game::server_zone::ServerZone::default(),
+                server: ro_game::server_number::ServerNumber::DEVELOPMENT,
             },
             persist: PersistHandle::unattached(NonZeroUsize::new(1).unwrap()).0,
             save_interval: Duration::from_secs(3600),

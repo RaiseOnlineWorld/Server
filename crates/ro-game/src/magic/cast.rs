@@ -29,7 +29,9 @@
 //!    stun also blocks casting is official since patch 17.0.0, row 15; a blind, `BuffType` 20, blocks every
 //!    skill but the use of an item until it ends, K281/K282, with the stun's refusal: no official reply is
 //!    known, guessed), dead (a
-//!    self revive of type-5 kind 4 wants its caster dead instead, Task 31), class, level, learned
+//!    self revive of type-5 kind 4 wants its caster dead instead, Task 31), riding (K323, K329: no skill
+//!    but the mount's, the pet's, a harmless item's and the mount race's Blink,
+//!    [`super::gates::mounted`]), class, level, learned
 //!    points (Rise: class = `skill_page_id / 10`, category =
 //!    `skill_page_id % 10`, `required_skill_points`; silence has no Rise row built);
 //! 4. the cast time: measured on the server's clock, never a refusal while its unit is unresolved
@@ -340,6 +342,10 @@ pub fn validate(
         });
     }
     if let Some(owner) = caster.owner {
+        // K323: a rider casts no skill but its mount's and pet's and a harmless item's.
+        gates::mounted(owner, magic)?;
+        // Phase 8 Task 19: the punishments of kinds 5 and 9.
+        gates::punished(caster.who, magic, &content.magic, view)?;
         super::active::active(owner, magic)?;
         if !crate::buff::gains::level_admits(magic, owner.level, content) {
             return Err(CastRefusal::ItemLevel);

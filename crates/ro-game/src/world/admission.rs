@@ -4,6 +4,7 @@
 
 use crate::instance::InstanceHandle;
 use crate::moderation::punishment::Punishments;
+use crate::violation_policy::Ledger;
 use ro_db::{CharacterItem, CharacterRow, CharacterShortcut, PasswordHash, SavedSkill};
 use ro_util::credential::GuidHash;
 use ro_util::{AccountId, CharacterId, Gold};
@@ -57,8 +58,24 @@ impl SaveCommitted {
     }
 }
 
+/// What World hears of one admission's player after its hand-over, in the order it happened: one queue
+/// carries both, so a kick is applied before the leave it causes.
+#[derive(Debug)]
+pub(crate) enum LeaveNote {
+    /// The instance kicked the player (`LeaveReason::Kicked`: a GM, the admin API, the violation policy or
+    /// a fault the server cannot repair in memory). World ends the login session the stay was admitted with,
+    /// and with it the session's side-service sockets (Phase 8 Task 19). Sent in the apply phase that removes
+    /// the player, before its [`LeaveNote::Left`], which waits for the final save.
+    Kicked {
+        character: CharacterId,
+        admission: AdmissionId,
+    },
+    /// The player left and its final save ended.
+    Left(LeaveReport),
+}
+
 /// The leave of one admission, reported to World.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub(crate) struct LeaveReport {
     pub(super) character: CharacterId,
     pub(super) admission: AdmissionId,
@@ -67,29 +84,39 @@ pub(crate) struct LeaveReport {
     pub(super) premium_switch: Option<Instant>,
     /// When the character last changed its job in the stay, if it did (Phase 4 Task 34).
     pub(super) job_change: Option<Instant>,
+    /// The upgrade attempts since the last solved upgrade captcha, if the stay counted one or solved
+    /// it (K324, [`crate::upgrade::tally`]).
+    pub(super) upgrades: Option<u32>,
+    /// What counts against the account (Phase 8 Task 19), back from the stay.
+    pub(super) ledger: Option<Box<Ledger>>,
 }
 
 /// Reports [`SaveCommitted::NotLoaded`] for its admission when dropped, unless the admission was
 /// handed over to an instance.
 #[derive(Debug)]
 pub(super) struct LeaveGuard {
-    pub(super) leaves: mpsc::UnboundedSender<LeaveReport>,
+    pub(super) leaves: mpsc::UnboundedSender<LeaveNote>,
     pub(super) character: CharacterId,
     pub(super) admission: AdmissionId,
     pub(super) armed: bool,
+    /// What counts against the account, on its way to the instance; it goes back when the player never
+    /// arrives.
+    pub(super) ledger: Option<Box<Ledger>>,
 }
 
 impl Drop for LeaveGuard {
     fn drop(&mut self) {
         if self.armed {
             // An unbounded send never waits and fails only when World is gone (shutdown).
-            let _ = self.leaves.send(LeaveReport {
+            let _ = self.leaves.send(LeaveNote::Left(LeaveReport {
                 character: self.character,
                 admission: self.admission,
                 final_save: SaveCommitted::NotLoaded,
                 premium_switch: None,
                 job_change: None,
-            });
+                upgrades: None,
+                ledger: self.ledger.take(),
+            }));
         }
     }
 }
@@ -160,6 +187,9 @@ pub struct TcpAdmission {
     pub last_premium_switch: Option<Instant>,
     /// When the character last changed its job, if this server knows it (Phase 4 Task 34).
     pub last_job_change: Option<Instant>,
+    /// The character's upgrade attempts since its last solved upgrade captcha, as this server keeps
+    /// them (K324, [`crate::upgrade::tally`]).
+    pub upgrades_counted: u32,
     /// When the character last changed the channel in its login session (Phase 5 Task 15b).
     pub last_channel_change: Option<Instant>,
     pub(super) guard: LeaveGuard,
@@ -201,6 +231,7 @@ impl TcpAdmission {
             next_wheel_spin,
             last_premium_switch,
             last_job_change,
+            upgrades_counted,
             last_channel_change,
             mut guard,
         } = self;
@@ -213,6 +244,8 @@ impl TcpAdmission {
             fence: None,
             premium_switch: None,
             job_change: None,
+            upgrades: None,
+            ledger: guard.ledger.take().unwrap_or_default(),
         };
         HandedOver {
             account,
@@ -244,6 +277,7 @@ impl TcpAdmission {
             next_wheel_spin,
             last_premium_switch,
             last_job_change,
+            upgrades_counted,
             last_channel_change,
             leave,
         }
@@ -312,6 +346,9 @@ pub struct HandedOver {
     pub last_premium_switch: Option<Instant>,
     /// When the character last changed its job, if this server knows it (Phase 4 Task 34).
     pub last_job_change: Option<Instant>,
+    /// The character's upgrade attempts since its last solved upgrade captcha, as this server keeps
+    /// them (K324, [`crate::upgrade::tally`]).
+    pub upgrades_counted: u32,
     /// When the character last changed the channel in its login session (Phase 5 Task 15b).
     pub last_channel_change: Option<Instant>,
     /// Where the instance reports this admission's leave, once.
@@ -331,7 +368,7 @@ pub struct HandedOver {
 /// queued behind every job the instance queued for the character (final review B I-1).
 #[derive(Debug)]
 pub struct LeaveReporter {
-    pub(super) leaves: mpsc::UnboundedSender<LeaveReport>,
+    pub(super) leaves: mpsc::UnboundedSender<LeaveNote>,
     pub(super) character: CharacterId,
     pub(super) admission: AdmissionId,
     pub(super) armed: bool,
@@ -341,9 +378,25 @@ pub struct LeaveReporter {
     pub(super) premium_switch: Option<Instant>,
     /// When the character last changed its job in the stay, if it did (Phase 4 Task 34).
     pub(super) job_change: Option<Instant>,
+    /// The upgrade attempts since the last solved upgrade captcha, if the stay counted one or solved it
+    /// (K324).
+    pub(super) upgrades: Option<u32>,
+    /// What counts against the account (Phase 8 Task 19): it lies here so that it goes back to World
+    /// whatever ends the stay.
+    pub(super) ledger: Box<Ledger>,
 }
 
 impl LeaveReporter {
+    /// What counts against the player's account.
+    pub fn ledger_mut(&mut self) -> &mut Ledger {
+        &mut self.ledger
+    }
+
+    /// [`Self::ledger_mut`], to read (tests, a GM's view).
+    pub fn ledger(&self) -> &Ledger {
+        &self.ledger
+    }
+
     /// The character whose leave this reports.
     pub fn character(&self) -> CharacterId {
         self.character
@@ -372,6 +425,24 @@ impl LeaveReporter {
         self.job_change = Some(at);
     }
 
+    /// The character's upgrade attempts since its last solved upgrade captcha are `count` now, carried
+    /// to World, which keeps them past the stay (K324, [`crate::upgrade::tally`]).
+    pub(crate) fn upgrades_counted(&mut self, count: u32) {
+        self.upgrades = Some(count);
+    }
+
+    /// The player is kicked (`LeaveReason::Kicked`, Phase 8 Task 19): World ends the login session the stay
+    /// was admitted with, unless a newer login of the account replaced it, and the side services close the
+    /// session's sockets. The instance calls it in the apply phase that removes the player, before the
+    /// leave's [`Self::report`]. Never waits; a closed World (shutdown) drops it.
+    pub fn kicked(&self) {
+        // An unbounded send never waits and fails only when World is gone.
+        let _ = self.leaves.send(LeaveNote::Kicked {
+            character: self.character,
+            admission: self.admission,
+        });
+    }
+
     /// Reports the leave with how the final save ended. A closed World (shutdown) drops the
     /// report.
     pub fn report(mut self, final_save: SaveCommitted) {
@@ -379,15 +450,17 @@ impl LeaveReporter {
         self.send(final_save);
     }
 
-    pub(super) fn send(&self, final_save: SaveCommitted) {
+    pub(super) fn send(&mut self, final_save: SaveCommitted) {
         // An unbounded send never waits and fails only when World is gone.
-        let _ = self.leaves.send(LeaveReport {
+        let _ = self.leaves.send(LeaveNote::Left(LeaveReport {
             character: self.character,
             admission: self.admission,
             final_save,
             premium_switch: self.premium_switch,
             job_change: self.job_change,
-        });
+            upgrades: self.upgrades,
+            ledger: Some(std::mem::take(&mut self.ledger)),
+        }));
     }
 }
 
@@ -413,6 +486,8 @@ impl Drop for LeaveReporter {
             final_save: SaveCommitted::Failed,
             premium_switch: self.premium_switch,
             job_change: self.job_change,
+            upgrades: self.upgrades,
+            ledger: Some(std::mem::take(&mut self.ledger)),
         };
         // The fence is queued behind every job the lost instance queued for the character (the
         // channel keeps their order) and answered after them; a stopped or gone writer writes
@@ -426,7 +501,7 @@ impl Drop for LeaveReporter {
             if persist.enqueue(fence).await.is_ok() {
                 let _ = written.await;
             }
-            let _ = leaves.send(report);
+            let _ = leaves.send(LeaveNote::Left(report));
         });
     }
 }

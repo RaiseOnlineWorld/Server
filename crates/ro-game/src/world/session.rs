@@ -12,9 +12,11 @@
 use super::AdmissionId;
 use crate::instance::InstanceId;
 use ro_db::AccountRow;
+use ro_protocol::enums::AuthorityTypes;
 use ro_util::credential::SessionKey;
 use ro_util::{AccountId, CharacterId};
 use std::collections::HashMap;
+use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
 /// What World keeps of an account for the length of a login session: what the zone login compares
@@ -28,6 +30,37 @@ pub struct SessionAccount {
     pub login_name: String,
     /// `game.account.authority` (`AuthorityTypes`).
     pub authority: i32,
+}
+
+/// The identity a zone login states beside its credential. World compares it with the credential's
+/// account before the credential is used up and before anything else happens (K94 P6, G-P8-15 (b)): a
+/// login that names somebody else changes nothing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClaimedIdentity {
+    /// `MyUserId`.
+    pub account: AccountId,
+    /// `MyAccountName`; `None` in the logins that carry none (after a zone transfer, and over UDP).
+    pub account_name: Option<String>,
+}
+
+impl ClaimedIdentity {
+    /// Whether it names `account`. The account lookup ignores ASCII case (ro-db), so this does too.
+    pub(super) fn names(&self, account: &SessionAccount) -> bool {
+        self.account == account.id
+            && self
+                .account_name
+                .as_ref()
+                .is_none_or(|name| name.eq_ignore_ascii_case(&account.login_name))
+    }
+}
+
+impl SessionAccount {
+    /// A full or a limited GM (`AuthorityTypes`), whose session is bound to the address of its login
+    /// (P9-288).
+    pub(super) fn is_gm(&self) -> bool {
+        self.authority == i32::from(u8::from(AuthorityTypes::AuthorityGameMaster))
+            || self.authority == i32::from(u8::from(AuthorityTypes::AuthorityLimitedGameMaster))
+    }
 }
 
 impl From<&AccountRow> for SessionAccount {
@@ -56,6 +89,9 @@ pub(super) struct Sessions {
     ttl: Duration,
     /// Each session's account and the moment its lifetime counts from.
     by_key: HashMap<SessionKey, (SessionAccount, Instant)>,
+    /// The address a GM's session was opened from (P9-288): its key is refused from any other. Only GMs'
+    /// sessions have one; a player's key works from wherever the player is.
+    homes: HashMap<SessionKey, IpAddr>,
     by_account: HashMap<AccountId, SessionKey>,
     /// The last channel change of each character of an account with a session (review M-2: per
     /// character, so a switch to another character of the account keeps the first one's).
@@ -66,6 +102,10 @@ pub(super) struct Sessions {
     /// does not end the wait (K208, review M-1); one time per character that changed its job since the
     /// server started.
     job_changes: HashMap<CharacterId, Instant>,
+    /// The upgrade attempts of each character since its last solved upgrade captcha (K324,
+    /// [`crate::upgrade::tally`]). Kept past the session like the job changes, so a new login does not
+    /// clear an owed captcha; lost at a restart (K328). A character at 0 has no entry.
+    upgrades: HashMap<CharacterId, u32>,
 }
 
 impl Sessions {
@@ -73,10 +113,12 @@ impl Sessions {
         Self {
             ttl,
             by_key: HashMap::new(),
+            homes: HashMap::new(),
             by_account: HashMap::new(),
             channel_changes: HashMap::new(),
             premium_switches: HashMap::new(),
             job_changes: HashMap::new(),
+            upgrades: HashMap::new(),
         }
     }
 
@@ -95,22 +137,26 @@ impl Sessions {
         }
     }
 
-    /// The key of the account's session.
-    pub fn key_of(&self, account: AccountId) -> Option<&SessionKey> {
-        self.by_account.get(&account)
-    }
-
-    /// Opens a session for the account at `now`; returns the key of the session it replaces, if
-    /// any.
+    /// Opens a session for the account at `now`, logged in from `from` when the login API knows it;
+    /// returns the key of the session it replaces, if any. A GM's session is bound to `from`
+    /// ([`Self::is_elsewhere`]).
     pub fn open(
         &mut self,
         account: SessionAccount,
         key: SessionKey,
+        from: Option<IpAddr>,
         now: Instant,
     ) -> Option<SessionKey> {
         let old = self.by_account.insert(account.id, key.clone());
         if let Some(old) = &old {
             self.by_key.remove(old);
+            self.homes.remove(old);
+        }
+        if account.is_gm()
+            && let Some(from) = from.map(|from| from.to_canonical())
+            && !from.is_loopback()
+        {
+            self.homes.insert(key.clone(), from);
         }
         self.channel_changes.retain(|(a, _), _| *a != account.id);
         self.premium_switches.remove(&account.id);
@@ -130,6 +176,21 @@ impl Sessions {
             self.close(key);
         }
         expired
+    }
+
+    /// Whether `key` is a GM's session and `from` is not the address of its login (P9-288): somebody else
+    /// has the key. An IPv4 address written as IPv6 (`::ffff:a.b.c.d`) is the same address. The server's own
+    /// machine is never elsewhere: a client on it may reach the login API over loopback and the zone over
+    /// the LAN address, or the other way round (development), and whoever sends from there is in already.
+    pub fn is_elsewhere(&self, key: &SessionKey, from: IpAddr) -> bool {
+        let from = from.to_canonical();
+        !from.is_loopback() && self.homes.get(key).is_some_and(|home| *home != from)
+    }
+
+    /// The account of the session `key`, live or not yet purged (K309 (6): the session a refused attempt
+    /// from elsewhere ends).
+    pub fn holder(&self, key: &SessionKey) -> Option<AccountId> {
+        self.by_key.get(key).map(|(account, _)| account.id)
     }
 
     /// Whether the key is a session key in use (live or not yet purged), so a fresh key never
@@ -153,6 +214,11 @@ impl Sessions {
         self.account(key, now)
     }
 
+    /// The key of the account's session, live or not yet purged.
+    pub fn key_of(&self, account: AccountId) -> Option<&SessionKey> {
+        self.by_account.get(&account)
+    }
+
     /// The accounts of every live session, in account order (the admin view).
     pub fn live_accounts(&self, now: Instant) -> Vec<&SessionAccount> {
         let mut live: Vec<&SessionAccount> = self
@@ -167,6 +233,7 @@ impl Sessions {
 
     /// Closes a session; `false` if the key is not a session key.
     pub fn close(&mut self, key: &SessionKey) -> bool {
+        self.homes.remove(key);
         match self.by_key.remove(key) {
             Some((account, _)) => {
                 self.by_account.remove(&account.id);
@@ -221,11 +288,25 @@ impl Sessions {
     pub fn record_job_change(&mut self, character: CharacterId, at: Instant) {
         self.job_changes.insert(character, at);
     }
+
+    /// The upgrade attempts of `character` since its last solved upgrade captcha (K324).
+    pub fn upgrades_counted(&self, character: CharacterId) -> u32 {
+        self.upgrades.get(&character).copied().unwrap_or(0)
+    }
+
+    /// `character` has `count` upgrade attempts since its last solved upgrade captcha.
+    pub fn record_upgrades(&mut self, character: CharacterId, count: u32) {
+        if count == 0 {
+            self.upgrades.remove(&character);
+        } else {
+            self.upgrades.insert(character, count);
+        }
+    }
 }
 
 /// A character of an account that has been admitted to an instance and whose leave World has not
-/// been told of yet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// been told of yet. Not `Copy`: it holds its session key.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct InGame {
     /// The admission that put it there; only a leave report of this admission removes the record.
     pub admission: AdmissionId,
@@ -234,4 +315,36 @@ pub(super) struct InGame {
     /// The instance it was admitted to. It may have ended without a panic: then the record stays
     /// until the instance's shutdown reports the final save.
     pub instance: InstanceId,
+    /// The login session the admission came with: a kick ends this one only, never a newer login of the
+    /// account (Phase 8 Task 19).
+    pub session: SessionKey,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// K324: World keeps a character's upgrade attempts past its stay; 0 leaves no entry.
+    #[test]
+    fn the_upgrade_count_is_kept_per_character_until_it_is_solved() {
+        let mut sessions = Sessions::new(Duration::from_secs(60));
+        let (one, two) = (CharacterId(1), CharacterId(2));
+        assert_eq!(sessions.upgrades_counted(one), 0);
+        sessions.record_upgrades(one, 50);
+        sessions.record_upgrades(two, 12);
+        assert_eq!(
+            (
+                sessions.upgrades_counted(one),
+                sessions.upgrades_counted(two)
+            ),
+            (50, 12)
+        );
+        sessions.record_upgrades(one, 0);
+        assert_eq!(sessions.upgrades_counted(one), 0);
+        assert_eq!(
+            sessions.upgrades.len(),
+            1,
+            "vacuum guard: only the other one is kept"
+        );
+    }
 }

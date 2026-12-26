@@ -4,7 +4,7 @@
 use super::*;
 
 #[derive(Clone, Default)]
-struct Captured(Arc<Mutex<Vec<u8>>>);
+pub(super) struct Captured(pub(super) Arc<Mutex<Vec<u8>>>);
 
 impl io::Write for Captured {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
@@ -405,4 +405,91 @@ async fn login_reports_the_build_last_version_and_the_peer_address() {
         assert_eq!(i64::from(r.last_version), facts::HTTP_LOGIN_LAST_VERSION);
         assert_eq!(r.last_version, 6, "build 2026-12-04 layer");
     }
+}
+
+/// The secret of `/pre-login` is counted, not judged: a wrong one gets its ticket too, and the text of the
+/// operator reaches no log (Phase 8 Task 20).
+#[tokio::test]
+async fn a_wrong_prelogin_secret_is_counted_and_refuses_nobody() {
+    const MADE_UP: &str = "made-up-salt-unique";
+    let captured = Captured::default();
+    let writer = captured.clone();
+    let subscriber = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::TRACE)
+        .with_ansi(false)
+        .with_writer(move || writer.clone())
+        .finish();
+    let _guard = tracing::subscriber::set_default(subscriber);
+    let cfg = LoginConfig {
+        pre_login_salt: ro_login::PreLoginSalt::new(MADE_UP),
+        ..config()
+    };
+    let f = fixture_configured(&cfg, auto_register(true), |accounts| accounts);
+    stored_account(&f.accounts, "Ali", "pw-ali").await;
+    // `pre_login` sends 32 zeros, which fit no salt, and expects a ticket.
+    let ticket = f.pre_login("Ali").await;
+    let answer = f
+        .post(
+            "/login",
+            None,
+            Fixture::login_body("Ali", "pw-ali", &ticket),
+        )
+        .await;
+    assert_eq!(answer.status, StatusCode::OK);
+    let log = String::from_utf8(captured.0.lock().unwrap().clone()).unwrap();
+    assert!(log.contains("pre-login ticket issued"), "vacuum guard");
+    assert!(!log.contains(MADE_UP));
+    assert!(!format!("{cfg:?}").contains(MADE_UP));
+}
+
+/// R-SEC-1: the operator's text of the `/pre-login` secret reaches no log, at any level, neither with a secret that
+/// fits nor with one that does not; nor does the secret a client sends, which is a hash of the name and the text.
+/// The text here is made up.
+#[tokio::test]
+async fn the_prelogin_salt_never_reaches_a_log() {
+    use md5::{Digest, Md5};
+    const MADE_UP: &str = "made-up-salt-for-the-log-test";
+    let captured = Captured::default();
+    let writer = captured.clone();
+    let subscriber = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::TRACE)
+        .with_ansi(false)
+        .with_writer(move || writer.clone())
+        .finish();
+    let _guard = tracing::subscriber::set_default(subscriber);
+    let cfg = LoginConfig {
+        pre_login_salt: ro_login::PreLoginSalt::new(MADE_UP),
+        ..config()
+    };
+    let f = fixture_configured(&cfg, auto_register(true), |accounts| accounts);
+    let fitting: String = Md5::new()
+        .chain_update("Ali".as_bytes())
+        .chain_update(MADE_UP.as_bytes())
+        .finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    let wrong = "f".repeat(32);
+    for secret in [fitting.as_str(), wrong.as_str()] {
+        let answer = f
+            .send(
+                Method::POST,
+                "/pre-login",
+                None,
+                serde_json::to_vec(&json!({"secret": secret, "username": "Ali"})).unwrap(),
+                PEER.parse().unwrap(),
+            )
+            .await;
+        assert_eq!(answer.status, StatusCode::OK, "neither is refused");
+    }
+    let log = String::from_utf8(captured.0.lock().unwrap().clone()).unwrap();
+    assert_eq!(
+        log.matches("pre-login ticket issued").count(),
+        2,
+        "vacuum guard: {log}"
+    );
+    assert!(!log.contains(MADE_UP));
+    assert!(!log.contains(&fitting));
+    assert!(!format!("{cfg:?}").contains(MADE_UP));
+    assert!(!format!("{:?}", cfg.pre_login_salt).contains(MADE_UP));
 }

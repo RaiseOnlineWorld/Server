@@ -5,7 +5,7 @@ Drafted on 2026-12-26 on `phase-7/batch22` (dcf97c422), brought up to date on `p
 This scan only reads files. Nothing was built or run for it:
 - The matrix counts come from the page that p7-batch21 generated (`phase-7-ahead` 014f1b253).
 - The test markers that batch 22 adds were counted from the test sources.
-- The page that p7-close generates replaces these counts; the batches since change no row's implementation (to fill: the final counts).
+- p7-close (2d0994097) confirms the counts: `ro-codegen check` finds 60 of the 138 phase 7 rows not implemented and tested, the 46 `none` and the 14 stubs.
 
 The closing run and its result go into the [gate report](acceptance-report.md).
 
@@ -141,7 +141,7 @@ The close audit's other 18 rows (P9-482 to P9-488, P9-490, P9-492 to P9-498, P9-
 
 ## 8. What still blocks the K112 gate of Phase 7
 
-1. **A green run of the joined tree.** p7-batch25: affected 7094 of 7095, heavy 265 of 265; its one red is fixed in p7-fix26 (to fill). Then p7-close runs `all,full` once (K260, to fill). Mark the Weakling passes since batch 23 (its test row was no class skill).
+1. ~~A green run of the joined tree~~: p7-batch25 (affected 7094 of 7095, heavy 265 of 265), its red fixed in p7-fix27 (green); p7-close `all` 7095 of 7095, `full` 10 of 15 (P9-534 to P9-538, none a fault of the server). Mark the Weakling passes since batch 23 (its test row was no class skill).
 2. **The 46 `none` rows and 14 stubs.** K112 wants every row implemented and tested, or named in the report with what it waits for. Every one of them waits for RE, a recording, the asset export or a user answer (section 2), none for work only. The close can name them, as Phase 6 did with its 37.
 3. ~~The guessed register~~ (P7-C14): approved as a whole by K362.
 4. ~~The close audit~~ (K337): done, 23 findings (12 medium, 11 low, none high), all carried as P9-480 to P9-502; P9-499 and P9-500 are security rows to fix before players.

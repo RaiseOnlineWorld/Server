@@ -1,19 +1,17 @@
-//! The pace of a player's helper requests: how often its client may start it, one answer a tick,
-//! and one log line a second. A changed client can put hundreds of calls into one datagram, and every
-//! change is told to all who see the player.
+//! The pace of a player's helper requests: the official cooldown between two starts or stops
+//! ([`SWITCH_COOLDOWN`]), one answer a tick, and one log line a second. A changed client can put hundreds
+//! of calls into one datagram, and every change is told to all who see the player.
 
 use std::time::{Duration, Instant};
 
+use super::rules::SWITCH_COOLDOWN;
 use crate::violation::ViolationKind;
-
-/// The least time between two starts of one player's helper (`guessed`: no captured session holds two;
-/// long enough for a flood, too short for a hand). A stop needs a start before it, so it needs no limit.
-pub const START_INTERVAL: Duration = Duration::from_millis(500);
 
 /// What the pace of a player needs to know. It lives with the player's stay.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct HelperPace {
-    started_at: Option<Instant>,
+    /// When the client's last start or stop was carried out; a stop of the server is not one.
+    switched_at: Option<Instant>,
     /// The ticks of the last judged start or stop, status request and refused item.
     answered: Option<u64>,
     status: Option<u64>,
@@ -48,10 +46,16 @@ impl HelperPace {
         self.refused.replace(tick) != Some(tick)
     }
 
-    /// Whether the client may start the helper at `now`.
-    pub fn may_start(&self, now: Instant) -> bool {
-        self.started_at
-            .is_none_or(|last| now.saturating_duration_since(last) >= START_INTERVAL)
+    /// Whether the client may start or stop the helper at `now`: its last start or stop was
+    /// [`SWITCH_COOLDOWN`] ago or more.
+    pub fn may_switch(&self, now: Instant) -> bool {
+        self.switched_at
+            .is_none_or(|last| now.saturating_duration_since(last) >= SWITCH_COOLDOWN)
+    }
+
+    /// The client's start or stop was carried out at `now`.
+    pub fn switched(&mut self, now: Instant) {
+        self.switched_at = Some(now);
     }
 
     /// Whether a violation of `kind` at `now` is logged: none of it was for `interval`. From now on one
@@ -71,7 +75,6 @@ impl HelperPace {
     /// The helper starts at `now`: where its uncounted time begins, the part of a second left from the
     /// last run included.
     pub fn started(&mut self, now: Instant) -> Instant {
-        self.started_at = Some(now);
         let part = std::mem::take(&mut self.part);
         now.checked_sub(part).unwrap_or(now)
     }
@@ -85,6 +88,25 @@ impl HelperPace {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_switch_waits_ten_seconds_after_the_last_one() {
+        let (mut pace, start) = (HelperPace::default(), Instant::now());
+        assert!(pace.may_switch(start), "never switched");
+        pace.switched(start);
+        let at = |ms| start + Duration::from_millis(ms);
+        let allowed: Vec<bool> = [0, 1, 9_999, 10_000, 10_001]
+            .into_iter()
+            .map(|ms| pace.may_switch(at(ms)))
+            .collect();
+        assert_eq!(allowed, [false, false, false, true, true]);
+        // A run that starts and stops without the client's start or stop (the server's own) is not noted:
+        // the next switch is judged by the client's last one.
+        let counted = pace.started(at(5_000));
+        pace.stopped(at(6_000), counted);
+        assert!(pace.may_switch(at(10_000)));
+        assert!(!pace.may_switch(at(9_999)));
+    }
 
     #[test]
     fn a_violation_is_logged_once_an_interval() {

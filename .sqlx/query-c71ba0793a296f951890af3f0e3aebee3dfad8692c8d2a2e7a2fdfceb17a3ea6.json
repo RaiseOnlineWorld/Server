@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH away AS (\n                 SELECT character_punishment_id,\n                        TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond'\n                        - greatest(TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond',\n                                   starts_at) AS span\n                 FROM game.character_punishment\n                 WHERE character_id = $1 AND parameters = $2\n                   AND ends_at > greatest(\n                       TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond', starts_at))\n             UPDATE game.character_punishment p\n             SET starts_at = p.starts_at + away.span, ends_at = p.ends_at + away.span\n             FROM away\n             WHERE p.character_punishment_id = away.character_punishment_id\n               AND away.span > INTERVAL '0'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c71ba0793a296f951890af3f0e3aebee3dfad8692c8d2a2e7a2fdfceb17a3ea6"
+}

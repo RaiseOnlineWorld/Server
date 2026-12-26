@@ -4,9 +4,9 @@
 use std::net::SocketAddr;
 use std::time::Duration;
 
-use ro_login::config::{ConnectionLimits, MAX_CONNECTIONS, SHOP_MAX_CONNECTIONS};
-use ro_login::serve_listeners_with;
+use ro_login::config::ConnectionLimits;
 use ro_login::tls::server_config;
+use ro_login::{LoginLimits, serve_listeners_with};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::oneshot;
@@ -14,19 +14,22 @@ use tokio::task::JoinHandle;
 
 use super::{TlsConfig, auto_register, fixture};
 
-const SHOP: &str = "shop.riseonlineworld.com";
-const LOGIN: &str = "login.riseonlineworld.com";
+pub(super) const SHOP: &str = "shop.riseonlineworld.com";
+pub(super) const LOGIN: &str = "login.riseonlineworld.com";
 /// Longer than any of these steps takes; only a failure waits for it.
 const WAIT: Duration = Duration::from_secs(30);
 
-struct Served {
-    addr: SocketAddr,
+pub(super) struct Served {
+    /// The plain-HTTP listener.
+    pub(super) addr: SocketAddr,
+    /// The TLS listener.
+    pub(super) tls: SocketAddr,
     stop: oneshot::Sender<()>,
     task: JoinHandle<()>,
 }
 
 /// The login API with the shop on loopback; the tests use the plain-HTTP listener.
-async fn serve() -> Served {
+pub(super) async fn serve() -> Served {
     serve_with(ConnectionLimits::default()).await
 }
 
@@ -51,6 +54,7 @@ async fn serve_with(limits: ConnectionLimits) -> Served {
     let tls_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let dev_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = dev_listener.local_addr().unwrap();
+    let tls_addr = tls_listener.local_addr().unwrap();
     let state = fixture(auto_register(true)).state;
     let (shop, _) = super::webshop::shop(0);
     let (stop, stopped) = oneshot::channel::<()>();
@@ -59,16 +63,24 @@ async fn serve_with(limits: ConnectionLimits) -> Served {
         Some(dev_listener),
         tls,
         (state, Some(shop)),
-        limits,
+        LoginLimits {
+            connections: limits,
+            ..LoginLimits::default()
+        },
         async {
             let _ = stopped.await;
         },
     ));
-    Served { addr, stop, task }
+    Served {
+        addr,
+        tls: tls_addr,
+        stop,
+        task,
+    }
 }
 
 /// Sends one request over `stream` and reads the head of its answer with the body it announces.
-async fn ask(stream: &mut TcpStream, host: &str, path: &str) -> String {
+pub(super) async fn ask(stream: &mut TcpStream, host: &str, path: &str) -> String {
     let request = format!("GET {path} HTTP/1.1\r\nHost: {host}\r\n\r\n");
     stream.write_all(request.as_bytes()).await.unwrap();
     let mut answer = Vec::new();
@@ -152,16 +164,77 @@ async fn a_connection_left_open_ends_with_the_listeners() {
     assert_eq!(String::from_utf8_lossy(&rest), "", "a request was answered");
 }
 
-/// Re-review N-3: two hundred players may open the shop within the ten seconds an idle connection
-/// lives, with the six connections a browser opens each.
+/// G-P4-98: a connection above the login's places is told so before anything is asked; the shop's page
+/// reads that nothing was bought.
+#[tokio::test]
+async fn a_refused_shop_connection_gets_an_answer() {
+    let server = serve_with(ConnectionLimits {
+        login: 1,
+        refusals: 3,
+        ..ConnectionLimits::default()
+    })
+    .await;
+    let mut held = TcpStream::connect(server.addr).await.unwrap();
+    let answer = ask(&mut held, LOGIN, "/check").await;
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    for (host, path, says) in [
+        // A call without a `lang` header is answered in Turkish, the page's first language.
+        (SHOP, "/ajax/buy", "Hiçbir şey satın alınmadı."),
+        (SHOP, "/", "the shop is busy"),
+        (
+            LOGIN,
+            "/check",
+            ro_protocol::facts::HTTP_REFUSAL_SERVER_ERROR,
+        ),
+    ] {
+        let mut refused = TcpStream::connect(server.addr).await.unwrap();
+        let answer = ask(&mut refused, host, path).await;
+        assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
+        assert!(answer.contains("connection: close"), "{answer}");
+        assert!(answer.contains(says), "{answer}");
+        // The server closes it.
+        let mut rest = Vec::new();
+        let _ = tokio::time::timeout(WAIT, refused.read_to_end(&mut rest))
+            .await
+            .expect("the refused connection is still open");
+    }
+    // The connection that has its place keeps it.
+    let answer = ask(&mut held, LOGIN, "/check").await;
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+}
+
+/// The committed limits against the players they are for (re-review N-3, G-P4-99): two hundred open the
+/// shop within the ten seconds an idle connection lives, with the six connections a browser opens each;
+/// forty behind one address open the shop and log in, also while the login is crowded.
 #[test]
-fn two_hundred_players_can_open_the_shop_at_once() {
-    const PLAYERS: usize = 200;
+fn the_default_limits_hold_the_players_they_are_made_for() {
     const BROWSER_CONNECTIONS: usize = 6;
-    let limits = ConnectionLimits::default();
-    assert_eq!(limits.shop, SHOP_MAX_CONNECTIONS);
-    assert!(limits.shop >= PLAYERS * BROWSER_CONNECTIONS);
-    // One address holds no more than a quarter of the login's places, and forty players behind it fit.
-    assert!(limits.per_address * 4 <= MAX_CONNECTIONS);
-    assert!(limits.per_address >= 40 * BROWSER_CONNECTIONS);
+    const CAFE: usize = 40;
+    let limits = LoginLimits::default();
+    let c = limits.connections;
+    assert_eq!(limits.check(), Ok(()));
+    assert!(c.shop >= 200 * BROWSER_CONNECTIONS);
+    assert!(c.shop_per_source >= CAFE * BROWSER_CONNECTIONS);
+    assert!(c.login_per_source_crowded >= CAFE);
+    for of_logins in [
+        limits.new_accounts,
+        limits.failed_logins,
+        limits.running_logins_crowded,
+    ] {
+        assert!(usize::try_from(of_logins).unwrap() >= CAFE);
+    }
+    // One address never holds more than a fifth of the login's places.
+    assert!(c.login_per_source * 5 <= c.login);
+}
+
+#[test]
+fn too_few_places_for_the_assumed_players_are_refused() {
+    let mut limits = LoginLimits::for_players(200);
+    let refused = limits.check().unwrap_err();
+    assert!(refused.contains("at least 3200 are needed"), "{refused}");
+    limits.connections.login = 3200;
+    let refused = limits.check().unwrap_err();
+    assert!(refused.contains("at least 2400 are needed"), "{refused}");
+    limits.connections.shop = 2400;
+    assert_eq!(limits.check(), Ok(()));
 }

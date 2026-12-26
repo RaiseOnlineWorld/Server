@@ -41,6 +41,7 @@ use crate::npc::{AttachMode, Leave, NpcKey, SpawnOwner};
 use crate::unit::PlayerId;
 use crate::zone_ranking::RankingRpc;
 
+mod gm;
 mod host;
 mod hunting;
 mod lucky;
@@ -1241,7 +1242,9 @@ impl Instance {
                 let text = match refusal {
                     PauseRefusal::NoLimit => Some(NO_PAUSE_TEXT),
                     PauseRefusal::UsedUp => Some(PAUSE_USED_TEXT),
-                    PauseRefusal::NotRunning | PauseRefusal::NoMember => None,
+                    PauseRefusal::NotRunning | PauseRefusal::NoMember | PauseRefusal::HeldByGm => {
+                        None
+                    }
                 };
                 if let Some(text) = text {
                     self.tell(character, EventCall::text(None, text));

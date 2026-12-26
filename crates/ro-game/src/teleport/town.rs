@@ -15,6 +15,8 @@
 //!    ([`crate::unit::Unit::is_frozen`]), the request gets s2c 0x38 [`RejectReason::Frozen`]
 //!    ("[Err-13]", our code; guessed, registered: no official refusal of a frozen player's return
 //!    was captured). Apply checks it again, for a stun that landed earlier in the same pass.
+//! 0c. A teleport punishment (kind 9, or 24; Phase 8 Task 19): s2c 0x38 [`RejectReason::Blocked`] as under
+//!    `TP Block`, and the client's line of the punishment ([`punished`]). Apply asks again.
 //! 1. HP. Below half the maximum, the request gets s2c 0x38 reason 1 with the HP's share of the maximum
 //!    as its value, also while a window of check 2 runs. Observed: the official recording of
 //!    2026-12-22, 16 refusals at 439 (value 0.494) and 428 of 888 HP (0.482), 7 of them 0.7 to 2.6 s
@@ -30,19 +32,26 @@
 //!    (`official-session-mining.md` §10: five refusals, each value the seconds left of a window
 //!    started by the damage taken at 1106.918 or by the accepted return at 1109.985). It replaces
 //!    Task 25's guessed 1.2 s throttle, which dropped the request without an answer.
-//! 3. Reason 3: damage dealt. A request within `CombatRecentDamageWindowMs` of the last damage the
-//!    player dealt gets s2c 0x38 [`RejectReason::RecentDamageDealt`] (reason 3) with the seconds
-//!    left. Guessed: reason 3 was never captured; the client shows the same text for 2 and 3 with
-//!    its own 3.0 s threshold (0x14BEEB558), and the unit keeps two damage clocks (taken, dealt);
-//!    session A step `#a6d` asks whether dealing damage starts a window.
+//!    Only damage **taken** starts the window (P9-150): the player's own attacks and casts do not.
+//!    Observed: the official 17.0.1 session of 2026-12-25 18:33 (`docs/phase-9/re-official-1701-zone-decode.md`,
+//!    `re-official-1701-session-decode-all.md`)
+//!    accepted a town return (`TeleportUserSucces`, empty `TeleportError`) right after the player
+//!    attacked a monster that had not hit it; returns are refused only once the player was hit. A
+//!    damage taken is the last-damage stamp of `combat::hp_change` (ported from the client body): any
+//!    non-zero damage that reaches the player's HP change, from a monster, a player or an over-time
+//!    tick; a miss (no HP change) starts nothing.
+//! 3. Reason 3 ([`RejectReason::RecentDamageDealt`]) is not sent for a town return: damage dealt
+//!    alone does not refuse it (P9-150, above). The gate's `held_back` still uses it (guessed, its
+//!    own register row).
 //! 4. Destination. The town points of the player's nation in the instance's level
 //!    ([`ro_content::ZoneTable::town_points`]). If there is none, s2c 0x38 carries
 //!    [`RejectReason::NoTownPoint`].
 //!
 //! The teleport block (`Client_TeleportBlockStatusRep`) is pushed only with `TP Block` (kind 218,
-//! `crate::instance::buffs`, P9-152): the official server sent it in none of the sessions, the 2026-12-12
-//! one with combat, a death and five refused town returns included, so combat does not set it (guessed:
-//! no other trigger is observed).
+//! `crate::instance::buffs`, P9-152) and a teleport punishment's start and end (K365 (4),
+//! `crate::instance::punished`): the official server sent it in none of the sessions, the 2026-12-12 one
+//! with combat, a death and five refused town returns included, so combat does not set it (guessed: no
+//! other trigger is observed).
 //!
 //! **Windows per entry.** The re-use window and the damage clocks live with the player's entry in
 //! the instance: a zone transfer or a channel change starts them again (guessed, G-Q-71; whether the
@@ -61,11 +70,13 @@
 use crate::buff::BuffType;
 use crate::effect::Effect;
 use crate::instance::{Instance, InstancePlayer};
+use crate::nav::{NavValidator, onto_mesh};
 use crate::player::Player;
 use crate::teleport::{RejectReason, TeleportKind, floor, random_yaw, teleport_within_zone};
 use crate::unit::UnitRef;
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 use glam::Vec3;
+use ro_content::ground::PLAYER_HALF_HEIGHT_CM;
 use ro_content::placement::{choose_point, random_point_within};
 use ro_content::{Content, GroundGrids, MsKey, StartPoint};
 use ro_protocol::{TcpMessage, facts};
@@ -126,16 +137,20 @@ impl TownPoint {
     }
 
     /// A spot for one arrival in `level`: one of `points` at random, then a random spot within its
-    /// radius, put on the level's ground ([`GroundGrids::player_landing`], K306). `None` if there
-    /// is no point, or the drawn point has no ground under it.
+    /// radius, moved across onto the level's navmesh `nav` when it lies beside it (Phase 8 Task 18,
+    /// [`crate::nav::onto_mesh`], the feet a player's half height below the point), then put on the
+    /// level's ground ([`GroundGrids::player_landing`], K306). `None` if there is no point, or the
+    /// drawn point has no ground under it.
     pub fn draw(
         points: &[Self],
         ground: &GroundGrids,
         level: Option<&str>,
+        nav: &dyn NavValidator,
         rng: &mut impl rand::Rng,
     ) -> Option<Vec3> {
         let point = choose_point(points, rng)?;
         let spot = random_point_within(point.center, point.radius_cm, rng);
+        let spot = onto_mesh(nav, spot, spot.z - PLAYER_HALF_HEIGHT_CM);
         ground.player_landing(level, point.center, point.radius_cm, spot)
     }
 
@@ -144,9 +159,10 @@ impl TownPoint {
         points: &[Self],
         ground: &GroundGrids,
         level: Option<&str>,
+        nav: &dyn NavValidator,
         rng: &mut impl rand::Rng,
     ) -> Option<Placement> {
-        let position = Self::draw(points, ground, level, rng)?;
+        let position = Self::draw(points, ground, level, nav, rng)?;
         Some(Placement {
             position,
             yaw_deg: Some(random_yaw(rng)),
@@ -209,8 +225,9 @@ pub(crate) fn low_health_refusal(player: &Player) -> Option<TcpMessage> {
     ))
 }
 
-/// The s2c 0x38 that refuses a town return within the window of the last damage the player dealt:
-/// reason 3 with the seconds left (guessed, G-P3-90).
+/// The s2c 0x38 that refuses a gate within the window of the last damage the player dealt
+/// ([`held_back`]): reason 3 with the seconds left (guessed, G-P3-90; a town return never sends it,
+/// P9-150).
 pub(crate) fn dealt_refusal(player: &Player, left: Duration) -> TcpMessage {
     TcpMessage::TownTeleportReject(
         player.town_teleport_reject(RejectReason::RecentDamageDealt, left.as_secs_f32()),
@@ -227,6 +244,37 @@ pub(crate) fn frozen_refusal(player: &Player) -> TcpMessage {
 /// [`RejectReason::Blocked`] (guessed); the value is not shown.
 pub(crate) fn blocked_refusal(player: &Player) -> TcpMessage {
     TcpMessage::TownTeleportReject(player.town_teleport_reject(RejectReason::Blocked, 0.0))
+}
+
+/// Compute: whether a teleport punishment (kind 9, or 24; Phase 8 Task 19, [`crate::punished_action`]) keeps
+/// the player `unit` from a town return or a gate now. It gets s2c 0x38 [`RejectReason::Blocked`], as under
+/// `TP Block`, and the client's line of the punishment. In memory (K171); apply asks again.
+pub(crate) fn punished(
+    instance: &Instance,
+    player: &Player,
+    unit: UnitRef,
+    out: &mut Vec<Effect>,
+) -> bool {
+    use crate::punished_action::PunishedAction;
+    let UnitRef::Player(id) = unit else {
+        return false;
+    };
+    if !instance.forbids_action(id, PunishedAction::Teleport) {
+        return false;
+    }
+    tracing::debug!(
+        character_id = player.character.0,
+        "teleport refused: a teleport punishment holds the player"
+    );
+    out.push(Effect::SendTcp {
+        unit,
+        msg: blocked_refusal(player),
+    });
+    out.push(Effect::PunishedNotice {
+        player: id,
+        action: PunishedAction::Teleport,
+    });
+    true
 }
 
 /// The s2c 0x38 that keeps `player` from using a gate at `now`, by the town return's checks 0b, 2 and 3: a
@@ -247,7 +295,7 @@ pub(crate) fn held_back(player: &Player, window: Duration, now: Instant) -> Opti
         .or_else(|| dealt.map(|left| dealt_refusal(player, left)))
 }
 
-/// The window of [`held_back`] and of the town return's reasons 2 and 3.
+/// The window of [`held_back`] and of the town return's reason 2 (damage taken).
 pub(crate) fn combat_window(content: &Content) -> Duration {
     let window = content.mechanics.ms(MsKey::CombatRecentDamageWindowMs);
     Duration::from_millis(u64::from(window))
@@ -304,6 +352,9 @@ pub(crate) fn request(
         refuse(player, unit, RejectReason::Blocked, 0.0, out);
         return;
     }
+    if punished(instance, player, unit, out) {
+        return;
+    }
     if let Some(msg) = low_health_refusal(player) {
         tracing::debug!(
             character_id = player.character.0,
@@ -327,18 +378,7 @@ pub(crate) fn request(
         });
         return;
     }
-    if let Some(left) = recent_left(player.unit.combat.last_damage_dealt_at, window, now) {
-        tracing::debug!(
-            character_id = player.character.0,
-            left_ms = left.as_millis(),
-            "town return refused: within the window of damage dealt"
-        );
-        out.push(Effect::SendTcp {
-            unit,
-            msg: dealt_refusal(player, left),
-        });
-        return;
-    }
+    // No check of damage dealt: the player's own attack starts no window (P9-150).
     let points = points_of(instance, player);
     if points.is_empty() {
         // The default text prints the reason as [Err-N]; the value is not shown.
@@ -372,10 +412,11 @@ pub(crate) fn landing(
     unit: UnitRef,
     points: &[TownPoint],
     (ground, level): (&GroundGrids, Option<&str>),
+    nav: &dyn NavValidator,
     at: Instant,
     rng: &mut impl rand::Rng,
 ) -> Option<Vec<Effect>> {
-    let landing = TownPoint::draw_landing(points, ground, level, rng)?;
+    let landing = TownPoint::draw_landing(points, ground, level, nav, rng)?;
     Some(teleport_within_zone(unit, landing, TeleportKind::Town, at))
 }
 
@@ -399,7 +440,9 @@ mod tests {
         let at = Instant::now();
         let mut rng = StdRng::seed_from_u64(7);
         let none = GroundGrids::new();
-        let effects = landing(unit, &[POINT], (&none, None), at, &mut rng).expect("one point");
+        let nav = crate::nav::AlwaysWalkable;
+        let effects =
+            landing(unit, &[POINT], (&none, None), &nav, at, &mut rng).expect("one point");
         let [
             Effect::Placing { .. },
             Effect::MoveTo { position, .. },
@@ -421,7 +464,7 @@ mod tests {
         assert!((*position - POINT.center).truncate().length() <= POINT.radius_cm + rounding);
         assert_eq!(position.z, POINT.center.z);
         assert_eq!((anchor.position, anchor.at), (*position, at));
-        assert!(landing(unit, &[], (&none, None), at, &mut rng).is_none());
+        assert!(landing(unit, &[], (&none, None), &nav, at, &mut rng).is_none());
     }
 
     #[test]

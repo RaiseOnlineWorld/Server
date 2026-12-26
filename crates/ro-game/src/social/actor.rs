@@ -14,6 +14,9 @@
 //! persistence queue would not show that; it is not needed either, because every change of an object
 //! comes from this task.
 //!
+//! **A reload** of the content (Phase 8 Task 22) reaches an owner that follows a
+//! [`ro_content::ContentHandle`] before the next message it handles ([`Owner::take_content`]).
+//!
 //! **At the end** ([`Handle::stop`]) the task refuses new commands, waits for the running steps, then
 //! answers. The caller stops the owners before the instances and the persistence writer.
 
@@ -185,6 +188,14 @@ pub trait Owner: Send + 'static {
 
     /// What the instance of `character` may know.
     fn project(&self, character: CharacterId) -> SocialUpdate;
+
+    /// Before the task handles a message: takes the content of a reload, if there was one (Phase 8 Task 22).
+    /// A pointer is compared, with no lock and no wait; the whole message is handled with what was found,
+    /// as an instance handles a whole tick. Returns the characters whose projection the new content changed.
+    /// Default: the owner keeps the content it was loaded with.
+    fn take_content(&mut self) -> Vec<CharacterId> {
+        Vec::new()
+    }
 }
 
 /// Who waits for an answer.
@@ -374,15 +385,30 @@ impl<O: Owner> Actor<O> {
             tokio::select! {
                 biased;
                 // `self` holds a sender of each of the three, so they never close.
-                Some(end) = inbox.ends.recv() => self.on_end(end),
-                Some((key, row)) = inbox.reads.recv() => self.on_read(key, row),
+                Some(end) = inbox.ends.recv() => {
+                    self.take_content();
+                    self.on_end(end);
+                }
+                Some((key, row)) = inbox.reads.recv() => {
+                    self.take_content();
+                    self.on_read(key, row);
+                }
                 Some(character) = inbox.lost.recv() => {
                     self.behind.insert(character);
                 }
-                _ = clock.tick(), if repairs => self.repair(),
+                _ = clock.tick(), if repairs => {
+                    self.take_content();
+                    self.repair();
+                }
                 message = inbox.asked.recv() => match message {
-                    Some(Message::Ask(by, asked)) => self.on_command(by, asked),
-                    Some(Message::Entered(by)) => self.project(by.character),
+                    Some(Message::Ask(by, asked)) => {
+                        self.take_content();
+                        self.on_command(by, asked);
+                    }
+                    Some(Message::Entered(by)) => {
+                        self.take_content();
+                        self.project(by.character);
+                    }
                     Some(Message::Stop(done)) => self.on_stop(done),
                     None => break,
                 },
@@ -629,6 +655,15 @@ impl<O: Owner> Actor<O> {
         self.stopping.push(done);
         for waiting in self.desk.clear() {
             self.answer(waiting.command.reply, Err(SocialRefusal::Closing));
+        }
+    }
+
+    /// Before a message: the owner takes the content of a reload ([`Owner::take_content`]), and the
+    /// characters whose projection it changed hear it.
+    fn take_content(&mut self) {
+        let changed = self.owner.take_content();
+        if !changed.is_empty() {
+            self.changed(changed);
         }
     }
 

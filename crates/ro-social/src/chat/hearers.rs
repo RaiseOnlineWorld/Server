@@ -84,15 +84,23 @@ pub(super) fn ask(
 impl ChatTask {
     /// Puts a line that must ask behind the socket's earlier ones.
     pub(super) fn queue_line(&mut self, sid: Sid, line: ChatMessage) {
+        let reports = &self.settings.reports;
         let Some(entry) = self.sockets.get_mut(&sid) else {
             return;
         };
+        // A violation of a bound socket goes to the server too (P9-288).
+        let record = |violation: SocialViolation, detail: &'static str| match &entry.identity {
+            Some(identity) => {
+                violation.record_of(SERVICE, &sid, detail, identity.character, reports);
+            }
+            None => violation.record(SERVICE, &sid, detail),
+        };
         if irp_too_long(&line) {
-            SocialViolation::Malformed.record(SERVICE, &sid, "too many IRP entries");
+            record(SocialViolation::Malformed, "too many IRP entries");
             return;
         }
         if entry.pending_lines.len() >= MAX_PENDING_LINES {
-            SocialViolation::Flood.record(SERVICE, &sid, "lines waiting for their hearers");
+            record(SocialViolation::Flood, "lines waiting for their hearers");
             return;
         }
         entry.pending_lines.push_back(line);

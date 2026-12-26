@@ -9,6 +9,14 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[path = "endpoint/hostile.rs"]
+mod hostile;
+#[path = "endpoint/kick_login.rs"]
+mod kick_login;
+#[path = "endpoint/limits.rs"]
+mod limits;
+#[path = "endpoint/refusals.rs"]
+mod refusals;
 #[path = "common/ue_client.rs"]
 mod ue_client;
 
@@ -47,7 +55,8 @@ use ro_protocol::text::AnsiString;
 use ro_protocol::ue::UniqueNetId;
 use ro_protocol::{Dir, FString, TcpMessage, constants, decode_tcp, facts};
 use ro_util::credential::SessionKey;
-use ro_util::{CharacterId, Clock, ManualClock, ZoneId};
+use ro_util::source_limit::Sources;
+use ro_util::{AccountId, CharacterId, Clock, ManualClock, ZoneId};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::num::{NonZeroU64, NonZeroUsize};
 use std::sync::Arc;
@@ -192,8 +201,21 @@ impl Fixture {
         self.world.select(account.id, key, character).await.unwrap();
     }
 
-    /// The next input of the fake instance.
+    /// The next input of the fake instance, latency marks (`a_latency_mark_...` reads them) and reported
+    /// violations (`a_flood_is_reported_...`) left out.
     async fn next_input(&mut self) -> InstanceInput {
+        loop {
+            let input = self.next_raw_input().await;
+            if !matches!(
+                input,
+                InstanceInput::LatencyProbe(_) | InstanceInput::Violation { .. }
+            ) {
+                return input;
+            }
+        }
+    }
+
+    async fn next_raw_input(&mut self) -> InstanceInput {
         tokio::time::timeout(WAIT, self.instance.recv())
             .await
             .expect("the instance gets an input in time")
@@ -201,13 +223,16 @@ impl Fixture {
     }
 
     fn assert_no_input(&mut self) {
-        if let Ok(input) = self.instance.try_recv() {
-            panic!("the instance got an unexpected input: {input:?}");
+        while let Ok(input) = self.instance.try_recv() {
+            assert!(
+                matches!(input, InstanceInput::LatencyProbe(_)),
+                "the instance got an unexpected input: {input:?}"
+            );
         }
     }
 }
 
-fn config_with(udp_port: u16, limits: EndpointLimits) -> ZoneEndpointConfig {
+fn config_with(udp_port: u16, limits: EndpointLimits, sources: Sources) -> ZoneEndpointConfig {
     ZoneEndpointConfig {
         endpoint: ENDPOINT,
         bind_ip: LOOPBACK,
@@ -215,6 +240,7 @@ fn config_with(udp_port: u16, limits: EndpointLimits) -> ZoneEndpointConfig {
         udp_port,
         zone_ids: vec![DORION],
         limits,
+        sources,
     }
 }
 
@@ -269,6 +295,7 @@ fn unexpected_messages(handle: &PrometheusHandle) -> f64 {
 fn bind_tcp(
     handle: &metrics_exporter_prometheus::PrometheusRecorder,
     limits: EndpointLimits,
+    sources: &Sources,
 ) -> (TcpEndpoint, SocketAddr) {
     for _ in 0..50 {
         let probe = std::net::TcpListener::bind((LOOPBACK, 0)).unwrap();
@@ -278,7 +305,7 @@ fn bind_tcp(
             continue;
         };
         let bound = metrics::with_local_recorder(handle, || {
-            TcpEndpoint::bind(&config_with(udp_port, limits))
+            TcpEndpoint::bind(&config_with(udp_port, limits, sources.clone()))
         });
         if let Ok(endpoint) = bound {
             let addr = endpoint.local_addr().unwrap();
@@ -304,9 +331,18 @@ fn start_tcp(f: &Fixture) -> (SocketAddr, PrometheusHandle) {
 }
 
 fn start_tcp_with(f: &Fixture, limits: EndpointLimits) -> (SocketAddr, PrometheusHandle) {
+    start_tcp_from(f, limits, &Sources::default())
+}
+
+/// [`start_tcp_with`], limiting the client addresses `sources` names.
+fn start_tcp_from(
+    f: &Fixture,
+    limits: EndpointLimits,
+    sources: &Sources,
+) -> (SocketAddr, PrometheusHandle) {
     let recorder = PrometheusBuilder::new().build_recorder();
     let handle = recorder.handle();
-    let (endpoint, addr) = bind_tcp(&recorder, limits);
+    let (endpoint, addr) = bind_tcp(&recorder, limits, sources);
     tokio::spawn(endpoint.run(f.world.clone(), tcp_deps(f.clock.clone())));
     (addr, handle)
 }
@@ -529,6 +565,8 @@ async fn tcp_login_with_a_foreign_user_id_or_account_name_is_refused() {
         assert_refused_and_closed(&mut client).await;
     }
     assert_eq!(unexpected_messages(&metrics), 2.0);
+    // Nor does the violation, which names the character of somebody else, reach a ledger (Phase 8
+    // Task 19): it would come as `InstanceInput::Violation`.
     f.assert_no_input();
 
     // The refused admissions ended (NotLoaded): the right identity enters at once, without a
@@ -630,17 +668,26 @@ fn start_udp(f: &Fixture) -> (SocketAddr, PrometheusHandle) {
 
 /// [`start_udp`] with other limits.
 fn start_udp_with(f: &Fixture, limits: EndpointLimits) -> (SocketAddr, PrometheusHandle) {
+    start_udp_from(f, limits, Sources::default())
+}
+
+/// [`start_udp_with`], limiting the client addresses `sources` names.
+fn start_udp_from(
+    f: &Fixture,
+    limits: EndpointLimits,
+    sources: Sources,
+) -> (SocketAddr, PrometheusHandle) {
     let recorder = PrometheusBuilder::new().build_recorder();
     let handle = recorder.handle();
-    let endpoint =
-        metrics::with_local_recorder(&recorder, || UdpEndpoint::bind(&config_with(0, limits)))
-            .unwrap();
+    let config = config_with(0, limits, sources);
+    let endpoint = metrics::with_local_recorder(&recorder, || UdpEndpoint::bind(&config)).unwrap();
     let addr = endpoint.local_addr().unwrap();
     let deps = UdpEndpointDeps {
         connector: UeConnector,
         handshake_rng: Box::new(StdRng::seed_from_u64(25)),
         rng: Box::new(StdRng::seed_from_u64(31)),
         clock: f.clock.clone() as Arc<dyn Clock>,
+        wire: ro_protocol::wire_dump::WireDump::off(),
     };
     tokio::spawn(endpoint.run(f.world.clone(), deps));
     (addr, handle)
@@ -664,9 +711,13 @@ fn client_packet(packet_type: EHandshakePacketType) -> HandshakePacket {
 }
 
 fn handshake_datagram(packet: &HandshakePacket) -> Vec<u8> {
+    handshake_datagram_as(CLIENT_ID, packet)
+}
+
+fn handshake_datagram_as(client_id: u8, packet: &HandshakePacket) -> Vec<u8> {
     let header = StatelessHeader {
         session_id: 0,
-        client_id: CLIENT_ID,
+        client_id,
         is_handshake: true,
     };
     write_handshake_datagram(&header, packet).unwrap()
@@ -682,8 +733,13 @@ struct UdpClient {
 
 impl UdpClient {
     async fn new(server: SocketAddr) -> Self {
+        Self::at(LOOPBACK, server).await
+    }
+
+    /// A client whose address is `ip`.
+    async fn at(ip: IpAddr, server: SocketAddr) -> Self {
         Self {
-            socket: UdpSocket::bind((LOOPBACK, 0)).await.unwrap(),
+            socket: UdpSocket::bind((ip, 0)).await.unwrap(),
             server,
             ue: None,
         }
@@ -724,6 +780,20 @@ impl UdpClient {
     /// InitialPacket → Challenge → Response → Ack; returns the Ack. The connection's packets
     /// start at the sequences of the Ack's cookie.
     async fn handshake(&mut self) -> HandshakePacket {
+        self.respond().await;
+        let ack = self.recv_handshake().await;
+        assert_eq!(ack.packet_type, EHandshakePacketType::Ack);
+        let sequences = initial_sequences(&ack.cookie.expect("the Ack carries the cookie"));
+        self.ue = Some(ue_client::Client::new(
+            CLIENT_ID,
+            sequences.server,
+            sequences.client,
+        ));
+        ack
+    }
+
+    /// InitialPacket → Challenge → Response; the Ack is not awaited.
+    async fn respond(&self) {
         self.send(&handshake_datagram(&client_packet(
             EHandshakePacketType::InitialPacket,
         )))
@@ -738,15 +808,6 @@ impl UdpClient {
             ..client_packet(EHandshakePacketType::Response)
         };
         self.send(&handshake_datagram(&response)).await;
-        let ack = self.recv_handshake().await;
-        assert_eq!(ack.packet_type, EHandshakePacketType::Ack);
-        let sequences = initial_sequences(&ack.cookie.expect("the Ack carries the cookie"));
-        self.ue = Some(ue_client::Client::new(
-            CLIENT_ID,
-            sequences.server,
-            sequences.client,
-        ));
-        ack
     }
 
     async fn send_control(&mut self, msg: &NmtMessage) {
@@ -818,11 +879,13 @@ async fn a_client_of_another_network_version_gets_nmt_upgrade() {
     .await;
 }
 
-fn nmt_login(guid_hash: &str) -> NmtMessage {
+fn nmt_login(guid_hash: &str, account: AccountId) -> NmtMessage {
     NmtMessage::Login(Login {
         client_response: FString::new("0"),
         url: FString::new(&format!(
-            "/Game/Maps/Dorion/L_Dorion?Name=Ali?{}={guid_hash}",
+            "/Game/Maps/Dorion/L_Dorion?{}={}?Name=Ali?{}={guid_hash}",
+            facts::TCP_LOGIN_USER_ID_OPTION,
+            account.0,
             facts::UDP_TOKEN_LOGIN_OPTION
         )),
         unique_id: UniqueNetId::empty(),
@@ -858,7 +921,7 @@ async fn udp_datagrams_of_an_admitted_address_reach_the_instance() {
         other => panic!("expected NMT_Challenge, got {other:?}"),
     }
     client
-        .send_control(&nmt_login(tcp.guid_hash.as_str()))
+        .send_control(&nmt_login(tcp.guid_hash.as_str(), tcp.account))
         .await;
 
     let attach = match f.next_input().await {
@@ -880,8 +943,10 @@ async fn udp_datagrams_of_an_admitted_address_reach_the_instance() {
         InstanceInput::Udp {
             character: c,
             link,
+            client_id,
             datagram,
         } => {
+            assert_eq!(client_id, CLIENT_ID);
             assert_eq!(c, character);
             assert_eq!(link, attach.link);
             assert_eq!(datagram.as_ref(), netspeed.as_slice());
@@ -899,6 +964,57 @@ async fn udp_datagrams_of_an_admitted_address_reach_the_instance() {
         .await
         .unwrap();
     client.recv_exactly(&[0x11, 0x22, 0x33]).await;
+}
+
+#[tokio::test]
+async fn latency_is_measured_from_arrival_to_send() {
+    // The endpoint registers an instance's histogram at its first datagram, in its own task: the
+    // recorder of this thread takes it (the test runs on one thread).
+    let recorder = PrometheusBuilder::new().build_recorder();
+    let latency = recorder.handle();
+    let _latency = metrics::set_default_local_recorder(&recorder);
+    let mut f = fixture().await;
+    let (_character, tcp) = admitted(&f, "Ali").await;
+    let (server, metrics) = start_udp(&f);
+    let mut client = UdpClient::new(server).await;
+    let (_, attached) = attach(&mut f, &mut client, &tcp).await;
+    wait_for_attached_links(&metrics, 1.0).await;
+    while f.instance.try_recv().is_ok() {}
+
+    let netspeed = {
+        let ue = client.ue.as_mut().unwrap();
+        let bunch = ue.control(&[NmtMessage::Netspeed(Netspeed { rate: 100_000 })]);
+        ue.packet(&[bunch])
+    };
+    client.send(&netspeed).await;
+    // The mark follows its datagram through the instance's queue.
+    expect_udp(f.next_raw_input().await, attached.link, &netspeed);
+    let InstanceInput::LatencyProbe(probe) = f.next_raw_input().await else {
+        panic!("no mark behind the datagram");
+    };
+    // The tick takes 40 ms on the endpoint's clock and answers with a datagram, then the mark.
+    f.clock.advance(Duration::from_millis(40));
+    attached
+        .out
+        .send(OutboundDatagram::Send {
+            link: attached.link,
+            bytes: vec![0x44],
+        })
+        .await
+        .unwrap();
+    attached.out.send(probe.into_mark()).await.unwrap();
+    client.recv_exactly(&[0x44]).await;
+
+    let id = ["instance_id=\"1\""];
+    wait_for_sample(&latency, "ro_server_latency_seconds_count", &id, 1.0).await;
+    let sum = sample(&latency, "ro_server_latency_seconds_sum", &id);
+    assert!((sum - 0.04).abs() < 1e-9, "{sum}");
+    let sent = sample(
+        &metrics,
+        "ro_net_bytes_total",
+        &["carrier=\"udp\"", "direction=\"out\""],
+    );
+    assert_eq!(sent, 1.0, "the one byte of the answer");
 }
 
 #[tokio::test]
@@ -987,13 +1103,13 @@ async fn admitted(f: &Fixture, login: &str) -> (CharacterId, TcpAdmission) {
 }
 
 /// NMT Hello → Challenge → Login with `guid_hash` (after the handshake).
-async fn nmt_login_with(client: &mut UdpClient, guid_hash: &str) {
+async fn nmt_login_with(client: &mut UdpClient, guid_hash: &str, account: AccountId) {
     client.send_control(&hello()).await;
     assert!(matches!(
         client.recv_control().await,
         NmtMessage::Challenge(_)
     ));
-    client.send_control(&nmt_login(guid_hash)).await;
+    client.send_control(&nmt_login(guid_hash, account)).await;
 }
 
 fn expect_attach(input: InstanceInput) -> Box<UdpAttach> {
@@ -1010,7 +1126,7 @@ async fn attach(
     tcp: &TcpAdmission,
 ) -> (HandshakePacket, Box<UdpAttach>) {
     let ack = client.handshake().await;
-    nmt_login_with(client, tcp.guid_hash.as_str()).await;
+    nmt_login_with(client, tcp.guid_hash.as_str(), tcp.account).await;
     (ack, expect_attach(f.next_input().await))
 }
 
@@ -1024,6 +1140,22 @@ fn expect_detached(input: InstanceInput, character: CharacterId, link: UdpLinkId
             assert_eq!(l, link);
         }
         other => panic!("expected UdpDetached, got {other:?}"),
+    }
+}
+
+/// The player of `tcp` leaves because its connection is lost.
+fn expect_leave(input: InstanceInput, character: CharacterId, tcp: &TcpAdmission) {
+    match input {
+        InstanceInput::PlayerLeave {
+            character: c,
+            admission,
+            reason,
+        } => {
+            assert_eq!(c, character);
+            assert_eq!(admission, tcp.admission);
+            assert_eq!(reason, LeaveReason::Disconnected);
+        }
+        other => panic!("expected PlayerLeave, got {other:?}"),
     }
 }
 
@@ -1108,6 +1240,8 @@ async fn an_attached_link_idles_out_after_the_short_timeout_only_once_it_was_ask
     // After ConnectionTimeout only Kaan's link is gone.
     f.clock.advance(Duration::from_millis(short));
     expect_detached(f.next_input().await, kaan, kaan_attach.link);
+    // Its player leaves with it: the GuidHash is used up, so no other link can come (G-P8-11 (c)).
+    expect_leave(f.next_input().await, kaan, &kaan_tcp);
     wait_for_attached_links(&metrics, 1.0).await;
     // Many sweeps later Ali's link is still attached.
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -1229,7 +1363,8 @@ async fn udp_login_with_an_unknown_guid_hash_closes_the_link() {
     client.handshake().await;
     wait_for_sample(&metrics, "ro_zone_udp_links", &login_links, 1.0).await;
 
-    nmt_login_with(&mut client, "0A1B2C3D-4E5F6071-8293A4B5-C6D7E8F9").await;
+    let unknown = "0A1B2C3D-4E5F6071-8293A4B5-C6D7E8F9";
+    nmt_login_with(&mut client, unknown, AccountId(1)).await;
     // World refuses; nothing else can close the link (no further datagram, no timeout).
     wait_for_sample(&metrics, "ro_zone_udp_links", &login_links, 0.0).await;
 
@@ -1263,7 +1398,7 @@ async fn attach_waits_for_room_in_a_full_instance_queue() {
     let (server, _metrics) = start_udp(&f);
     let mut client = UdpClient::new(server).await;
     client.handshake().await;
-    nmt_login_with(&mut client, tcp.guid_hash.as_str()).await;
+    nmt_login_with(&mut client, tcp.guid_hash.as_str(), tcp.account).await;
 
     assert!(matches!(f.next_input().await, InstanceInput::Shutdown));
     let attached = expect_attach(f.next_input().await);
@@ -1283,6 +1418,54 @@ async fn attach_waits_for_room_in_a_full_instance_queue() {
             "the link never routed to the instance"
         );
     }
+}
+
+/// G-Q-44: a link the endpoint closes while its attach waits for a full instance queue. Its first
+/// `UdpDetached` may reach the instance before the attach (two spawned sends), where it is ignored;
+/// so once the attach is delivered the endpoint detaches the link again, and the instance always
+/// hears of the close after the connection arrived.
+#[tokio::test]
+async fn an_attach_delivered_after_its_link_closed_is_detached_after_it() {
+    let mut f = fixture_with_queue(1).await;
+    let (character, tcp) = admitted(&f, "Ali").await;
+    f.instance_tx.try_send(InstanceInput::Shutdown).unwrap();
+    let (server, metrics) = start_udp(&f);
+    let mut client = UdpClient::new(server).await;
+    client.handshake().await;
+    nmt_login_with(&mut client, tcp.guid_hash.as_str(), tcp.account).await;
+    // The link counts among the attached ones from the moment its attach waits.
+    wait_for_attached_links(&metrics, 1.0).await;
+    // A new handshake from the same address closes the waiting link (a later challenge time gives
+    // another cookie).
+    f.clock.advance(Duration::from_secs(1));
+    client.handshake().await;
+
+    assert!(matches!(f.next_input().await, InstanceInput::Shutdown));
+    let mut attached = None;
+    let mut early = Vec::new();
+    loop {
+        match f.next_input().await {
+            InstanceInput::UdpAttach(attach) => {
+                assert_eq!(attach.character, character);
+                assert!(attached.is_none(), "one attach");
+                attached = Some(attach.link);
+            }
+            InstanceInput::UdpDetached { character: c, link } => {
+                assert_eq!(c, character);
+                match attached {
+                    Some(attached) => {
+                        assert_eq!(link, attached);
+                        break;
+                    }
+                    None => early.push(link),
+                }
+            }
+            other => panic!("expected the attach and its detach, got {other:?}"),
+        }
+    }
+    // A detach that came before the attach named the same link: at most one.
+    assert!(early.len() <= 1, "{early:?}");
+    assert!(early.iter().all(|link| Some(*link) == attached));
 }
 
 #[tokio::test]
@@ -1403,6 +1586,7 @@ async fn a_teleport_login_is_resolved_by_its_hash_and_waits_for_the_old_zone() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            hides_equipment_info: None,
             points: None,
             quests: ro_db::QuestSave::default(),
             settled_rewards: Vec::new(),

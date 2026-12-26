@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kind, (extract(epoch FROM occurred_at) * 1000000)::bigint AS \"at_micros!\"\n           FROM game.account_event WHERE account_id = $1 AND kind = ANY($2::int2[])\n           ORDER BY account_event_id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.account_event",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "at_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2Array"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "fb79d2b459a1b9d970546683dd4f2dac86fe26f076b74d5d4c136aa2babbc96f"
+}

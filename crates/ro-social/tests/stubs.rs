@@ -16,8 +16,8 @@ use ro_protocol::wire_dump::{
 use ro_social::{NoActors, NoChatDirectory, SocialConfig, SocialError, SocialServer, TlsError};
 use serde_json::{Value, json};
 use support::{
-    ALL_HOSTS, KNOWN_CHARACTER, KNOWN_SESSION, SHARD, SioClient, http_get, open, start,
-    start_wired, test_cert, test_config, wait_for_log,
+    ADDRESSED_SESSION, ALL_HOSTS, KNOWN_CHARACTER, KNOWN_SESSION, SHARD, SioClient, http_get, open,
+    start, start_wired, test_cert, test_config, wait_for_log,
 };
 
 const CLAN: &str = "clan.riseonlineworld.com";
@@ -30,6 +30,29 @@ fn clan_query(character_id: i64, session_key: &str) -> String {
     format!(
         "&character_id={character_id}&isGlobal=0&lang=en&session_key={session_key}&zone_number=1"
     )
+}
+
+/// K309 (6): the clan socket looks its session up with the client's address, so World answers the
+/// session of a GM only at the address of the GM's login (World's side: `ro-game`
+/// `tests/transfer/gm_session.rs`). The test directory knows [`ADDRESSED_SESSION`] only so.
+#[tokio::test]
+async fn the_clan_socket_looks_its_session_up_with_the_clients_address() {
+    use ro_social::{ActorDirectory, SessionKey};
+    let addressed = SessionKey::new(ADDRESSED_SESSION.to_owned());
+    assert!(
+        support::OneCharacter
+            .session_character(&addressed)
+            .await
+            .is_none(),
+        "vacuum guard: not without the address"
+    );
+    let server = start().await;
+    let query = clan_query(KNOWN_CHARACTER, ADDRESSED_SESSION);
+    let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), &query).await;
+    let (event, data) = client.next_event().await;
+    assert_eq!(event, "message");
+    assert_eq!(data["sub_type"], "handshake_login");
+    assert_eq!(data["character"]["id"], KNOWN_CHARACTER);
 }
 
 // covers: socketio:clan.s2c.handshake_login
@@ -171,8 +194,22 @@ async fn unknown_event_is_logged_not_fatal() {
     let server = start().await;
     let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
     client.emit("noSuchEventForTest", json!({"a": 1})).await;
-    // A known event the server does not model (Phase 7 modelled `kingdom`, which stood here before).
-    client.emit("item-failed-pool", json!({})).await;
+    // A known event the server does not model: the shortcuts of the character, whose meaning is not
+    // known (Phase 7 modelled `kingdom` and K319 built `item-failed-pool`, which stood here before).
+    const NOT_MODELED: &str = "character-shortcuts";
+    assert!(
+        ro_protocol::socketio::Service::Clan
+            .client_events()
+            .contains(&NOT_MODELED),
+        "vacuum guard: a known event"
+    );
+    assert_eq!(
+        ro_protocol::matrix::socketio_record("clan", ro_protocol::Dir::C2S, NOT_MODELED)
+            .map(|r| r.impl_state),
+        Some(ro_protocol::matrix::Impl::None),
+        "vacuum guard: an event no handler serves"
+    );
+    client.emit(NOT_MODELED, json!({})).await;
     client.emit("get-server", json!({})).await;
     let (event, data) = client.next_event().await;
     assert_eq!(
@@ -186,7 +223,7 @@ async fn unknown_event_is_logged_not_fatal() {
     ])
     .await;
     wait_for_log(&[
-        "event=item-failed-pool",
+        "event=character-shortcuts",
         "kind=\"not modeled\"",
         "event ignored",
     ])
@@ -203,22 +240,73 @@ async fn unknown_event_is_logged_not_fatal() {
     .await;
 }
 
+/// K376 (3): the clan socket's `nation-change` is refused at level `low` without an answer, also on a verified
+/// socket: nothing answers it, it reaches no handler and no report, its line names the record and the level, and
+/// the socket goes on serving.
+// covers: socketio:clan.c2s.nation_change
+#[tokio::test]
+async fn the_clan_nation_change_is_refused_without_an_answer() {
+    use ro_protocol::refusal::{Answer, RefusalLevel, refused_socketio};
+    use ro_protocol::socketio::Service;
+    let refusal = refused_socketio(Service::Clan, "nation-change").expect("a decided refusal");
+    assert_eq!(
+        (refusal.level, refusal.answer, refusal.decision),
+        (RefusalLevel::Low, Answer::None, "K376")
+    );
+    let mut server = start().await;
+    let query = clan_query(KNOWN_CHARACTER, KNOWN_SESSION);
+    let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), &query).await;
+    let (event, data) = client.next_event().await;
+    assert_eq!(
+        (event.as_str(), &data["sub_type"]),
+        ("message", &json!("handshake_login")),
+        "vacuum guard: a verified socket"
+    );
+    client
+        .emit("nation-change", json!({"action": "price"}))
+        .await;
+    client.expect_quiet().await;
+    wait_for_log(&[
+        "client request refused",
+        "record=\"socketio:clan.c2s.nation_change\"",
+        "level=\"low\"",
+        "decision=\"K376\"",
+    ])
+    .await;
+    assert!(server.reports.try_recv().is_err(), "no report to the rules");
+    // The socket still serves the next event.
+    client.emit("get-server", json!({})).await;
+    let (event, data) = client.next_event().await;
+    assert_eq!(
+        (event.as_str(), &data["server"]),
+        ("message", &json!(SHARD))
+    );
+}
+
 /// The client sends `item-recovery` on the clan socket too (the claim of its Item-recovery window,
-/// `docs/phase-9/re-u8-u12-u14-clan-party-socketio.md` U14): a known event, not yet modeled, never an
-/// unknown one.
+/// `docs/phase-9/re-u8-u12-u14-clan-party-socketio.md` U14): a known event, served by the recovery
+/// windows (K319, `ro_social::recovery`; their own tests are `tests/item_recovery.rs`), never ignored as a
+/// stub or an unknown one.
 #[tokio::test]
 async fn the_item_recovery_claim_is_a_known_event() {
     let server = start().await;
     let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
-    // Its keys are not known yet: an empty object stands for the payload.
+    // A list request (no action). This socket has no verified character: the recovery windows judge
+    // it and refuse it as unbound, without an answer.
     client.emit("item-recovery", json!({})).await;
     client.expect_quiet().await;
+    // Vacuum guard: the event reached the recovery windows.
     wait_for_log(&[
         "event=item-recovery",
-        "kind=\"not modeled\"",
-        "event ignored",
+        "refusal=\"unbound\"",
+        "item recovery request refused",
     ])
     .await;
+    let ignored = support::log_text()
+        .lines()
+        .filter(|l| l.contains("event=item-recovery") && l.contains("event ignored"))
+        .count();
+    assert_eq!(ignored, 0, "served, not ignored");
 }
 
 // covers: socketio:subevent.s2c.sub_event_auth_result socketio:subevent.s2c.sub_event_list

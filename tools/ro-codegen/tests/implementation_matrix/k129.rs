@@ -107,8 +107,8 @@ fn k129_moved_records_belong_to_phase_three() {
             .iter()
             .flat_map(|(class, names)| names.iter().map(move |n| format!("rpc:{class}.{n}"))),
     );
-    let (mut moved_on, mut moved_to_six, mut moved_to_four, mut taken_back) =
-        (0usize, 0usize, 0usize, 0usize);
+    let (mut moved_on, mut moved_to_six, mut moved_to_four, mut taken_back, mut carried) =
+        (0usize, 0usize, 0usize, 0usize, 0usize);
     for id in ids {
         let source = source_of(&c, &id).unwrap_or_default();
         assert!(
@@ -159,12 +159,18 @@ fn k129_moved_records_belong_to_phase_three() {
             );
             taken_back += 1;
         } else if moved_by_triage {
-            assert_eq!(phase_of(&matrix, &id), Some(8), "{id}");
+            // K363 carried two of them on to phase 9 (K366 (5)): `MoveInventoryStackClinet` and
+            // `item_durability_update_actor`; the triage note stays.
+            let phase = carried_phase(&c, &id, 8);
+            assert_eq!(phase_of(&matrix, &id), Some(phase), "{id}");
             assert!(
                 source.contains(&phase_three_move_note(8)),
                 "{id}: the source names the triage move"
             );
             moved_on += 1;
+            if phase == 9 {
+                carried += 1;
+            }
         } else if id.ends_with(".LootNotificationMultiCast") {
             assert_eq!(phase_of(&matrix, &id), Some(6), "{id}");
             assert!(
@@ -190,11 +196,12 @@ fn k129_moved_records_belong_to_phase_three() {
     // five of the final review less `TyLooatMagic`, which Phase 4 Task 31 took back, and
     // `MoveItemFailed`, Phase 4 Task 23, and `RobBagExpansionSlots`, Phase 4 Task 35), 1 to phase 6
     // (Task 30), 2 to phase 4 (the final review)
-    // and 1 taken back into phase 4.
+    // and 1 taken back into phase 4. Of the 21, K363 carried 2 on to phase 9 (K366 (5)).
     assert_eq!(
         (checked, moved_on, moved_to_six, moved_to_four, taken_back),
         (66, 21, 1, 2, 1)
     );
+    assert_eq!(carried, 2);
     // The phase-8 `NPC.` copy of the gate-cost error stays (pre-flight m6).
     assert_eq!(
         phase_of(&matrix, "rpc:NPC_C.Client_GateTeleportCostError"),
@@ -300,26 +307,28 @@ fn records_assigned_elsewhere_have_their_phase() {
                     Some(5)
                 }
                 0x27 if m.name.starts_with("party_") || m.name.starts_with("clan_") => Some(6),
+                // K363 carried the phase 8 rows of 0x84, 0x07, 0x15 and 0x34 below on to phase 9
+                // (K366 (5)): the official server sends them; they are researched and built there.
                 0x84 => Some(match m.name.as_str() {
                     "actor_merchant_state_update" => 6,
-                    // Phase 4 Task 33: the official server does not send it.
-                    "actor_player_helper_flag_update" => 8,
+                    // Phase 4 Task 33: the official server does not send it (phase 8), then K363.
+                    "actor_player_helper_flag_update" => 9,
                     "actor_team_id_update" | "actor_ai_hp_turn_update" => 7,
-                    // Task 29 moved the stance record pending evidence: the official sit was
-                    // carried by s2c 0x18, and no session holds an s2c 0x84.
-                    "actor_invisibility_update" | "actor_res_hp_type_update" => 8,
-                    // The final review moved the four HP and MP records pending evidence
-                    // (K171 (5), G-P3-47: a monster's HP travels as its UDP `hp`).
+                    // Task 29 moved the stance record pending evidence (phase 8): the official sit
+                    // was carried by s2c 0x18, and no session holds an s2c 0x84. Then K363.
+                    "actor_invisibility_update" | "actor_res_hp_type_update" => 9,
+                    // The final review moved the four HP and MP records pending evidence (phase 8;
+                    // K171 (5), G-P3-47: a monster's HP travels as its UDP `hp`). Then K363.
                     "actor_hp_update"
                     | "actor_hp_update_alt"
                     | "actor_mp_update"
-                    | "actor_mp_update_alt" => 8,
+                    | "actor_mp_update_alt" => 9,
                     _ => 3,
                 }),
                 // Task 24 moved the never-captured HP and MP records to phase 8 pending evidence
-                // (G-P3-71: session A of 2026-12-12 holds none).
-                0x07 => Some(8),
-                0x15 if m.name == "name_message_hp_1" || m.name == "name_message_mp" => Some(8),
+                // (G-P3-71: session A of 2026-12-12 holds none); K363 carried them to phase 9.
+                0x07 => Some(9),
+                0x15 if m.name == "name_message_hp_1" || m.name == "name_message_mp" => Some(9),
                 0x15 | 0x26 => Some(3),
                 // The final review moved the never-captured stun and trigger records pending
                 // evidence (K171 (5), G-P3-85, G-P3-87); Phase 4 Task 38c took the stun back.
@@ -328,8 +337,9 @@ fn records_assigned_elsewhere_have_their_phase() {
                 0x81 if m.name != "magic_trigger_update_charge" => Some(8),
                 _ if opcode.group == "combat" => Some(3),
                 0x29 if m.name != "equip_item_visual_multicast" => Some(3),
-                // Task 22 moved the observers' durability record to phase 8 pending evidence.
-                0x34 if m.name == "item_durability_update_actor" => Some(8),
+                // Task 22 moved the observers' durability record to phase 8 pending evidence;
+                // K363 carried it to phase 9.
+                0x34 if m.name == "item_durability_update_actor" => Some(9),
                 0x30 | 0x34 => Some(3),
                 // Phase 4 Task 35: the rune system is built in phase 5 (K210 (2)).
                 0x40 => Some(5),
@@ -345,7 +355,10 @@ fn records_assigned_elsewhere_have_their_phase() {
     // Vacuum guard: the groups above held 75 messages at Task 1; Task 16 added the c2s 0x06
     // basic-attack request, the c2s 0x18 subs 0x00, 0x02 (the sit request) and 0x03 and the
     // c2s 0x22 buff-cancel request.
-    assert_eq!(checked, 80);
+    assert_eq!(
+        checked, 80,
+        "the groups above changed: update this count and the note above it with the change"
+    );
     assert_eq!(phase_of(&matrix, "tcp:0x18:actor_state_flag_01"), Some(3));
     let social = "rpc:SocialSystemComponent_C.";
     for (name, want) in [
@@ -404,11 +417,19 @@ fn closed_phase_two_owns_the_kept_rows_and_reports_closed() {
         "{:?}",
         matrix.report_lines()
     );
+    // An open phase never fails the gate: the first phase after the closed ones has open rows
+    // (vacuum guard: `closing_the_next_phase_fails_while_a_row_is_open` shows they would be
+    // offenders once it closes), and none of them is one while it stays open (G-Q-65).
+    let (open_phase, _) = totals
+        .iter()
+        .find(|(phase, t)| **phase > closed && t.total > t.done)
+        .unwrap();
+    let marker = format!("(phase {open_phase})");
     assert!(
         matrix
             .open_in_closed_phases()
             .iter()
-            .all(|row| !row.contains("(phase 3)")),
+            .all(|row| !row.contains(&marker)),
         "an open phase never fails the gate"
     );
 }

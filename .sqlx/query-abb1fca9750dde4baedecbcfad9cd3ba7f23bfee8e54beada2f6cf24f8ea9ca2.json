@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account_id, violation_kind AS \"violation_kind!\",\n                      (extract(epoch FROM occurred_at) * 1000000)::bigint AS \"at_micros!\"\n               FROM game.account_event\n               WHERE kind = $1 AND source = $2 AND violation_kind IS NOT NULL\n                 AND occurred_at >= TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'\n               ORDER BY occurred_at, account_event_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account_event",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "violation_kind!",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.account_event",
+            "name": "violation_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "at_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int2",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "abb1fca9750dde4baedecbcfad9cd3ba7f23bfee8e54beada2f6cf24f8ea9ca2"
+}

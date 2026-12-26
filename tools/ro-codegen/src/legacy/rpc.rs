@@ -343,6 +343,8 @@ pub fn convert_rpc(src: &RpcSources<'_>, enums: &[EnumEntry]) -> Result<RpcImpor
                 implemented_in_node: implemented,
                 phase: None,
                 impl_state: None,
+                refusal: None,
+                never_sent: None,
                 meta: Meta {
                     source,
                     status: Status::Verified,

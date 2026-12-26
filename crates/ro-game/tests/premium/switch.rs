@@ -22,6 +22,7 @@ fn owned() -> Premiums {
             row(CRAFT, 0, NOW_S, false),
         ],
         0,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
     )
 }
 

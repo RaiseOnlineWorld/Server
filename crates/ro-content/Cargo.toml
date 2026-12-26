@@ -16,6 +16,8 @@ ro-db = { workspace = true }
 ro-protocol = { workspace = true }
 arc-swap = { workspace = true }
 glam = { workspace = true }
+# The time of a GM's edit (Phase 8 Task 22).
+jiff = { workspace = true }
 # Placement within a start radius and item serials of the start template (injected RNG, R-ARCH-8).
 rand = { workspace = true }
 sqlx = { workspace = true }

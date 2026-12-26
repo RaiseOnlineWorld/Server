@@ -21,6 +21,13 @@ use crate::unit::{PlayerId, UnitRef};
 use crate::violation::{Severity, ViolationKind};
 
 impl Instance {
+    /// A settings request of the player `id` between ticks, as if its client sent it. Test support only.
+    #[cfg(feature = "test-hooks")]
+    #[doc(hidden)]
+    pub fn option_request(&mut self, id: PlayerId, request: OptionRpc) {
+        self.on_option_rpc(id, request);
+    }
+
     /// A settings request: a filter the options window cannot send is a violation and changes
     /// nothing (R-SEC-3).
     pub(super) fn on_option_rpc(&mut self, id: PlayerId, request: OptionRpc) {
@@ -28,6 +35,8 @@ impl Instance {
             OptionRpc::WalkStyle(style) => {
                 self.apply_effect(Effect::ChangeWalkStyle { player: id, style });
             }
+            OptionRpc::ShowEquipmentInfo(is_shown) => self.show_equipment_info(id, is_shown),
+            OptionRpc::LookAt(target) => self.on_look_at(id, &target),
             OptionRpc::AutoLoot(sent) => match AutoLootFilter::try_from(sent) {
                 Ok(filter) => self.apply_effect(Effect::SetAutoLoot { player: id, filter }),
                 Err(error) => {

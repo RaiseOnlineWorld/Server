@@ -6,10 +6,10 @@ Mapping: [`../mapping/cash_shop_product_item.toml`](../mapping/cash_shop_product
 |---|---|
 | Kind | server_owned |
 | Task group | Phase 4, Task 25 |
-| Table status | guessed (22 of 542 rows; `row_status`) |
+| Table status | guessed (22 of 543 rows; `row_status`) |
 | Approval | approved 2026-12-20 (K196; `use_count` K199; `_approvals.md`); migrations content 0054 and 0055 (K200); `bound_hours` 2026-12-23 (K249), migration content 0103; `is_tradable` and the times of 46 products 2026-12-23 (K252), migration content 0104; `is_sellable`, `is_bankable` and nine products 2026-12-23 (K255), migration content 0105; the 720 hours of product 287 2026-12-23 (K257 (1)), migration content 0106 |
 | Extractor | none |
-| Rows | 542, of 367 products: 397 verified, 123 observed, 22 guessed (21 of them decided by the user in K200 and on sale) |
+| Rows | 543, of 368 products: 398 verified, 123 observed, 22 guessed (21 of them decided by the user in K200 and on sale); the 542 of content 0054 and 0055 and the Watcher's of content 0292 (G-P8-71) |
 
 The shop never names an item number. Each row is a conclusion, says how it was reached (`row_basis`) and how sure it is (`row_status`).
 
@@ -72,17 +72,19 @@ The client's table gives an item one number of uses; the shop sells others: Eter
 
 - **Costumes.** The client has exchange groups named `1000Helmet`, `1000Pauldron`, `1300…`, `1600…`, `2000…`: **the number is the shop's price in Rise Cash.** Inside a group, the race (`item.race` = nation, class and gender), the variant (number ending in 0 = HP, 1 = Defense) and the name leave exactly one helmet and one body for every product. The shop's "HP 300" is 150 + 150, "Defense 50" is 25 + 25. All 155 pairs are different.
   - The groups also settle the eight oldest families (Courage, Cat, Bee, Oath, Bull, Beast, Predator, Rhino), which exist twice with one name: 8023…8026 and 8070…8073. The group holds the second range; in the first some races contradict the names.
-  - The 32 costumes for 1600 give 3 % experience in the client and 2 % in the shop's text: observed.
+  - The 32 costumes for 1600 give 3 % experience in the client and 2 % in the official shop's text: observed. Our shop's text says 3 % (G-P4-78, Phase 8 Task 29).
 - **Wings, capes, cloaks, mattas.** The client's other exchange groups hold exactly the shop's goods: `WingExchange` 38 = 38, `WingExchangeNews` 16 = 16, `CloakExchange` 8 = 8, `MattaExchange` 14 = 14, `CloakExchangeNew` 21 = 20 and the Red Ribbon Cloak. The bonuses agree line by line.
-  - The 19 Defense wings lack the "battle points +2" of the shop's text: their `item_set` row does not exist in the client, only the HP wings have one. Observed.
-- **Regalias.** Apex Predator and Peace exist twice, with slot code 120 and 121. "(Left Item Slot)" is 121: Awakening and Spirit carry the same words and exist only there. Regalia of Spirit gives 200 weight in the client and 150 in the shop's text: observed.
+  - The 19 Defense wings lack the "battle points +2" of the shop's text: their `item_set` row does not exist in the client, only the HP wings have one. Observed. Our shop's text leaves the line out (G-P4-78, Phase 8 Task 29).
+- **Regalias.** Apex Predator and Peace exist twice, with slot code 120 and 121. "(Left Item Slot)" is 121: Awakening and Spirit carry the same words and exist only there. Regalia of Spirit gives 200 weight in the client and 150 in the official shop's text: observed. Our shop's text says 200 (G-P4-78, Phase 8 Task 29).
 - **Mounts.** Every name exists twice (8004… and 8005…); only the first range is in `content.mount`. "Movement speed 90" is its speed 900. **Chubby** is item 800450010, named "Armored beast": the mount table calls it Chubby, and its picture is the shop's.
 - **Pets.** Same rule with the pet table (508149…). The pictures of the pet window were compared with the shop's: six show the same animal.
 - **One piece.** An item of one use whose text names no number is taken as one piece.
 
 ### 2d. Products not on sale, and the products the user decided (K200)
 
-**Not on sale: 3.** 320, 322 Spin Coin Key: for the shop's own wheel. 548 Watcher: nothing in the client has this name or text. The reasons are in `data/cash-shop/products.json` (`not_on_sale_reason`).
+**Not on sale: 2.** 320, 322 Spin Coin Key: for the shop's own wheel. 548 Watcher was the third until the switch to client build 2026-12-17: nothing in the client of build 2026-12-04 has this name or text. The reasons are in `data/cash-shop/products.json` (`not_on_sale_reason`).
+
+**548 Watcher from client build 2026-12-17 on (G-P8-71):** the item is 508220001 of that build (`dump_ram_ITEMEXT_22`: name "Watcher", text "Inspects the items of a player.", `Kind` 100, `Slot` 17, `Countable` 1; the only item with this name and the only one with this text). The product's text is the item's and "10x": ten pieces, `verified`. `migrations/content/0292_watcher_on_sale.sql` adds the row and puts the product on sale; it moved there from `migrations/build-2026-12-17/content` with the switch to that build. This table has 543 rows since, and 371 products are on sale; `data/cash-shop/products.json` (the source of content/0054, linked against build 2026-12-04) is not changed. The item is the scroll one look of `/playerinfo` uses up (K258 (3)).
 
 **Decided by the user in K200 and on sale, the rows `guessed`** (an approved exception to K196 (2); migration content 0055):
 

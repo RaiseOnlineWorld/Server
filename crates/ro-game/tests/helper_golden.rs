@@ -327,7 +327,7 @@ fn every_premium_but_elite_allows_the_helper_and_gives_the_free_time() {
             expires_at: jiff::Timestamp::from_second(1_000).unwrap(),
             is_active: true,
         };
-        Premiums::from_stored(&[row], 0)
+        Premiums::from_stored(&[row], 0, ro_game::server_number::ServerNumber::DEVELOPMENT)
     };
     assert!(!premium_allows(&Premiums::default()));
     assert_eq!(free_time_s(&Premiums::default(), &content), 0);

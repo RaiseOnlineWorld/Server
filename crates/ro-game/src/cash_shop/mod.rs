@@ -20,6 +20,9 @@
 //! it gives an item or a premium; the buyer's nation, class, gender and level (at the purchase and
 //! again at the send); the price (a purchase only).
 //!
+//! **An order keeps what was sold** ([`OrderContents`], G-P4-182): the delivery gives the lines the
+//! purchase stored, whatever the product gives by now.
+//!
 //! **What a delivery gives:** each `cash_shop_product_item` row as new items (an item that does not
 //! stack comes as `count` single items), `use_count` as the item's uses (`duration`) and
 //! `duration_hours` as its end; a mount or pet item goes into the P list instead (K204 (4), T13's
@@ -34,15 +37,17 @@ use crate::combat::stats::ClassCategory;
 use crate::item::{EconomyReason, TxnError};
 use crate::player::Player;
 
+mod contents;
 mod delivery;
 mod plan;
 mod purchase;
 mod send;
 pub mod token;
 
+pub use contents::{OrderContents, plain_hash};
 pub(crate) use delivery::writes_premiums;
 pub use delivery::{ShopDelivery, ShopPurchase, ShopWrite, give_premiums};
-pub use plan::{WaitingOrder, plan_delivery, plan_purchase};
+pub use plan::{WaitingOrder, plan_delivery, plan_purchase, plan_sold};
 pub use purchase::{ShopPurchaseOrder, ShopPurchaseReply};
 pub use send::{SendResult, ShopSend};
 
@@ -188,18 +193,18 @@ pub fn check_sale(product: &CashShopProduct, content: &Content) -> Result<(), Pu
     if product.stock == Some(0) {
         return Err(PurchaseRefusal::SoldOut);
     }
-    check_deliverable(product, content)
+    check_deliverable(&OrderContents::of(product), content)
 }
 
 /// What a delivery can carry: items the content has, at most one mount or pet whose row fits the P
 /// list (K204 (4), [`plan::animal_row`]), or premiums of kinds the content has (K199 (1)). Checked at
 /// the sale too, so nothing is paid for a product the send must refuse (re-review R1-M-5).
-fn check_deliverable(product: &CashShopProduct, content: &Content) -> Result<(), PurchaseRefusal> {
-    if product.items.is_empty() && product.premiums.is_empty() {
+fn check_deliverable(sold: &OrderContents, content: &Content) -> Result<(), PurchaseRefusal> {
+    if sold.items.is_empty() && sold.premiums.is_empty() {
         return Err(PurchaseRefusal::NothingToDeliver);
     }
     let mut animals = 0_usize;
-    for given in &product.items {
+    for given in &sold.items {
         let def = content
             .items
             .get(given.item)
@@ -210,7 +215,7 @@ fn check_deliverable(product: &CashShopProduct, content: &Content) -> Result<(),
         }
     }
     let known = |given: &CashShopPremium| content.premiums.row(given.kind).is_some();
-    if animals > 1 || !product.premiums.iter().all(known) {
+    if animals > 1 || !sold.premiums.iter().all(known) {
         return Err(PurchaseRefusal::BadProduct);
     }
     Ok(())

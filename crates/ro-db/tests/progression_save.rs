@@ -165,6 +165,7 @@ fn snapshot(
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -226,6 +227,30 @@ async fn level_experience_and_points_survive_save_and_load() {
     let loaded = stored(&repo, &row).await;
     assert_eq!(loaded.experience, 1500);
     assert_eq!(progress_of(&loaded), progress);
+}
+
+/// `hides_equipment_info` (Phase 8 Task 35): shown at first; a save without the setting leaves it.
+#[tokio::test]
+async fn the_equipment_setting_survives_a_new_login() {
+    let (_db, repo, row) = character().await;
+    assert!(!row.hides_equipment_info);
+    for (saved, expected) in [
+        (Some(true), true),
+        (None, true),
+        (Some(false), false),
+        (None, false),
+    ] {
+        repo.save_snapshot(&CharacterSnapshot {
+            hides_equipment_info: saved,
+            ..snapshot(&row, 0, None)
+        })
+        .await
+        .unwrap();
+        let entry = stored(&repo, &row).await;
+        assert_eq!(entry.hides_equipment_info, expected, "after {saved:?}");
+        let listed = repo.list(row.account).await.unwrap();
+        assert_eq!(listed[0].hides_equipment_info, expected);
+    }
 }
 
 #[tokio::test]

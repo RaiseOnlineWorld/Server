@@ -80,6 +80,36 @@ mod tests {
         }
     }
 
+    /// The client's test of an end (`RO_IsPremiumActive_SystemTimeVsEndSeconds` `0x1456F29E0`,
+    /// `docs/phase-4/re-build17-live-globals-and-clock.md` "B1 CORRECTION"): the PC's clock, `pc_ahead_s`
+    /// ahead of UTC, read as seconds since 1970, against the end: running while `now < end`.
+    fn client_runs(wire_end: i32, utc_now_s: i64, pc_ahead_s: i64) -> bool {
+        utc_now_s + pc_ahead_s < i64::from(wire_end)
+    }
+
+    /// P9-277: for every zone the setting takes, an end runs out on a PC in that zone in the very second
+    /// it runs out on the server (the server's own test: `end <= now`).
+    #[test]
+    fn an_end_runs_out_on_a_pc_of_the_servers_zone_in_the_second_it_does_on_the_server() {
+        let end: i64 = 1_796_000_000;
+        let mut zones = 0;
+        for hours in HOURS {
+            let zone = ServerZone::from_hours(hours).unwrap();
+            let pc_ahead_s = i64::from(hours) * 3600;
+            let wire = zone.wire_end(end);
+            assert_eq!(i64::from(wire), end + pc_ahead_s, "{hours}");
+            assert!(client_runs(wire, end - 1, pc_ahead_s), "{hours}");
+            assert!(!client_runs(wire, end, pc_ahead_s), "{hours}");
+            zones += 1;
+        }
+        assert_eq!(zones, 27, "UTC-12 to UTC+14");
+        // The fault P9-277 feared, so the test can see it: a real UTC end on a PC in Turkey runs out
+        // 3 hours (10,800 s) early.
+        let utc_end = ServerZone::from_hours(0).unwrap().wire_end(end);
+        assert!(client_runs(utc_end, end - 10_801, 10_800));
+        assert!(!client_runs(utc_end, end - 10_800, 10_800));
+    }
+
     #[test]
     fn an_end_beyond_the_field_is_its_last_second() {
         let last = i64::from(i32::MAX);

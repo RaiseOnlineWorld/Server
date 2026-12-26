@@ -1068,6 +1068,7 @@ impl MemClanRepo {
                 bingo: None,
                 skill_unlock: None,
                 quest: None,
+                recovery: None,
             };
             write_log(&mut characters.economy_log, &rows);
         }

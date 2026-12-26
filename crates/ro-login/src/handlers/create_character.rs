@@ -22,22 +22,23 @@ use ro_protocol::http::{
     CreateCharacterRequest, CreateCharacterResponse, Endpoint, HttpBody, StringOrNumber,
 };
 
-use super::{Authenticated, authenticate, request_body, success};
+use super::{Authenticated, Peer, authenticate, peer_ip, request_body, success};
 use crate::error::Refusal;
 use crate::state::{Inner, LoginState};
 
 pub(crate) async fn handle(
     State(state): State<LoginState>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Bytes, BytesRejection>,
 ) -> Response {
     let inner = state.inner();
-    let request = match request_body(Endpoint::CreateCharacter, body) {
+    let request = match request_body(inner, Endpoint::CreateCharacter, body) {
         Ok(Some(HttpBody::CreateCharacterRequest(request))) => request,
         Ok(_) => return Refusal::BAD_REQUEST.into_response(),
         Err(refusal) => return refusal.into_response(),
     };
-    let auth = match authenticate(inner, &headers).await {
+    let auth = match authenticate(inner, &headers, peer_ip(&peer)).await {
         Ok(auth) => auth,
         Err(refusal) => return refusal.into_response(),
     };

@@ -11,10 +11,11 @@
 //! interaction gate itself ([`crate::npc_interaction::check`]), for every NPC function, so its gold
 //! cannot drop between the gate's cost check and the charge at World's answer.
 
-use super::Instance;
+use super::{Instance, InstanceInput};
 use crate::effect::Effect;
 use crate::item::{ItemTxn, TxnNotice};
 use crate::player::money::{self, GoldReason};
+use crate::punished_action::PunishedAction;
 use crate::shop::buy::buy_request;
 use crate::shop::sell::sell_request;
 use crate::shop::{ShopRpc, test_shop};
@@ -22,8 +23,48 @@ use crate::unit::PlayerId;
 use ro_util::Gold;
 
 impl Instance {
+    /// Start of the apply phase: the last word of this tick's inputs on the test shop, for the requests of
+    /// this tick too.
+    pub(super) fn take_test_shop(&mut self) {
+        let word = self
+            .inputs
+            .iter()
+            .flatten()
+            .rev()
+            .find_map(|input| match input {
+                InstanceInput::TestShop { is_open } => Some(*is_open),
+                _ => None,
+            });
+        if let Some(is_open) = word {
+            self.item_deps.test_shop_open = is_open;
+            tracing::info!(is_open, "developer test shop switched");
+        }
+    }
+
+    /// A shop request of the player `id` between ticks, as if its client sent it. Test support only (a player
+    /// without a connection): production takes requests from the UDP session.
+    #[cfg(feature = "test-hooks")]
+    #[doc(hidden)]
+    pub fn shop_request(&mut self, id: PlayerId, rpc: ShopRpc) {
+        self.on_shop_rpc(id, rpc);
+    }
+
     /// Apply phase: one shop request of the player `id` (the inbound seam).
     pub(super) fn on_shop_rpc(&mut self, id: PlayerId, rpc: ShopRpc) {
+        // Phase 8 Task 19: a punishment of the NPC sale or purchase (kinds 15 and 16, or 24) stops it before
+        // anything is planned; the player reads the client's line of the punishment (no answer of the shop
+        // follows, guessed).
+        let punished = match &rpc {
+            ShopRpc::Buy(_) => Some(PunishedAction::BuyFromNpc),
+            ShopRpc::Sell(_) => Some(PunishedAction::SellToNpc),
+            ShopRpc::GetFreeShop | ShopRpc::TestShopGive { .. } => None,
+        };
+        if let Some(action) = punished
+            && self.forbids_action(id, action)
+        {
+            self.tell_punished(id, action);
+            return;
+        }
         let open = self.item_deps.test_shop_open;
         let Some(placed) = self.players.get(id) else {
             return;

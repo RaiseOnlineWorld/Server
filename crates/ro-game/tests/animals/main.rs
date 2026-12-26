@@ -43,6 +43,8 @@ mod world;
 #[path = "../common/zone_join.rs"]
 mod zone_join;
 
+mod mounted;
+mod punished;
 mod register;
 mod ride;
 mod setup;

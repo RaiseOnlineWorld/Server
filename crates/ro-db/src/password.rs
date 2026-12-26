@@ -10,11 +10,12 @@
 
 use std::fmt;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use argon2::password_hash::phc::PasswordHash as PhcHash;
 use argon2::password_hash::{PasswordHasher as _, PasswordVerifier};
 use argon2::{Algorithm, Argon2, Params, Version};
-use tokio::sync::Semaphore;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore, TryAcquireError};
 use zeroize::Zeroizing;
 
 /// Every stored hash starts with this; the `account_password_hash_check` constraint requires it.
@@ -60,21 +61,52 @@ pub enum PasswordError {
     /// The limiter was closed (server shutdown) or the blocking task died.
     #[error("the password hashing service is shut down")]
     Unavailable,
+    /// As many callers wait for a permit as may.
+    #[error("too many password hashes are waiting")]
+    Busy,
 }
 
-/// Runs `job` on the blocking pool; the permit moves into the closure, so it is released when the
-/// job ends and not when the caller stops waiting. A caller that is dropped mid-hash (a closed
-/// connection, a timeout) therefore cannot let more than the permitted number of jobs run.
+/// Callers that may wait for a permit; the next one gets [`PasswordError::Busy`] at once, so a flood of
+/// logins costs a bounded wait and not everybody's timeout. 256 (guessed): with eight permits and 50 ms
+/// a hash the last one waits under two seconds.
+pub const MAX_WAITING_HASHES: usize = 256;
+
+/// [`run_with`] with a permit of `limiter`, however many wait for one.
+#[cfg(test)]
 async fn run_limited<T, F>(limiter: &Arc<Semaphore>, job: F) -> Result<T, PasswordError>
 where
     F: FnOnce() -> T + Send + 'static,
     T: Send + 'static,
 {
-    let permit = limiter
-        .clone()
+    let queue = Semaphore::new(Semaphore::MAX_PERMITS);
+    run_with(permit(limiter, &queue).await?, job).await
+}
+
+/// A permit of `limiter`; a caller that has to wait for it takes a place of `queue` meanwhile.
+async fn permit(
+    limiter: &Arc<Semaphore>,
+    queue: &Semaphore,
+) -> Result<OwnedSemaphorePermit, PasswordError> {
+    match Arc::clone(limiter).try_acquire_owned() {
+        Ok(permit) => return Ok(permit),
+        Err(TryAcquireError::Closed) => return Err(PasswordError::Unavailable),
+        Err(TryAcquireError::NoPermits) => {}
+    }
+    let _waiting = queue.try_acquire().map_err(|_| PasswordError::Busy)?;
+    Arc::clone(limiter)
         .acquire_owned()
         .await
-        .map_err(|_| PasswordError::Unavailable)?;
+        .map_err(|_| PasswordError::Unavailable)
+}
+
+/// Runs `job` on the blocking pool; the permit moves into the closure, so it is released when the
+/// job ends and not when the caller stops waiting. A caller that is dropped mid-hash (a closed
+/// connection, a timeout) therefore cannot let more than the permitted number of jobs run.
+async fn run_with<T, F>(permit: OwnedSemaphorePermit, job: F) -> Result<T, PasswordError>
+where
+    F: FnOnce() -> T + Send + 'static,
+    T: Send + 'static,
+{
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
         job()
@@ -128,6 +160,8 @@ fn argon2(cost: Cost) -> Result<Argon2<'static>, PasswordError> {
 #[derive(Debug, Clone)]
 pub struct PasswordHasher {
     limiter: Arc<Semaphore>,
+    queue: Arc<Semaphore>,
+    runs: Arc<AtomicU64>,
     cost: Cost,
 }
 
@@ -139,10 +173,54 @@ impl PasswordHasher {
 
     /// A hasher that shares `limiter` (for example with another hasher).
     pub fn with_limiter(limiter: Arc<Semaphore>) -> Self {
+        Self::built(limiter, PINNED)
+    }
+
+    fn built(limiter: Arc<Semaphore>, cost: Cost) -> Self {
         Self {
             limiter,
-            cost: PINNED,
+            queue: Arc::new(Semaphore::new(MAX_WAITING_HASHES)),
+            runs: Arc::default(),
+            cost,
         }
+    }
+
+    /// The hasher with room for `waiting` callers in place of [`MAX_WAITING_HASHES`].
+    #[must_use]
+    pub fn with_queue(self, waiting: usize) -> Self {
+        Self {
+            queue: Arc::new(Semaphore::new(waiting)),
+            ..self
+        }
+    }
+
+    /// The Argon2 runs so far, of every clone: hashes, verifications and [`PasswordHasher::spend`].
+    pub fn runs(&self) -> u64 {
+        self.runs.load(Ordering::Relaxed)
+    }
+
+    /// Runs one Argon2 `job` under a permit.
+    async fn run<T, F>(&self, job: F) -> Result<T, PasswordError>
+    where
+        F: FnOnce() -> T + Send + 'static,
+        T: Send + 'static,
+    {
+        let permit = permit(&self.limiter, &self.queue).await?;
+        let runs = Arc::clone(&self.runs);
+        run_with(permit, move || {
+            runs.fetch_add(1, Ordering::Relaxed);
+            job()
+        })
+        .await
+    }
+
+    /// The work of a verification for a login whose name has no account, so that the time of the answer
+    /// does not tell which names exist.
+    ///
+    /// # Errors
+    /// As [`PasswordHasher::hash`].
+    pub async fn spend(&self, pw: &str) -> Result<(), PasswordError> {
+        self.hash(pw).await.map(|_| ())
     }
 
     /// A hasher whose new hashes have the least cost Argon2 accepts (m = 8 KiB, t = 1), for tests
@@ -150,23 +228,21 @@ impl PasswordHasher {
     /// any hasher verifies them.
     #[cfg(feature = "test-support")]
     pub fn for_tests(permits: usize) -> Self {
-        Self {
-            limiter: Arc::new(Semaphore::new(permits)),
-            cost: TEST_COST,
-        }
+        Self::built(Arc::new(Semaphore::new(permits)), TEST_COST)
     }
 
     /// Hashes `pw` with a fresh random salt.
     pub async fn hash(&self, pw: &str) -> Result<PasswordHash, PasswordError> {
         let pw = Zeroizing::new(pw.to_owned());
         let cost = self.cost;
-        let hashed = run_limited(&self.limiter, move || {
-            argon2(cost)?
-                .hash_password(pw.as_bytes())
-                .map(|h| h.to_string())
-                .map_err(|_| PasswordError::Hashing)
-        })
-        .await??;
+        let hashed = self
+            .run(move || {
+                argon2(cost)?
+                    .hash_password(pw.as_bytes())
+                    .map(|h| h.to_string())
+                    .map_err(|_| PasswordError::Hashing)
+            })
+            .await??;
         PasswordHash::new(hashed)
     }
 
@@ -174,7 +250,7 @@ impl PasswordHasher {
     pub async fn verify(&self, pw: &str, hash: &PasswordHash) -> Result<bool, PasswordError> {
         let pw = Zeroizing::new(pw.to_owned());
         let hash = hash.0.clone();
-        run_limited(&self.limiter, move || {
+        self.run(move || {
             let parsed = PhcHash::new(&hash).map_err(|_| PasswordError::Malformed)?;
             // the cost of the stored hash applies (its PHC parameters), not the hasher's
             Ok(argon2(PINNED)?
@@ -280,6 +356,27 @@ mod tests {
                 .unwrap_err(),
             PasswordError::Unavailable
         );
+    }
+
+    /// The caller after the last waiting place is refused at once; a waiting one that gives up leaves
+    /// its place.
+    #[tokio::test]
+    async fn a_full_hash_queue_refuses_at_once() {
+        let hasher = PasswordHasher::with_limiter(Arc::new(Semaphore::new(0))).with_queue(1);
+        let waiting = tokio::spawn({
+            let hasher = hasher.clone();
+            async move { hasher.hash("first").await }
+        });
+        while hasher.queue.available_permits() > 0 {
+            tokio::task::yield_now().await;
+        }
+        let hash = PasswordHash::new(FIXTURE).unwrap();
+        assert_eq!(hasher.verify("x", &hash).await, Err(PasswordError::Busy));
+        assert_eq!(hasher.spend("x").await, Err(PasswordError::Busy));
+        waiting.abort();
+        assert!(waiting.await.unwrap_err().is_cancelled());
+        assert_eq!(hasher.queue.available_permits(), 1);
+        assert_eq!(hasher.runs(), 0);
     }
 
     #[tokio::test(flavor = "current_thread")]

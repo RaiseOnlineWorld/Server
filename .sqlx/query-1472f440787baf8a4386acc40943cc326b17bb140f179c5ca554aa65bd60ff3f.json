@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.item_serial, s.container, s.slot_number\n         FROM game.inventory_slot s JOIN game.item_instance i ON i.item_serial = s.item_serial\n         WHERE s.character_id = $1 AND s.container = ANY($2::int2[]) AND i.item_id = $3\n         ORDER BY s.container, s.slot_number LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_serial",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.inventory_slot",
+            "name": "item_serial"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "container",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.inventory_slot",
+            "name": "container"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slot_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.inventory_slot",
+            "name": "slot_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2Array",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1472f440787baf8a4386acc40943cc326b17bb140f179c5ca554aa65bd60ff3f"
+}

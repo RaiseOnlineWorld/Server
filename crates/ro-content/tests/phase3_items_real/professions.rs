@@ -3,7 +3,6 @@
 
 use std::collections::BTreeSet;
 
-use ro_content::CountKey;
 use ro_content::profession::{CraftingRecipe, REWARD_RATE_SUM, RewardList};
 use ro_protocol::enums::ItemFlag;
 use ro_util::ItemId;
@@ -42,11 +41,6 @@ async fn each_server_number_offers_the_recipes_its_clients_see() {
     );
     assert_ne!(offered(1), offered(4), "AArvad and Galantis differ");
     assert_eq!(offered(4), offered(7));
-    assert_eq!(
-        c.mechanics.count(CountKey::CraftingRecipeListServer),
-        1,
-        "the number of the one game server (game.game_server)"
-    );
 }
 
 /// Whether one reward of `list` is always drawn.

@@ -228,7 +228,11 @@ fn accept_refuses_premium() {
             false,
         ),
     ] {
-        player.premiums = Premiums::from_stored(&rows, NOW_S);
+        player.premiums = Premiums::from_stored(
+            &rows,
+            NOW_S,
+            ro_game::server_number::ServerNumber::DEVELOPMENT,
+        );
         assert_eq!(ask(&player, WOLVES, &content).is_ok(), fits, "{rows:?}");
     }
 }

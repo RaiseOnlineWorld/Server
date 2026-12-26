@@ -86,6 +86,7 @@ pub(super) fn txn(character: CharacterId, gold: i64, reward: RewardWrite) -> Ite
         quest: None,
         sign_in: None,
         bingo: None,
+        recovery: None,
     }
 }
 
@@ -599,6 +600,7 @@ pub(crate) fn save(
         auto_loot: None,
         settled_rewards: settled.to_vec(),
         quests: ro_db::QuestSave::default(),
+        hides_equipment_info: None,
     }
 }
 

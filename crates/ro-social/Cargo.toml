@@ -11,13 +11,14 @@ path = "src/lib.rs"
 
 [dependencies]
 ro-protocol = { workspace = true }
+# The places of a listener with a share per client address; the write timeout of its connections.
+ro-util = { workspace = true, features = ["stream", "tls"] }
 axum = { workspace = true }
 futures = { workspace = true }
 metrics = { workspace = true }
 hyper-util = { workspace = true }
 md-5 = { workspace = true }
 rustls = { workspace = true }
-rustls-webpki = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 socketioxide = { workspace = true }
@@ -29,6 +30,8 @@ tracing = { workspace = true }
 [dev-dependencies]
 # Test certificates generated at run time: no key material in the repository (R-SEC-1).
 rcgen = { workspace = true }
+# Hostile frames and request heads with a fixed seed (hardening/hostile.rs).
+proptest = { workspace = true }
 tempfile = { workspace = true }
 # The Engine.IO v4 test client speaks WebSocket over its own TLS stream.
 tokio-tungstenite = { workspace = true }

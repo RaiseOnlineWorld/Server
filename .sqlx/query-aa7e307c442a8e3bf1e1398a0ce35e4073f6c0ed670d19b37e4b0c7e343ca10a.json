@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"waiting!\" FROM game.cash_shop_order\n                   WHERE account_id = $1 AND recipient_account_id = $2\n                     AND delivered_at IS NULL AND refused_at IS NULL\n                     AND premium_order_id IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "waiting!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "aa7e307c442a8e3bf1e1398a0ce35e4073f6c0ed670d19b37e4b0c7e343ca10a"
+}

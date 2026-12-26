@@ -95,6 +95,7 @@ use crate::party::wire::PartyCall;
 use crate::player::{PlayerActorIds, rpc_out};
 use crate::premium::PremiumCall;
 use crate::progression::ProgressionCall;
+use crate::refusal_log::RefusalLog;
 use crate::social::clan::wire::ClanCall;
 use crate::social::companions::CompanionCall;
 use crate::unit::{PlayerId, UnitRef};
@@ -104,12 +105,14 @@ use crate::zone::remote_actors::close_reason;
 use crate::zone::world_actors::{ZoneNet, ZoneSetupError, fact_class};
 use crate::zone::{OutboundDatagram, UdpLinkId};
 use ro_bitstream::{BitReader, BitWriter};
+use ro_content::overrides::window::WindowRow;
 use ro_net_ue::export::{ConnectionPackageMap, ExportError, PackageMapContext};
 use ro_net_ue::netguid::NetGuidError;
 use ro_net_ue::replication::ContentObject;
 use ro_net_ue::{Bits, BunchId, BunchPayload, ConnError, MAX_SINGLE_BUNCH, NetGuid, UeConnection};
 use ro_protocol::enums::EChannelCloseReason;
 use ro_protocol::nmt::{NmtMessage, Welcome};
+use ro_protocol::refusal::Refusal;
 use ro_protocol::rep::RepContext;
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::mmo_player_state_c as ps;
@@ -122,6 +125,7 @@ use ro_protocol::wire_dump::{Flow, Outcome, RpcObject, WireTap};
 use ro_protocol::{DecodeError, EncodeError, FString, facts};
 use ro_util::{CharacterId, TokenBucket};
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 
 mod actors;
 mod appearance;
@@ -181,6 +185,9 @@ pub enum SessionError {
     /// The world's classes or paths are missing.
     #[error("zone: {0}")]
     Zone(#[from] ZoneSetupError),
+    /// The client gave the connection up with this control message (Phase 8 Task 14).
+    #[error("the client gave the connection up: NMT_{0}")]
+    GivenUp(&'static str),
     /// The client closed its control channel.
     #[error("the client closed the connection")]
     ClosedByClient,
@@ -221,6 +228,12 @@ pub struct Received {
     pub skipped_calls: u32,
     /// Violations of the client to record.
     pub violations: Vec<Violation>,
+    /// The calls the server refuses on purpose, in order ([`ro_protocol::refusal`]), those with an
+    /// answer included; [`UdpSession::record_refusals`] counts and logs them.
+    pub refusals: Vec<&'static Refusal>,
+    /// What the client says about being a GM (`E106F975E`), if it said it: the instance compares it with
+    /// the account (Phase 8 Task 19).
+    pub gm_claim: Option<bool>,
     /// The RPCs of the datagram that the instance serves, in order (the inbound seam, Phase 3
     /// Task 15: a new request is a variant of [`InboundRpc`], not a field here). The skill-bar
     /// saves (RPC 304) are checked against the content's magic table and applied (Phase 2 Task
@@ -303,6 +316,12 @@ pub struct UdpSession {
     /// GM records queued in this tick's apply phase (Phase 3 Task 32), written in the replicate
     /// phase after the progression RPCs.
     gm_calls: Vec<crate::gm::GmClientCall>,
+    /// Edited skill and trigger rows the client has not been told of yet (`gm.rs`), the oldest first.
+    client_rows: VecDeque<Arc<WindowRow>>,
+    /// What was logged about the client's refused calls.
+    refusals: RefusalLog,
+    /// The classes of the actors the client could not build, each counted once.
+    failed_classes: Vec<&'static str>,
 }
 
 /// `CurrentNetSpeed` for a client's requested rate (`udp.net_driver.min/max_client_rate`).
@@ -420,12 +439,41 @@ impl UdpSession {
             death_calls: Vec::new(),
             npc_skill_calls: Vec::new(),
             gm_calls: Vec::new(),
+            client_rows: VecDeque::new(),
+            refusals: RefusalLog::default(),
+            failed_classes: Vec::new(),
         })
     }
 
     /// The link of the connection.
     pub fn link(&self) -> UdpLinkId {
         self.link
+    }
+
+    /// The client id of the link's last handshake: a client that moved to another address may have a new
+    /// one (K107, G-P8-11 (b)).
+    pub(crate) fn set_client_id(&mut self, client_id: u8) {
+        self.conn.set_client_id(client_id);
+    }
+
+    /// Tells the client to close itself (`B9C2B9E`), in this tick's replicate phase.
+    pub(crate) fn tell_quit(&mut self) {
+        if !self.replies.contains(&Reply::QuitGame) {
+            self.replies.push(Reply::QuitGame);
+        }
+    }
+
+    /// Opens the client's captcha window for `kind`, in this tick's replicate phase.
+    pub(crate) fn ask_captcha(&mut self, kind: ro_protocol::enums::ECaptchaType) {
+        self.replies.push(Reply::Captcha(kind));
+    }
+
+    /// Development only (K278): `repeat` sends of `call` on the player's own pawn channel, in this
+    /// tick's replicate phase. Each is its own unreliable bunch, so one lost send leaves the others.
+    pub(crate) fn queue_debug_call(&mut self, call: crate::gm::DebugCall, repeat: u8) {
+        for _ in 0..repeat {
+            self.replies.push(Reply::DebugCall(call));
+        }
     }
 
     /// Whether the join is written (NMT_Join answered): the client has loaded the level and may be
@@ -444,6 +492,12 @@ impl UdpSession {
     /// window (`HISTORY_WINDOW`, Review Focus 2).
     pub fn packets_in_flight(&self) -> usize {
         self.conn.packets_in_flight()
+    }
+
+    /// Bytes of received bunches that wait for an earlier one or for their last piece (limit L5 of
+    /// Phase 8).
+    pub(crate) fn receive_bytes(&self) -> usize {
+        self.conn.receive_bytes()
     }
 
     /// The other players whose pawn the connection has a channel for, in [`PlayerId`] order.
@@ -559,17 +613,6 @@ fn build(
         },
         exported,
     ))
-}
-
-/// The engine name of a control message, for logs.
-fn control_name(msg: &NmtMessage) -> &'static str {
-    match msg {
-        NmtMessage::Hello(_) => "NMT_Hello",
-        NmtMessage::Login(_) => "NMT_Login",
-        NmtMessage::Welcome(_) => "NMT_Welcome",
-        NmtMessage::Challenge(_) => "NMT_Challenge",
-        _ => "other",
-    }
 }
 
 /// The ids an instance needs to remove a session's actors from its NetGUID cache.

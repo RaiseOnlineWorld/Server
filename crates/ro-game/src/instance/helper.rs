@@ -1,5 +1,6 @@
 //! The player helper in the instance (plan Phase 4 Task 33, [`crate::helper`]; apply phase): the start and
-//! the stop, the time a running helper spends, the item that adds time, and what the other players see.
+//! the stop, the time a running helper spends, the item that adds time, what the other players see, and
+//! the official rules that stop it ([`crate::helper::rules`], P9-185).
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -10,7 +11,9 @@ use ro_protocol::enums::FmmoPlayerHelperStartMode as Mode;
 use super::Instance;
 use crate::effect::Effect;
 use crate::helper::item::{self, UseRefusal, refusal_text};
-use crate::helper::{HelperCall, HelperRefusal, HelperRpc, HelperRun, free_time_s, premium_allows};
+use crate::helper::{
+    HelperCall, HelperRefusal, HelperRpc, HelperRun, free_time_s, premium_allows, rules,
+};
 use crate::item::TxnNotice;
 use crate::progression::PawnTarget;
 use crate::unit::{PlayerId, UnitRef};
@@ -64,9 +67,11 @@ impl Instance {
         }
     }
 
-    /// A start of the client: judged where it is the first of its tick and, for a helper that does not
-    /// run, not too soon after its last start ([`crate::helper::pace`]). Any other counts as a flood and
-    /// is answered with the state as it is.
+    /// A start of the client: judged where it is the first start or stop of its tick; any other counts
+    /// as a flood and is answered with the state as it is. A start of a running helper is answered with
+    /// its state. Any other needs [`rules::SWITCH_COOLDOWN`] after the client's last start or stop
+    /// (PN 5.0.4); within it the client is told why, which is no violation: the client has no cooldown of
+    /// its own (P9-185).
     fn start_requested(&mut self, id: PlayerId) {
         let (tick, now) = (self.ticks, self.tick_at);
         let Some(placed) = self.players.get_mut(id) else {
@@ -74,30 +79,90 @@ impl Instance {
         };
         let runs = placed.helper_run.is_some();
         let pace = &mut placed.helper_pace;
-        if pace.first_answer(tick) && (runs || pace.may_start(now)) {
-            self.start_helper(id);
-        } else {
+        if !pace.first_answer(tick) {
             pace.answer.get_or_insert(CLIENT_TEXT);
             self.helper_flood(id);
+        } else if !runs && !pace.may_switch(now) {
+            tracing::debug!(player = ?id, "player helper start within the cooldown refused");
+            pace.answer = Some(HelperRefusal::Cooldown.text());
+        } else {
+            self.start_helper(id);
+            if !runs
+                && let Some(placed) = self.players.get_mut(id)
+                && placed.helper_run.is_some()
+            {
+                placed.helper_pace.switched(now);
+            }
         }
     }
 
-    /// A stop of the client always ends a running helper: each needs a start before it, and those are
-    /// limited. Only a stop repeated in its tick counts as a flood.
+    /// A stop of the client ends a running helper where it is the first start or stop of its tick and
+    /// [`rules::SWITCH_COOLDOWN`] passed since the client's last start or stop (PN 5.0.4); within the
+    /// cooldown the helper runs on and the client is told why. A stop of a helper that does not run is
+    /// answered with the state. A stop repeated in its tick counts as a flood.
     fn stop_requested(&mut self, id: PlayerId) {
-        let tick = self.ticks;
+        let (tick, now) = (self.ticks, self.tick_at);
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };
-        if placed.helper_run.is_some() {
+        let runs = placed.helper_run.is_some();
+        let pace = &mut placed.helper_pace;
+        if !pace.first_answer(tick) {
+            pace.answer.get_or_insert(CLIENT_TEXT);
+            self.helper_flood(id);
+        } else if !runs {
+            pace.answer.get_or_insert(CLIENT_TEXT);
+        } else if !pace.may_switch(now) {
+            tracing::debug!(player = ?id, "player helper stop within the cooldown refused");
+            pace.answer = Some(HelperRefusal::Cooldown.text());
+        } else {
+            pace.switched(now);
             self.count_helper_time(id);
             self.set_helper(id, false, CLIENT_TEXT);
-        } else {
-            let pace = &mut placed.helper_pace;
-            pace.answer.get_or_insert(CLIENT_TEXT);
-            if !pace.first_answer(tick) {
-                self.helper_flood(id);
+        }
+    }
+
+    /// Apply: the player `id` lost health to `from` and has `hp` of `max_hp` left. A hit the official
+    /// rules name stops its running helper ([`rules::stop_on_hit`]: below half the health on a PvP map,
+    /// damage of the other nation in Death Valley); the client reads why in s2c 0x83 at the end of the
+    /// apply phase. A stop of the server does not hold the client's next start back.
+    pub(super) fn helper_struck(
+        &mut self,
+        id: PlayerId,
+        from: Option<UnitRef>,
+        hp: i32,
+        max_hp: i32,
+    ) {
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        if placed.helper_run.is_none() {
+            return;
+        }
+        let attacker = match from {
+            Some(UnitRef::Player(by)) if by != id => {
+                self.players.get(by).map(|other| other.player.nation)
             }
+            _ => None,
+        };
+        let pvp_map = self
+            .session
+            .content
+            .zones
+            .definition(self.def.zone)
+            .is_some_and(rules::is_pvp_map);
+        let hit = rules::Hit {
+            zone: self.def.zone,
+            pvp_map,
+            own: placed.player.nation,
+            attacker,
+            hp,
+            max_hp,
+        };
+        if let Some(stop) = rules::stop_on_hit(&hit) {
+            tracing::debug!(player = ?id, ?stop, "player helper stopped by a hit");
+            self.count_helper_time(id);
+            self.refuse_helper(id, stop);
         }
     }
 

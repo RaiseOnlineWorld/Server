@@ -3,7 +3,7 @@
 //! refill one.
 
 use ro_content::{CashShopItem, CashShopLimits, CashShopProduct, CashShopProductId};
-use ro_db::ServiceChange;
+use ro_db::{IdentityChange, ServiceChange};
 use ro_game::item::ItemInstance;
 use ro_protocol::enums::{CashShopCategory, CashShopCurrency};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
@@ -116,6 +116,35 @@ pub(super) fn note(stats: &mut Stats, record: &ItemTxnRecord, before: &[Characte
     let renames = matches!(record.service.as_deref(), Some(ServiceChange::Name { .. }));
     stats.renamed += usize::from(renames);
     stats.orders += usize::from(record.shop_order.is_some());
+    // Phase 8 Task 11: the character services and the registrations.
+    let service = record.service.as_deref();
+    stats.coupons += usize::from(matches!(service, Some(ServiceChange::Premium(_))));
+    stats.nations += usize::from(matches!(
+        service,
+        Some(ServiceChange::Identity {
+            change: IdentityChange::Nation { .. },
+            ..
+        })
+    ));
+    // A race keeps the class and its points; a job brings them back.
+    stats.races += usize::from(matches!(
+        service,
+        Some(ServiceChange::Identity {
+            change: IdentityChange::Character { points: None, .. },
+            ..
+        })
+    ));
+    stats.job_changes += usize::from(matches!(
+        service,
+        Some(ServiceChange::Identity {
+            change: IdentityChange::Character {
+                points: Some(_),
+                ..
+            },
+            ..
+        })
+    ));
+    stats.animals += usize::from(record.animal.is_some());
 }
 
 impl AntiDupeSim {

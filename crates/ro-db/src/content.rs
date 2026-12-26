@@ -151,17 +151,22 @@ pub const IMPORTED_TABLES: &[&str] = &[
     "content.upgrade_external_booster",
 ];
 
-/// The tables of [`IMPORTED_TABLES`] that hold no import of `build`: never imported, imported from
-/// another build, or marked by a migration.
-pub async fn stale_imports(pool: &PgPool, build: &str) -> Result<Vec<&'static str>, DbError> {
+/// The tables of [`IMPORTED_TABLES`] that hold no import of `build` made from `source`, the stamp of
+/// its snapshot and mapping ([`crate::content_stamp`]): never imported, imported from another build
+/// or from another snapshot or mapping of the same build, or marked by a migration.
+pub async fn stale_imports(
+    pool: &PgPool,
+    build: &str,
+    source: &str,
+) -> Result<Vec<&'static str>, DbError> {
     let rows = sqlx::query!(
-        "SELECT table_name, client_build FROM content.import_meta ORDER BY table_name"
+        "SELECT table_name, client_build, source_sha256 FROM content.import_meta ORDER BY table_name"
     )
     .fetch_all(pool)
     .await?;
     let imported: HashSet<String> = rows
         .into_iter()
-        .filter(|row| row.client_build == build)
+        .filter(|row| row.client_build == build && row.source_sha256 == source)
         .map(|row| row.table_name)
         .collect();
     Ok(IMPORTED_TABLES

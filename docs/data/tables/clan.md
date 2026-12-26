@@ -89,7 +89,7 @@ A guessed column is ours: the client defines nothing for it.
 
 - What happens to the balances of a disbanded clan was question U10 of the plan; K273 (4) answered it: a clan whose treasury holds gold (or whose Clan Bank holds coins or items) cannot be disbanded, so no gold is lost. Its other balances (battle points, cash, action points) the repository still loses, with a diary row each.
 - The meaning of the values of `application_type` (the client's combo box) belongs to question R2.
-- That the wire's `Flag` is an `EClanTypeFlag` is the strongest fit, not proven (G-P6-03); the recorded clan has 1.
+- Answered: the wire's `Flag` is an `EClanTypeFlag`, a plain byte of 8 bits with no enum attached (`docs/phase-4/re-live-batch2-20261223.md` P6-R6b; P9-298, G-P6-03 closed); the recorded clan has 1.
 - The grade of a clan without a Main Hall is in no source; the caller gives it.
 
 ## 6. Verification

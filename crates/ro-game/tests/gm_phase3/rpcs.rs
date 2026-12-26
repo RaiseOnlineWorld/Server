@@ -2,6 +2,7 @@
 //! the inventory answer, and the round trip of every Phase 3 GM RPC.
 
 use super::*;
+use ro_game::gm::{AttackValues, TargetCall};
 
 /// Review m-3 (guessed (HDKO), registered): a monster a GM kills pays nothing: the player that hit
 /// it gains no experience and no loot box drops.
@@ -233,6 +234,7 @@ fn phase3_gm_rpcs_round_trip_and_malformed_ones_are_refused() {
         }),
         Some(GmCall::KillTarget {
             target: target.clone(),
+            all: false,
         }),
         Some(GmCall::CommandNpcKill {
             target: target.clone(),
@@ -269,14 +271,36 @@ fn phase3_gm_rpcs_round_trip_and_malformed_ones_are_refused() {
             plain: true,
         }),
         Some(GmCall::GetUserInventory { name: ali() }),
-        Some(GmCall::Unserved(social::ServerGmGiveRewardExParams::NAME)),
-        Some(GmCall::Unserved(
-            social::ServerUpdateForceAttackDamageGmEventParams::NAME,
-        )),
-        Some(GmCall::Unserved(
+        Some(GmCall::NotOffered(NotOffered::Reward)),
+        Some(GmCall::AddAttackDamage {
+            name: ali(),
+            damage: 10,
+        }),
+        Some(GmCall::NotOffered(NotOffered::EditorPage(
             social::ServerChangeDamageOverrideByClassToClassParams::NAME,
-        )),
-        Some(GmCall::Unserved(social::SetTargetResistancesParams::NAME)),
+        ))),
+        Some(GmCall::Target(TargetCall::SetResistances {
+            target: target.clone(),
+            values: [1.0; 6],
+        })),
+        Some(GmCall::Target(TargetCall::ReadAttack {
+            target: target.clone(),
+        })),
+        Some(GmCall::Target(TargetCall::SetAttack {
+            target: target.clone(),
+            values: AttackValues {
+                hit_rate: 2.5,
+                evasion_rate: 3.5,
+                damage: 70,
+                defence: 20,
+                health: 900,
+                family: 4,
+                rank: 2,
+            },
+        })),
+        Some(GmCall::Target(TargetCall::ReadResistances {
+            target: target.clone(),
+        })),
     ];
     assert_eq!(panel.len(), expected.len());
     let mut cases: Vec<(Bits, &'static ClassInfo, Option<GmCall>)> = panel
@@ -304,7 +328,11 @@ fn phase3_gm_rpcs_round_trip_and_malformed_ones_are_refused() {
             expected,
             "{rpc}"
         );
-        if matches!(expected, Some(GmCall::Unserved(_))) {
+        // Their parameters are not read.
+        if matches!(
+            expected,
+            Some(GmCall::NotOffered(NotOffered::EditorPage(_)))
+        ) {
             continue;
         }
         for cut in 0..bits.len() {
@@ -385,6 +413,30 @@ fn phase3_gm_rpcs_round_trip_and_malformed_ones_are_refused() {
     round_trip(&social::ClientGmForceDamageEventParams {
         target_user_name: name("Ali"),
         n_damage: Some(100),
+    });
+    round_trip(&social::ClientGmAddAttackDamageEventParams {
+        target_user_name: name("Ali"),
+        n_damage: Some(25),
+    });
+    // Every value is non-zero: `write_params` does not send a zero parameter, so a `Some(0)` would
+    // come back as `None` and the round trip would not give the call back.
+    round_trip(&social::ClientGetTargetAttackRateDeffenceParams {
+        f_hit_rate: Some(10.0),
+        f_evade_rate: Some(10.0),
+        s_damage: Some(60),
+        s_ac: Some(15),
+        i_hp_point: Some(1500),
+        by_family: Some(4),
+        by_rank: Some(2),
+        ssid: Some(world::MONSTER.0),
+    });
+    round_trip(&social::ClientGetTargetResistancesParams {
+        s_fire_r: Some(1.0),
+        s_cold_r: Some(2.0),
+        s_light_r: Some(3.0),
+        s_magic_r: Some(4.0),
+        s_disease_r: Some(5.0),
+        s_poison_r: Some(6.0),
     });
     let slot = ro_game::item::wire::slot_info(&ro_game::player::ItemSlot {
         item_num: POTION.0,

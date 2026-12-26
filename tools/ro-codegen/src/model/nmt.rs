@@ -5,7 +5,7 @@ use std::fmt;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{ImplState, Meta, Status};
+use super::{ImplState, Meta, NeverSentMark, RefusalMark, Status};
 
 /// A control channel message. Key: `name`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -25,6 +25,13 @@ pub struct NmtMessage {
     /// matrix (`implementation-matrix.toml`).
     #[serde(rename = "impl", default, skip_serializing_if = "Option::is_none")]
     pub impl_state: Option<ImplState>,
+    /// The client may send it and the server refuses it on purpose (K219 (7)); the record is
+    /// `implemented` then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refusal: Option<RefusalMark>,
+    /// The server could send it and never does, on purpose; the record is `implemented` then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub never_sent: Option<NeverSentMark>,
     /// Provenance.
     #[serde(flatten)]
     pub meta: Meta,

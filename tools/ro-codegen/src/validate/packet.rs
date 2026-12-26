@@ -113,17 +113,23 @@ impl Checker<'_> {
                             ));
                         }
                         if let Some(name) = &f.reset {
-                            let value = self
-                                .catalog
-                                .constants
-                                .iter()
-                                .find(|k| k.name == *name && k.module == Some(ConstModule::Packet))
-                                .and_then(|k| match k.value {
-                                    Some(ConstValue::Int(v)) => Some(v),
-                                    Some(ConstValue::Hex(v)) => i64::try_from(v).ok(),
-                                    _ => None,
+                            let constant =
+                                self.catalog.constants.iter().find(|k| {
+                                    k.name == *name && k.module == Some(ConstModule::Packet)
                                 });
+                            let value = constant.and_then(|k| match k.value {
+                                Some(ConstValue::Int(v)) => Some(v),
+                                Some(ConstValue::Hex(v)) => i64::try_from(v).ok(),
+                                _ => None,
+                            });
+                            // The generated code reads it with `u32::from`.
+                            let widens = constant.is_some_and(|k| {
+                                matches!(k.ty, Some(IntTy::U8 | IntTy::U16 | IntTy::U32))
+                            });
                             match value {
+                                Some(_) if !widens => wrong.push(format!(
+                                    "`reset` constant `{name}` must have type `u8`, `u16` or `u32`"
+                                )),
                                 Some(v) if v == reset => {}
                                 Some(v) => wrong.push(format!(
                                     "`reset` constant `{name}` is {v}, the reset code of `{}` is {reset}",

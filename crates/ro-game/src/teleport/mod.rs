@@ -131,8 +131,9 @@ pub fn teleport_within_zone(
 /// The reason byte of s2c 0x38 `town_teleport_reject` (K126). The client's switch knows 1, 2 and
 /// 3 (`FUN_14562EC20`); any other value shows "An error occurred while teleporting to the town
 /// [Err-N]". Reason 2 is the official server's answer to a town return within 3.0 s of the last
-/// one ([`town::TOWN_RETURN_WINDOW`]) or of damage taken (official session 2026-12-12); reason 3,
-/// never captured, is our answer within 3.0 s of damage dealt (Phase 3 Task 26, guessed).
+/// one ([`town::TOWN_RETURN_WINDOW`]) or of damage taken (official session 2026-12-12). Damage dealt
+/// does not refuse a town return (P9-150, official 17.0.1 session 2026-12-25); reason 3, never
+/// captured, is our answer to a gate within 3.0 s of damage dealt (`town::held_back`, guessed).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum RejectReason {
@@ -145,8 +146,8 @@ pub enum RejectReason {
     /// 22:05, frames 193097 → 193109: 0.229 s after a return, value 2.77).
     Cooldown = 2,
     /// The client's same text as reason 2 with its own 3.0 s threshold (0x14BEEB558); the value is
-    /// the seconds left. Sent within `CombatRecentDamageWindowMs` of the last damage the player dealt
-    /// (Phase 3 Task 26; guessed: reason 3 was never captured, registered).
+    /// the seconds left. Sent for a gate within `CombatRecentDamageWindowMs` of the last damage the
+    /// player dealt (guessed: reason 3 was never captured, registered); never for a town return (P9-150).
     RecentDamageDealt = 3,
     /// A gate of the other nation (K122 G3): "[Err-10]" (K126's example code, guessed,
     /// registered).

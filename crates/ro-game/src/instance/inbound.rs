@@ -32,8 +32,8 @@ use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::tcp::{
     ActorListRequest, ActorSelfCompactRequest, ActorSelfFullRequest, ActorSelfSetupComplete,
     BasicAttackRequest, BuffCancelRequest, ChannelChangeRequest, ClientCleanStatusReport,
-    GateTeleportRequest, PlayerChangeMountRequest, PositionSmoothsyncState, RuneSocketRequest,
-    SendEquipItem, SendRemoveSkillLock, SendUnequipItem, ServerMoveInventoryStack, SkillCast,
+    GateTeleportRequest, PositionSmoothsyncState, RuneSocketRequest, SendEquipItem,
+    SendRemoveSkillLock, SendUnequipItem, ServerMoveInventoryStack, SkillCast,
     StatPairWeightReport,
 };
 use std::time::Instant;
@@ -95,10 +95,6 @@ pub enum InboundTcp<'m> {
     Equip(&'m SendEquipItem),
     /// c2s 0x29/0x00: take an item off (Phase 3 Task 22).
     Unequip(&'m SendUnequipItem),
-    /// c2s 0x33 `player_change_mount_request` (Phase 4 Task 13): no shipped Blueprint sends it and its
-    /// byte has no known meaning (`docs/phase-4/RE.md` P4-RE-16, R-PROTO-1), so it is refused with a
-    /// violation; a mount is ridden and left through its skill ([`crate::animal`]).
-    ChangeMount(&'m PlayerChangeMountRequest),
     /// c2s 0x27/0x01, 0x03 to 0x05 and 0x07 to 0x09: a party request (Phase 5 Task 7,
     /// [`crate::party`]).
     Party(crate::party::PartyRequest),
@@ -120,6 +116,20 @@ pub enum InboundRpc {
     SaveShortcuts(pawn::ServerSaveShortCutParams),
     /// A `Server_Gm*` call of the GM panel.
     Gm(GmCall),
+    /// `AntiCheatMessageToServer` (Phase 8 Task 20, [`crate::client_report`]).
+    ClientReport(crate::client_report::ClientReport),
+    /// `Server_SetMyMacAddressAndHardwareID` (Phase 8 Task 20, [`crate::hardware_id`]).
+    Hardware(crate::hardware_id::HardwareClaim),
+    /// `Server_ResponseCpt`: a captcha of this kind is solved, says the client (Phase 8 Task 20).
+    CaptchaAnswer(ro_protocol::enums::ECaptchaType),
+    /// `ServerReportingPlayer` (Phase 8 Task 20).
+    Report(super::ReportClaim),
+    /// `JailEscape`: the click on the gate of Exile Island (Phase 8 Task 19, [`crate::jail`]).
+    JailEscape,
+    /// `CreateNftCharter`: the Export Character Scroll's export window (P9-002). Its wallet and password belong to
+    /// the official blockchain, which this server does not offer (K206), so nothing of them is used; the player is
+    /// told where characters are transferred (K245 (1), K312).
+    TransferAsked,
     /// An inventory request (Phase 3 Task 19, [`crate::item::inbound`]).
     Item(ItemRpc),
     /// A shop or test-shop request (Phase 3 Task 23, [`crate::shop`]).
@@ -178,6 +188,7 @@ pub(crate) fn dispatch_tcp(
     out: &mut Vec<Effect>,
 ) {
     let player = &placed.player;
+    let _handling = super::Handling::of(player.character);
     let unit = UnitRef::Player(id);
     if player.is_dead() && refused_while_dead(player, request, out) {
         return;
@@ -199,9 +210,8 @@ pub(crate) fn dispatch_tcp(
             qpc_ticks,
             widget_ping,
         } => tcp_session::pong(out, unit, sub_op, qpc_ticks, widget_ping),
-        InboundTcp::CleanStatusReport(report) => {
-            tcp_session::clean_status_report(player.character, report);
-        }
+        // Taken at the start of the apply phase (`policy/reports.rs`).
+        InboundTcp::CleanStatusReport(_) => {}
         InboundTcp::TownReturn => town::request(instance, placed, unit, now, out),
         InboundTcp::GateTeleport(request) => {
             gate::request(instance, placed, unit, request, now, out);
@@ -288,17 +298,6 @@ pub(crate) fn dispatch_tcp(
                 }
                 out.extend(effects);
             }
-        }
-        InboundTcp::ChangeMount(request) => {
-            tracing::debug!(
-                character_id = player.character.0,
-                mount_change_type = request.mount_change_type,
-                "c2s 0x33 refused: no shipped client sends it"
-            );
-            out.push(Effect::Violation(tcp_violation(
-                player,
-                "c2s 0x33 that no shipped client sends",
-            )));
         }
         InboundTcp::Party(request) => {
             out.push(Effect::Party(crate::party::PartyEffect::Request {
@@ -417,12 +416,24 @@ impl Instance {
     /// The skill-bar saves are handled as they come; the GM panel's calls of the datagram go to
     /// their handler together, after the saves, as before the seam.
     pub(super) fn dispatch_rpcs(&mut self, id: PlayerId, rpcs: Vec<InboundRpc>, now: Instant) {
+        let Some(character) = self.players.get(id).map(|p| p.player.character) else {
+            return;
+        };
+        let _handling = super::Handling::of(character);
         let mut gm_calls = Vec::new();
         for rpc in rpcs {
             match rpc {
                 InboundRpc::SaveShortcuts(save) => self.on_shortcut_save(id, &save),
                 InboundRpc::Progression(request) => self.on_progression_rpc(id, request),
                 InboundRpc::Gm(call) => gm_calls.push(call),
+                InboundRpc::ClientReport(report) => self.on_client_report(id, report, now),
+                InboundRpc::Hardware(claim) => self.on_hardware_claim(id, &claim, now),
+                InboundRpc::CaptchaAnswer(kind) => self.on_captcha_answer(id, kind, now),
+                InboundRpc::Report(claim) => self.on_player_report(id, &claim, now),
+                InboundRpc::JailEscape => self.on_jail_escape(id, now),
+                InboundRpc::TransferAsked => {
+                    self.service_line(id, crate::character_service::TRANSFER_LINE, false);
+                }
                 InboundRpc::Item(request) => self.on_item_rpc(id, request),
                 InboundRpc::Shop(request) => self.on_shop_rpc(id, request),
                 InboundRpc::Upgrade(request) => self.on_upgrade_rpc(id, &request),

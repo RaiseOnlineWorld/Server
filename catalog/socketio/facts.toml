@@ -134,49 +134,49 @@ status = "verified"
 [[fact]]
 key = "socketio.subevent.on_connect_emit"
 value = "Client_SubEventAuthResult,Client_SubEventList"
-source = "Node server/components/luckydraw-socket-server.js:59-60 and 82-87; peer research Item 5A"
+source = "Node server/components/luckydraw-socket-server.js:58-59 and 86-93; peer research Item 5A"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.payload.Client_SubEventAuthResult"
 value = "{\"success\":true}"
-source = "Node luckydraw-socket-server.js:59; JSON shape not captured"
+source = "Node luckydraw-socket-server.js:58; JSON shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.payload.Client_SubEventList"
 value = "{\"events\":[]}"
-source = "Node luckydraw-socket-server.js:60; JSON shape not captured"
+source = "Node luckydraw-socket-server.js:59; JSON shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.reply.Server_LuckyDrawOpen"
 value = "Client_LuckyDrawInterplayResult {success:true, sessionId:<generated>}"
-source = "Node luckydraw-socket-server.js:91-95; shape not captured"
+source = "Node luckydraw-socket-server.js:94-98; shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.reply.Server_LuckyDrawClose"
 value = "Client_LuckyDrawRollingResult {ended:true}"
-source = "Node luckydraw-socket-server.js:96-99; shape not captured"
+source = "Node luckydraw-socket-server.js:99-102; shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.reply.Server_LuckyDrawSession"
 value = "Client_LuckyDrawResult {success:true, rewards:[]}"
-source = "Node luckydraw-socket-server.js:100-102; shape not captured"
+source = "Node luckydraw-socket-server.js:103-105; shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.reply.Server_LuckyDrawCleanSession"
 value = "Client_LuckyDrawResult {cleaned:true}"
-source = "Node luckydraw-socket-server.js:103-105; shape not captured"
+source = "Node luckydraw-socket-server.js:106-108; shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.http_root"
 value = "{\"server\":\"RiseOnline SubEvent (LuckyDraw)\",\"status\":\"online\"}"
-source = "Node server/index.js:222 (GET / of the subevent listener); not captured"
+source = "Node server/index.js:230 (GET / of the subevent listener); not captured"
 status = "guessed"
 
 [[fact]]
@@ -201,13 +201,13 @@ status = "verified"
 [[fact]]
 key = "socketio.game_events.tls"
 value = false
-source = "http:// scheme in the client URL string (plaintext WS, the only side service without TLS); Node server/index.js:148-158 forcePlaintext; K94 P11"
+source = "http:// scheme in the client URL string (plaintext WS, the only side service without TLS); Node server/index.js:156-166 forcePlaintext; K94 P11"
 status = "verified"
 
 [[fact]]
 key = "socketio.game_events.transport"
 value = "socket.io-v4-websocket"
-source = "Node server/index.js:152 transports ['websocket']; peer research Item 5B; client stack assumed equal to the other Socket.IO services"
+source = "Node server/index.js:162 transports ['websocket']; peer research Item 5B; client stack assumed equal to the other Socket.IO services"
 status = "guessed"
 
 [[fact]]
@@ -225,7 +225,7 @@ status = "guessed"
 [[fact]]
 key = "socketio.game_events.http_root"
 value = "{\"server\":\"RiseOnline Game Events\",\"status\":\"online\"}"
-source = "Node server/index.js:158"
+source = "Node server/index.js:166"
 status = "guessed"
 
 # --- 8084 clan HTTP ---
@@ -262,36 +262,36 @@ status = "guessed"
 [[fact]]
 key = "socketio.clan_http.routes"
 value = "GET /,GET /api/clan/list,GET /api/clan/:id"
-source = "Node server/index.js:253-257 (prototype routes, not confirmed against the client); replies {server,status}, {clans:[]}, {id,name:'Unknown',members:[]}"
+source = "Node server/index.js:261-265 (prototype routes, not confirmed against the client); replies {server,status}, {clans:[]}, {id,name:'Unknown',members:[]}"
 status = "guessed"
 
 [[fact]]
 key = "socketio.clan_http.http_root"
 value = "{\"server\":\"RiseOnline Clan API\",\"status\":\"online\"}"
-source = "Node server/index.js:255 (GET / of the clan HTTP API); not captured"
+source = "Node server/index.js:263 (GET / of the clan HTTP API); not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.clan_http.clan_list"
 value = "{\"clans\":[]}"
-source = "Node server/index.js:256 (GET /api/clan/list, no clans); not captured"
+source = "Node server/index.js:264 (GET /api/clan/list, no clans); not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.clan_http.unknown_clan_name"
 value = "Unknown"
-source = "Node server/index.js:257 (GET /api/clan/:id replies {id, name:'Unknown', members:[]}); not captured"
+source = "Node server/index.js:265 (GET /api/clan/:id replies {id, name:'Unknown', members:[]}); not captured"
 status = "guessed"
 
 # The clan HTTP routes of socketio.clan_http.routes, one fact per path (GET / is the root).
 [[fact]]
 key = "socketio.clan_http.list_route"
 value = "/api/clan/list"
-source = "Node server/index.js:256 (GET /api/clan/list); not captured"
+source = "Node server/index.js:264 (GET /api/clan/list); not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.clan_http.clan_route_prefix"
 value = "/api/clan/"
-source = "Node server/index.js:257 (GET /api/clan/:id, the id follows this prefix); not captured"
+source = "Node server/index.js:265 (GET /api/clan/:id, the id follows this prefix); not captured"
 status = "guessed"

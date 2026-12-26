@@ -53,6 +53,8 @@ mod rooms;
 mod session;
 #[path = "udp_join/streaming.rs"]
 mod streaming;
+#[path = "udp_join/times.rs"]
+mod times;
 #[path = "udp_join/transfers.rs"]
 mod transfers;
 #[path = "udp_join/wire_log.rs"]
@@ -144,7 +146,24 @@ impl Harness {
     }
 
     fn from_zone(zone: zone_join::Zone) -> Self {
-        let (out_tx, out) = mpsc::channel(4096);
+        Self::from_zone_with_queue(zone, 4096).0
+    }
+
+    /// [`Harness::new`] whose outbound datagram queue holds `capacity` messages; the returned
+    /// sender is a second handle on that queue, so a test can fill it (G-Q-55: a full queue).
+    async fn with_queue(capacity: usize) -> (Self, mpsc::Sender<OutboundDatagram>) {
+        let zone =
+            zone_join::zone_with_player_wired(setup(), FIRST_ACTOR_ID, START_MS, WireDump::off())
+                .await;
+        Self::from_zone_with_queue(zone, capacity)
+    }
+
+    fn from_zone_with_queue(
+        zone: zone_join::Zone,
+        capacity: usize,
+    ) -> (Self, mpsc::Sender<OutboundDatagram>) {
+        let (out_tx, out) = mpsc::channel(capacity);
+        let filler = out_tx.clone();
         let mut client = Client::new(CLIENT_ID, SEQUENCES.server, SEQUENCES.client);
         // The endpoint's part: the client's login packets reached the connection.
         let mut conn = UeConnection::new(CLIENT_ID, SEQUENCES, zone.clock.now());
@@ -172,7 +191,7 @@ impl Harness {
             conn: Box::new(conn),
             out: out_tx,
         })));
-        h
+        (h, filler)
     }
 
     fn session_actor_guids(&self) -> Vec<NetGuid> {
@@ -203,6 +222,7 @@ impl Harness {
                 }
                 OutboundDatagram::Close { link } => self.closed.push(link),
                 OutboundDatagram::ShortTimeout { link } => self.short_timeouts.push(link),
+                OutboundDatagram::LatencyMark { .. } => panic!("no mark was sent"),
             }
         }
     }
@@ -213,6 +233,7 @@ impl Harness {
         self.input(InstanceInput::Udp {
             character: self.character,
             link: LINK,
+            client_id: CLIENT_ID,
             datagram: Bytes::from(datagram),
         });
     }

@@ -97,13 +97,6 @@ impl Instance {
                 self.reload_premium(id, target.as_ref());
                 return;
             }
-            CharacterRequest::EngineRename => {
-                tracing::debug!(
-                    character_id = player.character.0,
-                    "the engine's rename ignored: a name changes through the paid service"
-                );
-                return;
-            }
         };
         match planned {
             Ok(planned) => self.start_service(id, planned),

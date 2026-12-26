@@ -32,8 +32,8 @@ use ro_net_ue::NetGuidCache;
 use ro_protocol::enums::{EquipmentType, UnitType};
 use ro_protocol::rep::FieldMask;
 use ro_protocol::tcp::{
-    ActorListRequest, ActorListRequestEntries, ActorSpawnCompactRemoteList, ActorSpawnFullList,
-    ActorStateDelta, PingKeepalive,
+    ActorListRequest, ActorListRequestEntries, ActorSelfSetupComplete, ActorSpawnCompactRemoteList,
+    ActorSpawnFullList, ActorStateDelta, PingKeepalive,
 };
 use ro_protocol::udp::SocialGameStateCRep;
 use ro_protocol::{Dir, TcpMessage, decode_tcp, facts};
@@ -497,6 +497,48 @@ async fn blink_clear_reaches_every_observer() {
     assert!(!z.instance.player(b).unwrap().player.is_blinking());
 }
 
+/// G-Q-50 (Task 38b M-2): a player that leaves while it blinks takes its clear with it. An observer that
+/// got its blink set gets no 0x09 clear of it, at the deadline or later (`tcp_session`'s
+/// `a_leave_before_the_deadline_cancels_the_clear` sees only the closed connection of the player).
+#[tokio::test]
+async fn a_leave_before_the_deadline_sends_no_clear_to_observers() {
+    let (mut z, _, _) = zone().await;
+    let (b, gone) = login(&mut z, "Gul", AT + Vec3::X * 1000.0).await;
+    let now = z.clock.now();
+    {
+        let player = z.instance.player_mut(b).unwrap();
+        player.abnormal_type = AbnormalType::Blinking;
+        player.start_spawn_protection(now);
+    }
+    update(&mut z);
+    let of_b = actor_id(&z, b);
+    let deltas = |msgs: &[TcpMessage]| {
+        msgs.iter()
+            .filter(|m| matches!(m, TcpMessage::ActorStateDelta(d) if d.actor_id == of_b))
+            .count()
+    };
+    // Vacuum guard: the viewer sees the player and got its blink set.
+    assert_eq!(deltas(&drain(&mut z.tcp).await), 1, "the set on appear");
+
+    z.clock.advance(SPAWN_PROTECTION / 2);
+    z.inbound
+        .try_send(InstanceInput::PlayerLeave {
+            character: gone.character,
+            admission: gone.admission,
+            reason: ro_game::instance::LeaveReason::Replaced,
+        })
+        .unwrap();
+    z.instance.tick(z.clock.now());
+    assert!(z.instance.player_id(gone.character).is_none(), "it left");
+    z.clock.advance(SPAWN_PROTECTION);
+    update(&mut z);
+    assert_eq!(
+        deltas(&drain(&mut z.tcp).await),
+        0,
+        "no clear of a player that left"
+    );
+}
+
 /// The equipment visual goes to the player and the players that see it, nobody else.
 // covers: tcp:0x29:equip_item_visual_multicast
 #[tokio::test]
@@ -741,4 +783,106 @@ async fn a_mixed_request_keeps_the_request_order_in_both_lists() {
     assert_eq!(full.entries[2], entry(a));
     assert_eq!(compact.entries, [identity(b), identity(a)]);
     assert_eq!(violations(&metrics, "unexpected_message"), 0.0);
+}
+
+// ------------------------------------------------------------------------------------------------
+// c2s 0x03/0x0a pushes no spawn set (P9-068, G-P1-31)
+// ------------------------------------------------------------------------------------------------
+
+/// The viewer's c2s 0x03/0x0a `actor_self_setup_complete`.
+fn setup_complete(h: &remote::Harness) -> TcpMessage {
+    TcpMessage::ActorSelfSetupComplete(ActorSelfSetupComplete {
+        selector: 0,
+        actor_id: h.instance.player(h.viewer).unwrap().player.actor_id.get(),
+    })
+}
+
+/// P9-068 / G-P1-31: c2s 0x03/0x0a is answered with the viewer's stat snapshot s2c 0x13/0x02 only,
+/// never with a spawn set, although a player is in view and a level NPC's channel is open. The
+/// official server does the same: in each of the nine decoded official zone TCP streams the client
+/// sends one 0x03/0x0a and its first c2s 0x03/0x05 only after it, and every s2c 0x03/0x06 answers
+/// one c2s 0x03/0x05 (365/365, 56/56, 55/55, 41/41, 36/36, 25/25, 18/18, 12/12, 3/3), so no spawn list
+/// is pushed at 0x03/0x0a (`docs/phase-9/p9-068-setup-complete-recordings.md`). The client then asks
+/// for the actors its UDP channels named, and that request is answered (the actors exist: no
+/// vacuous pass).
+// covers: tcp:0x03:actor_self_setup_complete
+#[tokio::test]
+async fn setup_complete_pushes_no_spawn_set_and_the_client_asks_for_it() {
+    let (mut h, metrics) = npc_harness().await;
+    let (subject, _) = h.subject(remote::VIEWER + Vec3::X * 1000.0);
+    h.update();
+    drain(&mut h.tcp).await;
+    assert!(
+        h.instance
+            .player(h.viewer)
+            .unwrap()
+            .visible()
+            .contains(UnitRef::Player(subject)),
+        "the subject is in view"
+    );
+    let snapshot = h
+        .instance
+        .player(h.viewer)
+        .unwrap()
+        .player
+        .ability_values()
+        .unwrap();
+    h.send_tcp(setup_complete(&h));
+    let got = receive(&mut h.tcp, 1).await;
+    assert_eq!(got, [TcpMessage::CharStateAttrDelta(snapshot)]);
+    // The spawn records come as the answer to the client's own request, after 0x03/0x0a.
+    let id = h.instance.player(subject).unwrap().player.actor_id.get();
+    h.send_tcp(request(&[id, remote::NEAR_NPC_ID]));
+    let got = receive(&mut h.tcp, 2).await;
+    let [
+        TcpMessage::ActorSpawnFullList(full),
+        TcpMessage::ActorSpawnCompactRemoteList(compact),
+    ] = &got[..]
+    else {
+        panic!("{got:?}");
+    };
+    let ids: Vec<u64> = full.entries.iter().map(|e| e.actor_id).collect();
+    assert_eq!(ids, [id, remote::NEAR_NPC_ID]);
+    assert_eq!(compact.entries.len(), 1);
+    assert_eq!(violations(&metrics, "unexpected_message"), 0.0);
+}
+
+/// A repeated c2s 0x03/0x0a (the official client sends one per connection) amplifies nothing: each
+/// is answered with one 0x13/0x02 of a fixed size, never with a spawn set, the ratio of the ping's
+/// echo; the connection's inbound rate limit bounds how many arrive.
+#[tokio::test]
+async fn a_repeated_setup_complete_is_answered_one_to_one_without_a_spawn_set() {
+    let (mut h, metrics) = npc_harness().await;
+    h.subject(remote::VIEWER + Vec3::Y * 1000.0);
+    h.update();
+    drain(&mut h.tcp).await;
+    for _ in 0..3 {
+        h.send_tcp(setup_complete(&h));
+    }
+    let got = receive(&mut h.tcp, 3).await;
+    assert_eq!(got.len(), 3, "{got:?}");
+    assert!(
+        got.iter()
+            .all(|m| matches!(m, TcpMessage::CharStateAttrDelta(_))),
+        "{got:?}"
+    );
+    assert_eq!(violations(&metrics, "unexpected_message"), 0.0);
+}
+
+/// A 0x03/0x0a that names another actor than the viewer's own is not answered and is one Low
+/// violation (decode never trusts the client).
+#[tokio::test]
+async fn a_setup_complete_for_another_actor_is_not_answered() {
+    let (mut h, metrics) = npc_harness().await;
+    h.send_tcp(TcpMessage::ActorSelfSetupComplete(ActorSelfSetupComplete {
+        selector: 0,
+        actor_id: remote::NEAR_NPC_ID,
+    }));
+    h.send_tcp(TcpMessage::PingKeepalive(PingKeepalive { qpc_ticks: 5 }));
+    let got = drain(&mut h.tcp).await;
+    assert!(
+        matches!(&got[..], [TcpMessage::Pong(_)]),
+        "no answer, only the pong: {got:?}"
+    );
+    assert_eq!(violations(&metrics, "unexpected_message"), 1.0);
 }

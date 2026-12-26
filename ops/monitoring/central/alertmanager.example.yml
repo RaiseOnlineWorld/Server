@@ -1,0 +1,42 @@
+# Alertmanager on the GAME machine (K275 (2); docs/tools/monitoring.md): copy to
+# /etc/alertmanager/alertmanager.yml and fill in the chat. The alarms go by Telegram only (K275 (3)): this one
+# receiver is the only one. The bot's token lies alone in /etc/alertmanager/telegram-token; the copy never
+# enters the repository.
+# Start option: --web.listen-address=127.0.0.1:9093 --cluster.listen-address=
+route:
+  receiver: operator
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: operator
+      group_wait: 0s
+      repeat_interval: 1h
+    # Watchdog always fires: its message once a day says the whole chain still works. A day without it:
+    # the watching or the machine is dead (monitoring.md, "When the machine itself dies").
+    - matchers: [alertname="Watchdog"]
+      receiver: operator
+      group_wait: 0s
+      repeat_interval: 24h
+
+# One cause, one message: these alerts say nothing new while the server or the database is gone.
+inhibit_rules:
+  - source_matchers: [alertname=~"ServerDown|MonitoringSilent"]
+    target_matchers: [alertname=~"DatabaseGone|SavesBehind|LoginsFail|ManyPlayersRefused|TickTooSlow"]
+  - source_matchers: [alertname="DatabaseGone"]
+    target_matchers: [alertname=~"SavesBehind|LoginsFail"]
+
+receivers:
+  - name: operator
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/telegram-token
+        # The number of the chat: fill in.
+        chat_id: 0
+        send_resolved: true
+        message: |
+          {{ .Status | toUpper }}
+          {{ range .Alerts }}{{ .Annotations.summary }}
+          {{ if eq .Status "firing" }}DO: {{ .Annotations.do }}{{ end }}
+          {{ end }}

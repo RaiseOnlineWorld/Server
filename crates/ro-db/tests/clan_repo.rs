@@ -1430,6 +1430,7 @@ async fn a_nation_change_counts_the_join_it_waited_for() {
         shop_order: None,
         skill_unlock: None,
         quest: None,
+        recovery: None,
         reward: None,
         sign_in: None,
         bingo: None,

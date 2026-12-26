@@ -336,6 +336,12 @@ fn vital_parts(content: &Content, magic: MagicId, row: &MagicType3, out: &mut Ve
                 PartKind::Damage,
                 format!("{}% of the HP{area}", row.first_damage),
             ),
+            // K323: direct type 51 takes its percent of each target's own maximum HP; it keeps its kind, the
+            // one its marker and `data/skill-matrix/kinds.toml` name.
+            VitalChange::Hp(_) if row.direct_type == type3::DIRECT_PERCENT_OF_MAXIMUM_HP => (
+                PartKind::DirectType(row.direct_type),
+                format!("{}% of each target's maximum HP{area}", row.first_damage),
+            ),
             VitalChange::Hp(_) if row.end_damage != 0 && type3::sacrificed_hp(1, row).is_some() => {
                 (
                     PartKind::Heal,

@@ -95,12 +95,12 @@ fn a_skill_hit_replays_its_draws_once() {
     assert_eq!(c.unit().streams, vector);
 }
 
-/// A first effect of a type-3 direct type that is not built (51, percent area damage; 201, `Explosive Bolt`'s
-/// explosion) is refused at gate 0 with its MP untouched: no charge for a missing leg (re-review n-2;
-/// the sacrifices 113 and 115 are built since Task 25b, `areas.rs`).
+/// A first effect of a type-3 direct type that is not built (201, `Explosive Bolt`'s explosion) is refused
+/// at gate 0 with its MP untouched: no charge for a missing leg (re-review n-2; the sacrifices 113 and
+/// 115 are built since Task 25b, the percent area damage 51 since K323, `areas.rs`).
 #[test]
 fn an_unbuilt_direct_type_is_refused_with_its_mp_untouched() {
-    for (direct, mana) in [(51, 185), (201, 320)] {
+    for (direct, mana) in [(201, 320), (26, 185)] {
         let id = 30_900_008;
         let base = rows::base(
             id,

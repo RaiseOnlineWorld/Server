@@ -1,0 +1,57 @@
+# Loki on the GAME machine (K275 (2); docs/tools/monitoring.md): /etc/loki/config.yml.
+# The log lines hold numbers of characters and addresses of players: they are kept 14 days and nobody
+# reaches Loki but Alloy and Grafana on this machine (it listens on 127.0.0.1 only).
+# The disk: the server writes at most log.max_mib_per_day (1 GiB) of log a day, so 14 days hold at most
+# about 14 GiB, and much less once Loki has packed them (guessed). The disk alert covers this folder too.
+auth_enabled: false
+
+server:
+  http_listen_address: 127.0.0.1
+  http_listen_port: 3100
+  grpc_listen_address: 127.0.0.1
+
+common:
+  path_prefix: /var/lib/loki
+  replication_factor: 1
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: inmemory
+  storage:
+    filesystem:
+      chunks_directory: /var/lib/loki/chunks
+      rules_directory: /etc/loki/rules
+
+schema_config:
+  configs:
+    - from: 2026-12-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  # 14 days (guessed).
+  retention_period: 336h
+
+compactor:
+  working_directory: /var/lib/loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+
+# The rules lie in /etc/loki/rules/fake/: "fake" is the name Loki gives its only tenant.
+ruler:
+  storage:
+    type: local
+    local:
+      directory: /etc/loki/rules
+  rule_path: /var/lib/loki/rules-work
+  alertmanager_url: http://127.0.0.1:9093
+  ring:
+    kvstore:
+      store: inmemory
+
+analytics:
+  reporting_enabled: false

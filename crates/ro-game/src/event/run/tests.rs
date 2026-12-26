@@ -196,6 +196,72 @@ fn pause_is_refused_without_a_limit() {
     assert!(run.state().is_running());
 }
 
+/// `/PauseEvent` (Phase 8 Task 21, guessed): a GM pauses an event that allows no pause, no player ends it, the
+/// GM's second command starts the countdown, and the players' own time for pauses is left whole.
+#[test]
+fn a_gm_pauses_without_a_limit_and_only_a_gm_ends_it() {
+    let (mut run, fight) = running(RunSetup {
+        pause_limit: Some(MINUTE),
+        ..room()
+    });
+    assert_eq!(run.gm_pause(fight), Ok(PausePress::Paused));
+    assert!(!run.state().is_running());
+    assert_eq!(
+        run.pause_pressed(CharacterId(1), fight + MINUTE),
+        Err(PauseRefusal::HeldByGm)
+    );
+    // Longer than the players' limit: it stands until the GM's command.
+    let pressed = fight + 5 * MINUTE;
+    assert_eq!(run.tick(pressed), []);
+    assert_eq!(run.gm_pause(pressed), Ok(PausePress::Resuming));
+    let resumed = pressed + Duration::from_secs(5);
+    let mut steps = Vec::new();
+    for half in 0..=10 {
+        steps.extend(run.tick(pressed + Duration::from_millis(500 * half)));
+    }
+    assert_eq!(steps.last(), Some(&RunStep::Resumed));
+    assert!(run.state().is_running());
+    assert_eq!(run.seconds_left(resumed), Some(20 * 60), "the end moved on");
+    assert_eq!(
+        run.pause_pressed(CharacterId(1), resumed),
+        Ok(PausePress::Paused),
+        "the players' minute is still theirs"
+    );
+
+    let (mut without, fight) = running(room());
+    assert_eq!(
+        without.gm_pause(fight),
+        Ok(PausePress::Paused),
+        "no limit needed"
+    );
+    let mut waiting = EventRun::new(Arc::new(room()), fight);
+    assert_eq!(
+        waiting.gm_pause(fight),
+        Err(PauseRefusal::NotRunning),
+        "before the fight"
+    );
+}
+
+/// A GM's pause that nobody ends gives way after [`GM_PAUSE_LONGEST`].
+#[test]
+fn a_forgotten_gm_pause_ends_by_itself() {
+    let (mut run, fight) = running(room());
+    assert_eq!(run.gm_pause(fight), Ok(PausePress::Paused));
+    assert_eq!(
+        run.tick(fight + GM_PAUSE_LONGEST - Duration::from_millis(1)),
+        []
+    );
+    assert!(!run.state().is_running());
+    let over = fight + GM_PAUSE_LONGEST;
+    run.tick(over);
+    let mut steps = Vec::new();
+    for half in 0..=10 {
+        steps.extend(run.tick(over + Duration::from_millis(500 * half)));
+    }
+    assert_eq!(steps.last(), Some(&RunStep::Resumed));
+    assert!(run.state().is_running());
+}
+
 #[test]
 fn pause_ends_at_its_limit_and_moves_the_end() {
     let (mut run, fight) = running(RunSetup {

@@ -4,10 +4,10 @@
 //! `try_recv` (R-ARCH-1). Decoding happens in the I/O tasks (spec 10), so the tick receives typed
 //! messages.
 
-use super::Instance;
+use super::{Instance, TickPart};
 use crate::player::correction::CorrectionCandidate;
 use crate::world::{AdmissionId, ChannelListUpdate, TcpAdmission, TransferAnswer};
-use crate::zone::{OutboundDatagram, UdpLinkId};
+use crate::zone::{LatencyProbe, OutboundDatagram, UdpLinkId};
 use bytes::Bytes;
 use glam::Vec3;
 use ro_net_tcp::TcpSender;
@@ -39,9 +39,13 @@ pub enum InstanceInput {
     /// The UDP endpoint closed a link whose connection this instance owns (or was being handed):
     /// idle timeout, a new handshake from the same address, or a moved link replacing it. The
     /// engine treats a closed connection as the player leaving; here the player's UDP session ends
-    /// and the player stays until its TCP connection leaves (the TCP login owns the presence,
-    /// `zone::udp_join`). A link that is not the player's current one is ignored, as for
-    /// [`InstanceInput::Udp`]. Never dropped: the endpoint delivers it with `send().await`.
+    /// at once, and the endpoint sends the [`InstanceInput::PlayerLeave`] of the admission
+    /// `udp_lost_player_ms` after it last heard from the link (G-P8-11 (c), K275): the GuidHash is
+    /// used up, so the player cannot get another link without a new login. A link that is not the
+    /// player's current one is ignored, as for [`InstanceInput::Udp`]. Never dropped: the endpoint
+    /// delivers it with `send().await`. The same link may be detached twice: a link closed while its
+    /// attach waited for room in this queue is detached once when it closes and once more after the
+    /// attach is delivered, since the first may arrive before the attach (`endpoint_udp/attach.rs`).
     UdpDetached {
         /// The character of the link.
         character: CharacterId,
@@ -77,8 +81,43 @@ pub enum InstanceInput {
         /// The UDP link the datagram arrived on ([`UdpAttach::link`]); a datagram of a link that
         /// is not the player's current one is ignored.
         link: UdpLinkId,
+        /// The client id of the link's last handshake: a client that moved to another address (K107)
+        /// may come back with another one, and the connection then takes it over (G-P8-11 (b)).
+        client_id: u8,
         /// The datagram bytes.
         datagram: Bytes,
+    },
+    /// The UDP endpoint's latency mark behind a datagram (Phase 8 Task 6): it changes nothing and goes
+    /// back behind the datagrams of this tick.
+    LatencyProbe(LatencyProbe),
+    /// A violation an endpoint saw on a connection that has logged in (Phase 8 Task 19); counted and
+    /// logged there already. Before the login there is no admission, and so no such report. May be
+    /// dropped when the queue is full.
+    Violation {
+        /// Whose connection it was.
+        character: CharacterId,
+        /// The admission of that connection; a report of an older one is dropped.
+        admission: AdmissionId,
+        /// What happened.
+        violation: crate::violation::Violation,
+        /// When.
+        at: std::time::Instant,
+    },
+    /// World's word on a violation that many players of the server share (Phase 8 Task 19): with
+    /// `is_paused` it is most likely a fault of ours and its rules stop, without it they work again.
+    SharedFault {
+        /// The violation.
+        cause: crate::violation_policy::Signature,
+        /// Whether its rules stop.
+        is_paused: bool,
+    },
+    /// A full GM's ban or its end, for every joined player of the instance (K377 (2), World's
+    /// [`crate::world::WorldHandle::announce_ban`]): the apply phase queues the record on each player's UDP session.
+    BanNotice(crate::gm::BanNotice),
+    /// The developer test shop opens or closes from now on (Phase 8 Task 21, G-P3-57).
+    TestShop {
+        /// Whether it is open.
+        is_open: bool,
     },
     /// Stop the instance: every player leaves with [`LeaveReason::InstanceShutdown`] and the task
     /// ends after this tick.
@@ -124,6 +163,9 @@ pub enum InstanceInput {
     /// A web shop purchase paid with the character's Action Points or gold (Phase 4 Task 28, K203):
     /// answered once its transaction committed or was refused.
     ShopPurchase(Box<crate::cash_shop::ShopPurchaseOrder>),
+    /// A claim of a kept item (K319, [`crate::item_recovery`]) from the server wiring of the clan socket:
+    /// answered once its transaction committed or was refused.
+    ItemRecoveryClaim(Box<crate::item_recovery::ClaimOrder>),
     /// Rewards of a player wait in the database (Phase 7 Task 7, [`crate::reward`]): the server's own write
     /// committed them. The input phase only notes it (`instance::rewards`); the lines are read off the
     /// tick.
@@ -306,7 +348,7 @@ impl LeaveReason {
 
 impl InstanceInput {
     /// The character the input concerns, if it concerns one.
-    fn character(&self) -> Option<CharacterId> {
+    pub(super) fn character(&self) -> Option<CharacterId> {
         match self {
             Self::PlayerJoin(join) => Some(join.admission.character),
             Self::UdpAttach(attach) => Some(attach.character),
@@ -314,12 +356,14 @@ impl InstanceInput {
             | Self::PlayerLeave { character, .. }
             | Self::Tcp { character, .. }
             | Self::Udp { character, .. }
+            | Self::Violation { character, .. }
             | Self::RewardParked { character }
             | Self::ItemTxnDone { character, .. }
             | Self::Punished { character, .. } => Some(*character),
             Self::DevSendPosition(dev) => Some(dev.character),
             Self::ObserversOf(ask) => Some(ask.character),
             Self::ShopPurchase(order) => Some(order.character),
+            Self::ItemRecoveryClaim(order) => Some(order.character),
             Self::Social(delivery) => Some(delivery.to.character),
             Self::Transfer(answer) => Some(answer.character),
             Self::Room(order) => Some(order.character),
@@ -334,6 +378,10 @@ impl InstanceInput {
             | Self::Event(_)
             | Self::Bonuses(_)
             | Self::DropLimitCounts { .. }
+            | Self::SharedFault { .. }
+            | Self::TestShop { .. }
+            | Self::BanNotice(_)
+            | Self::LatencyProbe(_)
             | Self::TradeDone { .. } => None,
         }
     }
@@ -356,6 +404,7 @@ impl Instance {
     /// The drain also stops at a `Shutdown`: the task ends after this tick, so nothing behind it
     /// is taken.
     pub(super) fn input_phase(&mut self) {
+        self.mark(TickPart::Input);
         self.joining.clear();
         if let Some(input) = self.carried.take() {
             self.take_input(input);

@@ -17,7 +17,7 @@ use ro_script::ScriptLimits;
 use ro_server::config::{
     DEFAULT_SERVER_ID, LogFileFormat, MAX_TICK_HZ, MIN_TICK_HZ, Mode, PartySection,
     QuestScriptLimitsSection, QuestSection, QuestWheelSection, REMOVED_KEYS, ZoneEndpointLimits,
-    load_config,
+    load_config, require_environment,
 };
 
 fn repo_config(name: &str) -> PathBuf {
@@ -26,9 +26,25 @@ fn repo_config(name: &str) -> PathBuf {
         .join(name)
 }
 
-/// Runs `f` with the three secret-carrying variables removed from the process environment.
+/// Runs `f` with the variables a configuration reads removed from the process environment.
 fn without_env<R>(f: impl FnOnce() -> R) -> R {
-    temp_env::with_vars_unset(["RO_DB_URL", "RO_ADMIN_TOKEN", "RO_CHAT_IDENTITY_KEY"], f)
+    temp_env::with_vars_unset(
+        [
+            "RO_DB_URL",
+            "RO_ADMIN_TOKEN",
+            "RO_METRICS_TOKEN",
+            "RO_MAINTENANCE",
+            "RO_GM_NETWORKS",
+            "RO_PRELOGIN_SALT",
+            "RO_HARDWARE_KEY",
+            "RO_SMTP_HOST",
+            "RO_SMTP_USER",
+            "RO_SMTP_PASSWORD",
+            "RO_MAIL_FROM",
+            "RO_CHAT_IDENTITY_KEY",
+        ],
+        f,
+    )
 }
 
 /// Writes `body` to a temporary config file and loads it.
@@ -135,10 +151,49 @@ fn development_config_parses() {
     );
     assert!(c.items.helper_every_channel, "K211");
     // K116: the LAN setup (0.0.0.0, 192.168.1.103, lan_public_ip 203.0.113.6) is game-server rows.
+    // Keys and string values only: a comment may name them (G-Q-65).
     let text = std::fs::read_to_string(repo_config("development.toml")).unwrap();
+    let words = keys_and_strings(&text);
+    assert!(
+        words.iter().any(|w| w == "client_build"),
+        "vacuum guard: {words:?}"
+    );
     for gone in ["lan_public_ip", "192.168.1.103", "0.0.0.0", "203.0.113.6"] {
-        assert!(!text.contains(gone), "{gone} is a game-server row now");
+        assert!(
+            !words.iter().any(|w| w.contains(gone)),
+            "{gone} is a game-server row now"
+        );
     }
+}
+
+/// Every key and every string value of a TOML document, nested tables and arrays included;
+/// comments are not part of it.
+fn keys_and_strings(text: &str) -> Vec<String> {
+    fn walk(value: &toml::Value, out: &mut Vec<String>) {
+        match value {
+            toml::Value::String(s) => out.push(s.clone()),
+            toml::Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
+            toml::Value::Table(table) => {
+                for (key, v) in table {
+                    out.push(key.clone());
+                    walk(v, out);
+                }
+            }
+            _ => {}
+        }
+    }
+    let table: toml::Table = text.parse().unwrap();
+    let mut out = Vec::new();
+    walk(&toml::Value::Table(table), &mut out);
+    out
+}
+
+#[test]
+fn the_scan_for_moved_keys_reads_keys_and_values_but_not_comments() {
+    let words = keys_and_strings(
+        "# lan_public_ip moved to the rows; 0.0.0.0 too\n[a]\nbind = \"0.0.0.0:1\"\nlist = [\"x\"]\n",
+    );
+    assert_eq!(words, ["a", "bind", "0.0.0.0:1", "list", "x"]);
 }
 
 #[test]
@@ -148,11 +203,10 @@ fn production_config_parses() {
     // K272 (2): `scripts/build.*` and `scripts/ci.*` read this file's build.
     assert_eq!(c.client_build.as_str(), "2026-12-23");
     assert_eq!(c.log.level, "info");
-    // K174: during development the test shop is open in production too; the server setting decides
-    // (closed when development ends, on the user's reminder).
-    assert!(c.items.test_shop_open);
-    assert!(c.items.test_shop_open(None));
-    assert!(!c.items.test_shop_open(Some(false)));
+    // K233 (4): the test shop is closed on the live server, whatever the server setting says.
+    assert!(!c.items.test_shop_open);
+    assert!(!c.items.test_shop_open(None));
+    assert!(!c.items.test_shop_open(Some(true)));
     assert!(c.items.helper_every_channel, "K211");
     // Left out, the channel rules decide.
     let text = std::fs::read_to_string(repo_config("production.toml")).unwrap();
@@ -164,6 +218,43 @@ fn production_config_parses() {
             .items
             .helper_every_channel
     );
+    // K301 (2), K308 (5): rare drops are announced; left out, still announced; false turns it off.
+    assert!(c.items.announce_rare_drops);
+    let without = text.replace("announce_rare_drops = true\n", "");
+    assert_ne!(without, text, "vacuum guard");
+    assert!(
+        without_env(|| load_str(&without))
+            .unwrap()
+            .items
+            .announce_rare_drops
+    );
+    let off = text.replace(
+        "announce_rare_drops = true\n",
+        "announce_rare_drops = false\n",
+    );
+    assert!(
+        !without_env(|| load_str(&off))
+            .unwrap()
+            .items
+            .announce_rare_drops
+    );
+    // K324: the upgrade captcha every 50 upgrades; left out, still 50; the setting changes the number.
+    assert_eq!(c.items.upgrade_captcha_every, 50);
+    let without = text.replace("upgrade_captcha_every = 50\n", "");
+    assert_ne!(without, text, "vacuum guard");
+    let every = |text: &str| {
+        without_env(|| load_str(text))
+            .unwrap()
+            .items
+            .upgrade_captcha_every
+    };
+    assert_eq!(every(&without), 50);
+    let changed = text.replace(
+        "upgrade_captcha_every = 50\n",
+        "upgrade_captcha_every = 7\n",
+    );
+    assert_ne!(changed, text, "vacuum guard");
+    assert_eq!(every(&changed), 7);
 }
 
 #[test]
@@ -252,6 +343,20 @@ fn the_committed_production_config_keeps_the_wire_log_off() {
             .any(|l| l.trim_start().starts_with("wire_dump = true")),
         "development.toml must keep the wire log on (K120)"
     );
+}
+
+#[test]
+fn an_outage_that_moves_players_out_before_the_logins_close_is_refused() {
+    let with = |section: &str| format!("{VALID}\n[outage]\n{section}\n");
+    let c = without_env(|| load_str(&with("move_out_after_s = 120"))).unwrap();
+    assert_eq!(c.outage.unwrap().no_login_after_s.get(), 60);
+    for bad in ["move_out_after_s = 60", "no_login_after_s = 300"] {
+        let err = without_env(|| load_str(&with(bad))).unwrap_err();
+        assert!(
+            format!("{err:#}").contains("outage.no_login_after_s"),
+            "{bad}: {err:#}"
+        );
+    }
 }
 
 #[test]
@@ -457,9 +562,135 @@ fn development_config_has_every_phase1_section() {
     // Persistence: K91 (9) a save every 60 s; K94 P9 a drain deadline.
     assert_eq!(c.persistence.save_interval_s.get(), 60);
     assert_eq!(c.persistence.drain_deadline_s.get(), 30);
+    // Phase 8 Task 11: a final save and an item transaction of 5,000 players, and a spare.
+    assert_eq!(c.persistence.queue_capacity.get(), 12_000);
+    // K234 (3): one minute, five minutes.
+    assert_eq!(c.outage, Some(ro_server::outage::OutageConfig::default()));
     c.net.validate().unwrap();
     // K91 (6): +25 % over a 1 s window.
     assert_eq!(c.speed_check, ro_game::movement::SpeedCheckConfig::K91);
+}
+
+/// The content editor speaks plain HTTP: it never listens where another machine reaches it, not in
+/// development either.
+#[test]
+fn the_content_editor_listens_on_this_machine_only() {
+    let load = |bind: &str, origin: &str| {
+        let section = format!("[editor]\nbind = \"{bind}\"\norigin = \"{origin}\"");
+        without_env(|| load_str(&format!("{VALID}\n{section}\n")))
+    };
+    let good = load("127.0.0.1:9132", "http://localhost:9132").unwrap();
+    assert_eq!(good.editor.unwrap().bind.port(), 9132);
+    assert!(load("[::1]:9132", "http://localhost:9132").is_ok());
+    for (bind, origin) in [
+        ("0.0.0.0:9132", "http://localhost:9132"),
+        ("192.0.2.1:9132", "http://localhost:9132"),
+        ("127.0.0.1:9132", "http://editor.example.org"),
+        ("127.0.0.1:9132", "localhost:9132"),
+    ] {
+        let err = load(bind, origin).unwrap_err();
+        assert!(
+            format!("{err:#}").contains("editor."),
+            "{bind} {origin}: {err:#}"
+        );
+    }
+    assert!(without_env(|| load_str(VALID)).unwrap().editor.is_none());
+    // On the live server it stays off until somebody needs it.
+    let live = std::fs::read_to_string(repo_config("production.toml")).unwrap();
+    assert!(!live.lines().any(|line| line == "[editor]"));
+}
+
+/// Phase 8 Task 20: a key nobody can guess, or none.
+#[test]
+fn a_short_hardware_key_is_refused_and_none_is_allowed() {
+    let load = |key: Option<&str>| {
+        without_env(|| temp_env::with_var("RO_HARDWARE_KEY", key, || load_str(VALID)))
+    };
+    for none in [None, Some("")] {
+        assert!(load(none).unwrap().hardware_key().unwrap().is_none());
+    }
+    let long = "k".repeat(32);
+    let config = load(Some(&long)).unwrap();
+    assert!(config.hardware_key().unwrap().is_some());
+    assert!(!format!("{config:?}").contains(&long));
+    let err = load(Some(&long[1..])).unwrap_err();
+    assert!(format!("{err:#}").contains("RO_HARDWARE_KEY"), "{err:#}");
+}
+
+/// K234 (4), K305 (1): without named networks a GM logs in from everywhere, the live server too; with them,
+/// from those only.
+#[test]
+fn a_gm_logs_in_from_the_named_networks_only_in_production() {
+    let office = "198.51.100.7".parse().unwrap();
+    let load = |file: &str, list: Option<&str>| {
+        without_env(|| {
+            temp_env::with_vars(
+                [
+                    ("RO_GM_NETWORKS", list),
+                    ("RO_ADMIN_TOKEN", Some("0123456789abcdef0123456789abcdef")),
+                ],
+                || load_config(&repo_config(file)),
+            )
+        })
+    };
+    let networks = |file, list| load(file, list).unwrap().gm_networks().unwrap();
+    assert!(networks("development.toml", None).allows(office));
+    assert!(!networks("development.toml", Some("192.0.2.0/24")).allows(office));
+    // K305 (1): no list is enforced until the user names networks.
+    assert!(networks("production.toml", None).allows(office));
+    assert!(networks("production.toml", Some("")).allows(office));
+    assert!(!networks("production.toml", None).is_nobody());
+    let named = networks("production.toml", Some("192.0.2.0/24, 198.51.100.7"));
+    assert!(named.allows(office) && !named.allows("198.51.100.8".parse().unwrap()));
+    for bad in ["0.0.0.0/0", "192.0.2.1, ::/0", "the office"] {
+        let err = load("production.toml", Some(bad)).unwrap_err();
+        assert!(format!("{err:#}").contains("RO_GM_NETWORKS"), "{err:#}");
+    }
+    // The addresses of people belong into no file of the repository.
+    for file in ["development.toml", "production.toml"] {
+        let text = std::fs::read_to_string(repo_config(file)).unwrap();
+        assert!(
+            !text.lines().any(|l| l.starts_with("gm_networks")),
+            "{file}"
+        );
+    }
+}
+
+#[test]
+fn the_violation_policy_goes_no_further_than_decided() {
+    use ro_game::violation_policy::{PolicySettings, Step};
+    use ro_server::violation_config::policy;
+    let load = |text: &str| without_env(|| load_str(&format!("{VALID}\n{text}\n")));
+    // Without the section, and as committed: nothing harder than a correction, and nobody is
+    // disconnected for a claim, until the user has decided.
+    let c = load("").unwrap();
+    let deps = policy(c.violation.as_ref(), c.violation_rule.as_deref()).unwrap();
+    assert_eq!(*deps.rules, PolicySettings::default().rules().unwrap());
+    assert!(!deps.gm_claim_disconnect);
+    for file in ["development.toml", "production.toml"] {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../config/");
+        let text = std::fs::read_to_string(format!("{path}{file}")).unwrap();
+        for line in ["highest_step = \"correct\"", "gm_claim_disconnect = false"] {
+            assert!(text.lines().any(|l| l == line), "{file}: {line}");
+        }
+    }
+
+    let kick = "[violation]\nhighest_step = \"kick\"\ngm_claim_disconnect = true\n\
+                [[violation_rule]]\nkind = \"refused_call\"\nseverity = \"high\"\ncount = 2\n\
+                window_s = 60\naction = \"kick\"";
+    let c = load(kick).unwrap();
+    assert_eq!(c.violation.as_ref().unwrap().highest_step, Step::Kick);
+    assert_eq!(c.violation_rule.as_ref().unwrap().len(), 1);
+    assert!(
+        policy(c.violation.as_ref(), c.violation_rule.as_deref())
+            .unwrap()
+            .gm_claim_disconnect
+    );
+    // A rule that is too hard for its kind, and a step that does not exist.
+    let too_hard = kick.replace("refused_call", "flood_rate");
+    let err = load(&too_hard).unwrap_err();
+    assert!(format!("{err:#}").contains("too hard"), "{err:#}");
+    assert!(load("[violation]\nhighest_step = \"ban\"").is_err());
 }
 
 /// The server's local time is UTC+3 in both committed files and without the key; an offset that does not
@@ -607,6 +838,130 @@ fn session_lifetimes_must_agree() {
         "[world]\ncredential_ttl_ms = 60000\nsession_ttl_s = 3600",
     );
     assert!(err.contains("session_ttl_s"), "{err}");
+}
+
+/// `[limits]` (Phase 8 Task 3): absent, it is the code's default; one assumption makes the limits per
+/// address; too few places for it, a text that is no network and a load test's network in production
+/// stop the boot.
+#[test]
+fn the_limits_follow_from_the_players_of_one_address() {
+    let absent = without_env(|| load_str(VALID)).unwrap();
+    assert!(absent.limits.is_none());
+    let default = ro_server::config::LimitsSection::default().login().unwrap();
+    assert_eq!(default, ro_login::LoginLimits::default());
+    for file in ["development.toml", "production.toml"] {
+        let c = without_env(|| load_config(&repo_config(file))).unwrap();
+        let limits = c.limits.expect("the committed files state them");
+        assert_eq!(limits.login().unwrap(), default, "{file}");
+    }
+
+    let with = |section: &str| without_env(|| load_str(&format!("{VALID}\n[limits]\n{section}")));
+    let c = with("players_per_address = 40\ntrusted_test_sources = [\"192.0.2.0/24\"]").unwrap();
+    let limits = c.limits.unwrap().login().unwrap();
+    assert_eq!(limits.failed_logins, 40);
+    assert_eq!(limits.connections.login_per_source, 160);
+    assert_eq!(limits.connections.shop_per_source, 240);
+    assert_eq!(limits.sources.key("192.0.2.7".parse().unwrap()), None);
+    assert!(limits.sources.key("192.0.3.7".parse().unwrap()).is_some());
+
+    for (section, names) in [
+        ("players_per_address = 200", "login connections"),
+        ("shop_connections = 100", "shop connections"),
+        (
+            "trusted_test_sources = [\"everywhere\"]",
+            "limits.trusted_test_sources",
+        ),
+        ("per_address = 256", "per_address"),
+    ] {
+        let error = format!("{:#}", with(section).unwrap_err());
+        assert!(error.contains(names), "{section}: {error}");
+    }
+    let production = VALID.replace("\"development\"", "\"production\"");
+    let load =
+        |section: &str| without_env(|| load_str(&format!("{production}\n[limits]\n{section}")));
+    assert!(load("trusted_test_sources = []").is_ok(), "vacuum guard");
+    let error = load("trusted_test_sources = [\"192.0.2.0/24\"]").unwrap_err();
+    assert!(
+        format!("{error:#}").contains("refused in production"),
+        "{error:#}"
+    );
+}
+
+/// Phase 8 Task 4: with the committed settings one client's burst leaves room in the queue it shares with
+/// the whole instance, and a full instance whose clients all send as much as the busiest one measured (68
+/// datagrams a second, docs/phase-8/client-rates.md) fits several times.
+#[test]
+fn a_full_busy_instance_fits_its_queue() {
+    const BUSIEST_PER_S: u32 = 68;
+    for file in ["development.toml", "production.toml"] {
+        let c = without_env(|| load_config(&repo_config(file))).unwrap();
+        let queue = u32::try_from(c.instance.inbound_capacity.get()).unwrap();
+        let rate = c.zone_endpoint_limits.unwrap_or_default().udp_inbound;
+        assert!(rate.burst.get() * 6 <= queue, "{file}");
+        assert!(rate.packets_per_s.get() > BUSIEST_PER_S * 4, "{file}");
+        let per_tick = c.world.instance_capacity * BUSIEST_PER_S / c.tick_hz;
+        assert_eq!(
+            (c.world.instance_capacity, per_tick),
+            (500, 1_133),
+            "{file}"
+        );
+        assert!(per_tick * 3 <= queue, "{file}");
+    }
+    let production = without_env(|| load_config(&repo_config("production.toml"))).unwrap();
+    // 5,000 players with a chat and an auction socket each, and a fifth to spare.
+    assert_eq!(production.social.max_connections, 12_000);
+}
+
+#[test]
+fn a_log_without_a_daily_limit_is_refused() {
+    let err = rejected("dir = \"logs\"", "dir = \"logs\"\nmax_mib_per_day = 0");
+    assert!(err.contains("log.max_mib_per_day"), "{err}");
+}
+
+#[test]
+fn the_metrics_listener_is_off_without_a_token_and_never_shares_the_admin_token() {
+    let production = VALID.replace("\"development\"", "\"production\"");
+    let c = without_env(|| load_str(VALID)).unwrap();
+    assert_eq!(c.metrics.effective_token(), None);
+    assert_eq!(c.metrics.bind, "127.0.0.1:9131".parse().unwrap());
+    let c = temp_env::with_vars(
+        [
+            ("RO_DB_URL", None),
+            ("RO_ADMIN_TOKEN", None),
+            ("RO_METRICS_TOKEN", Some("  ")),
+        ],
+        || load_str(&production),
+    )
+    .unwrap();
+    assert_eq!(c.metrics.effective_token(), None, "blank counts as absent");
+
+    let good = "metrics-token-of-the-config-tests";
+    let with = |token: &str, extra: &str| {
+        temp_env::with_vars(
+            [
+                ("RO_DB_URL", None),
+                ("RO_ADMIN_TOKEN", Some("admin-token-of-the-config-tests-00")),
+                ("RO_METRICS_TOKEN", Some(token)),
+            ],
+            || load_str(&format!("{production}\n{extra}")),
+        )
+    };
+    let c = with(good, "").unwrap();
+    assert_eq!(c.metrics.effective_token(), Some(good));
+    assert!(!format!("{c:?}").contains(good), "Debug shows the token");
+    for (token, extra, names) in [
+        ("short", "", "fewer than 32"),
+        (
+            "admin-token-of-the-config-tests-00",
+            "",
+            "is the admin token",
+        ),
+        (good, "[metrics]\nbind = \"0.0.0.0:9131\"", "metrics.bind"),
+    ] {
+        let error = format!("{:#}", with(token, extra).unwrap_err());
+        assert!(error.contains(names), "{error}");
+        assert!(!error.contains(token) || token == "short", "{error}");
+    }
 }
 
 #[test]
@@ -816,6 +1171,7 @@ fn the_committed_configs_hold_the_shop_and_ground_settings() {
         let text = std::fs::read_to_string(repo_config(name)).unwrap();
         for key in [
             "zones_dir",
+            "navmesh_dir",
             "event_scripts_dir",
             "quest_scripts_dir",
             "market_not_ordered_file",
@@ -827,6 +1183,7 @@ fn the_committed_configs_hold_the_shop_and_ground_settings() {
         }
         let c = without_env(|| load_config(&repo_config(name))).unwrap();
         assert_eq!(c.zones_dir, Path::new("data/zones"), "{name}");
+        assert_eq!(c.navmesh_dir, Path::new("data/navmesh"), "{name}");
         // K339: the quest scripts of build 2026-12-23
         assert_eq!(
             c.event_scripts_dir,
@@ -848,6 +1205,341 @@ fn the_committed_configs_hold_the_shop_and_ground_settings() {
     }
     let c = without_env(|| load_str(VALID)).unwrap();
     assert_eq!(c.web_shop_dir, Path::new(""), "no key: no shop");
+}
+
+/// Phase 8 Task 7: a deployment starts the server closed through the environment; no committed file
+/// does, so a restart after it is an ordinary one.
+#[test]
+fn maintenance_comes_from_the_environment() {
+    for name in ["development.toml", "production.toml"] {
+        let path = repo_config(name);
+        assert!(!without_env(|| load_config(&path)).unwrap().maintenance);
+        for (value, closed) in [("true", true), ("1", true), ("false", false)] {
+            let c = temp_env::with_var("RO_MAINTENANCE", Some(value), || load_config(&path));
+            assert_eq!(c.unwrap().maintenance, closed, "{name} {value}");
+        }
+    }
+}
+
+/// G-P8-01: production takes its secrets from the environment and says which one is missing.
+#[test]
+fn production_requires_its_secrets_from_the_environment() {
+    let names = ["RO_DB_URL", "RO_ADMIN_TOKEN"];
+    let with = |set: &'static [(&'static str, &'static str)]| {
+        move |name: &str| {
+            set.iter()
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| (*value).to_owned())
+        }
+    };
+    let both = with(&[
+        ("RO_DB_URL", "postgres://x"),
+        ("RO_ADMIN_TOKEN", "hunter2pw"),
+    ]);
+    assert!(require_environment(Mode::Production, &names, both).is_ok());
+    let error = require_environment(Mode::Production, &names, with(&[]))
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("RO_DB_URL and RO_ADMIN_TOKEN"), "{error}");
+    let blank = with(&[("RO_DB_URL", "  "), ("RO_ADMIN_TOKEN", "hunter2pw")]);
+    let error = require_environment(Mode::Production, &names, blank)
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("needs RO_DB_URL from"), "{error}");
+    assert!(!error.contains("hunter2pw"), "{error}");
+    assert!(require_environment(Mode::Development, &names, with(&[])).is_ok());
+}
+
+/// G-P8-02: the admin API speaks plain HTTP, so production never binds it outside loopback, token and
+/// networks or not.
+#[test]
+fn production_refuses_an_admin_bind_outside_loopback() {
+    let text = std::fs::read_to_string(repo_config("production.toml")).unwrap();
+    for bind in ["0.0.0.0:9130", "192.168.1.103:9130", "[::]:9130"] {
+        let public = text.replace("127.0.0.1:9130", bind);
+        assert_ne!(public, text, "vacuum guard");
+        let error = rejected_with(&public);
+        assert!(
+            error.contains("admin.bind") && error.contains("SSH tunnel"),
+            "{error}"
+        );
+        // Development on a LAN may, guarded by ro-admin.
+        let lan = public
+            .replace("mode = \"production\"", "mode = \"development\"")
+            .replace("file_format = \"json\"", "file_format = \"human\"");
+        assert!(without_env(|| load_str(&lan)).is_ok(), "{bind}");
+    }
+    let v6 = text.replace("127.0.0.1:9130", "[::1]:9130");
+    assert!(without_env(|| load_str(&v6)).is_ok());
+}
+
+/// Data review N-2: the binary knows the stamp of the snapshot and mapping it was built with.
+#[test]
+fn the_binary_carries_the_stamp_of_its_snapshot_and_mapping() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let stamp = ro_db::content_stamp::content_stamp(
+        &root
+            .join("data/builds")
+            .join(ro_protocol::CLIENT_BUILD)
+            .join("manifest.toml"),
+        &root.join("docs/data/mapping"),
+    )
+    .unwrap();
+    assert_eq!(ro_server::boot::content_source(), stamp);
+}
+
+/// The text of a file of the repository.
+fn repo_text(path: &str) -> String {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(path);
+    std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()))
+}
+
+/// Phase 8 Task 7: `scripts/deploy.sh` proves a step by words this program writes. A changed word would
+/// make every deployment go back, or worse, take a wrong answer for a right one.
+#[test]
+fn the_deployment_script_reads_the_words_the_server_writes() {
+    use ro_db::SchemaStatus;
+    use ro_server::boot::BootStep;
+    use ro_server::maintenance::{
+        CHECK_COMMAND, CLOSED_LINE, OPEN_COMMAND, STATE_COMMAND, ServerState,
+    };
+    use ro_server::operations::status_word;
+    let script = repo_text("scripts/deploy.sh");
+    for word in [
+        BootStep::Login.message(),
+        CLOSED_LINE,
+        STATE_COMMAND,
+        OPEN_COMMAND,
+        CHECK_COMMAND,
+        status_word(SchemaStatus::UpToDate),
+        status_word(SchemaStatus::Behind),
+    ] {
+        assert!(script.contains(word), "{word}");
+    }
+    for state in [ServerState::Closed, ServerState::Open] {
+        assert!(script.contains(&format!("wait_for {} ", state.as_str())));
+    }
+    // The two lines of the final saves: message and field as the console format writes them.
+    assert!(
+        script.contains("persistence drained unsaved=0$") && script.contains("shutdown complete$")
+    );
+    let shutdown = repo_text("crates/ro-server/src/shutdown.rs");
+    assert!(shutdown.contains("unsaved = 0, \"persistence drained\""));
+    assert!(repo_text("crates/ro-server/src/boot.rs").contains("\"shutdown complete\""));
+}
+
+/// systemd kills a server that is still saving when its stop limit is below the worst case.
+#[test]
+fn the_service_waits_for_the_whole_shutdown() {
+    let unit = repo_text("ops/systemd/ro-server.service");
+    let limit: u64 = unit
+        .lines()
+        .find_map(|line| line.strip_prefix("TimeoutStopSec="))
+        .unwrap()
+        .parse()
+        .unwrap();
+    let c = without_env(|| load_config(&repo_config("production.toml"))).unwrap();
+    let worst =
+        ro_server::shutdown::WORST_CASE_FIXED.as_secs() + c.persistence.drain_deadline_s.get();
+    assert!(limit > worst, "TimeoutStopSec {limit}, worst case {worst}");
+}
+
+/// K233 (4): the live server does not start with the developer test shop open.
+#[test]
+fn production_refuses_the_open_test_shop() {
+    let text = std::fs::read_to_string(repo_config("production.toml")).unwrap();
+    let open = text.replace("test_shop_open = false", "test_shop_open = true");
+    assert_ne!(open, text, "vacuum guard");
+    let error = format!("{:#}", without_env(|| load_str(&open)).unwrap_err());
+    assert!(error.contains("items.test_shop_open"), "{error}");
+}
+
+/// `[panel]` (Phase 8 Task 12): optional; https exactly with a certificate, and always in production.
+#[test]
+fn the_panel_section_names_an_origin_that_fits_its_certificate() {
+    const TLS: &str = "[panel.tls]\ncert_path = \"c.pem\"\nkey_path = \"k.pem\"";
+    assert!(without_env(|| load_str(VALID)).unwrap().panel.is_none());
+    let production = VALID.replace("\"development\"", "\"production\"");
+    let load = |base: &str, origin: &str, rest: &str| {
+        without_env(|| load_str(&format!("{base}\n[panel]\norigin = \"{origin}\"\n{rest}")))
+    };
+    let (http, https) = ("http://localhost:9250", "https://account.example.org");
+    let panel = load(VALID, http, "").unwrap().panel.unwrap();
+    assert_eq!(
+        panel.connections.get(),
+        ro_login::config::PANEL_MAX_CONNECTIONS
+    );
+    assert!(load(&production, https, TLS).is_ok());
+    for (base, origin, rest, names) in [
+        (VALID, https, "", "exactly when"),
+        (VALID, http, TLS, "exactly when"),
+        (VALID, "http://account.example.org", "", "this machine only"),
+        (VALID, http, "connections = 100", "panel.connections"),
+        (VALID, http, "port = 1", "port"),
+        (production.as_str(), http, "", "https in production"),
+    ] {
+        let error = format!("{:#}", load(base, origin, rest).unwrap_err());
+        assert!(error.contains(names), "{origin} {rest}: {error}");
+    }
+    let development = without_env(|| load_config(&repo_config("development.toml"))).unwrap();
+    assert_eq!(development.panel.unwrap().origin, http);
+    let live = without_env(|| load_config(&repo_config("production.toml"))).unwrap();
+    assert!(live.panel.is_none(), "off until there is a domain");
+}
+
+/// K300 (4), K308 (7), K309 (3): the registration page is open by default; the reset mails are logged by
+/// default, written to files in development only, and sent by SMTP with the four values of the environment.
+#[test]
+fn the_panel_registers_by_default_and_mails_by_its_setting() {
+    use ro_server::config::PanelMail;
+    let load = |base: &str, rest: &str| {
+        without_env(|| {
+            load_str(&format!(
+                "{base}\n[panel]\norigin = \"http://localhost:9250\"\n{rest}"
+            ))
+        })
+    };
+    let panel = load(VALID, "").unwrap().panel.unwrap();
+    assert!(panel.registration);
+    assert_eq!(panel.mail, PanelMail::Log);
+    assert_eq!(panel.mail_dir, std::path::PathBuf::from("tmp/panel-mail"));
+    let closed = load(
+        VALID,
+        "registration = false\nmail = \"files\"\nmail_dir = \"x\"",
+    )
+    .unwrap()
+    .panel
+    .unwrap();
+    assert!(!closed.registration);
+    assert_eq!(closed.mail, PanelMail::Files);
+    assert_eq!(closed.mail_dir, std::path::PathBuf::from("x"));
+    // K309 (3): SMTP needs the server, the account and the sender from the environment.
+    let smtp = format!("{:#}", load(VALID, "mail = \"smtp\"").unwrap_err());
+    assert!(smtp.contains("RO_SMTP_HOST"), "{smtp}");
+    let with = |host: &str, from: &str, mail: &str| {
+        temp_env::with_vars(
+            [
+                ("RO_SMTP_HOST", Some(host)),
+                ("RO_SMTP_USER", Some("panel")),
+                ("RO_SMTP_PASSWORD", Some("test-only-value")),
+                ("RO_MAIL_FROM", Some(from)),
+            ],
+            || {
+                load_str(&format!(
+                    "{VALID}\n[panel]\norigin = \"http://localhost:9250\"\nmail = \"{mail}\""
+                ))
+            },
+        )
+    };
+    let wrapped = with("mail.example.org", "panel@example.org", "smtp").unwrap();
+    assert_eq!(wrapped.panel.unwrap().mail, PanelMail::Smtp);
+    let starttls = with(
+        "mail.example.org:2525",
+        "panel@example.org",
+        "smtp-starttls",
+    )
+    .unwrap();
+    assert_eq!(starttls.panel.unwrap().mail, PanelMail::SmtpStartTls);
+    let settings = starttls
+        .mail
+        .smtp(ro_login::panel::SmtpTls::StartTls)
+        .unwrap();
+    assert_eq!(
+        settings.host_and_port(),
+        Ok(("mail.example.org", Some(2525)))
+    );
+    for (host, from, names) in [
+        ("mail.example.org:x", "panel@example.org", "RO_SMTP_HOST"),
+        (
+            "mail.example.org",
+            "Panel <panel@example.org>",
+            "RO_MAIL_FROM",
+        ),
+    ] {
+        let error = format!("{:#}", with(host, from, "smtp").unwrap_err());
+        assert!(error.contains(names), "{host} {from}: {error}");
+        assert!(!error.contains("test-only-value"), "{error}");
+    }
+    let production = VALID.replace("\"development\"", "\"production\"");
+    let tls = "[panel.tls]\ncert_path = \"c.pem\"\nkey_path = \"k.pem\"";
+    let live = |rest: &str| {
+        without_env(|| {
+            load_str(&format!(
+                "{production}\n[panel]\norigin = \"https://account.example.org\"\n{rest}\n{tls}"
+            ))
+        })
+    };
+    assert!(live("mail = \"log\"").is_ok(), "vacuum guard");
+    let files = format!("{:#}", live("mail = \"files\"").unwrap_err());
+    assert!(files.contains("development only"), "{files}");
+    let development = without_env(|| load_config(&repo_config("development.toml"))).unwrap();
+    let local = development.panel.unwrap();
+    assert!(local.registration);
+    assert_eq!(local.mail, PanelMail::Files);
+}
+
+/// K278: the development command `debug_call` is off unless the setting turns it on, and the setting is
+/// refused in production.
+#[test]
+fn the_debug_calls_are_off_by_default_and_refused_in_production() {
+    let development = without_env(|| load_str(VALID)).unwrap();
+    assert!(!development.admin.debug_calls);
+    let on = VALID.replace(
+        "allowed_cidrs = []",
+        "allowed_cidrs = []\ndebug_calls = true",
+    );
+    assert!(without_env(|| load_str(&on)).unwrap().admin.debug_calls);
+    for file in ["development.toml", "production.toml"] {
+        let c = without_env(|| load_config(&repo_config(file))).unwrap();
+        assert!(!c.admin.debug_calls, "{file}");
+    }
+    let production = on.replace("\"development\"", "\"production\"");
+    let error = without_env(|| load_str(&production)).unwrap_err();
+    assert!(
+        format!("{error:#}").contains("admin.debug_calls is for development only"),
+        "{error:#}"
+    );
+    // Vacuum guard: the same production file without the setting loads its admin section.
+    let off = VALID.replace("\"development\"", "\"production\"");
+    let error = without_env(|| load_str(&off))
+        .err()
+        .map(|e| format!("{e:#}"));
+    assert!(
+        !error.is_some_and(|e| e.contains("debug_calls")),
+        "the refusal comes from the setting"
+    );
+}
+
+/// K276 (3): the economy log keeps its rows 30 days unless the setting says otherwise; 0 is refused.
+#[test]
+fn the_economy_log_keeps_its_rows_thirty_days_by_default() {
+    assert_eq!(
+        without_env(|| load_str(VALID))
+            .unwrap()
+            .db
+            .economy_log_keep_days,
+        30
+    );
+    for file in ["development.toml", "production.toml"] {
+        let c = without_env(|| load_config(&repo_config(file))).unwrap();
+        assert_eq!(c.db.economy_log_keep_days, 30, "{file}");
+    }
+    let url = "url = \"postgres://u:hunter2pw@127.0.0.1:5432/x\"";
+    let days = |n: u32| VALID.replace(url, &format!("{url}\neconomy_log_keep_days = {n}"));
+    assert_eq!(
+        without_env(|| load_str(&days(90)))
+            .unwrap()
+            .db
+            .economy_log_keep_days,
+        90
+    );
+    let error = without_env(|| load_str(&days(0))).unwrap_err();
+    assert!(
+        format!("{error:#}").contains("db.economy_log_keep_days must be at least 1"),
+        "{error:#}"
+    );
 }
 
 /// P9-294: the rules Phase 5 kept in code are settings: the quests (`[quest]`), the party (`[party]`) and
@@ -994,4 +1686,33 @@ fn quest_party_and_script_rules_that_cannot_work_are_refused() {
     let party = "[party]\nmaximum_members = 8\ninvite_lifetime_s = 30\nabsence_grace_s = 60\nvitals_interval_ms = 2000\n";
     let error = rejected(party, "");
     assert!(error.contains("party"), "{error}");
+}
+
+/// Phase 8 Task 30 (K228 (5)): the switch of the load client is off by default and in both committed files,
+/// allowed in development, and refused in production.
+#[test]
+fn production_refuses_the_load_switch() {
+    assert!(!without_env(|| load_str(VALID)).unwrap().load_test);
+    for file in ["development.toml", "production.toml"] {
+        let c = without_env(|| load_config(&repo_config(file))).unwrap();
+        assert!(!c.load_test, "{file}");
+    }
+    let on = VALID.replace(
+        "mode = \"development\"",
+        "mode = \"development\"\nload_test = true",
+    );
+    assert_ne!(on, VALID, "vacuum guard");
+    assert!(without_env(|| load_str(&on)).unwrap().load_test);
+    let production = on.replace("\"development\"", "\"production\"");
+    let error = format!("{:#}", without_env(|| load_str(&production)).unwrap_err());
+    assert!(error.contains("load_test"), "{error}");
+    // Vacuum guard: the same production file without the switch is not refused for it.
+    let off = VALID.replace("\"development\"", "\"production\"");
+    let error = without_env(|| load_str(&off))
+        .err()
+        .map(|e| format!("{e:#}"));
+    assert!(
+        !error.is_some_and(|e| e.contains("load_test")),
+        "vacuum guard"
+    );
 }

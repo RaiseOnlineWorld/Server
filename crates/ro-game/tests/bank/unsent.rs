@@ -22,7 +22,7 @@ fn npc_rpc<R: Rpc>(b: &mut Bank, channel: u32, rpc: &R) {
     b.h.send(&[bunch]);
 }
 
-/// Each request is a violation (`unexpected_message`), and nothing changes or is answered: no
+/// Each request is a violation (`refused_call`, the table of decided refusals), and nothing changes or is answered: no
 /// inventory list, no item transaction, no TCP record.
 // covers: rpc:ModularPlayerCharacter_C.UcusDurum
 // covers: rpc:ModularPlayerCharacter_C.ServerChangeItem rpc:NPC_C.ServerChangeItem rpc:NPC_C.ServerChangeItem_v2
@@ -40,14 +40,14 @@ async fn requests_no_client_sends_are_refused() {
     // violation was counted yet.
     assert_eq!(before.len(), 2);
     assert_ne!(channel, b.pawn);
-    assert_eq!(b.violations("unexpected_message"), 0.0);
+    assert_eq!(b.violations("refused_call"), 0.0);
     let mark = b.mark();
 
     b.pawn_rpc(&pawn::ServerChangeItemParams {
         index: Some(1),
         is_bonus: true,
     });
-    assert_eq!(b.violations("unexpected_message"), 1.0);
+    assert_eq!(b.violations("refused_call"), 1.0);
     npc_rpc(
         &mut b,
         channel,
@@ -56,7 +56,7 @@ async fn requests_no_client_sends_are_refused() {
             is_bonus: false,
         },
     );
-    assert_eq!(b.violations("unexpected_message"), 2.0);
+    assert_eq!(b.violations("refused_call"), 2.0);
     npc_rpc(
         &mut b,
         channel,
@@ -67,9 +67,9 @@ async fn requests_no_client_sends_are_refused() {
             is_bonus: false,
         },
     );
-    assert_eq!(b.violations("unexpected_message"), 3.0);
+    assert_eq!(b.violations("refused_call"), 3.0);
     b.pawn_rpc(&pawn::UcusDurumParams { durum: true });
-    assert_eq!(b.violations("unexpected_message"), 4.0);
+    assert_eq!(b.violations("refused_call"), 4.0);
 
     assert_eq!(b.state(), before);
     b.no_job();
@@ -77,37 +77,42 @@ async fn requests_no_client_sends_are_refused() {
     assert!(b.h.tcp.drain().await.is_empty());
 }
 
-/// A hundred of them in one packet: each is counted, one line tells the first and one the number of the
-/// rest (Phase 4 Task 20, I-5).
+/// A hundred of them in one packet: each is counted, one line tells the first, and the number of the rest
+/// comes with the next line once its interval is over (Phase 4 Task 20, I-5; a decided refusal since Phase 8
+/// Task 14, whose lines `refusal_log.rs` bounds).
 #[tokio::test]
 async fn a_flood_of_violations_writes_two_lines() {
     let mut b = at_the_bank().await;
     let lines = LogLines::default();
     let guard = lines.install();
-    let calls = vec![
+    let flight = || {
         call(
             &pawn::UcusDurumParams { durum: true },
             &udp::MODULAR_PLAYER_CHARACTER_C,
-        );
-        100
-    ];
-    let bunch = b.h.client.actor_calls(b.pawn, true, &calls);
+        )
+    };
+    let bunch = b.h.client.actor_calls(b.pawn, true, &vec![flight(); 100]);
     b.h.send(&[bunch]);
-    assert_eq!(b.violations("unexpected_message"), 100.0);
-    assert_eq!(lines.count(&["WARN", "unexpected_message"]), 1);
+    assert_eq!(b.violations("refused_call"), 100.0);
+    let refused = ["WARN", "client request refused", "refused_call"];
+    assert_eq!(lines.count(&refused), 1);
     b.h.clock.advance(std::time::Duration::from_secs(1));
     b.h.tick();
-    b.h.tick();
+    assert_eq!(lines.count(&refused), 1, "not before its interval");
+    b.h.clock
+        .advance(ro_game::refusal_log::REFUSAL_LOG_INTERVAL);
+    let bunch = b.h.client.actor_calls(b.pawn, true, &[flight()]);
+    b.h.send(&[bunch]);
     drop(guard);
-    assert_eq!(lines.count(&["WARN", "unexpected_message"]), 2);
-    assert_eq!(lines.count(&["violations repeated", "count=99"]), 1);
+    assert_eq!(b.violations("refused_call"), 101.0);
+    assert_eq!(lines.count(&refused), 2);
+    assert_eq!(lines.count(&["client request refused", "repeats=99"]), 1);
 }
 
 /// The requests a client can send whose effect is not proven (K210 (5)): each arrives and is logged as
 /// not served, nothing changes and nothing is answered. A client that sends one breaks no rule, so it
 /// is no violation.
 // covers: rpc:MMOPlayerController_C.ServerPlayerRocoItem tcp:0x11:actor_flag_update
-// covers: rpc:ModularPlayerCharacter_C.RobBagExpansionSlots
 #[tokio::test]
 async fn unproven_requests_change_nothing() {
     let (wire, log) = WireDump::channel(4096);
@@ -133,9 +138,6 @@ async fn unproven_requests_change_nothing() {
         )],
     );
     b.h.send(&[bunch]);
-    b.pawn_rpc(&pawn::RobBagExpansionSlotsParams {
-        i_bag_index: Some(1),
-    });
     b.h.send_tcp(TcpMessage::ActorFlagUpdate(ActorFlagUpdate {
         slot_flag: 1,
         item_instance_id: 1,
@@ -151,16 +153,10 @@ async fn unproven_requests_change_nothing() {
         .collect();
     assert_eq!(
         arrived,
-        [
-            (
-                "rpc:MMOPlayerController_C.ServerPlayerRocoItem",
-                Outcome::NotServed
-            ),
-            (
-                "rpc:ModularPlayerCharacter_C.RobBagExpansionSlots",
-                Outcome::NotServed
-            ),
-        ]
+        [(
+            "rpc:MMOPlayerController_C.ServerPlayerRocoItem",
+            Outcome::NotServed
+        )]
     );
     assert_eq!(traced.count(&["not served", "opcode=17"]), 1);
     assert_eq!(b.state(), before);

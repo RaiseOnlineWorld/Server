@@ -1,0 +1,248 @@
+# The alerts (docs/tools/monitoring.md, "The alerts"): /etc/prometheus/rules/rizeonline.yml of the
+# GAME machine (K275 (2): the monitoring runs there for now). Few on purpose: each one is worth looking at,
+# and `do` says what a person does then.
+# critical: now, also at night. warning: today. Every threshold is guessed until the load run (Task 31).
+# What needs the log lines stands in ../loki-rules/rizeonline.yml.
+groups:
+  # Fires always, on purpose. It is not an alarm: its daily message by Telegram (alertmanager.example.yml) says
+  # that Alloy, Prometheus, Alertmanager and the way to Telegram still work. If the machine dies, nothing on
+  # it can send an alarm; the missing daily message is then the only sign (monitoring.md, "When the machine
+  # itself dies"). Nothing outside watches for it: that would need the user's decision.
+  - name: the watching runs
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels: { severity: none }
+        annotations:
+          summary: The watching works (this message comes once a day).
+          do: "Nothing. If a day passes without this message, the watching or the whole machine is dead: can players play? Then systemctl status prometheus alloy and the Alertmanager. If not, the provider's console, then runbooks.md, 'The machine is lost'."
+
+  - name: the server runs
+    rules:
+      - alert: ServerDown
+        expr: up{job="ro-server"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: The game server does not answer.
+          do: "On the game machine: systemctl status ro-server, then journalctl -u ro-server -n 80. The last lines name the reason; runbooks.md, 'The server does not start'. During a deployment this is expected."
+
+      - alert: MonitoringSilent
+        expr: absent(up{job="ro-server"})
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: No numbers of the game server arrive at all.
+          do: "Only the watching is broken, the game is not judged by this: systemctl status alloy, then journalctl -u alloy -n 50. Alloy ended for lack of memory? Its limit stands in its drop-in (monitoring.md, 'The game comes first')."
+
+      - alert: ServerRestarted
+        expr: changes(ro_process_start_time_seconds{job="ro-server"}[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: The game server started anew.
+          do: "Was it you (a deployment)? Then nothing. Else it ended by itself: journalctl -u ro-server, the lines before the start. Five ends in ten minutes and it stays down."
+
+      - alert: ChannelCrashed
+        expr: increase(ro_instances_ended_total{job="ro-server",reason="panic"}[15m]) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: A channel ended by a fault; its players were thrown out, the other channels run on.
+          do: "The channel stays closed until the server is restarted. Save the log lines with 'instance panicked' for whoever writes the program, announce a restart, restart. If it happens again at once, keep the server closed."
+
+      - alert: TickTooSlow
+        expr: sum by (instance_id) (rate(ro_tick_budget_overruns_total{job="ro-server"}[5m])) > 0.3
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Channel {{ $labels.instance_id }} is too slow: more than one step in a hundred takes too long, players feel it."
+          do: "Dashboard 'Server', row 'Does the game keep up'. One channel only: too many players in one place; send some to another channel. All at once: look at the machine's processor, and for another program that takes it (a backup, a flood)."
+
+      - alert: ServerDropsWork
+        expr: sum by (instance_id) (rate(ro_inbound_dropped_total{job="ro-server"}[5m])) > 1
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Channel {{ $labels.instance_id }} throws players' input away: it no longer keeps up."
+          do: "Is it a flood? runbooks.md, 'A flood (attack)'. If not, as TickTooSlow, but now: ask players to change the channel."
+
+  - name: nothing is lost
+    rules:
+      - alert: DatabaseGone
+        expr: ro_db_up{job="ro-server"} == 0
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: The database does not answer.
+          do: "Do NOT restart the game server: it holds in memory what was played since. Bring PostgreSQL back: runbooks.md, 'PostgreSQL is down'. The server saves by itself then."
+
+      - alert: SavesBehind
+        expr: >-
+          ro_persist_queue_depth{job="ro-server"} > 400
+          or (ro_persist_queue_depth{job="ro-server"} > 0
+          and time() - ro_persist_last_commit_timestamp_seconds{job="ro-server"} > 30)
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Saves wait: {{ $value }} in the queue. A crash now would cost players what waits."
+          do: "Do NOT restart the game server. Is the database there, is its disk full or busy (a backup)? runbooks.md, 'PostgreSQL is down' and 'The database's disk is full'."
+
+      # 30 s before the logins close (config [outage], K234 (3)).
+      - alert: DatabaseStalled
+        expr: ro_persist_stalled_seconds{job="ro-server"} > 30
+        labels: { severity: critical }
+        annotations:
+          summary: "Something has waited {{ $value | printf \"%.0f\" }} s to be saved and the database gives no answer."
+          do: "Do NOT restart the game server. Bring the database back: runbooks.md, 'PostgreSQL is down' and 'The database's disk is full'. From 60 s nobody can log in, at 300 s all players are moved out; both end by themselves with the first answer."
+
+      - alert: SavesDropped
+        expr: >-
+          increase(ro_persist_failures_total{job="ro-server",kind=~"permanent|panic|outcome_unknown"}[15m]) > 0
+          or increase(ro_persist_rejected_total{job="ro-server"}[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "The database refused a save for good, or its outcome is unknown ({{ $labels.kind }}{{ $labels.reason }})."
+          do: "Dashboard 'Server', the log below, part 'db': the line names the character. One: look at it by day. Many: a fault of the last release; runbooks.md, 'The new release is open and broken'."
+
+      - alert: DiskFilling
+        expr: >-
+          node_filesystem_avail_bytes{job="machine",fstype!~"tmpfs|ramfs|overlay|squashfs|vfat"}
+          / node_filesystem_size_bytes{job="machine",fstype!~"tmpfs|ramfs|overlay|squashfs|vfat"} < 0.2
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "The disk at {{ $labels.mountpoint }} is over 80 % full."
+          do: "Make room before it is full, then PostgreSQL stops: runbooks.md, 'The database's disk is full', says what may be deleted and what never."
+
+      - alert: BackupNotInOrder
+        expr: >-
+          time() - rizeonline_backup_proven_timestamp_seconds > 5400
+          or time() - rizeonline_backup_full_timestamp_seconds > 93600
+          or rizeonline_backup_failed_recently > 0
+          or absent(rizeonline_backup_proven_timestamp_seconds)
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: There is no fresh proven backup, or one failed its proof.
+          do: "On the game machine: backup.sh status says which part, runbooks.md, 'The backups are not in order', what to do. No deployment while this is open."
+
+      - alert: RestoreDrillDue
+        expr: time() - rizeonline_backup_drill_timestamp_seconds > 35 * 86400
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: No backup was restored on another machine for 35 days.
+          do: "Do the monthly drill: database-operations.md, 'Drills'."
+
+  - name: the program caught a fault
+    rules:
+      - alert: ServerFault
+        expr: >-
+          increase(ro_zone_udp_panics_total{job="ro-server"}[15m]) > 0
+          or increase(ro_social_chat_panics_total{job="ro-server"}[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: The program hit a fault of its own, dropped the one request and went on.
+          do: "Save the log lines around 'panic' for whoever writes the program. Many at once: somebody may have found a way to cause it; runbooks.md, 'A flood (attack)'."
+
+      - alert: LogFull
+        expr: increase(ro_log_lines_dropped_total{job="ro-server"}[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: The log file of today has reached its limit; only errors are written.
+          do: "Look at the newest lines before the limit: which message repeats? It starts anew at midnight."
+
+  - name: players get in and play
+    rules:
+      - alert: LoginsFail
+        expr: >-
+          (sum(rate(ro_login_refused_total{job="ro-server"}[5m])) * 60 > 20
+          and sum(rate(ro_login_refused_total{job="ro-server"}[5m]))
+          > 0.5 * sum(rate(ro_login_duration_seconds_count{job="ro-server"}[5m])))
+          or sum(rate(ro_login_refused_total{job="ro-server",reason=~"server_error|hash_queue_full"}[5m])) * 60 > 5
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: "Logins fail in masses: {{ $value | printf \"%.0f\" }} a minute."
+          do: "Dashboard 'Server', 'Refused logins by reason'. server_error or hash_queue_full: the server's fault, look at the database and the log. password, or a waiting reason: somebody tries passwords; the server slows them down by itself, players still get in; watch it. Others: the client or a new release."
+
+      - alert: ManyPlayersRefused
+        expr: >-
+          sum by (kind) (rate(ro_violations_total{job="ro-server"}[5m]))
+          > 0.2 * scalar(sum(ro_instance_players{job="ro-server"}))
+          and on () (sum(ro_instance_players{job="ro-server"}) >= 20)
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "The server refuses unusually many requests of players ({{ $labels.kind }})."
+          do: "One player or many? Dashboard 'Server', 'Players refused': one is a cheater or a broken client. Many at once is OUR fault: since the last release? runbooks.md, 'The new release is open and broken'."
+
+      - alert: ManyPlayersRefused
+        expr: increase(ro_persist_item_txn_refused_total{job="ro-server"}[10m]) > 10
+        labels: { severity: warning }
+        annotations:
+          summary: "The database refused {{ $value | printf \"%.0f\" }} item exchanges in ten minutes: server and database disagree about items."
+          do: "Nothing is lost or doubled, the exchanges did not happen. The log, part 'db', 'item transaction refused' names the characters. A few of one character: by day. Many characters: a fault of the last release."
+
+      - alert: ManyPlayersRefused
+        expr: >-
+          sum(rate(ro_zone_tcp_logins_total{job="ro-server",result="refused"}[5m])) * 60 > 10
+          and sum(rate(ro_zone_tcp_logins_total{job="ro-server",result="refused"}[5m]))
+          > sum(rate(ro_zone_tcp_logins_total{job="ro-server",result="accepted"}[5m]))
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: "More players are turned away at the entry of the world than get in ({{ $value | printf \"%.0f\" }} a minute)."
+          do: "They logged in and picked a character, then the zone refused them. The log, part 'zone', names the reason. All channels full? A new client version?"
+
+  - name: the game masters
+    rules:
+      - alert: GmLoginRefused
+        expr: sum by (kind) (increase(ro_gm_logins_total{job="ro-server",result="refused"}[15m])) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "Somebody has the password of a GM and tried it ({{ $labels.kind }}) where this GM may not log in."
+          do: "The log line 'the right password of a GM' names the account and the address. Was it the GM on another line? Then nothing, or add the network to RO_GM_NETWORKS. Else change that password today, and every other place where it was used."
+
+      - alert: GmSessionElsewhere
+        expr: sum by (kind) (increase(ro_gm_session_elsewhere_total{job="ro-server"}[15m])) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "The session key of a logged-in GM was used from another address than the GM's login ({{ $labels.kind }})."
+          do: "Nothing got in: it was refused like an ended session, and the GM's session ended with it (K309 (6)); the GM logs in again. The log line 'the session key of a GM came from another address' names the account and the address. Was it the GM whose line changed? Then nothing more. Else the key was stolen: look for what leaked it before the next login."
+
+      - alert: GmLoggedIn
+        expr: sum by (kind) (increase(ro_gm_logins_total{job="ro-server",result="accepted"}[5m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "A GM logged in ({{ $labels.kind }})."
+          do: "Was it one of you? Then nothing. Else: the log line 'GM login' names the account; take its rights away and look into the economy log for what it gave."
+
+  - name: the economy
+    rules:
+      - alert: OwnedFromNowhere
+        expr: rizeonline_economy_findings > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $value }} time(s) {{ $labels.kind }} changed and no record says why."
+          do: "On the game machine: economy-check.sh show names characters, accounts or items. runbooks.md, 'A character or item is wrong, or somebody has too much'. One: look into it today. Several at once: stop the server. When it is explained: economy-check.sh accept."
+
+      - alert: UnusualGold
+        expr: >-
+          sum by (reason) (increase(ro_economy_gold_total{job="ro-server",direction="in",reason!~"Banka|TradeGold"}[1h])) > 1e7
+          and sum by (reason) (increase(ro_economy_gold_total{job="ro-server",direction="in",reason!~"Banka|TradeGold"}[1h]))
+          > 5 * sum by (reason) (increase(ro_economy_gold_total{job="ro-server",direction="in",reason!~"Banka|TradeGold"}[1h] offset 1d))
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Players get five times as much gold as yesterday at this hour through {{ $labels.reason }}."
+          do: "An event, or many more players than yesterday? Then fine. Else a trick: dashboard 'Economy', then the economy log by reason, who got the most. Several players with the same trick: stop the server; runbooks.md, 'A character or item is wrong'."
+
+      - alert: EconomyCheckStopped
+        expr: >-
+          time() - rizeonline_economy_check_timestamp_seconds > 3 * 3600
+          or absent(rizeonline_economy_check_timestamp_seconds)
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: Nobody checks whether gold and items come from nowhere.
+          do: "On the game machine: journalctl -u rizeonline-economy-check -n 30."

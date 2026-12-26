@@ -13,6 +13,14 @@
 //!
 //! All write whole files; the written files may be maintained by hand afterwards. Every imported
 //! text passes [`text::guard_hits`], so that no captured secret reaches the catalog (R-SEC-1).
+//!
+//! The `phase` key the TCP, NMT, RPC and class importers write is a seed, not the owning phase: it
+//! marks what the Dorion login capture holds ([`tcp::mark_phase1`] and its NMT, RPC and class
+//! counterparts), which the import's own Phase 1 checks and reports read. The committed catalog
+//! carries the owning phase of every record by hand instead (K112, the implementation matrix, Task
+//! 39b): the rerun comparison of the `full` tests ignores `phase` (`tests/common/legacy.rs`
+//! `MATRIX_KEYS`), and an import never overwrites a file that has the matrix keys
+//! (`refuse_to_drop_decisions`).
 
 pub mod channels;
 pub mod constants;

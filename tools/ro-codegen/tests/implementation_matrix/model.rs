@@ -60,8 +60,9 @@ fn every_carrier_is_a_matrix_record() {
 }
 
 #[test]
-fn a_phase_outside_one_to_eight_is_an_error() {
-    for (phase, bad) in [(0, true), (1, false), (8, false), (9, true)] {
+fn a_phase_outside_one_to_nine_is_an_error() {
+    // Phase 9 owns the records K363 carried there (K366 (5)).
+    for (phase, bad) in [(0, true), (1, false), (8, false), (9, false), (10, true)] {
         let file = opcode(&format!("phase = {phase}\nimpl = \"none\""), "");
         let dir = write(&[("tcp.toml", &file)]);
         let found = matrix_errors(&load_dir(dir.path()));
@@ -69,7 +70,7 @@ fn a_phase_outside_one_to_eight_is_an_error() {
             assert_eq!(
                 found,
                 [format!(
-                    "tcp_message `0x10/- s2c`: `phase` {phase} is outside 1..=8"
+                    "tcp_message `0x10/- s2c`: `phase` {phase} is outside 1..=9"
                 )]
             );
         } else {
@@ -78,11 +79,11 @@ fn a_phase_outside_one_to_eight_is_an_error() {
     }
     let dir = write(&[
         ("tcp.toml", &opcode("phase = 1\nimpl = \"none\"", "")),
-        ("implementation-matrix.toml", &settings(9)),
+        ("implementation-matrix.toml", &settings(10)),
     ]);
     assert_eq!(
         matrix_errors(&load_dir(dir.path())),
-        ["implementation_matrix `closed_phase`: `closed_phase` 9 is outside 0..=8"]
+        ["implementation_matrix `closed_phase`: `closed_phase` 10 is outside 0..=9"]
     );
 }
 
@@ -169,11 +170,32 @@ async fn runtime() {}
 // covers: tcp:0x10:attribute_only
 #[cfg(test)]
 mod tests {}
+
+// covers: tcp:0x10:multi_line
+#[sqlx::test(
+    migrations = "x",
+    fixtures("a", "b[0]")
+)]
+async fn multi_line() {}
+
+// covers: tcp:0x10:conditionally_ignored
+#[test]
+#[cfg_attr(not(feature = "full"), ignore = "full data")]
+fn conditionally_ignored() {}
 "##;
     let mut evidence = TestEvidence::default();
     evidence.add_markers("c1::t", "t.rs", source);
     let ids: Vec<&str> = evidence.markers.iter().map(|m| m.id.as_str()).collect();
-    assert_eq!(ids, ["tcp:0x10:plain", "tcp:0x10:sqlx", "tcp:0x10:tokio"]);
+    // An attribute over several lines and a conditional `ignore` (G-Q-56).
+    assert_eq!(
+        ids,
+        [
+            "tcp:0x10:plain",
+            "tcp:0x10:sqlx",
+            "tcp:0x10:tokio",
+            "tcp:0x10:multi_line"
+        ]
+    );
     assert_eq!(
         evidence.misplaced,
         [
@@ -181,6 +203,7 @@ mod tests {}
             "t.rs:4: not above a test function",
             "t.rs:7: above an ignored test",
             "t.rs:40: not above a test function",
+            "t.rs:51: above an ignored test",
         ]
     );
 }
@@ -411,7 +434,7 @@ fn an_unnamed_message_is_a_row_of_its_own_and_no_total_counts_it() {
 fn an_unnamed_message_needs_a_phase_a_direction_and_a_question() {
     let text = format!(
         "{}{}",
-        with_unnamed(0, "a", "both", 9, " "),
+        with_unnamed(0, "a", "both", 10, " "),
         with_unnamed(0, "a", "s2c", 1, "name?").replace(&settings(0), "")
     );
     let dir = write(&[("implementation-matrix.toml", &text)]);
@@ -461,7 +484,10 @@ fn the_status_carries_the_client_version_it_was_checked_on() {
         "| `tcp:0x10:other` | s2c | 1 | stub | to check again (17.0.0) | recording on 16.0.0 | no |",
         "| `tcp:0x10:later` | s2c | 2 | none | not in 17.0.0 | removed | no |",
         "| 1 | 2 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 1 | 0 |",
-        "| all | 3 | 1 | 1 | 1 | 0 | 0 | 1 | 0 | 1 | 1 |",
+        // `tcp:0x10:later` is `removed` on the served 17.0.0, so it counts as implemented + tested
+        // with no code (ruling on K368, `MatrixRow::is_done`).
+        "| 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |",
+        "| all | 3 | 1 | 1 | 1 | 0 | 1 | 1 | 0 | 1 | 1 |",
     ] {
         assert!(doc.contains(line), "missing `{line}` in\n{doc}");
     }

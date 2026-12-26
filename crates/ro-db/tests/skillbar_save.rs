@@ -159,6 +159,7 @@ fn snapshot(row: &CharacterRow, shortcuts: Option<Vec<CharacterShortcut>>) -> Ch
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -234,6 +235,7 @@ async fn auto_loot_filter_survives_save_and_load() {
     };
     let save = |auto_loot| CharacterSnapshot {
         auto_loot,
+        hides_equipment_info: None,
         ..snapshot(&row, None)
     };
     for wanted in [filter(&[1, 13], 5), filter(&[], 0)] {

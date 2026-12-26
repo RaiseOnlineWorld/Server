@@ -534,7 +534,7 @@ pub(super) async fn change_awake(
 }
 
 /// Writes a web shop order bought with the character's Action Points or gold (Phase 4 Task 28 fix
-/// round 1, K203): the points never below 0, the stock never below 0, then the order row; the gold
+/// round 1, K203): the points never below 0, the stock never below 0, then the order row and its lines; the gold
 /// is the transaction's own gold change, the economy rows are its log.
 async fn purchase_order(
     tx: &mut sqlx::PgConnection,
@@ -563,7 +563,9 @@ async fn purchase_order(
         .execute(&mut *tx)
         .await
         .map_err(|e| refusal(e, None))?;
-        one_row(&done, super::item::SOLD_OUT)?;
+        if done.rows_affected() != 1 {
+            return Err(ItemRepoError::SoldOut);
+        }
     }
     let written = sqlx::query_scalar!(
         "INSERT INTO game.cash_shop_order
@@ -582,7 +584,10 @@ async fn purchase_order(
     .await
     .map_err(|e| refusal(e, None))?
     .ok_or(ItemRepoError::Conflict(super::item::ORDER_NOT_WAITING))?;
-    super::shop_box::insert_rewards(tx, written, &order.rewards)
+    super::shop_box::insert_rewards(&mut *tx, written, &order.rewards)
+        .await
+        .map_err(|e| refusal(e, None))?;
+    super::cash_shop::write_lines(&mut *tx, written)
         .await
         .map_err(|e| refusal(e, None))
 }
@@ -599,7 +604,7 @@ async fn deliver_order(
          SET delivered_at = TIMESTAMPTZ 'epoch' + $5::bigint * INTERVAL '1 microsecond',
              delivered_character_id = $4
          WHERE cash_shop_order_id = $1 AND coalesce(recipient_account_id, account_id) = $2
-           AND cash_shop_product_id = $3 AND delivered_at IS NULL
+           AND cash_shop_product_id = $3 AND delivered_at IS NULL AND refused_at IS NULL
            AND reward_item_id IS NOT DISTINCT FROM $6::integer
            AND $2 = (SELECT account_id FROM game.character WHERE character_id = $4)",
         order.order,
@@ -743,6 +748,20 @@ pub(super) async fn commit(tx: sqlx::Transaction<'_, sqlx::Postgres>) -> Result<
         .map_err(|error| ItemRepoError::OutcomeUnknown(DbError::from(error)))
 }
 
+impl super::recoverable_item::RecoverableItems for PgItemRepo {
+    fn kept(
+        &self,
+        character: ro_util::CharacterId,
+        source: super::recoverable_item::RecoverableSource,
+        kept_after: Timestamp,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<super::recoverable_item::RecoverableItem>, DbError>> + Send
+    {
+        let pool = self.pool.clone();
+        async move { super::recoverable_item::kept(&pool, character, source, kept_after, limit).await }
+    }
+}
+
 /// Every change of `txn` in the caller's transaction, whose slot keys are deferred
 /// ([`defer_slot_keys`]): the caller checks them ([`check_deferred_keys`]), writes the log
 /// ([`write_log`]) and commits. The clan's records run it beside their own change (`super::clan`,
@@ -853,6 +872,10 @@ pub(super) async fn apply_in(
         && !super::quest_txn::apply(tx, txn.character.0, quest).await?
     {
         return Err(ItemRepoError::Conflict(super::quest_txn::QUEST_REFUSED));
+    }
+    // K319: the kept items with the sale or the loss; a claim marks its row once.
+    if let Some(recovery) = &txn.recovery {
+        super::recoverable_item::write(tx, txn.character, recovery, txn.occurred_at).await?;
     }
     Ok(())
 }

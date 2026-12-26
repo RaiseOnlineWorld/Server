@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.imported_value_override\n                 (table_name, row_key, column_name, value, is_enabled, changed_by_account_id, updated_at)\n             VALUES ($1, $2::text::jsonb, $3, $4::text::jsonb, true, $5,\n                     TIMESTAMPTZ 'epoch' + $6::bigint * INTERVAL '1 microsecond')\n             ON CONFLICT (table_name, row_key, column_name) DO UPDATE\n             SET value = excluded.value, is_enabled = true,\n                 changed_by_account_id = excluded.changed_by_account_id,\n                 updated_at = excluded.updated_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d21cef70d8cfa950810c805c873d32c25b5c852fa4dbf5eee268877e30e37605"
+}

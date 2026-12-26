@@ -27,7 +27,7 @@ pub struct Endpoint {
     /// request (direction `s2c`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
-    /// The phase that owns the record in the implementation matrix (K112, 1..=8). Mandatory when
+    /// The phase that owns the record in the implementation matrix (K112, 1..=9). Mandatory when
     /// the catalog has an implementation matrix (`implementation-matrix.toml`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phase: Option<u8>,

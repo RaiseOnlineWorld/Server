@@ -45,6 +45,9 @@ pub const HTTP_REFUSAL_CHARACTER_NOT_FOUND: &str = "Character not found.";
 pub const HTTP_REFUSAL_CHARACTER_SLOTS_FULL: &str = "There is no free character slot.";
 /// `http.refusal.credentials`. Source: prototype server/components/login-http-api.js:429,437; no official refusal of a wrong password was recorded (guessed).
 pub const HTTP_REFUSAL_CREDENTIALS: &str = "Geçersiz kullanıcı adı veya şifre.";
+/// `http.refusal.login_wait`. Source: our text: the limits of failed logins and new accounts are ours (Phase 8 Task 3, ro-login throttle.rs); no official refusal was recorded (guessed).
+pub const HTTP_REFUSAL_LOGIN_WAIT: &str =
+    "Too many attempts. Please wait a few minutes and try again.";
 /// `http.refusal.not_found`. Source: prototype server/components/login-http-api.js:1038-1041; no official response was recorded (guessed).
 pub const HTTP_REFUSAL_NOT_FOUND: &str =
     "İstek yaptığınız adres bulunamadı veya taşınmış olabilir.";
@@ -111,28 +114,28 @@ pub const SOCKETIO_CLAN_HOST: &str = "clan.riseonlineworld.com";
 pub const SOCKETIO_CLAN_PORT: i64 = 2096;
 /// `socketio.clan.port_alt`. Source: 0x35 of the same 4 sessions (observed).
 pub const SOCKETIO_CLAN_PORT_ALT: i64 = 2097;
-/// `socketio.clan_http.clan_list`. Source: Node server/index.js:256 (GET /api/clan/list, no clans); not captured (guessed).
+/// `socketio.clan_http.clan_list`. Source: Node server/index.js:264 (GET /api/clan/list, no clans); not captured (guessed).
 pub const SOCKETIO_CLAN_HTTP_CLAN_LIST: &str = "{\"clans\":[]}";
-/// `socketio.clan_http.clan_route_prefix`. Source: Node server/index.js:257 (GET /api/clan/:id, the id follows this prefix); not captured (guessed).
+/// `socketio.clan_http.clan_route_prefix`. Source: Node server/index.js:265 (GET /api/clan/:id, the id follows this prefix); not captured (guessed).
 pub const SOCKETIO_CLAN_HTTP_CLAN_ROUTE_PREFIX: &str = "/api/clan/";
 /// `socketio.clan_http.connect_time`. Source: not observed in any capture (inventory row 24); endpoints undocumented (D.8); the one-shot 7th TLS connection to 160.79.104.10:443 in B.5 is the only possible trace (guessed).
 pub const SOCKETIO_CLAN_HTTP_CONNECT_TIME: &str = "unconfirmed";
 /// `socketio.clan_http.host`. Source: client URL string, same as socketio.clan_http.port (verified).
 pub const SOCKETIO_CLAN_HTTP_HOST: &str = "clan.riseonlineworld.com";
-/// `socketio.clan_http.http_root`. Source: Node server/index.js:255 (GET / of the clan HTTP API); not captured (guessed).
+/// `socketio.clan_http.http_root`. Source: Node server/index.js:263 (GET / of the clan HTTP API); not captured (guessed).
 pub const SOCKETIO_CLAN_HTTP_HTTP_ROOT: &str =
     "{\"server\":\"RiseOnline Clan API\",\"status\":\"online\"}";
-/// `socketio.clan_http.list_route`. Source: Node server/index.js:256 (GET /api/clan/list); not captured (guessed).
+/// `socketio.clan_http.list_route`. Source: Node server/index.js:264 (GET /api/clan/list); not captured (guessed).
 pub const SOCKETIO_CLAN_HTTP_LIST_ROUTE: &str = "/api/clan/list";
 /// `socketio.clan_http.port`. Source: client URL https://clan.riseonlineworld.com:8084/ (docs/client-login-response-shape.md All URL Paths Found); inventory row 24; K94 P11 binds it (verified).
 pub const SOCKETIO_CLAN_HTTP_PORT: i64 = 8084;
-/// `socketio.clan_http.routes`. Source: Node server/index.js:253-257 (prototype routes, not confirmed against the client); replies {server,status}, {clans:[]}, {id,name:'Unknown',members:[]} (guessed).
+/// `socketio.clan_http.routes`. Source: Node server/index.js:261-265 (prototype routes, not confirmed against the client); replies {server,status}, {clans:[]}, {id,name:'Unknown',members:[]} (guessed).
 pub const SOCKETIO_CLAN_HTTP_ROUTES: &str = "GET /,GET /api/clan/list,GET /api/clan/:id";
 /// `socketio.clan_http.tls`. Source: https:// scheme in the client URL string; inventory row 24 'HTTPS JSON'; K94 P11 (verified).
 pub const SOCKETIO_CLAN_HTTP_TLS: bool = true;
 /// `socketio.clan_http.transport`. Source: docs/pcap-all-ports-inventory.md B.4.5 ('plain JSON REST', routes not extracted); NOT Socket.IO (the clan Socket.IO is 2096/2097) (guessed).
 pub const SOCKETIO_CLAN_HTTP_TRANSPORT: &str = "https-json-rest";
-/// `socketio.clan_http.unknown_clan_name`. Source: Node server/index.js:257 (GET /api/clan/:id replies {id, name:'Unknown', members:[]}); not captured (guessed).
+/// `socketio.clan_http.unknown_clan_name`. Source: Node server/index.js:265 (GET /api/clan/:id replies {id, name:'Unknown', members:[]}); not captured (guessed).
 pub const SOCKETIO_CLAN_HTTP_UNKNOWN_CLAN_NAME: &str = "Unknown";
 /// `socketio.game_events.connect_time`. Source: not observed in any capture (inventory row 27); whether the client opens it in the Phase 1 enter-world flow is unconfirmed; the port is bound so a connection is answered without error (K22, K94 P11) (guessed).
 pub const SOCKETIO_GAME_EVENTS_CONNECT_TIME: &str = "unconfirmed";
@@ -140,14 +143,14 @@ pub const SOCKETIO_GAME_EVENTS_CONNECT_TIME: &str = "unconfirmed";
 pub const SOCKETIO_GAME_EVENTS_EVENTS: &str = "none-cataloged";
 /// `socketio.game_events.host`. Source: client URL string, same as socketio.game_events.port (verified).
 pub const SOCKETIO_GAME_EVENTS_HOST: &str = "game-events.riseonlineworld.com";
-/// `socketio.game_events.http_root`. Source: Node server/index.js:158 (guessed).
+/// `socketio.game_events.http_root`. Source: Node server/index.js:166 (guessed).
 pub const SOCKETIO_GAME_EVENTS_HTTP_ROOT: &str =
     "{\"server\":\"RiseOnline Game Events\",\"status\":\"online\"}";
 /// `socketio.game_events.port`. Source: client URL http://game-events.riseonlineworld.com:3492/ (docs/client-login-response-shape.md); peer research Item 5B (verified).
 pub const SOCKETIO_GAME_EVENTS_PORT: i64 = 3492;
-/// `socketio.game_events.tls`. Source: http:// scheme in the client URL string (plaintext WS, the only side service without TLS); Node server/index.js:148-158 forcePlaintext; K94 P11 (verified).
+/// `socketio.game_events.tls`. Source: http:// scheme in the client URL string (plaintext WS, the only side service without TLS); Node server/index.js:156-166 forcePlaintext; K94 P11 (verified).
 pub const SOCKETIO_GAME_EVENTS_TLS: bool = false;
-/// `socketio.game_events.transport`. Source: Node server/index.js:152 transports ['websocket']; peer research Item 5B; client stack assumed equal to the other Socket.IO services (guessed).
+/// `socketio.game_events.transport`. Source: Node server/index.js:162 transports ['websocket']; peer research Item 5B; client stack assumed equal to the other Socket.IO services (guessed).
 pub const SOCKETIO_GAME_EVENTS_TRANSPORT: &str = "socket.io-v4-websocket";
 /// `socketio.subevent.connect_time`. Source: no capture shows the connection (inventory row 25, '0 - not observed'); the Node emulator serves it from login on; bound regardless (K22) (guessed).
 pub const SOCKETIO_SUBEVENT_CONNECT_TIME: &str = "unconfirmed";
@@ -157,27 +160,27 @@ pub const SOCKETIO_SUBEVENT_EVENTS_C2S: &str = "Server_SubEventAuth,Server_Lucky
 pub const SOCKETIO_SUBEVENT_EVENTS_S2C: &str = "Client_SubEventAuthResult,Client_SubEventList,Client_LuckyDrawInterplayResult,Client_LuckyDrawResult,Client_LuckyDrawRollingResult";
 /// `socketio.subevent.host`. Source: client URL string, same as socketio.subevent.port (verified).
 pub const SOCKETIO_SUBEVENT_HOST: &str = "subevent.riseonlineworld.com";
-/// `socketio.subevent.http_root`. Source: Node server/index.js:222 (GET / of the subevent listener); not captured (guessed).
+/// `socketio.subevent.http_root`. Source: Node server/index.js:230 (GET / of the subevent listener); not captured (guessed).
 pub const SOCKETIO_SUBEVENT_HTTP_ROOT: &str =
     "{\"server\":\"RiseOnline SubEvent (LuckyDraw)\",\"status\":\"online\"}";
-/// `socketio.subevent.on_connect_emit`. Source: Node server/components/luckydraw-socket-server.js:59-60 and 82-87; peer research Item 5A (guessed).
+/// `socketio.subevent.on_connect_emit`. Source: Node server/components/luckydraw-socket-server.js:58-59 and 86-93; peer research Item 5A (guessed).
 pub const SOCKETIO_SUBEVENT_ON_CONNECT_EMIT: &str = "Client_SubEventAuthResult,Client_SubEventList";
-/// `socketio.subevent.payload.Client_SubEventAuthResult`. Source: Node luckydraw-socket-server.js:59; JSON shape not captured (guessed).
+/// `socketio.subevent.payload.Client_SubEventAuthResult`. Source: Node luckydraw-socket-server.js:58; JSON shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_PAYLOAD_CLIENT_SUB_EVENT_AUTH_RESULT: &str = "{\"success\":true}";
-/// `socketio.subevent.payload.Client_SubEventList`. Source: Node luckydraw-socket-server.js:60; JSON shape not captured (guessed).
+/// `socketio.subevent.payload.Client_SubEventList`. Source: Node luckydraw-socket-server.js:59; JSON shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_PAYLOAD_CLIENT_SUB_EVENT_LIST: &str = "{\"events\":[]}";
 /// `socketio.subevent.port`. Source: client URL https://subevent.riseonlineworld.com:8435/ (docs/client-login-response-shape.md All URL Paths Found; peer research Item 5A); not seen on the wire in any capture (docs/pcap-all-ports-inventory.md row 25) (verified).
 pub const SOCKETIO_SUBEVENT_PORT: i64 = 8435;
-/// `socketio.subevent.reply.Server_LuckyDrawCleanSession`. Source: Node luckydraw-socket-server.js:103-105; shape not captured (guessed).
+/// `socketio.subevent.reply.Server_LuckyDrawCleanSession`. Source: Node luckydraw-socket-server.js:106-108; shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_REPLY_SERVER_LUCKY_DRAW_CLEAN_SESSION: &str =
     "Client_LuckyDrawResult {cleaned:true}";
-/// `socketio.subevent.reply.Server_LuckyDrawClose`. Source: Node luckydraw-socket-server.js:96-99; shape not captured (guessed).
+/// `socketio.subevent.reply.Server_LuckyDrawClose`. Source: Node luckydraw-socket-server.js:99-102; shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_REPLY_SERVER_LUCKY_DRAW_CLOSE: &str =
     "Client_LuckyDrawRollingResult {ended:true}";
-/// `socketio.subevent.reply.Server_LuckyDrawOpen`. Source: Node luckydraw-socket-server.js:91-95; shape not captured (guessed).
+/// `socketio.subevent.reply.Server_LuckyDrawOpen`. Source: Node luckydraw-socket-server.js:94-98; shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_REPLY_SERVER_LUCKY_DRAW_OPEN: &str =
     "Client_LuckyDrawInterplayResult {success:true, sessionId:<generated>}";
-/// `socketio.subevent.reply.Server_LuckyDrawSession`. Source: Node luckydraw-socket-server.js:100-102; shape not captured (guessed).
+/// `socketio.subevent.reply.Server_LuckyDrawSession`. Source: Node luckydraw-socket-server.js:103-105; shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_REPLY_SERVER_LUCKY_DRAW_SESSION: &str =
     "Client_LuckyDrawResult {success:true, rewards:[]}";
 /// `socketio.subevent.session_id_prefix`. Source: Node luckydraw-socket-server.js:96 (sessionId `lucky-${Date.now()}`); ro-social appends a per-process counter instead of the clock (R-ARCH-8); not captured (guessed).
@@ -313,6 +316,8 @@ pub const TCP_CIPHER_START: &str = "after-nonce-frame";
 pub const TCP_CIPHER_STATE_SCOPE: &str = "frame";
 /// `tcp.cipher.table_len`. Source: 0x1456F3190 fills 0x100 entries, 0x1456EAAA0 indexes them with i & 0xff; 9 sessions (verified).
 pub const TCP_CIPHER_TABLE_LEN: i64 = 256;
+/// `tcp.client_report.nothing_found`. Source: the text the builder 0x1456944F0 puts into clean_status_text of c2s 0x82 before anything is found (0x149F152B8) (verified).
+pub const TCP_CLIENT_REPORT_NOTHING_FOUND: &str = "CLEAN";
 /// `tcp.frame.etx`. Source: client sends the bytes 19 74 stored at 0x149F1B074 (0x1456CA604); end of every frame in 9 sessions (verified).
 pub const TCP_FRAME_ETX: i64 = 6516;
 /// `tcp.frame.len`. Source: client writes 2 bytes of a native u16 (0x1456CA5A9); all frames in 9 sessions (verified).
@@ -331,12 +336,18 @@ pub const TCP_FRAME_TYPE_PLAIN: i64 = 1;
 pub const TCP_INVENTORY_EMPTY_SLOT_NUMBER: i64 = -1;
 /// `tcp.login.account_name_option`. Source: format string 0x149F1B1B0 (LoginType=1); 4 of 4 c2s 0x01 with LoginType=1 (prototype docs/client-login-response-shape.md line 10) (verified).
 pub const TCP_LOGIN_ACCOUNT_NAME_OPTION: &str = "MyAccountName";
+/// `tcp.login.clan_id_option`. Source: format strings 0x14A098790 (LoginType=3), 0x14A098860 (LoginType=1) and 0x14A098950 (LoginType=2) of build 2026-12-23, written with %d (docs/phase-9/re-k368-logintype-kick-url-native.md); the same three format strings in the build of prototype docs/client-login-response-shape.md lines 10-12 (verified).
+pub const TCP_LOGIN_CLAN_ID_OPTION: &str = "MyClanId";
+/// `tcp.login.duplicate_kick_login_type`. Source: format string 0x14A098790 of build 2026-12-23 (0x149F1B0E0 of build 2026-12-17) '?LoginType=3?MyUserId=%d?MyCharacterId=%d?SessionKey=%s?MyHash=%s?MySecondaryHash=%s?MyClanId=%d', the config list LoginTypesAllowingDuplicates (0x149E64F70) holds type 3, MainMenu_C KickLoginUser -> the async node LoginKickPlayer(world, MyUserId, MyCharacterId, SessionKey, MyHash, MySecondaryHash, MyClanId) (docs/phase-9/re-k368-logintype-kick-url-native.md, docs/phase-9/re-k368-loginkick-beacon-proxy-native.md, docs/phase-9/re-k367-duplicate-login-mainmenu-bp.md); in no capture (verified).
+pub const TCP_LOGIN_DUPLICATE_KICK_LOGIN_TYPE: i64 = 3;
 /// `tcp.login.first_login_character_option`. Source: format string 0x149F1B1B0; 4 of 4 c2s 0x01 with LoginType=1 (verified).
 pub const TCP_LOGIN_FIRST_LOGIN_CHARACTER_OPTION: &str = "MyCharacterId";
 /// `tcp.login.first_login_credential_option`. Source: format string 0x149F1B1B0 has no token option; SessionKey and MyCharacterId are the only values from the login API; how the official server checks them cannot be observed (observed).
 pub const TCP_LOGIN_FIRST_LOGIN_CREDENTIAL_OPTION: &str = "SessionKey";
 /// `tcp.login.first_login_type`. Source: format string 0x149F1B1B0; 4 of 4 c2s 0x01 after character selection (verified).
 pub const TCP_LOGIN_FIRST_LOGIN_TYPE: i64 = 1;
+/// `tcp.login.hash_option`. Source: format strings 0x14A098790 (LoginType=3), 0x14A098860 (LoginType=1) and 0x14A098950 (LoginType=2) of build 2026-12-23 (docs/phase-9/re-k368-logintype-kick-url-native.md); the same three format strings in the build of prototype docs/client-login-response-shape.md lines 10-12 (verified).
+pub const TCP_LOGIN_HASH_OPTION: &str = "MyHash";
 /// `tcp.login.login_type_option`. Source: format strings 0x149F1B1B0, 0x149F1B2A0 and 0x149F1B0E0 all start with it; 9 of 9 c2s 0x01 (prototype docs/client-login-response-shape.md lines 10-12) (verified).
 pub const TCP_LOGIN_LOGIN_TYPE_OPTION: &str = "LoginType";
 /// `tcp.login.refusal_rejected`. Source: form of tcp.login.refusal_teleport_wait; the official refusal of a bad credential is not captured and the Node peer closes the socket without an answer (prototype server/components/zone-tcp-server.js:2128-2132); our choice (Phase 1 Task 31) (guessed).
@@ -347,6 +358,8 @@ pub const TCP_LOGIN_REFUSAL_TELEPORT_WAIT: &str = "?ErrorMessage=Teleport Wait?R
 pub const TCP_LOGIN_RESULT_ACCEPTED: i64 = 1;
 /// `tcp.login.result_refused`. Source: 1 refused login (captures/proxy-20261206-195717, TCP client port 58002); the client handler 0x14563D400 was not decompiled (observed).
 pub const TCP_LOGIN_RESULT_REFUSED: i64 = 0;
+/// `tcp.login.secondary_hash_option`. Source: format strings 0x14A098790 (LoginType=3), 0x14A098860 (LoginType=1) and 0x14A098950 (LoginType=2) of build 2026-12-23 (docs/phase-9/re-k368-logintype-kick-url-native.md); the same three format strings in the build of prototype docs/client-login-response-shape.md lines 10-12 (verified).
+pub const TCP_LOGIN_SECONDARY_HASH_OPTION: &str = "MySecondaryHash";
 /// `tcp.login.tail_len`. Source: the 8 logins of client 17.0.0 in the official recordings of 2026-12-22: absent in 3, 4 bytes in 5 (docs/phase-4/re-c3-recordings.md section 3) (observed).
 pub const TCP_LOGIN_TAIL_LEN: i64 = 4;
 /// `tcp.login.user_id_option`. Source: format strings 0x149F1B1B0, 0x149F1B2A0 and 0x149F1B0E0; 9 of 9 c2s 0x01 (prototype docs/client-login-response-shape.md lines 10-12) (verified).

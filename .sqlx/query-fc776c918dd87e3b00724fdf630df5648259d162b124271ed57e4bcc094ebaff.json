@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name, nation FROM game.character\n             WHERE character_id = $1 AND account_id = $2 AND deleted_at IS NULL FOR NO KEY UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "nation"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "fc776c918dd87e3b00724fdf630df5648259d162b124271ed57e4bcc094ebaff"
+}

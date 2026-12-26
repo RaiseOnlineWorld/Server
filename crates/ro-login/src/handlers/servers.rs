@@ -9,22 +9,23 @@ use axum::response::{IntoResponse, Response};
 use ro_protocol::facts;
 use ro_protocol::http::{Endpoint, HttpBody, ServerListEntry, ServersResponse};
 
-use super::{authenticate, request_body, success};
+use super::{Peer, authenticate, peer_ip, request_body, success};
 use crate::error::Refusal;
 use crate::state::LoginState;
 
 pub(crate) async fn handle(
     State(state): State<LoginState>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Bytes, BytesRejection>,
 ) -> Response {
-    match request_body(Endpoint::Servers, body) {
+    let inner = state.inner();
+    match request_body(inner, Endpoint::Servers, body) {
         Ok(None | Some(HttpBody::ServersRequest(_))) => {}
         Ok(Some(_)) => return Refusal::BAD_REQUEST.into_response(),
         Err(refusal) => return refusal.into_response(),
     }
-    let inner = state.inner();
-    if let Err(refusal) = authenticate(inner, &headers).await {
+    if let Err(refusal) = authenticate(inner, &headers, peer_ip(&peer)).await {
         return refusal.into_response();
     }
     let load_level = match i32::try_from(facts::HTTP_SERVERS_LOAD_LEVEL) {

@@ -13,7 +13,7 @@
 use ro_bitstream::BitWriter;
 use ro_protocol::enums::{PlayerResHpType, ReplicationType};
 use ro_protocol::matrix::{self, Impl};
-use ro_protocol::nmt::{ActorChannelFailure, NmtMessage};
+use ro_protocol::nmt::{CloseReason, NmtMessage};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::tcp::{ActorResHpTypeUpdate, PingKeepalive};
@@ -40,7 +40,7 @@ fn bits_of(write: impl FnOnce(&mut BitWriter)) -> (Vec<u8>, usize) {
 
 fn anticheat(message: Vec<u8>) -> (Vec<u8>, usize) {
     bits_of(|w| {
-        pc::AntiCheatMessageToServerParams {
+        pc::AntiCheatMessageToClientParams {
             message: Some(message),
         }
         .encode(w)
@@ -67,12 +67,13 @@ fn every_record_is_in_the_sorted_table() {
     for r in records {
         assert_eq!(matrix::record(r.id), Some(r), "{}", r.id);
     }
-    let anticheat = matrix::rpc_record(PC, "AntiCheatMessageToServer").unwrap();
+    let anticheat = matrix::rpc_record(PC, "AntiCheatMessageToClient").unwrap();
     assert_eq!(
         anticheat.id,
-        "rpc:MMOPlayerController_C.AntiCheatMessageToServer"
+        "rpc:MMOPlayerController_C.AntiCheatMessageToClient"
     );
-    assert_eq!((anticheat.impl_state, anticheat.phase), (Impl::None, 8));
+    // K363 carried it from phase 8 on to phase 9 (K366 (5)).
+    assert_eq!((anticheat.impl_state, anticheat.phase), (Impl::None, 9));
     assert!(!anticheat.redacted, "the scan result is logged in full");
     let hardware = matrix::rpc_record(PC, "Server_SetMyMacAddressAndHardwareID").unwrap();
     assert!(
@@ -80,9 +81,7 @@ fn every_record_is_in_the_sorted_table() {
         "K120: sensitive data (hardware ids) is logged in the wire log"
     );
     assert_eq!(
-        matrix::nmt_record("ActorChannelFailure")
-            .unwrap()
-            .impl_state,
+        matrix::nmt_record("CloseReason").unwrap().impl_state,
         Impl::Stub
     );
     let auth =
@@ -98,7 +97,7 @@ fn the_anticheat_call_is_one_rpc_in_line_with_its_bytes_and_hex() {
     tap.rpc(
         Flow::In,
         PC,
-        "AntiCheatMessageToServer",
+        "AntiCheatMessageToClient",
         Some(95),
         RpcObject::Actor,
         Outcome::NotServed,
@@ -107,9 +106,9 @@ fn the_anticheat_call_is_one_rpc_in_line_with_its_bytes_and_hex() {
     );
     let line = format_event(&only_event(&rx));
     let expected = format!(
-        "[RPC-IN rec=rpc:MMOPlayerController_C.AntiCheatMessageToServer impl=none phase=8 \
+        "[RPC-IN rec=rpc:MMOPlayerController_C.AntiCheatMessageToClient impl=none phase=9 \
          peer=char:42 outcome=not_served class=MMOPlayerController_C object=actor idx=95 \
-         name=AntiCheatMessageToServer bits={bits} len={} params={{Message=ByteProperty[3]:0a0b0c}} \
+         name=AntiCheatMessageToClient bits={bits} len={} params={{Message=ByteProperty[3]:0a0b0c}} \
          hex={}]",
         data.len(),
         hex(&data)
@@ -128,7 +127,7 @@ fn a_scan_result_of_16_kib_is_logged_without_a_cut() {
     tap.rpc(
         Flow::In,
         PC,
-        "AntiCheatMessageToServer",
+        "AntiCheatMessageToClient",
         Some(95),
         RpcObject::Actor,
         Outcome::NotServed,
@@ -155,18 +154,28 @@ fn a_longer_message_is_cut_at_the_cap_with_its_full_length() {
 
 #[test]
 fn a_stub_reply_is_one_rpc_out_line() {
+    // A stub of the joined tree (Phase 7's `ClientExternalBonusInfo`): the event status map and the NFT list
+    // the two phases used before are both implemented since the 17.0.1 join. Its two members are
+    // structs, written by their `Debug` text: `None` when not sent (only an array is `absent`).
+    assert_eq!(
+        matrix::rpc_record("ModularPlayerCharacter_C", "ClientExternalBonusInfo")
+            .map(|r| r.impl_state),
+        Some(Impl::Stub),
+        "the test needs a stub reply"
+    );
     let (tap, rx) = tap();
     let (data, bits) = bits_of(|w| {
-        pc::ClinetSendNftParams {
-            new_nft_array: Some(Vec::new()),
+        pawn::ClientExternalBonusInfoParams {
+            new_king_bonus: None,
+            new_achievement_bonus: None,
         }
         .encode(w)
         .unwrap();
     });
     tap.rpc(
         Flow::Out,
-        PC,
-        "ClinetSendNft",
+        "ModularPlayerCharacter_C",
+        "ClientExternalBonusInfo",
         None,
         RpcObject::Actor,
         Outcome::Sent,
@@ -175,9 +184,10 @@ fn a_stub_reply_is_one_rpc_out_line() {
     );
     let line = format_event(&only_event(&rx));
     let expected = format!(
-        "[RPC-OUT rec=rpc:MMOPlayerController_C.ClinetSendNft impl=stub phase=8 \
-         peer=char:42 outcome=sent class=MMOPlayerController_C object=actor name=ClinetSendNft \
-         bits={bits} len={} params={{newNftArray=StructProperty[0]}} hex={}]",
+        "[RPC-OUT rec=rpc:ModularPlayerCharacter_C.ClientExternalBonusInfo impl=stub phase=7 \
+         peer=char:42 outcome=sent class=ModularPlayerCharacter_C object=actor \
+         name=ClientExternalBonusInfo bits={bits} len={} \
+         params={{NewKingBonus=None, NewAchievementBonus=None}} hex={}]",
         data.len(),
         hex(&data)
     );
@@ -185,7 +195,7 @@ fn a_stub_reply_is_one_rpc_out_line() {
 }
 
 /// K120: the death notice names players, and its OUT line still carries its parameters and hex (nothing is
-/// held back). It is not built yet (phase 8): an implemented record is not logged at all, as the event status
+/// held back). It is not built yet (phase 9 since K363, K366 (5)): an implemented record is not logged at all, as the event status
 /// map, this test's record until Phase 7 built it, is not any more.
 #[test]
 fn a_reply_that_may_name_other_players_carries_its_hex() {
@@ -215,7 +225,7 @@ fn a_reply_that_may_name_other_players_carries_its_hex() {
     let line = format_event(&only_event(&rx));
     assert!(
         line.starts_with(
-            "[RPC-OUT rec=rpc:ModularPlayerCharacter_C.ClinetDeatNotice impl=none phase=8 "
+            "[RPC-OUT rec=rpc:ModularPlayerCharacter_C.ClinetDeatNotice impl=none phase=9 "
         ),
         "{line}"
     );
@@ -246,7 +256,7 @@ fn an_implemented_record_is_not_logged() {
         bits,
     );
     assert!(!tap.wants_rpc(PC, "AuthorizeEnterGame"));
-    assert!(tap.wants_rpc(PC, "AntiCheatMessageToServer"));
+    assert!(tap.wants_rpc(PC, "AntiCheatMessageToClient"));
     assert!(rx.try_recv().is_none(), "nothing for an implemented record");
 }
 
@@ -256,7 +266,7 @@ fn the_switched_off_log_writes_nothing() {
     assert!(!dump.is_on());
     let tap = dump.tap(Peer::Character(CHARACTER));
     assert!(!tap.is_on());
-    assert!(!tap.wants_rpc(PC, "AntiCheatMessageToServer"));
+    assert!(!tap.wants_rpc(PC, "AntiCheatMessageToClient"));
     assert!(!WireTap::off().is_on());
 }
 
@@ -269,7 +279,7 @@ fn a_full_channel_drops_and_counts_without_waiting() {
         tap.rpc(
             Flow::In,
             PC,
-            "AntiCheatMessageToServer",
+            "AntiCheatMessageToClient",
             Some(95),
             RpcObject::Actor,
             Outcome::NotServed,
@@ -288,7 +298,8 @@ fn a_full_channel_drops_and_counts_without_waiting() {
 fn a_tcp_record_not_implemented_is_one_tcp_line_with_opcode_and_hex() {
     let (tap, rx) = tap();
     // Phase 3 Task 29 implemented the sit request, the last TCP stub with a sub-opcode; the stance
-    // record s2c 0x84/0x02 is not implemented (moved to phase 8 pending evidence).
+    // record s2c 0x84/0x02 is not implemented (moved to phase 8 pending evidence, carried on to
+    // phase 9 by K363, K366 (5)).
     let msg = TcpMessage::ActorResHpTypeUpdate(ActorResHpTypeUpdate {
         actor_id: 9001,
         replication_type: ReplicationType::PlayerRep,
@@ -302,7 +313,7 @@ fn a_tcp_record_not_implemented_is_one_tcp_line_with_opcode_and_hex() {
     let line = format_event(&event);
     assert!(
         line.starts_with(&format!(
-            "[TCP-OUT rec=tcp:0x84:actor_res_hp_type_update impl=none phase=8 peer=char:42 \
+            "[TCP-OUT rec=tcp:0x84:actor_res_hp_type_update impl=none phase=9 peer=char:42 \
              outcome=sent opcode=0x84 sub=0x02 len={}",
             payload.len()
         )),
@@ -316,23 +327,25 @@ fn an_nmt_stub_is_one_nmt_in_line() {
     let (tap, rx) = tap();
     tap.nmt(
         Flow::In,
-        &NmtMessage::ActorChannelFailure(ActorChannelFailure { channel_index: 9 }),
+        &NmtMessage::CloseReason(CloseReason {
+            reason: FString::new("x"),
+        }),
         Outcome::Handled,
     );
     let line = format_event(&only_event(&rx));
     assert!(
         line.starts_with(
-            "[NMT-IN rec=nmt:ActorChannelFailure impl=stub phase=8 peer=char:42 outcome=handled \
+            "[NMT-IN rec=nmt:CloseReason impl=stub phase=8 peer=char:42 outcome=handled \
              index="
         ),
         "{line}"
     );
-    assert!(line.contains(" name=ActorChannelFailure "), "{line}");
+    assert!(line.contains(" name=CloseReason "), "{line}");
     assert!(line.contains(" hex="), "{line}");
 }
 
 #[test]
-fn a_hardware_report_line_is_logged_in_full() {
+fn a_served_hardware_report_is_not_written() {
     const MAC: &str = "0123456789ABCDEF0123456789ABCDEF";
     const HWID: &str = "DEADBEEF-1234-5678-9ABC-DEF012345678";
     let (tap, rx) = tap();
@@ -354,11 +367,9 @@ fn a_hardware_report_line_is_logged_in_full() {
         &data,
         bits,
     );
-    let line = format_event(&only_event(&rx));
-    // K120: `sensitive` data is written in the development wire log.
-    assert!(!line.contains(" redacted=true"), "{line}");
-    assert!(line.contains(&format!(" len={}", data.len())), "{line}");
-    assert!(line.ends_with(&format!(" hex={}]", hex(&data))), "{line}");
+    // K120 writes `sensitive` data of an unserved request in full. This one is served since Phase 8 Task 20,
+    // so the ids stand in no log at all.
+    assert!(rx.try_recv().is_none());
 }
 
 /// Every record with a `secret` field, of the byte carriers: its line never carries raw bytes,
@@ -613,10 +624,10 @@ fn the_suppressed_line_names_the_record_and_the_count() {
     assert_eq!(
         format_suppressed(
             &Peer::Character(CHARACTER),
-            "rpc:MMOPlayerController_C.AntiCheatMessageToServer",
+            "rpc:MMOPlayerController_C.AntiCheatMessageToClient",
             5
         ),
-        "[WIRE-SUPPRESSED rec=rpc:MMOPlayerController_C.AntiCheatMessageToServer peer=char:42 count=5]"
+        "[WIRE-SUPPRESSED rec=rpc:MMOPlayerController_C.AntiCheatMessageToClient peer=char:42 count=5]"
     );
 }
 
@@ -718,7 +729,7 @@ fn the_documented_example_lines_are_exact() {
     tap.rpc(
         Flow::In,
         PC,
-        "AntiCheatMessageToServer",
+        "AntiCheatMessageToClient",
         Some(95),
         RpcObject::Actor,
         Outcome::NotServed,
@@ -727,16 +738,23 @@ fn the_documented_example_lines_are_exact() {
     );
     assert_eq!(
         format_event(&only_event(&rx)),
-        "[RPC-IN rec=rpc:MMOPlayerController_C.AntiCheatMessageToServer impl=none phase=8 \
+        "[RPC-IN rec=rpc:MMOPlayerController_C.AntiCheatMessageToClient impl=none phase=9 \
          peer=char:42 outcome=not_served class=MMOPlayerController_C object=actor idx=95 \
-         name=AntiCheatMessageToServer bits=49 len=7 params={Message=ByteProperty[4]:deadbeef} \
+         name=AntiCheatMessageToClient bits=49 len=7 params={Message=ByteProperty[4]:deadbeef} \
          hex=0900bc5b7ddf01]"
     );
-    // The server writes RPCs with the engine's send rules: an empty array is not sent.
+    // The server writes RPCs with the engine's send rules: an empty array is not sent. The race
+    // ranking (phase 7, not built) is a reply with one array; the event status map this line
+    // showed before is implemented since the 17.0.1 join and is not logged any more.
+    assert_eq!(
+        matrix::rpc_record("MMOPlayerState_C", "ClientUpdateRaceRank").map(|r| r.impl_state),
+        Some(Impl::None),
+        "the example needs a reply that is not implemented"
+    );
     tap.rpc(
         Flow::Out,
-        PC,
-        "ClinetSendNft",
+        "MMOPlayerState_C",
+        "ClientUpdateRaceRank",
         Some(129),
         RpcObject::Actor,
         Outcome::Sent,
@@ -745,9 +763,9 @@ fn the_documented_example_lines_are_exact() {
     );
     assert_eq!(
         format_event(&only_event(&rx)),
-        "[RPC-OUT rec=rpc:MMOPlayerController_C.ClinetSendNft impl=stub phase=8 \
-         peer=char:42 outcome=sent class=MMOPlayerController_C object=actor idx=129 \
-         name=ClinetSendNft bits=1 len=1 params={newNftArray=absent} hex=00]"
+        "[RPC-OUT rec=rpc:MMOPlayerState_C.ClientUpdateRaceRank impl=none phase=7 \
+         peer=char:42 outcome=sent class=MMOPlayerState_C object=actor idx=129 \
+         name=ClientUpdateRaceRank bits=1 len=1 params={PlayersRankTablosu=absent} hex=00]"
     );
 }
 
@@ -883,7 +901,7 @@ fn unknown_records_have_their_own_throttle_keys() {
     assert_eq!(sub.throttle_key(), "?:sub:Thing:0x00000010");
     assert_eq!(sio("a").throttle_key(), "?:sio:clan.a");
     assert_ne!(sio("a").throttle_key(), sio("b").throttle_key());
-    let known = matrix::rpc_record(PC, "AntiCheatMessageToServer").unwrap();
+    let known = matrix::rpc_record(PC, "AntiCheatMessageToClient").unwrap();
     let mut with_record = sio("a");
     with_record.entry = Some(known);
     assert_eq!(with_record.throttle_key(), known.id);
@@ -1165,6 +1183,70 @@ fn a_refused_frame_is_not_written_while_the_log_is_off() {
     WireTap::off().tcp_refused(&[0x05, 0x03]);
     assert!(rx.try_recv().is_none());
     live.tcp_refused(&[0x05, 0x03]);
+    assert!(
+        rx.try_recv().is_some(),
+        "control: the switched-on tap writes it"
+    );
+}
+
+/// G-Q-64: a received control message that did not decode is one NMT-IN line, `refused`, with
+/// its bytes; a known index names its record, an index outside the catalog none.
+#[test]
+fn a_control_message_that_did_not_decode_is_written_refused_with_its_bytes() {
+    let (tap, rx) = tap();
+    // NMT_DestructionInfo (22) has no codec.
+    tap.nmt_refused(16, &[22, 0xab]);
+    let line = format_event(&only_event(&rx));
+    assert!(
+        line.starts_with(
+            "[NMT-IN rec=nmt:DestructionInfo impl=none phase=8 peer=char:42 outcome=refused \
+             index=22 name=DestructionInfo bits=16 len=2 decode_error="
+        ),
+        "{line}"
+    );
+    assert!(line.ends_with(" hex=16ab]"), "{line}");
+    // An index outside the catalog has no record, so its line holds no decoding (as every carrier: the
+    // parameters and their decode error are written only for a known record), only its bytes.
+    tap.nmt_refused(8, &[0xff]);
+    let line = format_event(&only_event(&rx));
+    assert_eq!(
+        line,
+        "[NMT-IN rec=? impl=unknown phase=? peer=char:42 outcome=refused index=255 name=? \
+         bits=8 len=1 hex=ff]"
+    );
+    tap.nmt_refused(0, &[]);
+    assert!(rx.try_recv().is_none(), "no bits, no line");
+}
+
+/// R-SEC-1: a refused NMT_Login (it carries the GuidHash) never carries its bytes.
+#[test]
+fn a_refused_control_message_of_a_secret_record_never_carries_its_bytes() {
+    let (tap, rx) = tap();
+    // NMT_Login (5) with a truncated parameter block.
+    tap.nmt_refused(40, &[5, 0xde, 0xad, 0xbe, 0xef]);
+    let line = format_event(&only_event(&rx));
+    assert!(
+        line.starts_with(
+            "[NMT-IN rec=nmt:Login impl=implemented phase=1 peer=char:42 outcome=refused \
+             redacted=true index=5 name=Login bits=40 len=5"
+        ),
+        "{line}"
+    );
+    assert!(
+        !line.contains("hex=") && !line.contains("deadbeef"),
+        "{line}"
+    );
+}
+
+#[test]
+fn a_refused_control_message_is_not_written_while_the_log_is_off() {
+    let (live, rx) = tap();
+    WireDump::off()
+        .tap(Peer::Character(CHARACTER))
+        .nmt_refused(8, &[22]);
+    WireTap::off().nmt_refused(8, &[22]);
+    assert!(rx.try_recv().is_none());
+    live.nmt_refused(8, &[22]);
     assert!(
         rx.try_recv().is_some(),
         "control: the switched-on tap writes it"

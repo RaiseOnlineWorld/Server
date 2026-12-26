@@ -14,6 +14,9 @@
 //! current link has not seen it gets the roster as soon as the join is written, and only from then on
 //! the single changes. An invite waits for the join the same way.
 //!
+//! Beside this file: the damage meter (`party/meter.rs`), the skill depot of the party list
+//! (`party/depot.rs`) and the party target (`party/target.rs`).
+//!
 //! The party pass (`party/pass.rs`) runs once at the end of apply and sends what became due: the question of an
 //! entered player, a member's new facts, its health and mana (to the members here at once, to World at
 //! most once per [`PartyRules::vitals_interval`]).
@@ -36,13 +39,14 @@ use crate::unit::{PlayerId, UnitRef};
 use crate::violation::{Severity, ViolationKind};
 use crate::zone::UdpLinkId;
 
+mod depot;
+mod meter;
 mod pass;
+mod target;
 
 /// The party requests of one client that one [`REQUEST_WINDOW`] serves (`guessed`, our bound): World's
 /// queue carries the logins too.
 const REQUESTS_PER_WINDOW: u32 = 10;
-/// The low half of an IRep, the part c2s 0x27/0x31 carries.
-const LOW_32_BITS: i64 = 0xFFFF_FFFF;
 /// See [`REQUESTS_PER_WINDOW`].
 const REQUEST_WINDOW: Duration = Duration::from_secs(1);
 
@@ -185,43 +189,6 @@ impl Instance {
             character_id = character.0,
             "group search asked: its answer is not settled, nothing is served"
         );
-    }
-
-    /// c2s 0x27/0x31 of the player `id`: when a monster it sees has an IRep whose low 32 bits are `target_id`,
-    /// the party's members here, the player among them, hear it verbatim as s2c 0x27/0x31 (RE batch 17). The
-    /// frame's registry is taken as AIRep, the monsters (`guessed`): a player's pawn, an id no monster in view
-    /// has, or a player in no party is refused with a log line. Counted with the party requests.
-    fn party_target(&mut self, id: PlayerId, target_id: i32) {
-        let now = self.tick_at;
-        let Some(character) = self.players.get(id).map(|placed| placed.player.character) else {
-            return;
-        };
-        if self.parties.count_request(character, now) > REQUESTS_PER_WINDOW {
-            return;
-        }
-        if self.parties.view_of(character).is_none() {
-            tracing::debug!(character_id = character.0, "party target without a party");
-            return;
-        }
-        let wanted = u32::from_ne_bytes(target_id.to_ne_bytes());
-        let low = |irep: i64| u32::try_from(irep & LOW_32_BITS).ok();
-        let seen = self
-            .npcs
-            .iter()
-            .filter(|(_, npc)| low(npc.actor_id.irep()) == Some(wanted))
-            .any(|(key, _)| self.observers_of(UnitRef::Npc(key)).contains(&id));
-        if !seen {
-            tracing::debug!(
-                character_id = character.0,
-                target_id,
-                "party target that names no monster in view"
-            );
-            return;
-        }
-        let record = TcpMessage::PartyTargetSet(ro_protocol::tcp::PartyTargetSet { target_id });
-        for member in self.party_members_here(character) {
-            self.queue_tcp(member, record.clone());
-        }
     }
 
     fn party_request(&mut self, id: PlayerId, request: PartyRequest) {
@@ -493,123 +460,6 @@ impl Instance {
         };
         for member in self.party_members_here(character) {
             self.queue_party_calls(member, vec![call.clone()]);
-        }
-    }
-
-    /// The buff of `magic` landed on the player `id`: in a party, its icon comes to the party list of the
-    /// player and of the members here (`Client_SyncPartySkillDepot`, Phase 6 Task 7; the members elsewhere
-    /// are not told, `guessed`).
-    pub(super) fn party_icon_on(&mut self, id: PlayerId, magic: ro_content::MagicId) {
-        let Some(player_id) = self
-            .players
-            .get(id)
-            .and_then(|placed| i32::try_from(placed.player.character.0).ok())
-        else {
-            return;
-        };
-        self.tell_party_call(id, &wire::depot(player_id, magic.0, false));
-    }
-
-    /// The running buffs of each member of `view` here, for the party list of a client that is shown the
-    /// whole party (`Client_SyncAllPartySkillDepot`, one call per member that has one).
-    pub(super) fn depots_of(&self, view: &PartyView) -> Vec<PartyCall> {
-        view.members
-            .iter()
-            .filter_map(|member| {
-                let placed = self
-                    .player_id(member.character)
-                    .and_then(|id| self.players.get(id))?;
-                let skills: Vec<i32> = placed.player.unit.buffs.iter().map(|b| b.magic.0).collect();
-                (!skills.is_empty()).then(|| wire::depot_all(member.player_id, skills))
-            })
-            .collect()
-    }
-
-    /// The wall clock.
-    fn meter_time(&self) -> jiff::Timestamp {
-        jiff::Timestamp::from_millisecond(self.clock.unix_millis())
-            .unwrap_or(jiff::Timestamp::UNIX_EPOCH)
-    }
-
-    /// The meter counts exactly the party members here from now on.
-    fn keep_meter(&mut self) {
-        let at = self.meter_time();
-        let members: BTreeSet<CharacterId> = self
-            .parties
-            .members
-            .keys()
-            .copied()
-            .filter(|character| self.player_id(*character).is_some())
-            .collect();
-        self.parties.meter.keep(&members, at);
-    }
-
-    /// Apply phase: `from` did `applied` damage to `to` (HP before less HP after), and killed it when `kills`
-    /// (Phase 6 Task 9): the meter counts a player in a party; a damage to itself is not counted.
-    pub(super) fn meter_hit(
-        &mut self,
-        from: Option<UnitRef>,
-        to: UnitRef,
-        applied: i32,
-        kills: bool,
-    ) {
-        use crate::party::meter::Side;
-        let at = self.meter_time();
-        let side = |unit: UnitRef| match unit {
-            UnitRef::Player(_) => Side::Player,
-            _ => Side::Monster,
-        };
-        let character = |unit: Option<UnitRef>| match unit {
-            Some(UnitRef::Player(id)) => self.players.get(id).map(|p| p.player.character),
-            _ => None,
-        };
-        let (attacker, victim) = (character(from.filter(|f| *f != to)), character(Some(to)));
-        if let Some(attacker) = attacker {
-            self.parties.meter.record(attacker, None, applied, at);
-            if kills {
-                self.parties.meter.killed(attacker, side(to));
-            }
-        }
-        if kills
-            && let Some(victim) = victim
-            && let Some(killer) = from.filter(|f| *f != to)
-        {
-            self.parties.meter.died(victim, side(killer));
-        }
-    }
-
-    /// A request of the meter window of the player `id` (Phase 6 Task 9): the answer, at most one a second,
-    /// goes to the player alone; a reset by the leader starts the whole party's counts again, by another
-    /// member only its own (`guessed`). A player in no party gets nothing.
-    pub(super) fn on_meter_request(
-        &mut self,
-        id: PlayerId,
-        request: crate::party::meter::MeterRequest,
-    ) {
-        use crate::party::meter::{MeterRequest, sync};
-        let now = self.tick_at;
-        let at = self.meter_time();
-        let Some((character, zone)) = self
-            .players
-            .get(id)
-            .map(|placed| (placed.player.character, placed.player.server_zone))
-        else {
-            return;
-        };
-        let Some(view) = self.parties.view_of(character).cloned() else {
-            return;
-        };
-        self.keep_meter();
-        match request {
-            MeterRequest::Reset => self.parties.meter.reset_by(character, &view, at),
-            MeterRequest::Get => {
-                if !self.parties.meter.answers(character, now) {
-                    return;
-                }
-                let shown = self.parties.meter.snapshot(&view, at);
-                let call = PartyCall::Meter(Box::new(sync(&shown, at, zone)));
-                self.queue_party_calls(id, vec![call]);
-            }
         }
     }
 

@@ -7,12 +7,12 @@
 [[rpc]]
 class = "MMOOnlineBeaconClientServer"
 name = "ClientGetUserInfo"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfo (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, UserInfo StructProperty BeaconRegisterUser); peer UE5CEDumper read of the parameter structs and Ghidra (the reply of Server_GmGetUserInfo through the portal), docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5: a server-to-portal beacon call, not the GM client's reply); Phase 2 Task 16b"
+source = "dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfo (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, UserInfo StructProperty BeaconRegisterUser); peer UE5CEDumper read of the parameter structs and Ghidra (the reply of Server_GmGetUserInfo through the portal), docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5: a server-to-portal beacon call, not the GM client's reply); Phase 2 Task 16b. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -41,12 +41,12 @@ meaning = "the record of the user found: zone, character name and id, session in
 [[rpc]]
 class = "MMOOnlineBeaconClientServer"
 name = "ClientGetUserInfoFailed"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfoFailed (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, Name StrProperty); docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5); Phase 2 Task 16b"
+source = "dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfoFailed (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, Name StrProperty); docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5); Phase 2 Task 16b. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]

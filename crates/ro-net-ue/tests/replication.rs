@@ -486,6 +486,66 @@ fn new_actor_and_spawn_info_have_the_engine_form() {
     );
 }
 
+/// G-Q-40: a writer that fails after it recorded references takes them back (`or_rollback`), so
+/// a failed write leaves no export behind and writes no bits.
+#[test]
+fn a_new_actor_whose_level_is_unknown_takes_back_its_references() {
+    let mut cache = NetGuidCache::new();
+    let archetype = cache
+        .assign_static(
+            &ObjectPath::package(
+                "/Game/MMO/Blueprints/ModularPlayerCharacter",
+                Load::Loadable,
+            )
+            .child(
+                "Default__ModularPlayerCharacter_C",
+                Load::Loadable,
+                NetworkChecksum::Class(&udp::MODULAR_PLAYER_CHARACTER_C),
+            ),
+        )
+        .unwrap();
+    let level = cache
+        .assign_static(
+            &ObjectPath::package("/Game/Maps/Dorion/L_Dorion", Load::NoLoad).child(
+                "L_Dorion",
+                Load::NoLoad,
+                NetworkChecksum::NoReplicatedProperties,
+            ),
+        )
+        .unwrap();
+    let pawn = cache.assign_dynamic().unwrap();
+    // A NetGUID the cache never assigned: the third reference of the write.
+    let unknown = NetGuid(level.0 + 1000);
+    assert!(cache.lookup(unknown).is_none());
+    let actor = |level| NewActor {
+        actor: pawn,
+        spawn: Some(SpawnInfo::from_transform(
+            archetype,
+            level,
+            [0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0],
+            [1.0, 1.0, 1.0],
+            [0.0, 0.0, 0.0],
+        )),
+    };
+    let mut ctx = PackageMapContext::new(&cache);
+    // Vacuum guard: the same write with a known level records its three references.
+    write_new_actor(&actor(level), &mut ctx, &mut BitWriter::new()).unwrap();
+    assert_eq!(ctx.references(), &[pawn, archetype, level]);
+
+    let mut ctx = PackageMapContext::new(&cache);
+    let mut w = BitWriter::new();
+    assert_eq!(
+        write_new_actor(&actor(unknown), &mut ctx, &mut w),
+        Err(EncodeError::Inconsistent {
+            field: "SerializeNewActor.Level"
+        })
+    );
+    assert_eq!(w.num_bits(), 0);
+    assert!(ctx.references().is_empty(), "{:?}", ctx.references());
+    assert!(ctx.occurrences().is_empty(), "{:?}", ctx.occurrences());
+}
+
 #[test]
 fn rpc_fields_have_the_engine_form() {
     let mut cache = NetGuidCache::new();

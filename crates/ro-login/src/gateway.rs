@@ -61,6 +61,25 @@ pub trait WorldGateway: Send + Sync + 'static {
         account: &AccountRow,
     ) -> impl Future<Output = Result<SessionKey, GatewayError>> + Send;
 
+    /// [`Self::open_session`] of a login from `from` (P9-288): World binds the session of a GM to that
+    /// address, so its key is worth nothing elsewhere. A gateway without the binding opens the session alone.
+    fn open_session_from(
+        &self,
+        account: &AccountRow,
+        from: IpAddr,
+    ) -> impl Future<Output = Result<SessionKey, GatewayError>> + Send {
+        let _ = from;
+        self.open_session(account)
+    }
+
+    /// The login of `account` from `from` went through: it is written in the account's history with its
+    /// shortened address (K300 (3)). The login does not wait for the write; a gateway without a history
+    /// writes nothing.
+    fn logged_in(&self, account: AccountId, from: IpAddr) -> impl Future<Output = ()> + Send {
+        let _ = (account, from);
+        async {}
+    }
+
     /// The account of a live session: every request after `/login` is checked with it. The session
     /// token is signed with this process's key (K123), but the session may have ended since (logout,
     /// a newer login, its lifetime), which only World knows.
@@ -68,6 +87,18 @@ pub trait WorldGateway: Send + Sync + 'static {
         &self,
         session: &SessionKey,
     ) -> impl Future<Output = Result<AccountId, GatewayError>> + Send;
+
+    /// [`Self::session`] of a request from `from` (P9-288): the session of a GM is refused like an ended
+    /// one when the request comes from another address than its login. A gateway without the binding checks
+    /// the session alone.
+    fn session_from(
+        &self,
+        session: &SessionKey,
+        from: IpAddr,
+    ) -> impl Future<Output = Result<AccountId, GatewayError>> + Send {
+        let _ = from;
+        self.session(session)
+    }
 
     /// Selects a character for the game (`/select-character`, Task 28).
     fn select(

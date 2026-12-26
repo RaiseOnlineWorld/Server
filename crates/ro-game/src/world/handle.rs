@@ -3,14 +3,17 @@
 //! awaits World's answer, so it is called outside any instance tick (R-ARCH-1).
 
 use super::channels::{ChannelKey, ChannelOpen};
+use super::join::DuplicateLogin;
 use super::overview::{InstancePlace, PeerCharacter, SessionCharacter, WorldOverview};
 use super::party::PartyReply;
 use super::room::{RoomEntrant, RoomOpen, RoomRefusal, RoomRoll, RoomView};
 use super::routing::{EndpointId, Selection};
-use super::session::SessionAccount;
+use super::session::{ClaimedIdentity, SessionAccount};
+use super::session_home::SessionDoor;
 use super::transfer::TransferRequest;
 use super::{
-    AdmissionId, LeaveReport, PresenceUpdate, SaveCommitted, TcpAdmission, UdpAdmission, WorldError,
+    AdmissionId, LeaveNote, LeaveReport, PresenceUpdate, SaveCommitted, SessionEnded, TcpAdmission,
+    UdpAdmission, WorldError,
 };
 use crate::instance::{InstanceHandle, InstanceId};
 use crate::moderation::punishment::Punishments;
@@ -21,7 +24,7 @@ use ro_util::{AccountId, CharacterId};
 use std::net::IpAddr;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::{broadcast, mpsc, oneshot};
+use tokio::sync::{Semaphore, broadcast, mpsc, oneshot};
 
 type Reply<T> = oneshot::Sender<Result<T, WorldError>>;
 
@@ -37,6 +40,13 @@ pub(super) enum Request {
     },
     CloseChannel {
         key: ChannelKey,
+        reply: Reply<()>,
+    },
+    ManageChannels {
+        pools: crate::channel_load::ChannelPools,
+        reply: Reply<()>,
+    },
+    ReviewChannels {
         reply: Reply<()>,
     },
     /// Phase 7 Task 4a: a running room.
@@ -75,10 +85,16 @@ pub(super) enum Request {
     },
     OpenSession {
         account: SessionAccount,
+        /// The address of the login, when the caller knows it (P9-288).
+        from: Option<IpAddr>,
         reply: Reply<SessionKey>,
     },
     Session {
         key: SessionKey,
+        /// The address of the request, when the caller knows it (P9-288).
+        from: Option<IpAddr>,
+        /// Where the key was presented (the `kind` of a refusal from elsewhere).
+        door: SessionDoor,
         reply: Reply<SessionAccount>,
     },
     Select {
@@ -91,12 +107,18 @@ pub(super) enum Request {
         endpoint: EndpointId,
         key: SessionKey,
         character: CharacterId,
+        claimed: Option<ClaimedIdentity>,
         peer: Option<IpAddr>,
+        /// `LoginType=1` replaces a stay of the account in the game, `LoginType=3` kicks it.
+        duplicate: DuplicateLogin,
         reply: Reply<TcpAdmission>,
     },
     ResolveUdp {
         endpoint: EndpointId,
         guid_hash: GuidHash,
+        claimed: Option<ClaimedIdentity>,
+        /// The source address of the login datagram, when the caller knows it (K309 (6)).
+        from: Option<IpAddr>,
         reply: Reply<UdpAdmission>,
     },
     /// A zone TCP login with `LoginType=2` (Phase 2 Task 27).
@@ -105,6 +127,7 @@ pub(super) enum Request {
         key: SessionKey,
         hash: TeleportHash,
         character: CharacterId,
+        claimed: Option<ClaimedIdentity>,
         peer: Option<IpAddr>,
         reply: Reply<TcpAdmission>,
     },
@@ -115,8 +138,22 @@ pub(super) enum Request {
     Logout {
         key: SessionKey,
     },
+    /// The account's password was changed (Phase 8 Task 12).
+    EndAccount {
+        account: AccountId,
+        reply: Reply<()>,
+    },
+    /// The account's newer login asks for the end of its stay in the game (K365).
+    KickAccountCharacter {
+        account: AccountId,
+        reply: Reply<Option<CharacterId>>,
+    },
     SessionCharacter {
         key: SessionKey,
+        /// The address of the side service's client, when the caller knows it (K309 (6)).
+        from: Option<IpAddr>,
+        /// Where the key was presented (the `kind` of a refusal from elsewhere).
+        door: SessionDoor,
         reply: Reply<Option<SessionCharacter>>,
     },
     Overview {
@@ -158,6 +195,9 @@ pub(super) enum Request {
     Instances {
         reply: Reply<Vec<InstanceHandle>>,
     },
+    ChannelLoads {
+        reply: Reply<Vec<super::ChannelLoad>>,
+    },
     Places {
         reply: Reply<Vec<InstancePlace>>,
     },
@@ -168,6 +208,44 @@ pub(super) enum Request {
         from: InstanceId,
         /// The capped drop.
         increment: crate::loot::DropLimitIncrement,
+    },
+    /// An account did a forbidden thing (Phase 8 Task 19); no reply.
+    Cause {
+        from: InstanceId,
+        cause: crate::violation_policy::Signature,
+        account: AccountId,
+    },
+    /// A violation a side service saw (P9-288); no reply.
+    SideViolation {
+        character: CharacterId,
+        violation: crate::violation::Violation,
+    },
+    /// The ledgers of accounts from before the start.
+    RestoreLedgers {
+        ledgers: Vec<(AccountId, crate::violation_policy::Ledger)>,
+        reply: Reply<()>,
+    },
+    HeldCharacters {
+        reply: Reply<Vec<CharacterId>>,
+    },
+    ReleaseCharacter {
+        character: CharacterId,
+        reply: Reply<bool>,
+    },
+    /// A full GM's ban or its end goes to every open instance (K377 (2)).
+    BanNotice {
+        notice: crate::gm::BanNotice,
+        reply: Reply<usize>,
+    },
+    /// The developer test shop opens or closes everywhere (Phase 8 Task 21).
+    TestShop {
+        is_open: bool,
+        reply: Reply<usize>,
+    },
+    /// A database outage closes travel, or its end opens it (Phase 8 Task 11, G-P8-29).
+    CloseTravel {
+        closed: Option<super::TravelClosed>,
+        reply: Reply<()>,
     },
     /// A character service changed what World knows of a player in the game (Phase 4 Task 34).
     PlayerChanged(super::PlayerChanged),
@@ -204,26 +282,55 @@ pub struct WorldHandle {
     tx: mpsc::Sender<WorldRequest>,
     /// Leave reports: unbounded, so a report is never lost and can be sent without awaiting
     /// (from a drop guard or a persistence callback). At most one report per admission.
-    leaves: mpsc::UnboundedSender<LeaveReport>,
+    leaves: mpsc::UnboundedSender<LeaveNote>,
     /// World's presence announcements (Task 30); a handle only subscribes.
     presence: broadcast::Sender<PresenceUpdate>,
+    /// The login sessions World ended against the player's will (Phase 8 Task 19); a handle only subscribes.
+    session_ends: broadcast::Sender<SessionEnded>,
+    /// The session lookups that may be in the queue at once ([`Self::look_up`]).
+    lookups: Arc<Semaphore>,
     /// World's party changes for the services (Phase 5 Task 7); a handle only subscribes.
     parties: broadcast::Sender<PartyUpdate>,
 }
 
+/// The part of World's queue the session lookups may take. Guessed.
+const LOOKUP_PART: usize = 8;
+
 impl WorldHandle {
     pub(super) fn new(
         tx: mpsc::Sender<WorldRequest>,
-        leaves: mpsc::UnboundedSender<LeaveReport>,
+        leaves: mpsc::UnboundedSender<LeaveNote>,
         presence: broadcast::Sender<PresenceUpdate>,
         parties: broadcast::Sender<PartyUpdate>,
     ) -> Self {
+        let lookups = (tx.max_capacity() / LOOKUP_PART).max(1);
+        // World's own channel replaces it ([`Self::with_session_ends`]); a handle without one announces nothing.
+        let (session_ends, _) = broadcast::channel(1);
         Self {
             tx,
             leaves,
             presence,
+            session_ends,
+            lookups: Arc::new(Semaphore::new(lookups)),
             parties,
         }
+    }
+
+    /// This handle, whose subscribers hear the session ends World announces on `session_ends`.
+    pub(super) fn with_session_ends(
+        mut self,
+        session_ends: broadcast::Sender<SessionEnded>,
+    ) -> Self {
+        self.session_ends = session_ends;
+        self
+    }
+
+    /// A subscription to the login sessions World ends from now on against the player's will (Phase 8 Task
+    /// 19): a kick, a changed password, a GM's key from another address, a ban. The server wiring closes
+    /// each one's side-service sockets ([`SessionEnded`]). A subscriber that falls more than the World queue
+    /// capacity behind gets `RecvError::Lagged`: the sockets of the ends it lost stay open.
+    pub fn subscribe_session_ends(&self) -> broadcast::Receiver<SessionEnded> {
+        self.session_ends.subscribe()
     }
 
     /// A subscription to World's presence updates from now on (Phase 2 Task 30): every admission
@@ -287,10 +394,25 @@ impl WorldHandle {
             .map_err(|_| WorldError::Closed)
     }
 
-    async fn ask<T>(&self, request: impl FnOnce(Reply<T>) -> Request) -> Result<T, WorldError> {
+    pub(super) async fn ask<T>(
+        &self,
+        request: impl FnOnce(Reply<T>) -> Request,
+    ) -> Result<T, WorldError> {
         let (reply, answer) = oneshot::channel();
         self.send(request(reply)).await?;
         answer.await.map_err(|_| WorldError::Closed)?
+    }
+
+    /// [`Self::ask`] for the lookups a stranger can cause by naming a session: a shop page, a clan or chat
+    /// socket, a token of the login API. They may take an eighth of the queue; the next one waits here,
+    /// so that however many there are, the logins and leaves of the players find room (Phase 8 Task 4).
+    async fn look_up<T>(&self, request: impl FnOnce(Reply<T>) -> Request) -> Result<T, WorldError> {
+        let _place = self
+            .lookups
+            .acquire()
+            .await
+            .map_err(|_| WorldError::Closed)?;
+        self.ask(request).await
     }
 
     /// Opens a channel: registers its running instance with the channel's number, endpoint and
@@ -307,6 +429,24 @@ impl WorldHandle {
     /// its owner stops it.
     pub async fn close_channel(&self, key: ChannelKey) -> Result<(), WorldError> {
         self.ask(|reply| Request::CloseChannel { key, reply }).await
+    }
+
+    /// From now on World opens and closes the channels of `pools`' zones by load (Phase 8 Task 25,
+    /// [`crate::channel_load`]): the next channel of a zone's pool is started when every open one is at
+    /// its limit, and one that stayed empty long enough closes, never the first. A zone without an open
+    /// channel opens its first one at once. Zones not in `pools` keep their channels as they are.
+    pub async fn manage_channels(
+        &self,
+        pools: crate::channel_load::ChannelPools,
+    ) -> Result<(), WorldError> {
+        self.ask(|reply| Request::ManageChannels { pools, reply })
+            .await
+    }
+
+    /// Makes World look at the load of the managed zones now
+    /// ([`crate::channel_load::spawn_channel_review`]); it does after every other message too.
+    pub async fn review_channels(&self) -> Result<(), WorldError> {
+        self.ask(|reply| Request::ReviewChannels { reply }).await
     }
 
     /// Registers a running room (Phase 7 Task 4a, [`super::room`]).
@@ -400,8 +540,9 @@ impl WorldHandle {
         self.ask(|reply| Request::SweepRooms { reply }).await
     }
 
-    /// The server stops: no room opens and nobody enters one any more. Returns the instances of the open
-    /// rooms, which the caller stops with the others.
+    /// The server stops: no room opens and nobody enters one any more, and no channel opens or closes by
+    /// load (Phase 8 Task 25). Returns the instances of the open rooms and of the open channels opened by
+    /// load, which the caller stops with the others.
     ///
     /// # Errors
     /// [`WorldError::Closed`].
@@ -420,8 +561,28 @@ impl WorldHandle {
     /// Opens the login session of an account (`/login`) and returns its new session key. A session
     /// the account already has ends: its key and its zone ticket are dead from now on.
     pub async fn open_session(&self, account: SessionAccount) -> Result<SessionKey, WorldError> {
-        self.ask(|reply| Request::OpenSession { account, reply })
-            .await
+        self.ask(|reply| Request::OpenSession {
+            account,
+            from: None,
+            reply,
+        })
+        .await
+    }
+
+    /// [`Self::open_session`] of a login from `from` (P9-288): the session of a GM, full or limited, is
+    /// bound to that address, and its key is refused from any other as a key that is not live
+    /// (`world/session_home.rs`).
+    pub async fn open_session_from(
+        &self,
+        account: SessionAccount,
+        from: IpAddr,
+    ) -> Result<SessionKey, WorldError> {
+        self.ask(|reply| Request::OpenSession {
+            account,
+            from: Some(from),
+            reply,
+        })
+        .await
     }
 
     /// The account of a live login session (the login API's check of the session a request
@@ -432,7 +593,43 @@ impl WorldHandle {
         session: &SessionKey,
     ) -> Result<SessionAccount, WorldError> {
         let key = session.clone();
-        self.ask(|reply| Request::Session { key, reply }).await
+        self.look_up(|reply| Request::Session {
+            key,
+            from: None,
+            door: SessionDoor::LoginApi,
+            reply,
+        })
+        .await
+    }
+
+    /// [`Self::session_account`] of a request from `from` (P9-288): the session of a GM is
+    /// `CredentialRejected` from another address than its login's.
+    pub async fn session_account_from(
+        &self,
+        session: &SessionKey,
+        from: IpAddr,
+    ) -> Result<SessionAccount, WorldError> {
+        self.session_account_at(session, from, SessionDoor::LoginApi)
+            .await
+    }
+
+    /// [`Self::session_account_from`] of a request at `door` (K309 (6)): the web shop asks with
+    /// [`SessionDoor::WebShop`]. A GM's key from another address than its login's is `CredentialRejected`
+    /// and ends the GM's session.
+    pub async fn session_account_at(
+        &self,
+        session: &SessionKey,
+        from: IpAddr,
+        door: SessionDoor,
+    ) -> Result<SessionAccount, WorldError> {
+        let key = session.clone();
+        self.look_up(|reply| Request::Session {
+            key,
+            from: Some(from),
+            door,
+            reply,
+        })
+        .await
     }
 
     /// Selects a character for the game (`/select-character`): checks the session and the owner,
@@ -482,12 +679,81 @@ impl WorldHandle {
         character: CharacterId,
         peer: Option<IpAddr>,
     ) -> Result<TcpAdmission, WorldError> {
+        self.resolve_tcp(
+            endpoint,
+            session_key,
+            character,
+            None,
+            peer,
+            DuplicateLogin::Replace,
+        )
+        .await
+    }
+
+    /// [`Self::resolve_tcp_login_from`] of a client that says who it is: what the zone endpoint calls.
+    /// [`WorldError::IdentityMismatch`] when `claimed` is not the ticket's account; the ticket then
+    /// stays usable and a player of the account stays in the game.
+    pub async fn resolve_tcp_login_as(
+        &self,
+        endpoint: EndpointId,
+        session_key: &str,
+        character: CharacterId,
+        claimed: ClaimedIdentity,
+        peer: Option<IpAddr>,
+    ) -> Result<TcpAdmission, WorldError> {
+        self.resolve_tcp(
+            endpoint,
+            session_key,
+            character,
+            Some(claimed),
+            peer,
+            DuplicateLogin::Replace,
+        )
+        .await
+    }
+
+    /// Resolves a duplicate-kick zone TCP login (`LoginType=3`, K368 (1), `docs/phase-8/one-character.md`):
+    /// the yes of the login screen's "Disconnect Other Player?". The credential and `claimed` are checked as
+    /// in [`Self::resolve_tcp_login_as`] (the login carries no account name); a refused login touches
+    /// nobody. When the account has a character in the game, that stay is kicked as by
+    /// [`Self::kick_account_character`], and the login is admitted once the stay's leave, with its final
+    /// save, is through World; without one it is admitted as a `LoginType=1` login.
+    pub async fn resolve_kick_login_as(
+        &self,
+        endpoint: EndpointId,
+        session_key: &str,
+        character: CharacterId,
+        claimed: ClaimedIdentity,
+        peer: Option<IpAddr>,
+    ) -> Result<TcpAdmission, WorldError> {
+        self.resolve_tcp(
+            endpoint,
+            session_key,
+            character,
+            Some(claimed),
+            peer,
+            DuplicateLogin::Kick,
+        )
+        .await
+    }
+
+    async fn resolve_tcp(
+        &self,
+        endpoint: EndpointId,
+        session_key: &str,
+        character: CharacterId,
+        claimed: Option<ClaimedIdentity>,
+        peer: Option<IpAddr>,
+        duplicate: DuplicateLogin,
+    ) -> Result<TcpAdmission, WorldError> {
         let key = SessionKey::new(session_key.to_owned());
         self.ask(|reply| Request::ResolveTcp {
             endpoint,
             key,
             character,
+            claimed,
             peer,
+            duplicate,
             reply,
         })
         .await
@@ -506,6 +772,42 @@ impl WorldHandle {
         character: CharacterId,
         peer: Option<IpAddr>,
     ) -> Result<TcpAdmission, WorldError> {
+        self.resolve_teleport(endpoint, session_key, teleport_hash, character, None, peer)
+            .await
+    }
+
+    /// [`Self::resolve_teleport_login_from`] of a client that says who it is, as
+    /// [`Self::resolve_tcp_login_as`].
+    pub async fn resolve_teleport_login_as(
+        &self,
+        endpoint: EndpointId,
+        session_key: &str,
+        teleport_hash: &str,
+        character: CharacterId,
+        claimed: ClaimedIdentity,
+        peer: Option<IpAddr>,
+    ) -> Result<TcpAdmission, WorldError> {
+        let claimed = Some(claimed);
+        self.resolve_teleport(
+            endpoint,
+            session_key,
+            teleport_hash,
+            character,
+            claimed,
+            peer,
+        )
+        .await
+    }
+
+    async fn resolve_teleport(
+        &self,
+        endpoint: EndpointId,
+        session_key: &str,
+        teleport_hash: &str,
+        character: CharacterId,
+        claimed: Option<ClaimedIdentity>,
+        peer: Option<IpAddr>,
+    ) -> Result<TcpAdmission, WorldError> {
         let key = SessionKey::new(session_key.to_owned());
         let hash = TeleportHash::new(teleport_hash.to_owned());
         self.ask(|reply| Request::ResolveTeleport {
@@ -513,6 +815,7 @@ impl WorldHandle {
             key,
             hash,
             character,
+            claimed,
             peer,
             reply,
         })
@@ -530,7 +833,7 @@ impl WorldHandle {
     /// order (the chat socket's binding, Phase 2 Task 18; K128: more than one makes it ambiguous).
     /// Empty when no admission from the address is still in the game.
     pub async fn peer_characters(&self, peer: IpAddr) -> Result<Vec<PeerCharacter>, WorldError> {
-        self.ask(|reply| Request::PeerCharacters { peer, reply })
+        self.look_up(|reply| Request::PeerCharacters { peer, reply })
             .await
     }
 
@@ -576,6 +879,17 @@ impl WorldHandle {
         self.ask(|reply| Request::Instances { reply }).await
     }
 
+    /// The characters held back because their instance panicked over them (Phase 8 Task 11), by id.
+    pub async fn held_characters(&self) -> Result<Vec<CharacterId>, WorldError> {
+        self.ask(|reply| Request::HeldCharacters { reply }).await
+    }
+
+    /// Lets a held-back character play again; whether it was held back.
+    pub async fn release_character(&self, character: CharacterId) -> Result<bool, WorldError> {
+        self.ask(|reply| Request::ReleaseCharacter { character, reply })
+            .await
+    }
+
     /// Every open channel and room with its place: what the event service compares its runs with.
     pub async fn places(&self) -> Result<Vec<InstancePlace>, WorldError> {
         self.ask(|reply| Request::Places { reply }).await
@@ -594,6 +908,51 @@ impl WorldHandle {
         self.tx
             .try_send(WorldRequest(Request::DropLimit { from, increment }))
             .is_ok()
+    }
+
+    /// Tells World that `account` in the instance `from` did the forbidden thing `cause`, without waiting:
+    /// World counts over the whole server and answers with [`crate::instance::InstanceInput::SharedFault`]
+    /// when too many do. `false` when a full or closed queue dropped it.
+    pub fn report_cause(
+        &self,
+        from: InstanceId,
+        cause: crate::violation_policy::Signature,
+        account: AccountId,
+    ) -> bool {
+        let report = Request::Cause {
+            from,
+            cause,
+            account,
+        };
+        self.tx.try_send(WorldRequest(report)).is_ok()
+    }
+
+    /// Tells World that a side service (the chat or the clan socket) saw `violation` of `character`, without
+    /// waiting (P9-288): World hands it to the instance where the character plays, under its current
+    /// admission, and the rules there judge it. A character that is not in the game is not judged. `false`
+    /// when a full or closed queue dropped it.
+    pub fn report_side_violation(
+        &self,
+        character: CharacterId,
+        violation: crate::violation::Violation,
+    ) -> bool {
+        let report = Request::SideViolation {
+            character,
+            violation,
+        };
+        self.tx.try_send(WorldRequest(report)).is_ok()
+    }
+
+    /// Gives World what counted against accounts before the server started; before the first login.
+    ///
+    /// # Errors
+    /// [`WorldError::Closed`].
+    pub async fn restore_ledgers(
+        &self,
+        ledgers: Vec<(AccountId, crate::violation_policy::Ledger)>,
+    ) -> Result<(), WorldError> {
+        self.ask(|reply| Request::RestoreLedgers { ledgers, reply })
+            .await
     }
 
     /// The punishments of `account` changed in the database (Phase 6 Task 19): **the one way** the server
@@ -669,10 +1028,47 @@ impl WorldHandle {
         endpoint: EndpointId,
         guid_hash: &str,
     ) -> Result<UdpAdmission, WorldError> {
+        self.resolve_udp(endpoint, guid_hash, None, None).await
+    }
+
+    /// [`Self::resolve_udp_login`] of a datagram from `peer` (K309 (6)): the GuidHash of a GM's session
+    /// from another address than the GM's login is refused, and the GM's session ends.
+    pub async fn resolve_udp_login_from(
+        &self,
+        endpoint: EndpointId,
+        guid_hash: &str,
+        peer: Option<IpAddr>,
+    ) -> Result<UdpAdmission, WorldError> {
+        self.resolve_udp(endpoint, guid_hash, None, peer).await
+    }
+
+    /// [`Self::resolve_udp_login_from`] of a client that says who it is, as
+    /// [`Self::resolve_tcp_login_as`] (G-P8-11 (a)): what the zone UDP endpoint calls, with the source
+    /// address of the login datagram.
+    pub async fn resolve_udp_login_as(
+        &self,
+        endpoint: EndpointId,
+        guid_hash: &str,
+        claimed: ClaimedIdentity,
+        peer: Option<IpAddr>,
+    ) -> Result<UdpAdmission, WorldError> {
+        self.resolve_udp(endpoint, guid_hash, Some(claimed), peer)
+            .await
+    }
+
+    async fn resolve_udp(
+        &self,
+        endpoint: EndpointId,
+        guid_hash: &str,
+        claimed: Option<ClaimedIdentity>,
+        from: Option<IpAddr>,
+    ) -> Result<UdpAdmission, WorldError> {
         let guid_hash = GuidHash::new(guid_hash.to_owned());
         self.ask(|reply| Request::ResolveUdp {
             endpoint,
             guid_hash,
+            claimed,
+            from,
             reply,
         })
         .await
@@ -689,13 +1085,15 @@ impl WorldHandle {
         final_save: SaveCommitted,
     ) -> Result<(), WorldError> {
         self.leaves
-            .send(LeaveReport {
+            .send(LeaveNote::Left(LeaveReport {
                 character,
                 admission,
                 final_save,
                 premium_switch: None,
                 job_change: None,
-            })
+                upgrades: None,
+                ledger: None,
+            }))
             .map_err(|_| WorldError::Closed)
     }
 
@@ -707,13 +1105,42 @@ impl WorldHandle {
         session: &SessionKey,
     ) -> Result<Option<SessionCharacter>, WorldError> {
         let key = session.clone();
-        self.ask(|reply| Request::SessionCharacter { key, reply })
-            .await
+        self.look_up(|reply| Request::SessionCharacter {
+            key,
+            from: None,
+            door: SessionDoor::WebShop,
+            reply,
+        })
+        .await
+    }
+
+    /// [`Self::session_character`] of a side service's client at `from` (K309 (6)): the web shop asks
+    /// with [`SessionDoor::WebShop`], the clan socket with [`SessionDoor::Clan`]. A GM's key from another
+    /// address than its login's names no character and ends the GM's session.
+    pub async fn session_character_at(
+        &self,
+        session: &SessionKey,
+        from: IpAddr,
+        door: SessionDoor,
+    ) -> Result<Option<SessionCharacter>, WorldError> {
+        let key = session.clone();
+        self.look_up(|reply| Request::SessionCharacter {
+            key,
+            from: Some(from),
+            door,
+            reply,
+        })
+        .await
     }
 
     /// World's sessions, players and instances at this moment (the admin API's views).
     pub async fn overview(&self) -> Result<WorldOverview, WorldError> {
         self.ask(|reply| Request::Overview { reply }).await
+    }
+
+    /// Every open channel with its players, in zone and channel order.
+    pub async fn channel_loads(&self) -> Result<Vec<super::ChannelLoad>, WorldError> {
+        self.ask(|reply| Request::ChannelLoads { reply }).await
     }
 
     /// The instance a character is in, if it is in the game here and its instance is still
@@ -723,6 +1150,29 @@ impl WorldHandle {
         character: CharacterId,
     ) -> Result<Option<InstanceHandle>, WorldError> {
         self.ask(|reply| Request::InstanceOf { character, reply })
+            .await
+    }
+
+    /// Ends whatever `account` holds here, because its password was changed (Phase 8 Task 12): its login
+    /// session, its tickets, a zone login in progress, and its player in the game, which leaves with
+    /// its final save. Answered once no session of before is good any more; the player may still be
+    /// saving then.
+    pub async fn end_account(&self, account: AccountId) -> Result<(), WorldError> {
+        self.ask(|reply| Request::EndAccount { account, reply })
+            .await
+    }
+
+    /// Ends the stay of `account`'s character in the game (K365: one account, one character in the game; the
+    /// login screen's "disconnect it?" answered yes): the instance removes the player as a kick, its zone links
+    /// close, the stay's login session ends unless a newer login of the account replaced it, and the stay's
+    /// side-service sockets close. Answered with the character once its leave, with the final save, is through
+    /// World, so a login of the account that waits at the handover barrier goes on; `None` at once, touching
+    /// nothing, when the account has no character in the game.
+    pub async fn kick_account_character(
+        &self,
+        account: AccountId,
+    ) -> Result<Option<CharacterId>, WorldError> {
+        self.ask(|reply| Request::KickAccountCharacter { account, reply })
             .await
     }
 
@@ -751,5 +1201,42 @@ impl WorldDropLimits {
 impl crate::instance::DropLimitPort for WorldDropLimits {
     fn report(&self, from: InstanceId, increment: crate::loot::DropLimitIncrement) -> bool {
         self.world.report_drop_limit(from, increment)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, reason = "tests")]
+
+    use super::*;
+
+    /// A World that does not answer: a thousand lookups of invented sessions leave seven eighths of its
+    /// queue to everybody else.
+    #[tokio::test]
+    async fn session_lookups_cannot_fill_the_queue() {
+        const QUEUE: usize = 64;
+        let (tx, mut requests) = mpsc::channel(QUEUE);
+        let (leaves, _) = mpsc::unbounded_channel();
+        let (presence, _) = broadcast::channel(1);
+        let (parties, _) = broadcast::channel(1);
+        let world = WorldHandle::new(tx, leaves, presence, parties);
+        for n in 0..1_000 {
+            let world = world.clone();
+            tokio::spawn(async move {
+                let _ = world
+                    .session_character(&SessionKey::new(n.to_string()))
+                    .await;
+            });
+        }
+        for _ in 0..50 {
+            tokio::task::yield_now().await;
+        }
+        assert_eq!(requests.len(), QUEUE / LOOKUP_PART);
+        // One is answered (its asker is dropped): exactly one more comes.
+        drop(requests.recv().await.unwrap());
+        for _ in 0..50 {
+            tokio::task::yield_now().await;
+        }
+        assert_eq!(requests.len(), QUEUE / LOOKUP_PART);
     }
 }

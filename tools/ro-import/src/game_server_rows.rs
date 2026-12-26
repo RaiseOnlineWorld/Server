@@ -9,7 +9,8 @@
 //! id = 1
 //! name = "Rizeonline"
 //! shard_name = "Rizeonline"
-//! # state = "open", sort_order = 0, lan_public_ip = "203.0.113.6" (optional)
+//! # state = "open", sort_order = 0, lan_public_ip = "203.0.113.6",
+//! # crafting_recipe_list = 4 (optional; absent: the server's own id, K374)
 //!
 //! [[listener]]
 //! service = "login_tls"      # login_tls, login_dev, chat_auction, clan, clan_http, subevent, game_events
@@ -30,7 +31,7 @@ use std::net::IpAddr;
 
 use ro_db::{
     DbError, EndpointZone, GameServerRow, GameServerState, ListenerService, NewGameServer,
-    NewListener, PgGameServerRepo, PgPool, ZoneEndpointRow,
+    NewListener, PgGameServerRepo, PgPool, ReplacedRows, ZoneEndpointRow,
 };
 use serde::Deserialize;
 
@@ -58,6 +59,9 @@ struct ServerSection {
     sort_order: i32,
     #[serde(default)]
     lan_public_ip: Option<IpAddr>,
+    /// `game.game_server.crafting_recipe_list` (K374); absent: NULL, the server's own id.
+    #[serde(default)]
+    crafting_recipe_list: Option<i16>,
 }
 
 #[derive(Deserialize)]
@@ -155,14 +159,27 @@ pub fn parse_rows(text: &str) -> Result<NewGameServer, String> {
             state,
             sort_order: file.server.sort_order,
             lan_public_ip: file.server.lan_public_ip,
+            crafting_recipe_list: file.server.crafting_recipe_list,
         },
         listeners,
         zone_endpoints,
     })
 }
 
-/// Writes `rows`: with `replace` over the rows of their server id (always `Ok(true)`), otherwise
-/// only into an empty `game.game_server` (`Ok(false)`: rows exist, nothing written).
+/// What [`write_rows`] did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Written {
+    /// The rows went into an empty `game.game_server`.
+    Inserted,
+    /// Rows exist and `replace` was not asked for: nothing written.
+    RowsExist,
+    /// The rows of the server id were replaced; these were deleted first (G-Q-65: the tool
+    /// prints them, so an operator sees what a replace overwrote).
+    Replaced(ReplacedRows),
+}
+
+/// Writes `rows`: with `replace` over the rows of their server id, otherwise only into an empty
+/// `game.game_server`.
 ///
 /// # Errors
 /// A failed statement (a row the table checks refuse); nothing is written then.
@@ -170,13 +187,14 @@ pub async fn write_rows(
     pool: &PgPool,
     rows: &NewGameServer,
     replace: bool,
-) -> Result<bool, DbError> {
+) -> Result<Written, DbError> {
     let repo = PgGameServerRepo::new(pool.clone());
     if replace {
-        repo.replace(rows).await?;
-        Ok(true)
+        Ok(Written::Replaced(repo.replace(rows).await?))
+    } else if repo.insert_if_empty(rows).await? {
+        Ok(Written::Inserted)
     } else {
-        repo.insert_if_empty(rows).await
+        Ok(Written::RowsExist)
     }
 }
 
@@ -194,6 +212,7 @@ mod tests {
             name = "Second"
             shard_name = "Shard"
             lan_public_ip = "203.0.113.6"
+            crafting_recipe_list = 4
             [[listener]]
             service = "game_events"
             listen_ip = "0.0.0.0"
@@ -218,6 +237,7 @@ mod tests {
             rows.server.lan_public_ip,
             Some("203.0.113.6".parse().unwrap())
         );
+        assert_eq!(rows.server.crafting_recipe_list, Some(4));
         assert_eq!(rows.listeners.len(), 2);
         assert!(!rows.listeners[0].tls, "game events are plain (K94 P11)");
         assert!(rows.listeners[0].enabled);

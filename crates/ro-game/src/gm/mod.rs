@@ -35,33 +35,48 @@
 mod audit;
 pub mod character;
 pub mod command;
+pub mod debug_call;
 mod execute;
 mod forward;
+mod given;
+pub mod info;
 pub mod items;
+mod not_offered;
 pub mod premium;
 mod quests;
 pub mod rpc;
 mod rpc_phase3;
+pub(crate) mod server_command;
 pub mod spawn;
+pub mod target;
 mod transfer;
+mod window;
 
+use crate::player::Authority;
 use glam::Vec3;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_util::{CharacterId, NpcId, ZoneId};
 use tokio::sync::oneshot;
 
-pub use character::{CharacterChange, Identity};
+pub use audit::GmAudit;
+pub use character::{CharacterChange, CheatMove, Identity};
 pub use command::{GmCommand, GmError, GmOutcome};
+pub use debug_call::{DebugCall, MAX_DEBUG_CALL_REPEAT};
 pub use execute::{GmContext, execute};
-pub use forward::{GmForward, execute_call};
+pub use forward::{GmForward, carry_out, execute_call};
+pub use given::{GivenItems, ITEMS_PER_HOUR};
 pub use items::{Grant, HeldItem, InventoryView};
+pub use not_offered::NotOffered;
 pub use premium::PremiumOrder;
 pub use quests::QuestOrder;
 pub use rpc::{GM_RPC_PREFIX, GmCall, GmDecodeError, decode_gm_call, is_full_gm, is_gm_rpc};
 pub use rpc_phase3::decode_pawn_gm_call;
+pub use server_command::{EventOrder, MAX_EVENT_MINUTES, Sanction, SanctionOrder, Teams};
 pub use spawn::{MAX_GM_SPAWN_COUNT, SpawnOrder};
+pub use target::{AttackValues, TargetCall};
 pub use transfer::{NoZoneTransfer, ZoneTransfer};
+pub use window::{WINDOW_RPCS, WindowCall};
 
 /// The largest absolute coordinate a GM move or a development command accepts, in cm: UE's
 /// pre-large-world `HALF_WORLD_MAX` (`UE_OLD_HALF_WORLD_MAX` = 1 048 576). Every one of the 1764
@@ -223,6 +238,11 @@ pub enum GmAction {
         /// The character.
         character: CharacterId,
     },
+    /// Phase 8 Task 21: name, class, race and nation of `character`.
+    Card {
+        /// The character.
+        character: CharacterId,
+    },
     /// Phase 3 Task 32 fix round 1: the identity of `character` the database holds now (K163):
     /// applied, the stats recomputed, the character resynced.
     ApplyIdentity {
@@ -237,6 +257,38 @@ pub enum GmAction {
         character: CharacterId,
         /// The RPC its client hears.
         call: GmClientCall,
+    },
+    /// Phase 8 Task 12: a warning line of the server in the chat of `character`, once its client is in
+    /// the world ([`GmReply::NoConnection`] before that).
+    Line {
+        /// The character.
+        character: CharacterId,
+        /// The text.
+        text: String,
+    },
+    /// K291 (`/RobItem`): the item in inventory slot `slot` of `character` is destroyed through the
+    /// client's own destroy path (`DestroyInventoryStack`): its checks, its answer, its transaction.
+    DestroyItem {
+        /// The character.
+        character: CharacterId,
+        /// The inventory slot, as `DestroyInventoryStack` counts it.
+        slot: i32,
+    },
+    /// K291 (`/NpcKill`): the living NPC of template `npc` nearest to `near` dies (Task 26's death
+    /// funnel, no killer); `near`'s client hears `Client_CommandNpcKill`.
+    KillNearest {
+        /// The GM.
+        near: CharacterId,
+        /// The NPC template.
+        npc: NpcId,
+    },
+    /// K291 (`/Hide`, `/UnHide`): the GM mode of `character`, a GM's, becomes `HideGmMode` (`hide`) or,
+    /// from `HideGmMode`, `NoGmMode`; multicast as the panel's change.
+    Hide {
+        /// The character.
+        character: CharacterId,
+        /// Hidden; otherwise shown again.
+        hide: bool,
     },
 }
 
@@ -280,11 +332,44 @@ pub enum GmClientCall {
     /// `Client_GMForceDamageEvent(TargetUserName, nDamage)` after its
     /// `Server_UpdateForceDamageGMEvent`.
     ForceDamage(social::ClientGmForceDamageEventParams),
+    /// `Client_GMAddAttackDamageEvent(TargetUserName, nDamage)` after its
+    /// `Server_UpdateForceAttackDamageGMEvent` (Phase 8 Task 22c).
+    AddAttackDamage(social::ClientGmAddAttackDamageEventParams),
+    /// `Client_GetTargetAttackRateDeffence` after the GM's `GetTargetAttackRateDeffence` (Phase 8 Task 22c).
+    TargetAttack(social::ClientGetTargetAttackRateDeffenceParams),
+    /// `Client_GetTargetResistances` after the GM's `GetTargetResistances` (Phase 8 Task 22c).
+    TargetResistances(social::ClientGetTargetResistancesParams),
+    /// `ClientCheatFly`, `ClientCheatGhost` or `ClientCheatWalk` on the full GM's own pawn (Phase 8 Task 21).
+    CheatMove(CheatMove),
     /// `Client_OutputInventoryDetails` after its `Server_GmGetUserInventory`.
     InventoryDetails(Box<social::ClientOutputInventoryDetailsParams>),
     /// `ClassChangeClinet(NewClass)` and `ChangePlayerClass(Class)` on the pawn of the character
     /// whose class a GM changed (not the GM's: the changed character's own client).
     ClassChanged(pawn::ClassChangeClinetParams, pawn::ChangePlayerClassParams),
+    /// `Client_OutputUserInfoDetails` after the GM's `Server_GmGetUserInfo`.
+    UserInfo(social::ClientOutputUserInfoDetailsParams),
+    /// `Client_Client_GetActiveZoneList` after its `Server_GmGetActiveZoneList`.
+    ZoneList(Box<social::ClientClientGetActiveZoneListParams>),
+    /// `Client_UpdatePlayerAuthority` and its twin `ClientUpdatePlayerAuthority` on the client whose
+    /// authority a GM changed (Phase 8 Task 21): it closes itself, because the two values it holds differ.
+    /// The player's rights in the instance change with the order ([`GmAction::Tell`]).
+    AuthorityChanged(Authority),
+    /// `Client_GetItemDataOnServer` after the GM's `Server_GetItemDataOnServer`.
+    ItemPage(Box<social::ClientGetItemDataOnServerParams>),
+    /// `Client_GetSetItemDataOnServer` after its `Server_GetSetItemDataOnServer`.
+    SetPage(Box<social::ClientGetSetItemDataOnServerParams>),
+    /// `Client_GetItemDropInfoOnServer` after its `Server_GetItemDropInfoOnServer`.
+    DropPage(Box<social::ClientGetItemDropInfoOnServerParams>),
+    /// `Client_CommandBan(CharacterName)` on the `SocialSystemComponent` of every player in the game after a
+    /// full GM's `/Banned` ([`BanNotice`], K377 (2)): the client prints "NOTICE : /// <name> has been banned".
+    Banned(social::ClientCommandBanParams),
+    /// `Client_CommandUnBan(CharacterName)` on the `SocialSystemComponent` of every player in the game after a
+    /// full GM's `/UnBanned` ([`BanNotice`], K377 (2)): the client prints the matching unban line.
+    Unbanned(social::ClientCommandUnBanParams),
+    /// `Client_UpdatePunishment` on the pawn of a player on Exile Island ([`crate::jail`]): its own client, not
+    /// the GM's. `Client_TeleportBlockStatusRep(true)` comes with the sentence's kind 9, from the instance's
+    /// look at the punishments (K365 (4)).
+    Jailed(Box<pawn::ClientUpdatePunishmentParams>),
 }
 
 impl GmClientCall {
@@ -294,8 +379,46 @@ impl GmClientCall {
             Self::SpawnMonster(_) => pawn::SpawnMonsterMessageParams::NAME,
             Self::NpcKilled(_) => social::ClientCommandNpcKillParams::NAME,
             Self::ForceDamage(_) => social::ClientGmForceDamageEventParams::NAME,
+            Self::AddAttackDamage(_) => social::ClientGmAddAttackDamageEventParams::NAME,
+            Self::TargetAttack(_) => social::ClientGetTargetAttackRateDeffenceParams::NAME,
+            Self::TargetResistances(_) => social::ClientGetTargetResistancesParams::NAME,
+            Self::CheatMove(mode) => mode.rpc(),
             Self::InventoryDetails(_) => social::ClientOutputInventoryDetailsParams::NAME,
             Self::ClassChanged(..) => pawn::ClassChangeClinetParams::NAME,
+            Self::UserInfo(_) => social::ClientOutputUserInfoDetailsParams::NAME,
+            Self::ZoneList(_) => social::ClientClientGetActiveZoneListParams::NAME,
+            Self::AuthorityChanged(_) => social::ClientUpdatePlayerAuthorityParams::NAME,
+            Self::ItemPage(_) => social::ClientGetItemDataOnServerParams::NAME,
+            Self::SetPage(_) => social::ClientGetSetItemDataOnServerParams::NAME,
+            Self::DropPage(_) => social::ClientGetItemDropInfoOnServerParams::NAME,
+            Self::Jailed(_) => pawn::ClientUpdatePunishmentParams::NAME,
+            Self::Banned(_) => social::ClientCommandBanParams::NAME,
+            Self::Unbanned(_) => social::ClientCommandUnBanParams::NAME,
+        }
+    }
+}
+
+/// A ban given or lifted by a full GM's typed `/Banned` or `/UnBanned`, for every player in the game (K377 (2):
+/// officially everybody on the server reads it). World hands it to every instance
+/// ([`crate::world::WorldHandle::announce_ban`]); each writes the record to the `SocialSystemComponent` of each of
+/// its joined players ([`GmClientCall::Banned`], [`GmClientCall::Unbanned`]), whose client prints it in its chat
+/// log (`docs/phase-9/re-g-p8-56a-commandban-chatwindow.md`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BanNotice {
+    /// The name of the banned or freed character, as stored.
+    pub name: String,
+    /// Whether the ban was given (`/Banned`) or lifted (`/UnBanned`).
+    pub is_banned: bool,
+}
+
+impl BanNotice {
+    /// The record for one player's client.
+    pub fn call(&self) -> GmClientCall {
+        let character_name = Some(ro_protocol::FString::new(&self.name));
+        if self.is_banned {
+            GmClientCall::Banned(social::ClientCommandBanParams { character_name })
+        } else {
+            GmClientCall::Unbanned(social::ClientCommandUnBanParams { character_name })
         }
     }
 }
@@ -343,6 +466,38 @@ pub enum GmRefusal {
     /// The unit is dead already.
     #[error("the target is dead")]
     Dead,
+    /// The player has a captcha to solve already.
+    #[error("a captcha is open for the player already")]
+    CaptchaOpen,
+    /// A development call goes only to the client of a full GM (K278, K240 (5)): the authority the
+    /// instance holds now, at this call.
+    #[error("only a full GM's own client gets a development call")]
+    DebugCallNotAGm,
+    /// A cheat move goes only to the own pawn of a full GM (Phase 8 Task 21, K240 (5), K131): the authority
+    /// the instance holds now, at this call.
+    #[error("only a full GM's own pawn flies, ghosts or walks by a cheat move")]
+    CheatMoveNotAGm,
+    /// The set values of a target lie on a monster only: a player's come from its stats and items (Phase 8
+    /// Task 22c, guessed).
+    #[error("a player's values come from its stats and items: only a monster's are set")]
+    NotAMonster,
+    /// A value of a set is out of its bounds (Phase 8 Task 22c; checked before, so it does not happen).
+    #[error("a value is out of its bounds")]
+    OutOfBounds,
+    /// The HP of a set is above the unit's maximum (Phase 8 Task 22c).
+    #[error("hp {asked} is above the maximum {maximum}")]
+    AboveMaximumHealth {
+        /// The asked HP.
+        asked: i32,
+        /// The unit's maximum.
+        maximum: i32,
+    },
+    /// The player's ROW Assistant plays; nobody may sit at the machine.
+    #[error("the player's assistant runs: no captcha")]
+    AssistantRuns,
+    /// The client has not loaded the map.
+    #[error("the client of the player is not in the game yet")]
+    NotJoined,
     /// The level is above `LevelCap` (K139).
     #[error("level {level} is above the level cap {cap}")]
     AboveLevelCap {
@@ -396,6 +551,30 @@ pub enum GmRefusal {
     /// The premium cannot become the active one: the code the client's own switch gets.
     #[error("the premium cannot be switched to: {0:?}")]
     PremiumSwitch(ro_protocol::enums::ESwitchPremiumResultCode),
+    /// The inventory has no such slot (K291, `/RobItem`).
+    #[error("the inventory has no slot {0}")]
+    NoSuchSlot(i32),
+    /// The slot holds no item (K291, `/RobItem`).
+    #[error("slot {0} holds no item")]
+    EmptySlot(i32),
+    /// No living NPC of the template is in the instance (K291, `/NpcKill`).
+    #[error("no living npc {0} is here")]
+    NoSuchMonster(i32),
+    /// The character is not a GM's: only a GM's character is hidden (K291, guessed).
+    #[error("only the character of a GM is hidden")]
+    NotAGmCharacter,
+    /// The character is not hidden (K291, `/UnHide`).
+    #[error("the character is not hidden")]
+    NotHidden,
+    /// No event room runs in the GM's instance (the commands of an event room, Phase 8 Task 21).
+    #[error("no event room runs where the GM stands")]
+    NoEventRoom,
+    /// The fight of the room does not run now: before its start, in a pause, or after its end.
+    #[error("the fight of the room does not run now")]
+    EventNotRunning,
+    /// The room has no teams, or none of the asked ones (`/RebaseUsers`).
+    #[error("the room has no such team")]
+    NoTeams,
 }
 
 /// The answer of an instance to a [`GmOrder`].
@@ -439,6 +618,8 @@ pub enum GmReply {
     Inspected(Box<UnitReport>),
     /// Phase 3 Task 32: the items and gold of the character.
     Inventory(Box<InventoryView>),
+    /// Phase 8 Task 21: the card of the character, as `Client_OutputUserInfoDetails` shows it.
+    Card(Box<social::ClientOutputUserInfoDetailsParams>),
     /// Phase 3 Task 32: the instance refused the order; nothing changed.
     Refused(GmRefusal),
     /// Phase 3 Task 32 fix round 1: the database change of an identity change (K163), for World to

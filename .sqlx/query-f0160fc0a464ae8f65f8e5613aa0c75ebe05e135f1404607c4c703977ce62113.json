@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.player_event_timing SET account_id = $2\n             WHERE character_id = $1 AND account_id IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f0160fc0a464ae8f65f8e5613aa0c75ebe05e135f1404607c4c703977ce62113"
+}

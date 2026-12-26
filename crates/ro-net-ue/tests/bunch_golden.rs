@@ -16,6 +16,7 @@
 mod common;
 
 use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::time::{Duration, Instant};
 
 use common::Client;
@@ -320,4 +321,66 @@ fn captured_partial_bunches_have_our_split_layout() {
         min_samples: MIN_PARTIAL_GROUPS,
     };
     assert_non_vacuous(compared, &bound);
+}
+
+/// L5 (Phase 8 Task 4): the client's bunches of the captured join, all of them, with the first
+/// reliable one of each channel arriving last, so that every later one waits. That is the most a real
+/// join can make the connection hold, and it is under a sixty-fourth of the limit.
+#[test]
+fn a_real_join_stays_under_the_receive_budget() {
+    let fx = load_fixture(BUILD, "udp-bunches");
+    let join: Vec<WireBunch> = fx
+        .records
+        .iter()
+        .filter(|rec| int(rec, "session") == 0 && text(rec, "dir") == "c2s")
+        .map(|rec| {
+            let bytes = hex::decode(text(rec, "hex")).unwrap();
+            let bits = usize::try_from(int(rec, "bits")).unwrap();
+            WireBunch::read(&mut BitReader::new(&bytes, bits)).unwrap()
+        })
+        .collect();
+    assert_eq!(join.len(), 21, "vacuum guard: the whole join of session 0");
+    let first = join[0].header().ch_sequence.unwrap();
+    let client_first = u16::try_from(first - 1).unwrap();
+    let now = Instant::now();
+    let sequences = InitialSequences {
+        server: 0,
+        client: client_first,
+    };
+    let mut server = UeConnection::new(0, sequences, now);
+    let mut client = Client::new(0, 0, client_first);
+    server
+        .on_datagram(&client.packet(&join[..1]), now)
+        .expect("the control channel opens");
+    // The channels the server opened during the join.
+    let highest = join.iter().map(|b| b.header().ch_index).max().unwrap();
+    while server.open_actor_channel().unwrap().get() < highest {}
+
+    let mut held_back: HashMap<u32, WireBunch> = HashMap::new();
+    let mut most = 0;
+    for bunch in &join[1..] {
+        let h = bunch.header();
+        if h.reliable
+            && let Entry::Vacant(first) = held_back.entry(h.ch_index)
+        {
+            first.insert(bunch.clone());
+            continue;
+        }
+        server
+            .on_datagram(&client.packet(std::slice::from_ref(bunch)), now)
+            .unwrap();
+        most = most.max(server.receive_bytes());
+    }
+    // More than the 1,670 payload bytes of the longest wait, on channel 3, proves that they wait.
+    assert!(most > 1_670, "{most} bytes waited");
+    assert!(
+        most <= ro_net_ue::DEFAULT_RECEIVE_LIMIT / 64,
+        "{most} bytes waited"
+    );
+    for bunch in held_back.values() {
+        server
+            .on_datagram(&client.packet(std::slice::from_ref(bunch)), now)
+            .unwrap();
+    }
+    assert_eq!(server.receive_bytes(), 0, "every gap is closed");
 }

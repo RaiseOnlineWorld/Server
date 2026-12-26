@@ -235,6 +235,7 @@ async fn start(db: &TestDb, clock: &Arc<ManualClock>) -> Run {
                 wire: ro_protocol::wire_dump::WireDump::off(),
                 transfers: std::sync::Arc::new(ro_game::world::NoTransfers),
                 server_zone: ro_game::server_zone::ServerZone::default(),
+                server: ro_game::server_number::ServerNumber::DEVELOPMENT,
             },
             persist: persist.clone(),
             save_interval: Duration::from_secs(SAVE_INTERVAL_S),

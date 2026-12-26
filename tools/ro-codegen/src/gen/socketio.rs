@@ -46,10 +46,17 @@ fn base_type(ty: &SioTy) -> Result<TokenStream, GenError> {
         SioTy::StringList => quote!(Vec<String>),
         SioTy::Json => quote!(::serde_json::Value),
         SioTy::JsonList => quote!(Vec<::serde_json::Value>),
-        SioTy::Unresolved(_) | SioTy::Unknown(_) => {
+        // An object is typed by the struct of its event and key (`object_ident`), never here.
+        SioTy::Object | SioTy::Unresolved(_) | SioTy::Unknown(_) => {
             return Err(GenError::UnsupportedType { ty: ty.to_string() });
         }
     })
+}
+
+/// The struct of the `object` key `p` of the event `event`: `handshake_login` and `character` give
+/// `HandshakeLoginCharacter`.
+fn object_ident(event: &str, p: &SioParam) -> Result<proc_macro2::Ident, GenError> {
+    camel_id(&format!("{event}_{}", p.name))
 }
 
 fn is_list(ty: &SioTy) -> bool {
@@ -198,9 +205,16 @@ struct Field {
     param: SioParam,
 }
 
-fn field(p: &SioParam) -> Result<Field, GenError> {
+/// A struct member of the key `p` of the event `event` (an object key's struct is named after both).
+fn field(event: &str, p: &SioParam) -> Result<Field, GenError> {
     let ident = snake_id(&p.name)?;
-    let base = base_type(&p.ty)?;
+    let base = match p.ty {
+        SioTy::Object => {
+            let object = object_ident(event, p)?;
+            quote!(#object)
+        }
+        _ => base_type(&p.ty)?,
+    };
     let json = &p.json_name;
     let rename = if ident == json.as_str() {
         quote!()
@@ -260,9 +274,82 @@ fn field(p: &SioParam) -> Result<Field, GenError> {
     })
 }
 
+/// The `Deserialize` of a client payload with keys: a JSON object only, read by serde's derived
+/// form of the same keys (`Repr`); a JSON array or any other value is an error (R-PROTO-7).
+fn object_only_deserialize(ty: &proc_macro2::Ident, fields: &[Field]) -> TokenStream {
+    let members = fields.iter().map(|f| {
+        let (a, i, t) = (&f.attrs, &f.ident, &f.ty);
+        quote! { #a #i: #t, }
+    });
+    let moves = fields.iter().map(|f| {
+        let i = &f.ident;
+        quote! { #i: repr.#i }
+    });
+    let expected = format!("expected a JSON object for `{ty}`");
+    quote! {
+        /// Reads a JSON object only: serde's derived form would also read a JSON array of the
+        /// values in field order, which is not a form of the event (R-PROTO-7).
+        impl<'de> ::serde::Deserialize<'de> for #ty {
+            fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+                #[derive(::serde::Deserialize)]
+                struct Repr { #(#members)* }
+                let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+                    ::serde_json::Value::Object(map) => map,
+                    _ => return Err(<D::Error as ::serde::de::Error>::custom(#expected)),
+                };
+                let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+                    .map_err(<D::Error as ::serde::de::Error>::custom)?;
+                Ok(Self { #(#moves,)* })
+            }
+        }
+    }
+}
+
+/// The struct of an `object` key of a server event: one member per key of `fields`, written and read
+/// with the same keys. Its keys are one level deep, so a member is never an object itself.
+fn object(e: &SioEvent, p: &SioParam) -> Result<TokenStream, GenError> {
+    let ty = object_ident(&e.name, p)?;
+    let mut members = Vec::new();
+    for f in &p.fields {
+        if f.ty == SioTy::Object {
+            return Err(GenError::UnsupportedType {
+                ty: format!("object inside the object `{}`", p.json_name),
+            });
+        }
+        let f = field(&e.name, f)?;
+        let (d, a, i, t) = (&f.docs, &f.attrs, &f.ident, &f.ty);
+        members.push(quote! { #d #a pub #i: #t, });
+    }
+    let docs = doc(&format!(
+        "The `{}` object of `{}` ({}, service `{}`): {}\ncatalog: socketio_event `{}`, key `{}`",
+        p.json_name,
+        e.event,
+        e.direction.as_str(),
+        e.service.as_str(),
+        p.meaning,
+        e.name,
+        p.json_name
+    ));
+    Ok(quote! {
+        #docs
+        #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+        pub struct #ty { #(#members)* }
+    })
+}
+
 fn event(e: &SioEvent) -> Result<TokenStream, GenError> {
     let ty = camel_id(&e.name)?;
-    let fields = e.params.iter().map(field).collect::<Result<Vec<_>, _>>()?;
+    let fields = e
+        .params
+        .iter()
+        .map(|p| field(&e.name, p))
+        .collect::<Result<Vec<_>, _>>()?;
+    let objects = e
+        .params
+        .iter()
+        .filter(|p| p.ty == SioTy::Object)
+        .map(|p| object(e, p))
+        .collect::<Result<Vec<_>, _>>()?;
     let service = service_variant(e.service);
     let dir = direction(e.direction);
     let wire = &e.event;
@@ -290,7 +377,7 @@ fn event(e: &SioEvent) -> Result<TokenStream, GenError> {
     docs.push_str(&format!("\ncatalog: socketio_event `{}`", e.name));
     let docs = doc(&docs);
     let mut value_consts = Vec::new();
-    for f in &fields {
+    for f in fields.iter().filter(|f| !f.param.values.is_empty()) {
         // The constants of an `integral_number` are plain `i32` (the type's `get()`).
         let int = match f.param.ty {
             SioTy::IntegralNumber => quote!(i32),
@@ -454,18 +541,34 @@ fn event(e: &SioEvent) -> Result<TokenStream, GenError> {
         }
         let (debug, debug_impl) = debug_parts(&ty, &shown);
         let derives = quote!(#[derive(#debug Clone, PartialEq, Eq)]);
+        // What the client sends is read from a JSON object only (R-PROTO-7): serde's derived
+        // `Deserialize` would also read a JSON array of the values in field order.
+        let (serde_derives, object_only) =
+            if e.direction == Dir::C2S && e.echoes_request_of.is_none() {
+                (
+                    quote!(#[derive(::serde::Serialize)]),
+                    Some(object_only_deserialize(&ty, &fields)),
+                )
+            } else {
+                (
+                    quote!(#[derive(::serde::Serialize, ::serde::Deserialize)]),
+                    None,
+                )
+            };
         (
             quote! {
                 #derives
-                #[derive(::serde::Serialize, ::serde::Deserialize)]
+                #serde_derives
                 pub struct #ty { #(#members)* #echo }
                 #debug_impl
+                #object_only
                 #default
             },
             quote! { #ctor_tokens #to_json },
         )
     };
     Ok(quote! {
+        #(#objects)*
         #docs
         #def
 

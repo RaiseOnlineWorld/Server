@@ -10,7 +10,7 @@
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
-use std::num::{NonZeroU64, NonZeroUsize};
+use std::num::{NonZeroU32, NonZeroU64, NonZeroUsize};
 
 use ro_db::{
     EndpointZone, GameServerNetwork, GameServerRow, GameServerState, ListenerRow, ListenerService,
@@ -19,7 +19,7 @@ use ro_db::{
 use ro_game::world::EndpointId;
 use ro_login::ListedServer;
 use ro_protocol::facts;
-use ro_server::config::{Mode, ZoneEndpointLimits};
+use ro_server::config::{LimitsSection, Mode, ZoneEndpointLimits};
 use ro_server::game_server_admin::{
     ListenerEdit, ZoneEndpointEdit, parse_listener_args, parse_zone_endpoint_args,
 };
@@ -60,6 +60,7 @@ fn server(id: i32, name: &str, state: GameServerState, sort_order: i32) -> GameS
         state,
         sort_order,
         lan_public_ip: None,
+        crafting_recipe_list: None,
     }
 }
 
@@ -216,6 +217,22 @@ fn servers_lists_only_the_own_open_row_and_disabled_rows_are_not_bound() {
     );
 }
 
+/// K374 (4), P8-N4-1: the recipe list the boot hands to every instance is the row's `crafting_recipe_list`;
+/// NULL leaves it to `server_id`.
+#[test]
+fn the_crafting_recipe_list_comes_from_the_server_row() {
+    let mut rows = rows();
+    let built = build(&rows, &[], Mode::Development).unwrap();
+    assert_eq!(
+        built.crafting_recipe_list, None,
+        "vacuum guard: unset by default"
+    );
+    rows.server.crafting_recipe_list = Some(4);
+    let built = build(&rows, &[], Mode::Development).unwrap();
+    assert_eq!(built.crafting_recipe_list, Some(4));
+    assert_eq!(built.server_id, 1, "the server keeps its own number");
+}
+
 #[test]
 fn the_lan_public_ip_comes_from_the_server_row() {
     // Task 42 (guessed): the pre-login ticket's `ip` claim of a peer inside the LAN.
@@ -225,7 +242,16 @@ fn the_lan_public_ip_comes_from_the_server_row() {
     rows.server.lan_public_ip = Some("203.0.113.6".parse().unwrap());
     let built = build(&rows, &[], Mode::Development).unwrap();
     assert_eq!(built.lan_public_ip, Some("203.0.113.6".parse().unwrap()));
-    for bad in ["0.0.0.0", "127.0.0.1", "::1"] {
+    // An IPv4-mapped IPv6 address is checked as the IPv4 address it maps (G-Q-65): the unspecified
+    // one was let through while the mapped loopback was refused.
+    for bad in [
+        "0.0.0.0",
+        "127.0.0.1",
+        "::1",
+        "::",
+        "::ffff:0.0.0.0",
+        "::ffff:127.0.0.1",
+    ] {
         rows.server.lan_public_ip = Some(bad.parse().unwrap());
         let text = refused(&rows, Mode::Development);
         assert!(
@@ -242,6 +268,22 @@ fn the_clan_url_takes_the_clan_listeners_advertised_host() {
         Some("clan.lan.example".to_owned());
     let built = build(&rows, &[], Mode::Development).unwrap();
     assert_eq!(built.clan_host, "clan.lan.example");
+}
+
+#[test]
+fn an_unspecified_advertised_host_is_refused_in_every_spelling() {
+    // G-Q-65: the IPv4-mapped unspecified address is the unspecified address.
+    for bad in ["0.0.0.0", "::", "::ffff:0.0.0.0"] {
+        let mut rows = rows();
+        listener_mut(&mut rows, ListenerService::Clan).advertised_host = Some(bad.to_owned());
+        let text = refused(&rows, Mode::Development);
+        assert!(
+            text.contains(&format!(
+                "advertised_host {bad:?} is unspecified: clients cannot connect to it"
+            )),
+            "{bad}: {text}"
+        );
+    }
 }
 
 // ---------------------------------------------------------------- required rows
@@ -551,6 +593,20 @@ fn an_endpoint_serving_two_channels_of_a_zone_lists_the_zone_once() {
 }
 
 #[test]
+fn an_endpoints_zone_ids_are_in_zone_order_whatever_the_row_order() {
+    // G-Q-65: the list does not depend on the order the zone rows were read in.
+    let mut rows = channel_rows();
+    rows.zone_endpoints[1].zones = vec![zone(7000, 3), zone(2000, 1)];
+    let built = build(&rows, &[], Mode::Development).unwrap();
+    let endpoint = built
+        .zone_endpoints
+        .iter()
+        .find(|e| e.endpoint.0 == 3)
+        .unwrap();
+    assert_eq!(endpoint.zone_ids, [ZoneId(2000), ZoneId(7000)]);
+}
+
+#[test]
 fn a_gap_among_the_enabled_channels_is_refused_never_renumbered() {
     // Endpoint 2 (Dorion channel 2) disabled: channel 3 stays channel 3, so the boot refuses.
     let mut rows = channel_rows();
@@ -612,6 +668,36 @@ fn the_zone_endpoint_limits_section_applies_to_every_endpoint() {
             ZoneEndpointLimits::default().udp_idle_timeout_ms
         );
     }
+}
+
+/// `[limits]` (Phase 8 Task 4): the players of one address and the load test's networks reach every zone
+/// endpoint and the side services.
+#[test]
+fn the_limits_per_address_apply_to_every_endpoint_and_the_side_services() {
+    let mut built = build_network(
+        &channel_rows(),
+        &[],
+        Mode::Development,
+        MAX_CONNECTIONS,
+        &ZoneEndpointLimits::default(),
+    )
+    .unwrap();
+    let limits = LimitsSection {
+        players_per_address: NonZeroU32::new(40).unwrap(),
+        trusted_test_sources: vec!["192.0.2.0/24".to_owned()],
+        ..LimitsSection::default()
+    };
+    built.limit_addresses(&limits).unwrap();
+    let trusted = "192.0.2.7".parse().unwrap();
+    let other = "198.51.100.7".parse().unwrap();
+    assert_eq!(built.zone_endpoints.len(), 3, "vacuum guard");
+    for endpoint in &built.zone_endpoints {
+        assert_eq!(endpoint.limits.players_per_address.get(), 40);
+        assert_eq!(endpoint.sources.key(trusted), None);
+        assert!(endpoint.sources.key(other).is_some());
+    }
+    assert_eq!(built.social.players_per_address, 40);
+    assert_eq!(built.social.sources.key(trusted), None);
 }
 
 // ---------------------------------------------------------------- the advertised zone address
@@ -732,4 +818,57 @@ fn zone_endpoint_command_arguments() {
         let error = parse_zone_endpoint_args(&args(bad)).unwrap_err();
         assert!(error.contains(part), "{bad:?}: {error}");
     }
+}
+
+// ---------------------------------------------------------------- the account web panel (Phase 8 Task 12)
+
+/// [`rows`] with a panel listener on `ip`.
+fn with_panel(ip: IpAddr, tls: bool) -> GameServerNetwork {
+    let mut rows = rows();
+    rows.listeners.push(ListenerRow {
+        id: 90,
+        service: ListenerService::AccountPanel,
+        listen_ip: ip,
+        port: 9250,
+        advertised_host: None,
+        tls,
+        enabled: true,
+        sort_order: 0,
+    });
+    rows
+}
+
+#[test]
+fn the_panel_has_at_most_one_listener_and_tls_outside_this_machine() {
+    let built = |rows: &GameServerNetwork| {
+        build_network(
+            rows,
+            std::slice::from_ref(&rows.server),
+            Mode::Development,
+            1024,
+            &ZoneEndpointLimits::default(),
+        )
+        .unwrap()
+        .panel
+    };
+    assert_eq!(built(&rows()), None, "no row, no panel");
+    let local = SocketAddr::new(LOOPBACK, 9250);
+    assert_eq!(built(&with_panel(LOOPBACK, false)), Some((local, false)));
+    assert_eq!(built(&with_panel(LOOPBACK, true)), Some((local, true)));
+    let open = SocketAddr::new(ANY, 9250);
+    assert_eq!(built(&with_panel(ANY, true)), Some((open, true)));
+
+    let text = refused(&with_panel(ANY, false), Mode::Development);
+    assert!(text.contains("(account_panel): tls must be true"), "{text}");
+    let mut two = with_panel(LOOPBACK, true);
+    let mut second = two.listeners[two.listeners.len() - 1].clone();
+    (second.id, second.port) = (91, 9251);
+    two.listeners.push(second);
+    let text = refused(&two, Mode::Development);
+    assert!(text.contains("2 enabled account_panel listeners"), "{text}");
+    let mut named = with_panel(LOOPBACK, true);
+    listener_mut(&mut named, ListenerService::AccountPanel).advertised_host =
+        Some("account.example.org".to_owned());
+    let text = refused(&named, Mode::Development);
+    assert!(text.contains("[panel] origin"), "{text}");
 }

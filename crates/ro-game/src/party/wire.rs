@@ -25,7 +25,6 @@
 
 use super::{PartyCause, PartyInvite, PartyMember, PartyTag, PartyView, PartyVitals};
 use crate::player::Player;
-use ro_net_tcp::Framing;
 use ro_protocol::enums::{ELogWindowTypeGroup, ENativeSystemMessageType, EPlayerStateMessageType};
 use ro_protocol::rpcs::mmo_player_state_c as ps;
 use ro_protocol::rpcs::social_system_component_c as social;
@@ -33,33 +32,13 @@ use ro_protocol::structs::MmoPartyFrame;
 use ro_protocol::tcp::{
     PartyMemberHpUpdate, PartyMemberMpUpdate, PartyMembershipSet, WriteLogFromServer,
 };
-use ro_protocol::{FString, TcpMessage, constants};
+use ro_protocol::{FString, TcpMessage};
 
 /// `PlayerPartId` of a player in no party (the client tests `> -1`).
 pub const NO_PARTY: i32 = -1;
 
 /// `MMOPartyFrame.RepID` of a member the viewer does not see.
 pub const NOT_SEEN: i64 = 0;
-
-/// Frame kind of s2c 0x27/0x06 (observed: plain).
-const FRAMING_MEMBERSHIP: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET);
-
-/// Frame kind of s2c 0x27/0x30 (`guessed`: like 0x27/0x06).
-const FRAMING_SEEKING: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_SEEKING_SET);
-
-/// Frame kind of s2c 0x27/0x31 (`guessed`: like 0x27/0x06).
-const FRAMING_TARGET: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_TARGET_SET);
-
-/// The catalog frame kind (K94 P3) of the party records no other writer sends.
-pub(crate) fn framing(msg: &TcpMessage) -> Option<Framing> {
-    match msg {
-        TcpMessage::PartyMembershipSet(_) => Some(FRAMING_MEMBERSHIP),
-        TcpMessage::PartySeekingSet(_) => Some(FRAMING_SEEKING),
-        TcpMessage::PartyTargetSet(_) => Some(FRAMING_TARGET),
-        _ => None,
-    }
-}
 
 /// A party call on the player's own PlayerState.
 #[derive(Debug, Clone, PartialEq)]

@@ -18,7 +18,8 @@ use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle, Prometheu
 use ro_db::{
     AccountRepo, Appearance, CharacterEntry, CharacterRepo, CharacterRow, CharacterSnapshot,
     CreateCharacterError, DbError, ItemDecrement, ItemRepo, ItemRepoError, ItemTxnRecord,
-    MORPH_ARRAY_LEN, MemAccountRepo, MemCharacterRepo, NewCharacter, PasswordHash,
+    MORPH_ARRAY_LEN, MemAccountRepo, MemCharacterRepo, NewCharacter, PasswordHash, PointDelta,
+    PointPeriod,
 };
 use ro_game::persist::{
     PersistConfig, PersistFull, PersistHandle, PersistJob, WriterGone, spawn_writer,
@@ -35,10 +36,16 @@ use std::time::Duration;
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
 
+#[path = "persist/outage.rs"]
+mod outage;
+
 const START_MILLIS: i64 = 1_765_000_000_000;
 const RETRY_INITIAL_MS: u64 = 500;
 const RETRY_MAX_MS: u64 = 2_000;
 const DRAIN_DEADLINE_S: u64 = 30;
+/// The writer's bound for one job without an answer (G-P8-26): above every drain deadline and slow
+/// save of these tests, so only the tests of the bound meet it.
+const SAVE_LIMIT_S: u64 = 20;
 /// A saved value no log line may print (R-SEC-1 spirit: "never values", spec 11.4).
 const SECRET_EXPERIENCE: i64 = 987_654_321;
 
@@ -50,6 +57,9 @@ struct Attempt {
     ok: bool,
 }
 
+/// How long a save takes under [`Fault::Slow`].
+const SLOW_SAVE: Duration = Duration::from_secs(4);
+
 /// A fault [`Flaky`] injects into the saves of one character.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Fault {
@@ -59,6 +69,8 @@ enum Fault {
     Contended,
     /// The save never returns (a database that stopped answering).
     Hang,
+    /// Each save takes [`SLOW_SAVE`], then it is written (a slow database).
+    Slow,
     /// The repository panics.
     Panic,
     /// An item transaction is applied, then its commit fails as if the connection broke before
@@ -68,6 +80,9 @@ enum Fault {
     /// A save is written, then its commit fails as if the connection broke before the answer
     /// arrived (K173 (1): its decrements must not be written twice). Once.
     SaveCommitLost,
+    /// A save or an item transaction is written, then its answer never comes (the database's
+    /// machine vanished after the commit, G-P8-26). Once.
+    CommitHangs,
 }
 
 /// `MemCharacterRepo` with an outage switch: while `down` is set every save fails with a
@@ -191,12 +206,15 @@ impl CharacterRepo for Flaky {
                 .get(&snapshot.id)
                 .copied()
                 .filter(|fault| *fault != Fault::CommitLost);
-            if fault == Some(Fault::SaveCommitLost) {
+            if matches!(fault, Some(Fault::SaveCommitLost | Fault::CommitHangs)) {
                 faults.remove(&snapshot.id);
             }
             fault
         };
-        let applies = matches!(fault, None | Some(Fault::SaveCommitLost));
+        let applies = matches!(
+            fault,
+            None | Some(Fault::SaveCommitLost | Fault::CommitHangs | Fault::Slow)
+        );
         self.attempts.lock().unwrap().push(Attempt {
             character: snapshot.id,
             version: snapshot.game_total_seconds,
@@ -209,14 +227,24 @@ impl CharacterRepo for Flaky {
                 .unwrap()
                 .push((snapshot.id, snapshot.item_decrements.clone()));
         }
-        let save = applies.then(|| self.inner.save_snapshot(snapshot));
+        // Written when its time is over: one that the drain deadline cuts off is not written.
+        let slow = (fault == Some(Fault::Slow)).then(|| snapshot.clone());
+        let save = (applies && slow.is_none()).then(|| self.inner.save_snapshot(snapshot));
         async move {
+            if let Some(snapshot) = slow {
+                tokio::time::sleep(SLOW_SAVE).await;
+                return self.inner.save_snapshot(&snapshot).await;
+            }
             match (save, fault) {
                 (Some(save), Some(Fault::SaveCommitLost)) => {
                     save.await?;
                     Err(DbError::CommitUnknown(sqlx::Error::Io(io::Error::from(
                         io::ErrorKind::ConnectionReset,
                     ))))
+                }
+                (Some(save), Some(Fault::CommitHangs)) => {
+                    save.await?;
+                    std::future::pending().await
                 }
                 (Some(save), _) => save.await,
                 (None, Some(Fault::Hang)) => std::future::pending().await,
@@ -243,12 +271,15 @@ impl ItemRepo for Flaky {
         } else {
             let mut faults = self.faults.lock().unwrap();
             let fault = faults.get(&txn.character).copied();
-            if fault == Some(Fault::CommitLost) {
+            if matches!(fault, Some(Fault::CommitLost | Fault::CommitHangs)) {
                 faults.remove(&txn.character);
             }
             fault
         };
-        let applies = matches!(fault, None | Some(Fault::CommitLost));
+        let applies = matches!(
+            fault,
+            None | Some(Fault::CommitLost | Fault::CommitHangs | Fault::Slow)
+        );
         self.attempts.lock().unwrap().push(Attempt {
             character: txn.character,
             version: ITEM_TXN_MARK + i32::try_from(txn.occurred_at.as_second()).unwrap(),
@@ -263,6 +294,10 @@ impl ItemRepo for Flaky {
                     Err(ItemRepoError::OutcomeUnknown(DbError::Query(
                         sqlx::Error::Io(io::Error::from(io::ErrorKind::ConnectionReset)),
                     )))
+                }
+                (Some(apply), Some(Fault::CommitHangs)) => {
+                    apply.await?;
+                    std::future::pending().await
                 }
                 (Some(apply), _) => apply.await,
                 (None, Some(Fault::Hang)) => std::future::pending().await,
@@ -294,6 +329,7 @@ fn config(capacity: usize, deadline_s: u64) -> PersistConfig {
         drain_deadline_s: NonZeroU64::new(deadline_s).unwrap(),
         max_contended_attempts: NonZeroU32::new(MAX_CONTENDED).unwrap(),
         save_interval_s: NonZeroU64::new(60).unwrap(),
+        save_limit_s: NonZeroU64::new(SAVE_LIMIT_S).unwrap(),
     }
 }
 
@@ -401,6 +437,7 @@ fn snapshot(id: CharacterId, version: i32) -> CharacterSnapshot {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -568,6 +605,16 @@ async fn writes_survive_db_outage_and_keep_per_character_order() {
         Some(3.0),
         "{rendered}"
     );
+    // A3 and B1 are the only commits; the failed attempts are none.
+    assert_eq!(
+        sample(&rendered, "ro_db_transactions_total{kind=\"save\"}"),
+        Some(2.0),
+        "{rendered}"
+    );
+    assert!(
+        sample(&rendered, "ro_persist_last_commit_timestamp_seconds").is_some(),
+        "{rendered}"
+    );
     assert_eq!(sample(&rendered, "ro_persist_queue_depth"), Some(0.0));
     assert!(
         rendered.contains("ro_persist_db_latency_seconds"),
@@ -646,6 +693,7 @@ async fn potion_stacks(repo: &Flaky, id: CharacterId, base: i64) {
             bingo: None,
             reward: None,
             quest: None,
+            recovery: None,
         })
         .await
         .unwrap();
@@ -760,6 +808,41 @@ async fn a_save_whose_commit_failed_is_retried_without_its_decrements() {
         1,
         "{logs}"
     );
+}
+
+/// K173 (1) for the points (Phase 6 Task 12, `strip_head_differences`): a save whose commit failed may have
+/// committed, so its retry carries no points; the battle points are added once, not twice and not never.
+#[tokio::test(start_paused = true)]
+async fn a_save_whose_commit_failed_is_retried_without_its_points() {
+    let f = fixture(1, config(64, DRAIN_DEADLINE_S)).await;
+    let a = f.characters[0];
+    let points = |row: CharacterRow| (row.loyalty, row.loyalty_monthly);
+    let before = points(f.repo.load(a).await.unwrap().unwrap());
+    f.repo.set_fault(a, Some(Fault::SaveCommitLost));
+    let day = jiff::civil::date(2026, 12, 20);
+    let period = PointPeriod::new(
+        day,
+        jiff::civil::date(2026, 12, 1),
+        jiff::civil::date(2027, 1, 1),
+    )
+    .unwrap();
+    let mut s = snapshot(a, 7);
+    s.points = Some(PointDelta {
+        battle_points: 5,
+        battle_points_monthly: 2,
+        ..PointDelta::none(period)
+    });
+    let (done, committed) = oneshot::channel();
+    f.handle
+        .try_enqueue(PersistJob::FinalSave { snapshot: s, done })
+        .unwrap();
+    assert_eq!(committed.await.unwrap(), SaveCommitted::Saved);
+    assert_eq!(f.handle.clone().drain().await, Ok(0));
+    let saves = f.repo.attempts().iter().filter(|x| x.ok).count();
+    assert_eq!(saves, 2, "vacuum guard: the save was written twice");
+    let after = points(f.repo.load(a).await.unwrap().unwrap());
+    assert_eq!(after, (before.0 + 5, before.1 + 2));
+    assert_eq!(stored_version(&f.repo, a).await, 7);
 }
 
 #[tokio::test(start_paused = true)]
@@ -1054,6 +1137,38 @@ async fn contended_failures_are_capped() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_job_dropped_at_the_contended_cap_leaves_no_backoff_for_the_next() {
+    // G-Q-35: the job the cap dropped is gone, so no retry is due; the next job of another
+    // character is written at once, not after a backoff meant for the dropped one.
+    let f = fixture(2, config(64, DRAIN_DEADLINE_S)).await;
+    let (a, b) = (f.characters[0], f.characters[1]);
+    f.repo.set_fault(a, Some(Fault::Contended));
+    let start = tokio::time::Instant::now();
+    let done_a = enqueue_final(&f.handle, a, 1);
+    assert_eq!(done_a.await.unwrap(), SaveCommitted::Failed);
+    let dropped_at = tokio::time::Instant::now();
+    // Vacuum guard: A was retried to the cap (backoff 500 ms, then 1000 ms) and dropped.
+    assert_eq!(
+        f.repo.attempts_of(a),
+        usize::try_from(MAX_CONTENDED).unwrap()
+    );
+    assert_eq!(
+        dropped_at - start,
+        Duration::from_millis(RETRY_INITIAL_MS + 2 * RETRY_INITIAL_MS)
+    );
+
+    let done_b = enqueue_final(&f.handle, b, 1);
+    assert_eq!(done_b.await.unwrap(), SaveCommitted::Saved);
+    assert_eq!(
+        tokio::time::Instant::now() - dropped_at,
+        Duration::ZERO,
+        "B waited for a backoff of the dropped job"
+    );
+    assert_eq!(stored_version(&f.repo, b).await, 1);
+    assert_eq!(f.handle.clone().drain().await, Ok(0));
+}
+
+#[tokio::test(start_paused = true)]
 async fn permanent_failure_is_dropped_not_retried() {
     // A save the database can never take (here: the character was deleted) is logged and dropped;
     // retrying it would block the character's queue (and a later final save) forever.
@@ -1156,23 +1271,26 @@ async fn enqueue_after_the_writer_stopped_is_refused() {
 
 #[test]
 fn default_config_holds_the_registered_guesses() {
-    // docs/phase-1/guessed-values.md: queue 4096 jobs, retry 250 ms doubling to 10 s, drain 30 s,
-    // 5 attempts on a contended row.
+    // docs/phase-1/guessed-values.md: queue 12 000 jobs (Phase 8 Task 11), retry 250 ms doubling to
+    // 10 s, drain 30 s, 5 attempts on a contended row; docs/phase-8/guessed-values.md: 120 s for a job
+    // without an answer (G-P8-26).
     let cfg = PersistConfig::default();
-    assert_eq!(cfg.queue_capacity.get(), 4096);
+    assert_eq!(cfg.queue_capacity.get(), 12_000);
     assert_eq!(cfg.retry_initial_ms.get(), 250);
     assert_eq!(cfg.retry_max_ms.get(), 10_000);
     assert_eq!(cfg.drain_deadline_s.get(), 30);
     assert_eq!(cfg.max_contended_attempts.get(), 5);
+    assert_eq!(cfg.save_limit_s.get(), 120);
     // The `[persistence]` section of the server configuration (TOML); a missing key takes its default.
     let parsed: PersistConfig = toml::from_str("drain_deadline_s = 12").unwrap();
     assert_eq!(parsed.drain_deadline_s.get(), 12);
-    assert_eq!(parsed.queue_capacity.get(), 4096);
+    assert_eq!(parsed.queue_capacity.get(), 12_000);
     for refused in [
         "queue_capacity = 0",
         "retry_initial_ms = 0",
         "drain_deadline_s = 0",
         "max_contended_attempts = 0",
+        "save_limit_s = 0",
         "retry_max_ms = 100",
         "retry_initial_ms = 20000",
         "bogus = 1",
@@ -1221,6 +1339,7 @@ fn item_job(
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     (
         PersistJob::ItemTxn(ro_game::persist::ItemTxnJob { record, done }),

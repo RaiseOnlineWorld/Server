@@ -524,6 +524,67 @@ async fn action_points_pay_an_order_down_to_the_last_point_and_never_below() {
     assert_eq!(rows, 1);
 }
 
+/// P9-324 (audit A-12): a purchase paid with Action Points or gold lowers a limited stock in the
+/// same transaction; the last piece sells once, and the next is refused as sold out (its own error,
+/// not a conflict) with nothing paid or written.
+#[tokio::test]
+async fn the_last_piece_of_a_stock_bought_with_points_sells_once_and_the_next_is_sold_out() {
+    let (db, items, _, c) = pg().await;
+    let pool = db.pool().clone();
+    let character = c.first.id;
+    let points = |pool: PgPool| async move {
+        sqlx::query_scalar::<_, i32>(
+            "SELECT action_points FROM game.character WHERE character_id = $1",
+        )
+        .bind(character.0)
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+    };
+    let stock = |pool: PgPool| async move {
+        sqlx::query_scalar::<_, Option<i32>>(
+            "SELECT stock FROM content.cash_shop_product WHERE cash_shop_product_id = $1",
+        )
+        .bind(PRODUCT)
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+    };
+    set_action_points(&pool, character, i32::try_from(PRICE * 2).unwrap()).await;
+    sqlx::query("UPDATE content.cash_shop_product SET stock = 1 WHERE cash_shop_product_id = $1")
+        .bind(PRODUCT)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let mut order = paid(c.first.account, 2, Some(-PRICE));
+    if let ShopOrderWrite::Purchase(purchase) = order.as_mut() {
+        purchase.limited_stock = true;
+    }
+    let mut record = txn(character, Vec::new());
+    record.shop_order = Some(order);
+    items.apply_txn(&record).await.unwrap();
+    // Vacuum guard: the first purchase paid and took the last piece.
+    assert_eq!(points(pool.clone()).await, i32::try_from(PRICE).unwrap());
+    assert_eq!(stock(pool.clone()).await, Some(0));
+    assert_eq!(order_count(&pool, c.first.account).await, 1);
+    let refused = items.apply_txn(&record).await;
+    assert!(
+        matches!(refused, Err(ItemRepoError::SoldOut)),
+        "{refused:?}"
+    );
+    assert_eq!(
+        points(pool.clone()).await,
+        i32::try_from(PRICE).unwrap(),
+        "nothing paid"
+    );
+    assert_eq!(stock(pool.clone()).await, Some(0));
+    assert_eq!(
+        order_count(&pool, c.first.account).await,
+        1,
+        "nothing written"
+    );
+}
+
 #[tokio::test]
 async fn a_coin_order_is_paid_by_the_gold_change_of_its_transaction() {
     let (db, items, _, c) = pg().await;

@@ -17,6 +17,7 @@ fn production_file_gets_json_lines_and_the_ring_gets_human_lines() {
         wire_dump: false,
         wire_dump_lines_per_minute: 20,
         max_files: 7,
+        max_mib_per_day: 1024,
     };
     let logging = init_logging(&cfg).unwrap();
     let ring = logging.ring().expect("ring_lines = 16 installs a ring");

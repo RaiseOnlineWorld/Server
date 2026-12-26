@@ -14,7 +14,7 @@ use super::constants::provenance;
 use super::tcp_codec::MessageGen;
 use super::{GenError, Model, doc, id};
 use crate::ident;
-use crate::model::{Cond, Dir, LenSpec, TcpField, TcpMessage, TcpOpcode, TcpTy};
+use crate::model::{Cond, ConstValue, Dir, LenSpec, TcpField, TcpMessage, TcpOpcode, TcpTy};
 
 /// Whether a codec can be generated for the fields: every type is resolved.
 pub(crate) fn has_codec(fields: &[TcpField]) -> bool {
@@ -88,6 +88,7 @@ pub(super) fn modules(m: &Model<'_>) -> Result<Vec<(String, TokenStream)>, GenEr
     let mut files = Vec::new();
     let mut mods = Vec::new();
     let mut variants = Vec::new();
+    let mut frames = Vec::new();
     for (o, opcode) in c.tcp.iter().enumerate() {
         let mut items = Vec::new();
         for (i, message) in opcode.sub_opcodes.iter().enumerate() {
@@ -102,6 +103,9 @@ pub(super) fn modules(m: &Model<'_>) -> Result<Vec<(String, TokenStream)>, GenEr
                 message.name,
                 message_key(opcode, message)
             ));
+            if let Some(kind) = frame_constant(m, message)? {
+                frames.push((ty.clone(), kind));
+            }
             variants.push((ty, docs));
         }
         if items.is_empty() {
@@ -121,8 +125,31 @@ pub(super) fn modules(m: &Model<'_>) -> Result<Vec<(String, TokenStream)>, GenEr
             quote! { #docs #(#items)* },
         ));
     }
-    files.push(("tcp/mod.rs".to_owned(), dispatch(m, &mods, &variants)?));
+    files.push((
+        "tcp/mod.rs".to_owned(),
+        dispatch(m, &mods, &variants, &frames)?,
+    ));
     Ok(files)
+}
+
+/// The frame kind constant (K94 P3) of an s2c message: `TCP_FRAME_TYPE_<MESSAGE>` when the catalog
+/// has it as a text constant of `crate::constants`.
+fn frame_constant(
+    m: &Model<'_>,
+    message: &TcpMessage,
+) -> Result<Option<proc_macro2::Ident>, GenError> {
+    if message.direction != Dir::S2C {
+        return Ok(None);
+    }
+    let name = format!("TCP_FRAME_TYPE_{}", message.name.to_uppercase());
+    let known = m.catalog.constants.iter().any(|k| {
+        k.name == name && k.module.is_none() && matches!(k.value, Some(ConstValue::Str(_)))
+    });
+    if known {
+        Ok(Some(super::screaming_id(&name)?))
+    } else {
+        Ok(None)
+    }
 }
 
 /// The messages of one opcode and direction, by sub-opcode.
@@ -135,6 +162,7 @@ fn dispatch(
     m: &Model<'_>,
     mods: &[TokenStream],
     variants: &[(proc_macro2::Ident, TokenStream)],
+    frames: &[(proc_macro2::Ident, proc_macro2::Ident)],
 ) -> Result<TokenStream, GenError> {
     let c = m.catalog;
     let mut routes: BTreeMap<(u8, Dir), Route<'_>> = BTreeMap::new();
@@ -214,6 +242,16 @@ fn dispatch(
     } else {
         quote! { match self { #(#encode_arms)* } }
     };
+    let frame_arms = frames
+        .iter()
+        .map(|(ty, kind)| quote! { Self::#ty(_) => Some(crate::constants::#kind), });
+    let frame_body = if frames.is_empty() {
+        quote! { None }
+    } else if frames.len() == variants.len() {
+        quote! { match self { #(#frame_arms)* } }
+    } else {
+        quote! { match self { #(#frame_arms)* _ => None, } }
+    };
     Ok(quote! {
         #![doc = " TCP messages at the payload level: opcode, sub-opcode and fields, without framing and"]
         #![doc = " cipher. See the codec rules in the catalog model (`ro_codegen::model::TcpField`)."]
@@ -227,6 +265,10 @@ fn dispatch(
         impl TcpMessage {
             /// Appends the message; on error `out` is left unchanged.
             pub fn encode(&self, out: &mut Vec<u8>) -> Result<(), crate::EncodeError> { #encode_body }
+
+            /// The catalog frame kind (K94 P3) of an s2c message: the value of its
+            /// `constants::TCP_FRAME_TYPE_<MESSAGE>`; `None` for a message without one.
+            pub const fn frame_type(&self) -> Option<&'static str> { #frame_body }
         }
 
         /// Decodes a payload (opcode first) received in direction `dir`: the layout is chosen by

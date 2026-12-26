@@ -422,6 +422,7 @@ fn key_txn(character: CharacterId, run: EventRoomRunId) -> ItemTxnRecord {
         quest: None,
         sign_in: None,
         bingo: None,
+        recovery: None,
     }
 }
 

@@ -10,8 +10,8 @@ use ro_util::{Gold, ItemId, ItemSerial};
 
 use super::delivery::premiums_after;
 use super::{
-    Buyer, PurchaseRefusal, REASON, SECONDS_PER_HOUR, ShopDelivery, ShopPurchase, ShopWrite,
-    check_buyer, check_deliverable, check_sale,
+    Buyer, OrderContents, PurchaseRefusal, REASON, SECONDS_PER_HOUR, ShopDelivery, ShopPurchase,
+    ShopWrite, check_buyer, check_deliverable, check_sale,
 };
 use crate::animal::{AnimalEntry, AnimalKind, skill_taken, summon_of};
 use crate::item::bound::delivered_flag;
@@ -39,10 +39,7 @@ pub struct WaitingOrder {
 impl WaitingOrder {
     /// `HASH` of the send: the product number, for a free piece with its item behind a `/`.
     pub fn hash(&self) -> String {
-        match self.reward {
-            Some(item) => format!("{}/{}", self.product.0, item.0),
-            None => self.product.0.to_string(),
-        }
+        super::contents::plain_hash(self.product, self.reward)
     }
 
     /// The order `order` whose `HASH` is `hash`; `None` for a text [`Self::hash`] does not write.
@@ -175,11 +172,44 @@ fn animal_of(
 /// ([`ShopDelivery`]). A premium or an animal is an Exchange without items. The order of a premium gives
 /// the premium only, the order of a free piece that piece only (K256 (3)).
 ///
+/// It gives what the product gives now: for an order without stored lines ([`plan_sold`] otherwise).
+///
 /// # Errors
 /// [`PurchaseRefusal`].
 pub fn plan_delivery(
     player: &Player,
     order: WaitingOrder,
+    content: &Content,
+    gold_carry_cap: Gold,
+    now: Timestamp,
+    animal_serial: Option<ItemSerial>,
+) -> Result<ItemTxn, PurchaseRefusal> {
+    let product = content
+        .cash_shop
+        .get(order.product)
+        .ok_or(PurchaseRefusal::UnknownProduct)?;
+    let sold = OrderContents::of_order(product, order.reward).ok_or(PurchaseRefusal::BadProduct)?;
+    plan_sold(
+        player,
+        order,
+        &sold,
+        content,
+        gold_carry_cap,
+        now,
+        animal_serial,
+    )
+}
+
+/// [`plan_delivery`] of an order that keeps what was `sold` (G-P4-182): how many, the uses, the hours and how
+/// a piece is bound and limited, as the order was sold (K374 (2)), whatever the product's row says now. Who
+/// may use the product is judged by the product as it is now.
+///
+/// # Errors
+/// [`PurchaseRefusal`].
+pub fn plan_sold(
+    player: &Player,
+    order: WaitingOrder,
+    sold: &OrderContents,
     content: &Content,
     gold_carry_cap: Gold,
     now: Timestamp,
@@ -192,14 +222,11 @@ pub fn plan_delivery(
         .cash_shop
         .get(order.product)
         .ok_or(PurchaseRefusal::UnknownProduct)?;
-    check_deliverable(product, content)?;
+    check_deliverable(sold, content)?;
     check_buyer(&Buyer::of(player), product)?;
     let mut receive = Vec::new();
     let mut animal = None;
-    let items = product
-        .delivered_items(order.reward)
-        .ok_or(PurchaseRefusal::BadProduct)?;
-    for given in items {
+    for given in &sold.items {
         let def = content
             .items
             .get(given.item)
@@ -210,10 +237,7 @@ pub fn plan_delivery(
             receive.extend(given_items(def, given, now)?.into_iter().map(Receive::New));
         }
     }
-    let premiums = match order.reward {
-        None => premiums_after(player, product, content, now)?,
-        Some(_) => None,
-    };
+    let premiums = premiums_after(player, &sold.premiums, content, now)?;
     let counterpart = Counterpart::CashShop(product.id);
     let txn = if receive.is_empty() {
         ItemTxn::without_items(player.character, 0, REASON, counterpart)
@@ -247,6 +271,7 @@ pub fn plan_delivery(
         product: product.id,
         reward: order.reward,
         premiums,
+        given: sold.premiums.clone(),
     })))
 }
 

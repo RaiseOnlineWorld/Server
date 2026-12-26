@@ -44,6 +44,13 @@ pub enum CastRefusal {
     NoTeleport,
     /// Gate 3: the caster is dead.
     Dead,
+    /// Gate 3 (K323): the caster rides; only its mount and pet skills and the use of an item that is
+    /// no attack pass ([`super::gates::mounted`]).
+    Mounted,
+    /// Gate 3 (Phase 8 Task 19): a punishment of the caster forbids the cast: kind 5 every skill but a
+    /// mount's, a pet's and the use of an item that is no attack, kind 9 a skill that teleports the caster
+    /// ([`super::gates::punished`]). The client's line of the punishment goes before the s2c 0x20.
+    Punished(crate::punished_action::PunishedAction),
     /// Gate 3: the caster of a self revive lives (Task 31, type-5 kind 4).
     NotDead,
     /// Gate 10: the corpse moral's target lives (Task 31: a resurrection skips the living).
@@ -122,6 +129,15 @@ impl CastRefusal {
         }
     }
 
+    /// The punished action whose client line the caster is told with the refusal
+    /// ([`crate::effect::Effect::PunishedNotice`]).
+    pub(crate) fn punished(self) -> Option<crate::punished_action::PunishedAction> {
+        match self {
+            Self::Punished(action) => Some(action),
+            _ => None,
+        }
+    }
+
     /// Whether the player reads why, before the s2c 0x20 ([`Player::buff_active_line`]).
     pub(crate) fn has_line(self) -> bool {
         self == Self::BuffActive
@@ -160,6 +176,9 @@ impl CastRefusal {
             Self::Silenced => "silenced",
             Self::NoTeleport => "no_teleport",
             Self::Dead => "dead",
+            Self::Mounted => "mounted",
+            Self::Punished(crate::punished_action::PunishedAction::Teleport) => "punished_teleport",
+            Self::Punished(_) => "punished",
             Self::NotDead => "not_dead",
             Self::TargetAlive => "target_alive",
             Self::OtherClass => "other_class",

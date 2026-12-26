@@ -10,7 +10,7 @@ use std::fmt;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{Dir, ImplState, Meta, Status};
+use super::{Dir, ImplState, Meta, RefusalMark, Status};
 
 /// A Socket.IO service of the server. TOML: `"clan"`, `"chat_auction"`, `"subevent"` or
 /// `"game_events"`.
@@ -124,7 +124,7 @@ pub struct SioEvent {
     pub event: String,
     /// What the event does.
     pub meaning: String,
-    /// The phase that owns the record in the implementation matrix (K112, 1..=8). Mandatory when
+    /// The phase that owns the record in the implementation matrix (K112, 1..=9). Mandatory when
     /// the catalog has an implementation matrix (`implementation-matrix.toml`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phase: Option<u8>,
@@ -132,6 +132,10 @@ pub struct SioEvent {
     /// matrix (`implementation-matrix.toml`).
     #[serde(rename = "impl", default, skip_serializing_if = "Option::is_none")]
     pub impl_state: Option<ImplState>,
+    /// `c2s`: the client may send it and the server refuses it on purpose (K219 (7), K376 (3)); the record
+    /// is `implemented` then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refusal: Option<RefusalMark>,
     /// Provenance.
     #[serde(flatten)]
     pub meta: Meta,
@@ -198,6 +202,11 @@ pub struct SioParam {
     /// The named values of an integer key, generated as constants of the payload type.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub values: Vec<SioValue>,
+    /// `object` keys only: the keys of the JSON object, one level deep (an `s2c` event). The code
+    /// generator writes a struct of its own for them, named after the event and the key
+    /// (`handshake_login` and `character` give `HandshakeLoginCharacter`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<SioParam>,
     /// The catalog enum whose values this integer key carries (for example `EMessageType`). Every
     /// entry of `values` must then be a value of that enum: its name is the enum value's name in
     /// snake case and its number is the same, so the constants cannot drift from the enum.
@@ -247,6 +256,8 @@ pub enum SioTy {
     Json,
     /// `json_list`: an array of any JSON values.
     JsonList,
+    /// `object`: a JSON object whose keys are listed in `fields`; generated as a struct of its own.
+    Object,
     /// `unresolved:<what the source says>`: not known. Reported by validation; no code can be
     /// generated for it.
     Unresolved(String),
@@ -254,7 +265,7 @@ pub enum SioTy {
     Unknown(String),
 }
 
-static PLAIN: [(&str, SioTy); 9] = [
+static PLAIN: [(&str, SioTy); 10] = [
     ("string", SioTy::String),
     ("bool", SioTy::Bool),
     ("i32", SioTy::I32),
@@ -264,6 +275,7 @@ static PLAIN: [(&str, SioTy); 9] = [
     ("string_list", SioTy::StringList),
     ("json", SioTy::Json),
     ("json_list", SioTy::JsonList),
+    ("object", SioTy::Object),
 ];
 
 impl From<String> for SioTy {
@@ -311,5 +323,5 @@ impl SioTy {
 
 super::string_schema!(
     SioTy,
-    "string bool i32 i64 string_or_number integral_number string_list json json_list, unresolved:<source type>."
+    "string bool i32 i64 string_or_number integral_number string_list json json_list object, unresolved:<source type>."
 );

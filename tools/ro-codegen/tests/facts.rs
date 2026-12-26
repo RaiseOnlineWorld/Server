@@ -131,6 +131,10 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("tcp.login.tail_len", is(4)),
         ("tcp.login.user_id_option", is("MyUserId")),
         ("tcp.login.account_name_option", is("MyAccountName")),
+        ("tcp.login.duplicate_kick_login_type", is(3)),
+        ("tcp.login.hash_option", is("MyHash")),
+        ("tcp.login.secondary_hash_option", is("MySecondaryHash")),
+        ("tcp.login.clan_id_option", is("MyClanId")),
         ("tcp.login.result_accepted", Rule::Int(0..=255)),
         ("tcp.login.result_refused", Rule::Int(0..=255)),
         ("tcp.login.refusal_teleport_wait", Rule::Name),
@@ -254,6 +258,7 @@ fn rules() -> Vec<(&'static str, Rule)> {
         // Phase 6 Task 19: a punished account or character.
         ("http.refusal.punished", Rule::Name),
         ("http.refusal.select_too_soon", Rule::Name),
+        ("http.refusal.login_wait", Rule::Name),
         // K123: the official claim values and the size of the stored world route
         ("http.token.is_login", Rule::Bool),
         ("http.token.mobile_login", is(0)),
@@ -364,6 +369,7 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("tcp.chat_item_link.item_type", is(17)),
         ("tcp.chat_item_link.channel_say", is(16)),
         ("tcp.chat_item_link.channel_yell", is(17)),
+        ("tcp.client_report.nothing_found", is("CLEAN")),
         // Phase 6 Task 5: the item shown to a party, a clan and an alliance.
         ("tcp.chat_item_link.channel_party", is(18)),
         ("tcp.chat_item_link.channel_clan", is(19)),
@@ -1073,4 +1079,74 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
         kinds, expected,
         "frame kinds and the phase 1 s2c messages plus those moved out of phase 1 differ"
     );
+}
+
+/// G-Q-37: the frame kind of each s2c message is generated (`TcpMessage::frame_type` in
+/// `tcp/mod.rs`), not written by hand over the constants: every s2c message with a codec and a
+/// `TCP_FRAME_TYPE_<MESSAGE>` constant has its arm, and no other arm exists.
+#[test]
+fn the_generated_frame_type_table_covers_every_s2c_message_with_a_frame_kind() {
+    use ro_codegen::generate::generate_to_string;
+    use ro_codegen::model::ConstValue;
+    let c = catalog();
+    let generated = generate_to_string(&c).unwrap();
+    let code = &generated.rust["tcp/mod.rs"];
+    let marker = "Some(crate::constants::";
+    let arms: Vec<&str> = code
+        .match_indices(marker)
+        .map(|(at, _)| {
+            let rest = &code[at + marker.len()..];
+            let end = rest
+                .find(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_'))
+                .unwrap();
+            &rest[..end]
+        })
+        .collect();
+    let arm_set: BTreeSet<&str> = arms.iter().copied().collect();
+    assert_eq!(arm_set.len(), arms.len(), "a constant has two arms");
+    // The s2c messages with a codec are the variants of `TcpMessage`, documented
+    // "`name` (0xNN/.. s2c)." or "`name` (0xNN/.. s2c when …).".
+    let enum_body = code
+        .split("pub enum TcpMessage {")
+        .nth(1)
+        .and_then(|rest| rest.split("\n}").next())
+        .unwrap();
+    let constants: BTreeSet<&str> = c
+        .constants
+        .iter()
+        .filter(|k| k.module.is_none() && matches!(k.value, Some(ConstValue::Str(_))))
+        .map(|k| k.name.as_str())
+        .collect();
+    let expected: BTreeSet<String> = enum_body
+        .lines()
+        .filter(|line| {
+            line.trim_start().starts_with("/// `")
+                && (line.ends_with(" s2c).") || line.contains(" s2c when "))
+        })
+        .filter_map(|line| line.split('`').nth(1))
+        .map(|name| format!("TCP_FRAME_TYPE_{}", name.to_uppercase()))
+        .filter(|name| constants.contains(name.as_str()))
+        // The arms name the Rust constant, whose identifier the generator writes from the catalog name
+        // (`ZLIB_ENVELOPE_S2C` becomes `ZLIB_ENVELOPE_S2_C`).
+        .map(|name| ro_codegen::ident::screaming(&name).unwrap())
+        .collect();
+    let expected: BTreeSet<&str> = expected.iter().map(String::as_str).collect();
+    // Vacuum guard: messages of every hand-written table the zone had before.
+    for sample in [
+        "TCP_FRAME_TYPE_PONG",
+        "TCP_FRAME_TYPE_LOGIN_RESULT",
+        "TCP_FRAME_TYPE_NAME_MESSAGE_HP_2",
+        "TCP_FRAME_TYPE_MAGIC_ATTACK_RESULT",
+        "TCP_FRAME_TYPE_MAGIC_TYPE4_DAMAGE",
+        "TCP_FRAME_TYPE_AI_PLAY_MONTAGE",
+        "TCP_FRAME_TYPE_ACTOR_SPAWN_SELF_FULL",
+        "TCP_FRAME_TYPE_ZLIB_ENVELOPE_S2_C",
+    ] {
+        assert!(expected.contains(sample), "{sample} is not expected");
+    }
+    assert!(
+        code.contains("Self::Pong(_) => Some(crate::constants::TCP_FRAME_TYPE_PONG),"),
+        "{code}"
+    );
+    assert_eq!(arm_set, expected);
 }

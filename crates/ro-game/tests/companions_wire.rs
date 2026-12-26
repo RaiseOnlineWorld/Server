@@ -15,6 +15,8 @@ mod common;
 mod remote;
 #[path = "common/ue_client.rs"]
 mod ue_client;
+#[path = "common/never_sent.rs"]
+mod unsent;
 #[path = "common/zone_join.rs"]
 mod zone_join;
 
@@ -535,4 +537,96 @@ async fn a_call_no_client_sends_is_a_violation() {
         .and_then(|line| line.rsplit(' ').next()?.parse::<f64>().ok());
     assert_eq!(counted, Some(7.0));
     assert_eq!(w.deliver().await, 0);
+}
+
+/// K308 (4): the friends, the party board, the whispers and the clan's messages run over the sockets, and
+/// the zone copies of their records stay unsent until a recording shows them on official (recording item
+/// 27). The party board with a seeking player and a leader's question, a whisper and the friend calls of
+/// the zone, then three seconds of ticks: no record of the table reaches the client
+/// (`common/never_sent.rs`).
+// covers: rpc:MMOPlayerState_C.ClinetClanMessagePM
+// covers: rpc:MMOPlayerState_C.ClinetSendSeekingPartyStatusUpdate
+// covers: rpc:SocialSystemComponent_C.Client_FriendAddRequest
+// covers: rpc:SocialSystemComponent_C.Client_FriendAddRequestCall
+// covers: rpc:SocialSystemComponent_C.Client_FriendRequestSendStatus
+// covers: rpc:SocialSystemComponent_C.Client_UpdateFriendList
+#[tokio::test]
+async fn what_the_sockets_carry_is_never_sent_on_the_zone() {
+    // The group this test proves, read from the generated table (vacuum guard: the K308 rows of the
+    // friends, the board and the clan's messages).
+    let socket_only = unsent::rows("K308", "rpc:");
+    assert_eq!(socket_only.len(), 6, "{socket_only:?}");
+
+    let mut w = wire(16, None).await;
+    w.enter_game();
+    let bea = w.beside("Bea");
+    settle().await;
+    // The party board: both enter it; the viewer says that it seeks, then that it does not.
+    let viewer = w.h.viewer;
+    w.publish(bea).await.unwrap();
+    w.publish(viewer).await.unwrap();
+    w.deliver().await;
+    let state = w.h.channel_of(w.h.session().actor_ids().unwrap().state);
+    for seek_party_state in [Some(1), None] {
+        let rpc = ps::ServerChangeSeekPartyParams { seek_party_state };
+        let fields = [call(&rpc, &udp::MMO_PLAYER_STATE_C)];
+        let bunch = w.h.client.actor_calls(state, true, &fields);
+        w.h.send(&[bunch]);
+        w.deliver().await;
+    }
+    // A player asks the viewer to take it into its party.
+    let card = {
+        let player = &w.h.instance.player(bea).unwrap().player;
+        ro_game::social::roster::Card::of(player, None)
+    };
+    let to = Asker {
+        character: w.h.character,
+        admission: w.h.admission,
+    };
+    let input = SocialInput::Finder(finder::Word::Asks(Box::new(card)), None);
+    w.h.input(InstanceInput::Social(Box::new(SocialDelivery {
+        to,
+        input,
+    })));
+    w.h.ack();
+    // A whisper to Bea.
+    w.h.clock.advance(Duration::from_millis(500));
+    w.social_rpc(&social::ServerIsOnlineParams {
+        name: Some(FString::new("Bea")),
+        message: Some(FString::new("hi")),
+        player_id: Some(i32::try_from(w.character(bea).0).unwrap()),
+    });
+    w.deliver().await;
+    // The friend calls of the zone, which no client sends (the friends run over the clan socket).
+    w.social_rpc(&social::ServerFriendAddRequestParams {
+        target_name: Some(FString::new("Bea")),
+    });
+    w.social_rpc(&social::ServerRefreshFriendListRequestParams {
+        is_load_database: true,
+    });
+    w.deliver().await;
+    let tick = Duration::from_millis(1000 / u64::from(zone_join::TICK_HZ));
+    for _ in 0..90 {
+        w.h.clock.advance(tick);
+        w.h.ack();
+    }
+    let tcp = w.h.tcp.drain().await;
+
+    let seen = unsent::Seen::read(&w.h, &tcp);
+    // Vacuum guards: the board's mark over TCP, the question and the whisper's window on the component,
+    // and the PlayerState's channel read.
+    for record in [
+        "tcp:0x27:party_seeking_set",
+        "rpc:SocialSystemComponent_C.Client_SeekPartyCanYouAddMeRequest",
+        "rpc:SocialSystemComponent_C.Client_CommandPm",
+    ] {
+        assert!(seen.has(record), "{record}: {:?}", seen.records);
+    }
+    assert!(
+        seen.bunches_of(&udp::MMO_PLAYER_STATE_C) > 0,
+        "{:?}",
+        seen.bunches
+    );
+    let checked = seen.assert_none_never_sent();
+    assert!(checked >= socket_only.len(), "{checked}");
 }

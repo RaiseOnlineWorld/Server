@@ -19,6 +19,7 @@ mod abnormal;
 pub mod correction;
 mod derived;
 mod detached;
+mod equipment_info;
 mod load;
 pub mod money;
 mod owed;
@@ -143,9 +144,11 @@ impl From<ItemError> for PlayerError {
 pub const SKILL_BAR_MAX: usize = 80;
 
 /// The skill bar of the 0x31 full sync from the stored rows: the rows in the order given, the
-/// two alignment bytes zero. A row outside the client's bars and slots, a second row for a
-/// bar/slot already taken, or a row past [`SKILL_BAR_MAX`] is dropped and logged, never an error
-/// (a stored value is not trusted blindly, R-PROTO-7).
+/// two alignment bytes zero. A row outside the client's bars and slots or a second row for a
+/// bar/slot already taken is dropped and logged, never an error (a stored value is not trusted
+/// blindly, R-PROTO-7). The kept rows have distinct places among `SKILLBAR_BARS` x
+/// `SKILLBAR_SLOTS`, which is [`SKILL_BAR_MAX`], so the bar never holds more than the client
+/// (test `the_skill_bar_max_is_every_place_of_the_bars`).
 pub fn skill_bar_from_rows(
     character: CharacterId,
     rows: &[CharacterShortcut],
@@ -165,7 +168,6 @@ pub fn skill_bar_from_rows(
             Some((column, slot)) if bar.iter().any(|e| (e.column, e.slot) == (column, slot)) => {
                 Some("bar and slot already taken")
             }
-            Some(_) if bar.len() >= SKILL_BAR_MAX => Some("more than the client holds"),
             Some(_) => None,
         };
         match (reason, place) {
@@ -233,6 +235,10 @@ pub struct Player {
     /// The in-session GM mode (`EGmModeType`; `NoGmMode` at the entry, guessed). Phase 2 Task 29
     /// sets it from `Server_GmChangeGmMode`, for a full GM only; until then it stays `NoGmMode`.
     pub gm_mode: EGmModeType,
+    /// The attack a GM added to this character's hits (`Server_UpdateForceAttackDamageGMEvent`, Phase 8 Task
+    /// 22c, [`crate::gm::target`]): added to `m_sTotalHit`, 0 at the entry; in memory only, never saved
+    /// (guessed from the name).
+    pub gm_added_attack: i32,
     /// The runtime actor id of this entry (K94 P5).
     pub actor_id: ActorId,
     /// Base stats.
@@ -325,6 +331,8 @@ pub struct Player {
     pub skill_bar: Vec<SkillShortcut>,
     /// The auto-loot filter (Phase 4 Task 35, [`crate::options`]).
     pub auto_loot: crate::options::KeptAutoLoot,
+    /// Whether others may look at the equipment (Phase 8 Task 35, [`crate::options`]).
+    pub equipment_info: crate::options::KeptEquipmentInfo,
     /// The quests: accepted, finished, and what of them is not saved yet (Phase 5 Task 8).
     pub quests: crate::quest::log::QuestLog,
     /// Every quest skill the character has unlocked, of each class and nation it had (Phase 5 Task 16);

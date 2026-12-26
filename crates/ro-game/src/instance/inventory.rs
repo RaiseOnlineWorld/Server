@@ -36,6 +36,15 @@ pub(super) struct StartedTxn {
 }
 
 impl Instance {
+    /// An inventory RPC of the player `id` between ticks, as if its client sent it, through the inbound
+    /// seam's gates ([`may_act`] and the punishments). Test support only (a player without a
+    /// connection, the anti-dupe simulation): production takes requests from the UDP session.
+    #[cfg(feature = "test-hooks")]
+    #[doc(hidden)]
+    pub fn item_request(&mut self, id: PlayerId, rpc: ItemRpc) {
+        self.on_item_rpc(id, rpc);
+    }
+
     /// Apply phase: one inventory RPC of the player `id` (the inbound seam).
     pub(super) fn on_item_rpc(&mut self, id: PlayerId, rpc: ItemRpc) {
         // `PunishmentWarehouseBlock`, as in the official handler (`crate::item::bank`): nothing is carried out
@@ -108,10 +117,6 @@ impl Instance {
             ItemRpc::WebShop(request) => {
                 self.on_web_shop_send(id, &request);
                 return;
-            }
-            ItemRpc::BagExpansion { index } => {
-                bag::bag_expansion(player, index);
-                Vec::new()
             }
             ItemRpc::AnimalExchange { slot, item } => {
                 if !may_act(placed, self.tick_at) {
@@ -351,6 +356,8 @@ impl Instance {
         let character = placed.player.character;
         if let TxnNotice::Looted { claim, .. } = notice {
             self.loot_settled(*claim, true);
+            // K308 (5): a unique item is announced to everybody once it is the player's.
+            self.announce_pick_up(player, changes);
         }
         if let TxnNotice::Registered(entry) = notice {
             tracing::info!(
@@ -389,6 +396,8 @@ impl Instance {
         self.deliver(player, rest);
         if let TxnNotice::Upgraded(upgrade) = notice {
             self.show_anvil_effect(player, upgrade);
+            // K309 (5): a success to +9 or higher is announced to everybody once it is committed.
+            self.announce_upgrade(player, upgrade, changes);
         }
         if let TxnNotice::Awakened { took_points, .. } = notice {
             self.awakened(player, *took_points);

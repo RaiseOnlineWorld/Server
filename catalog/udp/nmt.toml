@@ -150,7 +150,7 @@ meaning = "name of the online platform of the client"
 id = 6
 name = "Failure"
 phase = 8
-impl = "none"
+impl = "stub"
 direction = "s2c"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:179; never captured, engine source only"
 status = "guessed"
@@ -173,10 +173,11 @@ status = "verified"
 id = 10
 name = "JoinSplit"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:181; never captured, engine source only"
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a second player on one screen; Rise has none" }
 
 [[nmt.params]]
 name = "SplitURL"
@@ -193,10 +194,11 @@ meaning = ""
 id = 12
 name = "Skip"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:182; never captured, engine source only"
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "an optional package is skipped; the server asks for none" }
 
 [[nmt.params]]
 name = "PackageGuid"
@@ -208,7 +210,7 @@ note = "Name from udp-fixes.toml: DataChannel.h:182: Skip(FGuid), client request
 id = 13
 name = "Abort"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:183; never captured, engine source only"
 status = "guessed"
@@ -223,10 +225,11 @@ note = "Name from udp-fixes.toml: DataChannel.h:183: Abort(FGuid), client aborte
 id = 15
 name = "PCSwap"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:184; never captured, engine source only"
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "two players on one screen change places; Rise has none" }
 
 [[nmt.params]]
 name = "ChildIndex"
@@ -237,7 +240,7 @@ meaning = ""
 id = 16
 name = "ActorChannelFailure"
 phase = 8
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:185; never captured, engine source only Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): never captured, engine source only: the client sends it only when it fails to spawn a replicated actor; Phase 2 logs it (anti-cheat/engine hardening); to be confirmed by Task 36's wire log."
 status = "guessed"
@@ -251,10 +254,11 @@ meaning = ""
 id = 17
 name = "DebugText"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "both"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:186; never captured, engine source only"
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a debug text of the engine" }
 
 [[nmt.params]]
 name = "Text"
@@ -284,7 +288,7 @@ meaning = ""
 id = 19
 name = "SecurityViolation"
 phase = 8
-impl = "none"
+impl = "stub"
 direction = "s2c"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:188; never captured, engine source only"
 status = "guessed"
@@ -321,10 +325,11 @@ note = "Renamed (udp-fixes.toml): DataChannel.cpp:1910: FNetControlMessage<NMT_G
 id = 21
 name = "EncryptionAck"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:190; never captured, engine source only"
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "the answer to an encryption the server never starts" }
 
 [[nmt]]
 id = 22
@@ -346,7 +351,7 @@ note = "udp-fixes.toml: DataChannel.h:191 and nmt-wire-formats.md: typed args em
 id = 23
 name = "CloseReason"
 phase = 8
-impl = "none"
+impl = "stub"
 direction = "both"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:192; nmt-corpus.jsonl: 5 captured bodies decode with this layout to the last byte Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Phase 2 only logs the client's close reason; whether the official server sends one on a kick is not captured (R-14: GM disconnect closes the connection).; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 200 bits, first at 21:07:55"
 status = "verified"
@@ -360,10 +365,11 @@ meaning = "why the connection is closed, for logging"
 id = 24
 name = "NetPing"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "both"
 source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:193; never captured, engine source only"
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "the engine's ping measurement, which is off" }
 
 [[nmt.params]]
 name = "PingType"

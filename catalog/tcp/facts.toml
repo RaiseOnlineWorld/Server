@@ -364,18 +364,30 @@ source = "sending (0x1456CA557) and receiving (0x1456C6920) use the same context
 status = "verified"
 
 # --- Zone login (c2s and s2c 0x01) --------------------------------------------------------------
-# The client logs in with one of three credentials:
+# The client logs in with one of these credentials:
 # - LoginType=1, after character selection: no token. The values that come from the login API are
 #   SessionKey and the character (MyCharacterId).
 # - LoginType=2, after a change of the zone server: TeleportHash (and SessionKey), see below.
 # - UDP NMT_Login: GuidHash, issued in s2c 0x01; see udp.token.* in catalog/udp/facts.toml.
-# The client also has a format string for LoginType=3 (0x149F1B0E0, without a token); it is in no
-# capture.
+# - LoginType=3, the duplicate-kick login: the yes of the login screen's "Disconnect Other Player?"
+#   (K367, K368 (1)). Type 1's options without MyAccountName; type 3 is in the client's
+#   LoginTypesAllowingDuplicates, so the server kicks the account's stay in the game and admits the
+#   new login. Format string 0x149F1B0E0 (build 2026-12-17), 0x14A098790 (build 2026-12-23); in no
+#   capture. Which server answer opens the question, which fires OnKickSuccess and what the kicked
+#   client receives are open (docs/phase-8/one-character.md section 4).
 
 [[fact]]
 key = "tcp.login.first_login_type"
 value = 1
 source = "format string 0x149F1B1B0; 4 of 4 c2s 0x01 after character selection"
+status = "verified"
+
+# Value of the option LoginType of the duplicate-kick login (the comment above): its options, in order,
+# are LoginType, MyUserId, MyCharacterId, SessionKey, MyHash, MySecondaryHash, MyClanId.
+[[fact]]
+key = "tcp.login.duplicate_kick_login_type"
+value = 3
+source = "format string 0x14A098790 of build 2026-12-23 (0x149F1B0E0 of build 2026-12-17) '?LoginType=3?MyUserId=%d?MyCharacterId=%d?SessionKey=%s?MyHash=%s?MySecondaryHash=%s?MyClanId=%d', the config list LoginTypesAllowingDuplicates (0x149E64F70) holds type 3, MainMenu_C KickLoginUser -> the async node LoginKickPlayer(world, MyUserId, MyCharacterId, SessionKey, MyHash, MySecondaryHash, MyClanId) (docs/phase-9/re-k368-logintype-kick-url-native.md, docs/phase-9/re-k368-loginkick-beacon-proxy-native.md, docs/phase-9/re-k367-duplicate-login-mainmenu-bp.md); in no capture"
 status = "verified"
 
 # Option that carries the credential issued by the login API (POST /login "sessionkey").
@@ -418,6 +430,26 @@ status = "verified"
 key = "tcp.login.account_name_option"
 value = "MyAccountName"
 source = "format string 0x149F1B1B0 (LoginType=1); 4 of 4 c2s 0x01 with LoginType=1 (prototype docs/client-login-response-shape.md line 10)"
+status = "verified"
+
+# Options every login type writes after the credential (format strings of types 1, 2 and 3). The server
+# does not check their values; the duplicate-kick login must carry them (its exact option list).
+[[fact]]
+key = "tcp.login.hash_option"
+value = "MyHash"
+source = "format strings 0x14A098790 (LoginType=3), 0x14A098860 (LoginType=1) and 0x14A098950 (LoginType=2) of build 2026-12-23 (docs/phase-9/re-k368-logintype-kick-url-native.md); the same three format strings in the build of prototype docs/client-login-response-shape.md lines 10-12"
+status = "verified"
+
+[[fact]]
+key = "tcp.login.secondary_hash_option"
+value = "MySecondaryHash"
+source = "format strings 0x14A098790 (LoginType=3), 0x14A098860 (LoginType=1) and 0x14A098950 (LoginType=2) of build 2026-12-23 (docs/phase-9/re-k368-logintype-kick-url-native.md); the same three format strings in the build of prototype docs/client-login-response-shape.md lines 10-12"
+status = "verified"
+
+[[fact]]
+key = "tcp.login.clan_id_option"
+value = "MyClanId"
+source = "format strings 0x14A098790 (LoginType=3), 0x14A098860 (LoginType=1) and 0x14A098950 (LoginType=2) of build 2026-12-23, written with %d (docs/phase-9/re-k368-logintype-kick-url-native.md); the same three format strings in the build of prototype docs/client-login-response-shape.md lines 10-12"
 status = "verified"
 
 # First byte after the opcode of s2c 0x01. Accepted: followed by udp.token (string).
@@ -1212,4 +1244,12 @@ status = "verified"
 key = "tcp.chat_item_link.text.too_soon"
 value = "You tried to item share system within 20 sec. Wait for {0} sec."
 source = "0x1456D6580: the text Server_UserItemShowWithRegion_Log01, sent as an error line"
+status = "verified"
+
+# --- Client reports ----------------------------------------------------------------------------
+
+[[fact]]
+key = "tcp.client_report.nothing_found"
+value = "CLEAN"
+source = "the text the builder 0x1456944F0 puts into clean_status_text of c2s 0x82 before anything is found (0x149F152B8)"
 status = "verified"

@@ -11,6 +11,11 @@
 const OPTION_SEPARATOR: char = '?';
 /// Separator between the name and the value of an option.
 const VALUE_SEPARATOR: char = '=';
+/// The most options one string may hold; the client's logins hold about ten. Guessed. Every name is
+/// compared with all before it, and an NMT_Login URL may be as long as a joined bunch (64 KiB, over
+/// 20,000 names): without a bound a stranger's one message keeps the endpoint's socket task busy for
+/// a good part of a second (Phase 8 Task 34).
+const MAX_OPTIONS: usize = 64;
 
 /// Why an option string was refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -24,6 +29,9 @@ pub(crate) enum OptionsError {
     /// An option has an empty name.
     #[error("an option has an empty name")]
     EmptyName,
+    /// More than [`MAX_OPTIONS`] options.
+    #[error("more than {MAX_OPTIONS} options")]
+    TooMany,
 }
 
 /// The options of one string, in order.
@@ -54,6 +62,9 @@ impl<'a> UrlOptions<'a> {
             };
             if name.is_empty() {
                 return Err(OptionsError::EmptyName);
+            }
+            if options.len() >= MAX_OPTIONS {
+                return Err(OptionsError::TooMany);
             }
             if options.iter().any(|(n, _)| *n == name) {
                 return Err(OptionsError::Duplicate);
@@ -124,6 +135,33 @@ mod tests {
             Err(OptionsError::NotText)
         );
         assert_eq!(UrlOptions::parse_bytes(b"").unwrap().names().count(), 0);
+    }
+
+    /// Phase 8 Task 34: the work of a string is bounded, whatever its length.
+    #[test]
+    fn a_string_with_too_many_options_is_refused() {
+        let text = |count: usize| (0..count).map(|n| format!("?o{n}=1")).collect::<String>();
+        let most = text(MAX_OPTIONS);
+        assert_eq!(
+            UrlOptions::parse(&most).unwrap().names().count(),
+            MAX_OPTIONS
+        );
+        assert_eq!(
+            UrlOptions::parse(&text(MAX_OPTIONS + 1)),
+            Err(OptionsError::TooMany)
+        );
+        // As long as a joined control bunch may be.
+        let longest = text(8_000);
+        assert!(longest.len() > 60_000, "vacuum guard: {}", longest.len());
+        assert_eq!(UrlOptions::parse(&longest), Err(OptionsError::TooMany));
+        // Empty segments are no options and cost nothing.
+        assert_eq!(
+            UrlOptions::parse(&"?".repeat(60_000))
+                .unwrap()
+                .names()
+                .count(),
+            0
+        );
     }
 
     #[test]

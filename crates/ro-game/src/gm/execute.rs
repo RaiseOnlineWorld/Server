@@ -12,7 +12,7 @@ use crate::instance::{InstanceHandle, InstanceInput};
 use crate::world::channel_change::{ChannelChangeRefusal, channel_of_wire_zone};
 use crate::world::{ChannelNo, PeerCharacter, WorldHandle};
 use glam::Vec3;
-use ro_util::{CharacterId, ZoneId};
+use ro_util::{CharacterId, Clock, ZoneId};
 use std::sync::Arc;
 use tokio::sync::oneshot;
 
@@ -28,9 +28,30 @@ pub struct GmContext {
     /// Where World hands the banner of a global notice (every verified clan socket, the players
     /// in no instance included); `None` sends no banner (tests without side services).
     pub notices: Option<tokio::sync::mpsc::Sender<super::GmNotice>>,
+    /// The server's clock.
+    pub clock: Arc<dyn Clock>,
+    /// Where each thing a GM did is written down (`ro-server`, `gm_audit.rs`); `None` writes nothing
+    /// (tests of other things).
+    pub audit: Option<tokio::sync::mpsc::Sender<super::GmAudit>>,
     /// The event service, for the bonus events of the panel (Phase 7 Task 5); `None` serves none (tests
     /// without events).
     pub events: Option<crate::world::event::service::EventDirectorHandle>,
+}
+
+impl GmContext {
+    pub(super) fn unix_millis(&self) -> i64 {
+        self.clock.unix_millis()
+    }
+
+    /// Hands `row` over to be written down; waits for room, never for the database.
+    pub async fn note(&self, row: super::GmAudit) {
+        let Some(audit) = self.audit.as_ref().filter(|_| row.account().is_some()) else {
+            return;
+        };
+        if audit.send(row).await.is_err() {
+            tracing::error!("GM: the audit is closed; an action is only in the log");
+        }
+    }
 }
 
 impl std::fmt::Debug for GmContext {
@@ -275,6 +296,7 @@ fn phase3_outcome(reply: GmReply, character: CharacterId) -> Result<GmOutcome, G
         GmReply::Spawned { count } => Ok(GmOutcome::Spawned { count }),
         GmReply::Inspected(report) => Ok(GmOutcome::Inspected(report)),
         GmReply::Inventory(view) => Ok(GmOutcome::Inventory(view)),
+        GmReply::Card(_) => Err(GmError::Unavailable("a card nobody asked for".to_owned())),
         GmReply::Refused(refusal) => Err(GmError::Refused(refusal)),
         GmReply::IdentityPlan(_) => Err(GmError::Unavailable(
             "an identity plan outside an identity change".to_owned(),
@@ -353,6 +375,7 @@ pub(super) fn channel_outcome(
         | GmReply::Spawned { .. }
         | GmReply::Inspected(_)
         | GmReply::Inventory(_)
+        | GmReply::Card(_)
         | GmReply::Refused(_)
         | GmReply::IdentityPlan(_) => Err(GmError::Left(character.0)),
     }
@@ -403,6 +426,7 @@ async fn place(
         | GmReply::Spawned { .. }
         | GmReply::Inspected(_)
         | GmReply::Inventory(_)
+        | GmReply::Card(_)
         | GmReply::Refused(_)
         | GmReply::IdentityPlan(_) => Err(GmError::Left(character.0)),
     }

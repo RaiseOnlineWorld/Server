@@ -286,6 +286,9 @@ pub struct ItemTxnRecord {
     pub occurred_at: Timestamp,
     /// The web shop order the transaction delivers (Phase 4 Task 28, K204 (4)), if any.
     pub shop_order: Option<Box<ShopOrderWrite>>,
+    /// The items the transaction keeps for a buy-back, or the kept item it gives back (K319,
+    /// [`super::recoverable_item`]), if any.
+    pub recovery: Option<super::recoverable_item::RecoveryWrite>,
     /// The daily sign-in gift the transaction gives (`game.account_sign_in`, Phase 7 Task 27, K217),
     /// if any: refused as a conflict when it is not the account's next one or its day is taken.
     pub sign_in: Option<super::sign_in::SignInClaim>,
@@ -445,8 +448,6 @@ pub(crate) const FLAG_MISSED: &str =
 pub const ORDER_NOT_WAITING: &str = "the order is not a waiting order of the account";
 /// The conflict of a purchase the character's Action Points do not cover.
 pub const ACTION_POINTS_REFUSED: &str = "the character's Action Points would fall below 0";
-/// The conflict of a purchase of a product that is sold out.
-pub const SOLD_OUT: &str = "the product is sold out";
 /// The conflict of a reward that was paid or delivered before.
 pub const REWARD_TAKEN: &str = "the reward was paid or delivered before";
 /// The conflict of a key for a room that cannot be entered (any more).
@@ -481,6 +482,11 @@ pub enum ItemRepoError {
     /// Another living character has the name a service asks for (ignoring case, K68).
     #[error("the character name is taken")]
     NameTaken,
+    /// A web shop purchase paid with Action Points or gold finds its product's limited stock used
+    /// up (P9-324): memory holds the stock as it was loaded, only the database sees the last piece
+    /// go. Nothing was paid or written.
+    #[error("the product is sold out")]
+    SoldOut,
     /// Another character of the account has an unfinished quest, so the nation stays (K252 (2)).
     #[error("another character of the account has an unfinished quest")]
     AccountQuests,

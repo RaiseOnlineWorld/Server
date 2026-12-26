@@ -9,7 +9,7 @@ use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
 use rand::TryRng;
 use ro_content::Content;
 use ro_db::ItemTxnRecord;
-use ro_game::item::{Container, Inventory, ItemInstance, ItemTxnFailure, SlotRef};
+use ro_game::item::{Container, CountingSerials, Inventory, ItemInstance, ItemTxnFailure, SlotRef};
 use ro_game::persist::{ItemTxnJob, PersistHandle, PersistJob};
 use ro_game::player::Player;
 use ro_game::random_stream::FRandomStream;
@@ -95,6 +95,9 @@ pub fn held(serial: i64, item: ItemId, amount: u32) -> ItemInstance {
     ItemInstance::plain(ItemSerial(serial), item, amount, duration)
 }
 
+/// The periodic save of the upgrade tests: longer than any of them runs, so no snapshot joins the queue.
+const SAVE_INTERVAL: Duration = Duration::from_secs(3600);
+
 /// The joined player, its persistence jobs, its violations and the dice.
 pub struct Smith {
     pub h: Harness,
@@ -111,6 +114,16 @@ pub async fn smith() -> Smith {
 }
 
 pub async fn smith_with(content: Content) -> Smith {
+    smith_built(content, None).await
+}
+
+/// [`smith`] whose instance draws the serials of new items from `first` on (K319: a claim of a kept item
+/// creates one; no upgrade does, so the other tests run without a serial source).
+pub async fn smith_drawing_serials(first: i64) -> Smith {
+    smith_built(content(), Some(first)).await
+}
+
+async fn smith_built(content: Content, first_serial: Option<i64>) -> Smith {
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
     let (persist, jobs) = PersistHandle::unattached(NonZeroUsize::new(64).unwrap());
@@ -124,7 +137,14 @@ pub async fn smith_with(content: Content) -> Smith {
         move |deps| {
             deps.session.content = given;
             deps.persist = persist;
+            // The tests read the persistence queue job by job, so the periodic save must not come
+            // between two item transactions: K324's fifty attempts let the cooldown pass for 100 s,
+            // past the default 60 s interval, and its snapshot stood where an Exchange was expected.
+            deps.save_interval = SAVE_INTERVAL;
             deps.items.gold_carry_cap = CAP;
+            if let Some(first) = first_serial {
+                deps.items.serials = Some(Box::new(CountingSerials::starting_at(first)));
+            }
             deps.rng = Box::new(rng);
         },
     )

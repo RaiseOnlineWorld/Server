@@ -8,8 +8,8 @@ use crate::player::SkillShortcut;
 use crate::unit::{PlayerId, UnitRef};
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 use crate::zone::tcp_session::{self, EntryIds};
-use crate::zone::udp_join::{UdpSession, outbound};
-use crate::zone::{OutboundDatagram, login_refused};
+use crate::zone::udp_join::{SessionError, UdpSession, outbound};
+use crate::zone::{OutboundDatagram, conn_violation, login_refused};
 use ro_net_tcp::TcpSender;
 use ro_protocol::TcpMessage;
 use ro_protocol::wire_dump::Peer;
@@ -40,6 +40,8 @@ impl Instance {
             tcp_out,
         } = *join;
         let character = admission.character;
+        // A panic while the join is applied names the character (G-P8-30).
+        let _handling = crate::instance::Handling::of(character);
         if self.stopping {
             // The instance ends after this tick: a player taken now would leave unreported.
             tracing::info!(
@@ -118,12 +120,16 @@ impl Instance {
         );
         placed.last_premium_switch_at = handed.last_premium_switch;
         placed.last_job_change_at = handed.last_job_change;
+        // An upgrade captcha owed in an earlier stay is still owed (K324).
+        placed.upgrade_tally =
+            crate::upgrade::tally::UpgradeTally::counted(handed.upgrades_counted);
         if handed.is_fresh_entry {
             placed.sign_in_pace.entered_fresh();
         }
         // Gathering waits after a channel change too (Phase 5 Task 15b).
         placed.gathering.channel_change_at = handed.last_channel_change;
         placed.quest_resets = handed.quest_resets;
+        let logged_out_at = placed.player.logged_out_at;
         let inserted = self.insert_player(placed, now);
         match inserted {
             Ok(id) => {
@@ -134,6 +140,7 @@ impl Instance {
                     session_idx = session_slot,
                     "player entered the instance"
                 );
+                self.jail_entered(character, logged_out_at);
                 self.settle_loaded_quests(id);
                 // A quest may have run out, or the day of the reset passed, while the player was away.
                 self.quest_times(id);
@@ -259,7 +266,7 @@ impl Instance {
             return;
         }
         let wire = self.session.wire.tap(Peer::Character(character.0));
-        let session = match UdpSession::attach(character, link, conn, out.clone(), zone, wire) {
+        let mut session = match UdpSession::attach(character, link, conn, out.clone(), zone, wire) {
             Ok(session) => session,
             Err(error) => {
                 tracing::error!(character_id = character.0, %error, "udp session not started");
@@ -267,6 +274,9 @@ impl Instance {
                 return;
             }
         };
+        for row in &self.session.content.client_rows {
+            session.queue_client_row(row);
+        }
         let old = self
             .players
             .get_mut(id)
@@ -292,12 +302,16 @@ impl Instance {
         let Some(Some(InstanceInput::Udp {
             character,
             link,
+            client_id,
             datagram,
         })) = self.inputs.get(input.get())
         else {
             return;
         };
-        let (character, link, datagram) = (*character, *link, datagram.clone());
+        let (character, link, client_id) = (*character, *link, *client_id);
+        // A panic while the datagram is applied names the character (G-P8-30).
+        let _handling = crate::instance::Handling::of(character);
+        let datagram = datagram.clone();
         let Some(id) = self.by_character.get(&character).copied() else {
             return;
         };
@@ -318,10 +332,14 @@ impl Instance {
             // A late datagram of a replaced link.
             return;
         }
+        session.set_client_id(client_id);
         let mut rpcs = Vec::new();
+        let mut gm_claim = None;
+        let mut is_ready = false;
         let ended = match session.on_datagram(&datagram, now, player, zone) {
             Ok(received) => {
                 for violation in &received.violations {
+                    self.policy.note(violation, now);
                     self.violations.record(violation, now);
                 }
                 if received.skipped_calls > 0 {
@@ -330,22 +348,27 @@ impl Instance {
                         calls = received.skipped_calls,
                         "client calls over the limit skipped"
                     );
-                    self.violations.record(
-                        &Violation {
-                            kind: ViolationKind::FloodRate,
-                            severity: Severity::Medium,
-                            context: ViolationContext {
-                                character: Some(character),
-                                opcode: None,
-                                detail: "more client calls than the limit allows",
-                            },
+                    let violation = Violation {
+                        kind: ViolationKind::FloodRate,
+                        severity: Severity::Medium,
+                        context: ViolationContext {
+                            character: Some(character),
+                            opcode: None,
+                            detail: "more client calls than the limit allows",
                         },
-                        now,
-                    );
+                    };
+                    self.policy.note(&violation, now);
+                    self.violations.record(&violation, now);
                 }
+                for refusal in &received.refusals {
+                    self.policy.note_refusal(refusal, character, now);
+                }
+                gm_claim = received.gm_claim;
+                session.record_refusals(&received.refusals, now, self.violations.counters());
                 // The datagram's requests go through the inbound seam once the session is done
                 // with it (`instance::inbound`).
                 rpcs = received.rpcs;
+                is_ready = received.enter_game_authorized;
                 if received.enter_game_authorized {
                     // Task 23: the 0x31 follows the UDP AuthorizeEnterGame, once per session.
                     match player.inventory_sync() {
@@ -358,11 +381,13 @@ impl Instance {
                 None
             }
             Err(error) => {
-                if error.is_client_fault() {
-                    self.violations.record(
-                        &client_violation(character, "udp datagram refused by the connection"),
-                        now,
-                    );
+                if error.is_client_fault()
+                    && let SessionError::Conn(refused) = &error
+                {
+                    let (kind, detail) = conn_violation(refused);
+                    let violation = client_violation(character, detail);
+                    self.violations
+                        .record(&Violation { kind, ..violation }, now);
                 }
                 tracing::info!(character_id = character.0, link = link.0, %error, "udp session closed");
                 conn.udp.take()
@@ -370,6 +395,12 @@ impl Instance {
         };
         if !rpcs.is_empty() {
             self.dispatch_rpcs(id, rpcs, now);
+        }
+        if is_ready {
+            self.jail_ready(character);
+        }
+        if let Some(claims_gm) = gm_claim {
+            self.judge_gm_claim(id, claims_gm);
         }
         if let Some(session) = ended {
             self.end_session(&session, true);

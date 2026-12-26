@@ -1,7 +1,7 @@
 //! The shop's design files, read at run time from a configured local folder (K203: the official
 //! shop's HTML, styles and pictures never enter the repository). The folder is the layout of the
 //! local copy `docs/research/shop` (its README): `design/pages/home.html` (whose `<style>` blocks
-//! the page inlines), `design/site/assets/…` and `design/site/imgs/…` (the site's pictures and
+//! are the shop's `/shop.css`), `design/site/assets/…` and `design/site/imgs/…` (the site's pictures and
 //! scripts' styles), `images/products/…` (the product pictures).
 //!
 //! The pictures are large (up to 30 MB): a reduced copy in `images/products/small/` is served in
@@ -17,7 +17,7 @@ use axum::body::Body;
 use tokio::io::AsyncReadExt as _;
 use tokio_util::io::ReaderStream;
 
-/// The file of the official page whose styles the page inlines.
+/// The file of the official page whose styles the shop serves.
 const STYLE_PAGE: &str = "design/pages/home.html";
 /// The folder of the site's own files (`/assets/…`, `/imgs/…`).
 const SITE_DIR: &str = "design/site";

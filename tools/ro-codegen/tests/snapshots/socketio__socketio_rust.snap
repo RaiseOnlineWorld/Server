@@ -224,7 +224,7 @@ impl Welcome {
 /// Source: fixture (verified).
 /// The server binds the socket to the session of `key`.
 /// catalog: socketio_event `hello`
-#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct Hello {
     /// `sessionKey`: fixture session key Secret: never logged, Debug prints it redacted.
     #[serde(rename = "sessionKey")]
@@ -251,6 +251,42 @@ impl ::std::fmt::Debug for Hello {
             .field("mode", &self.mode)
             .field("blob", &self.blob)
             .finish()
+    }
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for Hello {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "sessionKey")]
+            key: String,
+            #[serde(rename = "IDS", default, skip_serializing_if = "Vec::is_empty")]
+            ids: Vec<String>,
+            #[serde(rename = "clubID")]
+            club: crate::sio::StringOrNumber,
+            #[serde(rename = "Mode", default, skip_serializing_if = "Option::is_none")]
+            mode: Option<i32>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            blob: Option<::serde_json::Value>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `Hello`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            key: repr.key,
+            ids: repr.ids,
+            club: repr.club,
+            mode: repr.mode,
+            blob: repr.blob,
+        })
     }
 }
 impl Hello {

@@ -91,7 +91,7 @@ impl Instance {
     }
 
     /// The half height of `template`'s bodies; 0 for an NPC without a template.
-    fn npc_half_height(&self, template: NpcId) -> f32 {
+    pub(super) fn npc_half_height(&self, template: NpcId) -> f32 {
         let template = self.session.content.npcs.template(template);
         template.map_or(0.0, crate::npc::half_height_cm)
     }
@@ -119,11 +119,17 @@ impl Instance {
         self.on_slot_ground(SET_DOWN_HEIGHT_CM, slot, spot)
     }
 
-    /// `spot` at `half_height` above the layer under it nearest to the ground of `slot`.
+    /// `spot` at `half_height` above the layer under it nearest to the ground of `slot`. A spot the
+    /// draw put beside the level's navmesh is first moved onto it (Phase 8 Task 18,
+    /// [`crate::nav::onto_mesh`]), its feet at the slot's own ground.
     fn on_slot_ground(&self, half_height: f32, slot: Vec3, spot: Vec3) -> Vec3 {
-        let ground = self.ground_level().map_or(slot.z, |level| {
-            ground_near(&self.session.content.ground, level, slot, spot)
-        });
+        let grids = &self.session.content.ground;
+        let level = self.ground_level();
+        let slot_ground = level
+            .and_then(|level| GroundHeight::ground_at(grids, level, slot.x, slot.y, slot.z))
+            .unwrap_or(slot.z);
+        let spot = crate::nav::onto_mesh(self.nav.as_ref(), spot, slot_ground);
+        let ground = level.map_or(slot.z, |level| ground_near(grids, level, slot, spot));
         spot.with_z(ground + half_height)
     }
 

@@ -288,9 +288,11 @@ pub fn records(c: &Catalog) -> Vec<MatrixRecord> {
                 || e.echoes_request_of.is_some()
                 || e.params.iter().any(sio_json),
             others: server_sends(e.direction.as_str())
-                && e.params
-                    .iter()
-                    .any(|p| sio_json(p) || names_identity(&p.json_name)),
+                && e.params.iter().any(|p| {
+                    sio_json(p)
+                        || names_identity(&p.json_name)
+                        || p.fields.iter().any(|f| names_identity(&f.json_name))
+                }),
         });
     }
     out
@@ -361,9 +363,9 @@ fn rep_ty_redacted(c: &Catalog, ty: &crate::model::RepTy, depth: usize) -> bool 
     }
 }
 
-/// The validation findings of the matrix keys: a `phase` outside 1..=8 always; with matrix
-/// settings also a missing `phase` or `impl`, a `closed_phase` above 8 and two records with one
-/// record id.
+/// The validation findings of the matrix keys: a `phase` outside 1..=9 ([`MATRIX_PHASES`]) always;
+/// with matrix settings also a missing `phase` or `impl`, a `closed_phase` above 9 and two records
+/// with one record id.
 pub(crate) fn findings(c: &Catalog) -> Vec<ValidationError> {
     let mut out = Vec::new();
     let problem = |kind, key: &str, problem: String| ValidationError::MatrixKey {
@@ -673,15 +675,16 @@ fn tagged_ids<'a>(line: &'a str, tag: &str) -> Vec<&'a str> {
 
 /// Whether the lines that follow a marker start a test that runs: the next line that is neither
 /// blank nor a comment is an attribute, the attributes up to the `fn` line include a test
-/// attribute and no `#[ignore`.
+/// attribute and no `#[ignore` or `#[cfg_attr(…, ignore…)]`. An attribute may span several lines
+/// (`#[sqlx::test(` … `)]`).
 fn placement(after: &[&str]) -> Result<(), &'static str> {
     let mut rest = after
         .iter()
         .map(|l| l.trim())
         .skip_while(|l| l.is_empty() || l.starts_with("//"));
     let mut is_test = false;
-    for line in rest.by_ref() {
-        let Some(attribute) = line.strip_prefix("#[") else {
+    while let Some(line) = rest.next() {
+        let Some(first) = line.strip_prefix("#[") else {
             return if !is_test {
                 Err("not above a test function")
             } else if line.contains("fn ") {
@@ -690,7 +693,17 @@ fn placement(after: &[&str]) -> Result<(), &'static str> {
                 Err("the attributes are not followed by a function")
             };
         };
-        if attribute.starts_with("ignore") {
+        let mut attribute = first.to_owned();
+        let mut depth = bracket_depth(line);
+        while depth > 0 {
+            let Some(next) = rest.next() else {
+                return Err("the attributes are not followed by a function");
+            };
+            attribute.push(' ');
+            attribute.push_str(next);
+            depth = depth.saturating_add(bracket_depth(next));
+        }
+        if attribute.starts_with("ignore") || conditionally_ignored(&attribute) {
             return Err("above an ignored test");
         }
         let path_end = attribute.find(['(', ']', ' ']).unwrap_or(attribute.len());
@@ -700,6 +713,45 @@ fn placement(after: &[&str]) -> Result<(), &'static str> {
         }
     }
     Err("not above a test function")
+}
+
+/// The opening minus the closing square brackets of a line, outside string literals.
+fn bracket_depth(line: &str) -> isize {
+    let mut depth: isize = 0;
+    let (mut in_string, mut escaped) = (false, false);
+    for c in line.chars() {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if c == '\\' {
+                escaped = true;
+            } else if c == '"' {
+                in_string = false;
+            }
+            continue;
+        }
+        match c {
+            '"' => in_string = true,
+            '[' => depth = depth.saturating_add(1),
+            ']' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    depth
+}
+
+/// Whether an attribute (without its `#[`) is `cfg_attr(<condition>, …)` with `ignore` among the
+/// attributes it applies: the test does not run under that condition.
+fn conditionally_ignored(attribute: &str) -> bool {
+    attribute.strip_prefix("cfg_attr(").is_some_and(|inner| {
+        inner.split(',').skip(1).any(|part| {
+            part.trim_start()
+                .strip_prefix("ignore")
+                .is_some_and(|after| {
+                    !after.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+                })
+        })
+    })
 }
 
 /// Where the scanner of [`line_starts_in_code`] is.
@@ -1000,8 +1052,13 @@ impl MatrixRow {
         }
     }
 
-    /// Implemented and tested.
-    pub fn is_done(&self) -> bool {
+    /// Implemented and tested, or gone from the served client: a record the served build removed
+    /// (`how = "removed"` on `current`'s version) needs no code (ruling on K368: `multiCastRunMontage`,
+    /// removed from the client in build 2026-12-17, closes without a made-up `never_sent`).
+    pub fn is_done(&self, current: Option<&CurrentClient>) -> bool {
+        if current.is_some_and(|c| self.check_on(&c.version) == VersionCheck::Gone) {
+            return true;
+        }
         self.record.impl_state == Some(ImplState::Implemented) && self.is_handler_tested()
     }
 
@@ -1134,7 +1191,7 @@ impl Matrix {
         self.rows
             .iter()
             .filter(|row| row.record.phase.is_some_and(|p| p <= self.closed_phase))
-            .filter(|row| !row.is_done())
+            .filter(|row| !row.is_done(self.current.as_ref()))
             .map(|row| {
                 let r = &row.record;
                 let mut lacks = Vec::new();
@@ -1194,7 +1251,7 @@ impl Matrix {
             if !row.tested_by.is_empty() {
                 t.tested += 1;
             }
-            if row.is_done() {
+            if row.is_done(self.current.as_ref()) {
                 t.done += 1;
             }
             if let Some(current) = &self.current {

@@ -171,9 +171,9 @@ async fn a_muted_player_writes_no_text_of_a_clan() {
     let _playing = (f.enter(&muted).await, f.enter(&free).await);
     let market = Arc::new(MemMarketRepo::new(f.characters.clone()));
     let repo = Arc::new(MemClanRepo::new(f.characters.clone(), market.clone()));
-    let content = Arc::new(common::content());
+    let content = ro_content::ContentHandle::new(common::content());
     let rules = ClanRules::default();
-    let owner = Clans::load(repo.clone(), content.clone(), rules)
+    let owner = Clans::load(repo.clone(), content.snapshot(), rules)
         .await
         .unwrap();
     let (clans, _task) = actor::spawn(

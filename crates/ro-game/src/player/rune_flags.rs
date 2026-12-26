@@ -11,10 +11,13 @@ impl Player {
         self.inventory.runes_ended(now_unix_s)
     }
 
-    /// Apply phase: the timed runes that ended at `now_unix_s` become `Reforgable`
-    /// ([`crate::item::rune_expiry`]); the items are noted for the saves. Returns how many items changed.
-    pub fn end_runes(&mut self, now_unix_s: i64) -> usize {
-        let changed = self.inventory.end_runes(now_unix_s);
+    /// Apply phase: the timed runes that ended at `now_unix_s` are refreshed to the record of their
+    /// item's place in `content` ([`crate::item::rune_expiry`], [`crate::item::rune::ended_rune`]); the
+    /// items are noted for the saves. Returns how many items changed.
+    pub fn end_runes(&mut self, now_unix_s: i64, content: &ro_content::Content) -> usize {
+        let changed = self.inventory.end_runes(now_unix_s, |item, rune| {
+            crate::item::rune::ended_rune(content, item, rune)
+        });
         let count = changed.len();
         self.rune_flags_changed.extend(changed);
         count

@@ -3,6 +3,9 @@
 use std::net::{IpAddr, SocketAddr};
 use std::time::Duration;
 
+use ro_util::source_limit::{AllowedNetworks, Sources};
+use tokio::sync::Semaphore;
+
 use crate::tls::TlsConfig;
 
 /// An entry of the `/servers` list: an open row of `game.game_server` (K116).
@@ -41,6 +44,12 @@ pub struct LoginConfig {
     /// workaround for LAN tests (Task 42, docs/phase-1/guessed-values.md): the server row's
     /// `game.game_server.lan_public_ip` (K116), NULL by default.
     pub lan_public_ip: Option<IpAddr>,
+    /// The limits of its connections and logins (the configuration section `[limits]`).
+    pub limits: LoginLimits,
+    /// From where a GM may log in, here and at the account web panel (K234 (4), `gm_networks.rs`).
+    pub gm_networks: AllowedNetworks,
+    /// What the client adds to the name in the `secret` of `/pre-login`; without it nothing is checked.
+    pub pre_login_salt: Option<crate::PreLoginSalt>,
 }
 
 /// Largest request body. Larger bodies are refused with 413 before any JSON is parsed
@@ -65,8 +74,24 @@ pub const SELECT_MIN_INTERVAL: Duration = Duration::from_secs(1);
 /// [`SELECT_MIN_INTERVAL`] are dropped. Bounds the memory a flood of logins can take.
 pub const SELECT_TRACKED_ACCOUNTS: usize = 65_536;
 
-/// Concurrent connections of one listener; one more is closed right after accept. 1024, guessed.
-pub const MAX_CONNECTIONS: usize = 1024;
+/// The players that may share one address (an internet cafe, the shared address of a mobile carrier):
+/// the one assumption every limit per address is made from ([`LoginLimits::for_players`]). 100, guessed.
+pub const PLAYERS_PER_ADDRESS: u32 = 100;
+
+/// Concurrent connections of one listener; one more is refused. 2048, guessed: at
+/// [`PLAYERS_PER_ADDRESS`] one address never holds more than a fifth.
+pub const MAX_CONNECTIONS: usize = 2048;
+
+/// Connections above a limit that are still answered, with one 503 that says nothing was done, so that
+/// the shop's page can tell a refusal from a lost answer (G-P4-98); of all listeners together. The next
+/// one is closed right after accept. 64, guessed.
+pub const REFUSAL_CONNECTIONS: usize = 64;
+
+/// The [`REFUSAL_CONNECTIONS`] one address may hold. 8, guessed.
+pub const REFUSAL_CONNECTIONS_PER_SOURCE: usize = 8;
+
+/// How often the log repeats that an address, or a whole listener, is over its limit. 60 s, guessed.
+pub const REFUSED_LOG_INTERVAL: Duration = ro_util::source_places::REPEATED_LINE_INTERVAL;
 
 /// A TLS handshake that does not finish within this time is dropped. 10 s, guessed.
 pub const TLS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
@@ -81,39 +106,162 @@ pub const HEADER_READ_TIMEOUT: Duration = Duration::from_secs(10);
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// Connections that may serve the web shop's host at once, of all listeners together. A connection
-/// whose first request names the shop leaves its place in [`MAX_CONNECTIONS`] and takes one of these;
-/// without a free one it gets 503 and is closed, so the shop never holds the login's places. A
-/// browser opens about six connections and each lives up to [`HEADER_READ_TIMEOUT`] after its last
-/// answer, so 200 players who open the shop within those ten seconds need 1200. 1536, guessed: that
-/// and a quarter to spare. A place costs memory only while its client is slow to read: about 200 KiB
-/// for a file, about 0.5 MB for the Home page, which is one buffer until it is sent. So all places may
-/// hold about 750 MB (estimated, not load-tested; G-P4-99), which takes six addresses
-/// ([`MAX_CONNECTIONS_PER_ADDRESS`]).
+/// that names the shop, in its TLS handshake or its first request, leaves its place in
+/// [`MAX_CONNECTIONS`] and takes one of these; without a free one it gets 503 and is closed, so the shop
+/// never holds the login's places. A browser opens about six connections and each lives up to
+/// [`HEADER_READ_TIMEOUT`] after its last answer, so 200 players who open the shop within those ten
+/// seconds need 1200. 1536, guessed: that and a quarter to spare. A place costs memory only while its
+/// client is slow to read: a page without its styles (they are one shared copy, `/shop.css`), or one
+/// chunk of a file, and the buffers of [`CONNECTION_BUFFER_BYTES`]. Not measured yet (Phase 8 Task 31).
 pub const SHOP_MAX_CONNECTIONS: usize = 1536;
 
-/// Connections one client address may hold at once, of all listeners and hosts together; one more is
-/// closed right after accept. Loopback is exempt; an IPv6 address counts with its /64 network. 256,
-/// guessed: forty players behind one address may all open the shop within ten seconds (six
-/// connections each), and one address never holds more than a quarter of [`MAX_CONNECTIONS`].
-pub const MAX_CONNECTIONS_PER_ADDRESS: usize = 256;
-
-/// How many connections the listeners take; the default is the constants above.
+/// How many connections the listeners take. The login's and the shop's are counted apart, in all and
+/// per address (G-P4-99): the neighbours of a hundred shop visitors can still log in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ConnectionLimits {
     /// [`MAX_CONNECTIONS`]: of each listener, without the shop's.
     pub login: usize,
     /// [`SHOP_MAX_CONNECTIONS`]: of the web shop, on all listeners.
     pub shop: usize,
-    /// [`MAX_CONNECTIONS_PER_ADDRESS`].
-    pub per_address: usize,
+    /// [`REFUSAL_CONNECTIONS`].
+    pub refusals: usize,
+    /// Login connections of one address, on all listeners.
+    pub login_per_source: usize,
+    /// The same while three quarters of a listener's login places are taken: the last quarter is for
+    /// addresses that hold few, so a handful of addresses cannot fill the login.
+    pub login_per_source_crowded: usize,
+    /// Shop connections of one address, on all listeners.
+    pub shop_per_source: usize,
 }
 
 impl Default for ConnectionLimits {
     fn default() -> Self {
+        LoginLimits::default().connections
+    }
+}
+
+/// Every limit of the login API: the section `[limits]` of the server's configuration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoginLimits {
+    /// The connections.
+    pub connections: ConnectionLimits,
+    /// Failed logins of one address within ten minutes before it is held back (`throttle.rs`).
+    pub failed_logins: u32,
+    /// New accounts (`auto_register`) of one address within an hour.
+    pub new_accounts: u32,
+    /// Logins of one address that run at once.
+    pub running_logins: u32,
+    /// The same while [`LoginLimits::crowded_from`] logins run.
+    pub running_logins_crowded: u32,
+    /// From how many running logins on an address has the smaller share.
+    pub crowded_from: u32,
+    /// Requests of one address to the login API within ten seconds (`request_rate.rs`).
+    pub requests: u32,
+    /// Shop pages of one address within ten seconds that name no live session (`webshop`).
+    pub forged_sessions: u32,
+    /// Which addresses are counted.
+    pub sources: Sources,
+}
+
+impl Default for LoginLimits {
+    fn default() -> Self {
+        Self::for_players(PLAYERS_PER_ADDRESS)
+    }
+}
+
+/// Half the password hashes that may wait (`ro_db`'s `MAX_WAITING_HASHES`, 256). Guessed.
+const CROWDED_FROM: u32 = 128;
+
+impl LoginLimits {
+    /// The limits when `players` may share one address, every factor guessed: a login may open four
+    /// connections and a shop window six; a player fails once in ten minutes; half the players make an
+    /// account within one hour (forty in an internet cafe on the first day); while the login is crowded
+    /// an address keeps half a connection, and half a running login, for each player. A login takes about
+    /// eight requests, so ten for each player let them all log in within ten seconds.
+    pub fn for_players(players: u32) -> Self {
+        let players = players.max(1);
+        let half = players.div_ceil(2);
+        let connections = |per_player: u32| {
+            usize::try_from(players.saturating_mul(per_player)).unwrap_or(usize::MAX)
+        };
         Self {
-            login: MAX_CONNECTIONS,
-            shop: SHOP_MAX_CONNECTIONS,
-            per_address: MAX_CONNECTIONS_PER_ADDRESS,
+            connections: ConnectionLimits {
+                login: MAX_CONNECTIONS,
+                shop: SHOP_MAX_CONNECTIONS,
+                refusals: REFUSAL_CONNECTIONS,
+                login_per_source: connections(4),
+                login_per_source_crowded: usize::try_from(half).unwrap_or(usize::MAX),
+                shop_per_source: connections(6),
+            },
+            failed_logins: players,
+            new_accounts: half,
+            running_logins: players,
+            running_logins_crowded: half,
+            crowded_from: CROWDED_FROM,
+            requests: players.saturating_mul(10),
+            forged_sessions: players,
+            sources: Sources::default(),
+        }
+    }
+
+    /// Whether the places are enough for the addresses that fill them: one address may hold at most a
+    /// quarter of the login's and half of the shop's.
+    ///
+    /// # Errors
+    /// Which places are too few, and how many there must be.
+    pub fn check(&self) -> Result<(), String> {
+        let c = &self.connections;
+        for (places, share, per_source, what) in [
+            (c.login, 4, c.login_per_source, "login"),
+            (c.shop, 2, c.shop_per_source, "shop"),
+        ] {
+            let least = per_source.saturating_mul(share);
+            if !(least..=Semaphore::MAX_PERMITS).contains(&places) {
+                return Err(format!(
+                    "{places} {what} connections, but one address may hold {per_source}: at least {least} are needed"
+                ));
+            }
+        }
+        if c.refusals > Semaphore::MAX_PERMITS {
+            return Err(format!("{} refusal connections are too many", c.refusals));
+        }
+        Ok(())
+    }
+}
+
+/// Open connections of the account web panel's listener, apart from the login's and the shop's. A
+/// browser needs one or two for a page and its styles. 1024, guessed.
+pub const PANEL_MAX_CONNECTIONS: usize = 1024;
+
+/// What the account web panel's listener runs with (Phase 8 Task 12): its game-server row (K116) and
+/// the section `[panel]`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PanelConfig {
+    /// The listener.
+    pub bind: SocketAddr,
+    /// Its certificate, one that ordinary browsers accept: not the login's, which is the game's own.
+    /// `None`: plain HTTP, on a loopback address only.
+    pub tls: Option<TlsConfig>,
+    /// Its places ([`LoginLimits::for_panel`]).
+    pub limits: LoginLimits,
+}
+
+impl LoginLimits {
+    /// The places of the panel's listener, `places` in all, from the login's limits: an address holds
+    /// half of what it holds at the login.
+    #[must_use]
+    pub fn for_panel(&self, places: usize) -> Self {
+        let login = self.connections;
+        Self {
+            connections: ConnectionLimits {
+                login: places,
+                shop: 0,
+                refusals: login.refusals,
+                login_per_source: login.login_per_source.div_ceil(2),
+                login_per_source_crowded: login.login_per_source_crowded.div_ceil(2),
+                shop_per_source: 0,
+            },
+            ..self.clone()
         }
     }
 }

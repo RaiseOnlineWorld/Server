@@ -47,7 +47,12 @@ fn cast_at(t: &mut Types, skill: i32, at: PlayerId) {
 }
 
 /// A skill of `moral` on the free page, instant, with `Range` 10,000 (the party warps' own).
-fn far_reaching(id: i32, mana: i32, moral: SkillMoral, types: (u8, u8)) -> ro_content::MagicBase {
+pub(crate) fn far_reaching(
+    id: i32,
+    mana: i32,
+    moral: SkillMoral,
+    types: (u8, u8),
+) -> ro_content::MagicBase {
     rows::base(
         id,
         rows::PALADIN_PAGE,

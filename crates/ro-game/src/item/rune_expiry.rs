@@ -1,12 +1,19 @@
-//! Runes whose time has passed (Phase 4 Task 27, G-P4-25): a timed rune (`RuinFlag` 1, `Expirated`) whose
-//! `RuinExpirationTime` has come becomes `Reforgable` (2) in memory; its type, value, limited slot and
-//! stamp stay. The character's next save writes the four flags of each such item
-//! ([`crate::player::Player::changed_rune_flags`], K171).
+//! Runes whose time has passed (Phase 4 Task 27, G-P4-25, P9-139): a timed rune (`RuinFlag` 1,
+//! `Expirated`) whose `RuinExpirationTime` has come is refreshed in memory to the matching `(Expirated)`
+//! record of its item's place ([`super::rune::ended_rune`]): on a weapon or a shield, whose tables hold
+//! the bonus, it becomes `Reforgable` (2) and its type, value, limited slot and stamp stay; on any other
+//! item, whose table holds no bonus, the socket is left empty. The sweep is the same for every place: a
+//! timed rune is not a right-hand rune only (`docs/phase-9/re-r2-p9-139-expirated-runes.md` 3). The
+//! character's next save writes the four flags of each such item
+//! ([`crate::player::Player::changed_rune_flags`], K171); a socket left empty keeps its flag, so the save
+//! keeps the old bonus, which ends again in memory at the next entry the same way.
 //!
 //! **Evidence.** The stamp is Unix seconds and the client labels flag 2 "Reforgeable"
-//! (`docs/phase-4/re-sets-runes.md` B4, the tooltip's kismet). That the server writes 2 at the end of a
-//! timed rune and keeps the rest of the socket is read from the tooltip only (B5): `guessed`
-//! (`docs/phase-3/guessed-values.md`, "P4 T27"). The client's item loop `0x1457BF640` tests neither the
+//! (`docs/phase-4/re-sets-runes.md` B4, the tooltip's kismet). Every place has its `_Expirated` table and
+//! an ended Arcstone's socket shows the record of that table (RE answer P9-139); what the server writes
+//! into the socket is still not read. That the server writes 2 at the end of a
+//! timed rune and keeps the rest of the socket where the record holds it, and empties the socket
+//! elsewhere, is the user's decision (K329; first read from the tooltip only, B5). The client's item loop `0x1457BF640` tests neither the
 //! flag nor the stamp, so what decides the bonus is the server's recalc, which leaves out a rune whose
 //! time has passed whatever its flag ([`crate::player::stats`]).
 //!
@@ -18,7 +25,7 @@
 //! A slot a pending exchange holds is left for a later sweep, as the item expiry does ([`super::expiry`]).
 
 use ro_protocol::enums::ERuinFlagType;
-use ro_util::ItemSerial;
+use ro_util::{ItemId, ItemSerial};
 
 use super::Inventory;
 use crate::player::RuneSlot;
@@ -39,9 +46,13 @@ impl Inventory {
         })
     }
 
-    /// Apply phase: every rune of [`Self::runes_ended`] becomes `Reforgable`; the serials of the items
-    /// that changed.
-    pub(crate) fn end_runes(&mut self, now_unix_s: i64) -> Vec<ItemSerial> {
+    /// Apply phase: every rune of [`Self::runes_ended`] becomes what `ended` makes of it for its item
+    /// ([`super::rune::ended_rune`]); the serials of the items that changed.
+    pub(crate) fn end_runes(
+        &mut self,
+        now_unix_s: i64,
+        ended: impl Fn(ItemId, &RuneSlot) -> RuneSlot,
+    ) -> Vec<ItemSerial> {
         let due: Vec<_> = self
             .all()
             .filter(|entry| !self.is_locked(entry.at))
@@ -51,9 +62,11 @@ impl Inventory {
         let mut changed = Vec::with_capacity(due.len());
         for at in due {
             if let Some(held) = self.slots.get_mut(&at) {
+                let item = held.instance.item;
                 for rune in &mut held.instance.runes {
                     if has_ended(rune, now_unix_s) {
-                        rune.flag = ERuinFlagType::Reforgable;
+                        let refreshed = ended(item, &*rune);
+                        *rune = refreshed;
                     }
                 }
                 changed.push(held.instance.serial);
@@ -71,6 +84,14 @@ mod tests {
     use ro_util::ItemId;
 
     const NOW: i64 = 1_800_000_000;
+
+    /// The record of a weapon's place: the rune stays, marked ended.
+    fn kept(_: ItemId, rune: &RuneSlot) -> RuneSlot {
+        RuneSlot {
+            flag: ERuinFlagType::Reforgable,
+            ..*rune
+        }
+    }
 
     fn timed(stamp: i32) -> RuneSlot {
         RuneSlot {
@@ -107,7 +128,7 @@ mod tests {
         let mut inventory = holding(runes);
         assert!(!inventory.runes_ended(NOW - 1), "one second early");
         assert!(inventory.runes_ended(NOW));
-        assert_eq!(inventory.end_runes(NOW), [ItemSerial(5)]);
+        assert_eq!(inventory.end_runes(NOW, kept), [ItemSerial(5)]);
         let after = inventory.all().next().unwrap().item.runes;
         assert_eq!(
             after[0],
@@ -119,7 +140,7 @@ mod tests {
         );
         assert_eq!(after[1..], runes[1..], "the others are untouched");
         assert!(!inventory.runes_ended(NOW), "once only");
-        assert!(inventory.end_runes(NOW).is_empty());
+        assert!(inventory.end_runes(NOW, kept).is_empty());
     }
 
     #[test]

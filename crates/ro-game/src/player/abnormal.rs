@@ -110,6 +110,8 @@ impl Player {
     /// call of a blinking player counts; a player that does not blink is left as it is.
     pub fn start_spawn_protection(&mut self, at: Instant) {
         if self.abnormal_type == AbnormalType::Blinking && self.spawn_protection_until.is_none() {
+            // `Instant` + 15 s overflows only at the end of the platform clock's range; ending the
+            // protection at once there is a lesser harm than a panic in the apply phase (R-RUST-2).
             self.spawn_protection_until = Some(at.checked_add(SPAWN_PROTECTION).unwrap_or(at));
         }
     }
@@ -127,6 +129,7 @@ impl Player {
             return None;
         }
         self.abnormal_type = AbnormalType::Blinking;
+        // As in `start_spawn_protection`: an overflow ends the protection at once, never a panic.
         self.spawn_protection_until = Some(at.checked_add(SPAWN_PROTECTION).unwrap_or(at));
         Some(self.abnormal_type_delta())
     }

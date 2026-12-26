@@ -1,8 +1,9 @@
 //! The development wire log (plan Task 41): one line for every message the server receives or
 //! sends whose implementation matrix record (K112, [`crate::matrix`]) is not `implemented`, and for
 //! every c2s zone TCP frame the reader refuses because it does not decode
-//! ([`WireTap::tcp_refused`], G-Q-63), so unknown payloads can be reverse engineered from live
-//! traffic. Development only: the server refuses the switch (`log.wire_dump`) in production, and
+//! ([`WireTap::tcp_refused`], G-Q-63) and every received UDP control message that does not decode
+//! ([`WireTap::nmt_refused`], G-Q-64; also on a link still in its NMT login), so unknown payloads
+//! can be reverse engineered from live traffic. Development only: the server refuses the switch (`log.wire_dump`) in production, and
 //! with the switch off every hook is one branch.
 //!
 //! # Flow
@@ -96,6 +97,8 @@ pub enum Peer {
     Character(i64),
     /// A side-service socket (its Socket.IO session id, a random server-side id).
     Socket(String),
+    /// A zone UDP link in its login, before a character owns it (the endpoint's link id; G-Q-64).
+    Link(u64),
 }
 
 impl std::fmt::Display for Peer {
@@ -103,6 +106,7 @@ impl std::fmt::Display for Peer {
         match self {
             Self::Character(id) => write!(f, "char:{id}"),
             Self::Socket(sid) => write!(f, "sid:{sid}"),
+            Self::Link(id) => write!(f, "link:{id}"),
         }
     }
 }
@@ -594,6 +598,31 @@ impl WireTap {
                 index,
                 bits,
                 data: w.finish(false),
+            },
+        );
+    }
+
+    /// A received control message that did not decode (an unknown index, a message without a
+    /// codec, malformed parameters): `bits` bits of `data`, LSB first, its index byte first
+    /// (G-Q-64). Logged as `refused` whatever the record's state, because the server could not
+    /// serve these bits; the record is named by the index byte, and a record with a `secret` field
+    /// (NMT_Login) gets no raw bytes ([`WireEvent::raw_allowed`]). Copies nothing while the log is
+    /// off.
+    pub fn nmt_refused(&self, bits: usize, data: &[u8]) {
+        if !self.is_on() {
+            return;
+        }
+        let Some(&index) = data.first() else {
+            return;
+        };
+        self.submit(
+            Flow::In,
+            nmt_name(index).and_then(nmt_record),
+            Outcome::Refused,
+            Body::Nmt {
+                index,
+                bits,
+                data: data.to_vec(),
             },
         );
     }

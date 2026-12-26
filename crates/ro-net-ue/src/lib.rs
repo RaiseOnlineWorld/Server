@@ -16,6 +16,8 @@
 //! - [`bunch`]: bunches, their split into partial bunches.
 //! - [`conn`]: one client connection: channels, reliable bunches and their resend, partial bunch
 //!   reassembly, paced sending ([`UeConnection`]).
+//! - [`refusal`]: the bunches a connection drops while it stays open, counted by reason through a
+//!   counter its owner hands in (G-P8-36).
 //!
 //! A bunch is written content first: the writers pass every object reference to a
 //! [`PackageMapContext`]; [`ConnectionPackageMap::write_exports`] then writes the export section
@@ -35,6 +37,7 @@ mod nmt;
 pub mod notify;
 pub mod packet;
 pub mod packet_id;
+pub mod refusal;
 mod reliable;
 pub mod replication;
 pub mod rpc;
@@ -44,7 +47,10 @@ pub use bunch::{
     WireBunch,
 };
 pub use channel::ChannelError;
-pub use conn::{BunchSent, ConnError, ExportCommit, Incoming, UeConnection};
+pub use conn::{
+    BunchSent, ConnError, DEFAULT_RECEIVE_LIMIT, ExportCommit, Incoming, RefusedControl,
+    UeConnection,
+};
 
 pub use export::{ConnectionPackageMap, ExportError, PackageMapContext};
 pub use handshake::{HandshakeOutcome, InitialSequences, StatelessHandshake, initial_sequences};
@@ -56,6 +62,7 @@ pub use packet::{
     read_datagram,
 };
 pub use packet_id::{PacketId, PacketIdRange};
+pub use refusal::{BunchRefusals, RefusedBunch};
 pub use reliable::make_relative;
 pub use replication::{ContentObject, RepShadow, write_content_block};
 pub use rpc::write_rpc;

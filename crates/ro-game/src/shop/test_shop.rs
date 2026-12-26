@@ -4,7 +4,8 @@
 //! The client's widget `ShopItem` shows list 1000 and asks for an item with
 //! `Server_TestShopGiveRewardItem(ItemId, iRewardCount)`; `Server_GetFreeShop()` →
 //! `Client_GetFreeShop(isAvailable)` lets the server report the shop open or closed. Our server keeps
-//! it open by default (K55, `game.server_settings.test_shop_open`, read at boot).
+//! it open by default (K55, `game.server_settings.test_shop_open`, read at boot and changed by the admin
+//! command `setting`).
 //!
 //! A give is checked: the shop open, the item a row of list 1000, the count 1 ..= the row's pieces
 //! (`sell_price`, 1 when it is 0). Anything else is refused and recorded (R-SEC-3); no item outside

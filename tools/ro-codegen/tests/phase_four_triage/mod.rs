@@ -4,7 +4,7 @@
 use ro_codegen::Catalog;
 use ro_codegen::matrix::{Matrix, TestEvidence};
 
-use super::{committed, pawn_rpc, phase_of, root, sources};
+use super::{carried_phase, committed, pawn_rpc, phase_of, root, sources};
 
 /// The triage document of the Phase 4 first wave.
 const PHASE_FOUR_TRIAGE: &str = "docs/phase-4/row-triage.md";
@@ -52,7 +52,8 @@ fn offenders(c: &Catalog, matrix: &Matrix, lines: &[(String, u8, u8)]) -> Vec<St
             continue;
         }
         let phase = phase_of(matrix, id);
-        if phase != Some(*new) {
+        // A phase 8 row that K363 carried on stands in phase 9 (K366 (5)).
+        if phase != Some(carried_phase(c, id, *new)) {
             out.push(format!("{id}: new phase {new}, but phase {phase:?}"));
         }
         let noted = sources(c)

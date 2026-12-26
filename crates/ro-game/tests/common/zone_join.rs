@@ -98,6 +98,7 @@ pub fn instance_deps_with(
             wire,
             transfers: std::sync::Arc::new(ro_game::world::NoTransfers),
             server_zone: ro_game::server_zone::ServerZone::default(),
+            server: ro_game::server_number::ServerNumber::DEVELOPMENT,
         },
         persist: PersistHandle::unattached(NonZeroUsize::new(1).unwrap()).0,
         save_interval: Duration::from_secs(PersistConfig::default().save_interval_s.get()),
@@ -399,7 +400,8 @@ async fn login_after(
             charisma: row.charisma,
             stat_points: row.stat_points,
             skill_points: row.skill_points,
-            zone_id: DORION.0,
+            // The instance's own zone: Dorion but for Exile Island.
+            zone_id: instance.def().zone.0,
             position,
             rotation_yaw: 90.0,
             appearance: row.appearance.clone(),
@@ -590,7 +592,12 @@ async fn zone_with_player_in(
     let channel = ChannelNo::new(u16::try_from(setup.channel).unwrap()).unwrap();
     let def = InstanceDef {
         name: format!("Dorion {channel}"),
-        zone: DORION,
+        // Exile Island has rules by its zone; every other setup is Dorion's.
+        zone: if setup.zone == ro_game::jail::JAIL_ZONE {
+            setup.zone
+        } else {
+            DORION
+        },
         channel: channel.get(),
     };
     let mut instance = match recorder {
@@ -603,7 +610,7 @@ async fn zone_with_player_in(
     world
         .open_channel(
             ChannelOpen::new(
-                ChannelKey::new(DORION, channel),
+                ChannelKey::new(instance.def().zone, channel),
                 "Dorion",
                 ENDPOINT,
                 InstanceHandle {

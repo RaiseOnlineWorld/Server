@@ -19,6 +19,8 @@
 
 #[path = "upgrade/accessory.rs"]
 mod accessory;
+#[path = "upgrade/announce.rs"]
+mod announce;
 #[path = "upgrade/anvil.rs"]
 mod anvil;
 mod common;
@@ -32,6 +34,8 @@ mod marks;
 mod parity;
 #[path = "upgrade/reach.rs"]
 mod reach;
+#[path = "upgrade/recovery.rs"]
+mod recovery;
 #[path = "upgrade/refusals.rs"]
 mod refusals;
 #[path = "common/remote.rs"]
@@ -42,6 +46,8 @@ mod rewindable;
 mod settle;
 #[path = "common/ue_client.rs"]
 mod ue_client;
+#[path = "common/never_sent.rs"]
+mod unsent;
 #[path = "support/upgrade_parity.rs"]
 mod upgrade_parity;
 #[path = "upgrade/wire.rs"]

@@ -24,6 +24,12 @@ pub enum LoginError {
         /// The configured address.
         addr: SocketAddr,
     },
+    /// The account web panel's listener is outside loopback and has no certificate.
+    #[error("the panel's listener {addr} is not a loopback address and has no certificate")]
+    PanelWithoutTls {
+        /// The configured address.
+        addr: SocketAddr,
+    },
     /// A listener could not be bound (for example the port is taken by another server, K38).
     #[error("login API cannot listen on {addr}: {source}")]
     Bind {
@@ -75,6 +81,8 @@ impl Refusal {
     pub const ZONE_FULL: Self = Self::ok(facts::HTTP_REFUSAL_ZONE_FULL);
     /// A second selection within the selection interval (200, `/select-character`).
     pub const SELECT_TOO_SOON: Self = Self::ok(facts::HTTP_REFUSAL_SELECT_TOO_SOON);
+    /// Too many failed logins or new accounts: a wait runs (200, `/login`).
+    pub const LOGIN_WAIT: Self = Self::ok(facts::HTTP_REFUSAL_LOGIN_WAIT);
     /// A body that is not the endpoint's request object (400).
     pub const BAD_REQUEST: Self = Self {
         status: StatusCode::BAD_REQUEST,

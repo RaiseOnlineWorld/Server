@@ -9,7 +9,9 @@ use crate::rune_score::{RuneScore, RuneScoreTable};
 use crate::set_bonus::{SetBonus, SetBonusTable};
 use crate::title_bonus::{BonusClamp, TitleBonus, TitleBonusTable};
 
+use super::edits::lay;
 use super::enum_value;
+use crate::overrides::{OverrideLayer, RowKey};
 
 /// A row of either set table as a [`SetBonus`]: both tables have the same columns.
 macro_rules! set_bonus {
@@ -116,9 +118,53 @@ macro_rules! set_bonus {
     };
 }
 
-/// `content.item_set` and `content.item_set_extra`.
+/// Lays the edited values of `$table` over its row `$r`, whose key is `$key`.
+macro_rules! lay_set {
+    ($layer:expr, $table:ident $key:expr, $r:ident) => {
+        lay!(
+            $layer,
+            $table RowKey::one($key),
+            $r {
+                i32:
+                    health_bonus mana_bonus strength_bonus stamina_bonus dexterity_bonus
+                    intelligence_bonus charisma_bonus flame_resistance glacier_resistance
+                    lightning_resistance poison_resistance magic_resistance curse_resistance
+                    experience_bonus_percent coin_bonus_percent attack_bonus_percent
+                    attack_bonus_class_percent defense_bonus defense_bonus_class_percent
+                    maximum_weight_bonus attack_bonus_against_family_1
+                    attack_bonus_against_family_2 attack_bonus_against_family_3
+                    attack_bonus_against_family_4 defense_bonus_against_family_1
+                    defense_bonus_against_family_2 defense_bonus_against_family_3
+                    defense_bonus_against_family_4 all_family_attack_bonus
+                    all_family_defense_bonus boss_attack_bonus boss_defense_bonus
+                    warrior_attack_bonus warrior_defense_bonus rogue_attack_bonus
+                    rogue_defense_bonus mage_attack_bonus mage_defense_bonus priest_attack_bonus
+                    priest_defense_bonus health_drain_bonus mana_drain_bonus mana_damage_bonus
+                    increase_drop_rate increase_speed_debuff_rate decrease_speed_debuff_rate
+                    increase_health_regeneration_value
+                    increase_health_potion_recovery_success_rate increase_health_potion_recovery
+                    increase_mana_regeneration_value increase_mana_potion_recovery_success_rate
+                    increase_mana_potion_recovery increase_damage_success_rate
+                    increase_damage_rate increase_mount_speed
+                    increase_health_regeneration_success_rate increase_health_regeneration_rate
+                    increase_mana_regeneration_success_rate increase_mana_regeneration_rate
+                    increase_upgrade_rate increase_rewindable_upgrade_rate
+                    increase_dungeon_monster_damage_rate increase_party_member_experience_rate
+                    receive_damage_success_rate_monster receive_damage_success_rate_player
+                    cause_damage_success_rate_monster cause_damage_success_rate_player
+                    reduce_debuff_duration_percent health_leech_success_rate
+                    mana_leech_success_rate mana_burn_success_rate gathering_bonus_rate
+                    gathering_double_drop_rate gathering_double_experience_rate
+                    crafting_double_experience_rate;
+            }
+        );
+    };
+}
+
+/// `content.item_set` and `content.item_set_extra`, with the values GMs edited.
 pub(super) async fn read_set_bonuses(
     conn: &mut PgConnection,
+    layer: &mut OverrideLayer<'_>,
 ) -> Result<SetBonusTable, ContentError> {
     let sets = sqlx::query!(
         "SELECT item_set_id, health_bonus, mana_bonus, strength_bonus, stamina_bonus, dexterity_bonus, \
@@ -198,12 +244,17 @@ pub(super) async fn read_set_bonuses(
     )
     .fetch_all(&mut *conn)
     .await?;
-    Ok(SetBonusTable::new(
-        sets.into_iter().map(|r| (r.item_set_id, set_bonus!(r))),
-        extras
-            .into_iter()
-            .map(|r| (r.item_set_extra_id, set_bonus!(r))),
-    ))
+    let mut by_set = Vec::with_capacity(sets.len());
+    for mut r in sets {
+        lay_set!(layer, ItemSet r.item_set_id, r);
+        by_set.push((r.item_set_id, set_bonus!(r)));
+    }
+    let mut by_extra = Vec::with_capacity(extras.len());
+    for mut r in extras {
+        lay_set!(layer, ItemSetExtra r.item_set_extra_id, r);
+        by_extra.push((r.item_set_extra_id, set_bonus!(r)));
+    }
+    Ok(SetBonusTable::new(by_set, by_extra))
 }
 
 /// `content.item_rune_gear_score`.

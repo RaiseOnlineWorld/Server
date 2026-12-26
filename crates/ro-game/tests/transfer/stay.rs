@@ -223,6 +223,7 @@ async fn a_closed_destination_ends_the_stay() {
         .send(InstanceClosed {
             id: InstanceId(2),
             panicked: false,
+            culprit: None,
         })
         .await
         .unwrap();
@@ -259,6 +260,7 @@ async fn a_crashed_destination_ends_a_teleport_login_in_progress() {
         .send(InstanceClosed {
             id: InstanceId(2),
             panicked: true,
+            culprit: None,
         })
         .await
         .unwrap();

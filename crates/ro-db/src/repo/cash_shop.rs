@@ -10,13 +10,19 @@
 //! A purchase holds one or more lines (the cart, Phase 4 Task 36) and may be a **gift**: the buyer
 //! pays, the orders wait in the box of the recipient's account. It is one database transaction, all or
 //! nothing. Locks: the buyer's account, then the products by number, so two carts never deadlock.
+//!
+//! An order keeps what was sold (`game.cash_shop_order_item`, G-P4-182): its lines are copied from the
+//! product inside the purchase, and a later change of the product does not reach it. The recipient of a
+//! gift may refuse it while it waits ([`PgCashShop::refuse_gift`], K223 (2)).
 
+use std::collections::HashMap;
 use std::num::{NonZeroI64, NonZeroU16};
 
 use jiff::Timestamp;
 use ro_util::{AccountId, CharacterId};
 use sqlx::PgPool;
 
+use super::account_event::{self, AccountEventKind, AccountEventSource, NewAccountEvent};
 use super::economy_log::{self, EconomyLogEntry, LogCounterpart, LoggedCurrency, ReasonCode};
 use super::timestamp;
 use crate::DbError;
@@ -24,6 +30,40 @@ use crate::DbError;
 /// The delivered orders the box shows at most; every waiting order is shown, so none is ever out of
 /// reach.
 pub const ORDER_PAGE_LIMIT: i64 = 100;
+
+/// Gifts of one account that may wait for one other account (K223 (2)).
+pub const WAITING_GIFTS_LIMIT: i64 = 20;
+
+/// One line of what an order gives, as it was sold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ShopOrderLine {
+    /// Pieces of an item.
+    Item {
+        /// The item.
+        item_id: i32,
+        /// How many.
+        count: i32,
+        /// Uses each one holds; `None`: the item's own number.
+        uses: Option<i32>,
+        /// Hours it lasts; `None`: no limit.
+        hours: Option<i32>,
+        /// Hours the delivered piece stays bound, from the delivery on; 0: not bound (K249, K374 (2)).
+        bound_hours: i32,
+        /// It may be traded between players once it is not bound (K252).
+        is_tradable: bool,
+        /// It may ever be sold, by a stall or to an NPC (K255).
+        is_sellable: bool,
+        /// It may lie in the account's bank (K255).
+        is_bankable: bool,
+    },
+    /// A premium.
+    Premium {
+        /// `EPremiumType`.
+        kind: i16,
+        /// How much longer it lasts, in hours.
+        hours: i32,
+    },
+}
 
 /// What makes an order a gift, from the side of the account that reads its box.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,6 +95,10 @@ pub struct ShopOrderRow {
     pub ordered_at: Timestamp,
     /// When it was sent into the game; `None` while it waits in the orders box.
     pub delivered_at: Option<Timestamp>,
+    /// A gift its recipient refused: the buyer has the Cash again.
+    pub is_refused: bool,
+    /// What the order gives, as it was sold; only of an order that waits in this account's box.
+    pub lines: Vec<ShopOrderLine>,
     /// A free piece of a premium: its item, one of the product's rows; `None` for a bought product.
     pub reward: Option<i32>,
     /// The order of the premium the free piece came with.
@@ -130,6 +174,26 @@ pub struct CashPurchase {
     pub at: Timestamp,
 }
 
+/// The refusal of a waiting gift by its recipient (K223 (2)).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GiftRefusal {
+    /// The recipient's account.
+    pub account: AccountId,
+    /// `cash_shop_order_id`.
+    pub order: i64,
+    /// `CashShopCurrency::RiseCash` as stored: the only currency a gift is paid in.
+    pub currency: i16,
+    /// The economy reason of the buyer's Cash row (`ServerEconomyReason::CashShopGift`; the change is
+    /// a gain, the gift's own row a loss).
+    pub reason: ReasonCode,
+    /// `EconomyCounterpartKind::CashShopOrder`.
+    pub counterpart_kind: u8,
+    /// Where it was refused: the panel, or the shop's page in the game.
+    pub source: AccountEventSource,
+    /// Server time (injected clock).
+    pub at: Timestamp,
+}
+
 /// Why a purchase was not written; nothing of it was.
 #[derive(Debug, thiserror::Error)]
 pub enum CashShopError {
@@ -145,6 +209,12 @@ pub enum CashShopError {
     /// The gift's recipient is deleted or its account closed.
     #[error("the recipient is gone")]
     RecipientGone,
+    /// [`WAITING_GIFTS_LIMIT`] gifts of the buyer wait for the recipient already.
+    #[error("too many gifts wait for the recipient")]
+    GiftLimit,
+    /// The order is no gift that waits for the account.
+    #[error("the order is no waiting gift")]
+    NotWaiting,
     /// No such character (or account) row.
     #[error("no such character")]
     NoCharacter,
@@ -194,7 +264,7 @@ impl PgCashShop {
         let rows = sqlx::query!(
             r#"WITH seen AS (
                    SELECT *, coalesce(recipient_account_id, account_id) = $1
-                             AND delivered_at IS NULL AS waits
+                             AND delivered_at IS NULL AND refused_at IS NULL AS waits
                    FROM game.cash_shop_order
                    WHERE account_id = $1 OR recipient_account_id = $1),
                listed AS (
@@ -207,6 +277,7 @@ impl PgCashShop {
                       o.currency AS "currency!",
                       (extract(epoch FROM o.ordered_at) * 1000000)::bigint AS "ordered_micros!",
                       (extract(epoch FROM o.delivered_at) * 1000000)::bigint AS delivered_micros,
+                      o.waits AS "waits!", o.refused_at IS NOT NULL AS "is_refused!",
                       (extract(epoch FROM o.gifted_at) * 1000000)::bigint AS gifted_micros,
                       o.reward_item_id, o.premium_order_id, o.recipient_account_id, o.gift_message,
                       buyer.name AS "buyer!", recipient.name AS "recipient?"
@@ -220,6 +291,8 @@ impl PgCashShop {
         )
         .fetch_all(&self.pool)
         .await?;
+        let waiting: Vec<i64> = rows.iter().filter(|r| r.waits).map(|r| r.order).collect();
+        let mut lines = self.lines(&waiting).await?;
         rows.into_iter()
             .map(|r| {
                 let given_at = r
@@ -240,6 +313,8 @@ impl PgCashShop {
                     }
                 });
                 Ok(ShopOrderRow {
+                    is_refused: r.is_refused,
+                    lines: lines.remove(&r.order).unwrap_or_default(),
                     order: r.order,
                     character: CharacterId(r.character),
                     product: r.product,
@@ -256,6 +331,167 @@ impl PgCashShop {
                 })
             })
             .collect()
+    }
+
+    /// The lines of `orders`, by order.
+    async fn lines(&self, orders: &[i64]) -> Result<HashMap<i64, Vec<ShopOrderLine>>, DbError> {
+        let mut lines: HashMap<i64, Vec<ShopOrderLine>> = HashMap::new();
+        if orders.is_empty() {
+            return Ok(lines);
+        }
+        let rows = sqlx::query!(
+            "SELECT cash_shop_order_id, item_id, premium_type, item_count, use_count, duration_hours,
+                    bound_hours, is_tradable, is_sellable, is_bankable
+             FROM game.cash_shop_order_item WHERE cash_shop_order_id = ANY($1::int8[])
+             ORDER BY cash_shop_order_id, line",
+            orders
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        for r in rows {
+            let line = match (r.item_id, r.item_count, r.premium_type, r.duration_hours) {
+                (Some(item_id), Some(count), None, hours) => ShopOrderLine::Item {
+                    item_id,
+                    count,
+                    uses: r.use_count,
+                    hours,
+                    bound_hours: r.bound_hours,
+                    is_tradable: r.is_tradable,
+                    is_sellable: r.is_sellable,
+                    is_bankable: r.is_bankable,
+                },
+                (None, None, Some(kind), Some(hours)) => ShopOrderLine::Premium { kind, hours },
+                _ => return Err(DbError::StoredValue("cash_shop_order_item")),
+            };
+            lines.entry(r.cash_shop_order_id).or_default().push(line);
+        }
+        Ok(lines)
+    }
+
+    /// The recipient refuses a gift that waits in its box: the order is closed and the buyer gets what
+    /// it paid back, with a Cash row (a gain; counterpart: the order), in one transaction. A refusal and a send of the same gift at
+    /// once: the condition on the order's state lets one of them win.
+    ///
+    /// Both accounts are locked first, by number, then the order, so refusals, purchases and sends that
+    /// cross each other wait instead of deadlocking. The locks let a foreign key pass (`NO KEY`): a
+    /// purchase holds its buyer while its order names the recipient.
+    ///
+    /// # Errors
+    /// [`CashShopError::NotWaiting`] for any other order; [`DbError::CommitUnknown`] when the refusal
+    /// may stand although its commit was not confirmed.
+    pub async fn refuse_gift(&self, refusal: &GiftRefusal) -> Result<(), CashShopError> {
+        let GiftRefusal {
+            account,
+            order,
+            currency,
+            reason,
+            counterpart_kind,
+            source,
+            at,
+        } = *refusal;
+        let mut tx = self.pool.begin().await?;
+        // Who paid never changes, so it is read before the locks.
+        let buyer = sqlx::query_scalar!(
+            "SELECT account_id FROM game.cash_shop_order
+             WHERE cash_shop_order_id = $1 AND recipient_account_id = $2",
+            order,
+            account.0,
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(CashShopError::NotWaiting)?;
+        let both = [buyer, account.0];
+        sqlx::query_scalar!(
+            "SELECT account_id FROM game.account WHERE account_id = ANY($1::int8[])
+             ORDER BY account_id FOR NO KEY UPDATE",
+            &both[..],
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+        // A premium goes back with its free pieces (K256 (3)), and only while none of them was sent; a piece
+        // alone is not refused, as it is not given away alone (`shop_box.rs`). The premium first, then its
+        // pieces, the order of the gift away too.
+        let group = sqlx::query!(
+            r#"SELECT cash_shop_order_id, premium_order_id,
+                      delivered_at IS NULL AND refused_at IS NULL AS "waits!"
+               FROM game.cash_shop_order
+               WHERE recipient_account_id = $2 AND (cash_shop_order_id = $1 OR premium_order_id = $1)
+               ORDER BY cash_shop_order_id FOR UPDATE"#,
+            order,
+            account.0,
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+        let is_bought = group
+            .iter()
+            .any(|r| r.cash_shop_order_id == order && r.premium_order_id.is_none());
+        if !is_bought || !group.iter().all(|r| r.waits) {
+            return Err(CashShopError::NotWaiting);
+        }
+        let paid = sqlx::query!(
+            "UPDATE game.cash_shop_order
+             SET refused_at = TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond'
+             WHERE cash_shop_order_id = $1 AND recipient_account_id = $2 AND currency = $3
+               AND delivered_at IS NULL AND refused_at IS NULL
+             RETURNING character_id, price",
+            order,
+            account.0,
+            currency,
+            at.as_microsecond(),
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(CashShopError::NotWaiting)?;
+        // Its pieces were paid with it: price 0, no Cash row of their own.
+        let pieces = sqlx::query!(
+            "UPDATE game.cash_shop_order
+             SET refused_at = TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'
+             WHERE premium_order_id = $1 AND recipient_account_id = $2
+               AND delivered_at IS NULL AND refused_at IS NULL",
+            order,
+            account.0,
+            at.as_microsecond(),
+        )
+        .execute(&mut *tx)
+        .await?;
+        if usize::try_from(pieces.rows_affected()).ok() != Some(group.len().saturating_sub(1)) {
+            return Err(CashShopError::NotWaiting);
+        }
+        sqlx::query!(
+            "UPDATE game.account SET cash = cash + $2 WHERE account_id = $1",
+            buyer,
+            paid.price,
+        )
+        .execute(&mut *tx)
+        .await?;
+        let delta = NonZeroI64::new(paid.price).ok_or(DbError::StoredValue("price"))?;
+        economy_log::insert(
+            &mut tx,
+            CharacterId(paid.character_id),
+            at,
+            Some(LogCounterpart {
+                kind: counterpart_kind,
+                id: Some(order),
+            }),
+            &EconomyLogEntry::Currency {
+                currency: LoggedCurrency::Cash,
+                delta,
+                reason,
+            },
+        )
+        .await?;
+        account_event::insert(
+            &mut tx,
+            &NewAccountEvent {
+                account,
+                kind: AccountEventKind::GiftRefused,
+                source,
+                at,
+            },
+        )
+        .await?;
+        tx.commit().await.map_err(DbError::commit)?;
+        Ok(())
     }
 
     /// The living character `name` (letters in any case, like the name's unique index) of an account
@@ -316,10 +552,25 @@ impl PgCashShop {
         if paid.rows_affected() != 1 {
             return Err(CashShopError::NotEnoughCash);
         }
-        if let Some(recipient) = &purchase.recipient
-            && !recipient_alive(&mut tx, recipient).await?
-        {
-            return Err(CashShopError::RecipientGone);
+        if let Some(recipient) = &purchase.recipient {
+            if !recipient_alive(&mut tx, recipient).await? {
+                return Err(CashShopError::RecipientGone);
+            }
+            // The buyer's row is locked above, so its purchases count each other.
+            let waiting = sqlx::query_scalar!(
+                r#"SELECT count(*) AS "waiting!" FROM game.cash_shop_order
+                   WHERE account_id = $1 AND recipient_account_id = $2
+                     AND delivered_at IS NULL AND refused_at IS NULL
+                     AND premium_order_id IS NULL"#,
+                purchase.account.0,
+                recipient.account.0,
+            )
+            .fetch_one(&mut *tx)
+            .await?;
+            let pieces: i64 = lines.iter().map(|line| i64::from(line.pieces.get())).sum();
+            if waiting.saturating_add(pieces) > WAITING_GIFTS_LIMIT {
+                return Err(CashShopError::GiftLimit);
+            }
         }
         let mut orders = Vec::new();
         for line in lines {
@@ -393,6 +644,48 @@ impl PgCashShop {
     }
 }
 
+/// Copies what each order of `order` gives, as its product gives it now, into its lines: the order itself
+/// and the orders of its free pieces (K256 (3)). The order of a free piece gets its item alone, the order
+/// of a premium its premiums alone (its items are its pieces), any other order every item of its product;
+/// the items by number, then the premiums by kind. An item's line keeps the rules of the product's row
+/// (`bound_hours` and the three limits, K374 (2)); a premium's line has the columns' defaults.
+pub(super) async fn write_lines(
+    tx: &mut sqlx::PgConnection,
+    order: i64,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "INSERT INTO game.cash_shop_order_item
+             (cash_shop_order_id, line, item_id, premium_type, item_count, use_count, duration_hours,
+              bound_hours, is_tradable, is_sellable, is_bankable)
+         SELECT g.cash_shop_order_id,
+                row_number() OVER (PARTITION BY g.cash_shop_order_id
+                                   ORDER BY g.premium_type NULLS FIRST, g.item_id),
+                g.item_id, g.premium_type, g.item_count, g.use_count, g.duration_hours,
+                g.bound_hours, g.is_tradable, g.is_sellable, g.is_bankable
+         FROM (SELECT o.cash_shop_order_id, i.item_id, NULL::smallint AS premium_type, i.item_count,
+                      i.use_count, i.duration_hours, i.bound_hours, i.is_tradable, i.is_sellable,
+                      i.is_bankable
+               FROM game.cash_shop_order o
+               JOIN content.cash_shop_product_item i USING (cash_shop_product_id)
+               WHERE (o.cash_shop_order_id = $1 OR o.premium_order_id = $1)
+                 AND (i.item_id = o.reward_item_id
+                      OR (o.reward_item_id IS NULL
+                          AND NOT EXISTS (SELECT 1 FROM content.cash_shop_product_premium p
+                                          WHERE p.cash_shop_product_id = o.cash_shop_product_id)))
+               UNION ALL
+               SELECT o.cash_shop_order_id, NULL, p.premium_type, NULL, NULL, p.duration_hours,
+                      0, true, true, true
+               FROM game.cash_shop_order o
+               JOIN content.cash_shop_product_premium p USING (cash_shop_product_id)
+               WHERE (o.cash_shop_order_id = $1 OR o.premium_order_id = $1)
+                 AND o.reward_item_id IS NULL) g",
+        order,
+    )
+    .execute(&mut *tx)
+    .await?;
+    Ok(())
+}
+
 /// Whether `recipient` still is a living character of its account, which is not closed.
 pub(super) async fn recipient_alive(
     tx: &mut sqlx::PgConnection,
@@ -411,7 +704,8 @@ pub(super) async fn recipient_alive(
     Ok(alive == 1)
 }
 
-/// One piece of `line`: its order row and its Cash row. The order's number.
+/// One piece of `line`: its order row, the orders of its free pieces, the lines of all of them and its
+/// Cash row. The order's number.
 async fn insert_order(
     tx: &mut sqlx::PgConnection,
     purchase: &CashPurchase,
@@ -440,6 +734,7 @@ async fn insert_order(
     .fetch_one(&mut *tx)
     .await?;
     super::shop_box::insert_rewards(tx, order, &line.rewards).await?;
+    write_lines(&mut *tx, order).await?;
     let spent = line
         .price
         .get()

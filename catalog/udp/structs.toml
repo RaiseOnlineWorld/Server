@@ -2635,22 +2635,26 @@ status = "verified"
 [[struct.fields]]
 name = "sIndex"
 type = "i32"
-meaning = ""
+meaning = "content.monster_drop_slot.drop_table_id, the monster's number (docs/data/tables/monster_drop_slot.md)"
+value_source = "content: monster_drop_slot.drop_table_id"
 
 [[struct.fields]]
 name = "iItem"
 type = "array:i32"
-meaning = ""
+meaning = "content.monster_drop_slot.item_id or drop_group_id of the slots 1 to 12, 0 for an empty one (docs/data/tables/monster_drop_slot.md)"
+value_source = "content: monster_drop_slot.item_id, drop_group_id"
 
 [[struct.fields]]
 name = "sPercent"
 type = "array:i32"
-meaning = ""
+meaning = "content.monster_drop_slot.drop_rate of the slots 1 to 12, of 10,000 (docs/data/tables/monster_drop_slot.md; docs/phase-3/blockers.md, capture of 2026-12-12)"
+value_source = "content: monster_drop_slot.drop_rate"
 
 [[struct.fields]]
 name = "RuinType"
 type = "array:i32"
-meaning = ""
+meaning = "content.monster_drop_slot.rune_type of the slots 1 to 12 (docs/data/tables/monster_drop_slot.md)"
+value_source = "content: monster_drop_slot.rune_type"
 
 [[struct]]
 name = "LinearColor"
@@ -2884,142 +2888,170 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic.magic_id (docs/data/tables/magic.md)"
+value_source = "content: magic.magic_id"
 
 [[struct.fields]]
 name = "MagicIcon"
 type = "i32"
-meaning = ""
+meaning = "content.magic.icon_id (docs/data/tables/magic.md)"
+value_source = "content: magic.icon_id"
 
 [[struct.fields]]
 name = "EnName"
 type = "fstring"
-meaning = ""
+meaning = "content.magic.english_name (docs/data/tables/magic.md)"
+value_source = "content: magic.english_name"
 
 [[struct.fields]]
 name = "KrName"
 type = "fstring"
-meaning = ""
+meaning = "content.magic.korean_name (docs/data/tables/magic.md)"
+value_source = "content: magic.korean_name"
 
 [[struct.fields]]
 name = "Description"
 type = "fstring"
-meaning = ""
+meaning = "content.magic.description (docs/data/tables/magic.md)"
+value_source = "content: magic.description"
 
 [[struct.fields]]
 name = "BeforeAction"
 type = "i32"
-meaning = ""
+meaning = "content.magic.before_action (docs/data/tables/magic.md)"
+value_source = "content: magic.before_action"
 
 [[struct.fields]]
 name = "TargetAction"
 type = "i32"
-meaning = ""
+meaning = "content.magic.target_action (docs/data/tables/magic.md)"
+value_source = "content: magic.target_action"
 
 [[struct.fields]]
 name = "SelfEffect"
 type = "i32"
-meaning = ""
+meaning = "content.magic.self_effect (docs/data/tables/magic.md)"
+value_source = "content: magic.self_effect"
 
 [[struct.fields]]
 name = "FlyingEffect"
 type = "i32"
-meaning = ""
+meaning = "content.magic.flying_effect (docs/data/tables/magic.md)"
+value_source = "content: magic.flying_effect"
 
 [[struct.fields]]
 name = "TargetEffect"
 type = "i32"
-meaning = ""
+meaning = "content.magic.target_effect (docs/data/tables/magic.md)"
+value_source = "content: magic.target_effect"
 
 [[struct.fields]]
 name = "Moral"
 type = "i32"
-meaning = ""
+meaning = "content.magic.target_type (docs/data/tables/magic.md)"
+value_source = "content: magic.target_type"
 
 [[struct.fields]]
 name = "SkillLevel"
 type = "i32"
-meaning = ""
+meaning = "content.magic.required_skill_points (docs/data/tables/magic.md)"
+value_source = "content: magic.required_skill_points"
 
 [[struct.fields]]
 name = "Skill"
 type = "i32"
-meaning = ""
+meaning = "content.magic.skill_page_id (docs/data/tables/magic.md)"
+value_source = "content: magic.skill_page_id"
 
 [[struct.fields]]
 name = "Msp"
 type = "i32"
-meaning = ""
+meaning = "content.magic.mana_cost (docs/data/tables/magic.md)"
+value_source = "content: magic.mana_cost"
 
 [[struct.fields]]
 name = "hp"
 type = "i32"
-meaning = ""
+meaning = "content.magic.health_cost (docs/data/tables/magic.md)"
+value_source = "content: magic.health_cost"
 
 [[struct.fields]]
 name = "ItemGroup"
 type = "u8"
-meaning = ""
+meaning = "content.magic.item_group (docs/data/tables/magic.md)"
+value_source = "content: magic.item_group"
 
 [[struct.fields]]
 name = "UseItem"
 type = "i32"
-meaning = ""
+meaning = "content.magic.required_item_id (docs/data/tables/magic.md)"
+value_source = "content: magic.required_item_id"
 
 [[struct.fields]]
 name = "RegItem"
 type = "i32"
-meaning = ""
+meaning = "the second required item: no table of the client holds it, so it is 0 (docs/data/tables/magic.md 2b)"
+value_source = "constant: 0"
 
 [[struct.fields]]
 name = "CastTime"
 type = "f32"
-meaning = ""
+meaning = "content.magic.cast_time (docs/data/tables/magic.md)"
+value_source = "content: magic.cast_time"
 
 [[struct.fields]]
 name = "ReCastTime"
 type = "f32"
-meaning = ""
+meaning = "content.magic.cooldown_seconds (docs/data/tables/magic.md)"
+value_source = "content: magic.cooldown_seconds"
 
 [[struct.fields]]
 name = "SuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.magic.success_rate (docs/data/tables/magic.md)"
+value_source = "content: magic.success_rate"
 
 [[struct.fields]]
 name = "Type1"
 type = "i32"
-meaning = ""
+meaning = "content.magic.first_effect_type (docs/data/tables/magic.md)"
+value_source = "content: magic.first_effect_type"
 
 [[struct.fields]]
 name = "Type2"
 type = "i32"
-meaning = ""
+meaning = "content.magic.second_effect_type (docs/data/tables/magic.md)"
+value_source = "content: magic.second_effect_type"
 
 [[struct.fields]]
 name = "Range"
 type = "f32"
-meaning = ""
+meaning = "content.magic.cast_range (docs/data/tables/magic.md)"
+value_source = "content: magic.cast_range"
 
 [[struct.fields]]
 name = "Etc"
 type = "i32"
-meaning = ""
+meaning = "content.magic.special_type (docs/data/tables/magic.md)"
+value_source = "content: magic.special_type"
 
 [[struct.fields]]
 name = "UseStanding"
 type = "i32"
-meaning = ""
+meaning = "content.magic.use_standing (docs/data/tables/magic.md)"
+value_source = "content: magic.use_standing"
 
 [[struct.fields]]
 name = "mStamina"
 type = "i32"
-meaning = ""
+meaning = "content.magic.stamina_cost (docs/data/tables/magic.md)"
+value_source = "content: magic.stamina_cost"
 
 [[struct.fields]]
 name = "AnimBreakSuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.magic.animation_break_success_rate (docs/data/tables/magic.md)"
+value_source = "content: magic.animation_break_success_rate"
 
 [[struct]]
 name = "MAGIC_TRIGGER"
@@ -3029,52 +3061,62 @@ status = "verified"
 [[struct.fields]]
 name = "BaseNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_trigger.base_id (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.base_id"
 
 [[struct.fields]]
 name = "BaseType"
 type = "i32"
-meaning = ""
+meaning = "content.magic_trigger.base_type (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.base_type"
 
 [[struct.fields]]
 name = "NeedChargeCount"
 type = "i32"
-meaning = ""
+meaning = "content.magic_trigger.required_charge_count (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.required_charge_count"
 
 [[struct.fields]]
 name = "ChargeCooldown"
 type = "f32"
-meaning = ""
+meaning = "content.magic_trigger.charge_cooldown_seconds (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.charge_cooldown_seconds"
 
 [[struct.fields]]
 name = "ResetChargeAfterDead"
 type = "i32"
-meaning = ""
+meaning = "content.magic_trigger.reset_charge_after_death (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.reset_charge_after_death"
 
 [[struct.fields]]
 name = "ChargeType"
 type = "i32"
-meaning = ""
+meaning = "content.magic_trigger.charge_type (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.charge_type"
 
 [[struct.fields]]
 name = "TriggerSuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_trigger.trigger_success_rate (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.trigger_success_rate"
 
 [[struct.fields]]
 name = "ExecuteType"
 type = "i32"
-meaning = ""
+meaning = "content.magic_trigger.execution_type (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.execution_type"
 
 [[struct.fields]]
 name = "ExecuteMagicNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_trigger.executed_magic_id (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.executed_magic_id"
 
 [[struct.fields]]
 name = "ChargeLifeTime"
 type = "f32"
-meaning = ""
+meaning = "content.magic_trigger.charge_lifetime_seconds (docs/data/tables/magic_trigger.md)"
+value_source = "content: magic_trigger.charge_lifetime_seconds"
 
 [[struct]]
 name = "MAGIC_TYPE1"
@@ -3084,113 +3126,135 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.magic_id (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.magic_id"
 
 [[struct.fields]]
 name = "TypeValue"
 client_name = "Type"
 type = "u8"
-meaning = ""
+meaning = "content.magic_type_1.attack_type (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.attack_type"
 
 [[struct.fields]]
 name = "Hitrate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.hit_rate (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.hit_rate"
 
 [[struct.fields]]
 name = "hit"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.hit (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.hit"
 
 [[struct.fields]]
 name = "Delay"
 type = "f32"
-meaning = ""
+meaning = "content.magic_type_1.delay (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.delay"
 
 [[struct.fields]]
 name = "AddDamage"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.additional_damage (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.additional_damage"
 
 [[struct.fields]]
 name = "ComboCount"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.combo_count (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.combo_count"
 
 [[struct.fields]]
 name = "ComboDamage"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.combo_damage (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.combo_damage"
 
 [[struct.fields]]
 name = "ComboType"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.combo_type (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.combo_type"
 
 [[struct.fields]]
 name = "Range"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.area_range (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.area_range"
 
 [[struct.fields]]
 name = "sHitForWarriors"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.hit_against_warriors (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.hit_against_warriors"
 
 [[struct.fields]]
 name = "sHitForRogues"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.hit_against_rogues (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.hit_against_rogues"
 
 [[struct.fields]]
 name = "sHitForMages"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.hit_against_mages (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.hit_against_mages"
 
 [[struct.fields]]
 name = "sHitForPriests"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.hit_against_priests (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.hit_against_priests"
 
 [[struct.fields]]
 name = "sHitForKurians"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.hit_against_kurians (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.hit_against_kurians"
 
 [[struct.fields]]
 name = "sHitForPriestAttacker"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.hit_against_attacker_priests (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.hit_against_attacker_priests"
 
 [[struct.fields]]
 name = "sAddForWarriors"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.additional_damage_against_warriors (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.additional_damage_against_warriors"
 
 [[struct.fields]]
 name = "sAddForRogues"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.additional_damage_against_rogues (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.additional_damage_against_rogues"
 
 [[struct.fields]]
 name = "sAddForMages"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.additional_damage_against_mages (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.additional_damage_against_mages"
 
 [[struct.fields]]
 name = "sAddForPriests"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.additional_damage_against_priests (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.additional_damage_against_priests"
 
 [[struct.fields]]
 name = "sAddForKurians"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.additional_damage_against_kurians (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.additional_damage_against_kurians"
 
 [[struct.fields]]
 name = "sAddForPriestAttacker"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_1.additional_damage_against_attacker_priests (docs/data/tables/magic_type_1.md)"
+value_source = "content: magic_type_1.additional_damage_against_attacker_priests"
 
 [[struct]]
 name = "MAGIC_TYPE18"
@@ -3200,27 +3264,32 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_18.magic_id (docs/data/tables/magic_type_18.md)"
+value_source = "content: magic_type_18.magic_id"
 
 [[struct.fields]]
 name = "SkillId"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_18.action_id (docs/data/tables/magic_type_18.md)"
+value_source = "content: magic_type_18.action_id"
 
 [[struct.fields]]
 name = "skillType"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_18.action_type (docs/data/tables/magic_type_18.md)"
+value_source = "content: magic_type_18.action_type"
 
 [[struct.fields]]
 name = "lifreTime"
 type = "f32"
-meaning = ""
+meaning = "content.magic_type_18.lifetime (docs/data/tables/magic_type_18.md)"
+value_source = "content: magic_type_18.lifetime"
 
 [[struct.fields]]
 name = "radious"
 type = "f32"
-meaning = ""
+meaning = "content.magic_type_18.radius (docs/data/tables/magic_type_18.md)"
+value_source = "content: magic_type_18.radius"
 
 [[struct]]
 name = "MAGIC_TYPE2"
@@ -3230,57 +3299,68 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.magic_id (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.magic_id"
 
 [[struct.fields]]
 name = "HitType"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.hit_type (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.hit_type"
 
 [[struct.fields]]
 name = "Hitrate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.hit_rate (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.hit_rate"
 
 [[struct.fields]]
 name = "AddDamage"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.additional_damage (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.additional_damage"
 
 [[struct.fields]]
 name = "AddRange"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.additional_range (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.additional_range"
 
 [[struct.fields]]
 name = "NeedArrow"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.required_arrow_count (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.required_arrow_count"
 
 [[struct.fields]]
 name = "sAddDamageWarriors"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.additional_damage_against_warriors (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.additional_damage_against_warriors"
 
 [[struct.fields]]
 name = "sAddDamageRogues"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.additional_damage_against_rogues (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.additional_damage_against_rogues"
 
 [[struct.fields]]
 name = "sAddDamageMages"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.additional_damage_against_mages (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.additional_damage_against_mages"
 
 [[struct.fields]]
 name = "sAddDamagePriests"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.additional_damage_against_priests (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.additional_damage_against_priests"
 
 [[struct.fields]]
 name = "sAddDamageKurians"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_2.additional_damage_against_kurians (docs/data/tables/magic_type_2.md)"
+value_source = "content: magic_type_2.additional_damage_against_kurians"
 
 [[struct]]
 name = "MAGIC_TYPE3"
@@ -3290,47 +3370,56 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_3.magic_id (docs/data/tables/magic_type_3.md)"
+value_source = "content: magic_type_3.magic_id"
 
 [[struct.fields]]
 name = "DirectType"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_3.direct_type (docs/data/tables/magic_type_3.md)"
+value_source = "content: magic_type_3.direct_type"
 
 [[struct.fields]]
 name = "Angle"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_3.angle (docs/data/tables/magic_type_3.md)"
+value_source = "content: magic_type_3.angle"
 
 [[struct.fields]]
 name = "FirstDamage"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_3.first_damage (docs/data/tables/magic_type_3.md)"
+value_source = "content: magic_type_3.first_damage"
 
 [[struct.fields]]
 name = "EndDamage"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_3.end_damage (docs/data/tables/magic_type_3.md)"
+value_source = "content: magic_type_3.end_damage"
 
 [[struct.fields]]
 name = "TimeDamage"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_3.damage_over_time (docs/data/tables/magic_type_3.md)"
+value_source = "content: magic_type_3.damage_over_time"
 
 [[struct.fields]]
 name = "Radius"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_3.radius (docs/data/tables/magic_type_3.md)"
+value_source = "content: magic_type_3.radius"
 
 [[struct.fields]]
 name = "Duration"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_3.duration_seconds (docs/data/tables/magic_type_3.md)"
+value_source = "content: magic_type_3.duration_seconds"
 
 [[struct.fields]]
 name = "Attribute"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_3.element (docs/data/tables/magic_type_3.md)"
+value_source = "content: magic_type_3.element"
 
 [[struct]]
 name = "MAGIC_TYPE4"
@@ -3340,172 +3429,206 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.magic_id (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.magic_id"
 
 [[struct.fields]]
 name = "BuffType"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.buff_type (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.buff_type"
 
 [[struct.fields]]
 name = "Radius"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.radius (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.radius"
 
 [[struct.fields]]
 name = "Duration"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.duration_seconds (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.duration_seconds"
 
 [[struct.fields]]
 name = "AttackSpeed"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.attack_speed_percent (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.attack_speed_percent"
 
 [[struct.fields]]
 name = "Speed"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.movement_speed_percent (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.movement_speed_percent"
 
 [[struct.fields]]
 name = "Ac"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.defense (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.defense"
 
 [[struct.fields]]
 name = "ACPct"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.defense_percent (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.defense_percent"
 
 [[struct.fields]]
 name = "attack"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.attack (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.attack"
 
 [[struct.fields]]
 name = "MagicAttack"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.magic_attack (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.magic_attack"
 
 [[struct.fields]]
 name = "MaxHp"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.maximum_health (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.maximum_health"
 
 [[struct.fields]]
 name = "MaxHPPct"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.maximum_health_percent (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.maximum_health_percent"
 
 [[struct.fields]]
 name = "MaxMP"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.maximum_mana (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.maximum_mana"
 
 [[struct.fields]]
 name = "MaxMPPct"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.maximum_mana_percent (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.maximum_mana_percent"
 
 [[struct.fields]]
 name = "Hitrate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.hit_rate (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.hit_rate"
 
 [[struct.fields]]
 name = "AvoidRate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.avoid_rate (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.avoid_rate"
 
 [[struct.fields]]
 name = "str"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.strength (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.strength"
 
 [[struct.fields]]
 name = "Sta"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.stamina (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.stamina"
 
 [[struct.fields]]
 name = "dex"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.dexterity (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.dexterity"
 
 [[struct.fields]]
 name = "Intel"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.intelligence (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.intelligence"
 
 [[struct.fields]]
 name = "Cha"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.charisma (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.charisma"
 
 [[struct.fields]]
 name = "FireR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.fire_resistance (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.fire_resistance"
 
 [[struct.fields]]
 name = "ColdR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.cold_resistance (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.cold_resistance"
 
 [[struct.fields]]
 name = "LightningR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.lightning_resistance (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.lightning_resistance"
 
 [[struct.fields]]
 name = "MagicR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.magic_resistance (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.magic_resistance"
 
 [[struct.fields]]
 name = "DiseaseR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.disease_resistance (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.disease_resistance"
 
 [[struct.fields]]
 name = "PoisonR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.poison_resistance (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.poison_resistance"
 
 [[struct.fields]]
 name = "ExpPct"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.experience_percent (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.experience_percent"
 
 [[struct.fields]]
 name = "SpecialAmount"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.special_amount (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.special_amount"
 
 [[struct.fields]]
 name = "SpecialWarriorAmount"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.special_warrior_amount (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.special_warrior_amount"
 
 [[struct.fields]]
 name = "SpecialRogueAmount"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.special_rogue_amount (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.special_rogue_amount"
 
 [[struct.fields]]
 name = "SpecialMageAmount"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.special_mage_amount (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.special_mage_amount"
 
 [[struct.fields]]
 name = "SpecialPriestAmount"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.special_priest_amount (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.special_priest_amount"
 
 [[struct.fields]]
 name = "SpecialPriestAttackerAmount"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_4.special_priest_attacker_amount (docs/data/tables/magic_type_4.md)"
+value_source = "content: magic_type_4.special_priest_attacker_amount"
 
 [[struct]]
 name = "MAGIC_TYPE5"
@@ -3515,23 +3638,27 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_5.magic_id (docs/data/tables/magic_type_5.md)"
+value_source = "content: magic_type_5.magic_id"
 
 [[struct.fields]]
 name = "TypeValue"
 client_name = "Type"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_5.recover_type (docs/data/tables/magic_type_5.md)"
+value_source = "content: magic_type_5.recover_type"
 
 [[struct.fields]]
 name = "ExpRecover"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_5.experience_recovery_percent (docs/data/tables/magic_type_5.md)"
+value_source = "content: magic_type_5.experience_recovery_percent"
 
 [[struct.fields]]
 name = "NeedStone"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_5.required_stone_count (docs/data/tables/magic_type_5.md)"
+value_source = "content: magic_type_5.required_stone_count"
 
 [[struct]]
 name = "MAGIC_TYPE6"
@@ -3541,132 +3668,158 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.magic_id (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.magic_id"
 
 [[struct.fields]]
 name = "Name"
 type = "fstring"
-meaning = ""
+meaning = "content.magic_type_6.name (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.name"
 
 [[struct.fields]]
 name = "Description"
 type = "fstring"
-meaning = ""
+meaning = "content.magic_type_6.description (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.description"
 
 [[struct.fields]]
 name = "Size"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.size (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.size"
 
 [[struct.fields]]
 name = "TransformID"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.transform_id (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.transform_id"
 
 [[struct.fields]]
 name = "Duration"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.duration (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.duration"
 
 [[struct.fields]]
 name = "MaxHp"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.maximum_health (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.maximum_health"
 
 [[struct.fields]]
 name = "MaxMP"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.maximum_mana (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.maximum_mana"
 
 [[struct.fields]]
 name = "Speed"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.movement_speed (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.movement_speed"
 
 [[struct.fields]]
 name = "AttackSpeed"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.attack_speed (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.attack_speed"
 
 [[struct.fields]]
 name = "TotalHit"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_hit (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_hit"
 
 [[struct.fields]]
 name = "TotalAc"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_defense (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_defense"
 
 [[struct.fields]]
 name = "TotalHitRate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_hit_rate (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_hit_rate"
 
 [[struct.fields]]
 name = "TotalEvasionRate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_evasion_rate (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_evasion_rate"
 
 [[struct.fields]]
 name = "TotalFireR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_fire_resistance (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_fire_resistance"
 
 [[struct.fields]]
 name = "TotalColdR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_cold_resistance (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_cold_resistance"
 
 [[struct.fields]]
 name = "TotalLightningR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_lightning_resistance (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_lightning_resistance"
 
 [[struct.fields]]
 name = "TotalMagicR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_magic_resistance (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_magic_resistance"
 
 [[struct.fields]]
 name = "TotalDiseaseR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_disease_resistance (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_disease_resistance"
 
 [[struct.fields]]
 name = "TotalPoisonR"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.total_poison_resistance (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.total_poison_resistance"
 
 [[struct.fields]]
 name = "Class"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.allowed_classes (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.allowed_classes"
 
 [[struct.fields]]
 name = "UserSkillUse"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.own_skill_use (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.own_skill_use"
 
 [[struct.fields]]
 name = "NeedItem"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.required_item_code (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.required_item_code"
 
 [[struct.fields]]
 name = "SkillSuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.skill_success_rate (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.skill_success_rate"
 
 [[struct.fields]]
 name = "MonsterFriendly"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.monster_friendly (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.monster_friendly"
 
 [[struct.fields]]
 name = "Nation"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_6.allowed_nation (docs/data/tables/magic_type_6.md)"
+value_source = "content: magic_type_6.allowed_nation"
 
 [[struct]]
 name = "MAGIC_TYPE7"
@@ -3676,72 +3829,86 @@ status = "verified"
 [[struct.fields]]
 name = "nIndex"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.magic_id (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.magic_id"
 
 [[struct.fields]]
 name = "strName"
 type = "fstring"
-meaning = ""
+meaning = "content.magic_type_7.name (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.name"
 
 [[struct.fields]]
 name = "strNote"
 type = "fstring"
-meaning = ""
+meaning = "content.magic_type_7.note (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.note"
 
 [[struct.fields]]
 name = "byValidGroup"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.valid_group (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.valid_group"
 
 [[struct.fields]]
 name = "byNatoinChange"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.nation_change (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.nation_change"
 
 [[struct.fields]]
 name = "shMonsterNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.monster_id (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.monster_id"
 
 [[struct.fields]]
 name = "byTargetChange"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.target_change (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.target_change"
 
 [[struct.fields]]
 name = "byStateChange"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.state_change (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.state_change"
 
 [[struct.fields]]
 name = "byRadius"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.radius (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.radius"
 
 [[struct.fields]]
 name = "shHitrate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.hit_rate (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.hit_rate"
 
 [[struct.fields]]
 name = "shDuration"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.duration_seconds (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.duration_seconds"
 
 [[struct.fields]]
 name = "shDamage"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.damage (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.damage"
 
 [[struct.fields]]
 name = "byVisoin"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.vision (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.vision"
 
 [[struct.fields]]
 name = "nNeedItem"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_7.required_item_id (docs/data/tables/magic_type_7.md)"
+value_source = "content: magic_type_7.required_item_id"
 
 [[struct]]
 name = "MAGIC_TYPE8"
@@ -3751,42 +3918,50 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_8.magic_id (docs/data/tables/magic_type_8.md)"
+value_source = "content: magic_type_8.magic_id"
 
 [[struct.fields]]
 name = "Name"
 type = "fstring"
-meaning = ""
+meaning = "content.magic_type_8.name (docs/data/tables/magic_type_8.md)"
+value_source = "content: magic_type_8.name"
 
 [[struct.fields]]
 name = "Description"
 type = "fstring"
-meaning = ""
+meaning = "content.magic_type_8.description (docs/data/tables/magic_type_8.md)"
+value_source = "content: magic_type_8.description"
 
 [[struct.fields]]
 name = "Target"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_8.target (docs/data/tables/magic_type_8.md)"
+value_source = "content: magic_type_8.target"
 
 [[struct.fields]]
 name = "Radius"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_8.radius (docs/data/tables/magic_type_8.md)"
+value_source = "content: magic_type_8.radius"
 
 [[struct.fields]]
 name = "WarpType"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_8.warp_type (docs/data/tables/magic_type_8.md)"
+value_source = "content: magic_type_8.warp_type"
 
 [[struct.fields]]
 name = "ExpRecover"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_8.experience_recovery (docs/data/tables/magic_type_8.md)"
+value_source = "content: magic_type_8.experience_recovery"
 
 [[struct.fields]]
 name = "KickDistance"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_8.knockback_distance (docs/data/tables/magic_type_8.md)"
+value_source = "content: magic_type_8.knockback_distance"
 
 [[struct]]
 name = "MAGIC_TYPE9"
@@ -3796,72 +3971,86 @@ status = "verified"
 [[struct.fields]]
 name = "iNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.magic_id (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.magic_id"
 
 [[struct.fields]]
 name = "Name"
 type = "fstring"
-meaning = ""
+meaning = "content.magic_type_9.name (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.name"
 
 [[struct.fields]]
 name = "Description"
 type = "fstring"
-meaning = ""
+meaning = "content.magic_type_9.description (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.description"
 
 [[struct.fields]]
 name = "ValidGroup"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.valid_group (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.valid_group"
 
 [[struct.fields]]
 name = "NationChange"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.nation_change (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.nation_change"
 
 [[struct.fields]]
 name = "MonsterNum"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.monster_id (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.monster_id"
 
 [[struct.fields]]
 name = "TargetChange"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.target_change (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.target_change"
 
 [[struct.fields]]
 name = "StateChange"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.state_change (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.state_change"
 
 [[struct.fields]]
 name = "Radius"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.radius (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.radius"
 
 [[struct.fields]]
 name = "Hitrate"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.hit_rate (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.hit_rate"
 
 [[struct.fields]]
 name = "Duration"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.duration_seconds (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.duration_seconds"
 
 [[struct.fields]]
 name = "AddDamage"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.additional_damage (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.additional_damage"
 
 [[struct.fields]]
 name = "Vision"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.vision (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.vision"
 
 [[struct.fields]]
 name = "NeedItem"
 type = "i32"
-meaning = ""
+meaning = "content.magic_type_9.required_item_id (docs/data/tables/magic_type_9.md)"
+value_source = "content: magic_type_9.required_item_id"
 
 [[struct]]
 name = "MMOPartyFrame"
@@ -4269,33 +4458,39 @@ status = "verified"
 name = "PunishmentGroup"
 type = "enum:EPunishmentGroups"
 bits = 3
-meaning = ""
+meaning = "whether the account or the character is punished (docs/data/tables/character_punishment.md)"
+value_source = "character_punishment: account_id, character_id"
 
 [[struct.fields]]
 name = "PunishmentType"
 type = "enum:EPunishmentTypes"
 bits = 6
-meaning = ""
+meaning = "content of character_punishment.punishment_type (docs/data/tables/character_punishment.md)"
+value_source = "character_punishment: punishment_type"
 
 [[struct.fields]]
 name = "PunishmentStartAt"
 type = "i32"
-meaning = ""
+meaning = "the start, Unix seconds (docs/data/tables/character_punishment.md)"
+value_source = "character_punishment: starts_at"
 
 [[struct.fields]]
 name = "PunishmentEndAt"
 type = "i32"
-meaning = ""
+meaning = "the end, Unix seconds (docs/data/tables/character_punishment.md)"
+value_source = "character_punishment: ends_at"
 
 [[struct.fields]]
 name = "AffectIP"
 type = "bool"
-meaning = ""
+meaning = "whether the address is punished too (docs/data/tables/character_punishment.md)"
+value_source = "character_punishment: is_ip_address_affected"
 
 [[struct.fields]]
 name = "AffectHardware"
 type = "bool"
-meaning = ""
+meaning = "whether the machine is punished too (docs/data/tables/character_punishment.md)"
+value_source = "character_punishment: is_hardware_affected"
 
 [[struct.fields]]
 name = "PunishmentParameters"
@@ -4714,492 +4909,590 @@ status = "verified"
 [[struct.fields]]
 name = "SetIndex"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.item_set_id (docs/data/tables/item_set.md)"
+value_source = "content: item_set.item_set_id"
 
 [[struct.fields]]
 name = "SetRealID"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.set_real_id (docs/data/tables/item_set.md)"
+value_source = "content: item_set.set_real_id"
 
 [[struct.fields]]
 name = "SetName"
 type = "fstring"
-meaning = ""
+meaning = "content.item_set.set_name (docs/data/tables/item_set.md)"
+value_source = "content: item_set.set_name"
 
 [[struct.fields]]
 name = "HPBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.health_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.health_bonus"
 
 [[struct.fields]]
 name = "MPBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.mana_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.mana_bonus"
 
 [[struct.fields]]
 name = "StrengthBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.strength_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.strength_bonus"
 
 [[struct.fields]]
 name = "StaminaBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.stamina_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.stamina_bonus"
 
 [[struct.fields]]
 name = "DexterityBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.dexterity_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.dexterity_bonus"
 
 [[struct.fields]]
 name = "IntelBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.intelligence_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.intelligence_bonus"
 
 [[struct.fields]]
 name = "CharismaBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.charisma_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.charisma_bonus"
 
 [[struct.fields]]
 name = "FlameResistance"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.flame_resistance (docs/data/tables/item_set.md)"
+value_source = "content: item_set.flame_resistance"
 
 [[struct.fields]]
 name = "GlacierResistance"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.glacier_resistance (docs/data/tables/item_set.md)"
+value_source = "content: item_set.glacier_resistance"
 
 [[struct.fields]]
 name = "LightningResistance"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.lightning_resistance (docs/data/tables/item_set.md)"
+value_source = "content: item_set.lightning_resistance"
 
 [[struct.fields]]
 name = "PoisonResistance"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.poison_resistance (docs/data/tables/item_set.md)"
+value_source = "content: item_set.poison_resistance"
 
 [[struct.fields]]
 name = "MagicResistance"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.magic_resistance (docs/data/tables/item_set.md)"
+value_source = "content: item_set.magic_resistance"
 
 [[struct.fields]]
 name = "CurseResistance"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.curse_resistance (docs/data/tables/item_set.md)"
+value_source = "content: item_set.curse_resistance"
 
 [[struct.fields]]
 name = "XPBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.experience_bonus_percent (docs/data/tables/item_set.md)"
+value_source = "content: item_set.experience_bonus_percent"
 
 [[struct.fields]]
 name = "CoinBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.coin_bonus_percent (docs/data/tables/item_set.md)"
+value_source = "content: item_set.coin_bonus_percent"
 
 [[struct.fields]]
 name = "APBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_percent (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_percent"
 
 [[struct.fields]]
 name = "APBonusClassType"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_class_type (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_class_type"
 
 [[struct.fields]]
 name = "APBonusClassPercent"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_class_percent (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_class_percent"
 
 [[struct.fields]]
 name = "ACBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus"
 
 [[struct.fields]]
 name = "ACBonusClassType"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_class_type (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_class_type"
 
 [[struct.fields]]
 name = "ACBonusClassPercent"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_class_percent (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_class_percent"
 
 [[struct.fields]]
 name = "MaxWeightBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.maximum_weight_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.maximum_weight_bonus"
 
 [[struct.fields]]
 name = "NPBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.national_point_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.national_point_bonus"
 
 [[struct.fields]]
 name = "FamilyAp1"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_family_1 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_family_1"
 
 [[struct.fields]]
 name = "FamilyApBonus1"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_against_family_1 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_against_family_1"
 
 [[struct.fields]]
 name = "FamilyAp2"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_family_2 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_family_2"
 
 [[struct.fields]]
 name = "FamilyApBonus2"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_against_family_2 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_against_family_2"
 
 [[struct.fields]]
 name = "FamilyAp3"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_family_3 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_family_3"
 
 [[struct.fields]]
 name = "FamilyApBonus3"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_against_family_3 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_against_family_3"
 
 [[struct.fields]]
 name = "FamilyAp4"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_family_4 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_family_4"
 
 [[struct.fields]]
 name = "FamilyApBonus4"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.attack_bonus_against_family_4 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.attack_bonus_against_family_4"
 
 [[struct.fields]]
 name = "FamilyAc1"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_family_1 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_family_1"
 
 [[struct.fields]]
 name = "FamilyAcBonus1"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_against_family_1 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_against_family_1"
 
 [[struct.fields]]
 name = "FamilyAc2"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_family_2 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_family_2"
 
 [[struct.fields]]
 name = "FamilyAcBonus2"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_against_family_2 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_against_family_2"
 
 [[struct.fields]]
 name = "FamilyAc3"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_family_3 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_family_3"
 
 [[struct.fields]]
 name = "FamilyAcBonus3"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_against_family_3 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_against_family_3"
 
 [[struct.fields]]
 name = "FamilyAc4"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_family_4 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_family_4"
 
 [[struct.fields]]
 name = "FamilyAcBonus4"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.defense_bonus_against_family_4 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.defense_bonus_against_family_4"
 
 [[struct.fields]]
 name = "FamilyAllApBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.all_family_attack_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.all_family_attack_bonus"
 
 [[struct.fields]]
 name = "FamilyAllACBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.all_family_defense_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.all_family_defense_bonus"
 
 [[struct.fields]]
 name = "FamilyBossApBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.boss_attack_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.boss_attack_bonus"
 
 [[struct.fields]]
 name = "FamilyBossACBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.boss_defense_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.boss_defense_bonus"
 
 [[struct.fields]]
 name = "WarriorApBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.warrior_attack_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.warrior_attack_bonus"
 
 [[struct.fields]]
 name = "WarriorACBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.warrior_defense_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.warrior_defense_bonus"
 
 [[struct.fields]]
 name = "RougueApBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.rogue_attack_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.rogue_attack_bonus"
 
 [[struct.fields]]
 name = "RougueACBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.rogue_defense_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.rogue_defense_bonus"
 
 [[struct.fields]]
 name = "MageApBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.mage_attack_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.mage_attack_bonus"
 
 [[struct.fields]]
 name = "MageACBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.mage_defense_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.mage_defense_bonus"
 
 [[struct.fields]]
 name = "PrestApBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.priest_attack_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.priest_attack_bonus"
 
 [[struct.fields]]
 name = "PrestACBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.priest_defense_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.priest_defense_bonus"
 
 [[struct.fields]]
 name = "HPDrainBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.health_drain_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.health_drain_bonus"
 
 [[struct.fields]]
 name = "MPDrainBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.mana_drain_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.mana_drain_bonus"
 
 [[struct.fields]]
 name = "MPDamageBonus"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.mana_damage_bonus (docs/data/tables/item_set.md)"
+value_source = "content: item_set.mana_damage_bonus"
 
 [[struct.fields]]
 name = "IncDropRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_drop_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_drop_rate"
 
 [[struct.fields]]
 name = "IncSpeedDebuffRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_speed_debuff_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_speed_debuff_rate"
 
 [[struct.fields]]
 name = "DecSpeedDebuffRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.decrease_speed_debuff_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.decrease_speed_debuff_rate"
 
 [[struct.fields]]
 name = "IncHPRegenValue"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_health_regeneration_value (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_health_regeneration_value"
 
 [[struct.fields]]
 name = "IncHPPotionRecoverySuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_health_potion_recovery_success_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_health_potion_recovery_success_rate"
 
 [[struct.fields]]
 name = "IncHPPotionRecovery"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_health_potion_recovery (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_health_potion_recovery"
 
 [[struct.fields]]
 name = "IncMPRegenValue"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_mana_regeneration_value (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_mana_regeneration_value"
 
 [[struct.fields]]
 name = "IncMPPotionRecoverySuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_mana_potion_recovery_success_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_mana_potion_recovery_success_rate"
 
 [[struct.fields]]
 name = "IncMPPotionRecovery"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_mana_potion_recovery (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_mana_potion_recovery"
 
 [[struct.fields]]
 name = "IncDamageSuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_damage_success_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_damage_success_rate"
 
 [[struct.fields]]
 name = "IncDamageRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_damage_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_damage_rate"
 
 [[struct.fields]]
 name = "IncMountSpeed"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_mount_speed (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_mount_speed"
 
 [[struct.fields]]
 name = "IncHPRegenSuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_health_regeneration_success_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_health_regeneration_success_rate"
 
 [[struct.fields]]
 name = "IncHPRegenRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_health_regeneration_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_health_regeneration_rate"
 
 [[struct.fields]]
 name = "IncMPRegenSuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_mana_regeneration_success_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_mana_regeneration_success_rate"
 
 [[struct.fields]]
 name = "IncMPRegenRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_mana_regeneration_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_mana_regeneration_rate"
 
 [[struct.fields]]
 name = "IncUpgradeRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_upgrade_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_upgrade_rate"
 
 [[struct.fields]]
 name = "IncRewindableUpgradeRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_rewindable_upgrade_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_rewindable_upgrade_rate"
 
 [[struct.fields]]
 name = "IncDungeonMonsterDamageRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_dungeon_monster_damage_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_dungeon_monster_damage_rate"
 
 [[struct.fields]]
 name = "IncreaseXPPartyMemberRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.increase_party_member_experience_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.increase_party_member_experience_rate"
 
 [[struct.fields]]
 name = "TriggerExtrasID"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.trigger_extras_id (docs/data/tables/item_set.md)"
+value_source = "content: item_set.trigger_extras_id"
 
 [[struct.fields]]
 name = "UseSkillHP10"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.use_skill_at_health_10 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.use_skill_at_health_10"
 
 [[struct.fields]]
 name = "UseSkillHP20"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.use_skill_at_health_20 (docs/data/tables/item_set.md)"
+value_source = "content: item_set.use_skill_at_health_20"
 
 [[struct.fields]]
 name = "ReceiveDamageSkillMonster"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.receive_damage_skill_monster (docs/data/tables/item_set.md)"
+value_source = "content: item_set.receive_damage_skill_monster"
 
 [[struct.fields]]
 name = "ReceiveDamageSuccessRateMonster"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.receive_damage_success_rate_monster (docs/data/tables/item_set.md)"
+value_source = "content: item_set.receive_damage_success_rate_monster"
 
 [[struct.fields]]
 name = "ReceiveDamageSkillPlayer"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.receive_damage_skill_player (docs/data/tables/item_set.md)"
+value_source = "content: item_set.receive_damage_skill_player"
 
 [[struct.fields]]
 name = "ReceiveDamageSuccessRatePlayer"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.receive_damage_success_rate_player (docs/data/tables/item_set.md)"
+value_source = "content: item_set.receive_damage_success_rate_player"
 
 [[struct.fields]]
 name = "CauseDamageSkillMonster"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.cause_damage_skill_monster (docs/data/tables/item_set.md)"
+value_source = "content: item_set.cause_damage_skill_monster"
 
 [[struct.fields]]
 name = "CauseDamageSuccessRateMonster"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.cause_damage_success_rate_monster (docs/data/tables/item_set.md)"
+value_source = "content: item_set.cause_damage_success_rate_monster"
 
 [[struct.fields]]
 name = "CauseDamageSkillPlayer"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.cause_damage_skill_player (docs/data/tables/item_set.md)"
+value_source = "content: item_set.cause_damage_skill_player"
 
 [[struct.fields]]
 name = "CauseDamageSuccessRatePlayer"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.cause_damage_success_rate_player (docs/data/tables/item_set.md)"
+value_source = "content: item_set.cause_damage_success_rate_player"
 
 [[struct.fields]]
 name = "UseAutomaticAntiDefSkill"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.use_automatic_anti_defense_skill (docs/data/tables/item_set.md)"
+value_source = "content: item_set.use_automatic_anti_defense_skill"
 
 [[struct.fields]]
 name = "ReduceDebuffDurationPct"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.reduce_debuff_duration_percent (docs/data/tables/item_set.md)"
+value_source = "content: item_set.reduce_debuff_duration_percent"
 
 [[struct.fields]]
 name = "HPLeechSuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.health_leech_success_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.health_leech_success_rate"
 
 [[struct.fields]]
 name = "MPLeechSuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.mana_leech_success_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.mana_leech_success_rate"
 
 [[struct.fields]]
 name = "MPBurnSuccessRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.mana_burn_success_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.mana_burn_success_rate"
 
 [[struct.fields]]
 name = "GatheringBonusGroup"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.gathering_bonus_group (docs/data/tables/item_set.md)"
+value_source = "content: item_set.gathering_bonus_group"
 
 [[struct.fields]]
 name = "GatheringBonusRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.gathering_bonus_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.gathering_bonus_rate"
 
 [[struct.fields]]
 name = "GatheringDoubleDropRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.gathering_double_drop_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.gathering_double_drop_rate"
 
 [[struct.fields]]
 name = "GatheringDoubleXPRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.gathering_double_experience_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.gathering_double_experience_rate"
 
 [[struct.fields]]
 name = "CraftingDoubleXPRate"
 type = "i32"
-meaning = ""
+meaning = "content.item_set.crafting_double_experience_rate (docs/data/tables/item_set.md)"
+value_source = "content: item_set.crafting_double_experience_rate"
 
 [[struct]]
 name = "SKILLSHOTCUT"
@@ -5935,6 +6228,7 @@ type = "array:struct:InventorySlotInfo"
 meaning = "the items in the bag"
 value_source = "that player"
 status = "guessed"
+note = "the items of the bag, without their serials: K305 (2) shows everything the client has a field for (Phase 8 Task 35)"
 
 [[struct.fields]]
 name = "PlayerCraftingInfo"
@@ -5984,6 +6278,7 @@ unit = "points"
 range = "type range"
 value_source = "that player"
 status = "guessed"
+note = "the gold carried: K305 (2) shows everything the client has a field for (Phase 8 Task 35)"
 
 [[struct.fields]]
 name = "BattlePoint"

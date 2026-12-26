@@ -12,12 +12,13 @@
 //! running, K38) stops the boot before anything serves; the error names the service and the port
 //! ([`BootError::Listen`]).
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::net::SocketAddr;
 use std::num::NonZeroUsize;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
+use crate::account_panel::{ASKED_QUEUE, PanelBridge, ResetWarnings, tell_of_resets};
 use crate::dev_commands::{DEV_SEND_POSITION, register_dev_commands};
 use futures::future::BoxFuture;
 use metrics_exporter_prometheus::PrometheusHandle;
@@ -27,25 +28,31 @@ use ro_admin::{AdminError, AdminEvent, AdminHandle, CommandRegistry, LogTail, Vi
 use ro_content::{Content, ContentHandle};
 use ro_db::moderation::PgModeration;
 use ro_db::{
-    CharacterRepo, CharacterRow, HuntingRaceRepo, LuckyDrawRepo, PasswordHasher, PgAccountRepo,
+    AccountEventKind, AccountEventSource, CharacterRepo, CharacterRow, HuntingRaceRepo,
+    LuckyDrawRepo, NewAccountEvent, PasswordHasher, PgAccountEvents, PgAccountPanel, PgAccountRepo,
     PgCharacterRepo, PgItemRepo, PgPool, PgServerSettings, ServerSettingsRepo,
 };
+use ro_game::channel_load::{ChannelPools, REVIEW_EVERY, spawn_channel_review};
 use ro_game::event::dungeon::desk::{
     DungeonDeps, DungeonRules, dungeon_prices, spawn_dungeon_desk,
 };
 use ro_game::event::dungeon::parties::{WorldParties, spawn_party_watch};
 use ro_game::event::dungeon::port::{ClanRooms, DungeonInput};
 use ro_game::gm::GmContext;
-use ro_game::instance::{InstanceDef, InstanceHandle, InstanceId, InstanceInput};
+use ro_game::instance::{
+    ActorIdRange, InstanceDef, InstanceHandle, InstanceId, InstanceInput, InstanceLinks,
+};
 use ro_game::item::CsprngSerials;
-use ro_game::item::service::spawn_seal_desk;
+use ro_game::item::service::spawn_seal_desk_with_changes;
 use ro_game::moderation::report::{PgReportStore, spawn_reports};
 use ro_game::movement::{MovementConfig, SpeedCheckConfig};
 use ro_game::persist::{PersistHandle, spawn_writer_with};
 use ro_game::player::points::PointCalendar;
 use ro_game::player::tcp_out::{ServerEvents, SocialPorts};
 use ro_game::reward::desk::spawn_reward_desk;
+use ro_game::server_number::ServerNumber;
 use ro_game::server_zone::ServerZone;
+use ro_game::violation_policy::past_ledgers;
 use ro_game::world::event::runs::PgRunLedger;
 use ro_game::world::event::schedule::EventZone;
 use ro_game::world::event::service::{EventDeps, EventDirectorHandle, EventService};
@@ -57,14 +64,16 @@ use ro_game::world::ranking::period::SeasonRule;
 use ro_game::world::ranking::service::{RankingDeps, RankingHandle, RankingService};
 use ro_game::world::{
     ChannelEntry, ChannelKey, ChannelNo, ChannelOpen, EndpointId, Presence, PresenceUpdate,
-    RoomDeps, RoomLimits, SessionAccount, TransferPort, WorldDeps, WorldError, WorldHandle,
-    WorldTransfers, channel_name, spawn_world_with_rooms,
+    RoomDeps, RoomLimits, SessionAccount, SessionDoor, TransferPort, WorldDeps, WorldError,
+    WorldHandle, WorldTransfers, channel_name, spawn_world_with_rooms,
 };
 use ro_game::zone::world_actors::ZoneSetup;
 use ro_game::zone::{
     EndpointError, TcpEndpoint, TcpEndpointDeps, TcpSessionDeps, UdpEndpoint, UdpEndpointDeps,
     UeConnector, ZoneEndpointConfig,
 };
+use ro_login::panel::editor::{EditorDeps, EditorState};
+use ro_login::panel::{PanelDeps, PanelState};
 use ro_login::{
     GatewayError, LoginConfig, LoginDeps, LoginError, LoginListeners, LoginState, WorldGateway,
     ZoneTicket,
@@ -81,23 +90,30 @@ use tokio::sync::{broadcast, watch};
 
 use crate::boot::{BootError, BootStep, Pools};
 use crate::bosses::ClanBosses;
+use crate::channel_starter::{ServerChannels, boot_channels};
 use crate::chat_directory::PeerChatDirectory;
 use crate::config::{Config, Mode};
+use crate::content_editor::{ContentDesk, EditorBridge};
 use crate::event_scripts::{EVENT_RELOAD_COMMAND, event_reload_handler, load_event_scripts};
 use crate::game_server_admin::register_game_server_admin;
 use crate::games::{Games, GamesDesk};
+use crate::gm_audit::spawn_gm_audit;
+use crate::kick_log::{past_kicks, spawn_kick_log};
 use crate::kings::Kings;
 use crate::logging::subsystem;
 use crate::logging::wire::start_wire_log;
+use crate::maintenance::{StateCell, register_state_commands};
 use crate::marketplace;
 use crate::moderation::{self, ChatPresence, Moderation};
 use crate::network::{
-    Network, channel_capacities, check_channel_wire_numbers, check_lone_channels,
+    Network, PlannedChannel, channel_capacities, check_channel_wire_numbers, check_lone_channels,
 };
+use crate::outage::{OutagePhase, watch_outage};
 use crate::rooms::{
-    InstanceFactory, ServerRooms, closed_events, room_channels, room_endpoints, room_zones,
+    InstanceFactory, InstanceNumbers, ServerRooms, closed_events, room_channels, room_endpoints,
+    room_zones,
 };
-use crate::shutdown::{ShutdownLatch, StopCause};
+use crate::shutdown::{ShutdownLatch, StopCause, leave_wait};
 use crate::social_services::{self, SocialServices};
 use crate::tasks::{GameTask, WatchedTask};
 
@@ -110,9 +126,12 @@ pub const SHUTDOWN_COMMAND: &str = "shutdown";
 #[derive(Debug, Clone)]
 pub struct LoginGateway {
     world: WorldHandle,
+    history: Option<LoginHistory>,
     /// The address the client is sent to for each zone endpoint: its advertised address and the
     /// UDP port it listens on.
     endpoints: Arc<HashMap<EndpointId, SocketAddr>>,
+    /// What a database outage has closed (K234 (3)); `None`: the logins are always open.
+    outage: Option<watch::Receiver<OutagePhase>>,
 }
 
 impl LoginGateway {
@@ -120,8 +139,77 @@ impl LoginGateway {
     pub fn new(world: WorldHandle, endpoints: HashMap<EndpointId, SocketAddr>) -> Self {
         Self {
             world,
+            history: None,
             endpoints: Arc::new(endpoints),
+            outage: None,
         }
+    }
+
+    /// This gateway, which opens no session and selects no character while `outage` has closed the
+    /// logins (K234 (3), [`crate::outage`]).
+    pub fn closed_by(mut self, outage: watch::Receiver<OutagePhase>) -> Self {
+        self.outage = Some(outage);
+        self
+    }
+
+    /// # Errors
+    /// [`GatewayError::Unavailable`] while a database outage has closed the logins.
+    fn logins_open(&self) -> Result<(), GatewayError> {
+        let open = self
+            .outage
+            .as_ref()
+            .is_none_or(|outage| *outage.borrow() == OutagePhase::Open);
+        if open {
+            Ok(())
+        } else {
+            // `watch_outage` wrote its error line; every waiting player tries again and again.
+            tracing::debug!(target: subsystem::LOGIN, "login refused: the database gives no answer");
+            Err(GatewayError::Unavailable)
+        }
+    }
+
+    /// The gateway that also writes each login into its account's history (Phase 8 Task 12).
+    #[must_use]
+    pub fn with_history(self, events: PgAccountEvents, clock: Arc<dyn Clock>) -> Self {
+        Self {
+            history: Some(LoginHistory { events, clock }),
+            ..self
+        }
+    }
+}
+
+/// Where the logins of the game are written down for the owner of the account.
+#[derive(Clone)]
+struct LoginHistory {
+    events: PgAccountEvents,
+    clock: Arc<dyn Clock>,
+}
+
+impl std::fmt::Debug for LoginHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("LoginHistory")
+    }
+}
+
+impl LoginHistory {
+    /// Writes the login of `account` from `from` (its shortened address, K300 (3)); the login does not wait
+    /// for it.
+    fn note(&self, account: AccountId, from: std::net::IpAddr) {
+        let Ok(at) = jiff::Timestamp::from_millisecond(self.clock.unix_millis()) else {
+            return;
+        };
+        let events = self.events.clone();
+        tokio::spawn(async move {
+            let event = NewAccountEvent {
+                account,
+                kind: AccountEventKind::GameLogin,
+                source: AccountEventSource::Game,
+                at,
+            };
+            if let Err(error) = events.record_login(&event, from).await {
+                tracing::warn!(target: subsystem::LOGIN, account_id = account.0, %error, "login missing in the account's history");
+            }
+        });
     }
 }
 
@@ -143,10 +231,43 @@ pub fn gateway_error(error: WorldError) -> GatewayError {
 
 impl WorldGateway for LoginGateway {
     async fn open_session(&self, account: &ro_db::AccountRow) -> Result<SessionKey, GatewayError> {
-        self.world
+        self.logins_open()?;
+        let session = self
+            .world
             .open_session(SessionAccount::from(account))
             .await
+            .map_err(gateway_error)?;
+        Ok(session)
+    }
+
+    async fn open_session_from(
+        &self,
+        account: &ro_db::AccountRow,
+        from: std::net::IpAddr,
+    ) -> Result<SessionKey, GatewayError> {
+        self.logins_open()?;
+        self.world
+            .open_session_from(SessionAccount::from(account), from)
+            .await
             .map_err(gateway_error)
+    }
+
+    async fn session_from(
+        &self,
+        session: &SessionKey,
+        from: std::net::IpAddr,
+    ) -> Result<AccountId, GatewayError> {
+        self.world
+            .session_account_from(session, from)
+            .await
+            .map(|account| account.id)
+            .map_err(gateway_error)
+    }
+
+    async fn logged_in(&self, account: AccountId, from: std::net::IpAddr) {
+        if let Some(history) = &self.history {
+            history.note(account, from);
+        }
     }
 
     async fn session(&self, session: &SessionKey) -> Result<AccountId, GatewayError> {
@@ -163,6 +284,7 @@ impl WorldGateway for LoginGateway {
         session: &SessionKey,
         character: CharacterId,
     ) -> Result<ZoneTicket, GatewayError> {
+        self.logins_open()?;
         let selection = self
             .world
             .select(account, session, character)
@@ -251,11 +373,40 @@ impl<R: CharacterRepo + 'static> ActorDirectory for SessionDirectory<R> {
         &self,
         key: &ro_social::SessionKey,
     ) -> BoxFuture<'static, Option<ClanCharacter>> {
+        self.clan_character_of(key, None)
+    }
+
+    fn session_character_from(
+        &self,
+        key: &ro_social::SessionKey,
+        from: std::net::IpAddr,
+    ) -> BoxFuture<'static, Option<ClanCharacter>> {
+        self.clan_character_of(key, Some(from))
+    }
+}
+
+impl<R: CharacterRepo + 'static> SessionDirectory<R> {
+    /// The clan character of the session `key`, asked with the client's address when there is one: the
+    /// session of a GM answers only at the address of the GM's login, and a handshake from elsewhere ends it
+    /// (K309 (6), door `clan`).
+    fn clan_character_of(
+        &self,
+        key: &ro_social::SessionKey,
+        from: Option<std::net::IpAddr>,
+    ) -> BoxFuture<'static, Option<ClanCharacter>> {
         let world = self.world.clone();
         let characters = Arc::clone(&self.characters);
         let key = SessionKey::new(key.expose().to_owned());
         Box::pin(async move {
-            let session = match world.session_character(&key).await {
+            let found = match from {
+                Some(from) => {
+                    world
+                        .session_character_at(&key, from, SessionDoor::Clan)
+                        .await
+                }
+                None => world.session_character(&key).await,
+            };
+            let session = match found {
                 Ok(Some(session)) => session,
                 Ok(None) => return None,
                 Err(error) => {
@@ -384,6 +535,33 @@ pub async fn forward_presence<T: PresenceTarget>(
     }
 }
 
+/// Hands the login sessions World ends against the player's will (Phase 8 Task 19: a kick, a changed
+/// password, a GM's key from elsewhere, a ban) to the side services, which close every socket bound to the
+/// session's character, until `stop` resolves or World is gone. Ends lost because this task fell behind leave
+/// their sockets open: logged at `error`, since a kicked player's sockets then outlive its session.
+pub async fn forward_session_ends(
+    mut ends: broadcast::Receiver<ro_game::world::SessionEnded>,
+    sockets: ro_social::SessionSockets,
+    stop: impl std::future::Future<Output = ()>,
+) {
+    tokio::pin!(stop);
+    loop {
+        tokio::select! {
+            () = &mut stop => return,
+            end = ends.recv() => match end {
+                Ok(end) => {
+                    let closed = sockets.close(end.character.0).await;
+                    tracing::info!(target: subsystem::SOCIAL, account_id = end.account.0, character_id = end.character.0, cause = end.cause, closed, "session ended: its side-service sockets are closed");
+                }
+                Err(broadcast::error::RecvError::Lagged(lost)) => {
+                    tracing::error!(target: subsystem::SOCIAL, lost, "session ends lost; their side-service sockets stay open");
+                }
+                Err(broadcast::error::RecvError::Closed) => return,
+            },
+        }
+    }
+}
+
 /// `https://<host>:<port>/`: the form of the side-service URLs the zone announces in s2c 0x35
 /// (catalog `socketio.url_source`: `https://chat.riseonlineworld.com:8443/`).
 fn service_url(host: &str, port: u16) -> String {
@@ -487,7 +665,12 @@ pub fn csprng() -> Result<Box<dyn CryptoRng + Send>, BootError> {
 /// What the zone TCP session of every instance needs: the content, the side-service URLs of
 /// s2c 0x35, no server event (Phase 1), the speed check's tolerance (K91 (6), K108), the movement
 /// rules (Task 22), the development wire log (Task 41; off unless `log.wire_dump`), the zone
-/// transfers of gates (Task 27) and the server's local time (`docs/phase-4/wire-times.md`).
+/// transfers of gates (Task 27), the server's local time (`docs/phase-4/wire-times.md`) and the server's
+/// own number, which the premiums and the recipe list follow (G-P4-55, N-4).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one argument per dependency of the session, each named"
+)]
 pub fn tcp_session_deps(
     content: Arc<Content>,
     social: SocialPorts,
@@ -496,6 +679,7 @@ pub fn tcp_session_deps(
     wire: WireDump,
     transfers: Arc<dyn TransferPort>,
     server_zone: ServerZone,
+    server: ServerNumber,
 ) -> TcpSessionDeps {
     TcpSessionDeps {
         content,
@@ -506,6 +690,7 @@ pub fn tcp_session_deps(
         wire,
         transfers,
         server_zone,
+        server,
     }
 }
 
@@ -516,6 +701,8 @@ pub struct BoundAddrs {
     pub login: Option<SocketAddr>,
     /// The login API's development listener.
     pub login_dev: Option<SocketAddr>,
+    /// The account web panel.
+    pub panel: Option<SocketAddr>,
     /// The side-service listeners.
     pub social: Vec<(Service, SocketAddr)>,
     /// The zone endpoints.
@@ -536,11 +723,14 @@ pub struct ZoneAddrs {
 }
 
 /// What the admin API is started with.
+#[derive(Clone)]
 pub(crate) struct AdminInputs {
     pub config: ro_admin::AdminConfig,
     pub events: broadcast::Sender<AdminEvent>,
     pub metrics: PrometheusHandle,
     pub log_tail: Option<Arc<dyn LogTail>>,
+    /// Whether players can come in ([`crate::maintenance`]).
+    pub state: StateCell,
 }
 
 /// The running game: everything the shutdown stops.
@@ -566,6 +756,8 @@ pub(crate) struct Game {
     pub stop_accepting: watch::Sender<bool>,
     pub admin: AdminHandle,
     pub addrs: BoundAddrs,
+    /// What a database outage has closed ([`crate::outage`]).
+    pub outage: watch::Receiver<OutagePhase>,
     /// `persistence.drain_deadline_s`: also the time the instances get to queue their final saves.
     pub drain_deadline: Duration,
 }
@@ -634,6 +826,10 @@ pub struct PlannedInstance {
 /// default level without any placed actor (`content.map_replicated_actor`; every level of the
 /// build has at least its WorldSettings actor, Task 24).
 ///
+/// Every row is planned, also those of the channels the boot leaves to the load
+/// ([`crate::channel_starter::boot_channels`]): a row the content cannot open stops the boot, not the
+/// first player who needs it.
+///
 /// # Errors
 /// [`BootError::Config`] or [`BootError::ZoneSetup`] naming the zone.
 pub fn plan_instances(
@@ -641,25 +837,105 @@ pub fn plan_instances(
     network: &Network,
     content: &Content,
 ) -> Result<Vec<PlannedInstance>, BootError> {
-    let seats = channel_capacities(
-        network,
-        cfg.channel_capacity.as_deref().unwrap_or(&[]),
-        cfg.world.instance_capacity,
-    )
-    .map_err(BootError::Config)?;
-    check_channel_wire_numbers(network, |zone| content.zones.definition(zone).is_some())
-        .map_err(BootError::Config)?;
-    let rooms = room_zones(content);
-    check_lone_channels(network, |zone| rooms.contains(&zone)).map_err(BootError::Config)?;
+    let rows = ChannelRows::new(cfg, network, content)?;
     let mut plans = Vec::new();
     let mut next_id: u32 = 0;
-    for planned in &network.channels {
-        let (zone, channel) = (planned.zone, u32::from(planned.channel));
-        if rooms.contains(&zone) {
-            // The row names the endpoint of the zone's rooms ([`crate::rooms`]); no channel is opened.
-            continue;
+    for row in rows.rows() {
+        next_id = next_id
+            .checked_add(1)
+            .ok_or_else(|| BootError::Config("too many instances".to_owned()))?;
+        plans.push(rows.plan(row, InstanceId(next_id), content)?);
+    }
+    Ok(plans)
+}
+
+/// The channel rows of this server and what planning one of them needs besides the content: the rows of the
+/// game-server tables (K116) without those of room zones, their seats and the actor-id ranges of the
+/// configuration. The boot plans every row with it ([`plan_instances`]); a channel opened by load is
+/// planned the same way ([`crate::channel_starter::ServerChannels`], Phase 8 Task 25).
+#[derive(Debug, Clone)]
+pub struct ChannelRows {
+    /// The rows, in zone-then-channel order.
+    rows: Vec<PlannedChannel>,
+    /// Each row's seats (`[[channel_capacity]]` or `world.instance_capacity`).
+    seats: BTreeMap<(ZoneId, u16), u32>,
+    npc_actor_ids: ActorIdRange,
+    spawned_actor_ids: ActorIdRange,
+}
+
+impl ChannelRows {
+    /// The channel rows of `network`, checked against `content` as [`plan_instances`] says.
+    ///
+    /// # Errors
+    /// [`BootError::Config`] for seats without a row, a wire zone number of another zone or a zone of one
+    /// row that names another channel than 1 and is no room zone (K349, [`check_lone_channels`]).
+    pub fn new(cfg: &Config, network: &Network, content: &Content) -> Result<Self, BootError> {
+        let seats = channel_capacities(
+            network,
+            cfg.channel_capacity.as_deref().unwrap_or(&[]),
+            cfg.world.instance_capacity,
+        )
+        .map_err(BootError::Config)?;
+        check_channel_wire_numbers(network, |zone| content.zones.definition(zone).is_some())
+            .map_err(BootError::Config)?;
+        let rooms = room_zones(content);
+        check_lone_channels(network, |zone| rooms.contains(&zone)).map_err(BootError::Config)?;
+        // The row names the endpoint of the zone's rooms ([`crate::rooms`]); no channel is opened.
+        let rows = network
+            .channels
+            .iter()
+            .filter(|row| !rooms.contains(&row.zone))
+            .copied()
+            .collect();
+        Ok(Self {
+            rows,
+            seats,
+            npc_actor_ids: cfg.instance.npc_actor_ids,
+            spawned_actor_ids: cfg.instance.spawned_actor_ids,
+        })
+    }
+
+    /// The rows, in zone-then-channel order.
+    pub fn rows(&self) -> &[PlannedChannel] {
+        &self.rows
+    }
+
+    /// The row of channel `key`; `None`: no enabled game-server row of this server serves it.
+    pub fn row(&self, key: ChannelKey) -> Option<&PlannedChannel> {
+        self.rows
+            .iter()
+            .find(|row| row.zone == key.zone && row.channel == key.channel.get())
+    }
+
+    /// The zones whose channels open and close by load (K113 Q3): those with more than one row, each with
+    /// its rows' channel numbers, the pool of K116. A zone with one row keeps it open.
+    pub fn pools(&self) -> BTreeMap<ZoneId, Vec<ChannelNo>> {
+        let mut pools: BTreeMap<ZoneId, Vec<ChannelNo>> = BTreeMap::new();
+        for row in &self.rows {
+            if let Some(number) = ChannelNo::new(row.channel) {
+                pools.entry(row.zone).or_default().push(number);
+            }
         }
-        let number = ChannelNo::new(planned.channel)
+        pools.retain(|_, channels| {
+            channels.sort_unstable();
+            channels.dedup();
+            channels.len() > 1
+        });
+        pools
+    }
+
+    /// Instance `id` of `row`: its level from `content`, its list entry, its endpoint and its seats.
+    ///
+    /// # Errors
+    /// [`BootError::Config`] or [`BootError::ZoneSetup`] naming the zone.
+    pub fn plan(
+        &self,
+        row: &PlannedChannel,
+        id: InstanceId,
+        content: &Content,
+    ) -> Result<PlannedInstance, BootError> {
+        let (zone, channel) = (row.zone, u32::from(row.channel));
+        let number = ChannelNo::new(row.channel)
             .ok_or_else(|| BootError::Config(format!("zone {} has a channel 0", zone.0)))?;
         let key = ChannelKey::new(zone, number);
         let wire = key.wire_zone_number().ok_or_else(|| {
@@ -668,9 +944,6 @@ pub fn plan_instances(
                 zone.0
             ))
         })?;
-        next_id = next_id
-            .checked_add(1)
-            .ok_or_else(|| BootError::Config("too many instances".to_owned()))?;
         // `None`: the level's WorldSettings row in `content.map_replicated_actor` names the actor
         // (Task 22, never hard-coded); the level NPCs and the spawned NPCs take their ids from
         // their configured ranges, disjoint from each other and from the players' (K148, checked at
@@ -680,8 +953,8 @@ pub fn plan_instances(
             zone,
             channel,
             None,
-            cfg.instance.npc_actor_ids,
-            cfg.instance.spawned_actor_ids,
+            self.npc_actor_ids,
+            self.spawned_actor_ids,
         )?;
         if setup.world_settings.is_none() && setup.level_actors.is_empty() {
             return Err(BootError::Config(format!(
@@ -695,8 +968,9 @@ pub fn plan_instances(
             name: channel_name(&setup.zone_name, number),
             rules: setup.channel_rules,
         };
-        let capacity = seats
-            .get(&(zone, planned.channel))
+        let capacity = self
+            .seats
+            .get(&(zone, row.channel))
             .copied()
             .ok_or_else(|| {
                 BootError::Config(format!("zone {} channel {number} has no seats", zone.0))
@@ -704,18 +978,17 @@ pub fn plan_instances(
         let def = InstanceDef {
             name: entry.name.clone(),
             zone,
-            channel: planned.channel,
+            channel: row.channel,
         };
-        plans.push(PlannedInstance {
-            id: InstanceId(next_id),
-            endpoint: planned.endpoint,
+        Ok(PlannedInstance {
+            id,
+            endpoint: row.endpoint,
             def,
             setup,
             entry,
             capacity,
-        });
+        })
     }
-    Ok(plans)
 }
 
 /// The error of a socket that could not be bound, with the service it belongs to.
@@ -760,7 +1033,7 @@ fn social_error(error: SocialError) -> BootError {
     }
 }
 
-fn admin_error(error: AdminError) -> BootError {
+pub(crate) fn admin_error(error: AdminError) -> BootError {
     match error {
         AdminError::Bind { addr, source } => listen_error("admin API".to_owned(), addr, source),
         other => BootError::Admin(other),
@@ -786,6 +1059,10 @@ fn step(steps: &mut Vec<BootStep>, done: BootStep) {
 /// of milliseconds, and a player has one at a time.
 const SEAL_PERMITS: usize = 2;
 
+/// Password checks of the account web panel at once (Phase 8 Task 12, guessed): its own two permits keep a
+/// crowd there away from the logins' hashing.
+const PANEL_PERMITS: usize = 2;
+
 /// Hashes at once: one per available CPU (Argon2id takes 19 MiB and one core each).
 fn password_permits() -> usize {
     std::thread::available_parallelism().map_or(1, NonZeroUsize::get)
@@ -803,8 +1080,6 @@ fn stop_instances(instances: &[InstanceHandle]) {
 const EVENT_TIME_ZONE: &str = "event_time_zone";
 /// Turkish time, UTC+3 without summer time; the sign of these names is turned round.
 const TURKISH_TIME: &str = "Etc/GMT-3";
-/// The `game.server_settings` key of K55: whether the developer test shop is open.
-const TEST_SHOP_OPEN: &str = "test_shop_open";
 
 /// Starts the game in the boot order (module documentation). A failure stops what was started:
 /// dropped listeners close, dropped World and persistence handles end their tasks, started
@@ -867,10 +1142,10 @@ pub(crate) async fn start_game(
     // K55: the developer test shop (list 1000) is open unless `game.server_settings` says
     // `test_shop_open = false` (npc_shop_item.md 2d.4: a missing row means the default, open), and
     // only where `[items] test_shop_open` allows it at all (final review B m-6: closed in
-    // production). Read once here: a change needs a restart of the server, not of the import.
+    // production). The admin command `setting` changes it in the running server.
     let test_shop_open = cfg.items.test_shop_open(
         PgServerSettings::new(pool.clone())
-            .get_bool(TEST_SHOP_OPEN)
+            .get_bool(crate::setting_command::TEST_SHOP_OPEN)
             .await?,
     );
 
@@ -928,7 +1203,7 @@ pub(crate) async fn start_game(
     let mut services = social_services::start(social_services::Parts {
         repositories: social_repositories,
         world: &world,
-        content: Arc::clone(&snapshot),
+        content: content.clone(),
         serials: Box::new(CsprngSerials::new(csprng()?)),
         bank_serials: Box::new(CsprngSerials::new(csprng()?)),
         clock: Arc::clone(&clock),
@@ -938,6 +1213,9 @@ pub(crate) async fn start_game(
     .await?;
 
     let plans = plan_instances(cfg, network, &snapshot)?;
+    // The zones whose channels open and close by load (Phase 8 Task 25, K113 Q3): their rows are the pool.
+    let channel_rows = ChannelRows::new(cfg, network, &snapshot)?;
+    let channel_pools = channel_rows.pools();
 
     // Every listener, before anything serves.
     let mut addrs = BoundAddrs::default();
@@ -974,7 +1252,7 @@ pub(crate) async fn start_game(
     }
     let chat = PeerChatDirectory::new(world.clone(), identity_key);
     let chat = Arc::new(chat.with_groups(services.groups.clone()));
-    let social = SocialServer::bind_with_wire(
+    let mut social = SocialServer::bind_with_wire(
         &network.social,
         &cfg.social_tls,
         directory,
@@ -983,6 +1261,22 @@ pub(crate) async fn start_game(
     )
     .await
     .map_err(social_error)?;
+    // The item windows of the clan socket (K319): read when a window asks, a buy goes to the buyer's instance;
+    // a lost item is reclaimed by the same buy on its recovery row's terms (K341 (3)).
+    social.open_recovery(Arc::new(crate::item_recovery::RecoveryDesk::new(
+        Arc::new(world.clone()),
+        Arc::new(PgItemRepo::new(pool.clone())),
+        content.clone(),
+        Arc::clone(&clock),
+    )));
+    // The in-game ticket window of the clan socket (K301 (3), P9-224): the support tickets of the web window,
+    // read and written when the window asks (K171); the GMs answer them in the content editor.
+    let ticket_store: Arc<dyn ro_login::support::TicketStore> =
+        Arc::new(ro_db::support_ticket::PgSupportTickets::new(pool.clone()));
+    social.open_tickets(Arc::new(crate::ticket_desk::SupportTicketDesk::new(
+        ticket_store,
+        Arc::clone(&clock),
+    )));
     for service in Service::ALL {
         for addr in social.local_addrs(service) {
             addrs.social.push((service, addr));
@@ -1007,7 +1301,32 @@ pub(crate) async fn start_game(
         servers: network.listed.clone(),
         session_ttl_s: cfg.login.session_ttl_s,
         lan_public_ip: network.lan_public_ip,
+        limits: cfg
+            .limits
+            .clone()
+            .unwrap_or_default()
+            .login()
+            .map_err(|e| BootError::Config(format!("{e:#}")))?,
+        gm_networks: cfg
+            .gm_networks()
+            .map_err(|e| BootError::Config(format!("{e:#}")))?,
+        pre_login_salt: cfg
+            .pre_login_salt
+            .as_ref()
+            .and_then(|salt| ro_login::PreLoginSalt::new(salt.expose())),
     };
+    if login_config.pre_login_salt.is_none() {
+        tracing::info!(
+            target: subsystem::BOOT,
+            "the secret of /pre-login is not checked: RO_PRELOGIN_SALT is not set"
+        );
+    }
+    if login_config.gm_networks.is_nobody() {
+        tracing::warn!(
+            target: subsystem::BOOT,
+            "no GM can log in: RO_GM_NETWORKS names no network (docs/tools/deployment.md)"
+        );
+    }
     let login = LoginListeners::bind(&login_config)
         .await
         .map_err(login_error)?;
@@ -1018,6 +1337,16 @@ pub(crate) async fn start_game(
     )?);
     if let (Some(configured), Some(addr)) = (login_config.dev_bind, login.dev_local_addr()) {
         addrs.login_dev = Some(bound(|| "login API (dev)".to_owned(), configured, addr)?);
+    }
+    let panel = crate::account_panel::bind(cfg, network, &login_config.limits).await?;
+    let editor = crate::content_editor::bind(cfg, &login_config.limits).await?;
+    if let Some((listener, _)) = &panel {
+        let configured = network.panel.map_or(login_config.bind, |(addr, _)| addr);
+        addrs.panel = Some(bound(
+            || "account panel".to_owned(),
+            configured,
+            listener.local_addr(),
+        )?);
     }
     step(steps, BootStep::Listeners);
 
@@ -1037,14 +1366,18 @@ pub(crate) async fn start_game(
     // The GM commands of both carriers (Phase 2 Task 29): the admin API's and the GM panel's go
     // through one context.
     let gm_notices = spawn_gm_notices(social.notices());
+    let gm_audit = spawn_gm_audit(PgAccountEvents::new(pool.clone()), Arc::clone(&clock));
     let gm = GmContext {
         world: world.clone(),
         transfer: world_transfers.clone(),
         development: cfg.mode == Mode::Development,
         // A global notice (the panel's and the admin API's) goes to every verified clan socket.
         notices: Some(gm_notices.clone()),
+        clock: Arc::clone(&clock),
+        audit: Some(gm_audit.clone()),
         events: Some(event_commands.clone()),
     };
+    let content_desk = ContentDesk::new(pool.clone(), content.clone());
     let mut registry = CommandRegistry::new();
     register_admin(
         &mut registry,
@@ -1054,6 +1387,32 @@ pub(crate) async fn start_game(
         network.server_id,
         cfg.mode,
     )?;
+    register_state_commands(&mut registry, &admin.state)?;
+    // Phase 8 Task 30 (K228 (5)): the permit of the load client; a server without `load_test` or without an
+    // admin token answers with the reason.
+    let load_switch = crate::load_permit::LoadSwitch {
+        load_test: cfg.load_test,
+        admin_token: admin
+            .config
+            .token
+            .as_deref()
+            .is_some_and(|token| !token.trim().is_empty()),
+    };
+    if load_switch.load_test {
+        tracing::warn!(
+            target: subsystem::BOOT,
+            admin_token = load_switch.admin_token,
+            "load_test is on: the load client may ask for a permit"
+        );
+    }
+    crate::load_permit::register_load_permit(
+        &mut registry,
+        &Arc::new(crate::load_permit::LoadPermits::new(
+            load_switch,
+            Arc::clone(&clock),
+            csprng()?,
+        )),
+    )?;
     // GM commands (Phase 2 Task 29): only on a loopback admin API; the development-only ones only
     // in development.
     if crate::admin_commands::register_gm_commands(
@@ -1062,6 +1421,17 @@ pub(crate) async fn start_game(
         Arc::new(PgAccountRepo::new(pool.clone())),
         admin.config.bind,
     )? {
+        // Phase 8 Task 22: the content of the database again, without a restart.
+        crate::content_reload::register_reload(&mut registry, &content_desk)?;
+        // Phase 8 Task 21: the settings the running server follows (G-P3-57).
+        crate::setting_command::register_setting(
+            &mut registry,
+            pool,
+            &world,
+            cfg.items.test_shop_open(None),
+        )?;
+        // Phase 8 Task 11: the characters that broke their instance.
+        crate::held_back::register_held_back(&mut registry, &world)?;
         crate::admin_commands::events::register_event_commands(&mut registry, &event_commands)?;
         crate::admin_commands::ranking::register_ranking_commands(&mut registry, &rankings)?;
         crate::admin_commands::dungeons::register_dungeon_commands(
@@ -1093,6 +1463,19 @@ pub(crate) async fn start_game(
             crate::quest_scripts::reload_handler(Arc::clone(&quest_scripts)),
         )?;
         tracing::info!(target: subsystem::BOOT, "GM admin commands registered");
+    }
+    // K278: the calls no recording shows, to a GM's own client; development only, behind a setting.
+    if crate::admin_commands::register_debug_call(
+        &mut registry,
+        &gm,
+        cfg.admin.debug_calls,
+        admin.config.bind,
+    )? {
+        tracing::info!(
+            target: subsystem::BOOT,
+            command = "debug_call",
+            "development admin command registered"
+        );
     }
     // Development-only commands (Task 37): never in production, only on a loopback admin API.
     if register_dev_commands(&mut registry, &world, cfg.mode, admin.config.bind)? {
@@ -1127,16 +1510,36 @@ pub(crate) async fn start_game(
                 handshake_rng: csprng()?,
                 rng: csprng()?,
                 clock: Arc::clone(&clock),
+                wire: wire.clone(),
             },
         ));
     }
     let login_rng = csprng()?;
+    let panel_rng = csprng()?;
+    let editor_rng = csprng()?;
 
     let movement = cfg
         .movement
         .config()
         .map_err(|e| BootError::Config(e.to_string()))?;
     let transfers: Arc<dyn TransferPort> = world_transfers;
+    // K374: the row's crafting_recipe_list, when set, names the recipe list this server offers.
+    let server = ServerNumber::new(network.server_id)
+        .ok_or_else(|| {
+            BootError::Config(format!(
+                "server_id {} is not a game_server_id",
+                network.server_id
+            ))
+        })?
+        .with_recipe_list(network.crafting_recipe_list);
+    if let Some(list) = network.crafting_recipe_list {
+        tracing::info!(
+            target: subsystem::BOOT,
+            list,
+            server_id = network.server_id,
+            "the crafting recipe list is game_server.crafting_recipe_list, not server_id"
+        );
+    }
     let session = tcp_session_deps(
         Arc::clone(&snapshot),
         social_ports,
@@ -1145,14 +1548,104 @@ pub(crate) async fn start_game(
         wire,
         transfers,
         server_zone,
+        server,
     );
     let save_interval = Duration::from_secs(cfg.persistence.save_interval_s.get());
-    let gm_forward = crate::admin_commands::spawn_gm_forward(gm.clone());
+    let jail = crate::jail::Jail::new(ro_db::jail::PgJail::new(pool.clone()), content.clone())
+        .in_zone(server_zone);
+    // P9-292 (b): an island the rows do not serve keeps its prisoners out of the game; the operator is told.
+    let serves_island = plans
+        .iter()
+        .any(|plan| plan.def.zone == ro_game::jail::JAIL_ZONE);
+    match jail.locked_out(serves_island).await {
+        Ok(0) => {}
+        Ok(held) => tracing::error!(
+            target: subsystem::BOOT,
+            held,
+            "no channel of Exile Island (zone 5500) is in the game-server rows: characters on the island or sent there cannot log in until one is (docs/phase-8/jail.md)"
+        ),
+        Err(error) => tracing::error!(
+            target: subsystem::DB,
+            %error,
+            "jail: who is held on Exile Island is not read"
+        ),
+    }
+    let gm_forward = crate::gm_panel::spawn_gm_forward(
+        gm.clone(),
+        Arc::new(PgAccountRepo::new(pool.clone())),
+        crate::gm_panel::Desks {
+            content: Some(content_desk.clone()),
+            jail: Some(jail.clone()),
+            // The typed punishments (G-P8-56) through the one way in of Phase 6.
+            moderation: Some(Moderation::new(
+                PgModeration::new(pool.clone()),
+                world.clone(),
+                Arc::clone(&clock),
+            )),
+        },
+    );
+    let jail_desk = crate::jail::spawn_jail_desk(gm.clone(), jail);
     // One desk for every channel: the count of wrong protection passwords is the account's (Phase 4
     // Task 11c). Its own two permits keep a flood of them away from the logins' hashing.
-    let seal_desk = spawn_seal_desk(PasswordHasher::new(SEAL_PERMITS), Arc::clone(&clock));
+    let (seal_desk, seal_changes) =
+        spawn_seal_desk_with_changes(PasswordHasher::new(SEAL_PERMITS), Arc::clone(&clock));
     // Reads what waits for the players, off the ticks (Phase 7 Task 7).
     let rewards = spawn_reward_desk(Arc::new(ro_db::PgPendingRewardRepo::new(pool.clone())));
+    let mut instances: Vec<InstanceHandle> = Vec::new();
+    let mut violation_policy =
+        crate::violation_config::policy(cfg.violation.as_ref(), cfg.violation_rule.as_deref())
+            .map_err(|e| BootError::Config(format!("{e:#}")))?;
+    let events = PgAccountEvents::new(pool.clone());
+    let past = past_kicks(&events, &*clock, &violation_policy.rules).await?;
+    let ledgers = past_ledgers(&past, clock.now(), &violation_policy.rules);
+    world
+        .restore_ledgers(ledgers)
+        .await
+        .map_err(BootError::World)?;
+    violation_policy.kicks = Some(spawn_kick_log(events, Arc::clone(&clock)));
+    // The daily purges, each a task of its own: the economy log's period (K276 (3)) and the machines not
+    // seen for 12 months (K301 (1)).
+    drop(crate::economy_purge::spawn_daily_purge(
+        crate::economy_purge::EconomyLogPurge {
+            log: ro_db::PgEconomyLog::new(pool.clone()),
+            keep_days: cfg.db.economy_log_keep_days,
+        },
+    ));
+    drop(crate::economy_purge::spawn_daily_purge(
+        crate::economy_purge::MachinePurge {
+            machines: ro_db::PgAccountHardware::new(pool.clone()),
+            clock: Arc::clone(&clock),
+        },
+    ));
+    // And the logins of the accounts' history, kept 90 days (K300 (3)).
+    drop(crate::economy_purge::spawn_daily_purge(
+        crate::economy_purge::LoginPurge(PgAccountEvents::new(pool.clone())),
+    ));
+    violation_policy.world = Some(world.clone());
+    let play_log =
+        crate::play_log::spawn_play_log(PgAccountEvents::new(pool.clone()), Arc::clone(&clock));
+    let hardware = cfg
+        .hardware_key()
+        .map_err(|e| BootError::Config(format!("{e:#}")))?
+        .map(|key| {
+            let machines = ro_db::PgAccountHardware::new(pool.clone());
+            crate::hardware_log::spawn_hardware_log(
+                key,
+                machines,
+                Arc::clone(&clock),
+                world.clone(),
+            )
+        });
+    if hardware.is_none() {
+        tracing::info!(
+            target: subsystem::BOOT,
+            "the machines of the players are not noted: RO_HARDWARE_KEY is not set"
+        );
+    }
+    // Phase 8 Task 18: the navmeshes of the levels, read off the async threads.
+    let navmeshes = Arc::new(crate::boot::load_navmeshes(cfg).await);
+    // The one place that starts instances (Phase 7 Task 4a): the channels below and the rooms of events
+    // and dungeons later, each with the links of Phase 8.
     let factory = Arc::new(InstanceFactory {
         config: instance_config,
         clock: Arc::clone(&clock),
@@ -1161,29 +1654,47 @@ pub(crate) async fn start_game(
         persist: persist.clone(),
         save_interval,
         gold_carry_cap: snapshot.mechanics.gold_carry_cap(),
-        pending_deadline: Duration::from_secs(cfg.persistence.drain_deadline_s.get()),
+        // A leaving player never outwaits the stop of its instance (Phase 8 Task 11).
+        pending_deadline: leave_wait(Duration::from_secs(cfg.persistence.drain_deadline_s.get())),
         test_shop_open,
         helper_every_channel: cfg.items.helper_every_channel,
         permissive_equip: cfg.items.permissive_equip,
-        seal_desk,
+        seal_desk: seal_desk.clone(),
         shop_key: shop_key.clone(),
         rewards,
         interest: cfg.interest.clone(),
         gm_forward,
-        gm_notices,
+        gm_notices: gm_notices.clone(),
         npc: cfg.npc,
         quest_scripts,
         // The quest rules of the settings (`[quest]`, P9-294; `[quest_wheel]` and `daily_reset_minute_utc`,
         // P9-355).
         quest: cfg.quest_settings(),
+        // What a running server connects an instance with (Phase 8, `InstanceLinks`).
+        links: InstanceLinks {
+            content: Some(content.clone()),
+            policy: Some(violation_policy),
+            gm_audit: Some(gm_audit.clone()),
+            hardware,
+            play_log: Some(play_log),
+            jail: Some(jail_desk),
+            // `[items] announce_rare_drops` (K308 (5)).
+            announce_rare_drops: cfg.items.announce_rare_drops,
+            // `[items] upgrade_captcha_every` (K324).
+            upgrade_captcha_every: Some(cfg.items.upgrade_captcha_every),
+        },
+        navmeshes,
     });
-    let last_channel = plans
-        .iter()
-        .map(|plan| plan.id)
-        .max()
-        .unwrap_or(InstanceId(0));
-    let mut instances: Vec<InstanceHandle> = Vec::new();
-    for plan in plans {
+    // Rooms and channels opened by load are numbered after every planned channel, opened at the boot or not.
+    let numbers = Arc::new(InstanceNumbers::after(
+        plans
+            .iter()
+            .map(|plan| plan.id)
+            .max()
+            .unwrap_or(InstanceId(0)),
+    ));
+    // A pooled zone starts with its first channel; World opens the others by load.
+    for plan in boot_channels(plans, &channel_pools) {
         let zone = plan.def.zone;
         let name = plan.def.name.clone();
         let (entry, capacity) = (plan.entry, plan.capacity);
@@ -1238,12 +1749,12 @@ pub(crate) async fn start_game(
         room_ledger,
         Arc::new(
             ServerRooms::new(
-                factory,
+                Arc::clone(&factory),
                 Arc::clone(&snapshot),
                 room_endpoints,
                 announced.clone(),
                 (cfg.instance.npc_actor_ids, cfg.instance.spawned_actor_ids),
-                last_channel,
+                Arc::clone(&numbers),
                 Arc::clone(&dungeon_desk),
             )
             .with_channels(room_channels),
@@ -1288,6 +1799,33 @@ pub(crate) async fn start_game(
     spawn_party_watch(&world, desk.clone());
     // A room is opened by the desk itself, so it is there before the first one.
     let _ = dungeon_desk.set(desk);
+    // Channels by load (Phase 8 Task 25, G-P8-17): from here on World opens the next channel of a pooled zone
+    // when every open one is at its limit and closes one that stayed empty; the desk above is set, so a
+    // channel opened by load is connected with it like the boot's. The same starter opens a channel of any
+    // zone again after its instance panicked (K274 (3), G-P8-24), so World gets it also without a pool.
+    let starter = ServerChannels::new(
+        factory,
+        Arc::clone(&snapshot),
+        channel_rows,
+        announced.clone(),
+        Arc::clone(&numbers),
+        Arc::clone(&dungeon_desk),
+    );
+    let has_pools = !channel_pools.is_empty();
+    world
+        .manage_channels(ChannelPools {
+            zones: channel_pools,
+            starter: Arc::new(starter),
+        })
+        .await
+        .map_err(|error| {
+            stop_instances(&instances);
+            BootError::World(error)
+        })?;
+    if has_pools {
+        // Wakes World without another message, so an empty channel closes in time; ends with World.
+        drop(spawn_channel_review(world.clone(), REVIEW_EVERY));
+    }
     // The lucky draw and the spin board on the clan sockets (Phase 7 Tasks 28 and 30b).
     let games = Arc::new(Games::new(
         world.clone(),
@@ -1380,6 +1918,21 @@ pub(crate) async fn start_game(
         ),
         stopped(stop_rx.clone()),
     ));
+    // Phase 8 Task 19: a session World ends closes its side-service sockets.
+    tokio::spawn(forward_session_ends(
+        world.subscribe_session_ends(),
+        social.sessions(),
+        stopped(stop_rx.clone()),
+    ));
+    // P9-288: the side services' violations reach the player's instance.
+    if let Some(reports) = social.take_reports() {
+        let world = world.clone();
+        tokio::spawn(crate::side_violations::forward_side_violations(
+            reports,
+            move |character, violation| world.report_side_violation(character, violation),
+            stopped(stop_rx.clone()),
+        ));
+    }
     let social_task = WatchedTask::with_result(
         GameTask::SideServices,
         tokio::spawn(social.run(stopped(stop_rx.clone()))),
@@ -1387,6 +1940,20 @@ pub(crate) async fn start_game(
     );
     step(steps, BootStep::SideServices);
 
+    // K234 (3): a long database outage closes the logins, then moves the players out.
+    let (outage_tx, outage) = watch::channel(OutagePhase::Open);
+    tokio::spawn(watch_outage(
+        persist.clone(),
+        cfg.outage.unwrap_or_default(),
+        gm,
+        outage_tx,
+        stopped(stop_rx.clone()),
+    ));
+
+    // K308 (6): the support tickets, written by the players beside the shop and answered by the GMs in the
+    // content editor; both are web requests, so they reach the database directly (K171).
+    let support_tickets: Arc<dyn ro_login::support::TicketStore> =
+        Arc::new(ro_db::support_ticket::PgSupportTickets::new(pool.clone()));
     // Phase 4 Task 28: the web shop on the login listener, for its host, once its folder is set.
     let login = if cfg.web_shop_dir.as_os_str().is_empty() {
         tracing::warn!(
@@ -1403,14 +1970,21 @@ pub(crate) async fn start_game(
             shop_key,
             Arc::clone(&clock),
         );
-        login.with_shop(Arc::new(ro_login::webshop::ShopState::new(
+        let shop = ro_login::webshop::ShopState::new(
             cfg.web_shop_host.clone(),
             Arc::new(shop_bridge),
             content.snapshot(),
             ro_login::webshop::ShopAssets::load(cfg.web_shop_dir.clone()),
             csprng()?,
             Arc::clone(&clock),
-        )))
+        );
+        let place = cfg
+            .support_ticket_place()
+            .map_err(|e| BootError::Config(format!("{e:#}")))?;
+        let shop = shop
+            .with_limits(&login_config.limits)
+            .with_tickets(place, Arc::clone(&support_tickets));
+        login.with_shop(Arc::new(shop))
     };
     let state = LoginState::new(
         &login_config,
@@ -1418,14 +1992,62 @@ pub(crate) async fn start_game(
             accounts: Arc::new(PgAccountRepo::new(pool.clone())),
             characters,
             settings: Arc::new(PgServerSettings::new(pool.clone())),
-            gateway: Arc::new(LoginGateway::new(world.clone(), announced)),
+            gateway: Arc::new(
+                LoginGateway::new(world.clone(), announced)
+                    .closed_by(outage.clone())
+                    .with_history(PgAccountEvents::new(pool.clone()), Arc::clone(&clock)),
+            ),
             passwords: PasswordHasher::new(password_permits()),
             content,
-            clock,
+            clock: Arc::clone(&clock),
             rng: login_rng,
         },
     )
     .map_err(login_error)?;
+    // Phase 8 Task 12. The warnings run without the panel too: a reset may have been asked for before
+    // the panel was switched off.
+    let warnings = ResetWarnings::new(
+        world.clone(),
+        PgAccountPanel::new(pool.clone()),
+        gm_notices.clone(),
+        Arc::clone(&clock),
+    );
+    let (reset_asked, asked) = tokio::sync::mpsc::channel(ASKED_QUEUE);
+    tokio::spawn(tell_of_resets(warnings, asked, stopped(stop_rx.clone())));
+    if let Some((listener, origin)) = panel {
+        let (registration, mail) =
+            crate::account_panel::registration_and_mail(cfg, Arc::clone(&clock))?;
+        let bridge = PanelBridge::new(
+            pool,
+            world.clone(),
+            (seal_desk, seal_changes),
+            reset_asked,
+            clock,
+        );
+        let panel = PanelState::new(PanelDeps {
+            login: state.clone(),
+            gateway: Arc::new(bridge),
+            passwords: PasswordHasher::new(PANEL_PERMITS),
+            rng: panel_rng,
+            origin,
+            registration,
+            mail,
+        });
+        // Not a task the game needs: without it the players play on.
+        tokio::spawn(listener.serve(Arc::new(panel), stopped(stop_rx.clone())));
+    }
+    if let Some((listener, origin)) = editor {
+        let editor = EditorState::new(EditorDeps {
+            login: state.clone(),
+            gateway: Arc::new(EditorBridge::new(content_desk, Some(gm_audit.clone()))),
+            passwords: PasswordHasher::new(PANEL_PERMITS),
+            rng: editor_rng,
+            origin,
+        })
+        .with_tickets(support_tickets);
+        // As the panel: the players play on without it.
+        tokio::spawn(listener.serve_editor(Arc::new(editor), stopped(stop_rx.clone())));
+    }
     let login_task = WatchedTask::new(
         GameTask::Login,
         tokio::spawn(login.serve(state, stopped(stop_rx))),
@@ -1448,6 +2070,7 @@ pub(crate) async fn start_game(
         stop_accepting,
         admin,
         addrs,
+        outage,
         drain_deadline: Duration::from_secs(cfg.persistence.drain_deadline_s.get()),
     })
 }

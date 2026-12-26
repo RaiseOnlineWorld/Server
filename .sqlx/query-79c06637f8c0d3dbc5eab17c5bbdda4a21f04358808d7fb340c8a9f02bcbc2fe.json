@@ -1,0 +1,132 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.content_edit_id, e.account_id, a.login_name, e.table_name, e.column_name,\n                  (extract(epoch FROM e.occurred_at) * 1000000)::bigint AS \"at_micros!\",\n                  e.row_key::text AS \"row_key!\", e.old_value::text AS old_value,\n                  e.new_value::text AS new_value, e.reverts_edit_id, e.reason\n           FROM game.content_edit e JOIN game.account a USING (account_id)\n           WHERE ($1::bigint IS NULL\n                  OR e.occurred_at >= TIMESTAMPTZ 'epoch' + $1::bigint * INTERVAL '1 microsecond')\n             AND ($2::bigint IS NULL OR e.account_id = $2)\n             AND ($3::text IS NULL OR e.table_name = $3)\n           ORDER BY e.content_edit_id DESC LIMIT $4 OFFSET $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "content_edit_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "content_edit_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "login_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "login_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "table_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "table_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "column_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "column_name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "at_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "row_key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "old_value",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "new_value",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "reverts_edit_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "reverts_edit_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.content_edit",
+            "name": "reason"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      true,
+      false
+    ]
+  },
+  "hash": "79c06637f8c0d3dbc5eab17c5bbdda4a21f04358808d7fb340c8a9f02bcbc2fe"
+}

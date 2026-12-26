@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n               -- A member, the leader among them (one clan per character: the key of `clan_member`), or the\n               -- leader of a clan that is not disbanded, should its member row be missing (`repo/delete.rs`\n               -- holds back the deletion of a clan's leader the same way).\n               EXISTS (SELECT 1 FROM game.clan_member WHERE character_id = $1)\n               OR EXISTS (SELECT 1 FROM game.clan\n                          WHERE leader_character_id = $1 AND disbanded_at IS NULL) AS \"in_a_clan!\",\n               -- A hired merchant in the world; goods for sale or a buy order with its gold, in a stall or on\n               -- the marketplace; goods or gold in the My Orders box.\n               EXISTS (SELECT 1 FROM game.market_stall WHERE character_id = $1)\n               OR EXISTS (SELECT 1 FROM game.market_listing WHERE character_id = $1)\n               OR EXISTS (SELECT 1 FROM game.market_claim WHERE character_id = $1) AS \"on_the_market!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "in_a_clan!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "on_the_market!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "8c52e41199f95c1355fc36688caf54572637541b62120ea143d8398dd8cca464"
+}

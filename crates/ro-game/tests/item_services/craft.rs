@@ -19,11 +19,17 @@ use crate::profession_rows::{
     ALCHEMY, BAG, BAG_RECIPE, BLADE, BROKEN, COAL, COOKING, CRAFT_CODES, DUST, FULL, HARD, HIDDEN,
     ORE, PLAIN, PRICE, UNLISTED,
 };
-use crate::{PURSE, Services, asset, held, inv, rows, services, services_with};
+use crate::{PURSE, Services, asset, held, inv, rows, services, services_on, services_with};
+use ro_game::server_number::ServerNumber;
 
 /// Five ore, one coal; the craft was started 40 seconds ago.
-async fn ready() -> Services {
-    let mut s = services().await;
+pub async fn ready() -> Services {
+    ready_on(ServerNumber::DEVELOPMENT).await
+}
+
+/// [`ready`] on the game server numbered `server`.
+async fn ready_on(server: ServerNumber) -> Services {
+    let mut s = services_on(server).await;
     s.set_items(&materials(5, 1));
     s.social_rpc(&social::ServerCraftingStartParams::default());
     s.h.clock.advance(Duration::from_secs(40));
@@ -31,18 +37,18 @@ async fn ready() -> Services {
     s
 }
 
-fn materials(ore: u32, coal: u32) -> Vec<(ro_game::item::SlotRef, ItemInstance)> {
+pub fn materials(ore: u32, coal: u32) -> Vec<(ro_game::item::SlotRef, ItemInstance)> {
     vec![(inv(0), held(1, ORE, ore)), (inv(3), held(2, COAL, coal))]
 }
 
-fn craft(path: &str) -> social::ServerRunCraftingExchangeParams {
+pub fn craft(path: &str) -> social::ServerRunCraftingExchangeParams {
     social::ServerRunCraftingExchangeParams {
         crafting_exchange_info: Some(asset(path)),
     }
 }
 
 /// The codes and the item numbers of every craft result since `mark`.
-fn results(s: &Services, mark: usize) -> Vec<(i32, Vec<i32>)> {
+pub fn results(s: &Services, mark: usize) -> Vec<(i32, Vec<i32>)> {
     s.controller_calls::<social::ClientCraftExchangeResultParams>(mark)
         .into_iter()
         .map(|call| {
@@ -401,6 +407,78 @@ async fn a_craft_is_refused_with_the_code_of_the_first_check_that_fails() {
             "{what}"
         );
         assert_eq!((s.items(), s.player().gold), (items, gold), "{what}");
+    }
+}
+
+/// G-P8-63, data review N-4: the recipe list a server offers follows its own number (`server_id`), as its
+/// clients' crafting windows do, not one setting all servers of a database share. Server 1 offers the
+/// AArvad list, server 4 the Galantis list; the non-career list is offered by both.
+#[tokio::test]
+async fn two_servers_offer_their_own_recipe_lists() {
+    /// `ECraftExchangeResultCode` of a recipe the window does not show.
+    const NOT_OFFERED: i32 = 1;
+    let galantis = ServerNumber::new(4).unwrap();
+    for (server, path, offered) in [
+        (ServerNumber::DEVELOPMENT, UNLISTED, false),
+        (ServerNumber::DEVELOPMENT, FULL, true),
+        (galantis, UNLISTED, true),
+        (galantis, FULL, false),
+        // Vacuum guard: the list every server has.
+        (ServerNumber::DEVELOPMENT, PLAIN, true),
+        (galantis, PLAIN, true),
+    ] {
+        let what = format!("{path} on server {server}");
+        let mut s = ready_on(server).await;
+        let mark = s.mark();
+        s.social_rpc(&craft(path));
+        if offered {
+            s.answer(Ok(()));
+            let (code, given) = results(&s, mark).pop().unwrap();
+            assert_eq!(code, 0, "{what}");
+            assert!(given.contains(&BLADE.0), "{what}: {given:?}");
+        } else {
+            assert_eq!(results(&s, mark), [(NOT_OFFERED, vec![])], "{what}");
+            s.no_item_job();
+            assert_eq!(s.items(), materials(5, 1), "{what}");
+        }
+    }
+}
+
+/// K374 (4), P8-N4-1: a server whose `game.game_server.crafting_recipe_list` is set offers the list of that
+/// number, not its own; with NULL it offers its own number's list (the test above). Server 4 (Galantis)
+/// set to 1 offers the AArvad list; server 1 set to 4 the Galantis list.
+#[tokio::test]
+async fn a_server_offers_the_recipe_list_its_row_names() {
+    /// `ECraftExchangeResultCode` of a recipe the window does not show.
+    const NOT_OFFERED: i32 = 1;
+    /// `Set_DBInfo` 1 AArvad, 4 Galantis.
+    const AARVAD: i16 = 1;
+    const GALANTIS: i16 = 4;
+    let galantis_as_aarvad = ServerNumber::new(4).unwrap().with_recipe_list(Some(AARVAD));
+    let aarvad_as_galantis = ServerNumber::DEVELOPMENT.with_recipe_list(Some(GALANTIS));
+    for (server, path, offered) in [
+        (galantis_as_aarvad, FULL, true),
+        (galantis_as_aarvad, UNLISTED, false),
+        (aarvad_as_galantis, UNLISTED, true),
+        (aarvad_as_galantis, FULL, false),
+        // Vacuum guard: the list every server has.
+        (galantis_as_aarvad, PLAIN, true),
+        (aarvad_as_galantis, PLAIN, true),
+    ] {
+        let what = format!("{path} on {server:?}");
+        let mut s = ready_on(server).await;
+        let mark = s.mark();
+        s.social_rpc(&craft(path));
+        if offered {
+            s.answer(Ok(()));
+            let (code, given) = results(&s, mark).pop().unwrap();
+            assert_eq!(code, 0, "{what}");
+            assert!(given.contains(&BLADE.0), "{what}: {given:?}");
+        } else {
+            assert_eq!(results(&s, mark), [(NOT_OFFERED, vec![])], "{what}");
+            s.no_item_job();
+            assert_eq!(s.items(), materials(5, 1), "{what}");
+        }
     }
 }
 

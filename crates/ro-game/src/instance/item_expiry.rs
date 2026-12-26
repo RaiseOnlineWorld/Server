@@ -144,15 +144,17 @@ impl Instance {
         }
     }
 
-    /// Apply of [`Effect::RunesEnded`]: the timed runes of the player that ended become `Reforgable`
-    /// (judged again at the apply's second); the next save writes them. Nothing is sent (module
-    /// documentation of [`crate::item::rune_expiry`]); the recalc left them out already.
+    /// Apply of [`Effect::RunesEnded`]: the timed runes of the player that ended are refreshed to the
+    /// record of their item's place (judged again at the apply's second); the next save writes them.
+    /// Nothing is sent (module documentation of [`crate::item::rune_expiry`]); the recalc left them out
+    /// already.
     pub(super) fn end_runes(&mut self, player: crate::unit::PlayerId) {
         let now_unix_s = self.unix_s();
+        let content = &self.session.content;
         let Some(placed) = self.players.get_mut(player) else {
             return;
         };
-        let changed = placed.player.end_runes(now_unix_s);
+        let changed = placed.player.end_runes(now_unix_s, content);
         if changed > 0 {
             tracing::debug!(
                 character_id = placed.player.character.0,

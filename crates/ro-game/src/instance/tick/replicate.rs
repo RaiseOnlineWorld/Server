@@ -1,7 +1,7 @@
 //! Replicate phase of the tick (module `tick`): the outboxes and the UDP sessions are written with
 //! `try_send` only (R-ARCH-1).
 
-use crate::instance::Instance;
+use crate::instance::{Instance, InstanceInput, TickPart};
 use crate::zone::tcp_session::{self};
 use crate::zone::udp_join::UdpSession;
 use ro_net_tcp::{OutboundTcp, TcpSender};
@@ -17,6 +17,7 @@ impl Instance {
     /// session writes its join, replies and property updates (`zone::udp_join`); a session whose
     /// bunch cannot be written is closed.
     pub(super) fn replicate(&mut self, now: Instant) {
+        self.mark(TickPart::TcpOut);
         let wire = &self.session.wire;
         for player in self.players.values_mut() {
             let character = player.player.character;
@@ -31,7 +32,21 @@ impl Instance {
                 closing.tcp.close();
             }
         }
+        self.mark(TickPart::Fold);
         self.replicate_udp(now);
+        self.answer_latency_probes();
+        self.mark(TickPart::Rest);
+    }
+
+    /// Sends the latency marks of this tick back behind its datagrams (`zone::latency`).
+    fn answer_latency_probes(&mut self) {
+        for slot in &mut self.inputs {
+            if matches!(slot, Some(InstanceInput::LatencyProbe(_)))
+                && let Some(InstanceInput::LatencyProbe(probe)) = slot.take()
+            {
+                probe.answer();
+            }
+        }
     }
 
     fn replicate_udp(&mut self, now: Instant) {
@@ -40,8 +55,13 @@ impl Instance {
         };
         zone.fold();
         let zone: &crate::zone::world_actors::ZoneNet = zone;
+        // `zone` is borrowed from the instance, so the probe is reached by its field.
+        if let Some(probe) = self.probe.as_deref() {
+            probe.enter(TickPart::UdpOut);
+        }
         let unix_millis = self.clock.unix_millis();
         let mut closed: Vec<UdpSession> = Vec::new();
+        let mut most_waiting = 0usize;
         for record in self.players.values_mut() {
             let character = record.player.character;
             let Some(conn) = record.conn.as_mut() else {
@@ -50,6 +70,7 @@ impl Instance {
             let Some(session) = conn.udp.as_mut() else {
                 continue;
             };
+            most_waiting = most_waiting.max(session.receive_bytes());
             if let Err(error) = session.replicate(&record.player, zone, now, unix_millis) {
                 if error.is_overflow() {
                     // The client is too far behind with its acknowledgements; the engine closes such a
@@ -64,6 +85,7 @@ impl Instance {
                 }
             }
         }
+        self.metrics.set_receive_bytes(most_waiting);
         for session in closed {
             self.end_session(&session, true);
         }

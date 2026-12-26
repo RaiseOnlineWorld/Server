@@ -45,7 +45,7 @@ use ro_db::{EconomyLogEntry, LogCounterpart};
 use ro_game::gm::character::{IdentityRefusal, is_female, nation_mapping, plan_class};
 use ro_game::gm::{
     GmCall, GmCommand, GmContext, GmError, GmForward, GmOutcome, GmRefusal, GmTarget, Identity,
-    decode_gm_call, execute, execute_call,
+    NotOffered, decode_gm_call, execute, execute_call,
 };
 use ro_game::instance::ActorIdRange;
 use ro_game::item::{Container, CountingSerials, ItemInstance, SlotRef, TxnError};
@@ -71,18 +71,32 @@ use ue_client::call;
 
 #[path = "gm_phase3/calls.rs"]
 mod calls;
+#[path = "gm_phase3/captcha.rs"]
+mod captcha;
+#[path = "gm_phase3/cheat_move.rs"]
+mod cheat_move;
 #[path = "gm_phase3/commands.rs"]
 mod commands;
+#[path = "gm_phase3/debug_call.rs"]
+mod debug_call;
 #[path = "gm_phase3/economy.rs"]
 mod economy;
+#[path = "gm_phase3/gate.rs"]
+mod gate;
 #[path = "gm_phase3/identity.rs"]
 mod identity;
+#[path = "gm_phase3/phase8.rs"]
+mod phase8;
 #[path = "gm_phase3/quests.rs"]
 mod quests;
 #[path = "gm_phase3/rpcs.rs"]
 mod rpcs;
 #[path = "gm_phase3/spawn_ids.rs"]
 mod spawn_ids;
+#[path = "gm_phase3/target_values.rs"]
+mod target_values;
+#[path = "gm_phase3/window.rs"]
+mod window;
 
 use calls::every_phase3_call;
 
@@ -247,9 +261,13 @@ struct Gm {
 }
 
 async fn gm(authority: Authority) -> Gm {
+    gm_with(authority, content().build().unwrap()).await
+}
+
+/// [`gm`] in a world of `content`.
+async fn gm_with(authority: Authority, content: Content) -> Gm {
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
-    let content = content().build().unwrap();
     let setup = ZoneSetup::from_content(
         &content,
         ZoneId(common::DORION),

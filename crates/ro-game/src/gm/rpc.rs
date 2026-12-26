@@ -26,23 +26,28 @@
 //! ([`crate::event::bonus`]). `UpdateZoneBonusByZoneID` has no caller in the client; a full GM's call is
 //! logged, anyone else's is a violation.
 //!
-//! `Server_GmGetUserInfo` is decoded and logged: its client-facing reply is not decoded
-//! (`ClientGetUserInfo` is the beacon's, R-14 #5), so it gets no reply (plan T29-2: never a guessed
-//! reply). Every other GM RPC ([`is_gm_rpc`]: the `Server_Gm*` calls and [`GM_RPC_NAMES`]) stays
+//! Phase 8 (Task 21): the user info (`Client_OutputUserInfoDetails` answers; guessed, never captured),
+//! the authority, the zone list, the time, the map count, the typed commands
+//! ([`super::server_command`]) and the bag expansion; Task 22c the values of one target and the added attack
+//! ([`super::target`]). Every other GM RPC ([`is_gm_rpc`]: the `Server_Gm*` calls and [`GM_RPC_NAMES`]) stays
 //! unserved (logged by the wire log) in its later phase; it is still a [`GmCall::Unserved`], so a
 //! client that is no full GM sending one is an `UnauthorizedGm` violation (review M-3: the panel
 //! sends them only for authority 0, R-14 #1).
 
 use super::command::{GmError, check_notice, check_position};
+use super::not_offered::NotOffered;
+use super::target::{TARGET_RPCS, TargetCall};
+use super::window::{WINDOW_RPCS, WindowCall};
 use crate::event::bonus::{BonusCommand, BonusRefusal};
 use crate::player::Authority;
+use crate::violation::{Severity, ViolationKind};
 use ro_content::BonusKind;
 use ro_net_ue::Bits;
 use ro_protocol::enums::{EGmModeType, EQuestOperationType, GmBonusEventTypes, Nation};
 use ro_protocol::rep::{RepContext, Rpc};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as ssc;
-use ro_protocol::ue::ObjectRef;
+use ro_protocol::ue::{Name, ObjectRef};
 use ro_protocol::{DecodeError, EncodeError, FString};
 
 /// Why a GM RPC's parameters were refused (R-PROTO-7): a client violation, never a panic.
@@ -71,23 +76,29 @@ pub const GM_RPC_PREFIX: &str = "Server_Gm";
 /// panel's user, monster and skill-editor pages send them, `poc/docs/gm-features.md` §5) and the two that
 /// open and close a lucky draw (`docs/phase-8/re-gm.md`; not served): only a
 /// full GM's are looked at.
-pub const GM_RPC_NAMES: [&str; 9] = [
+pub const GM_RPC_NAMES: [&str; 7] = [
+    ssc::ServerExecuteServerCommandParams::NAME,
+    ssc::ServerSocialCommandGetMapCountParams::NAME,
     ssc::ServerCommandNpckillParams::NAME,
     ssc::ServerUpdateForceDamageGmEventParams::NAME,
-    ssc::ServerUpdateForceAttackDamageGmEventParams::NAME,
-    ssc::ServerChangeDamageOverrideByClassToClassParams::NAME,
-    ssc::SetTargetAttackRateDeffenceParams::NAME,
-    ssc::SetTargetResistancesParams::NAME,
     ssc::UpdateZoneBonusByZoneIdParams::NAME,
     ssc::ServerLuckyDrawOpenParams::NAME,
     ssc::ServerLuckyDrawCloseParams::NAME,
 ];
 
 /// Whether the RPC `name` of `class` is a GM RPC: the panel's on [`GM_RPC_CLASS`] ([`GM_RPC_PREFIX`],
-/// [`GM_RPC_NAMES`]) and the pawn's `GMMonsterSpawn`.
+/// [`GM_RPC_NAMES`], [`WINDOW_RPCS`], [`TARGET_RPCS`]), the pawn's `GMMonsterSpawn` and the calls this server
+/// does not offer ([`NotOffered`]).
 pub fn is_gm_rpc(class: &str, name: &str) -> bool {
-    (class == GM_RPC_CLASS && (name.starts_with(GM_RPC_PREFIX) || GM_RPC_NAMES.contains(&name)))
+    (class == GM_RPC_CLASS
+        && (name.starts_with(GM_RPC_PREFIX)
+            || GM_RPC_NAMES.contains(&name)
+            || WINDOW_RPCS.contains(&name)
+            || TARGET_RPCS.contains(&name)))
         || (class == pawn::GmMonsterSpawnParams::CLASS && name == pawn::GmMonsterSpawnParams::NAME)
+        || (class == pawn::RobBagExpansionSlotsParams::CLASS
+            && name == pawn::RobBagExpansionSlotsParams::NAME)
+        || NotOffered::is_one(class, name)
 }
 
 /// A decoded GM RPC of the panel.
@@ -143,10 +154,12 @@ pub enum GmCall {
         echo: Option<bool>,
     },
     /// `Server_GmKillNpc(pTarget, ForceKill, AllSsid)`: the NPC or player the GM targets dies
-    /// (`ForceKill` and `AllSsid` are not served).
+    /// (`ForceKill` asks for nothing more: every GM's kill is forced).
     KillTarget {
         /// `pTarget`.
         target: ObjectRef,
+        /// `AllSsid`: every living NPC of its kind in the GM's instance (the reach is guessed).
+        all: bool,
     },
     /// `server_CommandNpckill(Target)`: the NPC the GM targets dies; `Client_CommandNpcKill`
     /// answers.
@@ -202,6 +215,16 @@ pub enum GmCall {
         /// `nDamage`.
         damage: i32,
     },
+    /// `Server_UpdateForceAttackDamageGMEvent(TargetUserName, nAddAttackDamage)` (Phase 8 Task 22c,
+    /// [`super::target`]): the attack added to the named player.
+    AddAttackDamage {
+        /// The target's name.
+        name: String,
+        /// `nAddAttackDamage`.
+        damage: i32,
+    },
+    /// The values of the one unit the GM targets (Phase 8 Task 22c, [`super::target`]).
+    Target(TargetCall),
     /// `Server_GmGiveRewardItem(strPlayerName, ItemId, iRewardCount, RuneSlotData,
     /// iRewardDuration, ExpirationTime, RentalTime, Flag)`.
     GiveItem {
@@ -220,6 +243,38 @@ pub enum GmCall {
         /// The target's name.
         name: String,
     },
+    /// `Server_GmUpdatePlayerAuthority(strPlayerName, NewAuthority)`.
+    UpdateAuthority {
+        /// The target's name.
+        name: String,
+        /// `NewAuthority`.
+        authority: Authority,
+    },
+    /// `Server_GmGetActiveZoneList(ProcessIndex)`: `Client_Client_GetActiveZoneList` answers.
+    ActiveZones {
+        /// `ProcessIndex`, echoed.
+        process_index: i32,
+    },
+    /// `Server_GmGetGameTime()`: a line answers.
+    GameTime,
+    /// `Server_SocialCommand_GetMapCount()`: a line answers.
+    MapCount,
+    /// `Server_ExecuteServerCommand(Command, Message)` ([`super::server_command`]).
+    Command {
+        /// `Command`.
+        name: String,
+        /// `Message`.
+        message: String,
+    },
+    /// The pawn's `RobBagExpansionSlots(iBagIndex)`: **gives** the calling GM a bag expansion (RE8-26 (b)).
+    BagExpansion {
+        /// `iBagIndex`: the first or the second one (0 or 1; the base is guessed).
+        index: i32,
+    },
+    /// A call of the item, set, drop, skill and trigger pages.
+    Window(Box<WindowCall>),
+    /// A call this server does not offer: a full GM gets a line that says why.
+    NotOffered(NotOffered),
     /// `Server_GmActiveGameBonusEvent` (`global` false) or `Server_GmGlobalActiveGameBonusEvent`.
     BonusEvent {
         /// `eBonusType`; `None` = the first line of the list, which closes the running ones.
@@ -271,6 +326,13 @@ impl GmCall {
             Self::ForceDamage { damage, .. } => {
                 super::CharacterChange::ForceDamage(*damage).check()
             }
+            Self::AddAttackDamage { damage, .. } => {
+                super::CharacterChange::AddAttackDamage(*damage).check()
+            }
+            Self::Target(call) => call.check(),
+            Self::BagExpansion { index } if !(0..=1).contains(index) => {
+                Err(GmError::OutOfRange("bag"))
+            }
             Self::QuestOperation { operation, .. } => super::QuestOrder::of(*operation).map(|_| ()),
             Self::GiveItem { count, .. } if *count < 1 => Err(GmError::OutOfRange("count")),
             Self::GiveItem { plain: false, .. } => Err(GmError::NotServed(
@@ -290,6 +352,57 @@ impl GmCall {
                     })
                 }),
             _ => Ok(()),
+        }
+    }
+
+    /// What the call orders about Exile Island; `None` for every other call. `ro-server` carries it out
+    /// (`jail.rs`), because the sentence is the database's.
+    pub fn jail_order(&self, gm: ro_util::CharacterId) -> Option<crate::jail::JailOrder> {
+        let Self::Command { name, message } = self else {
+            return None;
+        };
+        match super::server_command::read(gm, name, message) {
+            Ok(super::server_command::Typed::Jail(order)) => Some(order),
+            _ => None,
+        }
+    }
+
+    /// The punishment a typed command gives or lifts (`/Mute`, `/DisableAttack`, `/Banned` and their `Un…`, K293
+    /// (1)); `None` for every other call. `ro-server` carries it out (`gm_panel.rs`), through Phase 6's one way in.
+    pub fn sanction_order(
+        &self,
+        gm: ro_util::CharacterId,
+    ) -> Option<super::server_command::SanctionOrder> {
+        let Self::Command { name, message } = self else {
+            return None;
+        };
+        match super::server_command::read(gm, name, message) {
+            Ok(super::server_command::Typed::Sanction(order)) => Some(order),
+            _ => None,
+        }
+    }
+
+    /// How many pieces of items the call gives, for the hourly limit ([`super::GivenItems`]).
+    pub fn pieces_given(&self) -> u32 {
+        match self {
+            Self::GiveItem { count, .. } => u32::try_from(*count).unwrap_or(0),
+            Self::BagExpansion { .. } => 1,
+            Self::Command { name, .. } => {
+                u32::from(super::server_command::known(name) == Some("GiveItem"))
+            }
+            _ => 0,
+        }
+    }
+
+    /// What the call says about a client whose account is no full GM. The panel is not visible to a
+    /// player; a command of the chat can be typed by anybody.
+    pub(crate) fn refusal_of_a_player(&self) -> (ViolationKind, Severity) {
+        match self {
+            Self::Command { name, .. } if super::server_command::known(name).is_some() => {
+                (ViolationKind::UnexpectedMessage, Severity::Low)
+            }
+            Self::Command { .. } => (ViolationKind::UnexpectedMessage, Severity::Medium),
+            _ => (ViolationKind::UnauthorizedGm, Severity::High),
         }
     }
 
@@ -317,6 +430,8 @@ impl GmCall {
             Self::ChangeRace { .. } => ssc::ServerGmChangeRaceParams::NAME,
             Self::ResetStatSkill { .. } => ssc::ServerGmResetPlayerStatSkillParams::NAME,
             Self::ForceDamage { .. } => ssc::ServerUpdateForceDamageGmEventParams::NAME,
+            Self::AddAttackDamage { .. } => ssc::ServerUpdateForceAttackDamageGmEventParams::NAME,
+            Self::Target(call) => call.rpc(),
             Self::GiveItem { .. } => ssc::ServerGmGiveRewardItemParams::NAME,
             Self::QuestOperation { .. } => ssc::ServerGmQuestOperationParams::NAME,
             Self::GetUserInventory { .. } => ssc::ServerGmGetUserInventoryParams::NAME,
@@ -327,6 +442,14 @@ impl GmCall {
             Self::Disconnect { .. } => ssc::ServerGmDisconnectPlayerParams::NAME,
             Self::GetUserInfo { .. } => ssc::ServerGmGetUserInfoParams::NAME,
             Self::ChangeGmMode(_) => ssc::ServerGmChangeGmModeParams::NAME,
+            Self::NotOffered(which) => which.rpc(),
+            Self::Window(call) => call.rpc(),
+            Self::UpdateAuthority { .. } => ssc::ServerGmUpdatePlayerAuthorityParams::NAME,
+            Self::ActiveZones { .. } => ssc::ServerGmGetActiveZoneListParams::NAME,
+            Self::GameTime => ssc::ServerGmGetGameTimeParams::NAME,
+            Self::MapCount => ssc::ServerSocialCommandGetMapCountParams::NAME,
+            Self::Command { .. } => ssc::ServerExecuteServerCommandParams::NAME,
+            Self::BagExpansion { .. } => pawn::RobBagExpansionSlotsParams::NAME,
             Self::BonusEvent { global: false, .. } => ssc::ServerGmActiveGameBonusEventParams::NAME,
             Self::BonusEvent { global: true, .. } => {
                 ssc::ServerGmGlobalActiveGameBonusEventParams::NAME
@@ -358,6 +481,15 @@ pub fn decode_gm_call(
     }
     if class != GM_RPC_CLASS {
         return Ok(None);
+    }
+    if let Some(which) = NotOffered::decode(class, name, payload)? {
+        return Ok(Some(GmCall::NotOffered(which)));
+    }
+    if let Some(call) = WindowCall::decode(name, payload)? {
+        return Ok(Some(GmCall::Window(Box::new(call))));
+    }
+    if let Some(call) = TargetCall::decode(name, payload)? {
+        return Ok(Some(GmCall::Target(call)));
     }
     if let Some(call) = super::rpc_phase3::decode_phase3(name, payload)? {
         return Ok(Some(call));
@@ -417,6 +549,40 @@ pub fn decode_gm_call(
         ssc::ServerGmChangeGmModeParams::NAME => {
             let p = params::<ssc::ServerGmChangeGmModeParams>(payload)?;
             GmCall::ChangeGmMode(p.new_gm_mode.ok_or(GmDecodeError::Value("NewGmMode"))?)
+        }
+        ssc::ServerGmUpdatePlayerAuthorityParams::NAME => {
+            let p = params::<ssc::ServerGmUpdatePlayerAuthorityParams>(payload)?;
+            GmCall::UpdateAuthority {
+                name: text(p.str_player_name.as_ref(), "strPlayerName")?,
+                authority: p
+                    .new_authority
+                    .ok_or(GmDecodeError::Value("NewAuthority"))?,
+            }
+        }
+        ssc::ServerGmGetActiveZoneListParams::NAME => {
+            let p = params::<ssc::ServerGmGetActiveZoneListParams>(payload)?;
+            GmCall::ActiveZones {
+                process_index: p.process_index.unwrap_or(0),
+            }
+        }
+        ssc::ServerGmGetGameTimeParams::NAME => {
+            params::<ssc::ServerGmGetGameTimeParams>(payload)?;
+            GmCall::GameTime
+        }
+        ssc::ServerSocialCommandGetMapCountParams::NAME => {
+            params::<ssc::ServerSocialCommandGetMapCountParams>(payload)?;
+            GmCall::MapCount
+        }
+        ssc::ServerExecuteServerCommandParams::NAME => {
+            let p = params::<ssc::ServerExecuteServerCommandParams>(payload)?;
+            let Some(Name::Text { name, .. }) = p.command else {
+                // A name of the engine's own list is none of the client's commands.
+                return Err(GmDecodeError::Value("Command"));
+            };
+            GmCall::Command {
+                name: text(Some(&name), "Command")?,
+                message: text(p.message.as_ref(), "Message")?,
+            }
         }
         ssc::ServerGmActiveGameBonusEventParams::NAME => {
             let p = params::<ssc::ServerGmActiveGameBonusEventParams>(payload)?;

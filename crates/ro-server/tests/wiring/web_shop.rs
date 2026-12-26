@@ -2,6 +2,7 @@
 //! the session checks, the purchase checks before anything is paid, and the orders box's token
 //! against the session key the game carries. World is a fake that names one live session.
 
+use std::net::IpAddr;
 use std::sync::{Arc, Mutex};
 
 use ro_content::{CashShopItem, CashShopLimits, CashShopProduct, CashShopProductId, Nation};
@@ -31,20 +32,26 @@ struct FakeWorld {
     character: CharacterId,
     in_game: bool,
     purchases: Mutex<Vec<CashShopProductId>>,
+    /// The session lookups with the address they named (K309 (6)).
+    lookups: Mutex<Vec<(&'static str, Option<IpAddr>)>>,
 }
 
 impl ShopWorld for FakeWorld {
     fn session_character<'a>(
         &'a self,
         key: &'a SessionKey,
+        from: Option<IpAddr>,
     ) -> ShopFuture<'a, Result<Option<(AccountId, CharacterId)>, ShopFailure>> {
+        self.lookups.lock().unwrap().push(("character", from));
         let found = (key.as_str() == KEY).then_some((self.account, self.character));
         Box::pin(async move { Ok(found) })
     }
     fn session_account<'a>(
         &'a self,
         key: &'a SessionKey,
+        from: Option<IpAddr>,
     ) -> ShopFuture<'a, Result<Option<AccountId>, ShopFailure>> {
+        self.lookups.lock().unwrap().push(("account", from));
         let found = (key.as_str() == KEY).then_some(self.account);
         Box::pin(async move { Ok(found) })
     }
@@ -150,6 +157,7 @@ async fn setup(in_game: bool) -> Setup {
         character,
         in_game,
         purchases: Mutex::new(Vec::new()),
+        lookups: Mutex::new(Vec::new()),
     });
     let clock: Arc<dyn Clock> = Arc::new(ManualClock::new(1_800_000_000_000));
     let bridge = ShopBridge::new(
@@ -211,6 +219,31 @@ async fn the_session_must_be_the_accounts_and_its_character_in_the_game() {
     );
 }
 
+/// K309 (6): a shop request from an address asks World with it at both lookups, so the session of a GM
+/// answers only at the address of the GM's login (World's side: `ro-game` `tests/transfer/gm_session.rs`).
+#[tokio::test]
+async fn the_shop_asks_world_with_the_requests_address() {
+    let s = setup(true).await;
+    let from = IpAddr::from([198, 51, 100, 7]);
+    let key = SessionKey::new(KEY.to_owned());
+    assert!(s.bridge.open_from(&key, s.account.0, from).await.is_ok());
+    let other = SessionKey::new("ffffffffffffffffffff".to_owned());
+    assert_eq!(
+        s.bridge.open_from(&other, s.account.0, from).await,
+        Err(ShopFailure::SessionRejected)
+    );
+    assert!(s.bridge.open(&key, s.account.0).await.is_ok());
+    assert_eq!(
+        *s.world.lookups.lock().unwrap(),
+        [
+            ("character", Some(from)),
+            ("character", Some(from)),
+            ("account", Some(from)),
+            ("character", None),
+        ]
+    );
+}
+
 #[tokio::test]
 async fn a_purchase_is_checked_before_anything_is_paid() {
     let s = setup(true).await;
@@ -268,19 +301,14 @@ async fn the_orders_box_token_fits_the_session_key_the_game_carries() {
         .secret
         .clone()
         .expect("a waiting order carries its token");
-    // The instance checks it with its player's account and session key (`instance/web_shop.rs`).
-    assert!(ShopKey::new([9; KEY_BYTES]).verify(
-        &secret,
-        &waiting(orders[0].order),
-        s.account,
-        KEY
-    ));
-    assert!(!ShopKey::new([9; KEY_BYTES]).verify(
-        &secret,
-        &waiting(orders[0].order),
-        s.account,
-        "another"
-    ));
+    // The instance checks it with its player's account and session key (`instance/web_shop.rs`), over
+    // the whole `HASH`: the product and what the order keeps of it (Phase 8 Task 12).
+    let hash = &orders[0].hash;
+    assert!(hash.starts_with(&format!("{GOOD};")), "{hash}");
+    let key = ShopKey::new([9; KEY_BYTES]);
+    assert!(key.verify_of(&secret, orders[0].order, hash, s.account, KEY));
+    assert!(!key.verify_of(&secret, orders[0].order, hash, s.account, "another"));
+    assert!(!key.verify(&secret, &waiting(orders[0].order), s.account, KEY));
 }
 
 #[tokio::test]
@@ -318,12 +346,12 @@ async fn the_world_handle_serves_the_shop_from_a_booted_server() {
     );
     let (key, _client) = crate::enter(&server, &account, character).await;
     assert_eq!(
-        ShopWorld::session_character(&world, &key).await,
+        ShopWorld::session_character(&world, &key, None).await,
         Ok(Some((account.id, character)))
     );
     let unknown = SessionKey::new("ffffffffffffffffffff".to_owned());
     assert_eq!(
-        ShopWorld::session_character(&world, &unknown).await,
+        ShopWorld::session_character(&world, &unknown, None).await,
         Ok(None)
     );
     assert_eq!(world.in_game(character).await, Ok(true));
@@ -482,9 +510,10 @@ async fn a_gift_is_checked_against_its_recipient_before_anything_is_paid() {
     };
     let received = s.bridge.orders(&theirs).await.unwrap();
     let secret = received[0].secret.clone().expect("a waiting gift");
-    assert!(ShopKey::new([9; KEY_BYTES]).verify(
+    assert!(ShopKey::new([9; KEY_BYTES]).verify_of(
         &secret,
-        &waiting(received[0].order),
+        received[0].order,
+        &received[0].hash,
         friend.id,
         "another-session"
     ));

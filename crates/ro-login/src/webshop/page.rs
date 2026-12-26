@@ -1,6 +1,6 @@
 //! The shop's page: our own template with the class names of the official shop's layout (header,
 //! wallet, page links, search, product grid, popular products, the windows of the orders and of the
-//! cart), the official styles inlined from the local design folder ([`super::assets`]), our own icons
+//! cart), the official styles from the local design folder ([`super::assets`]) in one file of their own, `/shop.css` (G-P4-99), our own icons
 //! ([`super::icons`]) and our own script ([`super::script`]), in Turkish or English
 //! ([`super::texts`]). The gift window is ours in the official style, since the pages we could read
 //! hold only its empty shell (K212). What the official page has and ours does not:
@@ -12,10 +12,11 @@ use std::fmt::Write as _;
 use ro_content::{CashShopProduct, CashShopProductId, CashShopTable};
 use ro_protocol::enums::{CashShopCategory, CashShopCurrency};
 
+use super::STYLESHEET_PATH;
 use super::ShopWallet;
 use super::answer::ANSWER_SCRIPT;
 use super::icons::{icon, sprite};
-use super::script::{FALLBACK_STYLES, OWN_STYLES, SCRIPT};
+use super::script::SCRIPT;
 use super::texts::Lang;
 use super::windows::{cart_window, gift_window, orders_window, prompt};
 
@@ -311,8 +312,6 @@ fn pagination(view: &PageView<'_>, current: usize, last: usize) -> String {
 pub(super) struct PageView<'a> {
     /// Its language.
     pub lang: Lang,
-    /// The official styles.
-    pub styles: &'a str,
     /// Its path in [`PAGES`].
     pub path: &'a str,
     /// The products it lists, of which it shows the page [`Self::page`] that hold [`Self::query`].
@@ -412,8 +411,7 @@ pub(super) fn render(view: &PageView<'_>) -> String {
         r#"<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="token" content="{token}">
 <title>{title} - Rise Online World</title>
-<style>{styles}</style>
-<style>{OWN_STYLES}</style>
+<link rel="stylesheet" href="{STYLESHEET_PATH}">
 </head><body>
 {sprite}
 {header}
@@ -432,11 +430,6 @@ pub(super) fn render(view: &PageView<'_>) -> String {
         lang = view.lang.code(),
         token = view.token,
         title = texts.title,
-        styles = if view.styles.is_empty() {
-            FALLBACK_STYLES
-        } else {
-            view.styles
-        },
         sprite = sprite(),
         header = header(view),
         path = view.path,
@@ -484,7 +477,6 @@ pub(super) mod tests {
     ) -> PageView<'a> {
         PageView {
             lang,
-            styles: "/*official*/",
             path: "pets",
             products,
             page: 1,
@@ -508,7 +500,9 @@ pub(super) mod tests {
             "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;"
         );
         let html = render(&view(&[], Lang::English));
-        assert!(html.contains("/*official*/"));
+        // G-P4-99: the styles are a file of their own, one copy for all.
+        assert!(html.contains(r#"<link rel="stylesheet" href="/shop.css">"#));
+        assert!(!html.contains("<style"));
         assert!(html.contains(r#"<meta name="token" content="tok">"#));
         assert!(html.contains(r#">42</span>"#));
         assert!(html.contains(r#"<span data-type="cart-quantity">3</span>"#));

@@ -41,8 +41,8 @@ use ro_protocol::tcp::{LoginPush, LoginRequest};
 use ro_protocol::{CLIENT_BUILD, Dir, TcpMessage, decode_tcp, facts};
 use ro_server::config::{
     AdminConfig, ChatConfig, Config, DbConfig, InstanceSection, LogConfig, LogFileFormat,
-    LoginSection, Mode, PartySection, QuestScriptLimitsSection, QuestSection, QuestWheelSection,
-    Secret, SocialSection,
+    LoginSection, MailConfig, MetricsConfig, Mode, PartySection, QuestScriptLimitsSection,
+    QuestSection, QuestWheelSection, Secret, SocialSection,
 };
 use ro_util::{CharacterId, ClientBuild, ItemId, ZoneId};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -72,6 +72,9 @@ pub struct Certs {
     pub quest_scripts: PathBuf,
     pub cert: PathBuf,
     pub key: PathBuf,
+    /// The certificate in DER, for a test client that trusts it (the social sockets of
+    /// `e2e_social.rs`).
+    pub cert_der: Vec<u8>,
     /// An empty folder for the event scripts: the in-memory content has no event.
     pub event_scripts: PathBuf,
 }
@@ -94,6 +97,7 @@ pub fn certs() -> Certs {
         quest_scripts,
         cert,
         key,
+        cert_der: certified.cert.der().to_vec(),
         event_scripts,
     }
 }
@@ -155,6 +159,7 @@ pub fn network_rows(mode: Mode, udp_port: u16) -> NewGameServer {
             state: GameServerState::Open,
             sort_order: 0,
             lan_public_ip: None,
+            crafting_recipe_list: None,
         },
         listeners,
         zone_endpoints: vec![ZoneEndpointRow {
@@ -255,25 +260,46 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
     Config {
         client_build: ClientBuild::new(build).unwrap(),
         mode,
+        maintenance: false,
+        load_test: false,
+        gm_networks: None,
+        pre_login_salt: None,
+        hardware_key: None,
         server_id: SERVER_ID,
         tick_hz: 30,
         // No ground grids: the tests' working directory has no `data/zones` (the boot warns and the
         // NPCs keep their height; the grids are tested in ro-content and ro-game).
         zones_dir: std::path::PathBuf::from("data/zones"),
+        // No navmeshes either: every level accepts every position (Phase 8 Task 18).
+        navmesh_dir: std::path::PathBuf::from("data/navmesh"),
         event_scripts_dir: certs.event_scripts.clone(),
         quest_scripts_dir: certs.quest_scripts.clone(),
         market_not_ordered_file: std::path::PathBuf::new(),
         web_shop_dir: std::path::PathBuf::new(),
         web_shop_host: "shop.riseonlineworld.com".to_owned(),
+        support_ticket_host: String::new(),
+        support_ticket_path: "/support".to_owned(),
         server_utc_offset_hours: 3,
         daily_reset_minute_utc: ro_game::game_day::DAILY_RESET_MINUTE_UTC,
         db: DbConfig {
             url: Secret::new(db.url()),
+            economy_log_keep_days: 30,
         },
         admin: AdminConfig {
             bind: "127.0.0.1:0".parse().unwrap(),
             token: None,
             allowed_cidrs: vec!["127.0.0.0/8".to_owned()],
+            debug_calls: false,
+        },
+        metrics: MetricsConfig {
+            bind: "127.0.0.1:0".parse().unwrap(),
+            token: None,
+        },
+        mail: MailConfig {
+            smtp_host: None,
+            smtp_user: None,
+            smtp_password: None,
+            from: None,
         },
         chat: ChatConfig { identity_key: None },
         log: LogConfig {
@@ -285,11 +311,15 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
             wire_dump: false,
             wire_dump_lines_per_minute: 20,
             max_files: 7,
+            max_mib_per_day: 1024,
         },
         login: LoginSection {
             tls,
             session_ttl_s: 7200,
         },
+        limits: None,
+        panel: None,
+        editor: None,
         social: SocialSection {
             max_connections: 16,
         },
@@ -323,9 +353,12 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
             drain_deadline_s: NonZeroU64::new(HEALTHY_DRAIN_DEADLINE_S).unwrap(),
             ..PersistConfig::default()
         },
+        outage: None,
         net: TcpLimits::default(),
         speed_check: SpeedCheckConfig::K91,
         movement: ro_game::movement::MovementSettings::default(),
+        violation: None,
+        violation_rule: None,
         interest: interest(),
         npc: ro_game::npc::NpcConfig {
             max_per_instance: std::num::NonZeroU32::new(2000).unwrap(),
@@ -334,6 +367,8 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
             permissive_equip: false,
             test_shop_open: false,
             helper_every_channel: false,
+            announce_rare_drops: true,
+            upgrade_captcha_every: 50,
         },
         zone_endpoint_limits: None,
         channel_capacity: None,
@@ -649,10 +684,27 @@ pub struct ZoneClient {
 
 impl ZoneClient {
     pub async fn connect(addr: SocketAddr) -> Self {
-        let mut io = tokio::time::timeout(WAIT, TcpStream::connect(addr))
+        let io = tokio::time::timeout(WAIT, TcpStream::connect(addr))
             .await
             .unwrap()
             .unwrap();
+        Self::handshake(io).await
+    }
+
+    /// [`Self::connect`] from the local address `local` (a loopback address of its own per
+    /// client: the chat binds a socket by the address of its player's zone login, K128).
+    pub async fn connect_from(addr: SocketAddr, local: IpAddr) -> Self {
+        let socket = tokio::net::TcpSocket::new_v4().unwrap();
+        socket.bind(SocketAddr::new(local, 0)).unwrap();
+        let io = tokio::time::timeout(WAIT, socket.connect(addr))
+            .await
+            .unwrap()
+            .unwrap();
+        Self::handshake(io).await
+    }
+
+    /// The 0x79/0x78 handshake on the connected `io`.
+    async fn handshake(mut io: TcpStream) -> Self {
         let mut codec = FrameCodec::new(u16::MAX);
         let mut push = Vec::new();
         TcpMessage::LoginPush(LoginPush {})

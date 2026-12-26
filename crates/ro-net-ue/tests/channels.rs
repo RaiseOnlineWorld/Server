@@ -14,13 +14,13 @@ use rand::rngs::StdRng;
 use rand::{RngExt, SeedableRng};
 use ro_bitstream::BitWriter;
 use ro_net_ue::{
-    Bits, BunchId, BunchPayload, ChannelError, ChannelIndex, ConnError, DeliveryStatus, Incoming,
-    InitialSequences, MAX_PARTIAL_BUNCH, MAX_SINGLE_BUNCH, PacketId, UeConnection, WireBunch,
-    decode_nmt, finish_packet,
+    Bits, BunchId, BunchPayload, BunchRefusals, ChannelError, ChannelIndex, ConnError,
+    DeliveryStatus, Incoming, InitialSequences, MAX_PARTIAL_BUNCH, MAX_SINGLE_BUNCH, PacketId,
+    RefusedBunch, UeConnection, WireBunch, decode_nmt, finish_packet,
 };
 use ro_protocol::FString;
 use ro_protocol::enums::EChannelCloseReason;
-use ro_protocol::nmt::{Failure, Netspeed, NmtMessage};
+use ro_protocol::nmt::{Failure, Join, Netspeed, NmtMessage};
 use ro_protocol::packet::{HISTORY_WINDOW, MAX_PACKET_BYTES, StatelessHeader};
 
 const SERVER_FIRST: u16 = 13119;
@@ -197,8 +197,9 @@ fn no_datagram_exceeds_1024_bytes_or_ends_in_zero() {
 fn partial_bunches_reassemble() {
     let t = Instant::now();
     let (mut server, mut client) = connected(t);
-    // 600 control messages in one bunch: 24 000 bits, three pieces from the client.
-    let msgs: Vec<NmtMessage> = (0..600).map(netspeed).collect();
+    // 512 control messages in one bunch, the most one may carry (`conn.rs` MAX_MESSAGES_PER_BUNCH):
+    // 20 480 bits, three pieces from the client.
+    let msgs: Vec<NmtMessage> = (0..512).map(netspeed).collect();
     let data = nmt_bits(&msgs);
     assert!(data.len() > 2 * MAX_PARTIAL_BUNCH);
     let bytes = data.as_bytes();
@@ -1055,6 +1056,37 @@ fn control_messages_wait_while_the_control_reliable_list_is_full() {
     assert_eq!(got, expected);
 }
 
+/// G-Q-43: the held-back control messages are bounded by `MAX_QUEUED_CONTROL_MESSAGES` (32768);
+/// one more is `ControlQueueOverflow` (the engine closes the connection) and is not queued.
+#[test]
+fn a_control_message_beyond_the_queue_bound_is_an_overflow() {
+    let t = Instant::now();
+    let (mut server, _client) = connected(t);
+    let big = |i: usize| {
+        NmtMessage::Failure(Failure {
+            error_msg: FString::new(&format!("{i:04}{}", "x".repeat(500))),
+        })
+    };
+    // RELIABLE_BUFFER - 1 unacknowledged bunches fill the control channel's reliable list.
+    for i in 0..511 {
+        server.send_control(&big(i)).unwrap();
+    }
+    assert_eq!(server.queued_control_messages(), 0);
+    let bound = usize::try_from(ro_protocol::packet::MAX_QUEUED_CONTROL_MESSAGES).unwrap();
+    assert_eq!(bound, 32_768);
+    for i in 0..bound {
+        server
+            .send_control(&netspeed(i32::try_from(i).unwrap()))
+            .unwrap();
+    }
+    assert_eq!(server.queued_control_messages(), bound);
+    assert_eq!(
+        server.send_control(&netspeed(1)),
+        Err(ConnError::ControlQueueOverflow)
+    );
+    assert_eq!(server.queued_control_messages(), bound);
+}
+
 /// `is_delivered` (Phase 4 Task 10): a reliable bunch counts as processed once it and every reliable
 /// bunch before it on its channel were acknowledged; a lost packet holds back the bunches behind it.
 #[test]
@@ -1086,4 +1118,244 @@ fn a_bunch_is_delivered_once_it_and_every_bunch_before_it_are_acknowledged() {
     run(&mut server, &mut client, &mut t, 2, || false);
     assert!(server.is_delivered(ch, first));
     assert!(server.is_delivered(ch, second));
+}
+
+/// Bunches of `bytes` payload bytes on `channel` with the reliable sequences `seqs`.
+fn waiting_bunches(
+    channel: ChannelIndex,
+    seqs: std::ops::Range<u32>,
+    bytes: usize,
+) -> impl Iterator<Item = WireBunch> {
+    seqs.map(move |seq| {
+        let mut h = header(channel.get());
+        h.reliable = true;
+        h.ch_sequence = Some(seq % 1024);
+        h.ch_name = Some(actor_name());
+        WireBunch::new(h, Bits::from_bytes(&vec![0xAB; bytes], bytes * 8)).unwrap()
+    })
+}
+
+/// L5, G-P8-10 (Phase 8 Task 4): bunches that wait behind a gap on many channels take memory together;
+/// over the limit the connection closes. A bunch without payload is not free either.
+#[test]
+fn a_connection_over_its_receive_budget_is_closed() {
+    const LIMIT: usize = 64 * 1024;
+    for payload in [0, 900] {
+        let t = Instant::now();
+        let mut now = t;
+        let (mut server, mut client) = connected(t);
+        server.set_receive_limit(LIMIT);
+        assert_eq!(server.receive_bytes(), 0);
+        // The first sequence of each channel never comes.
+        let missing = u32::from(CLIENT_FIRST) % 1024 + 1;
+        let mut sent = 0_usize;
+        let mut result = Ok(Vec::new());
+        'channels: for _ in 0..40 {
+            let channel = server.open_actor_channel().unwrap();
+            for bunch in waiting_bunches(channel, missing + 1..missing + 101, payload) {
+                let before = server.receive_bytes();
+                assert!(before <= LIMIT);
+                now += TICK;
+                result = server.on_datagram(&client.packet(&[bunch]), now);
+                sent += 1;
+                if result.is_err() {
+                    break 'channels;
+                }
+                // The server acknowledges what it got: without its packets the client's sequence would run
+                // past the window of packets the server can acknowledge (256), and the later ones are dropped.
+                for d in server.poll_transmit(now) {
+                    client.receive(&d);
+                }
+                // Diagnostic (p8-fix3): what the server did with the bunch when it was not counted.
+                let after = server.receive_bytes();
+                assert!(
+                    after > before + payload,
+                    "it is counted: bunch {sent} on {channel:?} (first missing {missing}), payload {payload}, \
+                     before {before}, after {after}, answer {result:?}"
+                );
+            }
+        }
+        assert!(
+            matches!(result, Err(ConnError::ReceiveBudgetExceeded { bytes }) if bytes > LIMIT),
+            "after {sent} bunches of {payload} bytes: {result:?}"
+        );
+        assert!(sent > 1, "vacuum guard: the first one fits");
+    }
+}
+
+/// A bunch full of one-message bytes is refused by their number; as many as the bound are read.
+#[test]
+fn a_bunch_of_endless_control_messages_closes() {
+    for (count, is_read) in [(512, true), (513, false)] {
+        let t = Instant::now();
+        let (mut server, mut client) = connected(t);
+        let messages = vec![NmtMessage::Join(Join {}); count];
+        let bunch = client.control(&messages, false);
+        let result = server.on_datagram(&client.packet(&[bunch]), t);
+        if is_read {
+            assert_eq!(result.unwrap().len(), count);
+        } else {
+            assert_eq!(result, Err(ConnError::TooManyControlMessages));
+        }
+    }
+}
+
+/// G-Q-64: a control message that does not decode closes the connection, and the error carries
+/// its bits from the index byte to the end of the bunch for the wire log; its `Debug` shows only
+/// their number.
+#[test]
+fn a_control_message_without_codec_is_refused_with_its_bits() {
+    /// `NMT_` index 22 has no codec in the catalog (`ro_protocol::nmt`, `NmtNoCodec`).
+    const NO_CODEC: u8 = 22;
+    const TRAILER: u8 = 0xAB;
+    let t = Instant::now();
+    let (mut server, mut client) = connected(t);
+    let mut w = BitWriter::new();
+    ro_net_ue::encode_nmt(&NmtMessage::Join(Join {}), &mut w).unwrap();
+    let join_bits = w.num_bits();
+    assert_eq!(join_bits, 8, "vacuum guard: the message before it is whole");
+    w.write_bits(u64::from(NO_CODEC), 8);
+    w.write_bits(u64::from(TRAILER), 8);
+    let mut h = header(0);
+    h.reliable = true;
+    h.ch_sequence = Some(client.next_control_seq());
+    h.ch_name = Some(control_name());
+    let bunch = WireBunch::new(h, Bits::from_writer(w)).unwrap();
+    let result = server.on_datagram(&client.packet(&[bunch]), t);
+    let Err(ConnError::ControlDecode { error, message }) = &result else {
+        panic!("refused as a control decode: {result:?}");
+    };
+    assert_eq!(
+        *error,
+        ro_net_ue::NmtError::Decode(ro_protocol::DecodeError::NmtNoCodec { index: NO_CODEC })
+    );
+    assert_eq!(message.bits().len(), 16);
+    assert_eq!(message.bits().as_bytes(), [NO_CODEC, TRAILER]);
+    assert_eq!(
+        format!("{message:?}"),
+        "RefusedControl { bits: 16, .. }",
+        "no bits in the Debug"
+    );
+}
+
+/// What waited is given back when the gap closes and when the channel goes.
+#[test]
+fn the_receive_budget_is_freed_with_the_bunches() {
+    let t = Instant::now();
+    let (mut server, mut client) = connected(t);
+    let missing = u32::from(CLIENT_FIRST) % 1024 + 1;
+    let channel = server.open_actor_channel().unwrap();
+    let mut bunches: Vec<WireBunch> =
+        waiting_bunches(channel, missing..missing + 11, 100).collect();
+    let first = bunches.remove(0);
+    for bunch in bunches {
+        server.on_datagram(&client.packet(&[bunch]), t).unwrap();
+    }
+    assert!(server.receive_bytes() > 1_000);
+    let incoming = server.on_datagram(&client.packet(&[first]), t).unwrap();
+    assert_eq!(incoming.len(), 11, "handed on in order");
+    assert_eq!(server.receive_bytes(), 0);
+}
+
+/// The bunches a test connection refused, in order (G-P8-36).
+#[derive(Default)]
+struct Refused(std::sync::Mutex<Vec<RefusedBunch>>);
+
+impl BunchRefusals for Refused {
+    fn refused(&self, reason: RefusedBunch) {
+        self.0.lock().unwrap().push(reason);
+    }
+}
+
+impl Refused {
+    fn taken(&self) -> Vec<RefusedBunch> {
+        std::mem::take(&mut *self.0.lock().unwrap())
+    }
+}
+
+/// G-P8-36: each bunch the connection drops without closing is counted once, by its reason; an accepted
+/// bunch counts nothing, and the connection goes on.
+#[test]
+fn every_refused_bunch_is_counted_by_its_reason() {
+    let t = Instant::now();
+    let refused = std::sync::Arc::new(Refused::default());
+    let mut server = UeConnection::new(CLIENT_ID, seqs(), t);
+    server.set_refusal_counter(refused.clone());
+    let mut client = Client::new(CLIENT_ID, SERVER_FIRST, CLIENT_FIRST);
+    let hello = client.control(&[netspeed(1)], true);
+    let incoming = server.on_datagram(&client.packet(&[hello]), t).unwrap();
+    assert_eq!(incoming, vec![Incoming::Control(netspeed(1))]);
+    assert!(
+        refused.taken().is_empty(),
+        "an accepted bunch is no refusal"
+    );
+
+    // An actor channel the client tries to open: only the server opens them.
+    let mut open = header(5);
+    open.reliable = true;
+    open.ch_sequence = Some(u32::from(CLIENT_FIRST) % 1024 + 1);
+    open.ch_name = Some(actor_name());
+    let open = WireBunch::new(open, tagged(1, 40)).unwrap();
+    // The engine's static Voice channel, which the game does not use.
+    let voice = WireBunch::new(header(1), tagged(2, 40)).unwrap();
+    // An unreliable bunch on a channel that was never opened.
+    let early = WireBunch::new(header(6), tagged(3, 40)).unwrap();
+    // A middle piece of a partial bunch on the control channel, without its first piece.
+    let mut piece = header(0);
+    piece.partial = true;
+    let piece = WireBunch::new(piece, tagged(4, 64)).unwrap();
+    for bunch in [open, voice, early, piece] {
+        let incoming = server.on_datagram(&client.packet(&[bunch]), t).unwrap();
+        assert!(incoming.is_empty(), "{incoming:?}");
+    }
+    let counted = refused.taken();
+    assert_eq!(
+        counted,
+        [
+            RefusedBunch::ClientOpen,
+            RefusedBunch::StaticChannel,
+            RefusedBunch::BeforeOpen,
+            RefusedBunch::PartialOutOfOrder,
+        ]
+    );
+    // Vacuum guard: every reason was met once.
+    assert_eq!(counted.len(), RefusedBunch::ALL.len());
+
+    // The connection goes on.
+    assert!(!server.is_closed());
+    let next = client.control(&[netspeed(2)], false);
+    let incoming = server.on_datagram(&client.packet(&[next]), t).unwrap();
+    assert_eq!(incoming, vec![Incoming::Control(netspeed(2))]);
+    assert!(refused.taken().is_empty());
+}
+
+/// A bunch that closes the connection is a violation, not a refused bunch: it is not counted here.
+#[test]
+fn a_bunch_that_closes_the_connection_is_not_counted_as_refused() {
+    let t = Instant::now();
+    let refused = std::sync::Arc::new(Refused::default());
+    let (mut server, mut client) = connected(t);
+    server.set_refusal_counter(refused.clone());
+    let far = WireBunch::new(header(40_000), Bits::new()).unwrap();
+    assert_eq!(
+        server.on_datagram(&client.packet(&[far]), t),
+        Err(ConnError::BadChannelIndex(40_000))
+    );
+    assert!(refused.taken().is_empty());
+}
+
+/// The reasons are the `reason` label values of the zone endpoint's counter: distinct, and words of
+/// the code only.
+#[test]
+fn every_refusal_reason_has_its_own_label() {
+    let names: Vec<&str> = RefusedBunch::ALL.iter().map(|r| r.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "client_open",
+            "static_channel",
+            "before_open",
+            "partial_out_of_order"
+        ]
+    );
 }

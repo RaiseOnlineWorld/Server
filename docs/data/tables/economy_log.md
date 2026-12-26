@@ -10,7 +10,7 @@
 | Table status | approved design; the reason codes follow verified client enums, our own ones are guessed |
 | Approval | approved 2026-12-11 (K46, K133) |
 | Extractor | none |
-| Rows | none at install; one row per committed Exchange (D-1) and per gold change |
+| Rows | none at install; one row per committed Exchange (D-1) and per gold change, the gift of a new character included (§10) |
 
 ## 1. Sources
 
@@ -25,7 +25,7 @@
 | Enum | `catalog/enums/rise/item.toml`: `EItemDeleteType` (Inv 0, Bank 1, Equip/Bag 2, None 3) | the **container** an item was deleted from, not a reason; not stored | verified |
 | Table | `item.md`, `character.md`, `item_instance.md` | foreign keys and serial rules (K58) | verified |
 
-The client enums name the reasons the official game uses. The client enums are checked first: item gains use `EGiveItemType` where it names the reason (monster drop, GM command, NPC shop, free shop; Phase 3 enum review, `docs/phase-3/enum-review.md` §2b), item removals `EItemDeleteOperationType`, gold changes `EGoldLossType`. Only a reason no client enum names takes a code of the server enum `ServerEconomyReason` from 1000 (K133). Plan Task 15 checked the candidates against the enums when it created the server enum (`catalog/enums/server/economy.toml`): the test shop is `EGiveItemType::FreeShopReward` (16), so it needs none; a player's drop to the ground and its pick-up were given `GroundDrop` (1000) and `GroundPickUp` (1001), which no row ever carried: the client has no such request (`docs/phase-4/RE.md` Q9-2), so Phase 4 Task 9 removed them and their numbers stay unused. Phase 4 Task 8 adds `BankDeposit` (1002) and `BankWithdrawal` (1003): an item that crosses between a character and its account's bank gets one row from the character's side (a merge or a split one row for the pieces moved, with the serial of the character's stack); gold has the client's own `EGoldLossType::Banka` (3). The item services of Phase 4 Task 11c need no server reason: the item received is `EGiveItemType::CrossExchange` (19), `ChangeItemModule` (25) or `ItemRecoveryModuleRecover` (29), the items given `DeleteOperationItemExchange` (13), the gold `EGoldLossType::CrossExchange` (22) or `ItemRecoveryModule` (24); locking or unlocking an item writes no row, the owner stays. Phase 4 Task 11b adds `ItemUpgraded` (1004): the item an upgrade or a fall back gives. An attempt writes `-1` of the old item and `-n` of every material with `EItemDeleteOperationType::DeleteOperationUpgrade` (9), `+1` of the new item under the **same serial** with `ItemUpgraded`, and its gold with `EGoldLossType::ItemUpgrade` (8); a destroyed item has no `+1` row, and a fall back to the same item neither row. The counterpart kinds are `EconomyCounterpartKind`: Npc 1, Ground 2, Gm 3, TestShop 4, Player 5, Merchant 6. How a stored `reason` is read is the decoding rule in §2.
+The client enums name the reasons the official game uses. The client enums are checked first: item gains use `EGiveItemType` where it names the reason (monster drop, GM command, NPC shop, free shop; Phase 3 enum review, `docs/phase-3/enum-review.md` §2b), item removals `EItemDeleteOperationType`, gold changes `EGoldLossType`. Only a reason no client enum names takes a code of the server enum `ServerEconomyReason` from 1000 (K133). Plan Task 15 checked the candidates against the enums when it created the server enum (`catalog/enums/server/economy.toml`): the test shop is `EGiveItemType::FreeShopReward` (16), so it needs none; a player's drop to the ground and its pick-up were given `GroundDrop` (1000) and `GroundPickUp` (1001), which no row ever carried: the client has no such request (`docs/phase-4/RE.md` Q9-2), so Phase 4 Task 9 removed them and their numbers stay unused. Phase 4 Task 8 adds `BankDeposit` (1002) and `BankWithdrawal` (1003): an item that crosses between a character and its account's bank gets one row from the character's side (a merge or a split one row for the pieces moved, with the serial of the character's stack); gold has the client's own `EGoldLossType::Banka` (3). The item services of Phase 4 Task 11c need no server reason: the item received is `EGiveItemType::CrossExchange` (19), `ChangeItemModule` (25) or `ItemRecoveryModuleRecover` (29), the items given `DeleteOperationItemExchange` (13), the gold `EGoldLossType::CrossExchange` (22) or `ItemRecoveryModule` (24); locking or unlocking an item writes no row, the owner stays. Phase 4 Task 11b adds `ItemUpgraded` (1004): the item an upgrade or a fall back gives. An attempt writes `-1` of the old item and `-n` of every material with `EItemDeleteOperationType::DeleteOperationUpgrade` (9), `+1` of the new item under the **same serial** with `ItemUpgraded`, and its gold with `EGoldLossType::ItemUpgrade` (8); a destroyed item has no `+1` row, and a fall back to the same item neither row. P9-306 adds `NewCharacterGift` (1009): the gold and the items a new character gets at its creation (K284; §10); no `EGiveItemType` or `EGoldLossType` member names them. The counterpart kinds are `EconomyCounterpartKind`: Npc 1, Ground 2, Gm 3, TestShop 4, Player 5, Merchant 6. How a stored `reason` is read is the decoding rule in §2.
 
 ### 1b. Inspiration (HDKO, K40)
 
@@ -82,7 +82,7 @@ none (no source table).
 | Index | `economy_log_character_id_occurred_at_idx` | `(character_id, occurred_at)` | the audit query "what did this character exchange between two times"; also covers the character FK |
 | Index | `economy_log_item_id_idx` | `(item_id)` | covers the item FK (`every_foreign_key_has_a_covering_index`) |
 
-Append-only: the server role gets INSERT and SELECT only, no UPDATE or DELETE. No such role or grant exists yet (gap G-P3-26): until it does, the only writer (`ro-db` `repo::economy_log`) offers an insert and a read and nothing else, and a test scans the production sources for any other statement on the table. The same writer cannot build a row the payload check refuses. No purge in Phase 3; retention is a gap-list row.
+Append-only: the server role gets INSERT and SELECT only, no UPDATE or DELETE. `scripts/db/grants.sql` gives the role exactly that (Phase 8 Task 5, G-P3-26; [database-operations.md](../../tools/database-operations.md)). Besides, the only writer (`ro-db` `repo::economy_log`) offers an insert and a read and nothing else, and a test scans the production sources for any other statement on the table. The same writer cannot build a row the payload check refuses. No purge in Phase 3; retention is a gap-list row.
 
 ## 4. Decisions
 
@@ -130,7 +130,7 @@ No column is added: two members of the server enums say what the existing column
 | Value | Meaning |
 |---|---|
 | `counterpart_kind` 8, `EconomyCounterpartKind::CashShopOrder` | `counterpart_id` is the `cash_shop_order_id` the row paid. Every Cash row of a purchase (`kind` 3) carries it; the order row names the product, the buyer and a gift's recipient |
-| `reason` 1008, `ServerEconomyReason::CashShopGift` | Cash paid for a gift to another account; an own purchase stays 1006. (1007 is `CharacterService`, Phase 4 Task 34) |
+| `reason` 1008, `ServerEconomyReason::CashShopGift` | Cash paid for a gift to another account, and with a **positive** `currency_delta` the same Cash coming back because the recipient refused the gift (Phase 8 Task 12, K223 (2)); an own purchase stays 1006. (1007 is `CharacterService`, Phase 4 Task 34) |
 | `reason` 1030, `ServerEconomyReason::DungeonKey` | the key an entry into a dungeon uses up (Phase 7 Task 10); a key that comes back is a gain with the reason of a reward. (1020 to 1023 are Phase 6's) |
 
 Cash rows written before this change, and the rows of purchases paid with Action Points or gold and of deliveries, keep `counterpart_kind` 7 (`CashShop`) with the product's number.
@@ -148,7 +148,27 @@ No money and no item moves: a paid order that waits changes its owner. It is log
 
 On a Cash row (`kind` 3) the reason 1008 still means "Cash paid for a gift".
 
-## 10. The market and the clans (Phase 6 Task 3; no schema change)
+## The period of the rows (K276 (3), migration game 0455)
+
+The rows are kept `db.economy_log_keep_days` days (default 30). Once a day the server calls
+`game.purge_economy_log(keep_days, batch)`, batch after batch of 10,000 rows, oldest first; the function
+runs with the owner's rights (`SECURITY DEFINER`), refuses a period under one day and a batch outside 1 to
+100,000, and is the only way the server role removes a row (`scripts/db/grants.sql`, `server_calls`).
+
+## 10. The gift of a new character (P9-306, K284)
+
+No column is added. The creation of a character writes the rows of its gift in its own transaction (`ro-db` `repo::character`, `create`; the memory repository the same), so gold that leaves a new character has a logged source.
+
+| Row | Values |
+|---|---|
+| gold | `kind` 2, `gold_delta` = the start gold (`content.character_new_value.gold`); no row for 0 gold |
+| item | one per start item (`content.character_new_item`): `kind` 1, its new serial, item id and `amount` (positive) |
+| both | `reason` 1009 (`ServerEconomyReason::NewCharacterGift`), `occurred_at` = the character's `created_at`, no counterpart (the server gives it) |
+| order | the gold row first, then the items in the order of the start template |
+
+The reason comes with the start grant (`StartGrant::gift_reason`), which the content's start template sets; a grant without a reason (characters that tests make to test something else) writes no row. Loyalty, Action Points and the account's bank money of its first character are no carried gold and no item, so the gift writes no row for them.
+
+## 11. The market and the clans (Phase 6 Task 3; no schema change)
 
 New members of the server enums (`catalog/enums/server/economy.toml`). `amount` and `gold_delta` stay what they are, changes of what a character **carries**: goods on sale and in the My Orders box are not carried, as pieces in the bank are not.
 

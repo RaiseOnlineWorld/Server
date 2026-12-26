@@ -153,6 +153,7 @@ fn snapshot(row: &CharacterRow, version: i32) -> CharacterSnapshot {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -167,6 +168,7 @@ fn config(deadline_s: u64, retry_ms: u64) -> PersistConfig {
         drain_deadline_s: NonZeroU64::new(deadline_s).unwrap(),
         max_contended_attempts: NonZeroU32::new(3).unwrap(),
         save_interval_s: NonZeroU64::new(60).unwrap(),
+        save_limit_s: PersistConfig::default().save_limit_s,
     }
 }
 
@@ -203,6 +205,7 @@ async fn final_save_and_coalesced_snapshots_reach_postgres() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         ..snapshot(&row, 3)
     };
     let (done, committed) = oneshot::channel();
@@ -256,6 +259,7 @@ async fn snapshot_the_table_refuses_is_dropped_not_retried() {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                hides_equipment_info: None,
                 ..snapshot(&row, 1)
             },
             done,
@@ -325,6 +329,7 @@ async fn unreachable_server_is_retried_until_the_drain_deadline() {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                hides_equipment_info: None,
                 points: None,
                 quests: ro_db::QuestSave::default(),
                 settled_rewards: Vec::new(),

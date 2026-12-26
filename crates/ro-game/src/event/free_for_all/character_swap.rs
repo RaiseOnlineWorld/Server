@@ -241,6 +241,8 @@ fn row_of(own: &Player, character: &PreparedCharacter, identity: &ClassStart) ->
         created_at: jiff::Timestamp::UNIX_EPOCH,
         // A room character chooses no place to come back to.
         resurrection_gate_name: None,
+        // The player's own word on its equipment goes with it into the room.
+        hides_equipment_info: own.equipment_info.is_hidden(),
     }
 }
 

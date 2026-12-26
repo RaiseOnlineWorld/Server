@@ -25,6 +25,9 @@
 //! the buyer pays and the recipient's account gets in its box, bought as one or given away while it
 //! waits in the buyer's own ([`order_routes`]). `docs/phase-4/shop-reference.md` compares the windows
 //! with the official shop's.
+//!
+//! **Support tickets** (K301 (3), K308 (6)): the client's ticket window is a page like this one, with the same
+//! session; its pages are served beside the shop at a configured place ([`tickets`], [`ShopState::with_tickets`]).
 
 mod answer;
 pub mod assets;
@@ -39,11 +42,15 @@ pub mod page;
 mod pages;
 mod script;
 pub mod texts;
+mod tickets;
 mod windows;
 
+use std::net::IpAddr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, Instant};
 
 use axum::Router;
+use axum::body::Bytes;
 use axum::extract::{Request, State};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware::Next;
@@ -52,9 +59,11 @@ use rand::CryptoRng;
 use ro_content::Content;
 use ro_util::Clock;
 use ro_util::credential::SessionKey;
+use ro_util::source_limit::SourceRate;
 use tower::ServiceExt as _;
 
-use crate::places::ConnectionSlot;
+use crate::config::LoginLimits;
+use crate::places::{ConnectionSlot, count_refused};
 
 pub use assets::ShopAssets;
 pub use cart_routes::GIFT_MESSAGE_CHARS;
@@ -62,12 +71,20 @@ pub use gateway::{
     OrderGift, ShopFailure, ShopFuture, ShopGateway, ShopOrder, ShopSession, ShopWallet,
 };
 pub use pages::MAX_PAGE_TOKENS;
+pub use tickets::{DEFAULT_TICKET_PATH, TICKET_BODY_LIMIT_BYTES, TicketPlace, TicketPlaceError};
 
 /// The host name the client's shop URL names (`re-premium.md` B9).
 pub const DEFAULT_SHOP_HOST: &str = "shop.riseonlineworld.com";
 
+/// The page's styles, the official ones and ours: a file of their own, so that a page costs a slow
+/// reader's connection only what differs from page to page (G-P4-99).
+const STYLESHEET_PATH: &str = "/shop.css";
+
 /// Random bytes of a page token.
 const PAGE_TOKEN_BYTES: usize = 16;
+
+/// The window of [`LoginLimits::forged_sessions`]. Ten seconds, guessed.
+const FORGED_WINDOW: Duration = Duration::from_secs(10);
 
 /// The shop's shared state.
 pub struct ShopState {
@@ -75,11 +92,17 @@ pub struct ShopState {
     gateway: Arc<dyn ShopGateway>,
     content: Arc<Content>,
     assets: ShopAssets,
+    /// [`STYLESHEET_PATH`].
+    stylesheet: Bytes,
     rng: Mutex<Box<dyn CryptoRng + Send>>,
     pages: Mutex<pages::Pages>,
     carts: Mutex<cart::Carts>,
     calls: Arc<calls::CallLimit>,
+    /// The pages of each address that named no live session ([`ShopState::open_for`]).
+    forged: Mutex<SourceRate>,
     clock: Arc<dyn Clock>,
+    /// The support ticket pages, when they are served ([`ShopState::with_tickets`]).
+    tickets: Option<tickets::ShopTickets>,
 }
 
 impl std::fmt::Debug for ShopState {
@@ -93,6 +116,11 @@ impl std::fmt::Debug for ShopState {
 
 fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn forged_sessions(limits: &LoginLimits, now: Instant) -> SourceRate {
+    let sources = limits.sources.clone();
+    SourceRate::new(limits.forged_sessions, FORGED_WINDOW, sources, now)
 }
 
 impl ShopState {
@@ -111,19 +139,104 @@ impl ShopState {
             host,
             gateway,
             content,
+            stylesheet: Bytes::from(format!(
+                "{}\n{}",
+                if assets.styles().is_empty() {
+                    script::FALLBACK_STYLES
+                } else {
+                    assets.styles()
+                },
+                script::OWN_STYLES
+            )),
             assets,
             rng: Mutex::new(rng),
             pages: Mutex::new(pages::Pages::default()),
             carts: Mutex::new(cart::Carts::default()),
             calls: Arc::new(calls::CallLimit::default()),
+            forged: Mutex::new(forged_sessions(&LoginLimits::default(), clock.now())),
             clock,
+            tickets: None,
         }
     }
 
-    /// Whether a request's `Host` header names the shop (a port is ignored, case too).
+    /// The shop that also serves the support ticket pages at `place`, on `store` (K308 (6)).
+    #[must_use]
+    pub fn with_tickets(
+        mut self,
+        place: TicketPlace,
+        store: Arc<dyn crate::support::TicketStore>,
+    ) -> Self {
+        self.tickets = Some(tickets::ShopTickets::new(place, store));
+        self
+    }
+
+    /// The shop with the limits per address of `limits` instead of the default ones.
+    #[must_use]
+    pub fn with_limits(mut self, limits: &LoginLimits) -> Self {
+        self.forged = Mutex::new(forged_sessions(limits, self.clock.now()));
+        self
+    }
+
+    /// The live session a page names. World is asked through a queue it shares with every login, and
+    /// anybody can invent a key: an address that named too many sessions that do not exist is not asked
+    /// for any more until its window ends.
+    async fn open_for(
+        &self,
+        peer: Option<IpAddr>,
+        key: &SessionKey,
+        user_id: i64,
+    ) -> Result<ShopSession, ShopFailure> {
+        let is_held_back =
+            peer.is_some_and(|peer| !locked(&self.forged).is_within(peer, self.clock.now()));
+        if is_held_back {
+            count_refused("shop_sessions");
+            return Err(ShopFailure::TooManyCalls);
+        }
+        let opened = self.open_session(key, user_id, peer).await;
+        if let (Err(ShopFailure::SessionRejected), Some(peer)) = (&opened, peer) {
+            locked(&self.forged).admit(peer, self.clock.now());
+        }
+        opened
+    }
+
+    /// The gateway's check of a session, with the request's address when the listener gave it: World
+    /// answers the session of a GM only at the address of the GM's login, and a request from elsewhere ends
+    /// it (K309 (6), [`ShopGateway::open_from`]).
+    async fn open_session(
+        &self,
+        key: &SessionKey,
+        user_id: i64,
+        peer: Option<IpAddr>,
+    ) -> Result<ShopSession, ShopFailure> {
+        match peer {
+            Some(from) => self.gateway.open_from(key, user_id, from).await,
+            None => self.gateway.open(key, user_id).await,
+        }
+    }
+
+    /// Whether a request's `Host` header names the shop, or the host of its support ticket pages (a port
+    /// is ignored, case too).
     pub fn serves(&self, host: Option<&str>) -> bool {
+        self.is_shop_host(host)
+            || self
+                .tickets
+                .as_ref()
+                .is_some_and(|tickets| tickets.place.is_host(host))
+    }
+
+    /// Whether `host` is the shop's own (a port is ignored, case too).
+    fn is_shop_host(&self, host: Option<&str>) -> bool {
         host.and_then(|h| h.split(':').next())
             .is_some_and(|name| name.eq_ignore_ascii_case(&self.host))
+    }
+
+    /// Whether a request for `path` on `host` goes to the support ticket pages: one for their place, and on
+    /// a host of their own every one, so that the shop is not served there.
+    fn is_ticket_request(&self, host: Option<&str>, path: &str) -> bool {
+        self.tickets.as_ref().is_some_and(|tickets| {
+            tickets.place.serves(host, path)
+                || (tickets.place.is_host(host) && !self.is_shop_host(host))
+        })
     }
 
     /// The page token of `session`: the one it has (one per session, so no session can push out
@@ -152,8 +265,9 @@ impl ShopState {
 /// and its connection closed. The connections themselves have places apart from the login's
 /// ([`by_host`]) and end when the client does not read (`serve.rs`).
 /// Every answer carries [`protective_headers`].
+/// With support ticket pages ([`ShopState::with_tickets`]) a request for their place goes to them instead.
 pub fn router(state: Arc<ShopState>) -> Router {
-    handlers::routes()
+    let shop = handlers::routes()
         .merge(cart_routes::routes())
         .merge(order_routes::routes())
         .layer(axum::extract::DefaultBodyLimit::max(
@@ -161,7 +275,29 @@ pub fn router(state: Arc<ShopState>) -> Router {
         ))
         .layer(axum::middleware::from_fn(crate::router::request_timeout))
         .layer(axum::middleware::from_fn(protective_headers))
-        .with_state(state)
+        .with_state(Arc::clone(&state));
+    let Some(ticket_pages) = tickets::router(&state) else {
+        return shop;
+    };
+    // A fallback runs for every request, whatever routes the two routers have.
+    Router::new().fallback(move |request: Request| {
+        let host = request
+            .headers()
+            .get(header::HOST)
+            .and_then(|value| value.to_str().ok());
+        let is_ticket = state.is_ticket_request(host, request.uri().path());
+        let target = if is_ticket {
+            ticket_pages.clone()
+        } else {
+            shop.clone()
+        };
+        async move {
+            match target.oneshot(request).await {
+                Ok(response) => response,
+                Err(never) => match never {},
+            }
+        }
+    })
 }
 
 /// The headers of every shop answer (review M-2): the page holds a page token, so it is never
@@ -189,6 +325,22 @@ async fn protective_headers(request: Request, next: Next) -> Response {
 /// The answer of a call the shop has no place for (our own text, `guessed`).
 const BUSY_TEXT: &str = "The shop is busy. Nothing was bought. Try again in a moment.";
 
+/// The answer to a request for `path` the shop has no place for: 503, and the connection ends. Nothing
+/// was asked, and a call of the page's script can read that (N-3, G-P4-98).
+pub(crate) fn busy(lang: texts::Lang, path: &str) -> Response {
+    let mut busy = if path.starts_with("/ajax/") {
+        // Refused before anything was asked: the page's script must read that (N-3).
+        let mut refusal = handlers::refusal_json(lang, BUSY_TEXT);
+        *refusal.status_mut() = StatusCode::SERVICE_UNAVAILABLE;
+        refusal
+    } else {
+        refuse(StatusCode::SERVICE_UNAVAILABLE, "the shop is busy")
+    };
+    busy.headers_mut()
+        .insert(header::CONNECTION, HeaderValue::from_static("close"));
+    busy
+}
+
 /// Middleware of the login router: a request whose `Host` names the shop goes to `shop`. Its
 /// connection first moves to the shop's own places; without a free one the answer is 503 and the
 /// connection ends (area review C-1).
@@ -203,20 +355,18 @@ pub async fn by_host(
         .and_then(|value| value.to_str().ok());
     if state.serves(host) {
         let slot = request.extensions().get::<Arc<ConnectionSlot>>();
-        if slot.is_some_and(|slot| !slot.move_to_shop()) {
-            tracing::warn!("web shop connection limit reached, request refused");
-            let mut busy = if request.uri().path().starts_with("/ajax/") {
-                // Refused before anything was asked: the page's script must read that (N-3).
-                let mut refusal =
-                    handlers::refusal_json(texts::Lang::of_call(request.headers()), BUSY_TEXT);
-                *refusal.status_mut() = StatusCode::SERVICE_UNAVAILABLE;
-                refusal
-            } else {
-                refuse(StatusCode::SERVICE_UNAVAILABLE, "the shop is busy")
-            };
-            busy.headers_mut()
-                .insert(header::CONNECTION, HeaderValue::from_static("close"));
-            return busy;
+        if let Some(Err(no_place)) = slot.map(|slot| slot.move_to_shop(state.clock.now())) {
+            if let Some(refused_since_last_line) = no_place.log {
+                tracing::warn!(
+                    limit = no_place.limit,
+                    refused_since_last_line,
+                    "web shop connection limit reached, request refused"
+                );
+            }
+            return busy(
+                texts::Lang::of_call(request.headers()),
+                request.uri().path(),
+            );
         }
         match shop.oneshot(request).await {
             Ok(response) => response,

@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.cash_shop_order_id, p.name AS product, o.price, o.currency,\n                      (extract(epoch FROM o.ordered_at) * 1000000)::bigint AS \"ordered_micros!\",\n                      o.delivered_at IS NOT NULL AS \"is_delivered!\",\n                      o.refused_at IS NOT NULL AS \"is_refused!\",\n                      o.recipient_account_id, o.gift_message,\n                      buyer.name AS buyer, recipient.name AS \"recipient?\"\n               FROM game.cash_shop_order o\n               JOIN content.cash_shop_product p USING (cash_shop_product_id)\n               JOIN game.character buyer ON buyer.character_id = o.character_id\n               LEFT JOIN game.character recipient\n                   ON recipient.character_id = o.recipient_character_id\n               WHERE (o.recipient_account_id = $1\n                      OR (o.account_id = $1 AND NOT $2::boolean))\n                 AND (NOT $2::boolean OR (o.delivered_at IS NULL AND o.refused_at IS NULL))\n               ORDER BY o.ordered_at DESC, o.cash_shop_order_id DESC LIMIT $3 OFFSET $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cash_shop_order_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order",
+            "name": "cash_shop_order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "product",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "price",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order",
+            "name": "price"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "currency",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "ordered_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "is_delivered!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "is_refused!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "recipient_account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order",
+            "name": "recipient_account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "gift_message",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order",
+            "name": "gift_message"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "buyer",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "recipient?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "50c5405ff5f4873bc40772bf33282a5b91b67c4a8cc917a20f78758510190093"
+}

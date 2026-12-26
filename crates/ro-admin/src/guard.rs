@@ -38,6 +38,63 @@ impl fmt::Debug for AdminConfig {
     }
 }
 
+/// Settings of the read-only metrics listener ([`crate::spawn_metrics`]).
+#[derive(Clone)]
+pub struct MetricsConfig {
+    /// Address to listen on; loopback only. Port 0 picks a free port (tests).
+    pub bind: SocketAddr,
+    /// Its bearer token, asked of every peer; never the admin token.
+    pub token: String,
+}
+
+impl fmt::Debug for MetricsConfig {
+    // The token never appears in Debug output (R-SEC-1).
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("MetricsConfig")
+            .field("bind", &self.bind)
+            .field("token", &"<redacted>")
+            .finish()
+    }
+}
+
+impl MetricsConfig {
+    /// The guard's settings: loopback peers only, with the token.
+    pub(crate) fn guarded(self) -> Result<AdminConfig, AdminError> {
+        if !normalize_ip(self.bind.ip()).is_loopback() || self.token.trim().is_empty() {
+            return Err(AdminError::UnsafeMetrics);
+        }
+        Ok(AdminConfig {
+            bind: self.bind,
+            token: Some(self.token),
+            allowed_cidrs: Vec::new(),
+        })
+    }
+}
+
+/// The rule of the metrics listener: everything [`check_request`] asks, and the token of a loopback
+/// peer too.
+pub(crate) fn check_metrics_request(
+    peer: IpAddr,
+    headers: &HeaderMap,
+    uri_authority: Option<&str>,
+    cfg: &AdminConfig,
+) -> Result<(), Denial> {
+    check_request(peer, headers, uri_authority, cfg)?;
+    if has_token(headers, cfg) {
+        Ok(())
+    } else {
+        Err(Denial::Unauthorized)
+    }
+}
+
+/// Whether the request bears the configured token (compared in constant time).
+fn has_token(headers: &HeaderMap, cfg: &AdminConfig) -> bool {
+    match (cfg.effective_token(), bearer_token(headers)) {
+        (Some(expected), Some(given)) => tokens_equal(expected, given),
+        _ => false,
+    }
+}
+
 /// Rewrites an IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) to plain IPv4.
 pub(crate) fn normalize_ip(ip: IpAddr) -> IpAddr {
     match ip {
@@ -153,10 +210,7 @@ pub fn check_request(
         .allowed_cidrs
         .iter()
         .any(|n| normalize_cidr(*n).contains(&peer));
-    let token_ok = match (cfg.effective_token(), bearer_token(headers)) {
-        (Some(expected), Some(given)) => tokens_equal(expected, given),
-        _ => false,
-    };
+    let token_ok = has_token(headers, cfg);
     if in_cidr & token_ok {
         Ok(())
     } else {

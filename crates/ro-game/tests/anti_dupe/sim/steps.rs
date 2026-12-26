@@ -254,10 +254,16 @@ impl AntiDupeSim {
             player_entry.bank_money = Gold(entry.bank_money);
             player_entry.seal_password = entry.seal_password;
             // What the entry of a connected player reads besides (`zone::tcp_session::enter`, Phase 5):
-            // the quest rows, the premiums, the unlocked skills and the wheel's wait.
+            // the quest rows, the premiums, the unlocked skills and the wheel's wait, and the registered
+            // mounts, pets and emotes (Phase 4 Task 13, `PlayerEntry::animals`).
             player_entry.quests = entry.quests;
+            player_entry.animals = entry.animals;
             let now_s = self.clock.unix_millis() / 1000;
-            player_entry.premiums = ro_game::premium::Premiums::from_stored(&entry.premiums, now_s);
+            player_entry.premiums = ro_game::premium::Premiums::from_stored(
+                &entry.premiums,
+                now_s,
+                ro_game::server_number::ServerNumber::DEVELOPMENT,
+            );
             let mut player = Player::from_row(&entry.row, player_entry, &self.content).unwrap();
             player.skill_unlocks =
                 ro_game::quest::unlocks::SkillUnlocks::from_stored(&entry.unlocked_skills);

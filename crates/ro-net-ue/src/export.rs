@@ -327,18 +327,6 @@ impl<'a> PackageMapContext<'a> {
         &self.occurrences
     }
 
-    /// A position for [`RepContext::rollback`].
-    pub fn mark(&self) -> usize {
-        self.occurrences.len()
-    }
-
-    /// Forgets the references recorded after `mark`.
-    pub fn rollback(&mut self, mark: usize) {
-        self.occurrences.truncate(mark);
-        let occurrences = &self.occurrences;
-        self.references.retain(|guid| occurrences.contains(guid));
-    }
-
     fn record(&mut self, guid: NetGuid) {
         self.occurrences.push(guid);
         if !self.references.contains(&guid) {
@@ -374,12 +362,16 @@ impl RepContext for PackageMapContext<'_> {
         self.reference(NetGuid(object.net_guid), field)
     }
 
+    /// The number of references recorded so far, repeats included.
     fn mark(&self) -> usize {
-        PackageMapContext::mark(self)
+        self.occurrences.len()
     }
 
+    /// Forgets the references recorded after `mark`, and every first reference only they made.
     fn rollback(&mut self, mark: usize) {
-        PackageMapContext::rollback(self, mark);
+        self.occurrences.truncate(mark);
+        let occurrences = &self.occurrences;
+        self.references.retain(|guid| occurrences.contains(guid));
     }
 
     fn object_read(&mut self, object: &ObjectRef, _field: &'static str) -> Result<(), DecodeError> {

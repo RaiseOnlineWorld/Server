@@ -112,6 +112,7 @@ async fn join_opens_the_player_and_world_channels_in_the_official_order() {
     assert_eq!(h.client.flush_dropped, 0);
 }
 
+// covers: rpc:MMOPlayerController_C.ServerCheckClientPossession
 // covers: rpc:MMOPlayerController_C.ServerCheckClientPossessionReliable
 // covers: rpc:MMOPlayerController_C.ClientRetryClientRestart
 // covers: rpc:MMOPlayerController_C.ServerAcknowledgePossession
@@ -135,6 +136,17 @@ async fn possession_check_is_answered_until_acknowledged() {
     let retry = decode::<pc::ClientRetryClientRestartParams>(&replies[0].2);
     assert_eq!(retry.new_pawn.unwrap().net_guid, pawn_guid);
 
+    // The engine's own check, unreliable and paced by the client, gets the same answer: a slow join
+    // recovers by it. Both in one tick get one.
+    let own = || call(&pc::ServerCheckClientPossessionParams {}, pc_class());
+    for checks in [vec![own()], vec![own(), check(), own()]] {
+        let mark = h.mark();
+        h.pc_call(&checks);
+        let replies = h.rpcs_since(mark);
+        assert_eq!(replies.len(), 1, "{replies:?}");
+        assert_eq!(replies[0].1, "ClientRetryClientRestart");
+    }
+
     // A second check before the acknowledgement is answered again.
     let mark = h.mark();
     h.pc_call(&[check()]);
@@ -147,7 +159,7 @@ async fn possession_check_is_answered_until_acknowledged() {
         pc_class(),
     );
     let mark = h.mark();
-    h.pc_call(&[ack, check()]);
+    h.pc_call(&[ack, check(), own()]);
     assert!(
         h.rpcs_since(mark).is_empty(),
         "no retry after the acknowledgement"
@@ -171,10 +183,11 @@ async fn verify_view_target_gets_the_pawn_as_view_target() {
 
 // covers: rpc:MMOPlayerController_C.ServerSetSpectatorLocation
 #[tokio::test]
-async fn spectator_location_is_accepted_without_an_answer() {
-    // The Phase 1 stub (K112 matrix row owned by Phase 2): the call decodes, nothing is sent, the
-    // link stays open and the next call is answered as usual. Whether the engine answers a
-    // spectator update is not verified (gap list G-P2-27).
+async fn spectator_location_gets_no_answer_and_the_link_stays() {
+    // An `expected` refusal since Phase 8 Task 15 (K363): the official server answers nothing
+    // (docs/phase-8/refusals.md), so nothing is sent, the link stays open and the next call is
+    // answered as usual. The count and the absent violation: `ro-game::refusals`
+    // `the_spectator_location_of_every_login_is_expected_and_counted`.
     let mut h = Harness::new().await;
     h.join();
     let mark = h.mark();
@@ -265,11 +278,39 @@ async fn authorize_enter_game_sends_0x31_once() {
     let syncs = tcp.iter().filter(|m| is_sync(m)).count();
     assert_eq!(syncs, 1, "one 0x31 after AuthorizeEnterGame: {tcp:?}");
 
-    // A repeat is not answered again, on either connection.
+    // A repeat is not answered again, on either connection, and is a Low violation (G-Q-45). It is the
+    // player's first unexpected message, so its line is its own and not folded into a "violations
+    // repeated" count (one line a period for each player and kind, G-P8-34).
+    h.clock.advance(Duration::from_secs(1));
+    let (logs, _logs) = capture_logs();
     let mark = h.mark();
     h.pc_call(&[call(&pc::AuthorizeEnterGameParams {}, pc_class())]);
     assert!(h.rpcs_since(mark).is_empty(), "no second UDP answer");
     assert!(h.tcp.drain().await.is_empty(), "no second 0x31");
+    let text = logs.text();
+    let repeated: Vec<&str> = text
+        .lines()
+        .filter(|l| l.contains("AuthorizeEnterGame repeated"))
+        .collect();
+    assert_eq!(repeated.len(), 1, "{text}");
+    assert!(
+        repeated[0].contains("kind=\"unexpected_message\"")
+            && repeated[0].contains("severity=\"low\""),
+        "{text}"
+    );
+}
+
+/// A thread-local subscriber that captures every line; the harness ticks the instance on the test's
+/// thread.
+fn capture_logs() -> (Captured, tracing::subscriber::DefaultGuard) {
+    let captured = Captured::default();
+    let writer = captured.clone();
+    let subscriber = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::TRACE)
+        .with_ansi(false)
+        .with_writer(move || writer.clone())
+        .finish();
+    (captured, tracing::subscriber::set_default(subscriber))
 }
 
 /// U5 (`docs/phase-9/re-u4-u7-rpc-answer-sides.md`, corrected by RE b7c09dcca): `ClinetGameEventEnter` is answered with
@@ -382,5 +423,60 @@ async fn anticheat_and_sequential_details_are_never_sent() {
     assert!(names.contains(&"Client_UpdateServerTime"), "{names:?}");
     for never in ["AntiCheatMessageToClient", "Client_UpdateSequentialDetails"] {
         assert!(!names.contains(&never), "{never} was sent");
+    }
+}
+
+/// K276 (1): the calls of the engine's own player controller that Rise does not use (camera, map
+/// change, textures, sound, voice mute, session) stay out. A join and three seconds of ticks send none
+/// of them. The list is the catalog's own (`never_sent` with K276), so a row added there is checked here.
+// covers: rpc:MMOPlayerController_C.BeginClientSetSpectatorCamera
+// covers: rpc:MMOPlayerController_C.ClientAckTimeDilation
+// covers: rpc:MMOPlayerController_C.ClientAddTextureStreamingLoc
+// covers: rpc:MMOPlayerController_C.ClientCancelPendingMapChange
+// covers: rpc:MMOPlayerController_C.ClientClearCameraLensEffects
+// covers: rpc:MMOPlayerController_C.ClientCommitMapChange
+// covers: rpc:MMOPlayerController_C.ClientEndOnlineSession
+// covers: rpc:MMOPlayerController_C.ClientForceGarbageCollection
+// covers: rpc:MMOPlayerController_C.ClientGotoState rpc:MMOPlayerController_C.ClientIgnoreLookInput
+// covers: rpc:MMOPlayerController_C.ClientIgnoreMoveInput rpc:MMOPlayerController_C.ClientMutePlayer
+// covers: rpc:MMOPlayerController_C.ClientPlayForceFeedback_Internal
+// covers: rpc:MMOPlayerController_C.ClientPlaySound rpc:MMOPlayerController_C.ClientPlaySoundAtLocation
+// covers: rpc:MMOPlayerController_C.ClientPrepareMapChange
+// covers: rpc:MMOPlayerController_C.ClientPrestreamTextures rpc:MMOPlayerController_C.ClientRepObjRef
+// covers: rpc:MMOPlayerController_C.ClientReset rpc:MMOPlayerController_C.ClientSetBlockOnAsyncLoading
+// covers: rpc:MMOPlayerController_C.ClientSetCameraFade
+// covers: rpc:MMOPlayerController_C.ClientSetCinematicMode
+// covers: rpc:MMOPlayerController_C.ClientSetForceMipLevelsToBeResident
+// covers: rpc:MMOPlayerController_C.ClientSetSpectatorWaiting
+// covers: rpc:MMOPlayerController_C.ClientSetupNetworkPhysicsTimestamp
+// covers: rpc:MMOPlayerController_C.ClientSpawnCameraLensEffect
+// covers: rpc:MMOPlayerController_C.ClientSpawnGenericCameraLensEffect
+// covers: rpc:MMOPlayerController_C.ClientStartCameraShake
+// covers: rpc:MMOPlayerController_C.ClientStartOnlineSession
+// covers: rpc:MMOPlayerController_C.ClientStopCameraShake
+// covers: rpc:MMOPlayerController_C.ClientStopForceFeedback
+// covers: rpc:MMOPlayerController_C.ClientTravelInternal rpc:MMOPlayerController_C.ClientUnmutePlayer
+// covers: rpc:MMOPlayerController_C.ClientUnmutePlayers
+#[tokio::test]
+async fn the_engine_calls_rise_does_not_use_are_never_sent() {
+    let unused: Vec<&str> = ro_protocol::refusal::never_sent()
+        .iter()
+        .filter(|row| row.decision == "K276")
+        .filter_map(|row| row.record.strip_prefix("rpc:MMOPlayerController_C."))
+        .collect();
+    // Vacuum guard: the 34 rows that `docs/phase-8/refusals.md` (Task 14) marks "after Q3".
+    assert_eq!(unused.len(), 34, "{unused:?}");
+    let mut h = Harness::new().await;
+    h.join();
+    for _ in 0..90 {
+        h.clock
+            .advance(Duration::from_millis(1000 / u64::from(TICK_HZ)));
+        h.tick();
+    }
+    let names: Vec<&str> = h.rpcs_since(0).iter().map(|r| r.1).collect();
+    // Vacuum guard: the controller's own calls of the join were seen.
+    assert!(names.contains(&"ClientRestart"), "{names:?}");
+    for name in unused {
+        assert!(!names.contains(&name), "{name} was sent");
     }
 }

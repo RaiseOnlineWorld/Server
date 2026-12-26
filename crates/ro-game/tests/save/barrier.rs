@@ -509,25 +509,24 @@ async fn failed_join_sends_no_final_save_but_still_releases_the_barrier() {
     let recorder = metrics_exporter_prometheus::PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
     let _metrics = metrics::set_default_local_recorder(&recorder);
-    let f = fixture(common::content());
+    let content = common::content_builder(common::dorion())
+        .item(item(POTION, 1, 2))
+        .build()
+        .unwrap();
+    let f = fixture(content);
     let (persist, mut jobs) = PersistHandle::unattached(NonZeroUsize::new(8).unwrap());
     let (mut instance, tx) = f.instance(persist).await;
-    // The character holds a start item the content does not know: the instance cannot build its
-    // player, so the join fails inside the instance.
-    let start = StartGrant {
-        items: vec![StartItem {
-            serial: 7003,
-            item_id: UNKNOWN_ITEM,
-            container: INVENTORY,
-            slot_number: 0,
-            amount: 1,
-            duration: 0,
-            item_flag: 0,
-            expiration_hours: None,
-        }],
-        ..StartGrant::default()
-    };
-    let (account, character) = f.account_with("Ali", start).await;
+    // The character is of a class the content has no coefficient for: the instance cannot build its
+    // player, so the join fails inside the instance (a bad stored container is refused at creation now).
+    let account = f.accounts.create("Ali", &hash()).await.unwrap();
+    let character = f
+        .character_of(
+            &account,
+            "Ali_hero",
+            StartGrant::default(),
+            NO_COEFFICIENT_CLASS,
+        )
+        .await;
     let first = f.session(&account).await;
     let admission = f.admit(&account, &first, character).await;
 

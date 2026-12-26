@@ -9,7 +9,6 @@
 
 use std::time::Instant;
 
-use ro_net_tcp::Framing;
 use ro_protocol::enums::{EDungeonDifficulty, ETradeType, MmoESystemMessageType};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::mmo_player_state_c as ps;
@@ -18,7 +17,7 @@ use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::structs::ClientEventsStatus;
 use ro_protocol::tcp::{EventNotify, EventScoreUpdate};
 use ro_protocol::text::Utf8String;
-use ro_protocol::{FString, TcpMessage, constants};
+use ro_protocol::{FString, TcpMessage};
 use ro_util::ZoneId;
 
 use super::message::{Announcement, StatusLine};
@@ -30,20 +29,6 @@ use crate::world::event::status::wire_event_id;
 /// `TeamNotifierWithWidget.MsgType`, a free style name of the client's widget; none (`guessed`: which names
 /// it knows is seen in the game).
 const NO_STYLE: &str = "";
-
-const FRAMING_NOTIFY: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_EVENT_NOTIFY);
-const FRAMING_SQUAD: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_SQUAD_GAME_SIGNAL);
-const FRAMING_SCORE: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_EVENT_SCORE_UPDATE);
-
-/// The catalog frame kind (K94 P3) of a TCP record of an event; `None` for any other message.
-pub(crate) fn framing(msg: &TcpMessage) -> Option<Framing> {
-    match msg {
-        TcpMessage::EventNotify(_) => Some(FRAMING_NOTIFY),
-        TcpMessage::EventScoreUpdate(_) => Some(FRAMING_SCORE),
-        TcpMessage::SquadGameSignal(_) => Some(FRAMING_SQUAD),
-        _ => None,
-    }
-}
 
 /// One record of an event on a player's UDP session.
 #[derive(Debug, Clone, PartialEq)]

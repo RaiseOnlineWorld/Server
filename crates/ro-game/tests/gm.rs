@@ -6,7 +6,13 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[path = "gm/claim.rs"]
+mod claim;
+#[path = "gm/client_report.rs"]
+mod client_report;
 mod common;
+#[path = "gm/not_offered.rs"]
+mod not_offered;
 #[path = "common/remote.rs"]
 mod remote;
 #[path = "common/ue_client.rs"]
@@ -95,13 +101,15 @@ fn component() -> &'static ro_protocol::tables::ClassInfo {
     &udp::SOCIAL_SYSTEM_COMPONENT_C
 }
 
-/// A GM notice is never a TCP message (the s2c 0x27/0x27 chat line was never seen officially).
+/// A GM notice is never a TCP message: neither GM line of s2c 0x27 (0x27 and 0x28) was ever seen
+/// officially, and the notice is the clan-socket banner (K136, `never_sent`).
 fn assert_no_gm_message(msgs: Vec<TcpMessage>, who: &str) {
     assert!(
-        !msgs
-            .iter()
-            .any(|m| matches!(m, TcpMessage::ChatGmMessage27(_))),
-        "a GM notice as TCP 0x27/0x27 for {who}"
+        !msgs.iter().any(|m| matches!(
+            m,
+            TcpMessage::ChatGmMessage27(_) | TcpMessage::ChatGmMessage28(_)
+        )),
+        "a GM notice as TCP 0x27/0x27 or 0x27/0x28 for {who}"
     );
 }
 
@@ -651,10 +659,50 @@ async fn a_gm_placement_of_a_player_killed_in_the_same_pass_is_refused() {
     assert_eq!(position(&h, id), start, "the corpse stays");
 }
 
+/// Phase 8 Task 12: a warning line of the server reaches the chat of one player whose client is in the
+/// world, and says so when it is not there yet or gone.
+#[tokio::test]
+async fn a_warning_line_reaches_one_player_in_the_world() {
+    const TEXT: &str = "WARNING: a line of the server";
+    let (mut h, _) = gm_harness(Authority::AuthorityPlayer).await;
+    let mut entering = h.zone_login("Olu", VIEWER + Vec3::X * 500.0).await;
+    drain(&mut entering.tcp).await;
+    h.tcp.drain().await;
+    let (viewer, nobody) = (h.character, CharacterId(i64::MAX));
+    for (character, expected) in [
+        (viewer, GmReply::Done),
+        (entering.character, GmReply::NoConnection),
+        (nobody, GmReply::NotHere),
+    ] {
+        let (reply, mut answer) = oneshot::channel();
+        let action = GmAction::Line {
+            character,
+            text: TEXT.to_owned(),
+        };
+        h.inbound
+            .try_send(InstanceInput::Gm(Box::new(GmOrder { action, reply })))
+            .unwrap();
+        h.tick();
+        assert_eq!(answer.try_recv().unwrap(), expected);
+    }
+    let lines = |messages: Vec<TcpMessage>| {
+        messages
+            .iter()
+            .filter(|message| {
+                matches!(message, TcpMessage::WriteLogFromServer(line)
+                    if line.log_text.to_str().unwrap() == TEXT)
+            })
+            .count()
+    };
+    assert_eq!(lines(h.tcp.drain().await), 1);
+    assert_eq!(lines(entering.tcp.drain().await), 0);
+}
+
 /// `Server_GmNotice` hands the clan-socket banner for the players of the GM's instance to the
 /// side services and sends no TCP message (the s2c 0x27/0x27 chat line was never seen officially);
 /// a global notice (the admin API's) is one banner for every verified clan socket.
 // covers: rpc:SocialSystemComponent_C.Server_GmNotice
+// covers: tcp:0x27:chat_gm_message_27 tcp:0x27:chat_gm_message_28
 #[tokio::test]
 async fn notice_reaches_every_player_of_the_scope() {
     let (mut h, _) = gm_harness(Authority::AuthorityGameMaster).await;
@@ -774,6 +822,46 @@ async fn gm_disconnect_closes_the_session_with_a_final_save() {
         None,
         "World no longer has it in the game"
     );
+}
+
+/// Phase 8 Task 19, "a kick closes every link": the admin API's kick (`Disconnect`) of a player joined over UDP
+/// ends it as a normal leave, World ends its login session and announces the end (the side services close
+/// its sockets on it), the endpoint is told to forget its UDP link and its zone TCP connection closes. The
+/// player whose UDP link the harness drives is the one kicked.
+#[tokio::test]
+async fn a_kick_closes_the_tcp_and_udp_links_and_ends_the_session() {
+    let (mut h, _) = gm_harness(Authority::AuthorityPlayer).await;
+    let mut ends = h.world.subscribe_session_ends();
+    // Vacuum guard: the link is open before the kick, nothing asked to close it. Every tick of the
+    // harness drains the endpoint's queue (`Harness::tick`, also inside `run_until`) and keeps the
+    // closes in `closed`.
+    h.tick();
+    assert!(
+        h.closed.is_empty(),
+        "closed before the kick: {:?}",
+        h.closed
+    );
+    let ctx = h.gm_context();
+    let character = h.character;
+    let task =
+        tokio::spawn(async move { execute(&ctx, GmCommand::Disconnect { character }).await });
+    let outcome = h.run_until(task).await;
+    assert!(matches!(outcome, Ok(GmOutcome::Accepted)), "{outcome:?}");
+    assert!(h.instance.player_id(character).is_none(), "gone");
+    assert!(
+        !h.closed.is_empty() && h.closed.iter().all(|link| *link == remote::LINK),
+        "the endpoint was told to forget the UDP link: {:?}",
+        h.closed
+    );
+    assert!(
+        h.tcp.closed_within(Duration::from_secs(5)).await,
+        "the zone TCP connection closed"
+    );
+    let end = tokio::time::timeout(Duration::from_secs(5), ends.recv())
+        .await
+        .expect("World announced no session end")
+        .unwrap();
+    assert_eq!((end.character, end.cause), (character, "kicked"));
 }
 
 /// Plan T29-3: the admin API and the GM panel take one command path: the admin API's
@@ -1097,8 +1185,7 @@ fn gm_rpcs_round_trip_and_malformed_ones_are_refused() {
         None,
         "no GM call"
     );
-    // `Server_GmGiveRewardEx` stays unserved after Phase 3 (`iRewardType`'s values are open,
-    // Task 32).
+    // `Server_GmGiveRewardEx` is not offered (`iRewardType`'s values are open, Phase 8 Task 21).
     let reward = params(call(
         &social::ServerGmGiveRewardExParams {
             str_player_name: name("Ali"),
@@ -1109,7 +1196,7 @@ fn gm_rpcs_round_trip_and_malformed_ones_are_refused() {
     ));
     assert_eq!(
         decode_gm_call(class, social::ServerGmGiveRewardExParams::NAME, &reward).unwrap(),
-        Some(GmCall::Unserved(social::ServerGmGiveRewardExParams::NAME))
+        Some(GmCall::NotOffered(ro_game::gm::NotOffered::Reward))
     );
 }
 

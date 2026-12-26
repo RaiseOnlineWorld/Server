@@ -72,7 +72,7 @@ fn slot_of(sim: &AntiDupeSim, from: u16, items: &[ItemId]) -> Option<u8> {
 }
 
 /// `ServerUprageItemBp` with everything the player holds for it.
-fn anvil(sim: &AntiDupeSim, from: u16) -> Option<UpgradeRpc> {
+pub(super) fn anvil(sim: &AntiDupeSim, from: u16) -> Option<UpgradeRpc> {
     let laid = [SCROLL, SHARD]
         .iter()
         .filter_map(|item| slot_of(sim, 0, &[*item]))

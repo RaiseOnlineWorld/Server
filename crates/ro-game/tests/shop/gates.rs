@@ -213,3 +213,28 @@ fn a_test_shop_give_is_an_exchange_with_the_test_shop() {
         Err(ShopRefusal::TestShopClosed)
     );
 }
+
+/// The admin command closes the shop in a running instance and opens it again (G-P3-57).
+#[tokio::test]
+async fn the_test_shop_closes_in_every_instance() {
+    let mut s = shop().await;
+    let give = social::ServerTestShopGiveRewardItemParams {
+        item_id: Some(TEST_CAPE.0),
+        i_reward_count: Some(1),
+    };
+    let answer = |s: &mut Shop| {
+        let mark = s.mark();
+        s.social_rpc(&social::ServerGetFreeShopParams {});
+        s.free_shop_answers(mark)
+    };
+    assert_eq!(answer(&mut s), [true], "vacuum guard: open at the start");
+    s.h.input(ro_game::instance::InstanceInput::TestShop { is_open: false });
+    assert_eq!(answer(&mut s), [false]);
+    s.social_rpc(&give);
+    s.no_job();
+    assert!(s.state().is_empty());
+    s.h.input(ro_game::instance::InstanceInput::TestShop { is_open: true });
+    assert_eq!(answer(&mut s), [true]);
+    s.social_rpc(&give);
+    let _given = s.next_job();
+}

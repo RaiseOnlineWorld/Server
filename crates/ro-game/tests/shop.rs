@@ -49,6 +49,10 @@ use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::structs::{BuyingPacket, ItemRuinSlot, SellinPacket};
 
+#[path = "shop/content_change.rs"]
+mod content_change;
+#[path = "shop/error_texts.rs"]
+mod error_texts;
 #[path = "shop/gates.rs"]
 mod gates;
 #[path = "shop/prices.rs"]
@@ -161,8 +165,13 @@ fn defs() -> Vec<ItemDef> {
 }
 
 fn content() -> Content {
+    content_of(defs())
+}
+
+/// [`content`] with the item rows `defs`.
+fn content_of(defs: Vec<ItemDef>) -> Content {
     let mut builder = common::content_builder(common::dorion());
-    for d in defs() {
+    for d in defs {
         builder = builder.item_base(base(d.item.item_id)).item_def(d.clone());
         if ![UNLISTED, TEST_CAPE, NEGATIVE_PRICE].contains(&d.item.item_id) {
             builder = builder.shop_row(LIST, d.item.item_id, 0);

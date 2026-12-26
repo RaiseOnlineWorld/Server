@@ -173,6 +173,10 @@ impl PgAccountRepo {
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
     }
+
+    pub(super) fn pool(&self) -> &PgPool {
+        &self.pool
+    }
 }
 
 impl AccountRepo for PgAccountRepo {

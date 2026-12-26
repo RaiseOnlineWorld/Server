@@ -9,12 +9,12 @@ Counts of the catalog by status. *Records* uses the status of the base record; *
 | Kind | Records | Verified | Observed | Guessed | With build layer | Layer verified | Layer observed | Layer guessed | Effective verified | Effective observed | Effective guessed | Codec | No codec |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | constant | 101 | 39 | 31 | 31 | 58 | 0 | 0 | 58 | 38 | 0 | 63 | 0 | 0 |
-| enum | 2697 | 2688 | 0 | 9 | 0 | 0 | 0 | 0 | 2688 | 0 | 9 | 0 | 0 |
-| fact | 488 | 261 | 121 | 106 | 36 | 0 | 0 | 36 | 261 | 121 | 106 | 0 | 0 |
+| enum | 2698 | 2688 | 0 | 10 | 0 | 0 | 0 | 0 | 2688 | 0 | 10 | 0 | 0 |
+| fact | 494 | 266 | 121 | 107 | 36 | 0 | 0 | 36 | 266 | 121 | 107 | 0 | 0 |
 | http\_object | 22 | 18 | 0 | 4 | 0 | 0 | 0 | 0 | 18 | 0 | 4 | 0 | 0 |
 | nmt | 21 | 7 | 0 | 14 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 20 | 1 |
 | packet | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 | 0 |
-| rpc | 870 | 870 | 0 | 0 | 860 | 859 | 0 | 1 | 869 | 0 | 1 | 847 | 23 |
+| rpc | 870 | 870 | 0 | 0 | 860 | 859 | 0 | 1 | 869 | 0 | 1 | 848 | 22 |
 | struct | 94 | 94 | 0 | 0 | 0 | 0 | 0 | 0 | 94 | 0 | 0 | 94 | 0 |
 | tcp\_message | 151 | 65 | 3 | 83 | 0 | 0 | 0 | 0 | 65 | 3 | 83 | 151 | 0 |
 | tcp\_opcode | 45 | 33 | 1 | 11 | 0 | 0 | 0 | 0 | 33 | 1 | 11 | 0 | 0 |
@@ -26,7 +26,7 @@ Counts of the catalog by status. *Records* uses the status of the base record; *
 | --- | --- | --- | --- | --- |
 | nmt | 32 | 14 | 0 | 18 |
 | packet | 40 | 38 | 0 | 2 |
-| rpc | 1743 | 1390 | 67 | 286 |
+| rpc | 1743 | 1388 | 67 | 288 |
 | struct | 985 | 885 | 13 | 87 |
 | tcp\_message | 1299 | 948 | 15 | 336 |
 | udp\_class | 545 | 0 | 0 | 545 |

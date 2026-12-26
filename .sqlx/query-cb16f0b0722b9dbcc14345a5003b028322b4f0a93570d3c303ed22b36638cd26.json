@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n               -- A reward that was promised and not delivered, also one held back for a while (`held_until`).\n               EXISTS (SELECT 1 FROM game.pending_reward\n                       WHERE character_id = $1 AND delivered_at IS NULL) AS \"reward_waits!\",\n               -- A candidate of an election that is not closed; elected, and the reign not over (also before\n               -- it begins); crowned: the king's own title. The other titles of the court are the king's to\n               -- give and stay with the character, whose nation does not change.\n               EXISTS (SELECT 1 FROM game.king_candidate c\n                       JOIN game.king_election e ON e.king_election_id = c.king_election_id\n                       WHERE c.character_id = $1 AND e.closed_at IS NULL)\n               OR EXISTS (SELECT 1 FROM game.king_election\n                          WHERE elected_character_id = $1 AND closed_at IS NOT NULL\n                            AND reign_ends_at > TIMESTAMPTZ 'epoch' + $2::bigint * INTERVAL '1 microsecond')\n               OR EXISTS (SELECT 1 FROM game.king_title_holder\n                          WHERE character_id = $1 AND title_id = $3) AS \"king!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "reward_waits!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "king!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "cb16f0b0722b9dbcc14345a5003b028322b4f0a93570d3c303ed22b36638cd26"
+}

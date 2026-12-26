@@ -5,6 +5,8 @@
 use std::net::{IpAddr, SocketAddr};
 
 use ro_protocol::facts;
+use ro_util::source_limit::{SourceRate, Sources};
+use ro_util::source_places::PlaceLimits;
 
 use crate::SocialError;
 use crate::chat::limit::ChatLimits;
@@ -28,6 +30,12 @@ pub struct SocialConfig {
     /// included); a connection over the cap is closed at accept. The side services share the
     /// process with the zone and login endpoints, so one peer must not exhaust its descriptors.
     pub max_connections: usize,
+    /// The players that may share one client address. An address holds at most
+    /// [`CONNECTIONS_PER_PLAYER`] connections of one listener for each, and never more than a quarter of
+    /// `max_connections` (Phase 8 Task 4).
+    pub players_per_address: usize,
+    /// Which client addresses are limited: every one but loopback and those of a load test.
+    pub sources: Sources,
     /// The chat limits of every chat socket (Phase 2 Task 18; guessed, `ChatLimits::DEVELOPMENT`).
     pub chat_limits: ChatLimits,
 }
@@ -35,6 +43,15 @@ pub struct SocialConfig {
 /// The development connection cap per listener. Ours (no source gives a figure), guessed: register
 /// row "Side-service connection cap".
 pub const DEVELOPMENT_MAX_CONNECTIONS: usize = 1024;
+
+/// The connections one client may hold at one listener. 4, the most measured (chat and auction share a
+/// listener, and a client that reconnects holds both of its old ones for a moment;
+/// docs/phase-8/client-rates.md); guessed.
+pub const CONNECTIONS_PER_PLAYER: usize = 4;
+
+/// The players that may share one address unless the server's `limits.players_per_address` says
+/// otherwise. Guessed (docs/phase-8/guessed-values.md).
+pub const PLAYERS_PER_ADDRESS: usize = 100;
 
 fn fact_port(key: &'static str, value: i64) -> Result<u16, SocialError> {
     u16::try_from(value).map_err(|_| SocialError::FactNotAPort { key })
@@ -63,8 +80,36 @@ impl SocialConfig {
             )?],
             shard_name,
             max_connections: DEVELOPMENT_MAX_CONNECTIONS,
+            players_per_address: PLAYERS_PER_ADDRESS,
+            sources: Sources::default(),
             chat_limits: ChatLimits::DEVELOPMENT,
         })
+    }
+
+    /// The places of one listener. While three quarters are taken, an address keeps two connections for
+    /// each of its players.
+    pub(crate) fn places(&self) -> PlaceLimits {
+        let share = |per_player: usize| self.players_per_address.saturating_mul(per_player);
+        PlaceLimits::shared(
+            self.max_connections,
+            share(CONNECTIONS_PER_PLAYER),
+            share(CONNECTIONS_PER_PLAYER / 2),
+        )
+    }
+
+    /// What one address may do within [`crate::listener::RATE_WINDOW`]: twice as many times as its players
+    /// may hold connections, so all of them can come back at once after a restart or a zone change, and
+    /// try once more.
+    pub(crate) fn rate(&self) -> SourceRate {
+        let times = self
+            .players_per_address
+            .saturating_mul(CONNECTIONS_PER_PLAYER * 2);
+        SourceRate::new(
+            u32::try_from(times).unwrap_or(u32::MAX),
+            crate::listener::RATE_WINDOW,
+            self.sources.clone(),
+            tokio::time::Instant::now().into_std(),
+        )
     }
 
     /// The listener addresses with the name of their service, in bind order.

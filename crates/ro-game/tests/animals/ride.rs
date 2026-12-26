@@ -168,6 +168,28 @@ fn a_teleport_ends_nothing_and_a_death_the_ride_only() {
     }
 }
 
+/// K352 (1) (user, from official play, 2026-12-26; settles P9-180, G-P4-86): a hit does not dismount. The
+/// rider stays in the saddle with its mounted speed and only loses health.
+#[test]
+fn a_hit_does_not_dismount_the_rider() {
+    let mut t = rider();
+    t.cast_self(rows::DINO_MOUNT);
+    assert_eq!(mount_of(&t), MOUNT_ITEM, "vacuum guard: riding");
+    let before = t.me().health;
+    t.w.apply(vec![Effect::Damage {
+        from: t.monster(),
+        to: UnitRef::Player(t.p),
+        amount: 100,
+        kind: ro_game::combat::DamageKind::Basic,
+        magic: None,
+    }]);
+    // The fixture dresses a Paladin (`types()`), whose 85 % defence passive the player arm applies in step 8c
+    // (`combat/hp_change.rs`, `STRONG_PASSIVE` of `DEFENCE_PASSIVE_CLASSES`): the hit of 100 takes 85 HP.
+    assert_eq!(t.me().health, before - 85, "the hit landed");
+    assert_eq!(mount_of(&t), MOUNT_ITEM, "still in the saddle");
+    assert!(t.me().speed.mount.is_some(), "the mounted speed stays");
+}
+
 /// The skill of another pet dismisses the one out and calls none; cast again it calls its own (5 of 5
 /// in the capture 2026-12-22).
 #[test]
@@ -222,13 +244,18 @@ fn a_ride_sets_the_speed_buff_aside_and_its_time_runs_on() {
     assert_eq!(t.me().effective_speed().cm_per_s, RUN_SPEED * 1.5);
 }
 
-/// A speed buff whose time ends during the ride does not come back, nor does one whose rider dies.
+/// A speed buff whose time ends during the ride does not come back, nor does a skill's whose rider dies
+/// (K323: a death ends the skill buffs; `HEAL` stands for a class skill).
 #[test]
 fn a_speed_buff_that_ended_or_died_in_the_saddle_does_not_come_back() {
     for dies in [false, true] {
         let mut t = rider();
-        let secs = if dies { 60 } else { 2 };
-        let _ = buff(&mut t, BuffType::SPEED, rows::DISPEL_ITEM, 150, secs);
+        let (magic, secs) = if dies {
+            (crate::setup::HEAL, 60)
+        } else {
+            (rows::DISPEL_ITEM, 2)
+        };
+        let _ = buff(&mut t, BuffType::SPEED, magic, 150, secs);
         t.cast_self(rows::DINO_MOUNT);
         assert_eq!(mount_of(&t), MOUNT_ITEM, "vacuum guard: rides");
         t.w.run(PAST_COOLDOWN);
@@ -242,6 +269,25 @@ fn a_speed_buff_that_ended_or_died_in_the_saddle_does_not_come_back() {
         assert_eq!(t.me().buffs.get(BuffType::SPEED), None, "dies {dies}");
         assert_eq!(t.me().effective_speed().cm_per_s, RUN_SPEED, "dies {dies}");
     }
+}
+
+/// K323 (guessed): an item's speed buff the ride set aside survives its rider's death and comes back,
+/// with the time it had left, when the death ends the ride.
+#[test]
+fn an_item_speed_buff_set_aside_survives_the_death_of_its_rider() {
+    let mut t = rider();
+    let speed = buff(&mut t, BuffType::SPEED, rows::DISPEL_ITEM, 150, 60);
+    t.cast_self(rows::DINO_MOUNT);
+    assert_eq!(mount_of(&t), MOUNT_ITEM, "vacuum guard: rides");
+    assert_eq!(
+        t.me().buffs.get(BuffType::SPEED),
+        None,
+        "vacuum guard: set aside"
+    );
+    let unit = UnitRef::Player(t.p);
+    t.w.apply(vec![Effect::Kill { unit, killer: None }]);
+    assert_eq!(mount_of(&t), 0, "the death ends the ride");
+    assert_eq!(t.me().buffs.get(BuffType::SPEED), Some(&speed));
 }
 
 /// From mount to mount the speed buff that ends later is kept: one that landed in the saddle does not

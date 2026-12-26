@@ -31,12 +31,16 @@
 //! back in time.
 //!
 //! **Distance.** Horizontal (X/Y, Unreal Z is up): the movement component's speeds cap ground speed,
-//! falling is driven by gravity (guessed, register). Vertical movement is not checked in Phase 1
-//! (gap list: navmesh, K18).
+//! falling is driven by gravity (guessed, register). Vertical movement is not checked (G-P8-12: the
+//! height rule waits for the client's jump height and gravity, RE8-9).
+//!
+//! **The navmesh (Phase 8 Task 18).** The check never refuses a move for where it ends: a position
+//! beside the level's navmesh is only counted (`zone::tcp_session::movement`,
+//! `ro_moves_off_navmesh_total`), until an hour of play shows no honest player there (T32) and the
+//! user decides about enforcing it.
 
 use crate::movement::effective::{EffectiveSpeed, SpeedSource};
 use crate::movement::history::MoveHistory;
-use crate::nav::NavValidator;
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 use glam::Vec3;
 use serde::Deserialize;
@@ -219,7 +223,6 @@ pub fn check_move(
     now: Instant,
     speed: &EffectiveSpeed,
     cfg: &SpeedCheckConfig,
-    nav: &dyn NavValidator,
 ) -> MoveVerdict {
     let anchor = basis.anchor.resumed(basis.last_state_at, now, cfg);
     let current = speed.cm_per_s;
@@ -241,15 +244,6 @@ pub fn check_move(
         Some(measure) if !from_anchor.exceeded() => measure,
         _ => from_anchor,
     };
-    if !nav.is_walkable(next) {
-        return MoveVerdict::Reject(
-            violation(
-                ViolationKind::InvalidPosition,
-                "move to a position the navigation refuses",
-            ),
-            measure,
-        );
-    }
     if measure.exceeded() {
         return match speed.unwired {
             Some(unwired) => MoveVerdict::AcceptUnjudged(ViolationCandidate { measure, unwired }),

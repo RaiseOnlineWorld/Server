@@ -162,6 +162,54 @@ async fn a_failure_destroys_the_item_and_takes_the_scroll_and_the_gold() {
     );
 }
 
+/// K319: the item a failure destroys is kept for the Gift of Reclamation in the same transaction, whole; a
+/// success keeps nothing. The test content's bracers have no `BuyPrice`, so the buy-back costs nothing here
+/// (the price rule: `ro_game::item_recovery` unit tests).
+#[tokio::test]
+async fn a_failure_keeps_the_destroyed_item_and_a_success_keeps_nothing() {
+    use ro_db::{RecoverableSource, RecoveryWrite};
+    let mut s = smith().await;
+    s.set_items(&bracers_6());
+    let job = s.attempt(&anvil(1, 0, &[1]), 7_501);
+    let record = s.answer(job, Ok(()));
+    let Some(RecoveryWrite::Keep(kept)) = &record.recovery else {
+        panic!("the failure keeps nothing: {:?}", record.recovery);
+    };
+    let rows: Vec<_> = kept
+        .iter()
+        .map(|kept| {
+            (
+                kept.source,
+                kept.item.serial,
+                kept.item.item_id,
+                kept.item.amount,
+                kept.item.duration,
+                kept.sale_price,
+                kept.price,
+            )
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [(
+            RecoverableSource::LostInUpgrade,
+            1,
+            BRACERS_6.0,
+            1,
+            BRACERS_DURATION,
+            0,
+            0
+        )]
+    );
+
+    let mut s = smith().await;
+    s.set_items(&bracers_6());
+    let job = s.attempt(&anvil(1, 0, &[1]), 1);
+    let record = s.answer(job, Ok(()));
+    assert!(is_7(&s), "vacuum guard: the success happened");
+    assert_eq!(record.recovery, None);
+}
+
 /// The shards of a rare item from +6 on: exactly the needed pieces are taken, over two stacks, and only
 /// they get an inventory record of their own.
 // covers: rpc:ModularPlayerCharacter_C.UpdateInventoryNativeRobItemClinet

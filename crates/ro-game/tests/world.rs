@@ -20,8 +20,9 @@ use ro_db::{
 use ro_game::instance::{InstanceClosed, InstanceHandle, InstanceId, InstanceInput, LeaveReason};
 use ro_game::world::{
     ChannelKey, ChannelNo, ChannelOpen, CredentialKind, EndpointId, HandedOver, InstanceView,
-    PeerCharacter, Presence, PresenceUpdate, SaveCommitted, SessionAccount, SessionCharacter,
-    SessionView, TcpAdmission, WorldConfig, WorldDeps, WorldError, WorldHandle, spawn_world,
+    PANIC_WINDOW, PeerCharacter, Presence, PresenceUpdate, SaveCommitted, SessionAccount,
+    SessionCharacter, SessionView, TcpAdmission, WorldConfig, WorldDeps, WorldError, WorldHandle,
+    spawn_world,
 };
 use ro_util::credential::SessionKey;
 use ro_util::{AccountId, CharacterId, Clock, ManualClock, ZoneId};
@@ -33,6 +34,10 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
 
+#[path = "world/kick.rs"]
+mod kick;
+#[path = "world/one_character.rs"]
+mod one_character;
 #[path = "world/placement.rs"]
 mod placement;
 #[path = "world/punished.rs"]
@@ -263,6 +268,7 @@ async fn final_save(f: &Fixture, character: CharacterId, experience: i64) {
             premiums: None,
             helper: None,
             auto_loot: None,
+            hides_equipment_info: None,
             points: None,
             quests: ro_db::QuestSave::default(),
             settled_rewards: Vec::new(),
@@ -888,6 +894,67 @@ async fn logout_kills_the_session_and_its_ticket() {
     f.world.select(kaan.id, &kaan_key, kaan_char).await.unwrap();
 }
 
+/// Phase 8 Task 12: the account's password was changed. Its session, ticket and player are gone; the
+/// next login waits for the final save as always.
+#[tokio::test(start_paused = true)]
+async fn the_end_of_an_account_ends_its_session_and_its_player() {
+    let f = fixture(10);
+    let mut dorion = f.instance(1).await;
+    let (ali, ali_char) = f.account_with_character("Ali", DORION).await;
+    let (kaan, _) = f.account_with_character("Kaan", DORION).await;
+    let (ali_key, kaan_key) = (f.session(&ali).await, f.session(&kaan).await);
+
+    // A session with a ticket, not in the game: both are dead, and nobody is told to leave.
+    f.world.select(ali.id, &ali_key, ali_char).await.unwrap();
+    f.world.end_account(ali.id).await.unwrap();
+    rejected(
+        f.world.session_account(&ali_key).await,
+        CredentialKind::SessionKey,
+    );
+    rejected(
+        f.world
+            .resolve_tcp_login(ENDPOINT, ali_key.as_str(), ali_char)
+            .await,
+        CredentialKind::SessionKey,
+    );
+    assert!(dorion.try_recv().is_err(), "vacuum guard: no player");
+    assert!(f.world.session_account(&kaan_key).await.is_ok());
+
+    // In the game: the player is dropped, its UDP credential too.
+    let key = f.session(&ali).await;
+    let old = f.enter(&ali, &key, ali_char).await;
+    f.world.end_account(ali.id).await.unwrap();
+    expect_replaced_leave(dorion.recv().await.unwrap(), ali_char);
+    rejected(
+        f.world
+            .resolve_udp_login(ENDPOINT, old.guid_hash.as_str())
+            .await,
+        CredentialKind::GuidHash,
+    );
+    // The new password's login enters once the old player is saved.
+    let new = f.session(&ali).await;
+    f.world.select(ali.id, &new, ali_char).await.unwrap();
+    let mut login = f.login_task(&new, ali_char);
+    assert!(tokio::time::timeout(PARKED, &mut login).await.is_err());
+    f.world
+        .player_left(ali_char, old.admission, SaveCommitted::Saved)
+        .unwrap();
+    // Held: a dropped admission reports its leave (`NotLoaded`), and the account would have no player left
+    // for the next login to wait for.
+    let _entered = login.await.unwrap().unwrap();
+
+    // A zone login that waits is turned away.
+    let third = f.session(&ali).await;
+    f.world.select(ali.id, &third, ali_char).await.unwrap();
+    let mut waiting = f.login_task(&third, ali_char);
+    // Diagnostic (p8-fix3): what the third login got when it was not parked.
+    if let Ok(early) = tokio::time::timeout(PARKED, &mut waiting).await {
+        panic!("the third zone login was not parked: {early:?}");
+    }
+    f.world.end_account(ali.id).await.unwrap();
+    assert!(matches!(waiting.await.unwrap(), Err(WorldError::Replaced)));
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_panicked_instance_leaves_the_registry_and_its_players_report_through_their_reporters() {
     let f = fixture(10);
@@ -910,6 +977,7 @@ async fn a_panicked_instance_leaves_the_registry_and_its_players_report_through_
         .send(InstanceClosed {
             id: InstanceId(1),
             panicked: true,
+            culprit: None,
         })
         .await
         .unwrap();
@@ -954,6 +1022,7 @@ async fn a_stopped_instance_keeps_the_barrier_until_its_final_saves() {
         .send(InstanceClosed {
             id: InstanceId(1),
             panicked: false,
+            culprit: None,
         })
         .await
         .unwrap();
@@ -1384,4 +1453,98 @@ async fn world_announces_admissions_and_leaves() {
     second.leave.report(SaveCommitted::Saved);
     assert_eq!(next_presence(&mut presence).await, offline);
     assert!(presence.try_recv().is_err());
+}
+
+/// Phase 8 Task 11: World counts the panics over one character, refuses its selection and its entry with
+/// a ticket it already has, and forgets a panic after the window.
+#[tokio::test(start_paused = true)]
+async fn a_character_that_panics_its_instance_is_held_back() {
+    let f = fixture(10);
+    let _dorion1 = f.instance(1).await;
+    let (ali, ali_char) = f.account_with_character("Ali", DORION).await;
+    let panics = |id: u32| {
+        let closed = f.notifier_tx.clone();
+        let world = f.world.clone();
+        async move {
+            closed
+                .send(InstanceClosed {
+                    id: InstanceId(id),
+                    panicked: true,
+                    culprit: Some(ali_char),
+                })
+                .await
+                .unwrap();
+            // World has taken it once it answers a later request.
+            world.overview().await.unwrap();
+        }
+    };
+    // Instances 7 to 9 are rooms of their own: channel 1 stays open.
+    panics(7).await;
+    f.clock.advance(PANIC_WINDOW);
+    panics(8).await;
+    assert!(
+        f.world.held_characters().await.unwrap().is_empty(),
+        "the first one is a window old"
+    );
+    let key = f.session(&ali).await;
+    f.world.select(ali.id, &key, ali_char).await.unwrap();
+    panics(9).await;
+    assert_eq!(f.world.held_characters().await.unwrap(), [ali_char]);
+    // The ticket from before does not let it in.
+    let entry = f
+        .world
+        .resolve_tcp_login(ENDPOINT, key.as_str(), ali_char)
+        .await;
+    assert!(
+        matches!(entry, Err(WorldError::HeldBack(c)) if c == ali_char),
+        "{entry:?}"
+    );
+    let selection = f.world.select(ali.id, &key, ali_char).await;
+    assert!(
+        matches!(selection, Err(WorldError::HeldBack(_))),
+        "{selection:?}"
+    );
+    assert!(f.world.release_character(ali_char).await.unwrap());
+    f.world.select(ali.id, &key, ali_char).await.unwrap();
+}
+
+/// G-P3-125: the drop-cap counters live in World's memory. A channel that opens later gets the counts so
+/// far; a server that starts again counts from zero, so a cap may be reached once more per restart. No
+/// cap is set today (`content.item_drop_limit` has no row); a stored counter would need a table.
+#[tokio::test(start_paused = true)]
+async fn a_drop_cap_after_a_restart_starts_at_zero() {
+    let item = ro_util::ItemId(389_010_000);
+    let f = fixture(10);
+    let mut first = f.instance(1).await;
+    assert!(f.world.report_drop_limit(
+        InstanceId(1),
+        ro_game::loot::DropLimitIncrement {
+            item,
+            drops: 1,
+            rune_drops: 0,
+            item_cap: Some(1),
+            rune_cap: None,
+        },
+    ));
+    let told = |input: InstanceInput| match input {
+        InstanceInput::DropLimitCounts { item, counts, own } => (item, counts.drops, own),
+        other => panic!("expected the counts, got {other:?}"),
+    };
+    assert_eq!(told(first.recv().await.unwrap()), (item, 1, true));
+    let mut second = f.instance(2).await;
+    let counts = loop {
+        // The zone's channel list comes too, in either order.
+        match second.recv().await.unwrap() {
+            InstanceInput::ChannelList(_) => {}
+            input => break told(input),
+        }
+    };
+    assert_eq!(counts, (item, 1, false));
+
+    let restarted = fixture(10);
+    let mut channel = restarted.instance(1).await;
+    assert!(
+        tokio::time::timeout(PARKED, channel.recv()).await.is_err(),
+        "a new World knows no counts"
+    );
 }

@@ -48,10 +48,18 @@ use tower::ServiceExt as _;
 
 #[path = "api/connections.rs"]
 mod connections;
+#[path = "api/gm_networks.rs"]
+mod gm_networks;
+#[path = "api/hostile.rs"]
+mod hostile;
+#[path = "api/limits.rs"]
+mod limits;
 #[path = "api/login.rs"]
 mod login;
 #[path = "api/refusals.rs"]
 mod refusals;
+#[path = "api/support_tickets.rs"]
+mod support_tickets;
 #[path = "api/tickets.rs"]
 mod tickets;
 #[path = "api/tokens.rs"]
@@ -77,6 +85,8 @@ const PEER: &str = "203.0.113.7:54321";
 struct FakeWorld {
     sessions: Mutex<HashMap<SessionKey, AccountId>>,
     opened: Mutex<Vec<SessionKey>>,
+    /// The addresses the login API named (P9-288): `("open", login)` and `("session", request)`.
+    froms: Mutex<Vec<(&'static str, std::net::IpAddr)>>,
     /// World answers nothing (shut down, database failure behind it).
     unavailable: AtomicBool,
     /// The accounts are banned.
@@ -110,6 +120,24 @@ impl WorldGateway for FakeWorld {
             .get(session)
             .copied()
             .ok_or(GatewayError::SessionRejected)
+    }
+
+    async fn open_session_from(
+        &self,
+        account: &AccountRow,
+        from: std::net::IpAddr,
+    ) -> Result<SessionKey, GatewayError> {
+        self.froms.lock().unwrap().push(("open", from));
+        self.open_session(account).await
+    }
+
+    async fn session_from(
+        &self,
+        session: &SessionKey,
+        from: std::net::IpAddr,
+    ) -> Result<AccountId, GatewayError> {
+        self.froms.lock().unwrap().push(("session", from));
+        self.session(session).await
     }
 
     async fn select(
@@ -161,6 +189,9 @@ fn config() -> LoginConfig {
         }],
         session_ttl_s: SESSION_TTL_S,
         lan_public_ip: None,
+        limits: ro_login::LoginLimits::default(),
+        gm_networks: ro_util::source_limit::AllowedNetworks::EVERYWHERE,
+        pre_login_salt: None,
     }
 }
 

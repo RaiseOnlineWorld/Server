@@ -276,13 +276,16 @@ async fn remote_changes_replicate_only_while_open() {
             "only the change, never mana"
         );
     }
-    // The changes after the last due tick go with the next one: at most one more update (none when
-    // the last change fell on the pawn's due tick; its phase is its NetGUID, review M-1).
+    // One more change, then one period: any `every` ticks in a row hold exactly one due tick of the
+    // pawn (its phase is its NetGUID's index, review M-1, G-Q-69), so exactly one more update
+    // carries it together with any change of the loop after the loop's last due tick (G-Q-69:
+    // exact, not "at most one").
+    h.instance.player_mut(b).unwrap().unit.health -= 1;
     for _ in 0..every {
         h.ack();
     }
     let updates = updates_on(&h, channel, opened);
-    assert!(updates.len() - 5 <= 1, "{}", updates.len());
+    assert_eq!(updates.len(), 6);
     let health = h.instance.player(b).unwrap().player.unit.health;
     assert_eq!(updates.last().unwrap().values.hp.value(), Some(&health));
 
@@ -484,7 +487,9 @@ async fn level_npcs_open_by_distance_not_at_join() {
 
     // Back in view: no reopen; the update carries what changed meanwhile.
     h.move_to(viewer, VIEWER);
-    // The appear, then the NPC's next due tick (its own phase of the period).
+    // The appear, then the NPC's next due tick (its own phase of the period). Exact, not a wait
+    // (G-Q-69): one `update` is EVERY ticks and holds exactly one interest update, which shows the
+    // NPC again; its next due tick lies at most `every` (6) ticks later, inside the second.
     h.update();
     h.update();
     assert_eq!(opens_named(&h, NEAR_NPC).len(), 1, "never opened again");
@@ -574,6 +579,74 @@ async fn a_level_npc_of_the_new_build_is_spawned_and_closed_by_distance() {
     .unwrap();
     assert_eq!(tape.values.hp.value(), Some(&77), "with its present state");
     assert_eq!(tape.values.max_hp.value(), Some(&100_000));
+}
+
+/// G-Q-69: a level NPC at the edge of its enter radius (the viewer walks between 79 m and 87 m
+/// from it, inside the 88 m exit radius) is opened once and never closed; one step beyond the
+/// exit radius closes it (`Relevancy`, relevant timeout 0).
+#[tokio::test]
+async fn edge_walking_does_not_churn_npc_channels() {
+    let mut h = Harness::with_spawned_npcs(seeded_level_setup(), &tuning(128, 0)).await;
+    // The near NPC stands 30 m from the viewer's start (`a_level_npc_of_the_new_build_...`).
+    let npc = VIEWER + Vec3::X * 3000.0;
+    let viewer = h.viewer;
+    h.move_to(viewer, npc - Vec3::X * 7900.0);
+    h.update();
+    let opens = spawned_npc_opens(&h);
+    assert_eq!(opens.len(), 1, "vacuum guard: the near NPC is open");
+    let channel = h.client.delivered[opens[0]].channel;
+    for cycle in 0..100 {
+        let x = if cycle % 2 == 0 { 8700.0 } else { 7900.0 };
+        h.move_to(viewer, npc - Vec3::X * x);
+        h.update();
+    }
+    assert_eq!(spawned_npc_opens(&h).len(), 1, "opened once");
+    assert!(h.closes_since(channel, opens[0]).is_empty(), "never closed");
+    assert!(h.session().holds_channel(level_unit(&h, NEAR_NPC)));
+    // Control: one step beyond the exit radius closes it.
+    h.move_to(viewer, npc - Vec3::X * 8900.0);
+    h.update();
+    assert_eq!(
+        h.closes_since(channel, opens[0]),
+        [Some(EChannelCloseReason::Relevancy)]
+    );
+}
+
+/// G-Q-69: a level NPC channel the client closes is forgotten: not opened again while the NPC
+/// stays in view, no close sent for it, and opened again once it left the view and came back.
+#[tokio::test]
+async fn an_npc_channel_the_client_closes_is_forgotten() {
+    let mut h = Harness::with_spawned_npcs(seeded_level_setup(), &tuning(128, 0)).await;
+    h.update();
+    let opens = spawned_npc_opens(&h);
+    assert_eq!(opens.len(), 1, "vacuum guard: the near NPC is open");
+    let first = &h.client.delivered[opens[0]];
+    let (channel, actor) = (first.channel, new_actor(first).actor);
+    let unit = level_unit(&h, NEAR_NPC);
+    assert!(h.session().holds_channel(unit));
+    let close = h.client.close_actor(channel);
+    h.send(&[close]);
+    h.update();
+    assert!(!h.session().holds_channel(unit), "forgotten");
+    assert_eq!(
+        spawned_npc_opens(&h).len(),
+        1,
+        "not opened again while in view"
+    );
+    // Out of view (120 m; the far NPC stays out of view too) and back: opened again.
+    let viewer = h.viewer;
+    h.move_to(viewer, VIEWER - Vec3::X * 9000.0);
+    h.update();
+    assert!(
+        h.closes_since(channel, opens[0]).is_empty(),
+        "no close for a channel the client closed"
+    );
+    h.move_to(viewer, VIEWER);
+    h.update();
+    let again = spawned_npc_opens(&h);
+    assert_eq!(again.len(), 2, "opened again");
+    assert_eq!(new_actor(&h.client.delivered[again[1]]).actor, actor);
+    assert!(h.session().holds_channel(unit));
 }
 
 /// The unit of the level actor `name`.
@@ -747,6 +820,7 @@ async fn a_replicated_level_class_without_relevancy_is_refused() {
         None,
         None,
         None,
+        ro_game::instance::InstanceLinks::default(),
         None,
         None,
     );

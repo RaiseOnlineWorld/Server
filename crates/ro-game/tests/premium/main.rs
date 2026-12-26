@@ -90,5 +90,9 @@ pub fn row(kind: PremiumKind, server: i16, ends_at_s: i64, is_active: bool) -> A
 
 /// An account whose active premium is `kind`, ending an hour after `now_s`.
 pub fn active(kind: PremiumKind, now_s: i64) -> Premiums {
-    Premiums::from_stored(&[row(kind, 0, now_s + 3600, true)], now_s)
+    Premiums::from_stored(
+        &[row(kind, 0, now_s + 3600, true)],
+        now_s,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    )
 }

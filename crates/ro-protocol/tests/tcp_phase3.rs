@@ -454,7 +454,8 @@ fn cases() -> Vec<Case> {
 }
 
 /// The records that left phase 3, each moved to phase 8 pending evidence (K121 U-1,
-/// `docs/phase-3/row-triage.md`): s2c 0x13/0x01 and 0x34/0x01 (Task 22: no official stream holds
+/// `docs/phase-3/row-triage.md`; K363 carried eleven of them on to phase 9, K366 (5):
+/// [`CARRIED_TO_PHASE_NINE`]): s2c 0x13/0x01 and 0x34/0x01 (Task 22: no official stream holds
 /// one); s2c 0x07 `hp_set`/`mp_set` and s2c 0x15/0x01, 0x15/0x03 (Task 24: never captured, the
 /// official server sends the own HP as s2c 0x15/0x02 and 0x08/0x00); s2c 0x84/0x02 (Task 29: never
 /// captured, the official sit is carried by s2c 0x18); and the ten the final review moved (K171 (5),
@@ -567,23 +568,50 @@ fn moved_cases() -> Vec<Case> {
     out
 }
 
+/// The moved records that K363 carried on from phase 8 to phase 9 (K366 (5)): the official server
+/// sends them; Phase 9 researches and builds them (`docs/superpowers/plans/2026-12-22-phase-8-hardening.md`,
+/// "Carried to Phase 9").
+const CARRIED_TO_PHASE_NINE: [&str; 11] = [
+    "tcp:0x13:char_state_full_init",
+    "tcp:0x34:item_durability_update_actor",
+    "tcp:0x07:hp_set",
+    "tcp:0x07:mp_set",
+    "tcp:0x15:name_message_hp_1",
+    "tcp:0x15:name_message_mp",
+    "tcp:0x84:actor_res_hp_type_update",
+    "tcp:0x84:actor_hp_update",
+    "tcp:0x84:actor_hp_update_alt",
+    "tcp:0x84:actor_mp_update",
+    "tcp:0x84:actor_mp_update_alt",
+];
+
 #[test]
 fn the_moved_records_roundtrip() {
     let mut moved = BTreeSet::new();
+    let mut carried = 0;
     for c in moved_cases() {
         check(&c);
-        // The record is a phase 8 row now (the move of its `phase` in the catalog).
+        // The record is a phase 8 row now (the move of its `phase` in the catalog), or a phase 9
+        // row when K363 carried it on.
+        let want = if CARRIED_TO_PHASE_NINE.contains(&c.record) {
+            carried += 1;
+            9
+        } else {
+            8
+        };
         assert_eq!(
             matrix::record(c.record).map(|r| r.phase),
-            Some(8),
+            Some(want),
             "{}",
             c.record
         );
         moved.insert(c.record);
     }
     // Vacuum guard: the seven records Tasks 22, 24 and 29 moved and eight of the final review's ten ran
-    // (s2c 0x16 and 0x25/0x02 went on to phase 4: `the_records_taken_back_to_phase_four_roundtrip`).
+    // (s2c 0x16 and 0x25/0x02 went on to phase 4: `the_records_taken_back_to_phase_four_roundtrip`);
+    // K363 carried eleven of them on to phase 9.
     assert_eq!(moved.len(), 15, "{moved:?}");
+    assert_eq!(carried, CARRIED_TO_PHASE_NINE.len());
 }
 
 /// The records Phase 4 took back from phase 8: the released skill lock (s2c 0x16) and the owner's stealth

@@ -12,7 +12,7 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 
 use rand::CryptoRng;
-use ro_content::Content;
+use ro_content::{Content, ContentHandle};
 use ro_db::{CharacterRepo, DbError, PgClanRepo, PgFriendRepo, PgMarketRepo, PgPool};
 use ro_game::item::SerialSource;
 use ro_game::server_zone::ServerZone;
@@ -69,8 +69,9 @@ pub struct Parts<'a> {
     pub repositories: Repositories,
     /// World, the way to the instances.
     pub world: &'a WorldHandle,
-    /// The content.
-    pub content: Arc<Content>,
+    /// The content, followed through reloads (Phase 8 Task 22): the owners of clans and market take a new one
+    /// before their next message, the clan sockets and the marketplace's window with their next request.
+    pub content: ContentHandle,
     /// The serials of the goods the market makes.
     pub serials: Box<dyn SerialSource>,
     /// The serials of the parts of stacks in the Clan Banks.
@@ -121,17 +122,18 @@ pub async fn start(parts: Parts<'_>) -> Result<SocialServices, DbError> {
     let market_rules = MarketRules::default();
     let market = Market::load(
         market_repo,
-        Arc::clone(&parts.content),
+        parts.content.snapshot(),
         market_rules,
         parts.serials,
     )
     .await?
+    .following(parts.content.clone())
     .refusing_orders_for(parts.not_ordered.iter().copied());
     // Before the owner's task takes it: the instances look at its merchants once a tick.
     let merchants = market.merchants();
     let window = MarketWindow::new(
         merchants.clone(),
-        Arc::clone(&parts.content),
+        parts.content.clone(),
         &parts.not_ordered,
         parts.server_zone,
     );
@@ -140,12 +142,13 @@ pub async fn start(parts: Parts<'_>) -> Result<SocialServices, DbError> {
     let rules = ClanRules::default();
     let look = ClanLook {
         rules,
-        content: Arc::clone(&parts.content),
+        content: parts.content.clone(),
         clock: Arc::clone(&deps.clock),
     };
     let diaries = Arc::clone(&clan_repo);
-    let clans = Clans::load(clan_repo, Arc::clone(&parts.content), rules)
+    let clans = Clans::load(clan_repo, parts.content.snapshot(), rules)
         .await?
+        .following(parts.content.clone())
         .with_boxes(Arc::new(market.clone()))
         .with_serials(parts.bank_serials);
     let news = clans.news();

@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cash_shop_order_id, item_id, premium_type, item_count, use_count, duration_hours,\n                    bound_hours, is_tradable, is_sellable, is_bankable\n             FROM game.cash_shop_order_item WHERE cash_shop_order_id = ANY($1::int8[])\n             ORDER BY cash_shop_order_id, line",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cash_shop_order_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "cash_shop_order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "premium_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "premium_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "use_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "use_count"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "duration_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "duration_hours"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "bound_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "bound_hours"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "is_tradable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "is_tradable"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_sellable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "is_sellable"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "is_bankable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order_item",
+            "name": "is_bankable"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "bd6e336e466eb53ceefd9c1760f8f57926599e8f1c1f115b8e9d0fe80b642462"
+}

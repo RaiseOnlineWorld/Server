@@ -611,6 +611,7 @@ pub async fn run(source: Level) -> Run {
     let udp = |datagram: Vec<u8>| InstanceInput::Udp {
         character,
         link: LINK,
+        client_id: CLIENT_ID,
         datagram: Bytes::from(datagram),
     };
     // The join, held back from the client until its first request has left.

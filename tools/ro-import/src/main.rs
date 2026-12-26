@@ -16,7 +16,7 @@ use ro_import::check::check_mappings;
 use ro_import::diff::{DiffOptions, diff_builds};
 use ro_import::drops::{CopyOptions, DropError, run_drop_copy, run_drop_coverage};
 use ro_import::extract::ExtractorRegistry;
-use ro_import::game_server_rows::{parse_rows, write_rows};
+use ro_import::game_server_rows::{Written, parse_rows, write_rows};
 use ro_import::level_spawner::{SpawnerOptions, run_level_spawner};
 use ro_import::local_values::{LOCAL_VALUES_VARIABLE, apply_local_values, read_local_values};
 use ro_import::quest_decisions::seed_quest_decisions;
@@ -479,19 +479,26 @@ async fn game_server_rows(
     let pool = connect(&database_url(db.db)?).await?;
     migrate_all(&pool).await?;
     let id = rows.server.id;
-    if write_rows(&pool, &rows, replace).await? {
+    let written = write_rows(&pool, &rows, replace).await?;
+    if let Written::Replaced(old) = written {
+        // What the replace overwrote, so a wrong RO_DB_URL or server id shows at once (G-Q-65).
         println!(
-            "game.game_server: server {id} written ({} listeners, {} zone endpoints)",
-            rows.listeners.len(),
-            rows.zone_endpoints.len()
+            "game.game_server: replaced server {id}: deleted {} server row, {} listeners, {} zone endpoints, {} channels",
+            old.servers, old.listeners, old.zone_endpoints, old.channels
         );
-        Ok(ExitCode::SUCCESS)
-    } else {
+    }
+    if written == Written::RowsExist {
         println!(
             "game.game_server: rows exist, nothing written (--replace overwrites server {id})"
         );
-        Ok(ExitCode::from(EXIT_DIFFERENCE))
+        return Ok(ExitCode::from(EXIT_DIFFERENCE));
     }
+    println!(
+        "game.game_server: server {id} written ({} listeners, {} zone endpoints)",
+        rows.listeners.len(),
+        rows.zone_endpoints.len()
+    );
+    Ok(ExitCode::SUCCESS)
 }
 
 async fn copy_drops(args: DbArgs, overwrite: bool) -> anyhow::Result<ExitCode> {

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.account_hardware AS h\n                 (account_id, hardware_hash, mac_hash, first_seen_at, last_seen_at, sightings)\n             VALUES ($1, $2, $3,\n                     TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond',\n                     TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond', 1)\n             ON CONFLICT (account_id, hardware_hash) DO UPDATE SET\n                 mac_hash = coalesce(EXCLUDED.mac_hash, h.mac_hash),\n                 last_seen_at = greatest(EXCLUDED.last_seen_at, h.last_seen_at),\n                 sightings = least(h.sightings, 2147483646) + 1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Bytea",
+        "Bytea",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a50b89afdda9edca600207b0b2eececd5cb0838c9dadb6ff82404ba3e2f7f675"
+}

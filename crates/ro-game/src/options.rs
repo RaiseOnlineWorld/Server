@@ -12,6 +12,12 @@
 //! is reliable, so every one takes a place in the reliable buffer of every observer. [`WalkStyles`]
 //! therefore lets one style out per [`WALK_STYLE_INTERVAL`], the last one asked for: a changed client
 //! cannot fill the buffers of the players around it (ours; R-PROTO-7).
+//!
+//! **"Hide My Equipment Information"** (client 17.0.0; Phase 8 Task 35). The client keeps the setting itself
+//! and tells it once in each login, before anything is said to it; the server answers with the value
+//! (`Client_StatusChangePlayerEquipmentEnabled`, 74 ms later in the recording of 2026-12-22, three logins of
+//! three). So the client's word counts, and the stored one ([`KeptEquipmentInfo`]) holds from the entry until
+//! it comes.
 
 use std::time::{Duration, Instant};
 
@@ -21,6 +27,7 @@ use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::structs::AutoLootSettings;
+use ro_protocol::ue::ObjectRef;
 use ro_util::CharacterId;
 
 use crate::progression::PawnTarget;
@@ -32,6 +39,19 @@ pub enum OptionRpc {
     AutoLoot(AutoLootSettings),
     /// `ServerChangeLocamatif`: the walk style.
     WalkStyle(LocamatifEnum),
+    /// `Server_StatusChangePlayerEquipmentEnabled`: whether others may look at the equipment.
+    ShowEquipmentInfo(bool),
+    /// `Server_GetPlayerEquipmentInformation` and its form by name.
+    LookAt(LookTarget),
+}
+
+/// Whose equipment a player wants to see.
+#[derive(Debug, Clone, PartialEq)]
+pub enum LookTarget {
+    /// The pawn it picked; `None`: none.
+    Pawn(Option<ObjectRef>),
+    /// The name it typed (`/playerinfo <name>`); `None`: no text.
+    Name(Option<String>),
 }
 
 /// A settings RPC queued on a player's UDP session in apply, written in the replicate phase.
@@ -43,11 +63,51 @@ pub enum OptionCall {
     ExternalBonus(Box<pawn::ClientExternalBonusInfoParams>),
     /// `MultiChangeLocamatif` on a pawn.
     WalkStyle(PawnTarget, pawn::MultiChangeLocamatifParams),
+    /// `Client_StatusChangePlayerEquipmentEnabled` on the own controller.
+    ShowEquipmentInfo(pc::ClientStatusChangePlayerEquipmentEnabledParams),
+    /// `Client_GetPlayerEquipmentInformation` on the own controller.
+    EquipmentInfo(Box<pc::ClientGetPlayerEquipmentInformationParams>),
+    /// `Client_GetPlayerEquipmentInformationError` on the own controller.
+    EquipmentInfoRefused(pc::ClientGetPlayerEquipmentInformationErrorParams),
     /// `Client_ReceiveSystemMessage` on the own controller's `SocialSystemComponent`.
     SystemLine(social::ClientReceiveSystemMessageParams),
     /// `Client_UpdatePunishment` on the own pawn: the client's line about what a punishment forbids (Phase 6
     /// Task 19).
     Forbidden(Box<pawn::ClientUpdatePunishmentParams>),
+}
+
+/// Whether others may look at a player's equipment, and whether the player changed it in this entry (then
+/// every save carries it, K171).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct KeptEquipmentInfo {
+    is_hidden: bool,
+    is_changed: bool,
+}
+
+impl KeptEquipmentInfo {
+    /// The stored setting.
+    pub fn of_stored(is_hidden: bool) -> Self {
+        Self {
+            is_hidden,
+            is_changed: false,
+        }
+    }
+
+    /// Whether nobody may look.
+    pub fn is_hidden(self) -> bool {
+        self.is_hidden
+    }
+
+    /// Takes the player's word. The login repeats the setting, which changes nothing.
+    pub(crate) fn set_hidden(&mut self, is_hidden: bool) {
+        self.is_changed |= self.is_hidden != is_hidden;
+        self.is_hidden = is_hidden;
+    }
+
+    /// What a save writes; `None` while nothing changed.
+    pub(crate) fn save(self) -> Option<bool> {
+        self.is_changed.then_some(self.is_hidden)
+    }
 }
 
 /// The least time between two walk styles of one player (ours, `docs/phase-3/guessed-values.md`).
@@ -287,6 +347,18 @@ impl KeptAutoLoot {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_equipment_setting_is_saved_once_it_changed() {
+        let mut kept = KeptEquipmentInfo::of_stored(false);
+        kept.set_hidden(false);
+        assert_eq!(kept.save(), None, "the login's repeat");
+        kept.set_hidden(true);
+        assert_eq!((kept.is_hidden(), kept.save()), (true, Some(true)));
+        // A save may have written the change, so the way back is written too.
+        kept.set_hidden(false);
+        assert_eq!((kept.is_hidden(), kept.save()), (false, Some(false)));
+    }
 
     #[test]
     fn a_flood_is_reported_once_per_interval() {

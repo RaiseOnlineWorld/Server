@@ -214,6 +214,7 @@ impl Player {
             server_zone: crate::server_zone::ServerZone::default(),
             authority,
             gm_mode: EGmModeType::NoGmMode,
+            gm_added_attack: 0,
             actor_id: entry.actor_id,
             stats,
             stat_points: repaired.points.stat_points,
@@ -265,6 +266,7 @@ impl Player {
             punishments: std::sync::Arc::default(),
             skill_bar: skill_bar_from_rows(row.id, &entry.shortcuts),
             auto_loot: crate::options::KeptAutoLoot::of_stored(row.id, entry.auto_loot.as_ref()),
+            equipment_info: crate::options::KeptEquipmentInfo::of_stored(row.hides_equipment_info),
             quests: crate::quest::log::QuestLog::from_stored(
                 row.id,
                 &entry.quests,
@@ -503,6 +505,7 @@ impl Player {
             },
             helper: self.helper.save(),
             auto_loot: self.auto_loot.save(),
+            hides_equipment_info: self.equipment_info.save(),
             quests: self.quests.save(),
             // The battle points of rewards come with the points: [`Self::settle_point_rewards`].
             settled_rewards: self.rewards.settled_by_a_save(false),

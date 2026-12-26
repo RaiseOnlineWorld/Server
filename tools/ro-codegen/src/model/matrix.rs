@@ -19,7 +19,7 @@ pub const VERIFIED_FILE: &str = "verified-on.toml";
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct MatrixSettings {
-    /// The last closed phase (0..=8; 0: none is closed). Every record whose `phase` is at most this
+    /// The last closed phase (0..=9; 0: none is closed). Every record whose `phase` is at most this
     /// value must be `implemented` and tested: the gate test of `ro-codegen` fails otherwise. A
     /// phase is closed at its acceptance (K112: every phase gate checks its rows).
     pub closed_phase: u8,
@@ -121,7 +121,7 @@ pub struct UnnamedMessage {
     pub id: String,
     /// Who sends it: `c2s` or `s2c`.
     pub direction: String,
-    /// The phase that has to resolve it (1..=8).
+    /// The phase that has to resolve it (1..=9).
     pub phase: u8,
     /// Recording, count, sizes, time and what it came with.
     pub evidence: String,

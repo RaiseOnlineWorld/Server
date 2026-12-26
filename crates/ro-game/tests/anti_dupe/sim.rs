@@ -98,6 +98,18 @@ pub const PACK_PRODUCT: i32 = 276;
 pub const PRODUCT_USES: i32 = 10;
 /// `Character Name Change`.
 pub const NAME_SCROLL: ItemId = ItemId(810_410_200);
+/// Elite Premium's coupon (`IsPremiumCoupon`): its `Duration` in hours of the premium (K199).
+pub const COUPON: ItemId = ItemId(810_410_100);
+pub const COUPON_HOURS: i32 = 720;
+/// "Faction Change Scroll" and "Gender Change" (`ro_game::character_service`).
+pub const NATION_SCROLL: ItemId = ro_game::character_service::NATION_SCROLL;
+pub const RACE_SCROLL: ItemId = ro_game::character_service::RACE_SCROLL;
+/// `Dino (Xmas)` (`Kind` 222), `Rae` (`Kind` 221) and the emote `Cheer` (`Kind` 223) with the skills of
+/// `magic_types/rows.rs` (the items of `animals/setup.rs`).
+pub const MOUNT: ItemId = ItemId(810_450_430);
+pub const PET: ItemId = ItemId(508_149_100);
+pub const EMOTE: ItemId = ItemId(800_550_010);
+pub const ANIMALS: [ItemId; 3] = [MOUNT, PET, EMOTE];
 /// A chest that always gives one [`PACK`] with [`CHEST_USES`] uses, its row naming them as pieces
 /// (G-P4-180).
 pub const PACK_CHEST: ItemId = ItemId(385_151_000);
@@ -245,7 +257,7 @@ pub use bank::BankStats;
 use bank::{is_bank_transfer, logged};
 use fixture::no_runes;
 pub use fixture::{content, inv, ready};
-pub use market::{MarketSide, MarketStats, entries};
+pub use market::{MarketSide, MarketStats, Stores, entries};
 pub use packs::PackStats;
 pub use quests::{QuestStats, skill_path};
 
@@ -450,6 +462,13 @@ pub struct Stats {
     pub packs: PackStats,
     /// What the quest paths came to (Phase 5).
     pub quests: QuestStats,
+    /// Committed premium coupons, nation changes, race changes, job changes and registrations of a mount, a
+    /// pet or an emote (Phase 8 Task 11).
+    pub coupons: usize,
+    pub nations: usize,
+    pub races: usize,
+    pub job_changes: usize,
+    pub animals: usize,
 }
 
 /// The in-memory database's totals of one character and its account's bank.
@@ -758,6 +777,7 @@ fn channel(
             wire: ro_protocol::wire_dump::WireDump::off(),
             transfers: Arc::new(ro_game::world::NoTransfers),
             server_zone: ro_game::server_zone::ServerZone::default(),
+            server: ro_game::server_number::ServerNumber::DEVELOPMENT,
         },
         persist,
         save_interval: Duration::from_secs(3600),

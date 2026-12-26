@@ -3,6 +3,7 @@
 use ro_util::{Gold, ItemId, NpcId};
 use sqlx::PgConnection;
 
+use super::edits::lay;
 use super::{invalid_text, unsigned};
 use crate::ContentError;
 use crate::item::{
@@ -10,6 +11,7 @@ use crate::item::{
     WeaponDefense,
 };
 use crate::mount::{Mount, MountTable, valid_speed};
+use crate::overrides::{OverrideLayer, RowKey};
 use crate::pet::{Pet, PetTable, valid_radius};
 use crate::shop::{SellingGroupId, ShopTable};
 
@@ -56,7 +58,10 @@ pub(super) async fn read_pets(conn: &mut PgConnection) -> Result<PetTable, Conte
     Ok(PetTable::new(pets))
 }
 
-pub(super) async fn read_items(conn: &mut PgConnection) -> Result<ItemTable, ContentError> {
+pub(super) async fn read_items(
+    conn: &mut PgConnection,
+    layer: &mut OverrideLayer<'_>,
+) -> Result<ItemTable, ContentError> {
     let items = sqlx::query!(
         "SELECT item_id, extension_number, name, kind, slot, race, class, required_level, weight, \
          defense, strength_bonus, stamina_bonus, dexterity_bonus, intelligence_bonus, charisma_bonus, \
@@ -71,65 +76,82 @@ pub(super) async fn read_items(conn: &mut PgConnection) -> Result<ItemTable, Con
     .fetch_all(&mut *conn)
     .await?
     .into_iter()
-    .map(|r| ItemDef {
-        item: Item {
-            item_id: ItemId(r.item_id),
-            extension_number: r.extension_number,
-            name: r.name,
-            kind: r.kind,
-            slot: r.slot,
-            race_code: r.race,
-            class_code: r.class,
-            required_level: r.required_level,
-            weight: r.weight,
-            defense: r.defense,
-            strength_bonus: r.strength_bonus,
-            stamina_bonus: r.stamina_bonus,
-            dexterity_bonus: r.dexterity_bonus,
-            intelligence_bonus: r.intelligence_bonus,
-            charisma_bonus: r.charisma_bonus,
-            maximum_health_bonus: r.maximum_health_bonus,
-            maximum_mana_bonus: r.maximum_mana_bonus,
-            duration: r.duration,
-            countable: r.countable,
-        },
-        buy_price: Gold(r.buy_price),
-        sells_at_full_price: r.sell_price == SELL_AT_FULL_PRICE,
-        damage: r.damage,
-        attack_delay: r.delay,
-        range: r.range,
-        required_strength: r.required_strength,
-        required_stamina: r.required_stamina,
-        required_dexterity: r.required_dexterity,
-        required_intelligence: r.required_intelligence,
-        required_charisma: r.required_charisma,
-        fire_resistance: r.fire_resistance,
-        cold_resistance: r.cold_resistance,
-        lightning_resistance: r.lightning_resistance,
-        magic_resistance: r.magic_resistance,
-        poison_resistance: r.poison_resistance,
-        curse_resistance: r.curse_resistance,
-        hit_rate: r.hit_rate,
-        evasion_rate: r.evasion_rate,
-        weapon_defense: WeaponDefense {
-            dagger: r.dagger_defense,
-            sword: r.sword_defense,
-            mace: r.mace_defense,
-            axe: r.axe_defense,
-            spear: r.spear_defense,
-            bow: r.bow_defense,
-            jamadar: r.jamadar_defense,
-        },
-        required_maximum_level: r.required_maximum_level,
-        required_rank: r.required_rank,
-        required_title: r.required_title,
-        elemental: ElementalDamage::default(),
-        gear: ItemGear::default(),
-        effect_magic: 0,
+    .map(|mut r| {
+        lay!(
+            layer,
+            Item RowKey::one(r.item_id),
+            r {
+                i32: damage delay range weight defense required_level required_maximum_level
+                    required_rank required_title required_strength required_stamina
+                    required_dexterity required_intelligence required_charisma hit_rate
+                    evasion_rate dagger_defense sword_defense mace_defense axe_defense
+                    spear_defense bow_defense jamadar_defense strength_bonus stamina_bonus
+                    dexterity_bonus intelligence_bonus charisma_bonus maximum_health_bonus
+                    maximum_mana_bonus fire_resistance cold_resistance lightning_resistance
+                    magic_resistance poison_resistance curse_resistance;
+                i64: buy_price sell_price;
+            }
+        );
+        ItemDef {
+            item: Item {
+                item_id: ItemId(r.item_id),
+                extension_number: r.extension_number,
+                name: r.name,
+                kind: r.kind,
+                slot: r.slot,
+                race_code: r.race,
+                class_code: r.class,
+                required_level: r.required_level,
+                weight: r.weight,
+                defense: r.defense,
+                strength_bonus: r.strength_bonus,
+                stamina_bonus: r.stamina_bonus,
+                dexterity_bonus: r.dexterity_bonus,
+                intelligence_bonus: r.intelligence_bonus,
+                charisma_bonus: r.charisma_bonus,
+                maximum_health_bonus: r.maximum_health_bonus,
+                maximum_mana_bonus: r.maximum_mana_bonus,
+                duration: r.duration,
+                countable: r.countable,
+            },
+            buy_price: Gold(r.buy_price),
+            sells_at_full_price: r.sell_price == SELL_AT_FULL_PRICE,
+            damage: r.damage,
+            attack_delay: r.delay,
+            range: r.range,
+            required_strength: r.required_strength,
+            required_stamina: r.required_stamina,
+            required_dexterity: r.required_dexterity,
+            required_intelligence: r.required_intelligence,
+            required_charisma: r.required_charisma,
+            fire_resistance: r.fire_resistance,
+            cold_resistance: r.cold_resistance,
+            lightning_resistance: r.lightning_resistance,
+            magic_resistance: r.magic_resistance,
+            poison_resistance: r.poison_resistance,
+            curse_resistance: r.curse_resistance,
+            hit_rate: r.hit_rate,
+            evasion_rate: r.evasion_rate,
+            weapon_defense: WeaponDefense {
+                dagger: r.dagger_defense,
+                sword: r.sword_defense,
+                mace: r.mace_defense,
+                axe: r.axe_defense,
+                spear: r.spear_defense,
+                bow: r.bow_defense,
+                jamadar: r.jamadar_defense,
+            },
+            required_maximum_level: r.required_maximum_level,
+            required_rank: r.required_rank,
+            required_title: r.required_title,
+            elemental: ElementalDamage::default(),
+            gear: ItemGear::default(),
+            effect_magic: 0,
+        }
     })
     .collect();
-    let items = with_elemental(conn, items).await?;
-    let items = with_gear(conn, items).await?;
+    let items = with_elemental(conn, items, layer).await?;
+    let items = with_gear(conn, items, layer).await?;
     let items = with_effect_magic(conn, items).await?;
     let bases = sqlx::query!(
         "SELECT item_base_id, extension_number FROM content.item_base ORDER BY item_base_id"
@@ -150,6 +172,7 @@ pub(super) async fn read_items(conn: &mut PgConnection) -> Result<ItemTable, Con
 async fn with_elemental(
     conn: &mut PgConnection,
     mut items: Vec<ItemDef>,
+    layer: &mut OverrideLayer<'_>,
 ) -> Result<Vec<ItemDef>, ContentError> {
     let rows = sqlx::query!(
         "SELECT item_id, fire_damage, ice_damage, lightning_damage, poison_damage, health_drain,          mana_damage, mana_drain, mirror_damage FROM content.item ORDER BY item_id"
@@ -158,7 +181,15 @@ async fn with_elemental(
     .await?;
     let by_id: std::collections::HashMap<i32, ElementalDamage> = rows
         .into_iter()
-        .map(|r| {
+        .map(|mut r| {
+            lay!(
+                layer,
+                Item RowKey::one(r.item_id),
+                r {
+                    i32: fire_damage ice_damage lightning_damage poison_damage health_drain
+                        mana_damage mana_drain mirror_damage;
+                }
+            );
             (
                 r.item_id,
                 ElementalDamage {
@@ -187,6 +218,7 @@ async fn with_elemental(
 async fn with_gear(
     conn: &mut PgConnection,
     mut items: Vec<ItemDef>,
+    layer: &mut OverrideLayer<'_>,
 ) -> Result<Vec<ItemDef>, ContentError> {
     let set_byte = |column, value: i32| {
         u8::try_from(value).map_err(|_| ContentError::InvalidValue {
@@ -203,7 +235,15 @@ async fn with_gear(
     .fetch_all(&mut *conn)
     .await?;
     let mut by_id = std::collections::HashMap::with_capacity(rows.len());
-    for r in rows {
+    for mut r in rows {
+        lay!(
+            layer,
+            Item RowKey::one(r.item_id),
+            r {
+                i32: set_number set_extra_number gear_score_warrior gear_score_rogue
+                    gear_score_mage gear_score_priest;
+            }
+        );
         by_id.insert(
             r.item_id,
             ItemGear {
@@ -254,6 +294,7 @@ async fn with_effect_magic(
 pub(super) async fn read_shops(
     conn: &mut PgConnection,
     highest_sell_percent: i32,
+    layer: &mut OverrideLayer<'_>,
 ) -> Result<ShopTable, ContentError> {
     const TABLE: &str = "npc_shop_item";
     let rows = sqlx::query!(
@@ -263,7 +304,14 @@ pub(super) async fn read_shops(
     .fetch_all(&mut *conn)
     .await?;
     let mut out = Vec::with_capacity(rows.len());
-    for r in rows {
+    for mut r in rows {
+        lay!(
+            layer,
+            NpcShopItem RowKey::two(r.selling_group_id, r.item_id),
+            r {
+                i64: sell_price;
+            }
+        );
         out.push((
             SellingGroupId(r.selling_group_id),
             ItemId(r.item_id),

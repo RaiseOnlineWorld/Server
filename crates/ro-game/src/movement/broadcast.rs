@@ -92,12 +92,16 @@ pub struct SyncParts {
 
 impl SyncParts {
     /// The parts a client state carries (its decoded fields and rest flags). Angular velocity and
-    /// scale are not parts the server keeps.
+    /// scale are not parts the server keeps. The velocity is a part only with all three bytes,
+    /// as [`velocity_of`] reads it (G-Q-70, Task 21 review M-3: not the x byte alone), so a broadcast never
+    /// announces a velocity the unit does not hold.
     pub fn of(state: &PositionSmoothsyncStateSmoothSyncState) -> Self {
         Self {
             position: state.position_x.is_some(),
             rotation: state.yaw_byte.is_some(),
-            velocity: state.velocity_x_byte.is_some(),
+            velocity: state.velocity_x_byte.is_some()
+                && state.velocity_y_byte.is_some()
+                && state.velocity_z_byte.is_some(),
             movement_mode: state.movement_mode.is_some(),
             at_position_rest: state.sync_flags & FLAG_AT_POSITION_REST != 0,
             at_rotation_rest: state.sync_flags & FLAG_AT_ROTATION_REST != 0,

@@ -28,7 +28,7 @@
 ### CharacterListEntry
 
 - Direction: s2c
-- Source: prototype logs/server\_fullproxy2.log:175 and server\_fullproxy3.log:175 (official keys in this order); data/character-creation-rules.json createRequest characterListKey (meanings); server/components/character-wire.js:375-390 (the prototype's copy of the shape); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server\_fullproxy2.log:175: all 28 keys in this order, token last (after items; its value is cut and starts like the ticket of the following /select-character request at line 191)) (status `verified`)
+- Source: prototype logs/server\_fullproxy2.log:175 and server\_fullproxy3.log:175 (official keys in this order); data/character-creation-rules.json createRequest characterListKey (meanings); server/components/character-wire.js:375-390 (the prototype's copy of the shape); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server\_fullproxy2.log:175: all 27 keys in this order, token last (after items; its value is cut and starts like the ticket of the following /select-character request at line 191)) (status `verified`)
 
 | Field | Wire key | Type | Max length | Unit | Range | Meaning | Value source | Status | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

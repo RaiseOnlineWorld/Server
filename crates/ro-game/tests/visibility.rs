@@ -108,6 +108,7 @@ fn deps(clock: Arc<dyn Clock>) -> InstanceDeps {
             wire: ro_protocol::wire_dump::WireDump::off(),
             transfers: std::sync::Arc::new(ro_game::world::NoTransfers),
             server_zone: ro_game::server_zone::ServerZone::default(),
+            server: ro_game::server_number::ServerNumber::DEVELOPMENT,
         },
         persist: PersistHandle::unattached(NonZeroUsize::new(1).unwrap()).0,
         save_interval: Duration::from_secs(60),

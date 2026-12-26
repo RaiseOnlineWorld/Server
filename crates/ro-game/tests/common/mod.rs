@@ -500,6 +500,7 @@ pub fn row(race: Race, class: PlayerClass, stats: [i32; 5], vitals: (i32, i32)) 
         game_total_seconds: 0,
         logged_out_at: None,
         created_at: jiff::Timestamp::UNIX_EPOCH,
+        hides_equipment_info: false,
     }
 }
 

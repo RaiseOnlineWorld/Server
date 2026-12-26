@@ -384,8 +384,12 @@ impl NetGuidCache {
     }
 
     /// Forgets a dynamic object (its actor was destroyed) and every dynamic sub-object under it.
-    /// Static objects stay for the life of the instance, as in the engine's cache. Returns the
-    /// NetGUIDs removed, for `ConnectionPackageMap::forget` on each connection.
+    /// Static objects stay for the life of the instance, as in the engine's cache. A sub-object is
+    /// found by the outer of its path, so only stably named sub-objects
+    /// ([`assign_dynamic_subobject`](Self::assign_dynamic_subobject)) go with their actor; a dynamic
+    /// object without a path is not linked to any actor and stays until it is removed by its own
+    /// NetGUID. Returns the NetGUIDs removed, for `ConnectionPackageMap::forget` on each connection.
+    #[must_use = "every connection forgets the removed NetGUIDs (`ConnectionPackageMap::forget`)"]
     pub fn remove_dynamic(&mut self, guid: NetGuid) -> Vec<NetGuid> {
         let mut removed = Vec::new();
         if !guid.is_dynamic() || self.objects.remove(&guid).is_none() {

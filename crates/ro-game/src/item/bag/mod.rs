@@ -83,6 +83,7 @@ use crate::zone::channel_info::fact_i32;
 
 pub use checks::tab_open;
 pub(in crate::item) use checks::{has_room, slot};
+pub use wear::EXPANSION;
 
 /// The highest bag tab (`udp.bag.last_tab`).
 const LAST_TAB: i32 = fact_i32(facts::UDP_BAG_LAST_TAB);
@@ -348,14 +349,4 @@ impl Player {
             log_window_type_group: u8::from(ELogWindowTypeGroup::Item),
         }
     }
-}
-
-/// `RobBagExpansionSlots`: logged at `debug`, nothing changes. Its only caller found is the GM panel's
-/// own page, a tool of phase 8 (K210 (5)).
-pub fn bag_expansion(player: &Player, index: i32) {
-    tracing::debug!(
-        character_id = player.character.0,
-        bag_index = index,
-        "bag expansion removal not served: a GM tool of phase 8"
-    );
 }

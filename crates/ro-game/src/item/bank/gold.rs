@@ -9,7 +9,7 @@ use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::ue::ObjectRef;
 use ro_util::Gold;
 
-use super::{Refusal, admitted, planned, violation};
+use super::{Refusal, admitted, may_deposit, planned, violation};
 use crate::effect::Effect;
 use crate::instance::{InstancePlayer, InstanceView};
 use crate::item::wire::ItemCall;
@@ -79,6 +79,9 @@ pub fn gold_request(
         .ok_or(Refusal::Unexpected("a gold type no bank window sends"))
         .and_then(|kind| {
             let placed = admitted(who, &npc, view, now)?;
+            if kind == GoldMove::Deposit {
+                may_deposit(view)?;
+            }
             let amount = i64::try_from(params.new_gold.unwrap_or(0))
                 .ok()
                 .filter(|amount| (1..=cap.0).contains(amount))

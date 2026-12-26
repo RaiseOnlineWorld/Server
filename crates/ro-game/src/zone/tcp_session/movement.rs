@@ -23,6 +23,7 @@ pub(super) struct SpeedCheck<'a> {
     pub(super) now: Instant,
     pub(super) cfg: &'a SpeedCheckConfig,
     pub(super) movement: &'a MovementConfig,
+    /// The navigation of the level: a move off its mesh is counted, never refused (Phase 8 Task 18).
     pub(super) nav: &'a dyn crate::nav::NavValidator,
 }
 
@@ -234,7 +235,17 @@ fn speed_checked(
         kind: AnchorKind::Restart,
         epoch: Some(epoch),
     };
-    let verdict = check_move(basis, position, check.now, &speed, check.cfg, check.nav);
+    // Phase 8 Task 18: a move beside the level's navmesh (the agent's radius, 35 cm, of margin) is
+    // counted and noted, never refused, whatever the speed check says; a full GM's is not counted
+    // (K131: its moves are never judged).
+    if !is_full_gm(player.authority) && !check.nav.is_walkable(position) {
+        out.push(Effect::OffNavMesh {
+            unit,
+            position,
+            at: check.now,
+        });
+    }
+    let verdict = check_move(basis, position, check.now, &speed, check.cfg);
     match verdict {
         MoveVerdict::Accept => {}
         MoveVerdict::AcceptUnjudged(candidate) => {

@@ -155,6 +155,15 @@ fn admitted(
     Ok(banker)
 }
 
+/// Into the bank of Exile Island nothing goes (the official notice 20149).
+fn may_deposit(view: &InstanceView<'_>) -> Result<(), Refusal> {
+    if view.def().zone == crate::jail::JAIL_ZONE {
+        Err(Refusal::Text(crate::jail::BANK_OUT_ONLY))
+    } else {
+        Ok(())
+    }
+}
+
 /// `ServerBankaIslem` of the player `who` (arena id `id`) at `now`: read-only, the instance applies the
 /// effects (R-ARCH-2).
 pub fn bank_request(
@@ -176,6 +185,7 @@ pub fn bank_request(
             }
             EBankaServer::BankaToBanka => moves::rearrange(player, &request, banker.npc),
             EBankaServer::InventoryToBanka => {
+                may_deposit(view)?;
                 moves::deposit(player, &request, banker.npc, &content.items)
             }
         })

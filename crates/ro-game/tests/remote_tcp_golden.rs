@@ -239,15 +239,24 @@ async fn remote_spawn_entry_matches_capture() {
     // 0x03/0x05: every player entry, the blinking arrival's included.
     assert_eq!(cap.full.len(), FULL_ENTRIES);
     let mut blinking = 0;
+    let mut normal = 0;
     for (i, captured) in cap.full.iter().enumerate() {
         let (player, equipment) = from_full_entry(captured);
         let ours = player.remote_full_entry_with(&equipment).unwrap();
         assert_eq!(&ours, captured, "0x03/0x05 player entry {i}");
+        // G-Q-50 (Task 38b M-1): the arriving player blinks (4); every player already in the zone
+        // carries the normal abnormal type (1).
+        let abnormal = captured.character.full_body.as_ref().unwrap().is_blinking;
         if ours.inner_sub == 0 {
             blinking += 1;
+            assert_eq!(abnormal, AbnormalType::Blinking.wire(), "entry {i}");
+        } else {
+            normal += 1;
+            assert_eq!(abnormal, AbnormalType::Normal.wire(), "entry {i}");
         }
     }
     assert_eq!(blinking, 1, "the arriving player that blinks (frame 6756)");
+    assert_eq!(normal, FULL_ENTRIES - 1);
 
     // 0x03/0x06: the entries of players outside clans and parties.
     assert_eq!(cap.compact.len(), COMPACT_ENTRIES);

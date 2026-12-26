@@ -50,7 +50,7 @@ use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 use crate::zone::channel_info::fact_i32;
 
 /// The `[items]` section of the server configuration (D-3, K102).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ItemsConfig {
     /// K102's development fallback: accept every equip into the slot the client asks for, with any
@@ -65,6 +65,36 @@ pub struct ItemsConfig {
     /// Phase 4 Task 33); `false` (the default) lets `content.zone_channel_rule` decide.
     #[serde(default)]
     pub helper_every_channel: bool,
+    /// Whether the pick-up of a unique item is announced to everybody with the top banner (K301
+    /// (2), K308 (5), [`crate::loot::announce`]); `true` (the default) announces.
+    #[serde(default = "announce_by_default")]
+    pub announce_rare_drops: bool,
+    /// After how many upgrade attempts the upgrade captcha comes (K324, [`crate::upgrade::tally`]);
+    /// 0 turns it off. 50 by default (patch note 3.0.0).
+    #[serde(default = "upgrade_captcha_every_by_default")]
+    pub upgrade_captcha_every: u32,
+}
+
+/// K301 (2): rare drops are announced unless the configuration turns it off.
+const fn announce_by_default() -> bool {
+    true
+}
+
+/// K324: the upgrade captcha every 50 upgrades unless the configuration names another number.
+const fn upgrade_captcha_every_by_default() -> u32 {
+    crate::upgrade::tally::DEFAULT_EVERY
+}
+
+impl Default for ItemsConfig {
+    fn default() -> Self {
+        Self {
+            permissive_equip: false,
+            test_shop_open: false,
+            helper_every_channel: false,
+            announce_rare_drops: announce_by_default(),
+            upgrade_captcha_every: upgrade_captcha_every_by_default(),
+        }
+    }
 }
 
 impl ItemsConfig {

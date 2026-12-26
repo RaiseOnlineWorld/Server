@@ -263,6 +263,14 @@ value = "Please wait a moment and try again."
 source = "our text (user decision 2026-12-09): the selection limit is ours (ro-login config::SELECT_MIN_INTERVAL)"
 status = "guessed"
 
+# Refusal of /login while a name or an address has to wait after failed logins, and of a new account
+# above the limit of its address.
+[[fact]]
+key = "http.refusal.login_wait"
+value = "Too many attempts. Please wait a few minutes and try again."
+source = "our text: the limits of failed logins and new accounts are ours (Phase 8 Task 3, ro-login throttle.rs); no official refusal was recorded"
+status = "guessed"
+
 # Claim `is_login` of the session token and the character ticket.
 [[fact]]
 key = "http.token.is_login"

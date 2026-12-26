@@ -6,7 +6,8 @@ use super::credential::{Ticket, new_guid_hash};
 use super::presence::{Presence, PresenceUpdate};
 use super::room_moves::wall_time;
 use super::routing::EndpointId;
-use super::session::InGame;
+use super::session::{ClaimedIdentity, InGame};
+use super::session_home::SessionDoor;
 use super::{
     AdmissionId, Joining, LeaveGuard, Loaded, PlayerFacts, Stage, TcpAdmission, UdpAdmission,
     World, WorldError,
@@ -20,28 +21,64 @@ use std::sync::Arc;
 use std::time::Instant;
 use tokio::sync::oneshot;
 
+/// What a zone TCP login does with a character of its account that is still in the game (World keeps one
+/// per account, K365 (5)).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum DuplicateLogin {
+    /// `LoginType=1`: the old player is dropped (`LeaveReason::Replaced`), as today (K367).
+    Replace,
+    /// `LoginType=3`, the duplicate-kick login (K368 (1), `docs/phase-8/one-character.md`): the old stay
+    /// is kicked ([`World::kick_account_character`]).
+    Kick,
+}
+
 impl<C: CharacterRepo + 'static> World<C> {
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the request's fields, its answer and the time"
+    )]
     pub(super) fn resolve_tcp(
         &mut self,
         endpoint: EndpointId,
         key: &SessionKey,
         character: CharacterId,
+        claimed: Option<&ClaimedIdentity>,
         peer: Option<IpAddr>,
+        duplicate: DuplicateLogin,
         reply: oneshot::Sender<Result<TcpAdmission, WorldError>>,
         now: Instant,
     ) {
+        // The key of a GM from another address than its login (P9-288) is refused like a dead one, and the
+        // GM's session ends with its ticket (K309 (6)).
+        if self.refuses_elsewhere(key, peer, SessionDoor::Zone) {
+            let _ = reply.send(Err(WorldError::CredentialRejected {
+                kind: CredentialKind::SessionKey,
+            }));
+            return;
+        }
         // A ticket for another character, or presented at an endpoint that does not serve its
         // instance, is refused without using it up.
         let matches = self.tickets.peek(key, now).is_some_and(|t| {
             t.character == character && self.registry.admits(t.instance, endpoint)
         });
+        // Nor does a login that names another account; the account's player is not touched.
+        let is_foreign = claimed.is_some_and(|claimed| {
+            self.tickets
+                .peek(key, now)
+                .is_some_and(|t| !claimed.names(&t.account))
+        });
+        if matches && is_foreign {
+            tracing::debug!(session = %key, "zone TCP login refused: it names another account");
+            let _ = reply.send(Err(WorldError::IdentityMismatch));
+            return;
+        }
         let ticket = if matches {
             self.tickets.take(key, now)
         } else {
             None
         };
         let Some(ticket) = ticket else {
-            tracing::info!(session = %key, character_id = character.0, "zone TCP login refused");
+            tracing::debug!(session = %key, character_id = character.0, "zone TCP login refused");
             let _ = reply.send(Err(WorldError::CredentialRejected {
                 kind: CredentialKind::SessionKey,
             }));
@@ -52,6 +89,7 @@ impl<C: CharacterRepo + 'static> World<C> {
         let joining = Joining {
             admission: AdmissionId(self.next_admission),
             ticket,
+            session: key.clone(),
             peer,
             stage: Stage::Barrier,
             reply,
@@ -64,7 +102,16 @@ impl<C: CharacterRepo + 'static> World<C> {
             let _ = older.reply.send(Err(WorldError::Replaced));
         }
         if self.in_game.contains_key(&account) {
-            self.drop_old_player(account);
+            match duplicate {
+                DuplicateLogin::Replace => self.drop_old_player(account),
+                DuplicateLogin::Kick => {
+                    // Only after the credential passed: a refused login kicks nobody. The kick is answered
+                    // at the stay's leave report (its final save is through), and the same report opens
+                    // the barrier this admission waits at, so nobody waits for the answer itself.
+                    let (answer, _) = oneshot::channel();
+                    self.kick_account_character(account, answer);
+                }
+            }
             tracing::info!(
                 account_id = account.0,
                 "zone TCP login waits for the previous player's final save"
@@ -140,11 +187,12 @@ impl<C: CharacterRepo + 'static> World<C> {
         };
         let Joining {
             ticket,
+            session,
             reply,
             peer,
             ..
         } = joining;
-        let result = self.admit(&ticket, admission, entry, now);
+        let result = self.admit(&ticket, session, admission, entry, now);
         if let Ok(admitted) = &result {
             self.player_facts.insert(
                 account,
@@ -198,6 +246,7 @@ impl<C: CharacterRepo + 'static> World<C> {
     fn admit(
         &mut self,
         ticket: &Ticket,
+        session: SessionKey,
         admission: AdmissionId,
         entry: Result<Option<CharacterEntry>, DbError>,
         now: Instant,
@@ -226,6 +275,8 @@ impl<C: CharacterRepo + 'static> World<C> {
         } = entry?
             .filter(|e| e.row.account == account)
             .ok_or(WorldError::CharacterNotOwned(character))?;
+        // Again here: it may have been held back since its selection or its transfer.
+        self.may_enter(character)?;
         // The last gate, also of a zone change: a ban given since the selection stands in the rows.
         let punishments = Arc::new(Punishments::from_rows(&punishments));
         if punishments.forbids(Forbidden::Login, self.wall_time()) {
@@ -272,6 +323,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 admission,
                 character,
                 instance: ticket.instance,
+                session,
             },
         );
         if let Some(seat) = &room {
@@ -316,12 +368,14 @@ impl<C: CharacterRepo + 'static> World<C> {
             next_wheel_spin,
             last_premium_switch: self.sessions.last_premium_switch(account),
             last_job_change: self.sessions.last_job_change(character),
+            upgrades_counted: self.sessions.upgrades_counted(character),
             last_channel_change: self.sessions.last_channel_change(account, character),
             guard: LeaveGuard {
                 leaves: self.leaves_tx.clone(),
                 character,
                 admission,
                 armed: true,
+                ledger: self.ledgers.take(account).map(Box::new),
             },
         })
     }
@@ -330,24 +384,47 @@ impl<C: CharacterRepo + 'static> World<C> {
         &mut self,
         endpoint: EndpointId,
         guid_hash: &GuidHash,
+        claimed: Option<&ClaimedIdentity>,
+        from: Option<IpAddr>,
         now: Instant,
     ) -> Result<UdpAdmission, WorldError> {
         let rejected = WorldError::CredentialRejected {
             kind: CredentialKind::GuidHash,
         };
+        // The GuidHash of a GM's session from another address than its login (K309 (6)): refused, and the
+        // session ends with it.
+        let session = self
+            .guid_hashes
+            .peek(guid_hash, now)
+            .and_then(|t| self.sessions.key_of(t.account.id))
+            .cloned();
+        if let Some(key) = session
+            && self.refuses_elsewhere(&key, from, SessionDoor::ZoneUdp)
+        {
+            return Err(rejected);
+        }
         // A GuidHash presented at an endpoint that does not serve its instance is refused without
         // using it up.
         let here = self
             .guid_hashes
             .peek(guid_hash, now)
             .is_some_and(|t| self.registry.admits(t.instance, endpoint));
+        let is_foreign = claimed.is_some_and(|claimed| {
+            self.guid_hashes
+                .peek(guid_hash, now)
+                .is_some_and(|t| !claimed.names(&t.account))
+        });
+        if here && is_foreign {
+            tracing::debug!(guid_hash = %guid_hash, "zone UDP login refused: it names another account");
+            return Err(WorldError::IdentityMismatch);
+        }
         let ticket = if here {
             self.guid_hashes.take(guid_hash, now)
         } else {
             None
         };
         let Some(ticket) = ticket else {
-            tracing::info!(guid_hash = %guid_hash, "zone UDP login refused");
+            tracing::debug!(guid_hash = %guid_hash, "zone UDP login refused");
             return Err(rejected);
         };
         let account = ticket.account.id;

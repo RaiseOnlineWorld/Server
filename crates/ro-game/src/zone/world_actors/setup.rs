@@ -64,8 +64,9 @@ pub struct ZoneSetup {
 
 /// Placed replicated actors the server does not open (R-PROTO-1: their meaning is not resolved), so the client
 /// keeps the copy its level holds. `BP_JailEscape_C`: the new portal of `L_JailIsland` in client build
-/// 2026-12-17 (`docs/phase-5/maps.md` section 7), a way out of the GM's jail of Phase 8 Q15.
-const NOT_OPENED_CLASSES: [&str; 1] = ["BP_JailEscape_C"];
+/// 2026-12-17 (`docs/phase-5/maps.md` section 7), the gate of Exile Island ([`crate::jail::GATE_CLASS`],
+/// Phase 8 Task 19).
+const NOT_OPENED_CLASSES: [&str; 1] = [crate::jail::GATE_CLASS];
 
 impl ZoneSetup {
     /// The classes of the level's placed actors (`level_actors`), each once.
@@ -158,6 +159,8 @@ impl ZoneSetup {
         let level_actors = placed
             .iter()
             .filter(|a| !is_world_settings(a))
+            // The client has the gate of Exile Island from its own level file. Its class has no net data in
+            // the catalog, and nothing of it is replicated by us, so it gets no channel.
             .filter(|a| !NOT_OPENED_CLASSES.contains(&a.actor_class.as_str()))
             .map(|actor| LevelActorSetup {
                 presentation: content

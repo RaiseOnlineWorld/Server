@@ -75,6 +75,9 @@ pub enum CraftRefusal {
     Cooldown,
     /// The character's level.
     CharacterLevel,
+    /// The character's ROW Assistant runs (PN 5.0.4, official; P9-185). Its code is the busy one
+    /// (`guessed`: the official answer is not published).
+    AssistantRuns,
 }
 
 impl CraftRefusal {
@@ -82,7 +85,9 @@ impl CraftRefusal {
     pub fn code(self) -> Option<i32> {
         Some(fact_i32(match self {
             Self::Silent | Self::Disabled => return None,
-            Self::UnknownRecipe | Self::Busy => facts::UDP_CRAFTING_RESULT_BUSY,
+            Self::UnknownRecipe | Self::Busy | Self::AssistantRuns => {
+                facts::UDP_CRAFTING_RESULT_BUSY
+            }
             Self::Weight => facts::UDP_CRAFTING_RESULT_WEIGHT,
             Self::Gold => facts::UDP_CRAFTING_RESULT_GOLD,
             Self::LostExperience => facts::UDP_CRAFTING_RESULT_LOST_EXPERIENCE,

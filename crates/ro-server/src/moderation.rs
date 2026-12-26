@@ -2,13 +2,14 @@
 //! and the mutes of the chat ([`ChatPresence`]).
 //!
 //! Every GM function that punishes goes through [`Moderation::change`], whatever carries it: the admin API
-//! here, the GM's windows later. It verifies the caller at every call from the row of its account, in the
+//! here, the GM's typed commands (`/Mute`, `/DisableAttack`, `/Banned` and their `Un…`, [`Moderation::typed`],
+//! G-P8-56) and the jail (`ro_db::jail`, which calls Phase 6's entry point in its own transaction). It verifies the caller at every call from the row of its account, in the
 //! transaction of the change (K240 (5)), writes one line of the audit log for every order, refused ones
 //! included, and then tells World, which gives the punishment to the player that is in the game.
 //!
 //! | Route (loopback only, as every GM command) | Arguments |
 //! |---|---|
-//! | `POST /cmd/punish` | `<gm login> <account or character> <id> <kind> <minutes or forever>`; the kinds are those of `EPunishmentTypes`: 1 login, 2 chat, 3 whispers, 4 chat but whispers, 6 trade and merchant, 7 trade, 8 merchant, 21 party, 24 everything but the login |
+//! | `POST /cmd/punish` | `<gm login> <account or character> <id> <kind> <minutes or forever> [machine]`; `machine` (an account's only) sets `AffectHardware`: the punishment holds for every account that played on one of the account's machines (Q6, Phase 8 Task 20); the kinds are those of `EPunishmentTypes`: 1 login, 2 chat, 3 whispers, 4 chat but whispers, 6 trade and merchant, 7 trade, 8 merchant, 21 party, 24 everything but the login |
 //! | `POST /cmd/pardon` | `<gm login> <punishment id>` |
 
 use std::sync::Arc;
@@ -21,6 +22,7 @@ use ro_db::moderation::{
     PunishmentRefusal,
 };
 use ro_db::{AccountRepo, DbError};
+use ro_game::gm::{BanNotice, GmError, GmOutcome, Sanction, SanctionOrder};
 use ro_game::moderation::punishment::{Forbidden, Punishments, known_kind};
 use ro_game::world::WorldHandle;
 use ro_protocol::enums::EPunishmentTypes as Kind;
@@ -52,6 +54,12 @@ pub struct Moderation {
     rows: PgModeration,
     world: WorldHandle,
     clock: Arc<dyn Clock>,
+}
+
+impl std::fmt::Debug for Moderation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Moderation").finish_non_exhaustive()
+    }
 }
 
 impl Moderation {
@@ -132,8 +140,120 @@ impl Moderation {
     }
 }
 
+impl Moderation {
+    /// A punishment command the full GM `gm` typed (G-P8-56, K293 (1)): `/Mute`, `/DisableAttack` and `/Banned`
+    /// give one of the one store without an end, their `Un…` lift every open one of that owner and kind. The player
+    /// is found by name in the database, in the game or not; whom it was about is noted in `whom` for the audit.
+    /// The caller is verified at the change itself ([`Self::change`]). A second give while one is open writes
+    /// nothing (ours). The answer is a line for the GM (guessed: the official one is not known). A ban given or
+    /// lifted is also told to every player in the game with the character's stored name (K377 (2),
+    /// `announce`); a refused command and a second `/Banned` tell nobody.
+    ///
+    /// # Errors
+    /// [`GmError`].
+    pub async fn typed(
+        &self,
+        gm: AccountId,
+        order: &SanctionOrder,
+        whom: &mut Option<(AccountId, CharacterId)>,
+    ) -> Result<GmOutcome, GmError> {
+        let name = &order.player;
+        let Some(found) = self.rows.find_player(name).await.map_err(db)? else {
+            return Err(GmError::UnknownName(name.clone()));
+        };
+        let (account, character) = (found.account, found.character);
+        *whom = Some((account, character));
+        let owner = if order.sanction.is_of_the_account() {
+            PunishmentOwner::Account(account)
+        } else {
+            PunishmentOwner::Character(character)
+        };
+        let kind = i16::from(u8::from(order.sanction.kind()));
+        let open = self
+            .rows
+            .open_of(owner, kind, self.now())
+            .await
+            .map_err(db)?;
+        let (what, undo) = match order.sanction {
+            Sanction::Mute => ("no chat", "UnMute"),
+            Sanction::DisableAttack => ("no attack and no skill", "UnDisableAttack"),
+            Sanction::Ban => ("no login of the account", "UnBanned"),
+        };
+        if order.give {
+            if !open.is_empty() {
+                return Ok(GmOutcome::Text(format!("{name}: {what} already.")));
+            }
+            let give = PunishmentOrder::Give {
+                owner,
+                kind,
+                starts_at: self.now(),
+                ends_at: None,
+                machine: false,
+            };
+            self.change(gm, give).await.map_err(refused)?;
+            self.announce(order.sanction, &found.name, true).await;
+            return Ok(GmOutcome::Text(format!(
+                "{name}: {what} from now on, until /{undo} {name}."
+            )));
+        }
+        if open.is_empty() {
+            return Err(GmError::Punishment(PunishmentRefusal::NotOpen));
+        }
+        for id in open {
+            self.change(gm, PunishmentOrder::Lift { id })
+                .await
+                .map_err(refused)?;
+        }
+        self.announce(order.sanction, &found.name, false).await;
+        Ok(GmOutcome::Text(format!("{name}: {what} no more.")))
+    }
+
+    /// K377 (2): a ban given (`is_banned`) or lifted goes to every player in the game, as `Client_CommandBan` or
+    /// `Client_CommandUnBan` with the character's stored `name`, through World; the other punishments are told
+    /// to nobody. It stands in the database whatever World answers.
+    async fn announce(&self, sanction: Sanction, name: &str, is_banned: bool) {
+        if !matches!(sanction, Sanction::Ban) {
+            return;
+        }
+        let notice = BanNotice {
+            name: name.to_owned(),
+            is_banned,
+        };
+        match self.world.announce_ban(notice).await {
+            Ok(instances) => tracing::info!(
+                target: subsystem::ADMIN,
+                is_banned,
+                instances,
+                "ban notice sent to every instance"
+            ),
+            Err(error) => tracing::error!(
+                target: subsystem::ADMIN,
+                is_banned,
+                %error,
+                "the ban notice reached no instance"
+            ),
+        }
+    }
+}
+
+fn db(error: DbError) -> GmError {
+    tracing::error!(target: subsystem::ADMIN, %error, "punishment: the database gives no answer");
+    GmError::Unavailable("the database gives no answer".to_owned())
+}
+
+fn refused(error: ModerationError) -> GmError {
+    match error {
+        ModerationError::Refused(PunishmentRefusal::NotAGm) => GmError::NotAGm,
+        ModerationError::Refused(refusal) => GmError::Punishment(refusal),
+        ModerationError::Kind => GmError::OutOfRange("kind"),
+        ModerationError::Db(error) => db(error),
+    }
+}
+
 const PUNISH_USAGE: &str =
-    "usage: punish <gm login> <account|character> <id> <kind> <minutes|forever>";
+    "usage: punish <gm login> <account|character> <id> <kind> <minutes|forever> [machine]";
+/// The last word of `punish` that sets `AffectHardware`.
+const MACHINE_WORD: &str = "machine";
 const PARDON_USAGE: &str = "usage: pardon <gm login> <punishment id>";
 
 /// The order of `punish` (its arguments after the GM), given at `now`.
@@ -142,8 +262,12 @@ const PARDON_USAGE: &str = "usage: pardon <gm login> <punishment id>";
 /// The usage.
 pub fn parse_punish(args: &[String], now: Timestamp) -> Result<PunishmentOrder, String> {
     let usage = || PUNISH_USAGE.to_owned();
-    let [whose, id, kind, lasts] = args else {
-        return Err(usage());
+    let (whose, id, kind, lasts, machine) = match args {
+        [whose, id, kind, lasts] => (whose, id, kind, lasts, false),
+        [whose, id, kind, lasts, word] if word == MACHINE_WORD && whose == "account" => {
+            (whose, id, kind, lasts, true)
+        }
+        _ => return Err(usage()),
     };
     let id = id.parse::<i64>().ok().filter(|id| *id > 0);
     let id = id.ok_or_else(usage)?;
@@ -166,6 +290,7 @@ pub fn parse_punish(args: &[String], now: Timestamp) -> Result<PunishmentOrder, 
         kind: kind.parse().map_err(|_| usage())?,
         starts_at: now,
         ends_at,
+        machine,
     })
 }
 
@@ -363,17 +488,20 @@ mod tests {
 
     #[test]
     fn an_order_names_whom_what_and_how_long() {
-        let give = |owner, kind, ends_at| PunishmentOrder::Give {
+        let order = |owner, kind, ends_at, machine| PunishmentOrder::Give {
             owner,
             kind,
             starts_at: at(0),
             ends_at,
+            machine,
         };
+        let give = |owner, kind, ends_at| order(owner, kind, ends_at, false);
         let account = PunishmentOwner::Account(AccountId(7));
         let character = PunishmentOwner::Character(CharacterId(70));
         for (line, expected) in [
             ("account 7 1 forever", give(account, 1, None)),
             ("character 70 2 10", give(character, 2, Some(at(600)))),
+            ("account 7 1 forever machine", order(account, 1, None, true)),
         ] {
             assert_eq!(parse_punish(&words(line), at(0)), Ok(expected), "{line}");
         }
@@ -388,6 +516,8 @@ mod tests {
             "account 7 1 -5",
             "account 7 1 9223372036854775807",
             "account 7 1 10 more",
+            "character 70 1 forever machine",
+            "account 7 1 forever machines",
         ] {
             assert!(parse_punish(&words(line), at(0)).is_err(), "{line}");
         }

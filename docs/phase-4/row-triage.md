@@ -16,6 +16,8 @@ The test `tools/ro-codegen/tests/phase_four_triage/mod.rs` (in the `implementati
 - every record whose `source` carries the note has a changed line here;
 - no record is listed twice.
 
+K366 (5), 2026-12-26: K363 carried four of the phase 8 rows below on to phase 9 (`BankaToBankaMoveClinet`, `ClientBankaToInventory` and `UpdateInventoryBanka` of the player's pawn, `CharacterHelperComponent_C.StartHelperClinet`). Their lines keep the new phase 8 of this triage; their `source` ends with "Owning phase 9 (K363, K366: …)", and the test reads such a line as phase 9 (list: `docs/superpowers/plans/2026-12-22-phase-8-hardening.md`, "Carried to Phase 9"). K368 (4), 2026-12-26: `StartHelperClinet` is back in phase 8 as a `never_sent` row (decision K368), so its phase 8 line stands as written.
+
 The rows that belong to Phase 6 (party, market, mail) or Phase 7 (events) stay where they are; their lines below say so. The player helper has a section since Task 33. The other phase 4 rows (crafting, name and nation changes, fishing, runes and set bonuses) are outside the six systems. Their tasks own them, and they have no line here, except the rows Task 35 moved out of phase 4 (K206; section "Task 35" below).
 
 **Rules.**

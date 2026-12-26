@@ -1,0 +1,116 @@
+# Field indices of the client build 2026-12-17, only for reading its captures with tools/drop-tables.
+# NOT a catalog build: nothing is generated from it and the 2026-12-04 catalog stays as it is.
+#
+# Found with find_field_map.py from the official recording of 2026-12-22: per index every function
+# of the 2026-12-04 class net cache that reads all payloads to the last bit, in rising order.
+# status: proven   = the layout fits every payload and the running totals or item rows agree
+#         fits     = the layout fits every payload; other functions may fit too, chosen by the shift
+# LootItem, OpenLootContainer and TryToLootBox were predicted from the shift (+10) and then seen in
+# that order when boxes were opened by hand. The parameter layouts are those of 2026-12-04.
+
+build = "2026-12-17"
+source_build = "2026-12-04"
+
+[[class]]
+name = "ModularPlayerCharacter_C"
+# The recording allows 310..=330 (old 314). 319 = the shift +5 of the last function seen.
+net_field_count = 319
+net_field_count_range = [310, 330]
+rpcs = [
+    { name = "ChangeCapeSkinBonusType", index = 75, old = 76, status = "fits" },
+    { name = "ChangeExpClinet", index = 76, old = 77, status = "proven" },
+    { name = "ChangeGoldClinetSend", index = 77, old = 78, status = "proven" },
+    { name = "ChangePlayerHelper", index = 78, old = 79, status = "fits" },
+    { name = "ChangePlayerLevelMulticast", index = 79, old = 80, status = "fits" },
+    { name = "ChangePlayerLvlClinet", index = 80, old = 81, status = "proven" },
+    { name = "ChangePlayerLvlMultiCast", index = 81, old = 82, status = "fits" },
+    { name = "ClientReceiveLoot", index = 108, old = 102, status = "proven" },
+    { name = "SendClinetBankaIslem", index = 132, old = 126, status = "fits" },
+    { name = "SendClinetUpdateQuestTask", index = 141, old = 135, status = "proven" },
+    { name = "ClinetBagProcess", index = 112, old = 106, status = "proven" },
+    { name = "PointChangeClinet", index = 125, old = 119, status = "fits" },
+    { name = "PointChangeServer", index = 126, old = 120, status = "fits" },
+    { name = "Server_ClientReviveReady", index = 147, old = 137, status = "fits" },
+    { name = "Server_SetDisableXPGain", index = 155, old = 145, status = "fits" },
+    { name = "ServerBagProcess", index = 156, old = 146, status = "proven" },
+    { name = "ServerBankaIslem", index = 157, old = 147, status = "fits" },
+    { name = "SkillPointChangeClinet", index = 171, old = 161, status = "fits" },
+    { name = "SkillPointChangeServer", index = 172, old = 162, status = "fits" },
+    { name = "UpdateExpClinet", index = 175, old = 165, status = "proven" },
+    { name = "UpdateInventoryNativeRobItemClinet", index = 177, old = 167, status = "proven" },
+    { name = "ChangeAbilty", index = 182, old = 172, status = "fits" },
+    { name = "DeathNotify", index = 184, old = 174, status = "fits" },
+    { name = "AcceptQuest", index = 189, old = 179, status = "proven" },
+    { name = "AddInfoLogWindow", index = 190, old = 180, status = "proven" },
+    { name = "ClientExternalBonusInfo", index = 197, old = 187, status = "fits" },
+    { name = "ClientReciveAnimalsInfo", index = 201, old = 191, status = "fits" },
+    { name = "ClientReciveCraftInfo", index = 202, old = 192, status = "fits" },
+    { name = "ClinetCoplateAcceptQuest", index = 203, old = 193, status = "proven" },
+    { name = "ClinetNewAcceptQuest", index = 206, old = 196, status = "proven" },
+    { name = "ClinetRecvSkillOpen", index = 207, old = 197, status = "fits" },
+    { name = "DestroyInventoryStack", index = 212, old = 202, status = "proven" },
+    { name = "DestroyInventoryStackClinet", index = 213, old = 203, status = "proven" },
+    { name = "DropItemSucces", index = 214, old = 204, status = "proven" },
+    { name = "GetServerQuest", index = 215, old = 205, status = "proven" },
+    { name = "LootItem", index = 221, old = 211, status = "proven" },
+    { name = "OpenLootContainer", index = 228, old = 218, status = "proven" },
+    { name = "RegeneServer", index = 232, old = 222, status = "fits" },
+    { name = "RespawnClient", index = 233, old = 223, status = "fits" },
+    { name = "SendServerShopSelling", index = 236, old = 226, status = "fits" },
+    { name = "Server_TeleportQuestSlot", index = 245, old = 235, status = "proven" },
+    { name = "TryToLootBox", index = 260, old = 250, status = "proven" },
+    { name = "TurnInQuest", index = 262, old = 252, status = "proven" },
+    { name = "UpdateAcceptedCompletedQuests", index = 264, old = 254, status = "proven" },
+    { name = "HelmetHidingEquip_Multicast", index = 285, old = 275, status = "fits" },
+    { name = "HelmetHidingEquip_Server", index = 286, old = 276, status = "fits" },
+    { name = "MultiCastHideArmor", index = 290, old = 280, status = "fits" },
+    { name = "MultiCastHideHelmet", index = 291, old = 281, status = "fits" },
+    { name = "MultiCastHideWing", index = 292, old = 282, status = "fits" },
+    { name = "ServerHideHelmet", index = 307, old = 301, status = "fits" },
+    { name = "ServerhideWing", index = 308, old = 302, status = "fits" },
+    { name = "ServerSaveShortCut", index = 309, old = 304, status = "fits" },
+]
+
+# The spawned monsters; the layers up to MMOCharacter_C are the player pawn's.
+[[class]]
+name = "BP_NPC_Base_C"
+net_field_count = 197
+net_field_count_range = [185, 439]
+rpcs = [
+    { name = "DeathNotify", index = 184, old = 174, status = "proven" },
+    { name = "AIFlyAtack", index = 188, old = 178, status = "proven" },
+    { name = "MultiCastAgreeAlanSkill", index = 191, old = 181, status = "proven" },
+    { name = "MultiCastAgreModePlayAnim", index = 194, old = 184, status = "proven" },
+]
+
+[[class]]
+name = "MMOPlayerController_C"
+net_field_count = 199
+net_field_count_range = [199, 200]
+rpcs = [
+    { name = "Client_SetAutoLootingOptionsResult", index = 108, old = 106, status = "fits" },
+    { name = "Client_UpdateServerTime", index = 114, old = 111, status = "fits" },
+    { name = "ClientUpdateAnimal", index = 116, old = 113, status = "proven" },
+    { name = "ClinetSendWebShop", index = 133, old = 130, status = "proven" },
+    { name = "InitNpcClinet", index = 136, old = 133, status = "fits" },
+    { name = "Server_GetBingoTicketInformation", index = 153, old = 150, status = "fits" },
+    { name = "ServerGetNpcClinet", index = 175, old = 169, status = "fits" },
+    { name = "ServerPlayerAnimalExchange", index = 179, old = 173, status = "proven" },
+    { name = "ServerPlayerHelperUpdate", index = 180, old = 174, status = "proven" },
+    { name = "ServerSendWebShop", index = 185, old = 179, status = "proven" },
+    { name = "ServerReportingPlayer", index = 198, old = 192, status = "fits" },
+]
+
+# No shift seen: the six calls 23, 24, 59, 93, 94 and 182 are where they were in 2026-12-04.
+[[class]]
+name = "SocialSystemComponent_C"
+net_field_count = 210
+net_field_count_range = [187, 220]
+rpcs = [
+    { name = "Client_GetBingoTicketData", index = 23, old = 23, status = "fits" },
+    { name = "Client_GetDailySignInRewardItemResult", index = 24, old = 24, status = "fits" },
+    { name = "Client_UpdateSequentialDetails", index = 59, old = 59, status = "fits" },
+    { name = "Server_GetDailySignInRewardData", index = 93, old = 93, status = "fits" },
+    { name = "Server_GetDailySignInRewardItem", index = 94, old = 94, status = "fits" },
+    { name = "Client_ReceiveSystemMessage", index = 182, old = 182, status = "fits" },
+]

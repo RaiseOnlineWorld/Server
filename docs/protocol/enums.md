@@ -115,6 +115,25 @@ The first name of a value is the Rust variant, later names are associated consta
 | AbilityType::BuffHealth |  | 2 | variant \`BuffHealth\` |
 | AbilityType::AbilityType\_MAX |  | 3 | not generated (\`\_MAX\`) |
 
+## AccountViolationKind (`AccountViolationKind`)
+
+- Source: Phase 8 Task 19: the stored numbers of ro\_game::violation::ViolationKind, in the order of its ALL; server-defined, no client counterpart (status `guessed`)
+- Client name: AccountViolationKind
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| AccountViolationKind::SpeedExceeded |  | 1 | variant \`SpeedExceeded\` |
+| AccountViolationKind::InvalidPosition |  | 2 | variant \`InvalidPosition\` |
+| AccountViolationKind::MalformedPacket |  | 3 | variant \`MalformedPacket\` |
+| AccountViolationKind::UnknownOpcode |  | 4 | variant \`UnknownOpcode\` |
+| AccountViolationKind::FloodRate |  | 5 | variant \`FloodRate\` |
+| AccountViolationKind::UnexpectedMessage |  | 6 | variant \`UnexpectedMessage\` |
+| AccountViolationKind::UnauthorizedGm |  | 7 | variant \`UnauthorizedGm\` |
+| AccountViolationKind::DuplicateItem |  | 8 | variant \`DuplicateItem\` |
+| AccountViolationKind::RefusedCall |  | 9 | variant \`RefusedCall\` |
+| AccountViolationKind::ClientReport |  | 10 | variant \`ClientReport\` |
+
 ## AgreeTringerInfo (`AgreeTringerInfo`)
 
 - Source: dump-20261204-193545-Ingame.jsonl (status `verified`)
@@ -41733,7 +41752,7 @@ The first name of a value is the Rust variant, later names are associated consta
 
 ## ServerEconomyReason (`ServerEconomyReason`)
 
-- Source: K133 (docs/data/tables/economy\_log.md section 2, decoding rule of reason): reasons of an economy\_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift; Phase 7 Task 10: no EItemDeleteOperationType member names the key an entry into a dungeon uses up (DungeonKey; 1020 to 1023 belong to Phase 6); Phase 6 Task 3 (economy\_log.md section 9): goods that go on sale, goods or gold that come back unsold, the tax of a sale and material given to a clan have no member; the price of a purchase and of a sale is EGoldLossType::Pazar, goods bought EGiveItemType::AuctionHouse, gold for a clan EGoldLossType::Clan and a refund EGoldLossType::ClanRefund; Phase 6 Task 12c: an item put into the Clan Bank or taken out of it has no member either (status `guessed`)
+- Source: K133 (docs/data/tables/economy\_log.md section 2, decoding rule of reason): reasons of an economy\_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift; P9-306 (K284): no EGiveItemType or EGoldLossType member names the gift a new character gets at its creation (its gold and its start items), so both are NewCharacterGift; Phase 7 Task 10: no EItemDeleteOperationType member names the key an entry into a dungeon uses up (DungeonKey; 1020 to 1023 belong to Phase 6); Phase 6 Task 3 (economy\_log.md section 9): goods that go on sale, goods or gold that come back unsold, the tax of a sale and material given to a clan have no member; the price of a purchase and of a sale is EGoldLossType::Pazar, goods bought EGiveItemType::AuctionHouse, gold for a clan EGoldLossType::Clan and a refund EGoldLossType::ClanRefund; Phase 6 Task 12c: an item put into the Clan Bank or taken out of it has no member either (status `guessed`)
 - Client name: ServerEconomyReason
 - Underlying: -
 
@@ -41746,6 +41765,7 @@ The first name of a value is the Rust variant, later names are associated consta
 | ServerEconomyReason::CashShopPurchase |  | 1006 | variant \`CashShopPurchase\` |
 | ServerEconomyReason::CharacterService |  | 1007 | variant \`CharacterService\` |
 | ServerEconomyReason::CashShopGift |  | 1008 | variant \`CashShopGift\` |
+| ServerEconomyReason::NewCharacterGift |  | 1009 | variant \`NewCharacterGift\` |
 | ServerEconomyReason::DungeonKey |  | 1030 | variant \`DungeonKey\` |
 | ServerEconomyReason::MarketListed |  | 1020 | variant \`MarketListed\` |
 | ServerEconomyReason::MarketReturned |  | 1021 | variant \`MarketReturned\` |

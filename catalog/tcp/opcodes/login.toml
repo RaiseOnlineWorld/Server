@@ -495,9 +495,9 @@ status = "verified"
 [[opcode.sub_opcodes]]
 direction = "s2c"
 name = "login_push_tunnel_resume"
-phase = 8
+phase = 9
 impl = "none"
-source = "tcp-field-matrix.json: LOGIN_PUSH_TUNNEL_RESUME (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x14563BAA0. Status: never captured (D1); client disassembly at the handler address, 2/3 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): never captured; the meaning of the tunnel resume is unresolved and no Phase 2 flow uses it; to be confirmed by Task 36's wire log."
+source = "tcp-field-matrix.json: LOGIN_PUSH_TUNNEL_RESUME (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x14563BAA0. Status: never captured (D1); client disassembly at the handler address, 2/3 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): never captured; the meaning of the tunnel resume is unresolved and no Phase 2 flow uses it; to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]

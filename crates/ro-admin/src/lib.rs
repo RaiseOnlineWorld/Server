@@ -7,6 +7,10 @@
 //! Every request, including `/health`, `/metrics` and the WebSocket upgrade, passes
 //! [`guard::check_request`] first.
 //!
+//! [`spawn_metrics`] starts a second, read-only listener for a monitoring program: `/health` and
+//! `/metrics` only, always with a token of its own. The admin API asks a loopback peer for no token, so
+//! whoever reaches its port can run every command; the monitoring must never be given that port.
+//!
 //! Operator notes:
 //! - Plain HTTP only. On a non-loopback bind the bearer token travels in clear text; put the API
 //!   behind TLS or a VPN.
@@ -25,14 +29,16 @@
 //! never installs a global recorder.
 
 mod commands;
+mod exposition;
 mod guard;
 mod logs;
 mod server;
 
 pub use commands::{CommandFuture, CommandHandler, CommandRegistry, View};
-pub use guard::{AdminConfig, Denial, check_request, validate_exposure};
+pub use exposition::INSTANCE_OPEN;
+pub use guard::{AdminConfig, Denial, MetricsConfig, check_request, validate_exposure};
 pub use logs::{DEFAULT_TAIL_LINES, LogTail, MAX_TAIL_LINES};
-pub use server::{AdminHandle, AdminLimits, spawn_admin, spawn_admin_with_limits};
+pub use server::{AdminHandle, AdminLimits, spawn_admin, spawn_admin_with_limits, spawn_metrics};
 
 use serde::Serialize;
 use std::io;
@@ -47,6 +53,9 @@ pub enum AdminError {
         "unsafe admin exposure: a non-loopback bind needs a token and a CIDR allow-list, and no /0 CIDR"
     )]
     UnsafeBind,
+    /// The metrics listener was given an address outside loopback, or no token.
+    #[error("unsafe metrics exposure: it needs a loopback address and a token")]
+    UnsafeMetrics,
     /// The listening socket could not be opened (for example the port is in use).
     #[error("cannot bind admin API to {addr}: {source}")]
     Bind {

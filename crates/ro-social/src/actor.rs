@@ -4,6 +4,7 @@
 //! character store.
 
 use futures::future::BoxFuture;
+use std::net::IpAddr;
 
 /// A session key as the client presented it. Never logged: `Debug` prints it redacted (R-SEC-1).
 #[derive(Clone, PartialEq, Eq)]
@@ -65,6 +66,18 @@ pub trait ActorDirectory: Send + Sync + 'static {
     /// The character the live session of `key` selected, or `None` when the key names no live
     /// session or the session has no character yet.
     fn session_character(&self, key: &SessionKey) -> BoxFuture<'static, Option<ClanCharacter>>;
+
+    /// [`Self::session_character`] of a client at `from` (K309 (6)): the session of a GM answers only at the
+    /// address of the GM's login, and a lookup from elsewhere ends it. A directory without the binding looks
+    /// the session up alone.
+    fn session_character_from(
+        &self,
+        key: &SessionKey,
+        from: IpAddr,
+    ) -> BoxFuture<'static, Option<ClanCharacter>> {
+        let _ = from;
+        self.session_character(key)
+    }
 }
 
 /// A directory that knows no session: no socket gets a `handshake_login`.

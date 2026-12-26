@@ -288,6 +288,44 @@ impl UdpSession {
                     )
                 })
             }
+            Reply::Captcha(kind) => self.write_calls(ActorKey::Controller, true, zone, |ctx, w| {
+                use ro_protocol::enums::ECaptchaType as Kind;
+                match kind {
+                    // The window at the anvil and the one of the random check have records of their own.
+                    Kind::UpgradeCount => rpc_block(
+                        &wire,
+                        &rpc_out::upgrade_captcha(),
+                        &target,
+                        pc_class,
+                        ctx,
+                        w,
+                    ),
+                    Kind::KeyPressDetection => {
+                        rpc_block(&wire, &rpc_out::random_captcha(), &target, pc_class, ctx, w)
+                    }
+                    _ => rpc_block(
+                        &wire,
+                        &rpc_out::force_captcha(kind),
+                        &target,
+                        pc_class,
+                        ctx,
+                        w,
+                    ),
+                }
+            }),
+            Reply::Ping => self.write_social_call(&rpc_out::ping(), zone),
+            Reply::ServerTimes => match rpc_out::server_times(unix_millis, player.server_zone) {
+                Ok(times) => self.write_social_call(&times, zone),
+                Err(error) => {
+                    tracing::error!(%error, "server times not sent");
+                    Ok(())
+                }
+            },
+            Reply::NftMintRefused => self.write_social_call(&rpc_out::nft_mint_refused(), zone),
+            Reply::DebugCall(call) => self.write_debug_call(call, zone),
+            Reply::QuitGame => self.write_calls(ActorKey::Controller, true, zone, |ctx, w| {
+                rpc_block(&wire, &rpc_out::quit_game(), &target, pc_class, ctx, w)
+            }),
             Reply::LoadPlayer => self.write_calls(ActorKey::Controller, true, zone, |ctx, w| {
                 rpc_block(&wire, &rpc_out::load_player(), &target, pc_class, ctx, w)
             }),

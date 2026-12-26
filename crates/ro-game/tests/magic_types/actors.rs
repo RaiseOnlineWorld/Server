@@ -200,6 +200,7 @@ fn mount_and_pet_skills_without_their_entry_and_the_summon_are_refused() {
 #[test]
 fn mark_the_weakling_marks_the_weakest_enemy_near_the_caster_for_it_alone() {
     let mut t = Types::new(vec![rows::mark_the_weakling()], None);
+    // The skill of the Rogue master (class 108), level 75 and 15 master points: the caster is of its class.
     t.as_class_of(rows::MARK_WEAKLING_PAGE);
     let effects = t.judge(&on_self(CASTING, rows::MARK_WEAKLING));
     assert!(

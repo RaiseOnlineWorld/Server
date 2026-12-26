@@ -5,7 +5,7 @@
 | Kind | dynamic |
 | Task group | 14a |
 | Table status | guessed (only `slot`, `created_at`, `deleted_at`; the rest is verified or observed) |
-| Approval | 2026-12-07, K68; columns `world_route`, `world_route_zone_id` 2026-12-10, K123; column `channel` 2026-12-10, K127; column `resurrection_gate_name` 2026-12-22, K242 (4) (`docs/data/tables/_approvals.md`) |
+| Approval | 2026-12-07, K68; columns `world_route`, `world_route_zone_id` 2026-12-10, K123; column `channel` 2026-12-10, K127; column `resurrection_gate_name` 2026-12-22, K242 (4); column `hides_equipment_info` 2026-12-23, K258 (3) (`docs/data/tables/_approvals.md`) |
 | Extractor | none |
 | Rows | written by the server |
 
@@ -130,6 +130,7 @@ The HTTP `/characters` entry needs `id`, `user_id`, `name`, `class`, `nation`, `
 | `world_route` | `world_route` (character ticket claim) | text | the `world_route` claim of the character's ticket: 64 lower-case hexadecimal characters (32 random bytes); meaning not decoded, the client does not read it | — | — | yes | guessed | K123 (game 0017); drawn by the login API for the character's instance and kept while the character's stored zone at list time stays the same (a character that leaves and returns before the next list keeps it) |
 | `channel` | — | smallint | the channel of `zone_id` the character was last saved on; at login it is taken again when open with a free seat, otherwise fill-first; 0x31 `PlayerInfoDb.Zone` carries the channel's wire zone number (`zone_id + channel - 1`) | — | — | yes | guessed | server: new (K127, K121 U-4); NULL = never saved on a channel (channel 1) |
 | `world_route_zone_id` | — | integer | the instance (zone) the stored `world_route` was drawn for; a character in another zone gets a new route | — | — | yes | guessed | server: new (K123); set together with `world_route` |
+| `hides_equipment_info` | — | boolean | nobody may look at the equipment with `/playerinfo`; the client tells its setting once in each login and it is then saved with the character | — | — | no | guessed | server: new (K258 (3), Phase 8 Task 35, game 0454); default false. `Server_StatusChangePlayerEquipmentEnabled(bVal)` carries the opposite |
 
 ### 2a. Guessed columns
 

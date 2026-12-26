@@ -219,6 +219,14 @@ impl Instance {
             );
             return;
         }
+        // A teleport punishment (Phase 8 Task 19); a GM's placement is `GmPlace`, not this.
+        if self.forbids_action(id, crate::punished_action::PunishedAction::Teleport) {
+            tracing::debug!(
+                character_id = placed.player.character.0,
+                "server teleport of a player under a teleport punishment: not moved"
+            );
+            return;
+        }
         for effect in crate::magic::type8::teleport_effects(UnitRef::Player(id), at, now) {
             self.apply_effect(effect);
         }

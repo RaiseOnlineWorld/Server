@@ -8,7 +8,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use glam::Vec3;
-use ro_game::buff::records;
 use ro_game::effect::Effect;
 use ro_game::instance::ActorIdRange;
 use ro_game::movement::{MountSpeed, SpeedModifiers, SpeedSlot};
@@ -67,7 +66,10 @@ fn buff_records_round_trip_and_refuse_malformed_frames() {
         let mut long = bytes.clone();
         long.push(0);
         assert!(decode_tcp(Dir::S2C, &long).is_err(), "{msg:?} long");
-        assert!(records::framing(msg).is_some(), "a catalog frame kind");
+        assert!(
+            ro_game::player::tcp_out::framing(msg).is_some(),
+            "a catalog frame kind"
+        );
     }
     // An enum value outside UserStatus.
     let mut bad = encode(&msgs[2]);
@@ -360,6 +362,155 @@ async fn a_cancel_ends_the_own_buff_with_0x13_and_0x11() {
         kinds(&h.tcp.drain().await).is_empty(),
         "the second copy: nothing"
     );
+}
+
+/// K323 (guessed: the official note of 17 Dec 2020 and the deaths of 2026-12-12 and 2026-12-22): a
+/// death ends the skill buff with its s2c 0x11, while the scroll buff gets no 0x11 and runs on with the
+/// end it had.
+#[tokio::test]
+async fn a_death_ends_the_skill_buff_with_0x11_and_the_scroll_buff_runs_on() {
+    use ro_game::buff::BuffType;
+    use ro_util::Clock;
+    let mut h = viewer().await;
+    let me = UnitRef::Player(h.viewer);
+    h.send_tcp(TcpMessage::SkillCast(on_self(CASTING, skills::SHELTER)));
+    let scroll = ro_game::buff::Buff {
+        magic: ro_content::MagicId(skills::SCROLL),
+        kind: BuffType::EXPERIENCE,
+        ends_at: h.clock.now() + Duration::from_secs(3600),
+        caster: me,
+        applied: ro_game::buff::AppliedAmounts::default(),
+        debuff: false,
+        speed_percent: 100,
+    };
+    h.instance.apply(&mut vec![Effect::ApplyBuff {
+        to: me,
+        buff: scroll,
+    }]);
+    step(&mut h);
+    let _ = h.tcp.drain().await;
+    let buffs = |h: &Harness| h.instance.unit(me).unwrap().buffs.clone();
+    let before = buffs(&h);
+    assert_eq!(
+        before.get(BuffType::DEFENCE).map(|b| b.magic.0),
+        Some(skills::SHELTER),
+        "vacuum guard: the skill buff runs"
+    );
+    assert_eq!(
+        before.get(BuffType::EXPERIENCE),
+        Some(&scroll),
+        "vacuum guard: the scroll buff runs"
+    );
+    h.instance.apply(&mut vec![Effect::Kill {
+        unit: me,
+        killer: None,
+    }]);
+    step(&mut h);
+    let msgs = h.tcp.drain().await;
+    let ends: Vec<(u8, u32, u8)> = msgs
+        .iter()
+        .filter_map(|m| match m {
+            TcpMessage::BpU8U32U8Update(e) => Some((e.slot_flag, e.item_instance_id, e.kind)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(ends, [(4, skills::SHELTER as u32, 2)], "{msgs:?}");
+    let after = buffs(&h);
+    assert_eq!(after.get(BuffType::DEFENCE), None, "the skill buff ended");
+    assert_eq!(
+        after.get(BuffType::EXPERIENCE),
+        Some(&scroll),
+        "the scroll buff runs on with its end"
+    );
+    assert_eq!(after.len(), 1);
+}
+
+/// K352 (2) (user, from official play, 2026-12-26): a death ends every buff and debuff that came from a
+/// skill. A monster's skill debuff on the player ends with its s2c 0x11 like a skill buff; the scroll
+/// buff runs on.
+#[tokio::test]
+async fn a_death_ends_a_skill_debuff_too_and_the_scroll_buff_runs_on() {
+    use ro_game::buff::BuffType;
+    use ro_util::Clock;
+    let mut h = viewer().await;
+    let me = UnitRef::Player(h.viewer);
+    let monster = h
+        .instance
+        .npcs()
+        .iter()
+        .map(|(key, _)| key)
+        .next()
+        .expect("the monster");
+    let wither = ro_game::buff::Buff {
+        magic: ro_content::MagicId(skills::WITHER),
+        kind: BuffType::MAX_HEALTH,
+        ends_at: h.clock.now() + Duration::from_secs(60),
+        caster: UnitRef::Npc(monster),
+        applied: ro_game::buff::AppliedAmounts::default(),
+        debuff: true,
+        speed_percent: 100,
+    };
+    let scroll = ro_game::buff::Buff {
+        magic: ro_content::MagicId(skills::SCROLL),
+        kind: BuffType::EXPERIENCE,
+        ends_at: h.clock.now() + Duration::from_secs(3600),
+        caster: me,
+        applied: ro_game::buff::AppliedAmounts::default(),
+        debuff: false,
+        speed_percent: 100,
+    };
+    h.instance.apply(&mut vec![
+        Effect::ApplyBuff {
+            to: me,
+            buff: wither,
+        },
+        Effect::ApplyBuff {
+            to: me,
+            buff: scroll,
+        },
+    ]);
+    step(&mut h);
+    let _ = h.tcp.drain().await;
+    let buffs = |h: &Harness| h.instance.unit(me).unwrap().buffs.clone();
+    let before = buffs(&h);
+    assert_eq!(
+        before
+            .get(BuffType::MAX_HEALTH)
+            .map(|b| (b.magic.0, b.debuff)),
+        Some((skills::WITHER, true)),
+        "vacuum guard: the skill debuff runs"
+    );
+    assert_eq!(
+        before.get(BuffType::EXPERIENCE),
+        Some(&scroll),
+        "vacuum guard: the scroll buff runs"
+    );
+    h.instance.apply(&mut vec![Effect::Kill {
+        unit: me,
+        killer: None,
+    }]);
+    step(&mut h);
+    let msgs = h.tcp.drain().await;
+    let ends: Vec<(u8, u32, u8)> = msgs
+        .iter()
+        .filter_map(|m| match m {
+            TcpMessage::BpU8U32U8Update(e) => Some((e.slot_flag, e.item_instance_id, e.kind)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(ends, [(4, skills::WITHER as u32, 1)], "{msgs:?}");
+    let after = buffs(&h);
+    assert_eq!(
+        after.get(BuffType::MAX_HEALTH),
+        None,
+        "the skill debuff ended"
+    );
+    assert_eq!(
+        after.get(BuffType::EXPERIENCE),
+        Some(&scroll),
+        "the scroll buff runs on with its end"
+    );
+    assert_eq!(after.len(), 1);
 }
 
 /// A stun of `unit` for 3 s, applied between ticks.

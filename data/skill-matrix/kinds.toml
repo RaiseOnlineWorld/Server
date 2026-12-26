@@ -137,11 +137,9 @@ source = "guessed"
 phase = 3
 
 [kinds."direct-type-51"]
-what = "damage as a percent of the maximum HP near a dying player (set proc)"
+what = "damage as a percent of each target's own maximum HP (the set procs; K323)"
 source = "guessed"
-phase = 7
-proposal = "With the set procs"
-ask_re = "Direct type 51: percent of whose HP, and in which radius?"
+phase = 8
 
 [kinds."direct-type-201"]
 what = "the explosion of `Explosive Bolt`"

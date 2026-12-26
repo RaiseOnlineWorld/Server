@@ -5,9 +5,11 @@
 //! exactly the character its `character_id` claims, with its clan. The members and the changes of a clan are
 //! [`seat`]'s (Phase 6 Task 11), its buildings and donations [`buildings`]' (Task 12b), over the
 //! [`service::ClanService`] the server puts in. The lucky draw and the spin board are [`games`]' (Phase 7 Tasks 28
-//! and 30b), the kingdom window is [`king`]'s (Task 36), the
-//! clan boss [`boss`]'s (Task 11c). Every other clan event is logged by name and
-//! ignored: its keys, or those of its answer, are not known (R-PROTO-1).
+//! and 30b), the kingdom window is [`king`]'s (Task 36), the clan boss [`boss`]'s (Task 11c).
+//! `item-failed-pool` and `item-recovery` go to [`crate::recovery`] (K319), `clan-tickets` to
+//! [`crate::tickets`] (K301 (3)). An event the catalog refuses on purpose ends before all of them
+//! ([`crate::refused`]; K376 (3): `nation-change`, without an answer). Every other clan event is logged by name
+//! and ignored: its keys, or those of its answer, are not known (R-PROTO-1).
 
 mod buildings;
 pub mod games;
@@ -21,7 +23,7 @@ pub mod king;
 pub mod lucky;
 pub mod spin;
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
 use axum::Router;
@@ -32,6 +34,8 @@ use axum::routing::get;
 use ro_protocol::facts;
 use ro_protocol::socketio::{GetServer, HandshakeLogin, ServerInfo, Service};
 use ro_protocol::wire_dump::WireDump;
+use ro_util::source_limit::SourceRate;
+use ro_util::source_places::SOURCE_REFUSED_TOTAL;
 use serde_json::{Value, json};
 use socketioxide::SocketIo;
 use socketioxide::extract::{Event, SocketRef, TryData};
@@ -40,19 +44,25 @@ use socketioxide::layer::SocketIoLayer;
 use self::seat::ClanSeat;
 pub(crate) use self::seat::ClanSlot;
 pub use self::seat::ClanSockets;
-use crate::actor::{ActorDirectory, SessionKey};
+use crate::actor::{ActorDirectory, ClanCharacter, SessionKey};
 use crate::auction::MarketSlot;
 use crate::chat::ClanLink;
 use crate::companions::{DeskSlot, Seat};
 use crate::listener::PeerAddr;
+use crate::recovery::{self, RecoverySeat, RecoverySlot};
+use crate::refused::RefusedEvents;
 use crate::sio::{self, SioTap};
-use crate::violation::SocialViolation;
+use crate::tickets::{self, TicketSeat, TicketSlot};
+use crate::violation::{Reports, SocialViolation};
 
 const SERVICE: &str = "clan";
 
 /// How long the directory may take to resolve a session. Ours, not protocol: a stalled lookup
 /// must not keep the connect handler alive forever.
 const DIRECTORY_TIMEOUT: Duration = Duration::from_secs(5);
+/// The value of the handshake's `is_king` key for the nation's king (`guessed`, Phase 7: the client opens the
+/// king's page by the key).
+const IS_KING: i32 = 1;
 
 /// What the clan handlers share.
 pub(crate) struct ClanState {
@@ -65,6 +75,16 @@ pub(crate) struct ClanState {
     /// Tells the chat task which verified clan socket plays which character from which address
     /// (the chat socket's binding, Phase 2 Task 18).
     pub chat: ClanLink,
+    /// The session lookups of each client address: anybody can invent a key, and one connection can leave
+    /// the namespace and enter it again without end. The lookup goes through World's queue, which every
+    /// login shares.
+    pub lookups: Mutex<SourceRate>,
+    /// Where the violations of a verified session go to the server (P9-288).
+    pub reports: Reports,
+    /// The item windows of the server, once it opened them (K319).
+    pub recovery: RecoverySlot,
+    /// The ticket desk of the server, once it opened it (K301 (3)).
+    pub tickets: TicketSlot,
     /// Who answers for the friends and the party board (Phase 6 Tasks 8 and 14).
     pub companions: DeskSlot,
     /// Who answers for the clans (Phase 6 Task 11).
@@ -73,7 +93,20 @@ pub(crate) struct ClanState {
     pub market: MarketSlot,
 }
 
-/// The clan router: the HTTP routes of the clan API (Node server/index.js:253-257, guessed) and the
+impl ClanState {
+    /// Whether the client of `socket` may have one more session looked up now.
+    fn may_look_up(&self, socket: &SocketRef) -> bool {
+        let Some(PeerAddr(peer)) = socket.req_parts().extensions.get::<PeerAddr>().copied() else {
+            return true;
+        };
+        self.lookups
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .admit(peer.ip(), tokio::time::Instant::now().into_std())
+    }
+}
+
+/// The clan router: the HTTP routes of the clan API (Node server/index.js:261-265, guessed) and the
 /// Socket.IO layer.
 pub(crate) fn router(layer: SocketIoLayer) -> Router {
     Router::new()
@@ -142,6 +175,12 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
     let tap = SioTap::new(&state.wire, Service::Clan, &socket);
     let handler_state = Arc::clone(&state);
     let handler_tap = tap.clone();
+    // The character the session selected, once the handshake verified it (K319: the item windows name a
+    // character, which is compared with this one, never trusted).
+    let bound: Arc<OnceLock<ClanCharacter>> = Arc::new(OnceLock::new());
+    let handler_bound = Arc::clone(&bound);
+    let recovery_seat = Arc::new(RecoverySeat::new(Arc::clone(&state.recovery)));
+    let ticket_seat = Arc::new(TicketSeat::new(Arc::clone(&state.tickets)));
     let seat = Arc::new(Seat::new(state.companions.clone()));
     let handler_seat = Arc::clone(&seat);
     let clan_seat = Arc::new(ClanSeat::new(
@@ -150,14 +189,41 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
         Arc::clone(&state.directory),
     ));
     let handler_clan_seat = Arc::clone(&clan_seat);
+    let refused = Arc::new(RefusedEvents::new(Service::Clan));
     socket.on_fallback(
         move |socket: SocketRef, Event(event): Event, TryData(data): TryData<Value>| {
             let state = Arc::clone(&handler_state);
             let tap = handler_tap.clone();
+            let bound = Arc::clone(&handler_bound);
+            let recovery_seat = Arc::clone(&recovery_seat);
+            let ticket_seat = Arc::clone(&ticket_seat);
             let seat = Arc::clone(&handler_seat);
             let clan_seat = Arc::clone(&handler_clan_seat);
+            let refused = Arc::clone(&refused);
             async move {
+                // A decided refusal without an answer: its payload is not read (K219 (7), K376 (3)).
+                if refused.ends_here(&socket.id, &event) {
+                    return;
+                }
                 let payload = sio::payload(SERVICE, &event, data);
+                if recovery::takes(&event) {
+                    let reports = &state.reports;
+                    recovery::on_event(
+                        &tap,
+                        &socket,
+                        &event,
+                        payload,
+                        bound.get(),
+                        reports,
+                        &recovery_seat,
+                    )
+                    .await;
+                    return;
+                }
+                if tickets::takes(&event) {
+                    tickets::on_event(&tap, &socket, payload, bound.get(), &ticket_seat).await;
+                    return;
+                }
                 if Seat::takes(&event) {
                     seat.on_event(&tap, &socket, &event, payload).await;
                     return;
@@ -183,17 +249,31 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
         );
         return;
     };
-    let lookup = state.directory.session_character(&key);
+    if !state.may_look_up(&socket) {
+        metrics::counter!(SOURCE_REFUSED_TOTAL, "limit" => "clan_sessions").increment(1);
+        tracing::debug!(
+            service = SERVICE,
+            sid = %socket.id,
+            "too many session lookups of the address, no handshake_login"
+        );
+        return;
+    }
+    // The session of a GM answers only at the address of the GM's login; a handshake from elsewhere ends it
+    // (K309 (6)).
+    let lookup = match socket.req_parts().extensions.get::<PeerAddr>().copied() {
+        Some(PeerAddr(peer)) => state.directory.session_character_from(&key, peer.ip()),
+        None => state.directory.session_character(&key),
+    };
     match tokio::time::timeout(DIRECTORY_TIMEOUT, lookup).await {
         Ok(Some(character)) if character.id == claimed => {
+            // A socket connects once: the first verification stays.
+            let _ = bound.set(character.clone());
             let clan = state.clans.clan(character.id).await;
             let mut own = wire::character(&character, clan.as_ref());
             // The page of the king opens by this key. No recording of a king's login shows where the official
             // server puts it (`guessed`), so nobody else gets it.
-            if state.clans.is_king(character.id).await
-                && let Some(own) = own.as_object_mut()
-            {
-                own.insert("is_king".to_owned(), json!(1));
+            if state.clans.is_king(character.id).await {
+                own.is_king = Some(IS_KING);
             }
             let message = HandshakeLogin::new(own, clan.as_ref().map(wire::clan));
             clan_seat.verified(character.id, key);
@@ -212,11 +292,14 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
             seat.tell_state(&tap, &socket).await;
         }
         // The session selected another character than the client claims: never trust the claim.
-        // A client-caused line: a counted violation at `debug`, not a `warn` (G-P2-24, R-SEC-3).
-        Ok(Some(_)) => SocialViolation::BindingMismatch.record(
+        // A client-caused line: a counted violation at `debug`, not a `warn` (G-P2-24, R-SEC-3). It is
+        // reported for the session's own character, never for the claimed one (P9-288).
+        Ok(Some(character)) => SocialViolation::BindingMismatch.record_of(
             SERVICE,
             &socket.id,
             "character_id mismatch: the session selected another character, no handshake_login",
+            character.id,
+            &state.reports,
         ),
         Ok(None) => tracing::debug!(
             service = SERVICE,

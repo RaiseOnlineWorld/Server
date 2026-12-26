@@ -8,21 +8,22 @@
 //! character that just reached a product's level is refused until its next save (the send of the
 //! order checks memory again).
 
+use std::net::IpAddr;
 use std::num::{NonZeroI64, NonZeroU16};
 use std::sync::{Arc, Mutex};
 
 use ro_content::{CashShopProduct, CashShopProductId, Content};
 use ro_db::{
-    CashLine, CashPurchase, CashShopError, CharacterRepo, GiftRecipient, PgCashShop,
-    PgCharacterRepo, ReasonCode,
+    AccountEventSource, CashLine, CashPurchase, CashShopError, CharacterRepo, DbError,
+    GiftRecipient, PgCashShop, PgCharacterRepo, ReasonCode,
 };
 use ro_game::cash_shop::token::ShopKey;
 use ro_game::cash_shop::{
-    Buyer, PurchaseRefusal, ShopPurchaseOrder, ShopPurchaseReply, WaitingOrder, check_buyer,
-    check_cash_only, check_sale,
+    Buyer, OrderContents, PurchaseRefusal, ShopPurchaseOrder, ShopPurchaseReply, WaitingOrder,
+    check_buyer, check_cash_only, check_sale,
 };
 use ro_game::instance::InstanceInput;
-use ro_game::world::{WorldError, WorldHandle};
+use ro_game::world::{SessionDoor, WorldError, WorldHandle};
 use ro_login::webshop::cart::CartLine;
 use ro_login::webshop::{
     OrderGift, ShopFailure, ShopFuture, ShopGateway, ShopOrder, ShopSession, ShopWallet,
@@ -68,6 +69,13 @@ pub fn refusal_text(refusal: PurchaseRefusal) -> &'static str {
 
 /// The one text for a name no gift can go to: unknown, deleted, or of a closed account.
 const NO_RECIPIENT: &str = "This character cannot receive a gift.";
+
+/// The recipient has not taken or refused the gifts before (K223 (2): 20 may wait).
+const GIFTS_WAIT: &str =
+    "20 of your gifts wait for this account already. Try again when some are taken.";
+
+/// The gift was taken or refused already, or is no gift of this account.
+const NOT_WAITING: &str = "This gift does not wait any more.";
 
 /// The shop's answer to an error that is no refusal: the player reads that the shop is unavailable, the
 /// operator reads `error` and what was asked (area review M-2).
@@ -120,17 +128,21 @@ fn days_until(ends: jiff::Timestamp, now: jiff::Timestamp) -> u64 {
 
 /// What the bridge asks World (a trait, so the bridge is tested with a fake, review I-3).
 pub trait ShopWorld: Send + Sync + 'static {
-    /// The account and character of the live login session `key`; `None` for no live session.
+    /// The account and character of the live login session `key`; `None` for no live session. With the
+    /// request's address `from`, the session of a GM answers only at the address of the GM's login, and a
+    /// request from elsewhere ends it (K309 (6)).
     fn session_character<'a>(
         &'a self,
         key: &'a SessionKey,
+        from: Option<IpAddr>,
     ) -> ShopFuture<'a, Result<Option<(AccountId, CharacterId)>, ShopFailure>>;
 
     /// The account of the live login session `key`, with a character or without; `None` for no live
-    /// session.
+    /// session. `from` as for [`Self::session_character`].
     fn session_account<'a>(
         &'a self,
         key: &'a SessionKey,
+        from: Option<IpAddr>,
     ) -> ShopFuture<'a, Result<Option<AccountId>, ShopFailure>>;
 
     /// Whether `character` is in the game.
@@ -149,10 +161,17 @@ impl ShopWorld for WorldHandle {
     fn session_character<'a>(
         &'a self,
         key: &'a SessionKey,
+        from: Option<IpAddr>,
     ) -> ShopFuture<'a, Result<Option<(AccountId, CharacterId)>, ShopFailure>> {
         Box::pin(async move {
-            Ok(WorldHandle::session_character(self, key)
-                .await
+            let found = match from {
+                Some(from) => {
+                    self.session_character_at(key, from, SessionDoor::WebShop)
+                        .await
+                }
+                None => WorldHandle::session_character(self, key).await,
+            };
+            Ok(found
                 .map_err(|error| {
                     // The key is a secret and the account not known yet.
                     tracing::warn!(target: subsystem::LOGIN, %error, "world did not answer the web shop");
@@ -165,9 +184,17 @@ impl ShopWorld for WorldHandle {
     fn session_account<'a>(
         &'a self,
         key: &'a SessionKey,
+        from: Option<IpAddr>,
     ) -> ShopFuture<'a, Result<Option<AccountId>, ShopFailure>> {
         Box::pin(async move {
-            match WorldHandle::session_account(self, key).await {
+            let found = match from {
+                Some(from) => {
+                    self.session_account_at(key, from, SessionDoor::WebShop)
+                        .await
+                }
+                None => WorldHandle::session_account(self, key).await,
+            };
+            match found {
                 Ok(account) => Ok(Some(account.id)),
                 Err(WorldError::CredentialRejected { .. }) => Ok(None),
                 Err(error) => {
@@ -378,7 +405,10 @@ impl<W: ShopWorld> ShopBridge<W> {
                     text: refusal_text(PurchaseRefusal::SoldOut),
                 },
                 CashShopError::RecipientGone => ShopFailure::Refused(NO_RECIPIENT),
+                CashShopError::GiftLimit => ShopFailure::Refused(GIFTS_WAIT),
                 CashShopError::NothingToBuy => bad(),
+                // A refusal of a gift asks for these, never a purchase.
+                CashShopError::NotWaiting => ShopFailure::Refused(NOT_WAITING),
                 CashShopError::NoCharacter => ShopFailure::SessionRejected,
                 CashShopError::Db(error) => {
                     // The commit itself may have failed: the payment and the orders may stand.
@@ -397,6 +427,37 @@ impl<W: ShopWorld> ShopBridge<W> {
             .ok_or_else(|| unavailable(session.account, "the reason", &"no reason code"))
     }
 
+    /// The shop session of `session` for `user_id`, asked with the request's address when there is one
+    /// (K309 (6)): a GM's session from another address than its login's is refused and ends.
+    async fn open_at(
+        &self,
+        session: &SessionKey,
+        user_id: i64,
+        from: Option<IpAddr>,
+    ) -> Result<ShopSession, ShopFailure> {
+        let Some((account, character)) = self.world.session_character(session, from).await? else {
+            // Between two zones World knows no character of a live session (re-review N-1). A GM's session
+            // that the first lookup ended is not live here any more.
+            let account = self.world.session_account(session, from).await?;
+            return Err(if account.is_some_and(|account| account.0 == user_id) {
+                ShopFailure::NotInGame
+            } else {
+                ShopFailure::SessionRejected
+            });
+        };
+        if account.0 != user_id {
+            return Err(ShopFailure::SessionRejected);
+        }
+        if !self.world.in_game(character).await? {
+            return Err(ShopFailure::NotInGame);
+        }
+        Ok(ShopSession {
+            session: session.clone(),
+            account,
+            character,
+        })
+    }
+
     async fn balance_of(&self, session: &ShopSession) -> Result<i64, ShopFailure> {
         self.shop
             .cash(session.account)
@@ -412,28 +473,16 @@ impl<W: ShopWorld> ShopGateway for ShopBridge<W> {
         session: &'a SessionKey,
         user_id: i64,
     ) -> ShopFuture<'a, Result<ShopSession, ShopFailure>> {
-        Box::pin(async move {
-            let Some((account, character)) = self.world.session_character(session).await? else {
-                // Between two zones World knows no character of a live session (re-review N-1).
-                let account = self.world.session_account(session).await?;
-                return Err(if account.is_some_and(|account| account.0 == user_id) {
-                    ShopFailure::NotInGame
-                } else {
-                    ShopFailure::SessionRejected
-                });
-            };
-            if account.0 != user_id {
-                return Err(ShopFailure::SessionRejected);
-            }
-            if !self.world.in_game(character).await? {
-                return Err(ShopFailure::NotInGame);
-            }
-            Ok(ShopSession {
-                session: session.clone(),
-                account,
-                character,
-            })
-        })
+        Box::pin(self.open_at(session, user_id, None))
+    }
+
+    fn open_from<'a>(
+        &'a self,
+        session: &'a SessionKey,
+        user_id: i64,
+        from: IpAddr,
+    ) -> ShopFuture<'a, Result<ShopSession, ShopFailure>> {
+        Box::pin(self.open_at(session, user_id, Some(from)))
     }
 
     fn balance<'a>(&'a self, session: &'a ShopSession) -> ShopFuture<'a, Result<i64, ShopFailure>> {
@@ -523,10 +572,21 @@ impl<W: ShopWorld> ShopGateway for ShopBridge<W> {
                         product: CashShopProductId(row.product),
                         reward: row.reward.map(ItemId),
                     };
-                    let secret = (delivered_at.is_none() && !sent)
+                    // The order keeps what was sold (G-P4-182), each order its own part (a premium's
+                    // order its premiums, a free piece its item); one without lines gives what its
+                    // product gives now.
+                    let hash = OrderContents::of_lines(&row.lines).map_or_else(
+                        || waiting.hash(),
+                        |sold| sold.hash(waiting.product, waiting.reward),
+                    );
+                    let secret = (delivered_at.is_none() && !sent && !row.is_refused)
                         .then(|| {
-                            self.key
-                                .secret(&waiting, session.account, session.session.as_str())
+                            self.key.secret_of(
+                                row.order,
+                                &hash,
+                                session.account,
+                                session.session.as_str(),
+                            )
                         })
                         .flatten();
                     Some(ShopOrder {
@@ -534,11 +594,12 @@ impl<W: ShopWorld> ShopGateway for ShopBridge<W> {
                         product: waiting.product,
                         reward: waiting.reward,
                         premium: row.premium,
-                        hash: waiting.hash(),
+                        hash,
                         price: row.price,
                         currency,
                         ordered_at: row.ordered_at,
                         delivered_at,
+                        refused: row.is_refused,
                         secret,
                         gift: row.gift.map(|gift| OrderGift {
                             sent: gift.sent,
@@ -576,6 +637,34 @@ impl<W: ShopWorld> ShopGateway for ShopBridge<W> {
         message: Option<&'a str>,
     ) -> ShopFuture<'a, Result<(), ShopFailure>> {
         Box::pin(self.give(session, product, recipient, message))
+    }
+
+    fn refuse_gift<'a>(
+        &'a self,
+        session: &'a ShopSession,
+        order: i64,
+    ) -> ShopFuture<'a, Result<(), ShopFailure>> {
+        Box::pin(async move {
+            let at = self.now(session.account)?;
+            let refusal = crate::account_panel::gift_refusal(
+                session.account,
+                order,
+                AccountEventSource::Game,
+                at,
+            )
+            .ok_or_else(|| unavailable(session.account, "the reason", &"no reason code"))?;
+            self.shop
+                .refuse_gift(&refusal)
+                .await
+                .map_err(|error| match error {
+                    CashShopError::NotWaiting => ShopFailure::Refused(NOT_WAITING),
+                    CashShopError::Db(DbError::CommitUnknown(error)) => {
+                        tracing::warn!(target: subsystem::LOGIN, account_id = session.account.0, order, %error, "refusal of a web shop gift not confirmed");
+                        ShopFailure::Refused("The refusal was not confirmed. Look at your orders box again.")
+                    }
+                    error => unavailable(session.account, "the refusal", &error),
+                })
+        })
     }
 
     fn gift_order<'a>(

@@ -147,6 +147,12 @@ pub enum AttackRefusal {
     Sitting,
     /// The attacker cannot act (it blinks, K111; its freeze slot holds a stun or a freeze, Task 28).
     CannotAct,
+    /// The attacker rides (K323: no basic attack from a mount; the client does not gate it, RE
+    /// 4518cbf8e). Judged before the interval, so it uses no slot.
+    Mounted,
+    /// A punishment of kind 5 (`AttackAndSkillPunishment`, or 24) holds the attacker (Phase 8 Task 19,
+    /// [`crate::punished_action`]). Judged before the interval, so it uses no slot.
+    Punished,
     /// Sooner than the swing interval since the last accepted swing by more than the tolerance.
     TooSoon {
         /// How much sooner than the interval the request came.
@@ -173,6 +179,8 @@ impl AttackRefusal {
             Self::Dead => "dead",
             Self::Sitting => "sitting",
             Self::CannotAct => "cannot_act",
+            Self::Mounted => "mounted",
+            Self::Punished => "punished",
             Self::TooSoon { .. } => "too_soon",
             Self::Target(refusal) => refusal.as_str(),
             Self::OutOfReach => "out_of_reach",

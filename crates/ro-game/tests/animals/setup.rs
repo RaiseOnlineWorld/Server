@@ -40,6 +40,37 @@ pub const MOUNT_SPEED: f32 = 900.0;
 pub const DURATION_HOURS: i32 = 720;
 /// The run speed on foot (`pawn.movement.run_base`).
 pub const RUN_SPEED: f32 = 450.0;
+/// A self heal of 100 HP on the caster's free page, without MP or cooldown (test row): a class skill.
+pub const HEAL: i32 = 30_900_323;
+
+/// [`HEAL`]: type 3 direct type 1, `FirstDamage` 100, self, never fails.
+pub fn heal() -> rows::Skill {
+    let base = rows::base(
+        HEAL,
+        rows::PALADIN_PAGE,
+        0,
+        0,
+        0,
+        0.0,
+        0.0,
+        0.0,
+        ro_protocol::enums::SkillMoral::MoralSelf,
+        (3, 0),
+        100,
+    );
+    let row = MagicEffect::Vital(ro_content::MagicType3 {
+        magic_id: MagicId(HEAL),
+        direct_type: 1,
+        first_damage: 100,
+        damage_over_time: 0,
+        radius_cm: 0,
+        duration_seconds: 0,
+        element: 1,
+        end_damage: 0,
+        setting: ro_content::DamagePercentSetting::default(),
+    });
+    (base, vec![row])
+}
 
 /// An item row of `Kind` `kind` whose `Effect1` is `magic`, `Duration` 720.
 pub fn animal_def(id: i32, kind: i32, magic: i32) -> ItemDef {
@@ -61,7 +92,14 @@ pub fn content() -> ContentBuilder {
             0.001,
             0.0,
         ));
-    let skills = [rows::dino_mount(), rows::rae_pet(), rows::anim_83()];
+    // The mount race's Blink (K329: exempt from the mount rule if it is ever opened).
+    let skills = [
+        rows::dino_mount(),
+        rows::rae_pet(),
+        rows::anim_83(),
+        heal(),
+        rows::blink_mount(),
+    ];
     for (base, effects) in skills {
         builder = builder.magic_def(base, effects);
     }
@@ -85,6 +123,8 @@ pub fn content() -> ContentBuilder {
         animal_def(PET_ITEM, 221, rows::RAE_PET),
         animal_def(EMOTE_ITEM, 223, rows::ANIM_83),
         crate::item_rows::def(SWORD, |_| {}),
+        // The item the dispel uses up (K323: a harmless item goes from the saddle).
+        crate::harness::stackable(rows::DISPEL_ITEM_USE),
     ] {
         builder = builder.item_def(def);
     }

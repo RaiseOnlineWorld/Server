@@ -331,6 +331,7 @@ async fn a_service_is_written_with_its_payment_or_not_at_all() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     let refill = || async {
         sqlx::query("UPDATE game.character SET gold = 100")
@@ -508,6 +509,7 @@ async fn a_nation_change_waits_for_the_quests_of_the_other_characters() {
         shop_order: None,
         skill_unlock: None,
         quest: None,
+        recovery: None,
         reward: None,
         sign_in: None,
         bingo: None,
@@ -583,6 +585,7 @@ async fn battle_points_are_written_with_their_gold_or_not_at_all() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        recovery: None,
         sign_in: None,
         bingo: None,
         reward: None,
@@ -663,6 +666,7 @@ async fn a_coupons_premium_is_written_with_its_payment_or_not_at_all() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     let stored = || async { repo.load_entry(warrior.id).await.unwrap().unwrap().premiums };
     assert!(items.apply_txn(&paid(-1)).await.is_err(), "no gold to pay");
@@ -712,6 +716,7 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
         premiums: None,
         professions: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: earned.map(|earned| PointDelta {
             battle_points: earned,
             battle_points_monthly: earned,
@@ -770,6 +775,7 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     PgItemRepo::new(db.pool().clone())
         .apply_txn(&change)
@@ -941,6 +947,7 @@ fn snapshot(row: &CharacterRow, class: i32) -> CharacterSnapshot {
         saved_skills: None,
         professions: None,
         auto_loot: None,
+        hides_equipment_info: None,
         helper: None,
     }
 }

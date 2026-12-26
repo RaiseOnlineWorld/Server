@@ -30,6 +30,7 @@ mod clan;
 mod clan_bank;
 mod combat;
 mod companions;
+mod content;
 pub(crate) mod craft;
 mod death;
 mod detached;
@@ -37,6 +38,7 @@ mod duel;
 mod dungeon;
 mod dynamic;
 mod equipment;
+mod equipment_info;
 mod event;
 mod fishing;
 mod gathering;
@@ -44,6 +46,7 @@ mod gm;
 mod gm_character;
 mod gm_orders;
 mod gm_panel;
+mod gm_target;
 mod ground;
 mod guards;
 mod helper;
@@ -51,8 +54,10 @@ mod inbound;
 mod input;
 mod inventory;
 mod item_expiry;
+mod item_recovery;
 mod item_service;
 mod items;
+mod jail;
 mod loot;
 mod magic;
 mod magic_types;
@@ -68,7 +73,9 @@ mod party_share;
 mod pets;
 mod player_record;
 mod points;
+pub(crate) mod policy;
 mod premium;
+mod probe;
 mod progression;
 mod punished;
 mod quest;
@@ -96,6 +103,7 @@ mod stall;
 mod stealth;
 mod stored;
 mod supervisor;
+mod suspect;
 mod tick;
 mod titles;
 mod trade;
@@ -108,6 +116,7 @@ pub(crate) mod web_shop;
 
 pub use actor_id::{ActorIdAllocator, ActorIdRange, ActorIdsExhausted};
 pub use budget::OpenBudget;
+pub use equipment_info::EQUIPMENT_VIEW_COUPON;
 pub use event::{EventEffect, EventRpc, VoteRpc};
 pub(crate) use inbound::dispatch_tcp;
 pub use inbound::{InboundRpc, InboundTcp};
@@ -119,9 +128,13 @@ pub use items::ItemDeps;
 pub use loot::{DropLimitPort, LootRpc};
 pub use observers::Observers;
 pub use outbound::{Delivery, Outbound};
+pub(crate) use policy::refused_violation;
+pub use policy::{KickRecord, PolicyDeps, ReportClaim};
+pub use probe::{TickPart, TickProbe};
 pub use session_slot::{FIRST_SESSION_SLOT, SessionSlots, SessionSlotsExhausted};
 pub use social::PlayerSocial;
-pub use supervisor::{InstanceClosed, WorldNotifier, supervise};
+pub use supervisor::{ChannelStartError, ChannelStarter, InstanceClosed, WorldNotifier, supervise};
+pub use suspect::Handling;
 pub use view::InstanceView;
 pub use visibility::{
     AppearSink, DisappearReason, InterestRadii, InterestSetup, InterestSetupError,
@@ -144,6 +157,7 @@ use serde::Deserialize;
 use slotmap::SlotMap;
 use std::collections::{HashMap, VecDeque};
 use std::num::{NonZeroU32, NonZeroUsize};
+use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc::{self, error::TrySendError};
@@ -285,8 +299,18 @@ pub struct Instance {
     /// server wiring's task that carries them out through World. `None`: they are logged and
     /// dropped.
     gm_forward: Option<mpsc::Sender<crate::gm::GmForward>>,
+    /// Where each thing a GM does here is noted (Phase 8 Task 21); `None` in most tests.
+    gm_audit: Option<mpsc::Sender<crate::gm::GmAudit>>,
     /// Where the GM notices for the clan sockets go (the side services); `None` in tests.
     gm_notices: Option<mpsc::Sender<crate::gm::GmNotice>>,
+    /// Whether the pick-up of a unique item is announced to everybody through
+    /// [`Self::gm_notices`] (K308 (5), `[items] announce_rare_drops`, [`crate::loot::announce`]);
+    /// `false` in tests unless set.
+    announce_rare_drops: bool,
+    /// The upgrade captcha comes after this many upgrade attempts, 0: never (K324, `[items]
+    /// upgrade_captcha_every`, [`crate::upgrade::tally`]); [`crate::upgrade::tally::DEFAULT_EVERY`]
+    /// unless set.
+    upgrade_captcha_every: u32,
     /// Reused effect buffer (R-RUST-7).
     effects: Vec<Effect>,
     /// The casts queued for the next tick's compute (Task 25: an item's use).
@@ -319,7 +343,13 @@ pub struct Instance {
     awake_faults: std::collections::BTreeSet<i32>,
     /// Records the violations of the players (`violations.rs`).
     violations: ViolationRecorder,
+    /// What follows from a violation (`policy.rs`).
+    policy: policy::Policy,
     session: TcpSessionDeps,
+    /// Where a reload of the content shows (`content.rs`); `None`: the content never changes.
+    content_source: Option<ro_content::ContentHandle>,
+    /// The content the last [`Instance::take_content`] replaced, until the apply phase of the same tick.
+    replaced_content: Option<Arc<ro_content::Content>>,
     actor_ids: ActorIdAllocator,
     /// The players' actor-id range; the level's NPC ids must stay outside it (Task 35).
     player_actor_ids: ActorIdRange,
@@ -358,6 +388,8 @@ pub struct Instance {
     next_txn_id: u64,
     /// The web shop purchases that wait for their commit (Phase 4 Task 28, `web_shop.rs`).
     shop_purchases: Vec<web_shop::WaitingPurchase>,
+    /// The claims of kept items that wait for their commit (K319, `item_recovery.rs`).
+    recovery_claims: Vec<item_recovery::WaitingClaim>,
     /// The dungeon desk and the run of a dungeon's room (Phase 7 Tasks 10 and 11a, `dungeon.rs`).
     dungeons: dungeon::DungeonSide,
     /// The spins of the spin board (Phase 7 Task 28, `spin.rs`).
@@ -388,6 +420,10 @@ pub struct Instance {
     moderation: punished::Moderation,
     /// The live placed actors of type-18 skills (Phase 3 Task 31, `magic_types.rs`).
     skill_actors: crate::magic::type18::SkillActors,
+    /// The desk of Exile Island (Phase 8 Task 19, `jail.rs`).
+    jail: jail::JailState,
+    /// Is told where each tick stands (`probe.rs`); `None` in the server.
+    probe: Option<Arc<dyn TickProbe>>,
     /// The parties of the players here (Phase 5 Task 7, `party.rs`).
     parties: party::Parties,
     /// The quest scripts (Phase 5 Task 9a, `quest_scripts.rs`); the data alone until
@@ -406,6 +442,33 @@ pub struct Instance {
     /// The players whose leave is among this tick's effects, while the quest pass runs before them
     /// (`tick/apply.rs`): it starts nothing for them.
     leaves_in_tick: tick::LeavesInTick,
+    /// The ways of the monsters around what blocks them and the tick's search budget (Phase 8 Task
+    /// 18, [`crate::nav::steer`]); written in apply only.
+    steering: crate::nav::steer::Steering<crate::npc::NpcKey>,
+}
+
+/// What a running server connects an instance with (Phase 8); all of it is optional.
+#[derive(Debug, Clone, Default)]
+pub struct InstanceLinks {
+    /// A reload of the content reaches the instance at its next tick (Task 22,
+    /// [`Instance::follow_content`]).
+    pub content: Option<ro_content::ContentHandle>,
+    /// What follows from a violation (Task 19, [`Instance::set_policy`]).
+    pub policy: Option<PolicyDeps>,
+    /// Where each thing a GM does in the instance is noted (Task 21, [`Instance::set_gm_audit`]).
+    pub gm_audit: Option<mpsc::Sender<crate::gm::GmAudit>>,
+    /// Where the machines of the players are noted (Task 20, [`Instance::set_hardware`]).
+    pub hardware: Option<crate::hardware_id::HardwareDesk>,
+    /// Where reports of players and captchas are written down (Task 20, [`Instance::set_play_log`]).
+    pub play_log: Option<mpsc::Sender<crate::play_event::PlayEvent>>,
+    /// Where Exile Island asks for the sentences (Task 19, [`Instance::set_jail_desk`]).
+    pub jail: Option<crate::jail::JailDesk>,
+    /// Whether the pick-up of a unique item is announced to everybody (K308 (5), `[items]
+    /// announce_rare_drops`, [`Instance::set_rare_drop_announcements`]).
+    pub announce_rare_drops: bool,
+    /// After how many upgrade attempts the upgrade captcha comes (K324, `[items] upgrade_captcha_every`,
+    /// [`Instance::set_upgrade_captcha_every`]); `None` keeps [`crate::upgrade::tally::DEFAULT_EVERY`].
+    pub upgrade_captcha_every: Option<u32>,
 }
 
 /// Starts an instance task ticking at `deps.config.tick_hz` and its supervisor (R-ARCH-10).
@@ -434,6 +497,8 @@ pub fn spawn_instance(id: InstanceId, def: InstanceDef, deps: InstanceDeps) -> I
 /// `gm_forward` is where the GM panel's calls whose target is not in this instance go (Phase 2
 /// Task 29, [`Instance::set_gm_forward`]).
 ///
+/// `links` connects the instance with what changes or judges while it runs ([`InstanceLinks`]).
+///
 /// With `npcs`, the level's NPCs are populated before the first tick (Phase 3 Task 18,
 /// [`Instance::populate_zone_npcs`]); they take the actor ids of the spawned NPCs' range (K148,
 /// [`ZoneNet::spawned_npc_actor_ids`]).
@@ -454,6 +519,7 @@ pub fn spawn_zone_instance(
     gm_forward: Option<mpsc::Sender<crate::gm::GmForward>>,
     gm_notices: Option<mpsc::Sender<crate::gm::GmNotice>>,
     npcs: Option<NpcConfig>,
+    links: InstanceLinks,
     quest_scripts: Option<crate::quest::script::FollowedScripts>,
     quest_settings: Option<crate::quest::rules::QuestSettings>,
 ) -> Result<InstanceHandle, ZoneSetupError> {
@@ -477,6 +543,28 @@ pub fn spawn_zone_instance(
     if let Some(config) = npcs {
         instance.populate_zone_npcs(config);
     }
+    if let Some(source) = links.content {
+        instance.follow_content(source);
+    }
+    if let Some(audit) = links.gm_audit {
+        instance.set_gm_audit(audit);
+    }
+    if let Some(desk) = links.hardware {
+        instance.set_hardware(desk);
+    }
+    if let Some(desk) = links.jail {
+        instance.set_jail_desk(desk);
+    }
+    if let Some(log) = links.play_log {
+        instance.set_play_log(log);
+    }
+    if let Some(policy) = links.policy {
+        instance.set_policy(policy);
+    }
+    instance.set_rare_drop_announcements(links.announce_rare_drops);
+    if let Some(every) = links.upgrade_captcha_every {
+        instance.set_upgrade_captcha_every(every);
+    }
     if let Some(scripts) = quest_scripts {
         instance.follow_quest_scripts(scripts);
     }
@@ -489,6 +577,7 @@ pub fn spawn_zone_instance(
 
 fn run(mut instance: Instance, span: tracing::Span, world: WorldNotifier) {
     let id = instance.id;
+    let (culprit, suspect) = tokio::sync::oneshot::channel();
     let task = tokio::spawn(
         async move {
             tracing::info!(tick_period = ?instance.budget, "instance started");
@@ -497,7 +586,15 @@ fn run(mut instance: Instance, span: tracing::Span, world: WorldNotifier) {
             loop {
                 interval.tick().await;
                 let now = instance.clock.now();
-                instance.tick(now);
+                // Caught only to learn whose input it was (`suspect.rs`): the state may be
+                // half-applied, so the panic goes on and ends the task.
+                if let Err(panic) = catch_unwind(AssertUnwindSafe(|| instance.tick(now))) {
+                    if let Some(character) = suspect::take() {
+                        // The supervisor waits for the task's end, then reads it.
+                        let _ = culprit.send(character);
+                    }
+                    resume_unwind(panic);
+                }
                 if instance.is_finished() {
                     break;
                 }
@@ -505,5 +602,5 @@ fn run(mut instance: Instance, span: tracing::Span, world: WorldNotifier) {
         }
         .instrument(span),
     );
-    supervise(task, id, world);
+    supervisor::supervise_with(task, id, world, suspect);
 }

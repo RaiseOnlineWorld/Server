@@ -25,7 +25,11 @@ use super::{BATTLE, CRAFT, FARM, XP, row};
 /// Gives the viewer the premiums `rows` as if stored at its entry.
 fn own(w: &mut Wire, rows: &[ro_db::AccountPremium]) {
     let now_s = w.now_s();
-    w.player_mut().premiums = Premiums::from_stored(rows, now_s);
+    w.player_mut().premiums = Premiums::from_stored(
+        rows,
+        now_s,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
 }
 
 /// A Complete premium ending in an hour, Farm active.

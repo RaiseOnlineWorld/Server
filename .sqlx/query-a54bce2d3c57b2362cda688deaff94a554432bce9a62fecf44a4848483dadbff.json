@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character_export\n             SET to_account_id = $2,\n                 imported_at = TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'\n             WHERE character_export_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a54bce2d3c57b2362cda688deaff94a554432bce9a62fecf44a4848483dadbff"
+}

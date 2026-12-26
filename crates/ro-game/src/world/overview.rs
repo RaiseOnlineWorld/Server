@@ -3,6 +3,7 @@
 //! `ro_social::ActorDirectory`). Built by World from its own records on request; no credential value
 //! is ever part of it (R-SEC-1).
 
+use super::ChannelEntry;
 use crate::instance::{InstanceHandle, InstanceId};
 use ro_db::EventRoomRunId;
 use ro_util::{AccountId, CharacterId, ZoneId};
@@ -94,4 +95,17 @@ pub struct WorldOverview {
     pub sessions: Vec<SessionView>,
     /// Registered instances in registration (channel) order.
     pub instances: Vec<InstanceView>,
+}
+
+/// One channel and how full it is (the GM panel's zone list, Phase 8 Task 21).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChannelLoad {
+    /// Its entry in the zone's channel list.
+    pub entry: ChannelEntry,
+    /// The players in it.
+    pub players: u32,
+    /// Its seats.
+    pub capacity: u32,
+    /// The UDP port players reach it at.
+    pub port: Option<u16>,
 }

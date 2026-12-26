@@ -1,6 +1,6 @@
 //! Loading the NPC templates, the level actors and the NPC init seeds.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use ro_protocol::enums::Nation;
 use ro_util::NpcId;
@@ -169,7 +169,8 @@ const MANA_COLUMN: &str = "maximum_mana";
 /// The `InitNpcClinet` values of `content.npc_stat` (npc_init_seed.md): the rows whose seven init
 /// columns are all filled, with their `maximum_mana` (TCP 0x03/0x05 NPC entries; may be NULL) and the
 /// weakest status of those values; each of the seven, and a filled `maximum_mana`, needs its status
-/// row.
+/// row. The status row of a NULL `maximum_mana` describes no value of the seed and is not folded in
+/// (G-Q-49).
 async fn read_npc_init_seeds(conn: &mut PgConnection) -> Result<Vec<NpcInitSeed>, ContentError> {
     const TABLE: &str = "npc_stat";
     const STATUS_TABLE: &str = "npc_stat_value_status";
@@ -180,15 +181,14 @@ async fn read_npc_init_seeds(conn: &mut PgConnection) -> Result<Vec<NpcInitSeed>
     )
     .fetch_all(&mut *conn)
     .await?;
-    // per NPC: the weakest status and the init columns that have a status row
-    let mut evidence: BTreeMap<i32, (ValueStatus, BTreeSet<String>)> = BTreeMap::new();
+    // per NPC: the status of each column that has a status row
+    let mut evidence: BTreeMap<i32, BTreeMap<String, ValueStatus>> = BTreeMap::new();
     for r in statuses {
         let parsed = status(STATUS_TABLE, "value_status", &r.value_status)?;
-        let entry = evidence
+        evidence
             .entry(r.npc_id)
-            .or_insert_with(|| (parsed, BTreeSet::new()));
-        entry.0 = weaker(entry.0, parsed);
-        entry.1.insert(r.column_name);
+            .or_default()
+            .insert(r.column_name, parsed);
     }
     let rows = sqlx::query!(
         "SELECT npc_id, name AS \"name!\", npc_type AS \"npc_type!\", \
@@ -212,7 +212,7 @@ async fn read_npc_init_seeds(conn: &mut PgConnection) -> Result<Vec<NpcInitSeed>
         };
         // every seeded value carries its evidence (R-PROTO-10): a seed is refused unless each of its
         // seven init columns has a status row, so a missing guessed row can never read as observed
-        let Some((status, columns)) = evidence.get(&r.npc_id) else {
+        let Some(columns) = evidence.get(&r.npc_id) else {
             return Err(ContentError::InvalidValue {
                 table: STATUS_TABLE,
                 column: "npc_id",
@@ -220,21 +220,21 @@ async fn read_npc_init_seeds(conn: &mut PgConnection) -> Result<Vec<NpcInitSeed>
             });
         };
         let mana = r.maximum_mana.map(|_| MANA_COLUMN);
-        if let Some(missing) = INIT_COLUMNS
-            .iter()
-            .chain(mana.as_ref())
-            .find(|c| !columns.contains(**c))
-        {
-            return Err(ContentError::InvalidValue {
-                table: STATUS_TABLE,
-                column: "column_name",
-                value: InvalidValue::Text(format!(
-                    "npc {} has no status row for {missing}",
-                    r.npc_id
-                )),
-            });
+        // the weakest status of the values the seed holds: the seven, and a filled maximum_mana
+        let mut status = ValueStatus::Verified;
+        for column in INIT_COLUMNS.iter().chain(mana.as_ref()) {
+            let Some(parsed) = columns.get(*column) else {
+                return Err(ContentError::InvalidValue {
+                    table: STATUS_TABLE,
+                    column: "column_name",
+                    value: InvalidValue::Text(format!(
+                        "npc {} has no status row for {column}",
+                        r.npc_id
+                    )),
+                });
+            };
+            status = weaker(status, *parsed);
         }
-        let status = *status;
         seeds.push(NpcInitSeed {
             npc_id: NpcId(r.npc_id),
             name: r.name,

@@ -294,7 +294,7 @@ async fn instance_shutdown_closes_the_connection_after_what_was_queued() {
 // covers: tcp:0x82:client_clean_status_report
 #[tokio::test]
 async fn client_clean_status_report_is_logged_without_an_answer_or_a_kick() {
-    // K91 item 12 (G-P1-12): kept in the log, not verified, no kick.
+    // K91 item 12 (G-P1-12): counted, no kick (`gm/client_report.rs`).
     let zone = zone().await;
     let (mut client, _, _) = zone.logged_in("Ali").await;
     client.expect_burst().await;
@@ -308,13 +308,11 @@ async fn client_clean_status_report_is_logged_without_an_answer_or_a_kick() {
     assert_eq!(zone.players(), 1.0);
 }
 
-/// K113 Q5 (Phase 2 Task 30): the client's TCP 0x27 chat subs are decoded and logged only. Each
-/// reaches the wire log as its catalog record, none is answered or counted as a violation, and the
-/// connection stays (chat runs on Socket.IO; R-08 #10: the client was not seen sending them).
+/// K113 Q5 (Phase 2 Task 30), Phase 8 Task 23: a chat line on TCP 0x27 is refused: counted, never answered,
+/// and the connection stays (chat runs on Socket.IO; R-08 #10: the client was not seen sending one).
 #[tokio::test]
-async fn tcp_0x27_chat_is_decoded_and_logged_only() {
-    let (wire, rx) = WireDump::channel(256);
-    let zone = zone_with(wire).await;
+async fn tcp_0x27_chat_is_refused_and_the_connection_stays() {
+    let zone = zone().await;
     let (mut client, _, _) = zone.logged_in("Ali").await;
     client.expect_burst().await;
     let text = || Utf8String::from("merhaba");
@@ -337,26 +335,6 @@ async fn tcp_0x27_chat_is_decoded_and_logged_only() {
         Some(pong(PingKeepalive::SUB_OPCODE, 11, false)),
         "no answer to a chat sub; the connection stays"
     );
-    // The reader handled the subs before the ping, so their events are queued by now.
-    let mut records = Vec::new();
-    while let Some(event) = rx.try_recv() {
-        records.push(format_event(&event));
-    }
-    for name in [
-        "chat_say_send",
-        "chat_yell_send",
-        "chat_general_send",
-        "chat_clan_send",
-        "chat_private_send",
-    ] {
-        let decoded = records
-            .iter()
-            .filter(|l| {
-                l.contains(&format!("rec=tcp:0x27:{name} ")) && l.contains("outcome=received")
-            })
-            .count();
-        assert_eq!(decoded, 1, "{name}: {records:?}");
-    }
     let counted: Vec<String> = zone
         .metrics
         .render()
@@ -364,7 +342,11 @@ async fn tcp_0x27_chat_is_decoded_and_logged_only() {
         .filter(|l| l.starts_with("ro_violations_total") && !l.ends_with(" 0"))
         .map(str::to_owned)
         .collect();
-    assert!(counted.is_empty(), "no violation: {counted:?}");
+    assert_eq!(counted.len(), 1, "{counted:?}");
+    assert!(
+        counted[0].contains("refused_call") && counted[0].ends_with(" 5"),
+        "{counted:?}"
+    );
     assert_eq!(zone.players(), 1.0);
 }
 

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"held!\" FROM game.character c\n               WHERE c.deleted_at IS NULL\n                 AND (c.zone_id = $1\n                      OR EXISTS (SELECT 1 FROM game.character_punishment p\n                                 WHERE p.character_id = c.character_id AND p.parameters = $2))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "held!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "193e2bcfc66815902a0fd017d5e42c92165d9a19fbc62c8c694d0d2818a1ce67"
+}

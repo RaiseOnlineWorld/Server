@@ -107,7 +107,8 @@ impl ZoneTransfer for WorldTransfers {
                 | GmReply::Inspected(_)
                 | GmReply::Inventory(_)
                 | GmReply::Refused(_)
-                | GmReply::IdentityPlan(_) => Err(GmError::Left(character.0)),
+                | GmReply::IdentityPlan(_)
+                | GmReply::Card(_) => Err(GmError::Left(character.0)),
             }
         })
     }

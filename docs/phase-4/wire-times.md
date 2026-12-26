@@ -31,7 +31,8 @@ So the end times are no consistent local clock. Against `Client_UpdateServerTime
 | Craft cooldown `TimeDuration` (ticks) | `Client_CraftTimeDurationChange`, `ClientReciveCraftInfo` | the server's body reads the local clock (`re-professions-server.md`); no record: **not settled** | UTC, unchanged |
 | Assistant period start `FreeBegin` (text) | s2c 0x83, `ClinetGetStatus` | local time (`re-player-helper.md`) | UTC: the period is read as UTC by decision K214 (6) (`udp.helper.server_utc_offset_s` = 0), unchanged |
 | Buff length | s2c 0x23, 0x03 | a length in ms, no date | equal |
-| Skill cooldowns, bans | – | no zone record with such a date was found in the catalog or the recordings: **not settled** | none sent |
+| Skill cooldowns | – | no zone record with such a date was found in the catalog or the recordings: **not settled** | none sent |
+| Punishment `PunishmentStartAt`, `PunishmentEndAt` (Unix seconds) | `Client_UpdatePunishment` (the jail, Phase 8; bans and mutes, Phase 6) | no punished player recorded: **not settled** (P9-275). The client prints the end through `MMOGetUTCFromUnixTimeStamp` with no conversion and shows no end for 0 (RE P9-275, P9-140) | UTC+3, `guessed`; 0 for no end |
 
 ## 3. How the client uses an end time
 
@@ -51,3 +52,23 @@ The ends are sent as the official server sends them (coordinator, 2026-12-23, R-
 - **Left as they are, undated:** the rune end `RuinExpirationTime`, the craft cooldown `TimeDuration`, and the assistant's `FreeBegin` (K214 (6)). Phase 5's quest dates are proven UTC+3 and use the same `ServerZone`.
 
 Still open: whether the hidden call is `GetLocalTime` or `GetSystemTime`. A look in the game settles it: a premium that ends in under 3 hours must show as active until its end on a PC in Turkey.
+
+## 5. The client's clock and our ends (P9-277, 2026-12-24)
+
+The row feared that a premium, a bound piece or a rental runs out 3 hours early on a Turkish PC. It does not, as
+far as the client's test is read: since T31 every end goes through `ServerZone` (section 4), and the test of an
+active premium (`0x1456F29E0`, "B1 CORRECTION") is `PC clock as seconds since 1970 < iPremiumTime`. With the PC's
+clock in local shape 3 hours ahead of UTC and the end 3 hours ahead too, both sides run out in the same second.
+
+- **Proven by tests, exact values:** `server_zone::tests::an_end_runs_out_on_a_pc_of_the_servers_zone_in_the_second_it_does_on_the_server`
+  (every zone the setting takes, UTC-12 to UTC+14) and `tests/premium/state.rs`
+  `a_premium_runs_out_on_a_pc_in_turkey_in_the_second_it_does_on_the_server` (1, 2, 3, 4, 24 and 720 hours:
+  `iPremiumTime`, the ticks of the list entry, the server's `refresh` and the client's test); both hold a vacuum
+  guard that shows the UTC end running out 3 hours early. The item and binding ends are the same `wire_end`
+  (their records' tests: `tests/bank/web_shop.rs`, `tests/inventory_wire`, `tests/loot`, `tests/animals`).
+- **Open, `guessed` (`docs/phase-3/guessed-values.md`, Phase 4 Task 28 section):** whether the hidden call is
+  `GetLocalTime` or `GetSystemTime`; a PC in another zone than the server's (the server cannot know it, and the
+  official server sends one end for every player); the clock of the client's item and binding tests, of which
+  only the premium's was read. The server's own end is right in every case: it runs on UTC and tells the client
+  when a premium ends (`Client_PremiumStateChange`).
+- **Settles it:** a premium with less than 3 hours left, looked at in the game on a PC in Turkey.

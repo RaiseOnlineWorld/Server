@@ -22,13 +22,16 @@ use super::ground::PLAYER_HALF_HEIGHT_CM;
 use super::npcs::BodyRefused;
 use crate::effect::Effect;
 use crate::gm::items::plan_grant;
+use crate::gm::server_command::{self, Typed};
 use crate::gm::{
     GmAction, GmCall, GmClientCall, GmRefusal, GmReply, GmTarget, Grant, SpawnOrder, UnitReport,
     spawn,
 };
-use crate::item::TxnNotice;
+use crate::item::{Container, ItemRpc, SlotRef, TxnNotice};
 use crate::npc::SpawnSlot;
+use crate::player::Authority;
 use crate::unit::{Life, PlayerId, UnitRef};
+use ro_protocol::enums::EGmModeType;
 
 /// The slot name of a GM body's spawn slot: no spawn point of a level has it (level actors are
 /// named by the editor, `BP_SpawnerSlot_C_12`), so the spawn manager never takes it for one of its
@@ -68,12 +71,125 @@ impl Instance {
                 Some(id) => self.gm_apply_identity(id, *identity),
                 None => GmReply::NotHere,
             },
+            GmAction::Card { character } => match self
+                .player_id(*character)
+                .and_then(|id| self.players.get(id))
+            {
+                Some(placed) => {
+                    GmReply::Card(Box::new(social::ClientOutputUserInfoDetailsParams {
+                        user_name: Some(FString::new(&placed.player.name)),
+                        player_class: Some(placed.player.class),
+                        player_race: Some(placed.player.race),
+                        player_nation: Some(placed.player.nation),
+                    }))
+                }
+                None => GmReply::NotHere,
+            },
             GmAction::Tell { character, call } => match self.player_id(*character) {
-                Some(id) => self.gm_tell(id, call.clone()),
+                Some(id) => {
+                    if let GmClientCall::AuthorityChanged(authority) = call
+                        && let Some(placed) = self.players.get_mut(id)
+                    {
+                        // Its rights end now, not when the client has closed itself.
+                        placed.player.authority = *authority;
+                    }
+                    self.gm_tell(id, call.clone())
+                }
+                None => GmReply::NotHere,
+            },
+            GmAction::Line { character, text } => match self.player_id(*character) {
+                Some(id) if self.udp_session_mut(id).is_some() => {
+                    self.service_line(id, text, false);
+                    GmReply::Done
+                }
+                Some(_) => GmReply::NoConnection,
+                None => GmReply::NotHere,
+            },
+            GmAction::DestroyItem { character, slot } => match self.player_id(*character) {
+                Some(id) => self.gm_destroy_item(id, *slot),
+                None => GmReply::NotHere,
+            },
+            GmAction::KillNearest { near, npc } => match self.player_id(*near) {
+                Some(id) => self.gm_kill_nearest(id, *npc),
+                None => GmReply::NotHere,
+            },
+            GmAction::Hide { character, hide } => match self.player_id(*character) {
+                Some(id) => self.gm_hide(id, *hide),
                 None => GmReply::NotHere,
             },
             _ => GmReply::NotHere,
         }
+    }
+
+    /// K291 `/RobItem`: the item in inventory slot `slot` of player `id` goes the client's own destroy way
+    /// (`DestroyInventoryStack`): the same checks (a protected item is kept and a line says so), the same
+    /// answer to its client, the same transaction. Refused here only when the slot does not exist or is empty.
+    fn gm_destroy_item(&mut self, id: PlayerId, slot: i32) -> GmReply {
+        let Some(at) = u16::try_from(slot)
+            .ok()
+            .and_then(|index| SlotRef::new(Container::Inventory, index))
+        else {
+            return GmReply::Refused(GmRefusal::NoSuchSlot(slot));
+        };
+        let Some(placed) = self.players.get(id) else {
+            return GmReply::NotHere;
+        };
+        if placed.player.inventory.get(at).is_none() {
+            return GmReply::Refused(GmRefusal::EmptySlot(slot));
+        }
+        self.on_item_rpc(id, ItemRpc::Destroy { slot });
+        GmReply::Done
+    }
+
+    /// K291 `/NpcKill`: the living NPC of template `npc` nearest to player `gm` dies ([`Self::gm_kill`]), and
+    /// `gm`'s client hears `Client_CommandNpcKill` with its name, as after the panel's `server_CommandNpckill`.
+    fn gm_kill_nearest(&mut self, gm: PlayerId, npc: NpcId) -> GmReply {
+        let Some(at) = self.players.get(gm).map(|p| p.player.unit.position) else {
+            return GmReply::NotHere;
+        };
+        let nearest = self
+            .npcs
+            .iter()
+            .filter(|(_, body)| body.template == npc && body.is_alive())
+            .filter_map(|(key, _)| {
+                self.unit(UnitRef::Npc(key))
+                    .map(|unit| (key, unit.position.distance_squared(at)))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(key, _)| UnitRef::Npc(key));
+        let Some(unit) = nearest else {
+            return GmReply::Refused(GmRefusal::NoSuchMonster(npc.0));
+        };
+        let name = self.name_of(unit).unwrap_or_default();
+        let reply = self.gm_kill(unit);
+        if reply == GmReply::Done {
+            let killed = social::ClientCommandNpcKillParams {
+                monstername: Some(FString::new(&name)),
+            };
+            self.gm_tell(gm, GmClientCall::NpcKilled(killed));
+        }
+        reply
+    }
+
+    /// K291 `/Hide`, `/UnHide`: player `id`, a GM's character (full or limited; guessed), takes the GM mode
+    /// `HideGmMode`, or leaves it for `NoGmMode`; the change goes out as the panel's ([`Self::change_gm_mode`]).
+    fn gm_hide(&mut self, id: PlayerId, hide: bool) -> GmReply {
+        let Some(placed) = self.players.get(id) else {
+            return GmReply::NotHere;
+        };
+        if !matches!(
+            placed.player.authority,
+            Authority::AuthorityGameMaster | Authority::AuthorityLimitedGameMaster
+        ) {
+            return GmReply::Refused(GmRefusal::NotAGmCharacter);
+        }
+        let mode = match (hide, placed.player.gm_mode) {
+            (true, _) => EGmModeType::HideGmMode,
+            (false, EGmModeType::HideGmMode) => EGmModeType::NoGmMode,
+            (false, _) => return GmReply::Refused(GmRefusal::NotHidden),
+        };
+        self.change_gm_mode(id, mode);
+        GmReply::Done
     }
 
     /// Apply phase: a Phase 3 GM panel call of the full GM `gm` (the caller checked the authority
@@ -105,6 +221,7 @@ impl Instance {
                 };
                 let reply = self.gm_spawn(&order);
                 log_reply(character, call.rpc(), &reply);
+                self.note_gm_call(gm, call, None, result_of(&reply));
                 if let (GmReply::Spawned { count }, Some(is_map_monster)) = (&reply, echo) {
                     let name = placed_name(self, gm);
                     let message =
@@ -112,12 +229,19 @@ impl Instance {
                     self.gm_tell(gm, GmClientCall::SpawnMonster(message));
                 }
             }
-            GmCall::KillTarget { target } => {
-                let reply = match self.unit_of_object(target) {
+            GmCall::KillTarget { target, all } => {
+                let unit = self.unit_of_object(target);
+                let player = match unit {
+                    Some(UnitRef::Player(id)) => Some(id),
+                    _ => None,
+                };
+                let reply = match unit {
+                    Some(UnitRef::Npc(key)) if *all => self.gm_kill_all_like(key),
                     Some(unit) => self.gm_kill(unit),
                     None => GmReply::Refused(GmRefusal::NoSuchNpc(target.net_guid)),
                 };
                 log_reply(character, call.rpc(), &reply);
+                self.note_gm_call(gm, call, player, result_of(&reply));
             }
             GmCall::CommandNpcKill { target } => {
                 let npc = self
@@ -138,6 +262,42 @@ impl Instance {
                     None => GmReply::Refused(GmRefusal::NoSuchNpc(target.net_guid)),
                 };
                 log_reply(character, call.rpc(), &reply);
+                self.note_gm_call(gm, call, None, result_of(&reply));
+            }
+            GmCall::Target(target_call) => {
+                let reply = self.gm_target(gm, target_call);
+                log_reply(character, call.rpc(), &reply);
+                // A set the instance refused for the unit is told to the GM (its bounds were checked before).
+                if let GmReply::Refused(
+                    why @ (GmRefusal::NotAMonster
+                    | GmRefusal::Dead
+                    | GmRefusal::AboveMaximumHealth { .. }),
+                ) = &reply
+                {
+                    self.service_line(gm, &why.to_string(), false);
+                }
+                self.note_gm_call(gm, call, None, result_of(&reply));
+            }
+            GmCall::Command { name, message } => {
+                // The commands of an event room act on the run this instance holds; every other typed
+                // command goes to World, which reads it again and answers a wrong argument.
+                let Ok(Typed::Event(order)) = server_command::read(character, name, message) else {
+                    self.forward(character, call.clone());
+                    return;
+                };
+                let result = self.gm_event_order(gm, order);
+                let (line, outcome) = match &result {
+                    Ok(text) => (text.clone(), "done"),
+                    Err(why) => (format!("Not done: {why}."), why.kind()),
+                };
+                tracing::info!(
+                    character_id = character.0,
+                    rpc = call.rpc(),
+                    outcome,
+                    "GM: event command served"
+                );
+                self.service_line(gm, &line, false);
+                self.note_gm_call(gm, call, None, outcome);
             }
             _ => self.forward(character, call.clone()),
         }
@@ -164,7 +324,7 @@ impl Instance {
 
     /// The spawned NPC or player whose actor the client's object reference `target` names (its
     /// dynamic NetGUID); `None` for anything else.
-    fn unit_of_object(&self, target: &ObjectRef) -> Option<UnitRef> {
+    pub(super) fn unit_of_object(&self, target: &ObjectRef) -> Option<UnitRef> {
         if target.net_guid == 0 {
             return None;
         }
@@ -277,6 +437,28 @@ impl Instance {
         tracing::info!(?unit, "GM: kill");
         self.apply_effect(Effect::Kill { unit, killer: None });
         GmReply::Done
+    }
+
+    /// Kills every living NPC of this instance that is of the same kind as `key` (`AllSsid`).
+    fn gm_kill_all_like(&mut self, key: crate::npc::NpcKey) -> GmReply {
+        let Some(template) = self.npcs.get(key).map(|npc| npc.template) else {
+            return GmReply::Refused(GmRefusal::Dead);
+        };
+        let all: Vec<UnitRef> = self
+            .npcs
+            .iter()
+            .filter(|(_, npc)| npc.template == template && npc.is_alive())
+            .map(|(key, _)| UnitRef::Npc(key))
+            .collect();
+        let mut killed = false;
+        for unit in all {
+            killed |= self.gm_kill(unit) == GmReply::Done;
+        }
+        if killed {
+            GmReply::Done
+        } else {
+            GmReply::Refused(GmRefusal::Dead)
+        }
     }
 
     /// A GM's grant to player `id` ([`crate::gm::items`]): one Exchange of the item core, locked
@@ -393,6 +575,14 @@ fn placed_name(instance: &Instance, gm: PlayerId) -> String {
         .get(gm)
         .map(|p| p.player.name.clone())
         .unwrap_or_default()
+}
+
+/// How an order ended, for the audit.
+const fn result_of(reply: &GmReply) -> &'static str {
+    match reply {
+        GmReply::Done | GmReply::Spawned { .. } => "done",
+        _ => "refused",
+    }
 }
 
 /// The log line of a GM panel call the instance served.

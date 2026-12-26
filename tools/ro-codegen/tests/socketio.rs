@@ -161,6 +161,120 @@ fn values_linked_to_an_enum_must_match_it() {
     );
 }
 
+/// A server event of the chat service with the object key `who` (or a client event when `c2s`), the
+/// object's own extra keys and its fields.
+fn object_event(c2s: bool, extra: &str, fields: &str) -> String {
+    let text = files(
+        "Known",
+        &format!(
+            "{META}\n[[socketio_event.params]]\nname = \"who\"\njson_name = \"who\"\ntype = \"object\"\n\
+             meaning = \"m\"\n{extra}{fields}"
+        ),
+    );
+    if c2s {
+        text
+    } else {
+        text.replace("c2s", "s2c")
+            .replace("client_events", "server_events")
+    }
+}
+
+/// One key of the object `who`, with the given extra keys.
+fn object_field(name: &str, extra: &str) -> String {
+    format!(
+        "\n[[socketio_event.params.fields]]\nname = \"{name}\"\njson_name = \"{name}\"\ntype = \"i64\"\n{extra}"
+    )
+}
+
+/// G-P6-07: an `object` key is a server event's, has keys, and each key has a meaning and nothing
+/// the generated struct cannot carry; only an object has `fields`.
+#[test]
+fn an_object_key_lists_its_keys_and_belongs_to_a_server_event() {
+    let id = object_field("id", "meaning = \"m\"\n");
+    let ok = errors(&[("s.toml", &object_event(false, "", &id))]);
+    assert!(ok.is_empty(), "the control file must be clean: {ok:?}");
+    let cases = [
+        (
+            object_event(true, "", &id),
+            "who",
+            "an `object` key is for an s2c event",
+        ),
+        (
+            object_event(false, "", ""),
+            "who",
+            "an `object` key needs `fields`",
+        ),
+        (
+            object_event(false, "", &object_field("id", "")),
+            "who.id",
+            "no meaning",
+        ),
+        (
+            object_event(false, "", &format!("{id}{id}")),
+            "who.id",
+            "`json_name` `id` is used twice",
+        ),
+        (
+            object_event(
+                false,
+                "",
+                &object_field("id", "meaning = \"m\"\nsecret = true\n"),
+            ),
+            "who.id",
+            "cannot carry a `secret` or `sensitive` mark",
+        ),
+        (
+            object_event(
+                false,
+                "",
+                &object_field("id", "meaning = \"m\"\n").replace("\"i64\"", "\"object\""),
+            ),
+            "who.id",
+            "cannot carry another object",
+        ),
+        (
+            object_event(false, "", &id).replace("\"object\"", "\"json\""),
+            "who",
+            "`fields` are for an `object` key",
+        ),
+    ];
+    for (text, place, reason) in cases {
+        let found = errors(&[("s.toml", &text)]);
+        assert!(
+            found.iter().any(|e| matches!(
+                e,
+                E::InvalidLayout { field, reason: r, .. } if field == place && r.contains(reason)
+            )),
+            "{reason}: {found:?}"
+        );
+    }
+}
+
+/// G-P6-07: the `character` object of the clan handshake is a generated struct: its keys are read and
+/// written under their captured names, in the captured order.
+#[test]
+fn the_clan_handshake_character_is_a_generated_struct() {
+    use ro_protocol::socketio::{HandshakeLogin, HandshakeLoginCharacter};
+    let captured = r#"{"id":41,"user_id":77,"name":"Tester","level":12,"loyalty":"345","loyaltymonthly":6,"nclan_id":-1,"nation":1,"class":101,"race":2,"awakelevel":3,"seek_open":0}"#;
+    let character: HandshakeLoginCharacter = serde_json::from_str(captured).unwrap();
+    assert_eq!(
+        (
+            character.loyalty.as_str(),
+            character.loyalty_monthly,
+            character.clan_id
+        ),
+        ("345", 6, -1)
+    );
+    assert_eq!((character.awake_level, character.seek_open), (3, 0));
+    assert_eq!(serde_json::to_string(&character).unwrap(), captured);
+    let message = serde_json::to_value(HandshakeLogin::new(character, None)).unwrap();
+    assert_eq!(message["sub_type"], "handshake_login");
+    assert_eq!(message["character"]["nclan_id"], -1);
+    // A key of the wrong type is an error, not a panic (R-PROTO-7).
+    let wrong = captured.replace(r#""level":12"#, r#""level":"12""#);
+    assert!(serde_json::from_str::<HandshakeLoginCharacter>(&wrong).is_err());
+}
+
 #[test]
 fn generated_socketio_snapshot() {
     let generated = generate_to_string(&mini()).unwrap();
@@ -195,6 +309,30 @@ fn client_ids_accept_string_or_number() {
         serde_json::to_string(&text).unwrap(),
         r#"{"clanID":"12","zoneID":"3400"}"#
     );
+}
+
+#[test]
+fn a_client_payload_is_read_from_a_json_object_only() {
+    // The same values as an object are read (the vacuum guard of the refusals below).
+    let object: ClientRegistration =
+        serde_json::from_str(r#"{"clanID":"12","zoneID":"3400"}"#).unwrap();
+    assert_eq!(object.zone_id.to_text(), "3400");
+    let pazar: PazarMessage = serde_json::from_str(r#"{"MessageType":0}"#).unwrap();
+    assert_eq!(pazar.message_type, PazarMessage::MESSAGE_TYPE_CLOSE);
+    // serde's derived form would read a JSON array of the values in field order (G-Q-31).
+    for bad in [r#"["12","3400"]"#, r#"[12,3400]"#, "\"12\"", "12", "true"] {
+        // Read from a parsed value, so that the message carries no input position.
+        let value: serde_json::Value = serde_json::from_str(bad).unwrap();
+        let error = serde_json::from_value::<ClientRegistration>(value).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "expected a JSON object for `ClientRegistration`",
+            "{bad}"
+        );
+    }
+    for bad in ["[0]", "[1,1,null,4]"] {
+        assert!(serde_json::from_str::<PazarMessage>(bad).is_err(), "{bad}");
+    }
 }
 
 #[test]

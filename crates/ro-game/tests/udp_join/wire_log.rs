@@ -11,7 +11,7 @@ fn lines_of(events: &[WireEvent], record: &str) -> Vec<String> {
 }
 
 /// A client reference to the player controller's sub-object `name` by path, with `checksum`.
-fn sub_object(h: &Harness, name: &str, checksum: u32) -> ContentObject {
+pub(super) fn sub_object(h: &Harness, name: &str, checksum: u32) -> ContentObject {
     let pc = h.session_actor_guids()[0];
     ContentObject::ClientSubObject(ObjectRef {
         net_guid: ObjectRef::DEFAULT_GUID,
@@ -45,33 +45,40 @@ fn raw_call(class: &ro_protocol::tables::ClassInfo, name: &str, bits: &[bool]) -
 }
 
 #[tokio::test]
-async fn the_anticheat_call_is_written_to_the_wire_log_with_its_bytes() {
+async fn an_unserved_call_is_written_to_the_wire_log_with_its_bytes() {
     let (mut h, rx) = wired().await;
     h.join();
     drain(&rx);
     h.pc_call(&[call(
-        &pc::AntiCheatMessageToServerParams {
-            message: Some(vec![0xde, 0xad, 0xbe, 0xef]),
+        &pc::ServerPlayerRocoItemParams {
+            itemslot: Some(2),
+            item_num: Some(508_160_105),
         },
         pc_class(),
     )]);
     let lines = lines_of(
         &drain(&rx),
-        "rpc:MMOPlayerController_C.AntiCheatMessageToServer",
+        "rpc:MMOPlayerController_C.ServerPlayerRocoItem",
     );
     assert_eq!(lines.len(), 1, "{lines:?}");
     let line = &lines[0];
+    // The field index of the client build the catalog describes (175 before the 17.0.1 package).
+    let index = ro_protocol::rpcs::RPCS
+        .iter()
+        .find(|r| r.class == "MMOPlayerController_C" && r.name == "ServerPlayerRocoItem")
+        .and_then(|r| r.index)
+        .expect("the catalog gives the call its field index");
     assert!(
         line.starts_with(&format!(
-            "[RPC-IN rec=rpc:MMOPlayerController_C.AntiCheatMessageToServer impl=none phase=8 \
-             peer=char:{} outcome=not_served class=MMOPlayerController_C object=actor idx=95 \
-             name=AntiCheatMessageToServer bits=",
+            "[RPC-IN rec=rpc:MMOPlayerController_C.ServerPlayerRocoItem impl=none phase=8 \
+             peer=char:{} outcome=not_served class=MMOPlayerController_C object=actor idx={index} \
+             name=ServerPlayerRocoItem bits=",
             h.character.0
         )),
         "{line}"
     );
     assert!(
-        line.contains("params={Message=ByteProperty[4]:deadbeef}"),
+        line.contains("params={itemslot=Some(2), ItemNum=Some(508160105)}"),
         "{line}"
     );
     assert!(line.contains(" hex="), "{line}");
@@ -79,28 +86,52 @@ async fn the_anticheat_call_is_written_to_the_wire_log_with_its_bytes() {
 }
 
 #[tokio::test]
-async fn the_stub_replies_of_the_join_are_written_as_out_lines() {
+async fn a_stub_reply_is_written_as_an_out_line() {
     let (mut h, rx) = wired().await;
     h.join();
-    let events = drain(&rx);
-    // Vacuum guard: the join sends stub RPCs (the NFT list, K115).
-    let nft = lines_of(&events, "rpc:MMOPlayerController_C.ClinetSendNft");
-    assert_eq!(nft.len(), 1, "{events:?}");
+    drain(&rx);
+    // The quest request is answered with the external title bonuses, a stub of Phase 7 (the event
+    // status map this test asked for before is implemented since the 17.0.1 join).
+    const REPLY: &str = "rpc:ModularPlayerCharacter_C.ClientExternalBonusInfo";
+    assert_eq!(
+        ro_protocol::matrix::record(REPLY).map(|r| r.impl_state),
+        Some(ro_protocol::matrix::Impl::Stub),
+        "the test needs a stub reply"
+    );
+    let channel = h.pawn();
+    let bunch = h.client.actor_calls(
+        channel,
+        true,
+        &[call(
+            &pawn::GetServerQuestParams {},
+            &udp::MODULAR_PLAYER_CHARACTER_C,
+        )],
+    );
+    h.send(&[bunch]);
+    let mut events = drain(&rx);
+    events.retain(|event| event.flow == Flow::Out);
+    // Vacuum guard: the stub reply is written, once.
+    let reply = lines_of(&events, REPLY);
+    assert_eq!(reply.len(), 1, "{events:?}");
     assert!(
-        nft[0].starts_with(&format!(
-            "[RPC-OUT rec=rpc:MMOPlayerController_C.ClinetSendNft impl=stub phase=8 peer=char:{} \
-             outcome=sent class=MMOPlayerController_C object=actor idx=",
+        reply[0].starts_with(&format!(
+            "[RPC-OUT rec={REPLY} impl=stub phase=7 peer=char:{} outcome=sent \
+             class=ModularPlayerCharacter_C object=actor idx=",
             h.character.0
         )),
         "{}",
-        nft[0]
+        reply[0]
     );
-    assert!(nft[0].contains(" params={newNftArray="), "{}", nft[0]);
-    assert!(nft[0].contains(" hex="), "{}", nft[0]);
+    assert!(
+        reply[0].contains(" name=ClientExternalBonusInfo bits="),
+        "{}",
+        reply[0]
+    );
+    assert!(reply[0].contains(" params={NewKingBonus="), "{}", reply[0]);
+    assert!(reply[0].contains(" hex="), "{}", reply[0]);
     for event in &events {
         let entry = event.entry.unwrap();
         assert!(!entry.is_implemented(), "{} is implemented", entry.id);
-        assert_eq!(event.flow, Flow::Out, "{}", entry.id);
         assert_eq!(event.outcome, Outcome::Sent, "{}", entry.id);
     }
 }
@@ -118,7 +149,7 @@ async fn sub_object_calls_are_written_with_their_class() {
         channel,
         &target,
         &[
-            call(&social::ServerPingParams {}, component),
+            call(&social::ServerGetSpinboardGroupsParams {}, component),
             call(
                 &social::TestOtpLambdaMethodParams {
                     otp_key: Some(FString::new(OTP)),
@@ -129,27 +160,34 @@ async fn sub_object_calls_are_written_with_their_class() {
     );
     h.send(&[bunch]);
     let events = drain(&rx);
-    let ping = lines_of(&events, "rpc:SocialSystemComponent_C.ServerPing");
-    assert_eq!(ping.len(), 1, "{events:?}");
+    // A call of Phase 7 no handler serves (the player rank this test used before is implemented
+    // since Phase 7).
+    const UNSERVED: &str = "rpc:SocialSystemComponent_C.Server_GetSpinboardGroups";
+    assert_eq!(
+        ro_protocol::matrix::record(UNSERVED).map(|r| r.impl_state),
+        Some(ro_protocol::matrix::Impl::None),
+        "the test needs a call no handler serves"
+    );
+    let spinboard = lines_of(&events, UNSERVED);
+    assert_eq!(spinboard.len(), 1, "{events:?}");
     assert!(
-        ping[0]
+        spinboard[0]
             .contains(" outcome=not_served class=SocialSystemComponent_C object=sub_object idx="),
         "{}",
-        ping[0]
+        spinboard[0]
     );
     assert!(
-        ping[0].contains(" name=ServerPing bits=0 len=0 params={}"),
+        spinboard[0].contains(" name=Server_GetSpinboardGroups bits=0 len=0 params={}"),
         "{}",
-        ping[0]
+        spinboard[0]
     );
     let otp = lines_of(&events, "rpc:SocialSystemComponent_C.TestOTPLambdaMethod");
-    assert_eq!(otp.len(), 1, "{events:?}");
-    assert!(otp[0].contains(" redacted=true"), "{}", otp[0]);
-    assert!(otp[0].contains("OtpKey=<redacted>"), "{}", otp[0]);
+    // Refused on purpose since Phase 8: such a record is not written, and so its secret neither.
+    assert!(otp.is_empty(), "{otp:?}");
     assert!(
-        !otp[0].contains("hex=") && !otp[0].contains(OTP),
-        "{}",
-        otp[0]
+        events
+            .iter()
+            .all(|event| !format_event(event).contains(OTP))
     );
     assert!(h.closed.is_empty(), "the connection stays");
 }
@@ -183,14 +221,50 @@ async fn a_refused_stub_call_is_written_and_stays_a_violation() {
     let (mut h, rx) = wired().await;
     h.join();
     drain(&rx);
-    h.pc_call(&[raw_call(pc_class(), "ServerSetSpectatorLocation", &[true])]);
-    let lines = lines_of(
-        &drain(&rx),
-        "rpc:MMOPlayerController_C.ServerSetSpectatorLocation",
-    );
+    // `autoParty` is a `stub` that takes no parameters: one bit more does not decode, and the line
+    // shows the bit left over after its (empty) parameters. (Until Phase 8 Task 15 this test used
+    // `ServerSetSpectatorLocation`, now an `expected` refusal that is `implemented` and so no longer
+    // written.)
+    h.pc_call(&[raw_call(pc_class(), "autoParty", &[true])]);
+    let lines = lines_of(&drain(&rx), "rpc:MMOPlayerController_C.autoParty");
     assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(lines[0].contains(" impl=stub "), "{}", lines[0]);
     assert!(lines[0].contains(" outcome=refused "), "{}", lines[0]);
     assert!(lines[0].contains(" bits=1 len=1 "), "{}", lines[0]);
-    assert!(lines[0].contains(" decode_error="), "{}", lines[0]);
+    assert!(
+        lines[0].contains(" name=autoParty bits=1 len=1 params={} rest_bits=1 "),
+        "{}",
+        lines[0]
+    );
     assert!(lines[0].ends_with(" hex=01]"), "{}", lines[0]);
+}
+
+/// G-Q-64: a control message that does not decode is written to the wire log as `refused` with
+/// its bytes from the index byte on, and the link closes as before.
+#[tokio::test]
+async fn a_control_message_that_does_not_decode_is_written_before_the_link_closes() {
+    /// `NMT_DestructionInfo` (22): the catalog has no codec for it.
+    const NO_CODEC: u8 = 22;
+    let (mut h, rx) = wired().await;
+    h.join();
+    drain(&rx);
+    assert!(h.closed.is_empty(), "vacuum guard: the link is open");
+    let mut w = ro_bitstream::BitWriter::new();
+    w.write_bits(u64::from(NO_CODEC), 8);
+    w.write_bits(0xab, 8);
+    let bunch = h.client.control_raw(ro_net_ue::Bits::from_writer(w));
+    h.send(&[bunch]);
+    let lines = lines_of(&drain(&rx), "nmt:DestructionInfo");
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(
+        lines[0].starts_with(&format!(
+            "[NMT-IN rec=nmt:DestructionInfo impl=none phase=8 peer=char:{} outcome=refused \
+             index=22 name=DestructionInfo bits=16 len=2 decode_error=",
+            h.character.0
+        )),
+        "{}",
+        lines[0]
+    );
+    assert!(lines[0].ends_with(" hex=16ab]"), "{}", lines[0]);
+    assert_eq!(h.closed, [LINK]);
 }

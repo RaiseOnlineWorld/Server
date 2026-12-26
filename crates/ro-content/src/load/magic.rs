@@ -8,6 +8,7 @@ use std::time::Duration;
 use ro_util::ItemId;
 use sqlx::PgConnection;
 
+use super::edits::lay;
 use super::{enum_value, invalid_text, unsigned};
 use crate::ContentError;
 use crate::magic::{
@@ -21,6 +22,7 @@ use crate::magic_effect::{
     SkillActorDef,
 };
 use crate::magic_trigger::{MagicTrigger, MagicTriggerId, MagicTriggerTable, SkillTreeTable};
+use crate::overrides::{OverrideLayer, RowKey};
 use crate::trigger_pool::{PoolSkill, TriggerPoolId, TriggerPoolTable};
 
 const MAGIC: &str = "magic";
@@ -49,6 +51,7 @@ fn type_number(column: &'static str, value: i32) -> Result<u8, ContentError> {
 /// The skills, their effect rows, the charge triggers and the skill points.
 pub(super) async fn read_magic(
     conn: &mut PgConnection,
+    layer: &mut OverrideLayer<'_>,
 ) -> Result<(MagicTable, MagicTriggerTable, SkillTreeTable), ContentError> {
     let rows = sqlx::query!(
         "SELECT m.magic_id, m.english_name, m.skill_page_id, m.required_skill_points, m.target_action, m.mana_cost, \
@@ -62,7 +65,15 @@ pub(super) async fn read_magic(
     .fetch_all(&mut *conn)
     .await?;
     let mut bases = Vec::with_capacity(rows.len());
-    for r in rows {
+    for mut r in rows {
+        lay!(
+            layer,
+            Magic RowKey::one(r.magic_id),
+            r {
+                i32: required_skill_points mana_cost;
+                f32: cast_time cooldown_seconds cast_range;
+            }
+        );
         let page = r.skill_page_id;
         let class = u8::try_from(page / SKILL_PAGES_PER_CLASS)
             .ok()
@@ -98,7 +109,7 @@ pub(super) async fn read_magic(
         });
     }
     super::magic_correction::set_success_rates(conn, &mut bases).await?;
-    let mut effects = read_effects(conn).await?;
+    let mut effects = read_effects(conn, layer).await?;
     super::magic_correction::copy_missing_rows(conn, &mut effects).await?;
     let speed_effects: Vec<(i32, MagicSpeedEffect)> = effects
         .buff
@@ -117,7 +128,7 @@ pub(super) async fn read_magic(
     let table = MagicTable::build(bases, &effects, speed_effects);
 
     let mut triggers = Vec::new();
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT base_id, base_type, required_charge_count, charge_cooldown_seconds, \
          reset_charge_after_death, charge_type, trigger_success_rate, execution_type, \
          executed_magic_id, charge_lifetime_seconds FROM content.magic_trigger ORDER BY base_id"
@@ -125,6 +136,14 @@ pub(super) async fn read_magic(
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicTrigger RowKey::one(r.base_id),
+            r {
+                i32: required_charge_count trigger_success_rate;
+                f32: charge_cooldown_seconds charge_lifetime_seconds;
+            }
+        );
         let resets_on_death = match r.reset_charge_after_death {
             0 => false,
             1 => true,
@@ -189,9 +208,12 @@ fn setting(player: Option<i32>, monster: Option<i32>) -> DamagePercentSetting {
 }
 
 /// Every effect row with its operator settings.
-async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentError> {
+async fn read_effects(
+    conn: &mut PgConnection,
+    layer: &mut OverrideLayer<'_>,
+) -> Result<EffectRows, ContentError> {
     let mut e = EffectRows::default();
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT t.magic_id, t.attack_type, t.hit_rate, t.hit, t.hit_against_warriors, \
          t.hit_against_rogues, t.hit_against_mages, t.hit_against_priests, t.hit_against_kurians, \
          t.hit_against_attacker_priests, t.area_range, t.additional_damage, \
@@ -206,6 +228,15 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicType1 RowKey::one(r.magic_id),
+            r {
+                i32: hit_rate hit hit_against_warriors hit_against_rogues hit_against_mages
+                    hit_against_priests hit_against_kurians hit_against_attacker_priests
+                    area_range;
+            }
+        );
         e.melee.push(MagicType1 {
             magic_id: MagicId(r.magic_id),
             attack_type: u8::try_from(r.attack_type).map_err(|_| {
@@ -237,7 +268,7 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
             setting: setting(r.player_damage_percent, r.monster_damage_percent),
         });
     }
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT t.magic_id, t.hit_type, t.hit_rate, t.additional_range, t.required_arrow_count, \
          t.additional_damage_against_warriors, t.additional_damage_against_rogues, \
          t.additional_damage_against_mages, t.additional_damage_against_priests, \
@@ -249,6 +280,16 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicType2 RowKey::one(r.magic_id),
+            r {
+                i32: hit_rate additional_range required_arrow_count
+                    additional_damage_against_warriors additional_damage_against_rogues
+                    additional_damage_against_mages additional_damage_against_priests
+                    additional_damage_against_kurians;
+            }
+        );
         e.arrow.push(MagicType2 {
             magic_id: MagicId(r.magic_id),
             hit_type: r.hit_type,
@@ -265,7 +306,7 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
             setting: setting(r.player_damage_percent, r.monster_damage_percent),
         });
     }
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT t.magic_id, t.direct_type, t.first_damage, t.damage_over_time, t.radius, \
          t.duration_seconds, t.element, t.end_damage, \
          s.player_damage_percent AS \"player_damage_percent?\", \
@@ -275,6 +316,13 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicType3 RowKey::one(r.magic_id),
+            r {
+                i32: first_damage end_damage damage_over_time radius duration_seconds;
+            }
+        );
         e.vital.push(MagicType3 {
             magic_id: MagicId(r.magic_id),
             direct_type: r.direct_type,
@@ -287,7 +335,7 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
             setting: setting(r.player_damage_percent, r.monster_damage_percent),
         });
     }
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT t.magic_id, t.buff_type, t.radius, t.duration_seconds, t.attack_speed_percent, \
          t.movement_speed_percent, t.defense, t.defense_percent, t.maximum_health, \
          t.maximum_health_percent, t.maximum_mana, t.maximum_mana_percent, \
@@ -302,6 +350,17 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicType4 RowKey::one(r.magic_id),
+            r {
+                i32: radius duration_seconds attack_speed_percent movement_speed_percent defense
+                    defense_percent maximum_health maximum_health_percent maximum_mana strength
+                    stamina dexterity intelligence charisma fire_resistance cold_resistance
+                    lightning_resistance magic_resistance disease_resistance poison_resistance
+                    attack magic_attack special_amount;
+            }
+        );
         e.buff.push(MagicType4 {
             magic_id: MagicId(r.magic_id),
             buff_type: r.buff_type,
@@ -337,13 +396,20 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
             is_passive_ability: r.is_passive_ability,
         });
     }
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT magic_id, recover_type, experience_recovery_percent, required_stone_count \
          FROM content.magic_type_5 ORDER BY magic_id"
     )
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicType5 RowKey::one(r.magic_id),
+            r {
+                i32: experience_recovery_percent required_stone_count;
+            }
+        );
         e.cure.push(MagicType5 {
             magic_id: MagicId(r.magic_id),
             recover_type: r.recover_type,
@@ -360,13 +426,20 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
             name: r.name,
         });
     }
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT magic_id, target_change, radius, duration_seconds FROM content.magic_type_7 \
          ORDER BY magic_id"
     )
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicType7 RowKey::one(r.magic_id),
+            r {
+                i32: radius duration_seconds;
+            }
+        );
         e.control.push(MagicType7 {
             magic_id: MagicId(r.magic_id),
             target_change: r.target_change,
@@ -374,25 +447,39 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
             duration_seconds: unsigned("magic_type_7", "duration_seconds", r.duration_seconds)?,
         });
     }
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT magic_id, warp_type, radius FROM content.magic_type_8 ORDER BY magic_id"
     )
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicType8 RowKey::one(r.magic_id),
+            r {
+                i32: radius;
+            }
+        );
         e.warp.push(MagicType8 {
             magic_id: MagicId(r.magic_id),
             warp_type: r.warp_type,
             distance: RawWarpDistance(r.radius),
         });
     }
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT magic_id, state_change, radius, vision, duration_seconds FROM content.magic_type_9 \
          ORDER BY magic_id"
     )
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicType9 RowKey::one(r.magic_id),
+            r {
+                i32: duration_seconds;
+            }
+        );
         e.stealth.push(MagicType9 {
             magic_id: MagicId(r.magic_id),
             state_change: r.state_change,
@@ -401,13 +488,20 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
             duration_seconds: unsigned("magic_type_9", "duration_seconds", r.duration_seconds)?,
         });
     }
-    for r in sqlx::query!(
+    for mut r in sqlx::query!(
         "SELECT magic_id, action_id, action_type, lifetime, radius FROM content.magic_type_18 \
          ORDER BY magic_id"
     )
     .fetch_all(&mut *conn)
     .await?
     {
+        lay!(
+            layer,
+            MagicType18 RowKey::one(r.magic_id),
+            r {
+                f32: lifetime;
+            }
+        );
         e.actor.push(MagicType18 {
             magic_id: MagicId(r.magic_id),
             action_id: r.action_id,

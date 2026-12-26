@@ -26,7 +26,8 @@
 //! [`quest`] is the quest rules, the quest log of a player, the skill quests and the border to the quest
 //! scripts (Phase 5).
 //!
-//! [`premium`] is the premiums of an account and what the active one changes (Phase 4 Task 14).
+//! [`premium`] is the premiums of an account and what the active one changes (Phase 4 Task 14);
+//! [`server_number`] is the number of this game server, which the premiums and the recipe list follow.
 //!
 //! [`reward`] is what an event pays, once, and how it reaches the player (Phase 7 Task 7).
 //!
@@ -53,8 +54,11 @@ pub mod appearance;
 pub mod audit;
 pub mod awake;
 pub mod buff;
+pub mod captcha;
 pub mod cash_shop;
+pub mod channel_load;
 pub mod character_service;
+pub mod client_report;
 pub mod combat;
 pub mod craft;
 pub mod daily;
@@ -69,12 +73,16 @@ pub mod gain;
 pub mod game_day;
 pub mod gathering;
 pub mod gm;
+pub mod hardware_id;
 pub mod helper;
 pub mod instance;
 pub mod interest;
 pub mod item;
+pub mod item_recovery;
+pub mod jail;
 pub mod loot;
 pub mod magic;
+pub mod missing_link;
 pub mod moderation;
 pub mod movement;
 pub mod nav;
@@ -85,14 +93,18 @@ pub mod pace;
 pub mod party;
 pub mod persist;
 pub mod pet;
+pub mod play_event;
 pub mod player;
 pub mod posture;
 pub mod premium;
 pub mod progression;
+pub mod punished_action;
 pub mod quest;
 pub mod random_stream;
+pub mod refusal_log;
 pub mod regen;
 pub mod reward;
+pub mod server_number;
 pub mod server_zone;
 pub mod shop;
 pub mod social;
@@ -102,6 +114,14 @@ pub mod trade;
 pub mod unit;
 pub mod upgrade;
 pub mod violation;
+mod violation_log;
+pub mod violation_policy;
 pub mod world;
 pub mod zone;
 pub mod zone_ranking;
+
+/// The integration tests' capture of the log lines, for the unit tests that count lines.
+#[cfg(test)]
+#[allow(clippy::unwrap_used, reason = "tests")]
+#[path = "../tests/common/log_lines.rs"]
+mod log_lines;

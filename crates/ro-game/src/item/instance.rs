@@ -84,6 +84,35 @@ impl ItemInstance {
         })
     }
 
+    /// The item of a row as an item transaction inserts it, or as a kept item holds it (K319,
+    /// [`crate::item_recovery`]).
+    ///
+    /// # Errors
+    /// [`ItemError::StoredValue`] when a value is not a value of its enum or does not fit its type; names
+    /// the column.
+    pub fn from_row(row: &NewItemRow) -> Result<Self, ItemError> {
+        let [r1, r2, r3, r4] = &row.runes;
+        Ok(Self {
+            serial: ItemSerial(row.serial),
+            item: ItemId(row.item_id),
+            amount: u32::try_from(row.amount).map_err(|_| ItemError::StoredValue("amount"))?,
+            duration: row.duration,
+            flag: u8::try_from(row.item_flag)
+                .ok()
+                .and_then(|flag| ItemFlag::try_from(flag).ok())
+                .ok_or(ItemError::StoredValue("item_flag"))?,
+            expires_at: row.expires_at,
+            runes: [
+                rune_slot(r1)?,
+                rune_slot(r2)?,
+                rune_slot(r3)?,
+                rune_slot(r4)?,
+            ],
+            remaining_rental_time: row.remaining_rental_time,
+            is_test_shop_item: row.is_test_shop_item,
+        })
+    }
+
     /// The row an item transaction inserts for this item.
     ///
     /// # Errors

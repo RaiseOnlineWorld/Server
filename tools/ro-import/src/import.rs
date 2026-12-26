@@ -181,7 +181,7 @@ async fn import_group(
                 db_rows,
             });
         }
-        meta::record_table(&mut tx, name, build, db_rows, &table.source_sha256).await?;
+        meta::record_table(&mut tx, name, build, db_rows, &prepared.source_stamp).await?;
         imported.push(TableImport {
             table: name.to_string(),
             source_rows: facts.rows,

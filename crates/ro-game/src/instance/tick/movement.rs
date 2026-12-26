@@ -262,6 +262,15 @@ impl Instance {
             return;
         };
         let window = town::combat_window(&self.session.content);
+        // A teleport punishment (Phase 8 Task 19), as compute refuses it; also a member a party's recall
+        // sends, which no compute asked.
+        let is_alive = self
+            .players
+            .get(id)
+            .is_some_and(|placed| !placed.player.is_dead());
+        if is_alive && self.refuses_punished_teleport(id) {
+            return;
+        }
         let Some(player) = self.players.get_mut(id) else {
             return;
         };
@@ -309,23 +318,14 @@ impl Instance {
             self.queue_tcp(id, msg);
             return;
         }
-        // Reason 3 likewise (Task 26 review m-3): damage dealt earlier in this pass.
-        if let Some(left) =
-            town::recent_left(player.player.unit.combat.last_damage_dealt_at, window, at)
-        {
-            tracing::debug!(
-                character_id = player.player.character.0,
-                left_ms = left.as_millis(),
-                "town return refused: within the window of damage dealt"
-            );
-            let msg = town::dealt_refusal(&player.player, left);
-            self.queue_tcp(id, msg);
-            return;
-        }
+        // Damage the player dealt earlier in this pass refuses nothing (P9-150: only damage taken
+        // starts the window).
         let content = std::sync::Arc::clone(&self.session.content);
         let level = self.player_level().map(str::to_owned);
         let ground = (&content.ground, level.as_deref());
-        let Some(effects) = town::landing(unit, points, ground, at, &mut self.rng) else {
+        // Phase 8 Task 18: the spot is moved onto the level's navmesh before the ground takes it.
+        let nav = self.nav.as_ref();
+        let Some(effects) = town::landing(unit, points, ground, nav, at, &mut self.rng) else {
             // K306: no point with ground under it (compute dropped the others); never a landing in
             // the air.
             if let Some(player) = self.players.get(id) {

@@ -8,9 +8,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use ipnet::IpNet;
-use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
+use metrics_exporter_prometheus::PrometheusHandle;
 use ro_admin::{AdminConfig, AdminError, AdminEvent, LogTail};
-use ro_content::{Content, ContentError, CountKey};
+use ro_content::{Content, ContentError};
 use ro_db::{DbError, PgGameServerRepo, PgPool, PoolSettings, SchemaStatus};
 use ro_game::world::{WorldError, WorldHandle};
 use ro_game::zone::EndpointError;
@@ -18,13 +18,15 @@ use ro_game::zone::world_actors::ZoneSetupError;
 use ro_login::LoginError;
 use ro_social::SocialError;
 use ro_zlib::ZlibError;
-use tokio::sync::broadcast;
+use tokio::sync::{broadcast, watch};
 
 use crate::config::{Config, Mode};
 use crate::logging::ring::LogRing;
 use crate::logging::{Logging, init_logging, subsystem};
-use crate::monitor::{Monitor, UPKEEP_INTERVAL};
+use crate::maintenance::{ServerState, StateCell, hold_closed};
+use crate::monitor::Monitor;
 use crate::network::{Network, build_network};
+use crate::outage::OutagePhase;
 use crate::shutdown::{
     ADMIN_STOP_LIMIT, POOL_CLOSE_LIMIT, ShutdownLatch, ShutdownReport, StopCause, stop_game,
 };
@@ -51,10 +53,11 @@ pub enum BootError {
         /// `content.build_info.client_build`, `None` if there is no row.
         db: Option<String>,
     },
-    /// Production mode, and tables hold no import of the build: a migration made their import
-    /// incomplete, or it never ran to its end ([`ro_db::stale_imports`]).
+    /// Production mode, and tables hold no import of the build made from the snapshot and mapping
+    /// this binary was built with ([`ro_db::stale_imports`]): the import never ran to its end, it
+    /// read other files, or a migration asks for a new one.
     #[error(
-        "{} table(s) hold no import of build {build}, or a migration asks for a new one: run `ro-import import --build {build}` before the start: {}",
+        "{} table(s) hold no import of build {build} from the snapshot and mapping of this release (never imported, imported from other files, or a migration asks for a new one): run `ro-import import --build {build}` before the start: {}",
         tables.len(),
         tables.join(", ")
     )]
@@ -226,6 +229,20 @@ impl BootStep {
     }
 }
 
+/// The stamps `build.rs` wrote: `<build>=<stamp>` per committed snapshot manifest, by `;`.
+const CONTENT_STAMPS: &str = env!("RO_CONTENT_STAMPS");
+
+/// The stamp of the snapshot and mapping this binary was built with, for the build it serves
+/// ([`ro_db::content_stamp`]); empty when the source tree held no manifest of that build, which no
+/// import matches.
+pub fn content_source() -> &'static str {
+    CONTENT_STAMPS
+        .split(';')
+        .filter_map(|entry| entry.split_once('='))
+        .find(|(build, _)| *build == ro_protocol::CLIENT_BUILD)
+        .map_or("", |(_, stamp)| stamp)
+}
+
 /// Where the boot takes the content from.
 pub enum ContentSource {
     /// `ro_content::load_content` from the database (production).
@@ -289,6 +306,11 @@ impl Running {
     /// World.
     pub fn world(&self) -> &WorldHandle {
         &self.game.world
+    }
+
+    /// What a database outage has closed so far (K234 (3), [`crate::outage`]).
+    pub fn outage(&self) -> watch::Receiver<OutagePhase> {
+        self.game.outage.clone()
     }
 
     /// The rooms of events and dungeons (Phase 7 Task 4a).
@@ -423,8 +445,8 @@ fn metrics_handle() -> Result<PrometheusHandle, BootError> {
     if let Some(handle) = slot.as_ref() {
         return Ok(handle.clone());
     }
-    let handle = PrometheusBuilder::new()
-        .install_recorder()
+    let handle = crate::monitor::recorder()
+        .and_then(|recorder| recorder.install_recorder())
         .map_err(|e| BootError::Metrics(e.to_string()))?;
     *slot = Some(handle.clone());
     Ok(handle)
@@ -478,7 +500,9 @@ pub async fn boot(cfg: Config) -> Result<Running, BootError> {
 }
 
 /// Boots the server in the order of the spec: configuration check, logging, zlib self-check,
-/// database, schema, build compatibility, content, then the game ([`crate::wiring`]).
+/// database, schema, build compatibility, content, then the game ([`crate::wiring`]). With
+/// `maintenance` it stops before the game, closed to players, until it is opened
+/// ([`crate::maintenance`]).
 ///
 /// A boot error after logging is up is logged (`boot: boot failed`) before the log is flushed,
 /// so it reaches the log file too (R-LOG-7).
@@ -526,7 +550,7 @@ async fn connect_and_start(cfg: &Config, content: ContentSource) -> Result<Start
     ro_zlib::self_check()?;
     let url = cfg.db.url.expose();
     let pools = Pools {
-        main: ro_db::connect(url).await?,
+        main: ro_db::connect_with(url, &PoolSettings::for_server()).await?,
         writer: ro_db::connect_with(url, &PoolSettings::for_writer()).await?,
     };
     match start(cfg, pools.clone(), content).await {
@@ -540,7 +564,7 @@ async fn connect_and_start(cfg: &Config, content: ContentSource) -> Result<Start
 
 /// The rows of the game server `cfg.server_id` selects, checked and turned into what the process
 /// binds (K116), and the server list of `/servers`.
-async fn load_network(cfg: &Config, pool: &PgPool) -> Result<Network, BootError> {
+pub(crate) async fn load_network(cfg: &Config, pool: &PgPool) -> Result<Network, BootError> {
     let repo = PgGameServerRepo::new(pool.clone());
     let Some(rows) = repo.network(cfg.server_id).await? else {
         return Err(BootError::GameServer(format!(
@@ -550,7 +574,7 @@ async fn load_network(cfg: &Config, pool: &PgPool) -> Result<Network, BootError>
     };
     let servers = repo.servers().await?;
     let limits = cfg.zone_endpoint_limits.unwrap_or_default();
-    let network = build_network(
+    let mut network = build_network(
         &rows,
         &servers,
         cfg.mode,
@@ -558,6 +582,9 @@ async fn load_network(cfg: &Config, pool: &PgPool) -> Result<Network, BootError>
         &limits,
     )
     .map_err(|e| BootError::GameServer(e.to_string()))?;
+    network
+        .limit_addresses(&cfg.limits.clone().unwrap_or_default())
+        .map_err(|e| BootError::Config(format!("{e:#}")))?;
     tracing::info!(
         target: subsystem::BOOT,
         step = BootStep::GameServer.as_str(),
@@ -619,7 +646,8 @@ async fn start(cfg: &Config, pools: Pools, content: ContentSource) -> Result<Sta
         "{}",
         BootStep::Content.message()
     );
-    warn_of_content_gaps(&content, cfg.server_id);
+    warn_of_content_gaps(&content);
+    crate::content_reload::log_edits(&content);
     // G-P4-05: monsters whose drop table has no slot with a chance never drop (monster_drop_slot.md 2e).
     tracing::info!(
         target: subsystem::BOOT,
@@ -635,16 +663,22 @@ async fn start(cfg: &Config, pools: Pools, content: ContentSource) -> Result<Sta
     );
     let metrics = metrics_handle()?;
     ro_admin::mark_up();
-    let monitor = Monitor::start(&metrics, UPKEEP_INTERVAL);
+    let monitor = Monitor::start(cfg, &metrics, &pools);
     let (events, _) = broadcast::channel(EVENT_CAPACITY);
     let latch = ShutdownLatch::new();
+    let state = StateCell::new(cfg.maintenance);
     let admin = AdminInputs {
         config: admin_config(cfg)?,
         events: events.clone(),
         metrics,
         log_tail: log_ring().map(|ring| ring as Arc<dyn LogTail>),
+        state: state.clone(),
     };
+    if cfg.maintenance {
+        hold_closed(cfg, &network, pool, &content, admin.clone()).await?;
+    }
     let game = start_game(cfg, &network, &pools, content, &latch, admin, &mut steps).await?;
+    state.set(ServerState::Open);
     Ok(Started {
         pools,
         events,
@@ -660,7 +694,7 @@ async fn start(cfg: &Config, pools: Pools, content: ContentSource) -> Result<Sta
 /// meet empty systems and keep items made from default values; development warns and goes on.
 async fn check_imports(cfg: &Config, pool: &PgPool) -> Result<(), BootError> {
     let build = cfg.client_build.to_string();
-    let tables = ro_db::stale_imports(pool, &build).await?;
+    let tables = ro_db::stale_imports(pool, &build, content_source()).await?;
     if tables.is_empty() {
         return Ok(());
     }
@@ -675,9 +709,8 @@ async fn check_imports(cfg: &Config, pool: &PgPool) -> Result<(), BootError> {
     Ok(())
 }
 
-/// Logs what loaded but cannot work: useless single rows, and a recipe list other than the one a
-/// client on this server number shows (`docs/data/tables/crafting_recipe_list.md` 1c).
-fn warn_of_content_gaps(content: &Content, server_id: i32) {
+/// Logs what loaded but cannot work: useless single rows.
+fn warn_of_content_gaps(content: &Content) {
     /// Rows of a table named in the line.
     const NAMED: usize = 10;
     for gap in content.gaps() {
@@ -690,20 +723,6 @@ fn warn_of_content_gaps(content: &Content, server_id: i32) {
             gap.problem
         );
     }
-    if let Some(list) = other_recipe_list(content, server_id) {
-        tracing::warn!(
-            target: subsystem::BOOT,
-            list,
-            server_id,
-            "CraftingRecipeListServer is not this server's number: recipes the players see are refused"
-        );
-    }
-}
-
-/// `CraftingRecipeListServer` when it is not `server_id`, the number whose list a client here shows.
-fn other_recipe_list(content: &Content, server_id: i32) -> Option<i64> {
-    let list = content.mechanics.count(CountKey::CraftingRecipeListServer);
-    (list != i64::from(server_id)).then_some(list)
 }
 
 /// The levels players land in must have ground (K306, P9-311): a level a zone loads that holds start
@@ -788,24 +807,64 @@ async fn load_ground(cfg: &Config) -> ro_content::GroundGrids {
     }
 }
 
+/// The navmeshes of `<navmesh_dir>/<client_build>/` (Phase 8 Task 18), every level of its manifest
+/// (the rooms of events and dungeons run levels of their own), read off the async runtime's threads.
+/// A level without a mesh (none exported, a refused file, no folder, a manifest of another build)
+/// accepts every position and its monsters walk straight: the load only warns, also in production,
+/// since the players' moves are only observed (K18, Task 18).
+pub(crate) async fn load_navmeshes(cfg: &Config) -> ro_content::NavMeshes {
+    let dir = cfg.navmesh_dir.join(cfg.client_build.as_str());
+    let build = cfg.client_build.clone();
+    let shown = dir.display().to_string();
+    let loaded = tokio::task::spawn_blocking(move || {
+        ro_content::NavMeshes::load_dir(&dir, &build, |_| true).map_err(|e| e.to_string())
+    })
+    .await;
+    match loaded {
+        Ok(Ok((meshes, report))) => {
+            tracing::info!(
+                target: subsystem::BOOT,
+                dir = %shown,
+                levels = report.loaded.len(),
+                without_mesh = report.without_mesh.len(),
+                refused = report.refused.len(),
+                memory_bytes = report.memory_bytes,
+                "navmeshes loaded"
+            );
+            for refused in &report.refused {
+                tracing::warn!(
+                    target: subsystem::BOOT,
+                    level = %refused.level,
+                    reason = %refused.reason,
+                    "navmesh refused: the level accepts every position"
+                );
+            }
+            meshes
+        }
+        Ok(Err(error)) => {
+            tracing::warn!(
+                target: subsystem::BOOT,
+                dir = %shown,
+                %error,
+                "no navmeshes: every level accepts every position"
+            );
+            ro_content::NavMeshes::new()
+        }
+        Err(error) => {
+            tracing::error!(
+                target: subsystem::BOOT,
+                dir = %shown,
+                %error,
+                "the navmesh load failed: every level accepts every position"
+            );
+            ro_content::NavMeshes::new()
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_recipe_list_of_another_server_number_is_told() {
-        let content = |value| {
-            ro_content::test_support::ContentBuilder::new(
-                ro_util::ClientBuild::new(ro_protocol::CLIENT_BUILD).unwrap(),
-            )
-            .mechanic_value(ro_content::MechanicKey::CraftingRecipeListServer, value)
-            .build()
-            .unwrap()
-        };
-        assert_eq!(other_recipe_list(&content("1"), 1), None);
-        assert_eq!(other_recipe_list(&content("0"), 1), Some(0));
-        assert_eq!(other_recipe_list(&content("1"), 2), Some(1));
-    }
 
     /// P9-311 (K306): a level a zone loads that holds town or arrival points without a loaded ground grid
     /// refuses a production boot, naming the level; development logs it and goes on; with the level's

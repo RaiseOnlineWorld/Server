@@ -3,8 +3,14 @@
 //! (`MMO_Native_Player_AddItemBonusByType` `0x1457BD490`) and the gear score it gives (`0x14574E8F0`).
 //!
 //! **Expiry.** The client's body does not look at `RuinExpirationTime`: there the server clears an
-//! expired rune. What a cleared socket holds is not known (R-PROTO-1, G-P4-25), so this server does not clear it: a
-//! rune whose time has passed does not count (register row, guessed).
+//! expired rune. This server refreshes it to the record of its place ([`crate::item::rune::ended_rune`],
+//! P9-139, K329), which keeps the bonus on weapons and shields: a rune whose time has passed does not
+//! count, whatever its flag (register row, guessed).
+//!
+//! **Hands (K329).** A rune limited to a hand counts only in that hand's slot ([`counts`]): the
+//! Arcstones of a one-hand weapon and a shield are limited to the left hand, those of a two-hand weapon
+//! to the right (`content.rune_stone_type` decision 4), so a one-hand weapon's Arcstone counts only in
+//! the left slot.
 
 use ro_content::RuneScoreTable;
 use ro_protocol::enums::{ERuinLimitedSlotType, ERuinType, EquipmentType};

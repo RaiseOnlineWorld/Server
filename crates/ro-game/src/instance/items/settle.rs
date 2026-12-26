@@ -21,6 +21,8 @@ impl Instance {
         txn: TxnId,
         result: Result<(), ItemTxnFailure>,
     ) {
+        // A panic while the answer is applied names the character (G-P8-30).
+        let _handling = crate::instance::Handling::of(character);
         if self.settle_orphan_pick_up(character, txn, result) {
             return;
         }

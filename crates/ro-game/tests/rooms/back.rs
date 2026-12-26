@@ -164,6 +164,7 @@ async fn a_stopping_server_takes_nobody_into_a_room() {
         .send(InstanceClosed {
             id: instances[0].id,
             panicked: false,
+            culprit: None,
         })
         .await
         .unwrap();
@@ -185,6 +186,7 @@ async fn panicked_room_releases_its_players() {
         .send(InstanceClosed {
             id: inside.held.instance.id,
             panicked: true,
+            culprit: None,
         })
         .await
         .unwrap();
@@ -220,6 +222,7 @@ async fn relogin_after_a_room_panic_lands_in_the_old_zone() {
         .send(InstanceClosed {
             id: ali.held.instance.id,
             panicked: true,
+            culprit: None,
         })
         .await
         .unwrap();

@@ -170,6 +170,7 @@ impl ItemTxn {
             counterpart: self.counterpart().log(),
             occurred_at,
             shop_order: self.shop_order().map(|write| Box::new(shop_record(write))),
+            recovery: self.recovery().cloned(),
             sign_in: self.sign_in().map(|gift| gift.claim),
             bingo: self.bingo().cloned(),
             reward: self.reward().cloned().map(Box::new),

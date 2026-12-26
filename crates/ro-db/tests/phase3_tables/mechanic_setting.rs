@@ -100,5 +100,10 @@ async fn mechanic_setting_seeds_exactly_the_known_keys() {
             )
         })
         .collect();
+    // K374 (4), P8-N4-1: content 0554 removes the shared recipe-list setting (seeded by content 0102).
+    assert!(
+        rows.iter().all(|row| row.0 != "CraftingRecipeListServer"),
+        "the recipe list follows game.game_server, not a shared setting"
+    );
     assert_eq!(rows, mechanic_setting_rows::expected());
 }

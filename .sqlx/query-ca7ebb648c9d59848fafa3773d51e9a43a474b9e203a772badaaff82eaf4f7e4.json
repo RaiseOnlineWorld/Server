@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character SET account_id = $2, slot = $3 WHERE character_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ca7ebb648c9d59848fafa3773d51e9a43a474b9e203a772badaaff82eaf4f7e4"
+}

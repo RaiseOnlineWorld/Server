@@ -45,8 +45,12 @@ pub struct ItemRecovery {
     pub recovered: ItemId,
     /// Its flag.
     pub recovered_flag: ItemFlag,
-    /// The price.
+    /// The price (`RecovedCostPrice`, gold).
     pub price: Gold,
+    /// Whether the list asks for an active premium (`NeedPremiumForExchange`, a member of the list, not of
+    /// its rows): false for every list of the build, whose assets do not store it (the class default,
+    /// `docs/phase-4/RE-queue.md` Q-UP-2), so it is not imported.
+    pub needs_premium: bool,
 }
 
 /// One `content.item_change` row: a recipe of the Item Combine window.
@@ -232,6 +236,7 @@ mod tests {
             recovered: ItemId(2),
             recovered_flag: ItemFlag::ItemFlagNone,
             price: Gold(50_000),
+            needs_premium: false,
         }
     }
 

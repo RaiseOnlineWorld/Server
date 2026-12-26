@@ -83,7 +83,7 @@ fn without_the_slack_the_late_state_would_refuse_the_run() {
             anchor: &anchor,
             ..basis
         };
-        let verdict = check_move(basis, next, at(3400), &speed, &CFG, &AlwaysWalkable);
+        let verdict = check_move(basis, next, at(3400), &speed, &CFG);
         assert_eq!(
             matches!(verdict, MoveVerdict::Reject(..)),
             refused,
@@ -117,7 +117,7 @@ fn a_lowered_cap_does_not_refuse_moves_sent_before_it() {
             history: &history,
             last_state_at: at(1000),
         };
-        check_move(basis, next, at(1200), &speed, &CFG, &AlwaysWalkable)
+        check_move(basis, next, at(1200), &speed, &CFG)
     };
     assert!(matches!(verdict(900.0), MoveVerdict::Accept));
     // vacuum guard: measured at today's cap, the mounted second refuses it
@@ -134,14 +134,7 @@ fn a_lowered_cap_does_not_refuse_moves_sent_before_it() {
         last_state_at: t0,
     };
     assert!(matches!(
-        check_move(
-            basis,
-            east(1100.0),
-            at(1000),
-            &mounted,
-            &CFG,
-            &AlwaysWalkable
-        ),
+        check_move(basis, east(1100.0), at(1000), &mounted, &CFG),
         MoveVerdict::Accept
     ));
 }
@@ -225,6 +218,28 @@ async fn full_gm_moves_are_logged_not_corrected() {
             m.start + east(15_100.0),
             "measured from there"
         );
+
+        // G-Q-75: the limit is a period, not one line for good. One period later the next
+        // over-limit state writes the second line, and the state a tick after it none.
+        let later = Captured::default();
+        {
+            let _guard = later.install();
+            m.advance(LOG_INTERVAL);
+            m.send(east(35_100.0));
+            m.advance(ONE_TICK);
+            m.send(east(38_100.0));
+            assert_eq!(
+                m.position(),
+                m.start + east(38_100.0),
+                "{gm_mode:?}: applied"
+            );
+        }
+        let text = later.text();
+        let logged = text
+            .lines()
+            .filter(|l| l.contains("move beyond the speed limit applied: full GM (K131)"))
+            .count();
+        assert_eq!(logged, 1, "{gm_mode:?}: one line per period: {text}");
     }
 
     // vacuum guards: a limited GM (250), in GM mode or not, and a player are refused and corrected

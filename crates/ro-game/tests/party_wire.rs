@@ -19,6 +19,8 @@ mod common;
 mod remote;
 #[path = "common/ue_client.rs"]
 mod ue_client;
+#[path = "common/never_sent.rs"]
+mod unsent;
 #[path = "common/zone_join.rs"]
 mod zone_join;
 
@@ -989,4 +991,44 @@ async fn the_group_search_request_is_counted_with_the_party_requests() {
     // A kind that was never counted has no line, or a line of 0.
     assert_eq!(counted("malformed_packet").unwrap_or(0.0), 0.0);
     assert_eq!(counted("unexpected_message").unwrap_or(0.0), 0.0);
+}
+
+/// K308 (4): the party chat runs over the chat socket (`chatMessage`, type 4), so the zone's s2c 0x27/0x02
+/// stays unsent: a second copy would show each line twice. A party with a member beside the viewer and
+/// one elsewhere, a member who joins and leaves, then three seconds of ticks: no record of the table
+/// reaches the client (`common/never_sent.rs`).
+// covers: tcp:0x27:chat_party_message
+#[tokio::test]
+async fn a_party_gets_no_zone_chat_record() {
+    // The group this test proves, read from the generated table (vacuum guard: the K308 row of the
+    // zone's party chat).
+    let chat = unsent::rows("K308", "tcp:");
+    assert_eq!(chat, ["tcp:0x27:chat_party_message"]);
+
+    let mut w = wire().await;
+    let bea_id = w.beside("Bea");
+    let (bea, cem, me) = (w.member(bea_id), elsewhere(5001, "Cem"), w.viewer());
+    w.changed(&view(3, &[&bea, &cem, &me]), PartyCause::Joined, &me);
+    let dan = elsewhere(5002, "Dan");
+    w.changed(&view(4, &[&bea, &cem, &me, &dan]), PartyCause::Joined, &dan);
+    w.changed(&view(5, &[&bea, &cem, &me]), PartyCause::Left, &dan);
+    let tick = Duration::from_millis(1000 / u64::from(zone_join::TICK_HZ));
+    for _ in 0..90 {
+        w.h.clock.advance(tick);
+        w.h.ack();
+    }
+    let tcp = w.h.tcp.drain().await;
+
+    let seen = unsent::Seen::read(&w.h, &tcp);
+    // Vacuum guards: the party's records over TCP and on the PlayerState.
+    for record in [
+        "tcp:0x27:party_membership_set",
+        "rpc:MMOPlayerState_C.ClinetSendPartFrame",
+        "rpc:MMOPlayerState_C.ClinetSendInsertPartFrame",
+        "rpc:MMOPlayerState_C.ClinetRemovePartFrame",
+    ] {
+        assert!(seen.has(record), "{record}: {:?}", seen.records);
+    }
+    let checked = seen.assert_none_never_sent();
+    assert!(checked >= chat.len(), "{checked}");
 }

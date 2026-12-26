@@ -27,6 +27,7 @@ mod give_up;
 mod ground;
 mod interest;
 mod kinds;
+mod nav;
 mod pawn_attack;
 mod reaction;
 mod real_turns;

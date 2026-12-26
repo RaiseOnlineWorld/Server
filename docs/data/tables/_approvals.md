@@ -11,7 +11,7 @@ All eight tables approved by the user on 2026-12-07 (decision K68).
 | `content.level_exp` | 2026-12-07 | all 100 rows imported exactly as Rise has them ("100 tanesini de gir"), including the drop from level 85 to 86; table name `level_exp` kept |
 | `content.class_coefficient` | 2026-12-07 | table name `class_coefficient` kept |
 | `content.class_start` | 2026-12-07 | four classes open, Kurian waits (K45); guessed start values used until observed |
-| `game.account` | 2026-12-07; 2026-12-10 (K123); 2026-12-20 (K193 (2), K194) | as designed; K193 (2) adds `seal_password_hash` (game 0047); K123 adds `email` (reverses the earlier no-e-mail choice) and `sub` (a random UUID per account) for the session token claims |
+| `game.account` | 2026-12-07; 2026-12-10 (K123); 2026-12-20 (K193 (2), K194); 2026-12-24 (K309 (2)) | as designed; K193 (2) adds `seal_password_hash` (game 0047); K123 adds `email` (reverses the earlier no-e-mail choice) and `sub` (a random UUID per account) for the session token claims; K309 (2) makes `email` unique without regard to case (`account_email_key`, game 0459) |
 | `game.character` | 2026-12-07; 2026-12-10 (K123, K127); 2026-12-22 (K242) | K242 adds `resurrection_gate_name`, the chosen resurrection point (NULL = the town). K123 adds `world_route` and `world_route_zone_id` (the character ticket's `world_route` claim, stored per instance); K127 adds `channel` (the channel last saved on; the main zone stays in `zone_id`). Event-room data (old zone, room, event, room type, team, PvP gold) goes into a separate record designed by group 14h; `game.character` keeps only the place the player entered from. The name of a deleted character is freed at once; restoring a character whose name was taken requires a rename |
 | `game.character_punishment` | 2026-12-07 | as designed |
 | `game.character_skillbar` | 2026-12-07 | as designed |
@@ -504,7 +504,7 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 
 | Table | Kind | Approved | User's choices |
 |---|---|---|---|
-| `content.mechanic_setting` `CraftingRecipeListServer` | server-owned row | the setting: 2026-12-07 (K65 27-A); the value: K213 (2), **the user is told** | 1, the number of our game server: the client shows a player on server 1 the AArvad list ([`crafting_recipe_list.md`](crafting_recipe_list.md) 1c). Migration content/0102 |
+| ~~`content.mechanic_setting` `CraftingRecipeListServer`~~ | server-owned row | the setting: 2026-12-07 (K65 27-A); the value: K213 (2), **the user is told**; **removed: K374 (4), 2026-12-26** | was 1, the number of our game server (migration content/0102); removed by content/0554: the list follows the server's own number, overridden per server by `game.game_server.crafting_recipe_list` (game 0561) ([`crafting_recipe_list.md`](crafting_recipe_list.md) 1c) |
 | `content.mechanic_setting` `PremiumSwitchCooldownMs` | server-owned row | K213 (2), **the user is told** | 60000 ms, guessed; until now a constant of the server. Migration content/0102 |
 
 ## Phase 5 (Quest)
@@ -605,6 +605,23 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 | Table | Kind | Approved | User's choices |
 |---|---|---|---|
 | `content.map_npc_presentation` | imported | 2026-12-23 (K253 (1); user) | what a placed NPC shows beside its state; only client 17.0.0 needs it ([`map_npc_presentation.md`](map_npc_presentation.md)). Migration content/0170 |
+
+## Phase 8 (Tasks 12, 19 and 22c, K234 (2))
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `game.account_event` | dynamic, append-only | 2026-12-22 (K234 (2), P1; user) | as proposed; Task 12 adds the kinds 12 to 17 ([`account_event.md`](account_event.md)). Migration game/0440 |
+| `game.account_hardware` | dynamic | 2026-12-22 (K234 (2), P2; user) | keyed hashes only ([`account_hardware.md`](account_hardware.md)). Migration game/0444 |
+| `game.cash_shop_order_item` | dynamic, append-only | 2026-12-22 (K234 (2), P6; user) | as proposed, without the foreign key to `content.item` ([`cash_shop_order_item.md`](cash_shop_order_item.md)). Migration game/0441; `bound_hours`, `is_tradable`, `is_sellable`, `is_bankable` 2026-12-26 (K374 (2)), migration game/0560 |
+| `game.cash_shop_order.refused_at` | dynamic column | 2026-12-22 (K240 (2); user) | proposed for K223 (2). Migration game/0442 |
+| `game.game_server_listener`: `service` may be `account_panel` | check replaced by a wider one | 2026-12-22 (K240 (2), P4; user) | the panel's own listener. Migration game/0443 |
+| `content.imported_value_override` | server-owned | 2026-12-22 (K234 (2); user) | as proposed (P3). Migration content/0400 |
+| `game.content_edit` | dynamic, append-only | 2026-12-22 (K234 (2); user) | as proposed (P5). Migration game/0451 |
+| `game.content_edit.reason` | one more column | 2026-12-22 (K240 (2); user) | the table approved first did not hold why a value was changed. Migration game/0452 |
+| `game.character_export` | dynamic | 2026-12-22 (K245 (1); user) | the transfer of a character to another account ([`character_export.md`](character_export.md)). Migration game/0453 |
+| `game.character.hides_equipment_info` | one more column | 2026-12-23 (K258 (3); user) | additive; the "Hide My Equipment Information" of client 17.0.0. Migration game/0454 |
+| `game.support_ticket`, `game.support_ticket_message` | dynamic; the messages append-only | 2026-12-24 (K308 (6); user) | the support tickets of K301 (3) ([`support_ticket.md`](support_ticket.md)). Migration game/0458 |
+| `game.recoverable_item` | dynamic | 2026-12-25 (K319; user: "Evet, oyuncu tarafı yazılsın") | the items a character sold to an NPC or lost in a failed upgrade, kept for the item-recovery and Gift of Reclamation windows; prices and time limits guessed ([`recoverable_item.md`](recoverable_item.md)). Migration game/0460 |
 
 ## Phase 5 Task 5b, maps stage 2 (K271)
 

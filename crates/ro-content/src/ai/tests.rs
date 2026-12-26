@@ -143,3 +143,63 @@ fn an_empty_beyond_slot_is_no_give_up() {
     assert_eq!(p.ranged_give_up.map(|g| g.distance_cm), Some(4800.0));
     assert_eq!(p.leash_cm, Some(7000));
 }
+
+/// A profile of row `row` whose group is `kind`.
+fn grouped(row: &str, kind: TagTrigerGroup) -> AiProfile {
+    let mut p = parts(Vec::new());
+    p.setting.row_name = row.to_owned();
+    p.setting.group.kind = kind;
+    flatten(p)
+}
+
+/// G-P4-81: no row of builds 2026-12-04 and 2026-12-17 is `AisID` or `OtherFamily`; a row of a later
+/// build that is one is named, variants included, and `Family` and `NOGroup` rows are not.
+#[test]
+fn the_group_scopes_no_build_uses_are_named() {
+    let table = AiProfileTable::new([
+        (NpcId(40021), grouped("40021", TagTrigerGroup::NoGroup)),
+        (NpcId(40022), grouped("40022", TagTrigerGroup::Family)),
+        (NpcId(40023), grouped("40023", TagTrigerGroup::OtherFamily)),
+        (NpcId(40024), grouped("40024", TagTrigerGroup::AisId)),
+        (NpcId(40021), grouped("40021_0", TagTrigerGroup::AisId)),
+    ]);
+    assert_eq!(
+        table.len(),
+        5,
+        "vacuum guard: four templates and one variant"
+    );
+    assert_eq!(table.unproven_group_scopes(), ["40021_0", "40023", "40024"]);
+    let plain = AiProfileTable::new([
+        (NpcId(40021), grouped("40021", TagTrigerGroup::NoGroup)),
+        (NpcId(40022), grouped("40022", TagTrigerGroup::Family)),
+    ]);
+    assert!(plain.unproven_group_scopes().is_empty());
+}
+
+/// G-P4-81: the boot warns of such a row through `Content::gaps` (`ro-server` boot,
+/// `warn_of_content_gaps`), and content without one has no such gap.
+#[test]
+fn a_group_scope_no_build_uses_is_a_content_gap_the_boot_warns_of() {
+    use crate::test_support::ContentBuilder;
+    let build = || ContentBuilder::new(ro_util::ClientBuild::new("2026-12-17").unwrap());
+    let gap = |content: &crate::Content| {
+        content
+            .gaps()
+            .into_iter()
+            .find(|gap| gap.table == "npc_ai_setting")
+    };
+    let content = build()
+        .ai_profile(NpcId(40024), grouped("40024", TagTrigerGroup::AisId))
+        .ai_profile(NpcId(40022), grouped("40022", TagTrigerGroup::Family))
+        .build()
+        .unwrap();
+    assert_eq!(
+        gap(&content).map(|g| g.rows),
+        Some(vec!["40024".to_owned()])
+    );
+    let content = build()
+        .ai_profile(NpcId(40022), grouped("40022", TagTrigerGroup::Family))
+        .build()
+        .unwrap();
+    assert_eq!(gap(&content), None);
+}

@@ -179,7 +179,7 @@ async fn a_loot_or_chest_slot_outside_its_container_is_recorded() {
     let _guard = logs.install();
     let recorder = metrics_exporter_prometheus::PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
-    // Every one is counted; of the repeats within a second only the number is logged
+    // Every one is counted; of the repeats within a period only the number is logged
     // (`ro_game::violation::ViolationRecorder`).
     let recorded = || super::malformed(&metrics);
     let (mut h, npc, mut jobs) = super::harness_with(

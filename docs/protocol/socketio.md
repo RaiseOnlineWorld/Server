@@ -239,6 +239,40 @@ Reply to get-clan.
 | clan | clan | json | required | id, nation, leader, leader\_name, grade, application\_type, min\_level, min\_point, total\_member, max\_member. The client also reads points and requirements, whose meaning is not known. |  | verified |
 | members | members | json\_list | required | character\_id, name, class, level, awakelevel, role, is\_online. |  | verified |
 
+## clan s2c clan\_tickets\_detail (`message`)
+
+Answer to clan-tickets with action detail: one ticket's messages, the oldest first, which the window shows as a conversation (TicketInitMessages, InitWidgetMSG); the client keeps id as the ticket a reply goes to.
+- Source: client Blueprints MMOPlayerController.ClanGenericEvent (event clan-tickets, self detail) and TicketSystemGame\_C.InitWidgetMSG kismet (docs/phase-8/re-clan-tickets.md section 3) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`clan-tickets\` | The request this message answers. |  | verified |
+| route | self | string | always \`detail\` | The client's handler: the messages of one ticket. |  | verified |
+| id | id | i64 | required | The ticket; the client keeps it (TickedID) for its next reply. |  | verified |
+| results | results | json\_list | required | One object per message, the oldest first: type (\`admin\` for a GM's message, which the window puts on the GM's side; anything else is the player's), created\_at (when, as text), message (the text), sender (who wrote it, as text). |  | verified |
+
+## clan s2c clan\_tickets\_list (`message`)
+
+Answer to clan-tickets with action list: the account's tickets, which the window's list shows (TicketInitList, InitClanTicket).
+- Source: client Blueprints MMOPlayerController.ClanGenericEvent (event clan-tickets, self open) and TicketSystemGame\_C.InitClanTicket kismet (docs/phase-8/re-clan-tickets.md section 3) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`clan-tickets\` | The request this message answers. |  | verified |
+| route | self | string | always \`open\` | The client's handler: the list of the tickets. |  | verified |
+| results | results | json\_list | required | One object per ticket, the last changed first: id (the ticket, a number), status (its state as text), subject (what it is about, as text), created\_at (when it was opened, as text). |  | verified |
+
+## clan s2c clan\_tickets\_reply (`message`)
+
+Answer to clan-tickets with action reply: the message is stored. The client asks for the ticket's messages again (TicketRefreshInfo, RefleshTicketInfo emits action detail for id).
+- Source: client Blueprints MMOPlayerController.ClanGenericEvent (event clan-tickets, self reply) and TicketSystemGame\_C.RefleshTicketInfo kismet (docs/phase-8/re-clan-tickets.md section 3) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`clan-tickets\` | The request this message answers. |  | verified |
+| route | self | string | always \`reply\` | The client's handler: refresh the ticket's messages. |  | verified |
+| id | id | i64 | required | The ticket the message went to; the client reads its messages again. |  | verified |
+
 ## clan s2c deposit\_reply (`message`)
 
 Reply to deposit.
@@ -319,8 +353,39 @@ Pushed once after the connection: the acting character and its clan.
 | event | event | string | always \`character\` | Which part of the clan state the message is about. |  | observed |
 | sub\_type | sub\_type | string | always \`handshake\_login\` | The kind of message within the event. |  | observed |
 | message | message | string | always \`\` | Text of the message; always empty in the capture. |  | observed |
-| character | character | json | required | The acting character: id, user\_id, name, level, loyalty, loyaltymonthly, nclan\_id, nation, class, race, awakelevel, seek\_open. |  | observed |
+| character | character | object | required | The acting character, its 12 captured keys in the captured order (G-P6-07). |  | observed |
+| character.id | character.id | i64 | required | The id of the character. |  | observed |
+| character.user\_id | character.user\_id | i64 | required | The id of the account that owns the character. |  | observed |
+| character.name | character.name | string | required | The name of the character. |  | observed |
+| character.level | character.level | i32 | required | The level of the character. |  | observed |
+| character.loyalty | character.loyalty | string | required | The national points of the character, written as a decimal string as captured. |  | observed |
+| character.loyalty\_monthly | character.loyaltymonthly | i64 | required | The national points the character earned this month. |  | observed |
+| character.clan\_id | character.nclan\_id | i64 | required | The id of the clan of the character: the clan sent beside it, otherwise the value the clans' owner reports for a character without a clan. |  | observed |
+| character.nation | character.nation | i32 | required | The nation of the character. |  | observed |
+| character.class | character.class | i32 | required | The class of the character. |  | observed |
+| character.race | character.race | i32 | required | The race of the character. |  | observed |
+| character.awake\_level | character.awakelevel | i32 | required | The awakening level of the character. |  | observed |
+| character.seek\_open | character.seek\_open | i64 | required | The state of the character on the party board, as in party\_seek\_state: 0 no entry, 1 it leads a party and looks for members, 2 it looks for a party (docs/phase-6/re-party.md). The handshake always writes the fact socketio.clan.handshake\_login.seek\_open (0); an entry that stands is told by party\_seek\_state after it. |  | observed |
+| character.is\_king | character.is\_king | i32 | optional | 1 for the character that is its nation's king: the king's page of the client opens by this key (Phase 7). Absent for everybody else. Not one of the 12 captured keys: no recording of a king's login shows where the official server puts it (guessed). |  | observed |
 | clan | clan | json | nullable | The clan of the character; null when the character has none. Recorded keys: id, name, nation, flag, symbol (text), symbol\_version, description, created\_at, updated\_at, dungeon\_at, leader, leader\_name, parent\_id (0 = none), status, grade, cape\_skin\_id, ranking, points, requirements, application\_type, min\_level, min\_point, max\_member (30), member\_slot and imax\_member (31 with a Main Hall of level 1), total\_member, total\_bp, total\_cash, total\_price, total\_action\_point (texts), attack, shield, guild\_boss, guild\_status, guild\_activity, is\_premium, premium\_type, premium\_time, premium\_end\_at, premium\_bonuses (the Clan Premium), active\_buffs, passives, features {buffs, passives}. |  | observed |
+
+## clan s2c item\_failed\_pool\_list (`message`)
+
+The Gift of Reclamation window's list: the answer to item-failed-pool with action list.
+- Source: client Blueprint WBP\_GiftofReclamation kismet (reply keys results\[\] of character\_name and item\_id), docs/phase-9/re-k319-item-recovery-reclamation.md Q4, Q5; the reply event message, docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U15 (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| results | results | json\_list | required | One object per item the character lost in a failed upgrade and may still reclaim, newest first: character\_name (the character's name) and item\_id (the item number). |  | observed |
+
+## clan s2c item\_recovery\_list (`item-recovery`)
+
+The Item-recovery window's list: the answer to a list request and, refreshed, to every buy whatever its outcome (the window leaves its loading state and shows whether the entry is claimed). The client handler ItemGenericEvent fills the window with it.
+- Source: client Blueprints MMOPlayerController.ItemGenericEvent (docs/phase-4/re-combat.md B7) and Item-recovery\_C kismet (docs/phase-9/re-k319-item-recovery-reclamation.md Q2, Q3) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| results | results | json\_list | required | One object per kept item the window lists, newest first: buy\_index (its position in this list, from 0), buy\_id (the kept item's number, which a buy names), buy\_price (the gold a buy costs), amount (the pieces), itemId (the item number), is\_claimed (whether it was bought back already). |  | observed |
 
 ## clan s2c joined\_clan (`message`)
 
@@ -372,7 +437,7 @@ Reply to get-members; members is empty without a clan.
 
 ## clan s2c notice\_message (`notice-message`)
 
-A server notice the client shows as a banner: a GM notice (Server\_GmNotice to the clan sockets of the players of the GM's instance, Server\_GmNoticeGlobal and the admin API's notice to every verified clan socket).
+A server notice the client shows as a banner: a GM notice (Server\_GmNotice to the clan sockets of the players of the GM's instance, Server\_GmNoticeGlobal and the admin API's notice to every verified clan socket), and the server's own announcement of a picked-up unique item to every verified clan socket (K308 (5), ro\_game::loot::announce; this use and its text are ours, guessed: the official card of a drop, shout-iteminfo, was never captured with values), and the item-recovery window's notice of a refused buy or of one whose outcome is not certain, to the buying clan socket alone after the refreshed list (K329, ro\_social::recovery; this use and its texts are ours, guessed: the window's own error form is not known).
 - Source: official session 3 S3.2 (docs/phase-2/official-session.md): s2c clan-socket notice-message {type, message, event, position}, the top-of-screen notice the user saw; peer read of the official captures (2026-12-11): broadcast to every connected clan socket, no relevancy and no per-connection rule; keys in the order type, message, event, position; type and event the string notice, position an integer (1 the top banner; 0 seen once for another placement) (status `observed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
@@ -620,10 +685,15 @@ No payload keys.
 
 ## clan c2s clan\_tickets (`clan-tickets`)
 
-The support tickets of the game (RE 7-26). The keys are not known: the payload is not read, the event is logged by name and refused.
-- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (status `guessed`)
+The in-game ticket window (TicketSystemGame\_C) of the support tickets (K301 (3), P9-224): it lists the account's tickets (action list), reads one (action detail) or sends another message to one (action reply). It cannot open a ticket: tickets are opened in the web window (docs/phase-8/support-tickets.md). The account is always the one of the socket's verified character, never a key of the client.
+- Source: client Blueprint TicketSystemGame\_C kismet: FuncBalanceEmit\_ClanEmit, FuncEmit\_TicketDetail\_0, FuncEmit\_TicketDetail (docs/phase-8/re-clan-tickets.md section 2) (status `verified`)
 
-No payload keys.
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | What the window asks: \`list\` (its tickets), \`detail\` (the messages of the ticket id) or \`reply\` (another message, content, to the ticket id). |  | verified |
+| route | self | string | required | The client's handler of the answer, written back unchanged in the answer's \`self\`: \`open\` with action list, \`detail\` with action detail, \`reply\` with action reply. |  | verified |
+| id | id | integral\_number | optional | With action detail or reply: the ticket (the window's TickedID, an int the client writes as a JSON number). |  | verified |
+| content | content | string | optional, sensitive | With action reply: the text the player typed; the window sends no empty text. |  | verified |
 
 ## clan c2s create\_clan (`create-clan`)
 
@@ -757,10 +827,25 @@ No payload keys.
 
 ## clan c2s item\_failed\_pool (`item-failed-pool`)
 
-A list of items; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
-- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (status `guessed`)
+The Gift of Reclamation window (WBP\_GiftofReclamation) asks for the items its character lost in failed upgrades (action list). The server compares character\_name with the socket's verified character; another action is refused with a logged reason (K319).
+- Source: client Blueprint WBP\_GiftofReclamation bytecode and the development server's wire log of 2026-12-25 (docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U15; docs/phase-9/re-k319-item-recovery-reclamation.md Q4, Q5: the window emits list only) (status `observed`)
 
-No payload keys.
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | What the window asks: list (observed, the only value the window emits) lists the pool. |  | observed |
+| character\_name | character\_name | string | required | The name of the character whose pool is asked for, as the client writes it; never trusted, compared with the socket's verified character. |  | observed |
+| item\_id | item\_id | json | required |  | the list needs none; the window emits no reclaim (RE K319 Q5), so the server never reads it | observed |
+
+## clan c2s item\_recovery (`item-recovery`)
+
+The Item-recovery window asks for its list (no action) or buys back one entry (action buy). The character is always the socket's verified one; a buy is checked against the list the window would show now (K319).
+- Source: client Blueprint Item-recovery\_C kismet (FuncReocveryEmit: no action; FuncItemRecoveryEmit: SetStringField action, buy\_id, buy\_index), docs/phase-9/re-k319-item-recovery-reclamation.md Q1, Q2 (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | optional | Absent: the window asks for its list; buy: it buys back the entry buy\_id. |  | observed |
+| buy\_id | buy\_id | string\_or\_number | optional | With action buy: the entry bought back, the buy\_id of the list's entry (the number of the kept item's row). |  | observed |
+| buy\_index | buy\_index | string\_or\_number | optional | With action buy: the entry's position in the list the window shows, the buy\_index of the list's entry; a position that no longer holds that entry is refused. |  | observed |
 
 ## clan c2s join\_clan (`join-clan`)
 

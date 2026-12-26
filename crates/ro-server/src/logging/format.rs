@@ -19,6 +19,7 @@ use tracing_subscriber::fmt::{FmtContext, FormatEvent, FormatFields, FormattedFi
 use tracing_subscriber::registry::LookupSpan;
 
 use super::subsystem;
+use crate::config::LogFileFormat;
 
 /// ANSI colour of each level (the spdlog colours of the HDKO logger K95 adopts).
 const COLOUR_ERROR: &str = "\x1b[31;1m";
@@ -222,6 +223,36 @@ struct JsonLine<'a> {
 struct JsonSpan {
     name: &'static str,
     fields: String,
+}
+
+/// One `error` line outside `tracing`, for what the log says about itself.
+pub(super) fn notice(format: LogFileFormat, env: &impl LineEnv, msg: &str) -> String {
+    let now = env.now();
+    let mut line = String::new();
+    // Writing into a String cannot fail, and the line holds only our own text.
+    match format {
+        LogFileFormat::Human => {
+            line.push('[');
+            let _ = write_local_time(&mut line, &now);
+            let _ = write!(line, "] [error] [log] {}: {msg}", subsystem::BOOT);
+        }
+        LogFileFormat::Json => {
+            let ts = rfc3339(&now).unwrap_or_default();
+            let fields = Map::new();
+            let json = JsonLine {
+                ts: &ts,
+                level: level_name(&Level::ERROR),
+                thread: "log",
+                subsystem: subsystem::BOOT,
+                msg,
+                fields: &fields,
+                spans: Vec::new(),
+            };
+            line = serde_json::to_string(&json).unwrap_or_default();
+        }
+    }
+    line.push('\n');
+    line
 }
 
 /// Collects the fields of an event: `message` apart, the rest as JSON values.

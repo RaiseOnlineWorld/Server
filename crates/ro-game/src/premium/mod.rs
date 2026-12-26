@@ -35,14 +35,11 @@ use ro_content::{PremiumKind, PremiumTable};
 use ro_db::{AccountPremium, AccountPremiumSave, PremiumKey};
 use ro_protocol::enums::EPremiumType;
 
+use crate::server_number::ServerNumber;
+
 pub use modifiers::{PremiumModifiers, discounted, raised, raised_by};
 pub use records::PremiumCall;
 pub use switch::{SwitchCheck, check as check_switch, usable};
-
-/// The number of this game server, as a premium bound to one server names it: the client compares
-/// `ActiveServer` with its own setting `0x14BEEB514`, compiled 1. Only one game server exists
-/// (`game.game_server`); a second one needs its own number here (registered).
-pub const GAME_SERVER_NUMBER: u8 = 1;
 
 /// `ActiveServer` of a premium that works on every game server (`0x14568C440`).
 pub const EVERY_SERVER: u8 = 0;
@@ -78,9 +75,12 @@ impl PremiumEntry {
         self.ends_at_s
     }
 
-    /// Whether it works on this game server.
-    pub const fn works_here(&self) -> bool {
-        self.server == EVERY_SERVER || self.server == GAME_SERVER_NUMBER
+    /// Whether it works on the game server `here` (`None`: a server no premium can name, where only
+    /// the premiums of every server work): `ActiveServer` is 0 or `here`'s number
+    /// ([`ServerNumber::premium_server`], G-P4-55).
+    pub fn works_on(&self, here: Option<ServerNumber>) -> bool {
+        self.server == EVERY_SERVER
+            || here.and_then(ServerNumber::premium_server) == Some(self.server)
     }
 
     /// Whether it has ended at `now_s` (Unix seconds): from its last second on (`0x14568C440`:
@@ -121,6 +121,9 @@ pub struct Premiums {
     removed: Vec<(PremiumKey, u64)>,
     /// How many removals this stay has seen.
     removals: u64,
+    /// The game server the player is on ([`Self::from_stored`]); `None` in a list built without one,
+    /// where only the premiums of every server work.
+    here: Option<ServerNumber>,
 }
 
 impl Premiums {
@@ -128,8 +131,13 @@ impl Premiums {
     /// rows stay). Without an unexpired active one, the first that works here becomes active, whether
     /// the active one ended or a premium was bought while the owner was away (guessed, registered).
     /// A row the wire cannot carry is left out with an `error` line (the table's checks refuse one).
-    pub fn from_stored(rows: &[AccountPremium], now_s: i64) -> Self {
-        let mut out = Self::default();
+    /// `here` is the game server the player entered (G-P4-55): a premium of another server stays in
+    /// the list but never becomes active, also when the account marked it active there.
+    pub fn from_stored(rows: &[AccountPremium], now_s: i64, here: ServerNumber) -> Self {
+        let mut out = Self {
+            here: Some(here),
+            ..Self::default()
+        };
         for row in rows {
             let (Ok(kind), Ok(server), Ok(ends_at_s)) = (
                 u8::try_from(row.premium_type),
@@ -148,7 +156,10 @@ impl Premiums {
                 server,
                 ends_at_s,
             };
-            if row.is_active {
+            // A premium marked active on another server is not active here (G-P4-55; guessed,
+            // registered: the client keeps a marked premium until it ends, but a premium bound to one
+            // server never works on another).
+            if row.is_active && entry.works_on(out.here) {
                 out.active = Some(entry);
             }
             if !entry.has_ended(now_s) {
@@ -193,8 +204,13 @@ impl Premiums {
     fn next(&self, now_s: i64) -> Option<PremiumEntry> {
         self.entries
             .iter()
-            .find(|entry| entry.works_here() && !entry.has_ended(now_s))
+            .find(|entry| self.works_here(entry) && !entry.has_ended(now_s))
             .copied()
+    }
+
+    /// Whether `entry` works on the game server the player is on ([`PremiumEntry::works_on`]).
+    pub fn works_here(&self, entry: &PremiumEntry) -> bool {
+        entry.works_on(self.here)
     }
 
     /// Makes `entry`, one of [`Self::entries`], the active premium.

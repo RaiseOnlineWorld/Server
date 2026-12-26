@@ -24,6 +24,7 @@ use crate::effect::Effect;
 use crate::instance::{InstancePlayer, InstanceView};
 use crate::magic::critical;
 use crate::posture::Posture;
+use crate::punished_action::PunishedAction;
 use crate::random_stream::UnitStreams;
 use crate::unit::{PlayerId, UnitRef};
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
@@ -81,6 +82,8 @@ pub fn fields_of(view: &InstanceView<'_>, unit: UnitRef) -> Option<CombatFields>
             let u = &npc.unit;
             let mut fields =
                 CombatFields::monster(stat, u.health, u.max_health, u.mana, u.max_mana);
+            // A GM's values lie over the stat row (Phase 8 Task 22c), before the buffs.
+            npc.gm_values.apply(&mut fields);
             fields.rune_critical_ready_at = u.combat.rune_critical_ready_at;
             // The monster's buffs and debuffs (Task 28): it has no recalc, so they reach its fields
             // here.
@@ -115,6 +118,23 @@ pub fn on_request(
         effects,
         refusal: Some(refusal),
     };
+    // K323: a rider makes no basic attack (the user 2026-12-25; the client does not gate it, RE
+    // 4518cbf8e). Answered with nothing, as every request that lands nothing; it uses no slot.
+    if crate::animal::ride::ridden(player).is_some() {
+        let refusal = AttackRefusal::Mounted;
+        return refused(refusal, too_soon_violation(player.character, refusal));
+    }
+    // Phase 8 Task 19: a punishment of kind 5 forbids the attack. Answered with the client's line of the
+    // punishment, as every punished request (Phase 6 Task 19); it uses no slot.
+    if view.forbids_action(id, PunishedAction::AttackOrSkill) {
+        let refusal = AttackRefusal::Punished;
+        let mut effects = too_soon_violation(player.character, refusal);
+        effects.push(Effect::PunishedNotice {
+            player: id,
+            action: PunishedAction::AttackOrSkill,
+        });
+        return refused(refusal, effects);
+    }
     let content = view.content();
     let settings = CombatSettings::from_mechanics(&content.mechanics);
     let rules = view.zone_rules();

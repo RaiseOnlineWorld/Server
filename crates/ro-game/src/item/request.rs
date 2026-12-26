@@ -427,6 +427,10 @@ pub enum ItemTxnFailure {
     /// Another character has the name a service asks for (Phase 4 Task 34).
     #[error("the character name is taken")]
     NameTaken,
+    /// The database found the limited stock of a bought web shop product used up (P9-324). Nothing
+    /// was written.
+    #[error("the product is sold out")]
+    SoldOut,
     /// Another character of the account has an unfinished quest, so the nation stays (K252 (2)).
     #[error("another character of the account has an unfinished quest")]
     AccountQuests,

@@ -216,6 +216,8 @@ impl AuctionSeat {
             let mut holder = self.holder.lock().unwrap_or_else(PoisonError::into_inner);
             std::mem::replace(&mut *holder, Holder::Known)
         };
+        // The end of the session closes it with the character's other sockets (Phase 8 Task 19).
+        socket.join(crate::companions::room(character));
         tracing::debug!(service = SERVICE, sid = %socket.id, character_id = character, "bound");
         if let Holder::Unknown(Some(request)) = before {
             self.send(tap, socket, &request);

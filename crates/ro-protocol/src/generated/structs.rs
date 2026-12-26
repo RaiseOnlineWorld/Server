@@ -4991,13 +4991,13 @@ impl crate::bits::BitCodec for ItemRuinSlot {
 /// Struct `KMONSTERITEMTABLE`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/KMONSTERITEMTABLE (4 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Kmonsteritemtable {
-    /// Client name: `sIndex`, type `i32`.
+    /// content.monster_drop_slot.drop_table_id, the monster's number (docs/data/tables/monster_drop_slot.md) Client name: `sIndex`, type `i32`. Value source: content: monster_drop_slot.drop_table_id.
     pub s_index: i32,
-    /// Client name: `iItem`, type `array:i32`.
+    /// content.monster_drop_slot.item_id or drop_group_id of the slots 1 to 12, 0 for an empty one (docs/data/tables/monster_drop_slot.md) Client name: `iItem`, type `array:i32`. Value source: content: monster_drop_slot.item_id, drop_group_id.
     pub i_item: Vec<i32>,
-    /// Client name: `sPercent`, type `array:i32`.
+    /// content.monster_drop_slot.drop_rate of the slots 1 to 12, of 10,000 (docs/data/tables/monster_drop_slot.md; docs/phase-3/blockers.md, capture of 2026-12-12) Client name: `sPercent`, type `array:i32`. Value source: content: monster_drop_slot.drop_rate.
     pub s_percent: Vec<i32>,
-    /// Client name: `RuinType`, type `array:i32`.
+    /// content.monster_drop_slot.rune_type of the slots 1 to 12 (docs/data/tables/monster_drop_slot.md) Client name: `RuinType`, type `array:i32`. Value source: content: monster_drop_slot.rune_type.
     pub ruin_type: Vec<i32>,
 }
 impl crate::bits::BitCodec for Kmonsteritemtable {
@@ -5601,61 +5601,61 @@ impl crate::bits::BitCodec for LuckyDrawSettings {
 /// Struct `MAGIC_TABLE`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TABLE (28 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicTable {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic.magic_id (docs/data/tables/magic.md) Client name: `iNum`, type `i32`. Value source: content: magic.magic_id.
     pub i_num: i32,
-    /// Client name: `MagicIcon`, type `i32`.
+    /// content.magic.icon_id (docs/data/tables/magic.md) Client name: `MagicIcon`, type `i32`. Value source: content: magic.icon_id.
     pub magic_icon: i32,
-    /// Client name: `EnName`, type `fstring`.
+    /// content.magic.english_name (docs/data/tables/magic.md) Client name: `EnName`, type `fstring`. Value source: content: magic.english_name.
     pub en_name: crate::FString,
-    /// Client name: `KrName`, type `fstring`.
+    /// content.magic.korean_name (docs/data/tables/magic.md) Client name: `KrName`, type `fstring`. Value source: content: magic.korean_name.
     pub kr_name: crate::FString,
-    /// Client name: `Description`, type `fstring`.
+    /// content.magic.description (docs/data/tables/magic.md) Client name: `Description`, type `fstring`. Value source: content: magic.description.
     pub description: crate::FString,
-    /// Client name: `BeforeAction`, type `i32`.
+    /// content.magic.before_action (docs/data/tables/magic.md) Client name: `BeforeAction`, type `i32`. Value source: content: magic.before_action.
     pub before_action: i32,
-    /// Client name: `TargetAction`, type `i32`.
+    /// content.magic.target_action (docs/data/tables/magic.md) Client name: `TargetAction`, type `i32`. Value source: content: magic.target_action.
     pub target_action: i32,
-    /// Client name: `SelfEffect`, type `i32`.
+    /// content.magic.self_effect (docs/data/tables/magic.md) Client name: `SelfEffect`, type `i32`. Value source: content: magic.self_effect.
     pub self_effect: i32,
-    /// Client name: `FlyingEffect`, type `i32`.
+    /// content.magic.flying_effect (docs/data/tables/magic.md) Client name: `FlyingEffect`, type `i32`. Value source: content: magic.flying_effect.
     pub flying_effect: i32,
-    /// Client name: `TargetEffect`, type `i32`.
+    /// content.magic.target_effect (docs/data/tables/magic.md) Client name: `TargetEffect`, type `i32`. Value source: content: magic.target_effect.
     pub target_effect: i32,
-    /// Client name: `Moral`, type `i32`.
+    /// content.magic.target_type (docs/data/tables/magic.md) Client name: `Moral`, type `i32`. Value source: content: magic.target_type.
     pub moral: i32,
-    /// Client name: `SkillLevel`, type `i32`.
+    /// content.magic.required_skill_points (docs/data/tables/magic.md) Client name: `SkillLevel`, type `i32`. Value source: content: magic.required_skill_points.
     pub skill_level: i32,
-    /// Client name: `Skill`, type `i32`.
+    /// content.magic.skill_page_id (docs/data/tables/magic.md) Client name: `Skill`, type `i32`. Value source: content: magic.skill_page_id.
     pub skill: i32,
-    /// Client name: `Msp`, type `i32`.
+    /// content.magic.mana_cost (docs/data/tables/magic.md) Client name: `Msp`, type `i32`. Value source: content: magic.mana_cost.
     pub msp: i32,
-    /// Client name: `hp`, type `i32`.
+    /// content.magic.health_cost (docs/data/tables/magic.md) Client name: `hp`, type `i32`. Value source: content: magic.health_cost.
     pub hp: i32,
-    /// Client name: `ItemGroup`, type `u8`.
+    /// content.magic.item_group (docs/data/tables/magic.md) Client name: `ItemGroup`, type `u8`. Value source: content: magic.item_group.
     pub item_group: u8,
-    /// Client name: `UseItem`, type `i32`.
+    /// content.magic.required_item_id (docs/data/tables/magic.md) Client name: `UseItem`, type `i32`. Value source: content: magic.required_item_id.
     pub use_item: i32,
-    /// Client name: `RegItem`, type `i32`.
+    /// the second required item: no table of the client holds it, so it is 0 (docs/data/tables/magic.md 2b) Client name: `RegItem`, type `i32`. Value source: constant: 0.
     pub reg_item: i32,
-    /// Client name: `CastTime`, type `f32`.
+    /// content.magic.cast_time (docs/data/tables/magic.md) Client name: `CastTime`, type `f32`. Value source: content: magic.cast_time.
     pub cast_time: f32,
-    /// Client name: `ReCastTime`, type `f32`.
+    /// content.magic.cooldown_seconds (docs/data/tables/magic.md) Client name: `ReCastTime`, type `f32`. Value source: content: magic.cooldown_seconds.
     pub re_cast_time: f32,
-    /// Client name: `SuccessRate`, type `i32`.
+    /// content.magic.success_rate (docs/data/tables/magic.md) Client name: `SuccessRate`, type `i32`. Value source: content: magic.success_rate.
     pub success_rate: i32,
-    /// Client name: `Type1`, type `i32`.
+    /// content.magic.first_effect_type (docs/data/tables/magic.md) Client name: `Type1`, type `i32`. Value source: content: magic.first_effect_type.
     pub type1: i32,
-    /// Client name: `Type2`, type `i32`.
+    /// content.magic.second_effect_type (docs/data/tables/magic.md) Client name: `Type2`, type `i32`. Value source: content: magic.second_effect_type.
     pub type2: i32,
-    /// Client name: `Range`, type `f32`.
+    /// content.magic.cast_range (docs/data/tables/magic.md) Client name: `Range`, type `f32`. Value source: content: magic.cast_range.
     pub range: f32,
-    /// Client name: `Etc`, type `i32`.
+    /// content.magic.special_type (docs/data/tables/magic.md) Client name: `Etc`, type `i32`. Value source: content: magic.special_type.
     pub etc: i32,
-    /// Client name: `UseStanding`, type `i32`.
+    /// content.magic.use_standing (docs/data/tables/magic.md) Client name: `UseStanding`, type `i32`. Value source: content: magic.use_standing.
     pub use_standing: i32,
-    /// Client name: `mStamina`, type `i32`.
+    /// content.magic.stamina_cost (docs/data/tables/magic.md) Client name: `mStamina`, type `i32`. Value source: content: magic.stamina_cost.
     pub m_stamina: i32,
-    /// Client name: `AnimBreakSuccessRate`, type `i32`.
+    /// content.magic.animation_break_success_rate (docs/data/tables/magic.md) Client name: `AnimBreakSuccessRate`, type `i32`. Value source: content: magic.animation_break_success_rate.
     pub anim_break_success_rate: i32,
 }
 impl crate::bits::BitCodec for MagicTable {
@@ -5824,25 +5824,25 @@ impl crate::bits::BitCodec for MagicTable {
 /// Struct `MAGIC_TRIGGER`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TRIGGER (10 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicTrigger {
-    /// Client name: `BaseNum`, type `i32`.
+    /// content.magic_trigger.base_id (docs/data/tables/magic_trigger.md) Client name: `BaseNum`, type `i32`. Value source: content: magic_trigger.base_id.
     pub base_num: i32,
-    /// Client name: `BaseType`, type `i32`.
+    /// content.magic_trigger.base_type (docs/data/tables/magic_trigger.md) Client name: `BaseType`, type `i32`. Value source: content: magic_trigger.base_type.
     pub base_type: i32,
-    /// Client name: `NeedChargeCount`, type `i32`.
+    /// content.magic_trigger.required_charge_count (docs/data/tables/magic_trigger.md) Client name: `NeedChargeCount`, type `i32`. Value source: content: magic_trigger.required_charge_count.
     pub need_charge_count: i32,
-    /// Client name: `ChargeCooldown`, type `f32`.
+    /// content.magic_trigger.charge_cooldown_seconds (docs/data/tables/magic_trigger.md) Client name: `ChargeCooldown`, type `f32`. Value source: content: magic_trigger.charge_cooldown_seconds.
     pub charge_cooldown: f32,
-    /// Client name: `ResetChargeAfterDead`, type `i32`.
+    /// content.magic_trigger.reset_charge_after_death (docs/data/tables/magic_trigger.md) Client name: `ResetChargeAfterDead`, type `i32`. Value source: content: magic_trigger.reset_charge_after_death.
     pub reset_charge_after_dead: i32,
-    /// Client name: `ChargeType`, type `i32`.
+    /// content.magic_trigger.charge_type (docs/data/tables/magic_trigger.md) Client name: `ChargeType`, type `i32`. Value source: content: magic_trigger.charge_type.
     pub charge_type: i32,
-    /// Client name: `TriggerSuccessRate`, type `i32`.
+    /// content.magic_trigger.trigger_success_rate (docs/data/tables/magic_trigger.md) Client name: `TriggerSuccessRate`, type `i32`. Value source: content: magic_trigger.trigger_success_rate.
     pub trigger_success_rate: i32,
-    /// Client name: `ExecuteType`, type `i32`.
+    /// content.magic_trigger.execution_type (docs/data/tables/magic_trigger.md) Client name: `ExecuteType`, type `i32`. Value source: content: magic_trigger.execution_type.
     pub execute_type: i32,
-    /// Client name: `ExecuteMagicNum`, type `i32`.
+    /// content.magic_trigger.executed_magic_id (docs/data/tables/magic_trigger.md) Client name: `ExecuteMagicNum`, type `i32`. Value source: content: magic_trigger.executed_magic_id.
     pub execute_magic_num: i32,
-    /// Client name: `ChargeLifeTime`, type `f32`.
+    /// content.magic_trigger.charge_lifetime_seconds (docs/data/tables/magic_trigger.md) Client name: `ChargeLifeTime`, type `f32`. Value source: content: magic_trigger.charge_lifetime_seconds.
     pub charge_life_time: f32,
 }
 impl crate::bits::BitCodec for MagicTrigger {
@@ -5936,49 +5936,49 @@ impl crate::bits::BitCodec for MagicTrigger {
 /// Struct `MAGIC_TYPE1`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE1 (22 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType1 {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic_type_1.magic_id (docs/data/tables/magic_type_1.md) Client name: `iNum`, type `i32`. Value source: content: magic_type_1.magic_id.
     pub i_num: i32,
-    /// Client name: `Type`, type `u8`.
+    /// content.magic_type_1.attack_type (docs/data/tables/magic_type_1.md) Client name: `Type`, type `u8`. Value source: content: magic_type_1.attack_type.
     pub type_value: u8,
-    /// Client name: `Hitrate`, type `i32`.
+    /// content.magic_type_1.hit_rate (docs/data/tables/magic_type_1.md) Client name: `Hitrate`, type `i32`. Value source: content: magic_type_1.hit_rate.
     pub hitrate: i32,
-    /// Client name: `hit`, type `i32`.
+    /// content.magic_type_1.hit (docs/data/tables/magic_type_1.md) Client name: `hit`, type `i32`. Value source: content: magic_type_1.hit.
     pub hit: i32,
-    /// Client name: `Delay`, type `f32`.
+    /// content.magic_type_1.delay (docs/data/tables/magic_type_1.md) Client name: `Delay`, type `f32`. Value source: content: magic_type_1.delay.
     pub delay: f32,
-    /// Client name: `AddDamage`, type `i32`.
+    /// content.magic_type_1.additional_damage (docs/data/tables/magic_type_1.md) Client name: `AddDamage`, type `i32`. Value source: content: magic_type_1.additional_damage.
     pub add_damage: i32,
-    /// Client name: `ComboCount`, type `i32`.
+    /// content.magic_type_1.combo_count (docs/data/tables/magic_type_1.md) Client name: `ComboCount`, type `i32`. Value source: content: magic_type_1.combo_count.
     pub combo_count: i32,
-    /// Client name: `ComboDamage`, type `i32`.
+    /// content.magic_type_1.combo_damage (docs/data/tables/magic_type_1.md) Client name: `ComboDamage`, type `i32`. Value source: content: magic_type_1.combo_damage.
     pub combo_damage: i32,
-    /// Client name: `ComboType`, type `i32`.
+    /// content.magic_type_1.combo_type (docs/data/tables/magic_type_1.md) Client name: `ComboType`, type `i32`. Value source: content: magic_type_1.combo_type.
     pub combo_type: i32,
-    /// Client name: `Range`, type `i32`.
+    /// content.magic_type_1.area_range (docs/data/tables/magic_type_1.md) Client name: `Range`, type `i32`. Value source: content: magic_type_1.area_range.
     pub range: i32,
-    /// Client name: `sHitForWarriors`, type `i32`.
+    /// content.magic_type_1.hit_against_warriors (docs/data/tables/magic_type_1.md) Client name: `sHitForWarriors`, type `i32`. Value source: content: magic_type_1.hit_against_warriors.
     pub s_hit_for_warriors: i32,
-    /// Client name: `sHitForRogues`, type `i32`.
+    /// content.magic_type_1.hit_against_rogues (docs/data/tables/magic_type_1.md) Client name: `sHitForRogues`, type `i32`. Value source: content: magic_type_1.hit_against_rogues.
     pub s_hit_for_rogues: i32,
-    /// Client name: `sHitForMages`, type `i32`.
+    /// content.magic_type_1.hit_against_mages (docs/data/tables/magic_type_1.md) Client name: `sHitForMages`, type `i32`. Value source: content: magic_type_1.hit_against_mages.
     pub s_hit_for_mages: i32,
-    /// Client name: `sHitForPriests`, type `i32`.
+    /// content.magic_type_1.hit_against_priests (docs/data/tables/magic_type_1.md) Client name: `sHitForPriests`, type `i32`. Value source: content: magic_type_1.hit_against_priests.
     pub s_hit_for_priests: i32,
-    /// Client name: `sHitForKurians`, type `i32`.
+    /// content.magic_type_1.hit_against_kurians (docs/data/tables/magic_type_1.md) Client name: `sHitForKurians`, type `i32`. Value source: content: magic_type_1.hit_against_kurians.
     pub s_hit_for_kurians: i32,
-    /// Client name: `sHitForPriestAttacker`, type `i32`.
+    /// content.magic_type_1.hit_against_attacker_priests (docs/data/tables/magic_type_1.md) Client name: `sHitForPriestAttacker`, type `i32`. Value source: content: magic_type_1.hit_against_attacker_priests.
     pub s_hit_for_priest_attacker: i32,
-    /// Client name: `sAddForWarriors`, type `i32`.
+    /// content.magic_type_1.additional_damage_against_warriors (docs/data/tables/magic_type_1.md) Client name: `sAddForWarriors`, type `i32`. Value source: content: magic_type_1.additional_damage_against_warriors.
     pub s_add_for_warriors: i32,
-    /// Client name: `sAddForRogues`, type `i32`.
+    /// content.magic_type_1.additional_damage_against_rogues (docs/data/tables/magic_type_1.md) Client name: `sAddForRogues`, type `i32`. Value source: content: magic_type_1.additional_damage_against_rogues.
     pub s_add_for_rogues: i32,
-    /// Client name: `sAddForMages`, type `i32`.
+    /// content.magic_type_1.additional_damage_against_mages (docs/data/tables/magic_type_1.md) Client name: `sAddForMages`, type `i32`. Value source: content: magic_type_1.additional_damage_against_mages.
     pub s_add_for_mages: i32,
-    /// Client name: `sAddForPriests`, type `i32`.
+    /// content.magic_type_1.additional_damage_against_priests (docs/data/tables/magic_type_1.md) Client name: `sAddForPriests`, type `i32`. Value source: content: magic_type_1.additional_damage_against_priests.
     pub s_add_for_priests: i32,
-    /// Client name: `sAddForKurians`, type `i32`.
+    /// content.magic_type_1.additional_damage_against_kurians (docs/data/tables/magic_type_1.md) Client name: `sAddForKurians`, type `i32`. Value source: content: magic_type_1.additional_damage_against_kurians.
     pub s_add_for_kurians: i32,
-    /// Client name: `sAddForPriestAttacker`, type `i32`.
+    /// content.magic_type_1.additional_damage_against_attacker_priests (docs/data/tables/magic_type_1.md) Client name: `sAddForPriestAttacker`, type `i32`. Value source: content: magic_type_1.additional_damage_against_attacker_priests.
     pub s_add_for_priest_attacker: i32,
 }
 impl crate::bits::BitCodec for MagicType1 {
@@ -6126,15 +6126,15 @@ impl crate::bits::BitCodec for MagicType1 {
 /// Struct `MAGIC_TYPE18`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE18 (5 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType18 {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic_type_18.magic_id (docs/data/tables/magic_type_18.md) Client name: `iNum`, type `i32`. Value source: content: magic_type_18.magic_id.
     pub i_num: i32,
-    /// Client name: `SkillId`, type `i32`.
+    /// content.magic_type_18.action_id (docs/data/tables/magic_type_18.md) Client name: `SkillId`, type `i32`. Value source: content: magic_type_18.action_id.
     pub skill_id: i32,
-    /// Client name: `skillType`, type `i32`.
+    /// content.magic_type_18.action_type (docs/data/tables/magic_type_18.md) Client name: `skillType`, type `i32`. Value source: content: magic_type_18.action_type.
     pub skill_type: i32,
-    /// Client name: `lifreTime`, type `f32`.
+    /// content.magic_type_18.lifetime (docs/data/tables/magic_type_18.md) Client name: `lifreTime`, type `f32`. Value source: content: magic_type_18.lifetime.
     pub lifre_time: f32,
-    /// Client name: `radious`, type `f32`.
+    /// content.magic_type_18.radius (docs/data/tables/magic_type_18.md) Client name: `radious`, type `f32`. Value source: content: magic_type_18.radius.
     pub radious: f32,
 }
 impl crate::bits::BitCodec for MagicType18 {
@@ -6181,27 +6181,27 @@ impl crate::bits::BitCodec for MagicType18 {
 /// Struct `MAGIC_TYPE2`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE2 (11 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType2 {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic_type_2.magic_id (docs/data/tables/magic_type_2.md) Client name: `iNum`, type `i32`. Value source: content: magic_type_2.magic_id.
     pub i_num: i32,
-    /// Client name: `HitType`, type `i32`.
+    /// content.magic_type_2.hit_type (docs/data/tables/magic_type_2.md) Client name: `HitType`, type `i32`. Value source: content: magic_type_2.hit_type.
     pub hit_type: i32,
-    /// Client name: `Hitrate`, type `i32`.
+    /// content.magic_type_2.hit_rate (docs/data/tables/magic_type_2.md) Client name: `Hitrate`, type `i32`. Value source: content: magic_type_2.hit_rate.
     pub hitrate: i32,
-    /// Client name: `AddDamage`, type `i32`.
+    /// content.magic_type_2.additional_damage (docs/data/tables/magic_type_2.md) Client name: `AddDamage`, type `i32`. Value source: content: magic_type_2.additional_damage.
     pub add_damage: i32,
-    /// Client name: `AddRange`, type `i32`.
+    /// content.magic_type_2.additional_range (docs/data/tables/magic_type_2.md) Client name: `AddRange`, type `i32`. Value source: content: magic_type_2.additional_range.
     pub add_range: i32,
-    /// Client name: `NeedArrow`, type `i32`.
+    /// content.magic_type_2.required_arrow_count (docs/data/tables/magic_type_2.md) Client name: `NeedArrow`, type `i32`. Value source: content: magic_type_2.required_arrow_count.
     pub need_arrow: i32,
-    /// Client name: `sAddDamageWarriors`, type `i32`.
+    /// content.magic_type_2.additional_damage_against_warriors (docs/data/tables/magic_type_2.md) Client name: `sAddDamageWarriors`, type `i32`. Value source: content: magic_type_2.additional_damage_against_warriors.
     pub s_add_damage_warriors: i32,
-    /// Client name: `sAddDamageRogues`, type `i32`.
+    /// content.magic_type_2.additional_damage_against_rogues (docs/data/tables/magic_type_2.md) Client name: `sAddDamageRogues`, type `i32`. Value source: content: magic_type_2.additional_damage_against_rogues.
     pub s_add_damage_rogues: i32,
-    /// Client name: `sAddDamageMages`, type `i32`.
+    /// content.magic_type_2.additional_damage_against_mages (docs/data/tables/magic_type_2.md) Client name: `sAddDamageMages`, type `i32`. Value source: content: magic_type_2.additional_damage_against_mages.
     pub s_add_damage_mages: i32,
-    /// Client name: `sAddDamagePriests`, type `i32`.
+    /// content.magic_type_2.additional_damage_against_priests (docs/data/tables/magic_type_2.md) Client name: `sAddDamagePriests`, type `i32`. Value source: content: magic_type_2.additional_damage_against_priests.
     pub s_add_damage_priests: i32,
-    /// Client name: `sAddDamageKurians`, type `i32`.
+    /// content.magic_type_2.additional_damage_against_kurians (docs/data/tables/magic_type_2.md) Client name: `sAddDamageKurians`, type `i32`. Value source: content: magic_type_2.additional_damage_against_kurians.
     pub s_add_damage_kurians: i32,
 }
 impl crate::bits::BitCodec for MagicType2 {
@@ -6298,23 +6298,23 @@ impl crate::bits::BitCodec for MagicType2 {
 /// Struct `MAGIC_TYPE3`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE3 (9 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType3 {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic_type_3.magic_id (docs/data/tables/magic_type_3.md) Client name: `iNum`, type `i32`. Value source: content: magic_type_3.magic_id.
     pub i_num: i32,
-    /// Client name: `DirectType`, type `i32`.
+    /// content.magic_type_3.direct_type (docs/data/tables/magic_type_3.md) Client name: `DirectType`, type `i32`. Value source: content: magic_type_3.direct_type.
     pub direct_type: i32,
-    /// Client name: `Angle`, type `i32`.
+    /// content.magic_type_3.angle (docs/data/tables/magic_type_3.md) Client name: `Angle`, type `i32`. Value source: content: magic_type_3.angle.
     pub angle: i32,
-    /// Client name: `FirstDamage`, type `i32`.
+    /// content.magic_type_3.first_damage (docs/data/tables/magic_type_3.md) Client name: `FirstDamage`, type `i32`. Value source: content: magic_type_3.first_damage.
     pub first_damage: i32,
-    /// Client name: `EndDamage`, type `i32`.
+    /// content.magic_type_3.end_damage (docs/data/tables/magic_type_3.md) Client name: `EndDamage`, type `i32`. Value source: content: magic_type_3.end_damage.
     pub end_damage: i32,
-    /// Client name: `TimeDamage`, type `i32`.
+    /// content.magic_type_3.damage_over_time (docs/data/tables/magic_type_3.md) Client name: `TimeDamage`, type `i32`. Value source: content: magic_type_3.damage_over_time.
     pub time_damage: i32,
-    /// Client name: `Radius`, type `i32`.
+    /// content.magic_type_3.radius (docs/data/tables/magic_type_3.md) Client name: `Radius`, type `i32`. Value source: content: magic_type_3.radius.
     pub radius: i32,
-    /// Client name: `Duration`, type `i32`.
+    /// content.magic_type_3.duration_seconds (docs/data/tables/magic_type_3.md) Client name: `Duration`, type `i32`. Value source: content: magic_type_3.duration_seconds.
     pub duration: i32,
-    /// Client name: `Attribute`, type `i32`.
+    /// content.magic_type_3.element (docs/data/tables/magic_type_3.md) Client name: `Attribute`, type `i32`. Value source: content: magic_type_3.element.
     pub attribute: i32,
 }
 impl crate::bits::BitCodec for MagicType3 {
@@ -6381,73 +6381,73 @@ impl crate::bits::BitCodec for MagicType3 {
 /// Struct `MAGIC_TYPE4`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE4 (34 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType4 {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic_type_4.magic_id (docs/data/tables/magic_type_4.md) Client name: `iNum`, type `i32`. Value source: content: magic_type_4.magic_id.
     pub i_num: i32,
-    /// Client name: `BuffType`, type `i32`.
+    /// content.magic_type_4.buff_type (docs/data/tables/magic_type_4.md) Client name: `BuffType`, type `i32`. Value source: content: magic_type_4.buff_type.
     pub buff_type: i32,
-    /// Client name: `Radius`, type `i32`.
+    /// content.magic_type_4.radius (docs/data/tables/magic_type_4.md) Client name: `Radius`, type `i32`. Value source: content: magic_type_4.radius.
     pub radius: i32,
-    /// Client name: `Duration`, type `i32`.
+    /// content.magic_type_4.duration_seconds (docs/data/tables/magic_type_4.md) Client name: `Duration`, type `i32`. Value source: content: magic_type_4.duration_seconds.
     pub duration: i32,
-    /// Client name: `AttackSpeed`, type `i32`.
+    /// content.magic_type_4.attack_speed_percent (docs/data/tables/magic_type_4.md) Client name: `AttackSpeed`, type `i32`. Value source: content: magic_type_4.attack_speed_percent.
     pub attack_speed: i32,
-    /// Client name: `Speed`, type `i32`.
+    /// content.magic_type_4.movement_speed_percent (docs/data/tables/magic_type_4.md) Client name: `Speed`, type `i32`. Value source: content: magic_type_4.movement_speed_percent.
     pub speed: i32,
-    /// Client name: `Ac`, type `i32`.
+    /// content.magic_type_4.defense (docs/data/tables/magic_type_4.md) Client name: `Ac`, type `i32`. Value source: content: magic_type_4.defense.
     pub ac: i32,
-    /// Client name: `ACPct`, type `i32`.
+    /// content.magic_type_4.defense_percent (docs/data/tables/magic_type_4.md) Client name: `ACPct`, type `i32`. Value source: content: magic_type_4.defense_percent.
     pub ac_pct: i32,
-    /// Client name: `attack`, type `i32`.
+    /// content.magic_type_4.attack (docs/data/tables/magic_type_4.md) Client name: `attack`, type `i32`. Value source: content: magic_type_4.attack.
     pub attack: i32,
-    /// Client name: `MagicAttack`, type `i32`.
+    /// content.magic_type_4.magic_attack (docs/data/tables/magic_type_4.md) Client name: `MagicAttack`, type `i32`. Value source: content: magic_type_4.magic_attack.
     pub magic_attack: i32,
-    /// Client name: `MaxHp`, type `i32`.
+    /// content.magic_type_4.maximum_health (docs/data/tables/magic_type_4.md) Client name: `MaxHp`, type `i32`. Value source: content: magic_type_4.maximum_health.
     pub max_hp: i32,
-    /// Client name: `MaxHPPct`, type `i32`.
+    /// content.magic_type_4.maximum_health_percent (docs/data/tables/magic_type_4.md) Client name: `MaxHPPct`, type `i32`. Value source: content: magic_type_4.maximum_health_percent.
     pub max_hp_pct: i32,
-    /// Client name: `MaxMP`, type `i32`.
+    /// content.magic_type_4.maximum_mana (docs/data/tables/magic_type_4.md) Client name: `MaxMP`, type `i32`. Value source: content: magic_type_4.maximum_mana.
     pub max_mp: i32,
-    /// Client name: `MaxMPPct`, type `i32`.
+    /// content.magic_type_4.maximum_mana_percent (docs/data/tables/magic_type_4.md) Client name: `MaxMPPct`, type `i32`. Value source: content: magic_type_4.maximum_mana_percent.
     pub max_mp_pct: i32,
-    /// Client name: `Hitrate`, type `i32`.
+    /// content.magic_type_4.hit_rate (docs/data/tables/magic_type_4.md) Client name: `Hitrate`, type `i32`. Value source: content: magic_type_4.hit_rate.
     pub hitrate: i32,
-    /// Client name: `AvoidRate`, type `i32`.
+    /// content.magic_type_4.avoid_rate (docs/data/tables/magic_type_4.md) Client name: `AvoidRate`, type `i32`. Value source: content: magic_type_4.avoid_rate.
     pub avoid_rate: i32,
-    /// Client name: `str`, type `i32`.
+    /// content.magic_type_4.strength (docs/data/tables/magic_type_4.md) Client name: `str`, type `i32`. Value source: content: magic_type_4.strength.
     pub str: i32,
-    /// Client name: `Sta`, type `i32`.
+    /// content.magic_type_4.stamina (docs/data/tables/magic_type_4.md) Client name: `Sta`, type `i32`. Value source: content: magic_type_4.stamina.
     pub sta: i32,
-    /// Client name: `dex`, type `i32`.
+    /// content.magic_type_4.dexterity (docs/data/tables/magic_type_4.md) Client name: `dex`, type `i32`. Value source: content: magic_type_4.dexterity.
     pub dex: i32,
-    /// Client name: `Intel`, type `i32`.
+    /// content.magic_type_4.intelligence (docs/data/tables/magic_type_4.md) Client name: `Intel`, type `i32`. Value source: content: magic_type_4.intelligence.
     pub intel: i32,
-    /// Client name: `Cha`, type `i32`.
+    /// content.magic_type_4.charisma (docs/data/tables/magic_type_4.md) Client name: `Cha`, type `i32`. Value source: content: magic_type_4.charisma.
     pub cha: i32,
-    /// Client name: `FireR`, type `i32`.
+    /// content.magic_type_4.fire_resistance (docs/data/tables/magic_type_4.md) Client name: `FireR`, type `i32`. Value source: content: magic_type_4.fire_resistance.
     pub fire_r: i32,
-    /// Client name: `ColdR`, type `i32`.
+    /// content.magic_type_4.cold_resistance (docs/data/tables/magic_type_4.md) Client name: `ColdR`, type `i32`. Value source: content: magic_type_4.cold_resistance.
     pub cold_r: i32,
-    /// Client name: `LightningR`, type `i32`.
+    /// content.magic_type_4.lightning_resistance (docs/data/tables/magic_type_4.md) Client name: `LightningR`, type `i32`. Value source: content: magic_type_4.lightning_resistance.
     pub lightning_r: i32,
-    /// Client name: `MagicR`, type `i32`.
+    /// content.magic_type_4.magic_resistance (docs/data/tables/magic_type_4.md) Client name: `MagicR`, type `i32`. Value source: content: magic_type_4.magic_resistance.
     pub magic_r: i32,
-    /// Client name: `DiseaseR`, type `i32`.
+    /// content.magic_type_4.disease_resistance (docs/data/tables/magic_type_4.md) Client name: `DiseaseR`, type `i32`. Value source: content: magic_type_4.disease_resistance.
     pub disease_r: i32,
-    /// Client name: `PoisonR`, type `i32`.
+    /// content.magic_type_4.poison_resistance (docs/data/tables/magic_type_4.md) Client name: `PoisonR`, type `i32`. Value source: content: magic_type_4.poison_resistance.
     pub poison_r: i32,
-    /// Client name: `ExpPct`, type `i32`.
+    /// content.magic_type_4.experience_percent (docs/data/tables/magic_type_4.md) Client name: `ExpPct`, type `i32`. Value source: content: magic_type_4.experience_percent.
     pub exp_pct: i32,
-    /// Client name: `SpecialAmount`, type `i32`.
+    /// content.magic_type_4.special_amount (docs/data/tables/magic_type_4.md) Client name: `SpecialAmount`, type `i32`. Value source: content: magic_type_4.special_amount.
     pub special_amount: i32,
-    /// Client name: `SpecialWarriorAmount`, type `i32`.
+    /// content.magic_type_4.special_warrior_amount (docs/data/tables/magic_type_4.md) Client name: `SpecialWarriorAmount`, type `i32`. Value source: content: magic_type_4.special_warrior_amount.
     pub special_warrior_amount: i32,
-    /// Client name: `SpecialRogueAmount`, type `i32`.
+    /// content.magic_type_4.special_rogue_amount (docs/data/tables/magic_type_4.md) Client name: `SpecialRogueAmount`, type `i32`. Value source: content: magic_type_4.special_rogue_amount.
     pub special_rogue_amount: i32,
-    /// Client name: `SpecialMageAmount`, type `i32`.
+    /// content.magic_type_4.special_mage_amount (docs/data/tables/magic_type_4.md) Client name: `SpecialMageAmount`, type `i32`. Value source: content: magic_type_4.special_mage_amount.
     pub special_mage_amount: i32,
-    /// Client name: `SpecialPriestAmount`, type `i32`.
+    /// content.magic_type_4.special_priest_amount (docs/data/tables/magic_type_4.md) Client name: `SpecialPriestAmount`, type `i32`. Value source: content: magic_type_4.special_priest_amount.
     pub special_priest_amount: i32,
-    /// Client name: `SpecialPriestAttackerAmount`, type `i32`.
+    /// content.magic_type_4.special_priest_attacker_amount (docs/data/tables/magic_type_4.md) Client name: `SpecialPriestAttackerAmount`, type `i32`. Value source: content: magic_type_4.special_priest_attacker_amount.
     pub special_priest_attacker_amount: i32,
 }
 impl crate::bits::BitCodec for MagicType4 {
@@ -6659,13 +6659,13 @@ impl crate::bits::BitCodec for MagicType4 {
 /// Struct `MAGIC_TYPE5`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE5 (4 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType5 {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic_type_5.magic_id (docs/data/tables/magic_type_5.md) Client name: `iNum`, type `i32`. Value source: content: magic_type_5.magic_id.
     pub i_num: i32,
-    /// Client name: `Type`, type `i32`.
+    /// content.magic_type_5.recover_type (docs/data/tables/magic_type_5.md) Client name: `Type`, type `i32`. Value source: content: magic_type_5.recover_type.
     pub type_value: i32,
-    /// Client name: `ExpRecover`, type `i32`.
+    /// content.magic_type_5.experience_recovery_percent (docs/data/tables/magic_type_5.md) Client name: `ExpRecover`, type `i32`. Value source: content: magic_type_5.experience_recovery_percent.
     pub exp_recover: i32,
-    /// Client name: `NeedStone`, type `i32`.
+    /// content.magic_type_5.required_stone_count (docs/data/tables/magic_type_5.md) Client name: `NeedStone`, type `i32`. Value source: content: magic_type_5.required_stone_count.
     pub need_stone: i32,
 }
 impl crate::bits::BitCodec for MagicType5 {
@@ -6707,57 +6707,57 @@ impl crate::bits::BitCodec for MagicType5 {
 /// Struct `MAGIC_TYPE6`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE6 (26 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType6 {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic_type_6.magic_id (docs/data/tables/magic_type_6.md) Client name: `iNum`, type `i32`. Value source: content: magic_type_6.magic_id.
     pub i_num: i32,
-    /// Client name: `Name`, type `fstring`.
+    /// content.magic_type_6.name (docs/data/tables/magic_type_6.md) Client name: `Name`, type `fstring`. Value source: content: magic_type_6.name.
     pub name: crate::FString,
-    /// Client name: `Description`, type `fstring`.
+    /// content.magic_type_6.description (docs/data/tables/magic_type_6.md) Client name: `Description`, type `fstring`. Value source: content: magic_type_6.description.
     pub description: crate::FString,
-    /// Client name: `Size`, type `i32`.
+    /// content.magic_type_6.size (docs/data/tables/magic_type_6.md) Client name: `Size`, type `i32`. Value source: content: magic_type_6.size.
     pub size: i32,
-    /// Client name: `TransformID`, type `i32`.
+    /// content.magic_type_6.transform_id (docs/data/tables/magic_type_6.md) Client name: `TransformID`, type `i32`. Value source: content: magic_type_6.transform_id.
     pub transform_id: i32,
-    /// Client name: `Duration`, type `i32`.
+    /// content.magic_type_6.duration (docs/data/tables/magic_type_6.md) Client name: `Duration`, type `i32`. Value source: content: magic_type_6.duration.
     pub duration: i32,
-    /// Client name: `MaxHp`, type `i32`.
+    /// content.magic_type_6.maximum_health (docs/data/tables/magic_type_6.md) Client name: `MaxHp`, type `i32`. Value source: content: magic_type_6.maximum_health.
     pub max_hp: i32,
-    /// Client name: `MaxMP`, type `i32`.
+    /// content.magic_type_6.maximum_mana (docs/data/tables/magic_type_6.md) Client name: `MaxMP`, type `i32`. Value source: content: magic_type_6.maximum_mana.
     pub max_mp: i32,
-    /// Client name: `Speed`, type `i32`.
+    /// content.magic_type_6.movement_speed (docs/data/tables/magic_type_6.md) Client name: `Speed`, type `i32`. Value source: content: magic_type_6.movement_speed.
     pub speed: i32,
-    /// Client name: `AttackSpeed`, type `i32`.
+    /// content.magic_type_6.attack_speed (docs/data/tables/magic_type_6.md) Client name: `AttackSpeed`, type `i32`. Value source: content: magic_type_6.attack_speed.
     pub attack_speed: i32,
-    /// Client name: `TotalHit`, type `i32`.
+    /// content.magic_type_6.total_hit (docs/data/tables/magic_type_6.md) Client name: `TotalHit`, type `i32`. Value source: content: magic_type_6.total_hit.
     pub total_hit: i32,
-    /// Client name: `TotalAc`, type `i32`.
+    /// content.magic_type_6.total_defense (docs/data/tables/magic_type_6.md) Client name: `TotalAc`, type `i32`. Value source: content: magic_type_6.total_defense.
     pub total_ac: i32,
-    /// Client name: `TotalHitRate`, type `i32`.
+    /// content.magic_type_6.total_hit_rate (docs/data/tables/magic_type_6.md) Client name: `TotalHitRate`, type `i32`. Value source: content: magic_type_6.total_hit_rate.
     pub total_hit_rate: i32,
-    /// Client name: `TotalEvasionRate`, type `i32`.
+    /// content.magic_type_6.total_evasion_rate (docs/data/tables/magic_type_6.md) Client name: `TotalEvasionRate`, type `i32`. Value source: content: magic_type_6.total_evasion_rate.
     pub total_evasion_rate: i32,
-    /// Client name: `TotalFireR`, type `i32`.
+    /// content.magic_type_6.total_fire_resistance (docs/data/tables/magic_type_6.md) Client name: `TotalFireR`, type `i32`. Value source: content: magic_type_6.total_fire_resistance.
     pub total_fire_r: i32,
-    /// Client name: `TotalColdR`, type `i32`.
+    /// content.magic_type_6.total_cold_resistance (docs/data/tables/magic_type_6.md) Client name: `TotalColdR`, type `i32`. Value source: content: magic_type_6.total_cold_resistance.
     pub total_cold_r: i32,
-    /// Client name: `TotalLightningR`, type `i32`.
+    /// content.magic_type_6.total_lightning_resistance (docs/data/tables/magic_type_6.md) Client name: `TotalLightningR`, type `i32`. Value source: content: magic_type_6.total_lightning_resistance.
     pub total_lightning_r: i32,
-    /// Client name: `TotalMagicR`, type `i32`.
+    /// content.magic_type_6.total_magic_resistance (docs/data/tables/magic_type_6.md) Client name: `TotalMagicR`, type `i32`. Value source: content: magic_type_6.total_magic_resistance.
     pub total_magic_r: i32,
-    /// Client name: `TotalDiseaseR`, type `i32`.
+    /// content.magic_type_6.total_disease_resistance (docs/data/tables/magic_type_6.md) Client name: `TotalDiseaseR`, type `i32`. Value source: content: magic_type_6.total_disease_resistance.
     pub total_disease_r: i32,
-    /// Client name: `TotalPoisonR`, type `i32`.
+    /// content.magic_type_6.total_poison_resistance (docs/data/tables/magic_type_6.md) Client name: `TotalPoisonR`, type `i32`. Value source: content: magic_type_6.total_poison_resistance.
     pub total_poison_r: i32,
-    /// Client name: `Class`, type `i32`.
+    /// content.magic_type_6.allowed_classes (docs/data/tables/magic_type_6.md) Client name: `Class`, type `i32`. Value source: content: magic_type_6.allowed_classes.
     pub class: i32,
-    /// Client name: `UserSkillUse`, type `i32`.
+    /// content.magic_type_6.own_skill_use (docs/data/tables/magic_type_6.md) Client name: `UserSkillUse`, type `i32`. Value source: content: magic_type_6.own_skill_use.
     pub user_skill_use: i32,
-    /// Client name: `NeedItem`, type `i32`.
+    /// content.magic_type_6.required_item_code (docs/data/tables/magic_type_6.md) Client name: `NeedItem`, type `i32`. Value source: content: magic_type_6.required_item_code.
     pub need_item: i32,
-    /// Client name: `SkillSuccessRate`, type `i32`.
+    /// content.magic_type_6.skill_success_rate (docs/data/tables/magic_type_6.md) Client name: `SkillSuccessRate`, type `i32`. Value source: content: magic_type_6.skill_success_rate.
     pub skill_success_rate: i32,
-    /// Client name: `MonsterFriendly`, type `i32`.
+    /// content.magic_type_6.monster_friendly (docs/data/tables/magic_type_6.md) Client name: `MonsterFriendly`, type `i32`. Value source: content: magic_type_6.monster_friendly.
     pub monster_friendly: i32,
-    /// Client name: `Nation`, type `i32`.
+    /// content.magic_type_6.allowed_nation (docs/data/tables/magic_type_6.md) Client name: `Nation`, type `i32`. Value source: content: magic_type_6.allowed_nation.
     pub nation: i32,
 }
 impl crate::bits::BitCodec for MagicType6 {
@@ -6924,33 +6924,33 @@ impl crate::bits::BitCodec for MagicType6 {
 /// Struct `MAGIC_TYPE7`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE7 (14 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType7 {
-    /// Client name: `nIndex`, type `i32`.
+    /// content.magic_type_7.magic_id (docs/data/tables/magic_type_7.md) Client name: `nIndex`, type `i32`. Value source: content: magic_type_7.magic_id.
     pub n_index: i32,
-    /// Client name: `strName`, type `fstring`.
+    /// content.magic_type_7.name (docs/data/tables/magic_type_7.md) Client name: `strName`, type `fstring`. Value source: content: magic_type_7.name.
     pub str_name: crate::FString,
-    /// Client name: `strNote`, type `fstring`.
+    /// content.magic_type_7.note (docs/data/tables/magic_type_7.md) Client name: `strNote`, type `fstring`. Value source: content: magic_type_7.note.
     pub str_note: crate::FString,
-    /// Client name: `byValidGroup`, type `i32`.
+    /// content.magic_type_7.valid_group (docs/data/tables/magic_type_7.md) Client name: `byValidGroup`, type `i32`. Value source: content: magic_type_7.valid_group.
     pub by_valid_group: i32,
-    /// Client name: `byNatoinChange`, type `i32`.
+    /// content.magic_type_7.nation_change (docs/data/tables/magic_type_7.md) Client name: `byNatoinChange`, type `i32`. Value source: content: magic_type_7.nation_change.
     pub by_natoin_change: i32,
-    /// Client name: `shMonsterNum`, type `i32`.
+    /// content.magic_type_7.monster_id (docs/data/tables/magic_type_7.md) Client name: `shMonsterNum`, type `i32`. Value source: content: magic_type_7.monster_id.
     pub sh_monster_num: i32,
-    /// Client name: `byTargetChange`, type `i32`.
+    /// content.magic_type_7.target_change (docs/data/tables/magic_type_7.md) Client name: `byTargetChange`, type `i32`. Value source: content: magic_type_7.target_change.
     pub by_target_change: i32,
-    /// Client name: `byStateChange`, type `i32`.
+    /// content.magic_type_7.state_change (docs/data/tables/magic_type_7.md) Client name: `byStateChange`, type `i32`. Value source: content: magic_type_7.state_change.
     pub by_state_change: i32,
-    /// Client name: `byRadius`, type `i32`.
+    /// content.magic_type_7.radius (docs/data/tables/magic_type_7.md) Client name: `byRadius`, type `i32`. Value source: content: magic_type_7.radius.
     pub by_radius: i32,
-    /// Client name: `shHitrate`, type `i32`.
+    /// content.magic_type_7.hit_rate (docs/data/tables/magic_type_7.md) Client name: `shHitrate`, type `i32`. Value source: content: magic_type_7.hit_rate.
     pub sh_hitrate: i32,
-    /// Client name: `shDuration`, type `i32`.
+    /// content.magic_type_7.duration_seconds (docs/data/tables/magic_type_7.md) Client name: `shDuration`, type `i32`. Value source: content: magic_type_7.duration_seconds.
     pub sh_duration: i32,
-    /// Client name: `shDamage`, type `i32`.
+    /// content.magic_type_7.damage (docs/data/tables/magic_type_7.md) Client name: `shDamage`, type `i32`. Value source: content: magic_type_7.damage.
     pub sh_damage: i32,
-    /// Client name: `byVisoin`, type `i32`.
+    /// content.magic_type_7.vision (docs/data/tables/magic_type_7.md) Client name: `byVisoin`, type `i32`. Value source: content: magic_type_7.vision.
     pub by_visoin: i32,
-    /// Client name: `nNeedItem`, type `i32`.
+    /// content.magic_type_7.required_item_id (docs/data/tables/magic_type_7.md) Client name: `nNeedItem`, type `i32`. Value source: content: magic_type_7.required_item_id.
     pub n_need_item: i32,
 }
 impl crate::bits::BitCodec for MagicType7 {
@@ -7042,21 +7042,21 @@ impl crate::bits::BitCodec for MagicType7 {
 /// Struct `MAGIC_TYPE8`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE8 (8 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType8 {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic_type_8.magic_id (docs/data/tables/magic_type_8.md) Client name: `iNum`, type `i32`. Value source: content: magic_type_8.magic_id.
     pub i_num: i32,
-    /// Client name: `Name`, type `fstring`.
+    /// content.magic_type_8.name (docs/data/tables/magic_type_8.md) Client name: `Name`, type `fstring`. Value source: content: magic_type_8.name.
     pub name: crate::FString,
-    /// Client name: `Description`, type `fstring`.
+    /// content.magic_type_8.description (docs/data/tables/magic_type_8.md) Client name: `Description`, type `fstring`. Value source: content: magic_type_8.description.
     pub description: crate::FString,
-    /// Client name: `Target`, type `i32`.
+    /// content.magic_type_8.target (docs/data/tables/magic_type_8.md) Client name: `Target`, type `i32`. Value source: content: magic_type_8.target.
     pub target: i32,
-    /// Client name: `Radius`, type `i32`.
+    /// content.magic_type_8.radius (docs/data/tables/magic_type_8.md) Client name: `Radius`, type `i32`. Value source: content: magic_type_8.radius.
     pub radius: i32,
-    /// Client name: `WarpType`, type `i32`.
+    /// content.magic_type_8.warp_type (docs/data/tables/magic_type_8.md) Client name: `WarpType`, type `i32`. Value source: content: magic_type_8.warp_type.
     pub warp_type: i32,
-    /// Client name: `ExpRecover`, type `i32`.
+    /// content.magic_type_8.experience_recovery (docs/data/tables/magic_type_8.md) Client name: `ExpRecover`, type `i32`. Value source: content: magic_type_8.experience_recovery.
     pub exp_recover: i32,
-    /// Client name: `KickDistance`, type `i32`.
+    /// content.magic_type_8.knockback_distance (docs/data/tables/magic_type_8.md) Client name: `KickDistance`, type `i32`. Value source: content: magic_type_8.knockback_distance.
     pub kick_distance: i32,
 }
 impl crate::bits::BitCodec for MagicType8 {
@@ -7121,33 +7121,33 @@ impl crate::bits::BitCodec for MagicType8 {
 /// Struct `MAGIC_TYPE9`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MAGIC_TYPE9 (14 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicType9 {
-    /// Client name: `iNum`, type `i32`.
+    /// content.magic_type_9.magic_id (docs/data/tables/magic_type_9.md) Client name: `iNum`, type `i32`. Value source: content: magic_type_9.magic_id.
     pub i_num: i32,
-    /// Client name: `Name`, type `fstring`.
+    /// content.magic_type_9.name (docs/data/tables/magic_type_9.md) Client name: `Name`, type `fstring`. Value source: content: magic_type_9.name.
     pub name: crate::FString,
-    /// Client name: `Description`, type `fstring`.
+    /// content.magic_type_9.description (docs/data/tables/magic_type_9.md) Client name: `Description`, type `fstring`. Value source: content: magic_type_9.description.
     pub description: crate::FString,
-    /// Client name: `ValidGroup`, type `i32`.
+    /// content.magic_type_9.valid_group (docs/data/tables/magic_type_9.md) Client name: `ValidGroup`, type `i32`. Value source: content: magic_type_9.valid_group.
     pub valid_group: i32,
-    /// Client name: `NationChange`, type `i32`.
+    /// content.magic_type_9.nation_change (docs/data/tables/magic_type_9.md) Client name: `NationChange`, type `i32`. Value source: content: magic_type_9.nation_change.
     pub nation_change: i32,
-    /// Client name: `MonsterNum`, type `i32`.
+    /// content.magic_type_9.monster_id (docs/data/tables/magic_type_9.md) Client name: `MonsterNum`, type `i32`. Value source: content: magic_type_9.monster_id.
     pub monster_num: i32,
-    /// Client name: `TargetChange`, type `i32`.
+    /// content.magic_type_9.target_change (docs/data/tables/magic_type_9.md) Client name: `TargetChange`, type `i32`. Value source: content: magic_type_9.target_change.
     pub target_change: i32,
-    /// Client name: `StateChange`, type `i32`.
+    /// content.magic_type_9.state_change (docs/data/tables/magic_type_9.md) Client name: `StateChange`, type `i32`. Value source: content: magic_type_9.state_change.
     pub state_change: i32,
-    /// Client name: `Radius`, type `i32`.
+    /// content.magic_type_9.radius (docs/data/tables/magic_type_9.md) Client name: `Radius`, type `i32`. Value source: content: magic_type_9.radius.
     pub radius: i32,
-    /// Client name: `Hitrate`, type `i32`.
+    /// content.magic_type_9.hit_rate (docs/data/tables/magic_type_9.md) Client name: `Hitrate`, type `i32`. Value source: content: magic_type_9.hit_rate.
     pub hitrate: i32,
-    /// Client name: `Duration`, type `i32`.
+    /// content.magic_type_9.duration_seconds (docs/data/tables/magic_type_9.md) Client name: `Duration`, type `i32`. Value source: content: magic_type_9.duration_seconds.
     pub duration: i32,
-    /// Client name: `AddDamage`, type `i32`.
+    /// content.magic_type_9.additional_damage (docs/data/tables/magic_type_9.md) Client name: `AddDamage`, type `i32`. Value source: content: magic_type_9.additional_damage.
     pub add_damage: i32,
-    /// Client name: `Vision`, type `i32`.
+    /// content.magic_type_9.vision (docs/data/tables/magic_type_9.md) Client name: `Vision`, type `i32`. Value source: content: magic_type_9.vision.
     pub vision: i32,
-    /// Client name: `NeedItem`, type `i32`.
+    /// content.magic_type_9.required_item_id (docs/data/tables/magic_type_9.md) Client name: `NeedItem`, type `i32`. Value source: content: magic_type_9.required_item_id.
     pub need_item: i32,
 }
 impl crate::bits::BitCodec for MagicType9 {
@@ -8558,17 +8558,17 @@ impl crate::bits::BitCodec for PlayerSequentialRewards {
 /// Struct `PunishmentDetails`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/PunishmentDetails (7 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct PunishmentDetails {
-    /// Client name: `PunishmentGroup`, type `enum:EPunishmentGroups`.
+    /// whether the account or the character is punished (docs/data/tables/character_punishment.md) Client name: `PunishmentGroup`, type `enum:EPunishmentGroups`. Value source: character_punishment: account_id, character_id.
     pub punishment_group: crate::generated::enums::EPunishmentGroups,
-    /// Client name: `PunishmentType`, type `enum:EPunishmentTypes`.
+    /// content of character_punishment.punishment_type (docs/data/tables/character_punishment.md) Client name: `PunishmentType`, type `enum:EPunishmentTypes`. Value source: character_punishment: punishment_type.
     pub punishment_type: crate::generated::enums::EPunishmentTypes,
-    /// Client name: `PunishmentStartAt`, type `i32`.
+    /// the start, Unix seconds (docs/data/tables/character_punishment.md) Client name: `PunishmentStartAt`, type `i32`. Value source: character_punishment: starts_at.
     pub punishment_start_at: i32,
-    /// Client name: `PunishmentEndAt`, type `i32`.
+    /// the end, Unix seconds (docs/data/tables/character_punishment.md) Client name: `PunishmentEndAt`, type `i32`. Value source: character_punishment: ends_at.
     pub punishment_end_at: i32,
-    /// Client name: `AffectIP`, type `bool`.
+    /// whether the address is punished too (docs/data/tables/character_punishment.md) Client name: `AffectIP`, type `bool`. Value source: character_punishment: is_ip_address_affected.
     pub affect_ip: bool,
-    /// Client name: `AffectHardware`, type `bool`.
+    /// whether the machine is punished too (docs/data/tables/character_punishment.md) Client name: `AffectHardware`, type `bool`. Value source: character_punishment: is_hardware_affected.
     pub affect_hardware: bool,
     /// Client name: `PunishmentParameters`, type `fstring`.
     pub punishment_parameters: crate::FString,
@@ -9070,201 +9070,201 @@ impl crate::bits::BitCodec for RuinSlotDetails {
 /// Struct `SET_ITEMS`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/SET_ITEMS (98 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct SetItems {
-    /// Client name: `SetIndex`, type `i32`.
+    /// content.item_set.item_set_id (docs/data/tables/item_set.md) Client name: `SetIndex`, type `i32`. Value source: content: item_set.item_set_id.
     pub set_index: i32,
-    /// Client name: `SetRealID`, type `i32`.
+    /// content.item_set.set_real_id (docs/data/tables/item_set.md) Client name: `SetRealID`, type `i32`. Value source: content: item_set.set_real_id.
     pub set_real_id: i32,
-    /// Client name: `SetName`, type `fstring`.
+    /// content.item_set.set_name (docs/data/tables/item_set.md) Client name: `SetName`, type `fstring`. Value source: content: item_set.set_name.
     pub set_name: crate::FString,
-    /// Client name: `HPBonus`, type `i32`.
+    /// content.item_set.health_bonus (docs/data/tables/item_set.md) Client name: `HPBonus`, type `i32`. Value source: content: item_set.health_bonus.
     pub hp_bonus: i32,
-    /// Client name: `MPBonus`, type `i32`.
+    /// content.item_set.mana_bonus (docs/data/tables/item_set.md) Client name: `MPBonus`, type `i32`. Value source: content: item_set.mana_bonus.
     pub mp_bonus: i32,
-    /// Client name: `StrengthBonus`, type `i32`.
+    /// content.item_set.strength_bonus (docs/data/tables/item_set.md) Client name: `StrengthBonus`, type `i32`. Value source: content: item_set.strength_bonus.
     pub strength_bonus: i32,
-    /// Client name: `StaminaBonus`, type `i32`.
+    /// content.item_set.stamina_bonus (docs/data/tables/item_set.md) Client name: `StaminaBonus`, type `i32`. Value source: content: item_set.stamina_bonus.
     pub stamina_bonus: i32,
-    /// Client name: `DexterityBonus`, type `i32`.
+    /// content.item_set.dexterity_bonus (docs/data/tables/item_set.md) Client name: `DexterityBonus`, type `i32`. Value source: content: item_set.dexterity_bonus.
     pub dexterity_bonus: i32,
-    /// Client name: `IntelBonus`, type `i32`.
+    /// content.item_set.intelligence_bonus (docs/data/tables/item_set.md) Client name: `IntelBonus`, type `i32`. Value source: content: item_set.intelligence_bonus.
     pub intel_bonus: i32,
-    /// Client name: `CharismaBonus`, type `i32`.
+    /// content.item_set.charisma_bonus (docs/data/tables/item_set.md) Client name: `CharismaBonus`, type `i32`. Value source: content: item_set.charisma_bonus.
     pub charisma_bonus: i32,
-    /// Client name: `FlameResistance`, type `i32`.
+    /// content.item_set.flame_resistance (docs/data/tables/item_set.md) Client name: `FlameResistance`, type `i32`. Value source: content: item_set.flame_resistance.
     pub flame_resistance: i32,
-    /// Client name: `GlacierResistance`, type `i32`.
+    /// content.item_set.glacier_resistance (docs/data/tables/item_set.md) Client name: `GlacierResistance`, type `i32`. Value source: content: item_set.glacier_resistance.
     pub glacier_resistance: i32,
-    /// Client name: `LightningResistance`, type `i32`.
+    /// content.item_set.lightning_resistance (docs/data/tables/item_set.md) Client name: `LightningResistance`, type `i32`. Value source: content: item_set.lightning_resistance.
     pub lightning_resistance: i32,
-    /// Client name: `PoisonResistance`, type `i32`.
+    /// content.item_set.poison_resistance (docs/data/tables/item_set.md) Client name: `PoisonResistance`, type `i32`. Value source: content: item_set.poison_resistance.
     pub poison_resistance: i32,
-    /// Client name: `MagicResistance`, type `i32`.
+    /// content.item_set.magic_resistance (docs/data/tables/item_set.md) Client name: `MagicResistance`, type `i32`. Value source: content: item_set.magic_resistance.
     pub magic_resistance: i32,
-    /// Client name: `CurseResistance`, type `i32`.
+    /// content.item_set.curse_resistance (docs/data/tables/item_set.md) Client name: `CurseResistance`, type `i32`. Value source: content: item_set.curse_resistance.
     pub curse_resistance: i32,
-    /// Client name: `XPBonusPercent`, type `i32`.
+    /// content.item_set.experience_bonus_percent (docs/data/tables/item_set.md) Client name: `XPBonusPercent`, type `i32`. Value source: content: item_set.experience_bonus_percent.
     pub xp_bonus_percent: i32,
-    /// Client name: `CoinBonusPercent`, type `i32`.
+    /// content.item_set.coin_bonus_percent (docs/data/tables/item_set.md) Client name: `CoinBonusPercent`, type `i32`. Value source: content: item_set.coin_bonus_percent.
     pub coin_bonus_percent: i32,
-    /// Client name: `APBonusPercent`, type `i32`.
+    /// content.item_set.attack_bonus_percent (docs/data/tables/item_set.md) Client name: `APBonusPercent`, type `i32`. Value source: content: item_set.attack_bonus_percent.
     pub ap_bonus_percent: i32,
-    /// Client name: `APBonusClassType`, type `i32`.
+    /// content.item_set.attack_bonus_class_type (docs/data/tables/item_set.md) Client name: `APBonusClassType`, type `i32`. Value source: content: item_set.attack_bonus_class_type.
     pub ap_bonus_class_type: i32,
-    /// Client name: `APBonusClassPercent`, type `i32`.
+    /// content.item_set.attack_bonus_class_percent (docs/data/tables/item_set.md) Client name: `APBonusClassPercent`, type `i32`. Value source: content: item_set.attack_bonus_class_percent.
     pub ap_bonus_class_percent: i32,
-    /// Client name: `ACBonus`, type `i32`.
+    /// content.item_set.defense_bonus (docs/data/tables/item_set.md) Client name: `ACBonus`, type `i32`. Value source: content: item_set.defense_bonus.
     pub ac_bonus: i32,
-    /// Client name: `ACBonusClassType`, type `i32`.
+    /// content.item_set.defense_bonus_class_type (docs/data/tables/item_set.md) Client name: `ACBonusClassType`, type `i32`. Value source: content: item_set.defense_bonus_class_type.
     pub ac_bonus_class_type: i32,
-    /// Client name: `ACBonusClassPercent`, type `i32`.
+    /// content.item_set.defense_bonus_class_percent (docs/data/tables/item_set.md) Client name: `ACBonusClassPercent`, type `i32`. Value source: content: item_set.defense_bonus_class_percent.
     pub ac_bonus_class_percent: i32,
-    /// Client name: `MaxWeightBonus`, type `i32`.
+    /// content.item_set.maximum_weight_bonus (docs/data/tables/item_set.md) Client name: `MaxWeightBonus`, type `i32`. Value source: content: item_set.maximum_weight_bonus.
     pub max_weight_bonus: i32,
-    /// Client name: `NPBonus`, type `i32`.
+    /// content.item_set.national_point_bonus (docs/data/tables/item_set.md) Client name: `NPBonus`, type `i32`. Value source: content: item_set.national_point_bonus.
     pub np_bonus: i32,
-    /// Client name: `FamilyAp1`, type `i32`.
+    /// content.item_set.attack_bonus_family_1 (docs/data/tables/item_set.md) Client name: `FamilyAp1`, type `i32`. Value source: content: item_set.attack_bonus_family_1.
     pub family_ap1: i32,
-    /// Client name: `FamilyApBonus1`, type `i32`.
+    /// content.item_set.attack_bonus_against_family_1 (docs/data/tables/item_set.md) Client name: `FamilyApBonus1`, type `i32`. Value source: content: item_set.attack_bonus_against_family_1.
     pub family_ap_bonus1: i32,
-    /// Client name: `FamilyAp2`, type `i32`.
+    /// content.item_set.attack_bonus_family_2 (docs/data/tables/item_set.md) Client name: `FamilyAp2`, type `i32`. Value source: content: item_set.attack_bonus_family_2.
     pub family_ap2: i32,
-    /// Client name: `FamilyApBonus2`, type `i32`.
+    /// content.item_set.attack_bonus_against_family_2 (docs/data/tables/item_set.md) Client name: `FamilyApBonus2`, type `i32`. Value source: content: item_set.attack_bonus_against_family_2.
     pub family_ap_bonus2: i32,
-    /// Client name: `FamilyAp3`, type `i32`.
+    /// content.item_set.attack_bonus_family_3 (docs/data/tables/item_set.md) Client name: `FamilyAp3`, type `i32`. Value source: content: item_set.attack_bonus_family_3.
     pub family_ap3: i32,
-    /// Client name: `FamilyApBonus3`, type `i32`.
+    /// content.item_set.attack_bonus_against_family_3 (docs/data/tables/item_set.md) Client name: `FamilyApBonus3`, type `i32`. Value source: content: item_set.attack_bonus_against_family_3.
     pub family_ap_bonus3: i32,
-    /// Client name: `FamilyAp4`, type `i32`.
+    /// content.item_set.attack_bonus_family_4 (docs/data/tables/item_set.md) Client name: `FamilyAp4`, type `i32`. Value source: content: item_set.attack_bonus_family_4.
     pub family_ap4: i32,
-    /// Client name: `FamilyApBonus4`, type `i32`.
+    /// content.item_set.attack_bonus_against_family_4 (docs/data/tables/item_set.md) Client name: `FamilyApBonus4`, type `i32`. Value source: content: item_set.attack_bonus_against_family_4.
     pub family_ap_bonus4: i32,
-    /// Client name: `FamilyAc1`, type `i32`.
+    /// content.item_set.defense_bonus_family_1 (docs/data/tables/item_set.md) Client name: `FamilyAc1`, type `i32`. Value source: content: item_set.defense_bonus_family_1.
     pub family_ac1: i32,
-    /// Client name: `FamilyAcBonus1`, type `i32`.
+    /// content.item_set.defense_bonus_against_family_1 (docs/data/tables/item_set.md) Client name: `FamilyAcBonus1`, type `i32`. Value source: content: item_set.defense_bonus_against_family_1.
     pub family_ac_bonus1: i32,
-    /// Client name: `FamilyAc2`, type `i32`.
+    /// content.item_set.defense_bonus_family_2 (docs/data/tables/item_set.md) Client name: `FamilyAc2`, type `i32`. Value source: content: item_set.defense_bonus_family_2.
     pub family_ac2: i32,
-    /// Client name: `FamilyAcBonus2`, type `i32`.
+    /// content.item_set.defense_bonus_against_family_2 (docs/data/tables/item_set.md) Client name: `FamilyAcBonus2`, type `i32`. Value source: content: item_set.defense_bonus_against_family_2.
     pub family_ac_bonus2: i32,
-    /// Client name: `FamilyAc3`, type `i32`.
+    /// content.item_set.defense_bonus_family_3 (docs/data/tables/item_set.md) Client name: `FamilyAc3`, type `i32`. Value source: content: item_set.defense_bonus_family_3.
     pub family_ac3: i32,
-    /// Client name: `FamilyAcBonus3`, type `i32`.
+    /// content.item_set.defense_bonus_against_family_3 (docs/data/tables/item_set.md) Client name: `FamilyAcBonus3`, type `i32`. Value source: content: item_set.defense_bonus_against_family_3.
     pub family_ac_bonus3: i32,
-    /// Client name: `FamilyAc4`, type `i32`.
+    /// content.item_set.defense_bonus_family_4 (docs/data/tables/item_set.md) Client name: `FamilyAc4`, type `i32`. Value source: content: item_set.defense_bonus_family_4.
     pub family_ac4: i32,
-    /// Client name: `FamilyAcBonus4`, type `i32`.
+    /// content.item_set.defense_bonus_against_family_4 (docs/data/tables/item_set.md) Client name: `FamilyAcBonus4`, type `i32`. Value source: content: item_set.defense_bonus_against_family_4.
     pub family_ac_bonus4: i32,
-    /// Client name: `FamilyAllApBonus`, type `i32`.
+    /// content.item_set.all_family_attack_bonus (docs/data/tables/item_set.md) Client name: `FamilyAllApBonus`, type `i32`. Value source: content: item_set.all_family_attack_bonus.
     pub family_all_ap_bonus: i32,
-    /// Client name: `FamilyAllACBonus`, type `i32`.
+    /// content.item_set.all_family_defense_bonus (docs/data/tables/item_set.md) Client name: `FamilyAllACBonus`, type `i32`. Value source: content: item_set.all_family_defense_bonus.
     pub family_all_ac_bonus: i32,
-    /// Client name: `FamilyBossApBonus`, type `i32`.
+    /// content.item_set.boss_attack_bonus (docs/data/tables/item_set.md) Client name: `FamilyBossApBonus`, type `i32`. Value source: content: item_set.boss_attack_bonus.
     pub family_boss_ap_bonus: i32,
-    /// Client name: `FamilyBossACBonus`, type `i32`.
+    /// content.item_set.boss_defense_bonus (docs/data/tables/item_set.md) Client name: `FamilyBossACBonus`, type `i32`. Value source: content: item_set.boss_defense_bonus.
     pub family_boss_ac_bonus: i32,
-    /// Client name: `WarriorApBonus`, type `i32`.
+    /// content.item_set.warrior_attack_bonus (docs/data/tables/item_set.md) Client name: `WarriorApBonus`, type `i32`. Value source: content: item_set.warrior_attack_bonus.
     pub warrior_ap_bonus: i32,
-    /// Client name: `WarriorACBonus`, type `i32`.
+    /// content.item_set.warrior_defense_bonus (docs/data/tables/item_set.md) Client name: `WarriorACBonus`, type `i32`. Value source: content: item_set.warrior_defense_bonus.
     pub warrior_ac_bonus: i32,
-    /// Client name: `RougueApBonus`, type `i32`.
+    /// content.item_set.rogue_attack_bonus (docs/data/tables/item_set.md) Client name: `RougueApBonus`, type `i32`. Value source: content: item_set.rogue_attack_bonus.
     pub rougue_ap_bonus: i32,
-    /// Client name: `RougueACBonus`, type `i32`.
+    /// content.item_set.rogue_defense_bonus (docs/data/tables/item_set.md) Client name: `RougueACBonus`, type `i32`. Value source: content: item_set.rogue_defense_bonus.
     pub rougue_ac_bonus: i32,
-    /// Client name: `MageApBonus`, type `i32`.
+    /// content.item_set.mage_attack_bonus (docs/data/tables/item_set.md) Client name: `MageApBonus`, type `i32`. Value source: content: item_set.mage_attack_bonus.
     pub mage_ap_bonus: i32,
-    /// Client name: `MageACBonus`, type `i32`.
+    /// content.item_set.mage_defense_bonus (docs/data/tables/item_set.md) Client name: `MageACBonus`, type `i32`. Value source: content: item_set.mage_defense_bonus.
     pub mage_ac_bonus: i32,
-    /// Client name: `PrestApBonus`, type `i32`.
+    /// content.item_set.priest_attack_bonus (docs/data/tables/item_set.md) Client name: `PrestApBonus`, type `i32`. Value source: content: item_set.priest_attack_bonus.
     pub prest_ap_bonus: i32,
-    /// Client name: `PrestACBonus`, type `i32`.
+    /// content.item_set.priest_defense_bonus (docs/data/tables/item_set.md) Client name: `PrestACBonus`, type `i32`. Value source: content: item_set.priest_defense_bonus.
     pub prest_ac_bonus: i32,
-    /// Client name: `HPDrainBonus`, type `i32`.
+    /// content.item_set.health_drain_bonus (docs/data/tables/item_set.md) Client name: `HPDrainBonus`, type `i32`. Value source: content: item_set.health_drain_bonus.
     pub hp_drain_bonus: i32,
-    /// Client name: `MPDrainBonus`, type `i32`.
+    /// content.item_set.mana_drain_bonus (docs/data/tables/item_set.md) Client name: `MPDrainBonus`, type `i32`. Value source: content: item_set.mana_drain_bonus.
     pub mp_drain_bonus: i32,
-    /// Client name: `MPDamageBonus`, type `i32`.
+    /// content.item_set.mana_damage_bonus (docs/data/tables/item_set.md) Client name: `MPDamageBonus`, type `i32`. Value source: content: item_set.mana_damage_bonus.
     pub mp_damage_bonus: i32,
-    /// Client name: `IncDropRate`, type `i32`.
+    /// content.item_set.increase_drop_rate (docs/data/tables/item_set.md) Client name: `IncDropRate`, type `i32`. Value source: content: item_set.increase_drop_rate.
     pub inc_drop_rate: i32,
-    /// Client name: `IncSpeedDebuffRate`, type `i32`.
+    /// content.item_set.increase_speed_debuff_rate (docs/data/tables/item_set.md) Client name: `IncSpeedDebuffRate`, type `i32`. Value source: content: item_set.increase_speed_debuff_rate.
     pub inc_speed_debuff_rate: i32,
-    /// Client name: `DecSpeedDebuffRate`, type `i32`.
+    /// content.item_set.decrease_speed_debuff_rate (docs/data/tables/item_set.md) Client name: `DecSpeedDebuffRate`, type `i32`. Value source: content: item_set.decrease_speed_debuff_rate.
     pub dec_speed_debuff_rate: i32,
-    /// Client name: `IncHPRegenValue`, type `i32`.
+    /// content.item_set.increase_health_regeneration_value (docs/data/tables/item_set.md) Client name: `IncHPRegenValue`, type `i32`. Value source: content: item_set.increase_health_regeneration_value.
     pub inc_hp_regen_value: i32,
-    /// Client name: `IncHPPotionRecoverySuccessRate`, type `i32`.
+    /// content.item_set.increase_health_potion_recovery_success_rate (docs/data/tables/item_set.md) Client name: `IncHPPotionRecoverySuccessRate`, type `i32`. Value source: content: item_set.increase_health_potion_recovery_success_rate.
     pub inc_hp_potion_recovery_success_rate: i32,
-    /// Client name: `IncHPPotionRecovery`, type `i32`.
+    /// content.item_set.increase_health_potion_recovery (docs/data/tables/item_set.md) Client name: `IncHPPotionRecovery`, type `i32`. Value source: content: item_set.increase_health_potion_recovery.
     pub inc_hp_potion_recovery: i32,
-    /// Client name: `IncMPRegenValue`, type `i32`.
+    /// content.item_set.increase_mana_regeneration_value (docs/data/tables/item_set.md) Client name: `IncMPRegenValue`, type `i32`. Value source: content: item_set.increase_mana_regeneration_value.
     pub inc_mp_regen_value: i32,
-    /// Client name: `IncMPPotionRecoverySuccessRate`, type `i32`.
+    /// content.item_set.increase_mana_potion_recovery_success_rate (docs/data/tables/item_set.md) Client name: `IncMPPotionRecoverySuccessRate`, type `i32`. Value source: content: item_set.increase_mana_potion_recovery_success_rate.
     pub inc_mp_potion_recovery_success_rate: i32,
-    /// Client name: `IncMPPotionRecovery`, type `i32`.
+    /// content.item_set.increase_mana_potion_recovery (docs/data/tables/item_set.md) Client name: `IncMPPotionRecovery`, type `i32`. Value source: content: item_set.increase_mana_potion_recovery.
     pub inc_mp_potion_recovery: i32,
-    /// Client name: `IncDamageSuccessRate`, type `i32`.
+    /// content.item_set.increase_damage_success_rate (docs/data/tables/item_set.md) Client name: `IncDamageSuccessRate`, type `i32`. Value source: content: item_set.increase_damage_success_rate.
     pub inc_damage_success_rate: i32,
-    /// Client name: `IncDamageRate`, type `i32`.
+    /// content.item_set.increase_damage_rate (docs/data/tables/item_set.md) Client name: `IncDamageRate`, type `i32`. Value source: content: item_set.increase_damage_rate.
     pub inc_damage_rate: i32,
-    /// Client name: `IncMountSpeed`, type `i32`.
+    /// content.item_set.increase_mount_speed (docs/data/tables/item_set.md) Client name: `IncMountSpeed`, type `i32`. Value source: content: item_set.increase_mount_speed.
     pub inc_mount_speed: i32,
-    /// Client name: `IncHPRegenSuccessRate`, type `i32`.
+    /// content.item_set.increase_health_regeneration_success_rate (docs/data/tables/item_set.md) Client name: `IncHPRegenSuccessRate`, type `i32`. Value source: content: item_set.increase_health_regeneration_success_rate.
     pub inc_hp_regen_success_rate: i32,
-    /// Client name: `IncHPRegenRate`, type `i32`.
+    /// content.item_set.increase_health_regeneration_rate (docs/data/tables/item_set.md) Client name: `IncHPRegenRate`, type `i32`. Value source: content: item_set.increase_health_regeneration_rate.
     pub inc_hp_regen_rate: i32,
-    /// Client name: `IncMPRegenSuccessRate`, type `i32`.
+    /// content.item_set.increase_mana_regeneration_success_rate (docs/data/tables/item_set.md) Client name: `IncMPRegenSuccessRate`, type `i32`. Value source: content: item_set.increase_mana_regeneration_success_rate.
     pub inc_mp_regen_success_rate: i32,
-    /// Client name: `IncMPRegenRate`, type `i32`.
+    /// content.item_set.increase_mana_regeneration_rate (docs/data/tables/item_set.md) Client name: `IncMPRegenRate`, type `i32`. Value source: content: item_set.increase_mana_regeneration_rate.
     pub inc_mp_regen_rate: i32,
-    /// Client name: `IncUpgradeRate`, type `i32`.
+    /// content.item_set.increase_upgrade_rate (docs/data/tables/item_set.md) Client name: `IncUpgradeRate`, type `i32`. Value source: content: item_set.increase_upgrade_rate.
     pub inc_upgrade_rate: i32,
-    /// Client name: `IncRewindableUpgradeRate`, type `i32`.
+    /// content.item_set.increase_rewindable_upgrade_rate (docs/data/tables/item_set.md) Client name: `IncRewindableUpgradeRate`, type `i32`. Value source: content: item_set.increase_rewindable_upgrade_rate.
     pub inc_rewindable_upgrade_rate: i32,
-    /// Client name: `IncDungeonMonsterDamageRate`, type `i32`.
+    /// content.item_set.increase_dungeon_monster_damage_rate (docs/data/tables/item_set.md) Client name: `IncDungeonMonsterDamageRate`, type `i32`. Value source: content: item_set.increase_dungeon_monster_damage_rate.
     pub inc_dungeon_monster_damage_rate: i32,
-    /// Client name: `IncreaseXPPartyMemberRate`, type `i32`.
+    /// content.item_set.increase_party_member_experience_rate (docs/data/tables/item_set.md) Client name: `IncreaseXPPartyMemberRate`, type `i32`. Value source: content: item_set.increase_party_member_experience_rate.
     pub increase_xp_party_member_rate: i32,
-    /// Client name: `TriggerExtrasID`, type `i32`.
+    /// content.item_set.trigger_extras_id (docs/data/tables/item_set.md) Client name: `TriggerExtrasID`, type `i32`. Value source: content: item_set.trigger_extras_id.
     pub trigger_extras_id: i32,
-    /// Client name: `UseSkillHP10`, type `i32`.
+    /// content.item_set.use_skill_at_health_10 (docs/data/tables/item_set.md) Client name: `UseSkillHP10`, type `i32`. Value source: content: item_set.use_skill_at_health_10.
     pub use_skill_hp10: i32,
-    /// Client name: `UseSkillHP20`, type `i32`.
+    /// content.item_set.use_skill_at_health_20 (docs/data/tables/item_set.md) Client name: `UseSkillHP20`, type `i32`. Value source: content: item_set.use_skill_at_health_20.
     pub use_skill_hp20: i32,
-    /// Client name: `ReceiveDamageSkillMonster`, type `i32`.
+    /// content.item_set.receive_damage_skill_monster (docs/data/tables/item_set.md) Client name: `ReceiveDamageSkillMonster`, type `i32`. Value source: content: item_set.receive_damage_skill_monster.
     pub receive_damage_skill_monster: i32,
-    /// Client name: `ReceiveDamageSuccessRateMonster`, type `i32`.
+    /// content.item_set.receive_damage_success_rate_monster (docs/data/tables/item_set.md) Client name: `ReceiveDamageSuccessRateMonster`, type `i32`. Value source: content: item_set.receive_damage_success_rate_monster.
     pub receive_damage_success_rate_monster: i32,
-    /// Client name: `ReceiveDamageSkillPlayer`, type `i32`.
+    /// content.item_set.receive_damage_skill_player (docs/data/tables/item_set.md) Client name: `ReceiveDamageSkillPlayer`, type `i32`. Value source: content: item_set.receive_damage_skill_player.
     pub receive_damage_skill_player: i32,
-    /// Client name: `ReceiveDamageSuccessRatePlayer`, type `i32`.
+    /// content.item_set.receive_damage_success_rate_player (docs/data/tables/item_set.md) Client name: `ReceiveDamageSuccessRatePlayer`, type `i32`. Value source: content: item_set.receive_damage_success_rate_player.
     pub receive_damage_success_rate_player: i32,
-    /// Client name: `CauseDamageSkillMonster`, type `i32`.
+    /// content.item_set.cause_damage_skill_monster (docs/data/tables/item_set.md) Client name: `CauseDamageSkillMonster`, type `i32`. Value source: content: item_set.cause_damage_skill_monster.
     pub cause_damage_skill_monster: i32,
-    /// Client name: `CauseDamageSuccessRateMonster`, type `i32`.
+    /// content.item_set.cause_damage_success_rate_monster (docs/data/tables/item_set.md) Client name: `CauseDamageSuccessRateMonster`, type `i32`. Value source: content: item_set.cause_damage_success_rate_monster.
     pub cause_damage_success_rate_monster: i32,
-    /// Client name: `CauseDamageSkillPlayer`, type `i32`.
+    /// content.item_set.cause_damage_skill_player (docs/data/tables/item_set.md) Client name: `CauseDamageSkillPlayer`, type `i32`. Value source: content: item_set.cause_damage_skill_player.
     pub cause_damage_skill_player: i32,
-    /// Client name: `CauseDamageSuccessRatePlayer`, type `i32`.
+    /// content.item_set.cause_damage_success_rate_player (docs/data/tables/item_set.md) Client name: `CauseDamageSuccessRatePlayer`, type `i32`. Value source: content: item_set.cause_damage_success_rate_player.
     pub cause_damage_success_rate_player: i32,
-    /// Client name: `UseAutomaticAntiDefSkill`, type `i32`.
+    /// content.item_set.use_automatic_anti_defense_skill (docs/data/tables/item_set.md) Client name: `UseAutomaticAntiDefSkill`, type `i32`. Value source: content: item_set.use_automatic_anti_defense_skill.
     pub use_automatic_anti_def_skill: i32,
-    /// Client name: `ReduceDebuffDurationPct`, type `i32`.
+    /// content.item_set.reduce_debuff_duration_percent (docs/data/tables/item_set.md) Client name: `ReduceDebuffDurationPct`, type `i32`. Value source: content: item_set.reduce_debuff_duration_percent.
     pub reduce_debuff_duration_pct: i32,
-    /// Client name: `HPLeechSuccessRate`, type `i32`.
+    /// content.item_set.health_leech_success_rate (docs/data/tables/item_set.md) Client name: `HPLeechSuccessRate`, type `i32`. Value source: content: item_set.health_leech_success_rate.
     pub hp_leech_success_rate: i32,
-    /// Client name: `MPLeechSuccessRate`, type `i32`.
+    /// content.item_set.mana_leech_success_rate (docs/data/tables/item_set.md) Client name: `MPLeechSuccessRate`, type `i32`. Value source: content: item_set.mana_leech_success_rate.
     pub mp_leech_success_rate: i32,
-    /// Client name: `MPBurnSuccessRate`, type `i32`.
+    /// content.item_set.mana_burn_success_rate (docs/data/tables/item_set.md) Client name: `MPBurnSuccessRate`, type `i32`. Value source: content: item_set.mana_burn_success_rate.
     pub mp_burn_success_rate: i32,
-    /// Client name: `GatheringBonusGroup`, type `i32`.
+    /// content.item_set.gathering_bonus_group (docs/data/tables/item_set.md) Client name: `GatheringBonusGroup`, type `i32`. Value source: content: item_set.gathering_bonus_group.
     pub gathering_bonus_group: i32,
-    /// Client name: `GatheringBonusRate`, type `i32`.
+    /// content.item_set.gathering_bonus_rate (docs/data/tables/item_set.md) Client name: `GatheringBonusRate`, type `i32`. Value source: content: item_set.gathering_bonus_rate.
     pub gathering_bonus_rate: i32,
-    /// Client name: `GatheringDoubleDropRate`, type `i32`.
+    /// content.item_set.gathering_double_drop_rate (docs/data/tables/item_set.md) Client name: `GatheringDoubleDropRate`, type `i32`. Value source: content: item_set.gathering_double_drop_rate.
     pub gathering_double_drop_rate: i32,
-    /// Client name: `GatheringDoubleXPRate`, type `i32`.
+    /// content.item_set.gathering_double_experience_rate (docs/data/tables/item_set.md) Client name: `GatheringDoubleXPRate`, type `i32`. Value source: content: item_set.gathering_double_experience_rate.
     pub gathering_double_xp_rate: i32,
-    /// Client name: `CraftingDoubleXPRate`, type `i32`.
+    /// content.item_set.crafting_double_experience_rate (docs/data/tables/item_set.md) Client name: `CraftingDoubleXPRate`, type `i32`. Value source: content: item_set.crafting_double_experience_rate.
     pub crafting_double_xp_rate: i32,
 }
 impl crate::bits::BitCodec for SetItems {

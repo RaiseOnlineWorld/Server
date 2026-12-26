@@ -60,7 +60,11 @@ fn qualify(s: &mut Stay) {
     };
     let player = s.player();
     player.level = LEVEL;
-    player.premiums = Premiums::from_stored(&[premium], now.as_second());
+    player.premiums = Premiums::from_stored(
+        &[premium],
+        now.as_second(),
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
 }
 
 fn judge(s: &mut Stay) -> Result<(), SpinRefusal> {

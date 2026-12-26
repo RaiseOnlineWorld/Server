@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.character_id, i.item_id, s.slot_number\n                   FROM game.inventory_slot s\n                   JOIN game.item_instance i ON i.item_serial = s.item_serial\n                   JOIN game.character c ON c.character_id = s.character_id\n                   WHERE c.account_id = $1 AND c.deleted_at IS NULL AND s.container = $2\n             AND NOT EXISTS (SELECT 1 FROM game.character_export e\n                           WHERE e.character_id = c.character_id\n                             AND e.imported_at IS NULL AND e.cancelled_at IS NULL)\n                   ORDER BY c.character_id, s.slot_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.item_instance",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slot_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.inventory_slot",
+            "name": "slot_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b1bc3ce43cccccd209cb8b8e656a35842e1ab4b9f4d0c73d8ca2243cd145a6ba"
+}

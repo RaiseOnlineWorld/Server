@@ -22,7 +22,10 @@ Mapping: [`../mapping/item_recovery.toml`](../mapping/item_recovery.toml). Overv
 
 HDKO (K40): none.
 
-**What it is.** It does not bring back an item destroyed by an upgrade, as `re-upgrade.md` reads `Server_RecoverItem`. It turns a soulbound item into its free version for gold.
+**What it is.** A list of items and their recovered versions with a gold fee. Two uses:
+
+- `Server_RecoverItem` names a list and an item: a full GM's request turns a soulbound item it holds into its free version (the GM page `WBP_RAP_SelfPage`); anyone else's is an unauthorized GM call. No player recovery window sends this request (R-K319 client-emitter clarification, `docs/phase-9/re-k319-item-recovery-reclamation.md`).
+- The player's reclaim of an item lost in a failed upgrade (K319, K341 (3); `docs/data/tables/recoverable_item.md` 1d): only a lost item whose `item_id` and `item_flag` have a row here can be reclaimed, through the clan socket's `item-recovery` buy; it comes back as `recovered_item_id` with `recovered_item_flag` for `gold_cost`.
 
 ## 2. Columns
 
@@ -37,7 +40,7 @@ HDKO (K40): none.
 
 ### 2a. Guessed columns
 
-None. `NeedPremiumForExchange` is not stored by the asset, so the native default false holds (`docs/phase-4/RE-queue.md` Q-UP-2); it is left out. `GroupName` is the name of the list and is not imported.
+None. `NeedPremiumForExchange` (a member of the list, R-K319-3: a reclaim needs an active premium when it is true) is not stored by the asset, so the native default false holds (`docs/phase-4/RE-queue.md` Q-UP-2); it is left out, and the server's `ro_content::ItemRecovery::needs_premium` is false for every row. A client whose asset stores it needs a column here first. `GroupName` is the name of the list and is not imported.
 
 ## 3. Keys, constraints, indexes
 

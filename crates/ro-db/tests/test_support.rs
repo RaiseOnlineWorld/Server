@@ -12,10 +12,11 @@
 //! `SLOT`, which only they lease by number.
 
 use ro_db::test_support::{
-    CLONE_STALE_SECS, KeyHasher, POOL_SIZE, SweepCatalog, SweepOutcome, TEMPLATE_GRACE_SECS,
-    TEMPLATE_LOCK_CLASS, TX_LOCK_CLASS, TestDb, admin_options, current_fingerprint, drop_database,
-    outer_transaction_ended, pool_lease_key, pool_name, sweep_stale_report, sweep_with,
-    template_lock_key, template_name, tx_lock_key, tx_name,
+    CLONE_STALE_SECS, HEAVY_LOCK_CLASS, KeyHasher, POOL_LOCK_CLASS, POOL_SIZE, QUEUE_LOCK_CLASS,
+    SweepCatalog, SweepOutcome, TEMPLATE_GRACE_SECS, TEMPLATE_LOCK_CLASS, TX_LOCK_CLASS, TestDb,
+    admin_options, current_fingerprint, drop_database, outer_transaction_ended, pool_lease_key,
+    pool_name, sweep_stale_report, sweep_with, template_lock_key, template_name, tx_lock_key,
+    tx_name,
 };
 use ro_db::{PoolSettings, SchemaStatus, schema_versions_match};
 use sqlx::{ConnectOptions, Connection, PgPool};
@@ -186,6 +187,44 @@ async fn a_raw_commit_leaves_the_outer_transaction_and_drop_can_see_it() {
     assert!(!outer_transaction_ended(state_of().await.as_deref()));
 }
 
+/// How many advisory locks of `class` session `pid` holds.
+async fn advisory_locks_of(pid: i32, class: i32) -> i64 {
+    let mut conn = admin_options().connect().await.unwrap();
+    let held: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM pg_locks WHERE pid = $1 AND locktype = 'advisory' AND granted \
+             AND classid = $2::int::oid AND objsubid = 2",
+    )
+    .bind(pid)
+    .bind(class)
+    .fetch_one(&mut conn)
+    .await
+    .unwrap();
+    let _ = conn.close().await;
+    held
+}
+
+#[tokio::test]
+async fn an_empty_lease_gives_its_heavy_slot_back_and_keeps_the_database() {
+    let mut db = TestDb::pooled_empty().await;
+    let session = db.lease_session().unwrap();
+    assert_eq!(
+        advisory_locks_of(session, HEAVY_LOCK_CLASS).await,
+        1,
+        "vacuum guard: an empty lease holds a heavy slot"
+    );
+    assert_eq!(advisory_locks_of(session, POOL_LOCK_CLASS).await, 1);
+    db.release_heavy_slot().await;
+    assert_eq!(advisory_locks_of(session, HEAVY_LOCK_CLASS).await, 0);
+    assert_eq!(
+        advisory_locks_of(session, POOL_LOCK_CLASS).await,
+        1,
+        "the lease itself stays"
+    );
+    // a second call has nothing left to give back
+    db.release_heavy_slot().await;
+    assert_eq!(advisory_locks_of(session, POOL_LOCK_CLASS).await, 1);
+}
+
 #[test]
 fn a_second_heavy_request_while_holding_an_empty_lease_panics_instead_of_waiting() {
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -272,10 +311,80 @@ async fn a_queued_lease_that_waits_longer_gets_the_next_free_database_first() {
         order.lock().unwrap().is_empty(),
         "vacuum guard: nobody gets the held database"
     );
+    // What makes the order certain rather than likely (G-Q-51): the first waiter holds the queue
+    // while it polls, and the second is blocked on the queue, so it cannot poll at all until the
+    // first has its lease. Without the queue both would poll and either could win the handoff.
+    assert_eq!(
+        queue_lock_holders(queue_key).await,
+        (1, 1),
+        "one waiter holds the lease queue, the other waits for it"
+    );
     drop(holder);
     first.await.unwrap();
     second.await.unwrap();
     assert_eq!(*order.lock().unwrap(), vec!["first", "second"]);
+}
+
+/// The sessions on lease queue `key`: (granted, waiting).
+async fn queue_lock_holders(key: i32) -> (i64, i64) {
+    let mut conn = admin_options().connect().await.unwrap();
+    let counts: (i64, i64) = sqlx::query_as(
+        "SELECT count(*) FILTER (WHERE granted), count(*) FILTER (WHERE NOT granted) FROM pg_locks \
+             WHERE locktype = 'advisory' AND classid = $1::int::oid AND objid = $2::int::oid AND objsubid = 2",
+    )
+    .bind(QUEUE_LOCK_CLASS)
+    .bind(key)
+    .fetch_one(&mut conn)
+    .await
+    .unwrap();
+    let _ = conn.close().await;
+    counts
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_queued_lease_gives_up_at_its_wait_limit_while_still_in_the_queue() {
+    // A queue key of this test only, other than the fairness test's.
+    let queue_key =
+        i32::from_be_bytes((0x2000_0000 | (std::process::id() & 0x1FFF_FFFF)).to_be_bytes());
+    // Another session holds the queue for the whole test: the lease never gets past the queue.
+    let mut holder = admin_options().connect().await.unwrap();
+    sqlx::query("SELECT pg_advisory_lock($1, $2)")
+        .bind(QUEUE_LOCK_CLASS)
+        .bind(queue_key)
+        .execute(&mut holder)
+        .await
+        .unwrap();
+    assert_eq!(
+        queue_lock_holders(queue_key).await,
+        (1, 0),
+        "vacuum guard: the queue is held"
+    );
+    let limit = std::time::Duration::from_secs(2);
+    let started = std::time::Instant::now();
+    let outcome = tokio::spawn(TestDb::pooled_slot_queued_within(SLOT, queue_key, limit)).await;
+    let waited = started.elapsed();
+    let message = match outcome {
+        Ok(_) => panic!("the lease must not be granted while the queue is held"),
+        Err(e) => {
+            let payload = e.into_panic();
+            payload
+                .downcast_ref::<String>()
+                .cloned()
+                .or_else(|| payload.downcast_ref::<&str>().map(|s| (*s).to_owned()))
+                .unwrap_or_default()
+        }
+    };
+    assert_eq!(
+        message,
+        "cannot enter the lease queue: waited 2 s in the lease queue; it did not move"
+    );
+    assert!(
+        waited >= limit,
+        "gave up after {waited:?}, before the limit"
+    );
+    // the waiter left the queue with its session; the holder is alone again
+    assert_eq!(queue_lock_holders(queue_key).await, (1, 0));
+    let _ = holder.close().await;
 }
 
 #[tokio::test]

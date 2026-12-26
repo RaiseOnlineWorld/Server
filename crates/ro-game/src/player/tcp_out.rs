@@ -10,7 +10,7 @@
 use ro_content::ZoneDefinition;
 use ro_net_tcp::Framing;
 use ro_protocol::text::AnsiString;
-use ro_protocol::{TcpMessage, constants, facts, tcp};
+use ro_protocol::{TcpMessage, facts, tcp};
 use ro_util::credential::GuidHash;
 
 use super::{ItemSlot, Player, PlayerError};
@@ -176,97 +176,11 @@ pub fn login_burst(
     ])
 }
 
-const FRAMING_LOGIN_RESULT: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_LOGIN_RESULT);
-const FRAMING_ZONE_INFO: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_ZONE_INFO);
-const FRAMING_HP: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_MEMBER_HP_UPDATE);
-const FRAMING_MP: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_MEMBER_MP_UPDATE);
-const FRAMING_WEIGHT: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_ITEM_WEIGHT_UPDATE);
-const FRAMING_ABILITY: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_CHAR_STATE_ATTR_DELTA);
-const FRAMING_SELF_COMPACT: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_SPAWN_SELF_COMPACT);
-const FRAMING_SELF_FULL: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_SPAWN_SELF_FULL);
-const FRAMING_INVENTORY: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_INVENTORY_FULL_SYNC);
-const FRAMING_ACTOR_STATE_DELTA: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_STATE_DELTA);
-const FRAMING_STEALTH_SKILL_NOTICE: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_STEALTH_SKILL_NOTICE);
-const FRAMING_ACTOR_INIT_TRANSFORM: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_INIT_TRANSFORM);
-const FRAMING_COMPACT_REMOTE_LIST: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_SPAWN_COMPACT_REMOTE_LIST);
-const FRAMING_EQUIP_VISUAL: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_EQUIP_ITEM_VISUAL_MULTICAST);
-const FRAMING_POSITION_BROADCAST: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_POSITION_SMOOTHSYNC_BROADCAST);
-const FRAMING_MAX_WALK_SPEED: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_MAX_WALK_SPEED_SET);
-const FRAMING_TOWN_TELEPORT_REJECT: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_TOWN_TELEPORT_REJECT);
-const FRAMING_WRITE_LOG: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_WRITE_LOG_FROM_SERVER);
-const FRAMING_MOVE_RESULT: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_INVENTORY_MOVE_STACK_RESULT);
-const FRAMING_INVENTORY_REFRESH: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_INVENTORY_REFRESH);
-const FRAMING_EQUIP_RESULT: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_EQUIP_ITEM_RESULT);
-const FRAMING_UNEQUIP_RESULT: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_UNEQUIP_ITEM_RESULT);
-const FRAMING_DURABILITY_SELF: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ITEM_DURABILITY_UPDATE_SELF);
-const FRAMING_DURABILITY_ACTOR: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ITEM_DURABILITY_UPDATE_ACTOR);
-const FRAMING_CHANGE_MOUNT: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_PLAYER_CHANGE_MOUNT);
-const FRAMING_HELPER_START: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT);
-const FRAMING_CHAT_ITEM_LINK: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_CHAT_ITEM_LINK);
-const FRAMING_RUNE_FAILURE: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE);
-const FRAMING_RUNE_SUCCESS: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS);
-const FRAMING_MERCHANT_STATE: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE);
-
-/// The catalog frame kind (K94 P3) of a message the player writes; `None` for any other message.
+/// The catalog frame kind (K94 P3) of an s2c message: the value of its
+/// `constants::TCP_FRAME_TYPE_<MESSAGE>`, looked up by the generated
+/// [`TcpMessage::frame_type`] (G-Q-37); `None` for a message without one, which is never sent.
 pub fn framing(msg: &TcpMessage) -> Option<Framing> {
-    match msg {
-        TcpMessage::LoginResult(_) => Some(FRAMING_LOGIN_RESULT),
-        TcpMessage::ZoneInfo(_) => Some(FRAMING_ZONE_INFO),
-        TcpMessage::PartyMemberHpUpdate(_) => Some(FRAMING_HP),
-        TcpMessage::PartyMemberMpUpdate(_) => Some(FRAMING_MP),
-        TcpMessage::ItemWeightUpdate(_) => Some(FRAMING_WEIGHT),
-        TcpMessage::CharStateAttrDelta(_) => Some(FRAMING_ABILITY),
-        TcpMessage::ActorSpawnSelfCompact(_) => Some(FRAMING_SELF_COMPACT),
-        TcpMessage::ActorSpawnSelfFull(_) => Some(FRAMING_SELF_FULL),
-        TcpMessage::InventoryFullSync(_) => Some(FRAMING_INVENTORY),
-        TcpMessage::ActorStateDelta(_) => Some(FRAMING_ACTOR_STATE_DELTA),
-        TcpMessage::StealthSkillNotice(_) => Some(FRAMING_STEALTH_SKILL_NOTICE),
-        TcpMessage::ActorInitTransform(_) => Some(FRAMING_ACTOR_INIT_TRANSFORM),
-        TcpMessage::ActorSpawnCompactRemoteList(_) => Some(FRAMING_COMPACT_REMOTE_LIST),
-        TcpMessage::EquipItemVisualMulticast(_) => Some(FRAMING_EQUIP_VISUAL),
-        TcpMessage::PositionSmoothsyncBroadcast(_) => Some(FRAMING_POSITION_BROADCAST),
-        TcpMessage::ActorMaxWalkSpeedSet(_) => Some(FRAMING_MAX_WALK_SPEED),
-        TcpMessage::TownTeleportReject(_) => Some(FRAMING_TOWN_TELEPORT_REJECT),
-        TcpMessage::WriteLogFromServer(_) => Some(FRAMING_WRITE_LOG),
-        TcpMessage::InventoryMoveStackResult(_) => Some(FRAMING_MOVE_RESULT),
-        TcpMessage::InventoryRefresh(_) => Some(FRAMING_INVENTORY_REFRESH),
-        TcpMessage::EquipItemResult(_) => Some(FRAMING_EQUIP_RESULT),
-        TcpMessage::UnequipItemResult(_) => Some(FRAMING_UNEQUIP_RESULT),
-        TcpMessage::ItemDurabilityUpdateSelf(_) => Some(FRAMING_DURABILITY_SELF),
-        TcpMessage::ItemDurabilityUpdateActor(_) => Some(FRAMING_DURABILITY_ACTOR),
-        TcpMessage::PlayerChangeMount(_) => Some(FRAMING_CHANGE_MOUNT),
-        TcpMessage::PlayerHelperStartResult(_) => Some(FRAMING_HELPER_START),
-        TcpMessage::ChatItemLink(_) => Some(FRAMING_CHAT_ITEM_LINK),
-        TcpMessage::RuneSocketResultFailure(_) => Some(FRAMING_RUNE_FAILURE),
-        TcpMessage::RuneSocketResultSuccess(_) => Some(FRAMING_RUNE_SUCCESS),
-        TcpMessage::ActorMerchantStateUpdate(_) => Some(FRAMING_MERCHANT_STATE),
-        _ => None,
-    }
+    msg.frame_type().and_then(Framing::try_from_fact)
 }
 
 fn ascii(text: &str, field: &'static str) -> Result<AnsiString, PlayerError> {

@@ -1,0 +1,13 @@
+[Unit]
+Description=RiseOnline backup: a full copy every night
+After=postgresql.service
+[Service]
+Type=oneshot
+ExecStart=/opt/rizeonline/current/scripts/db/backup.sh full
+ExecStart=/opt/rizeonline/current/scripts/db/backup.sh prune
+# Writes the moments for the monitoring, also after a backup that failed.
+ExecStopPost=-/opt/rizeonline/current/scripts/db/backup.sh status
+# The game comes first.
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=6h

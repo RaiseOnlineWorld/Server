@@ -49,11 +49,13 @@ impl LogRing {
 
     /// Appends a line, dropping the oldest one when the ring is full.
     pub fn push(&self, line: &str) {
+        // The copy is made before the lock: other threads wait for the ring only as long as the push.
+        let line = line.to_owned();
         let mut lines = self.lock();
         if lines.len() >= self.capacity.get() {
             lines.pop_front();
         }
-        lines.push_back(line.to_owned());
+        lines.push_back(line);
     }
 
     /// The last `n` lines, oldest first; all lines when fewer are kept.

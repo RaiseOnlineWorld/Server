@@ -1,0 +1,8 @@
+[Unit]
+Description=RiseOnline backup: a full copy every night
+[Timer]
+OnCalendar=*-*-* 04:30:00 UTC
+# A machine that was off at that time makes it when it is back.
+Persistent=true
+[Install]
+WantedBy=timers.target

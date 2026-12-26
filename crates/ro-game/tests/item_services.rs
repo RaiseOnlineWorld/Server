@@ -96,7 +96,7 @@ use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
 use remote::{Harness, placed, tuning};
 use ro_content::{
     ChannelRule, Content, CostumeRune, CrossExchangeGroup, Item, ItemBase, ItemChange,
-    ItemRecovery, LevelActor,
+    ItemRecovery, LevelActor, ZoneDefinition,
 };
 use ro_db::{EconomyLogEntry, ItemOpRecord, ItemTxnRecord, LoggedCurrency};
 use ro_game::buff::{AppliedAmounts, Buff, BuffType};
@@ -215,7 +215,12 @@ const OWN_RACE_CODE: i32 = 18;
 /// `rule`: the rule row of the channel; no row without it. `free_minutes`: the daily free time of the player
 /// helper.
 fn content(rule: Option<ChannelRule>, free_minutes: u32) -> Content {
-    content_rows(rule, free_minutes).build().unwrap()
+    content_in(common::dorion(), rule, free_minutes)
+}
+
+/// [`content`] with `zone` as the row of the zone (a Dorion variant, e.g. without PvP).
+fn content_in(zone: ZoneDefinition, rule: Option<ChannelRule>, free_minutes: u32) -> Content {
+    content_rows_in(zone, rule, free_minutes).build().unwrap()
 }
 
 /// The rows of [`content`], for a test that adds its own.
@@ -223,12 +228,19 @@ pub fn content_rows(
     rule: Option<ChannelRule>,
     free_minutes: u32,
 ) -> ro_content::test_support::ContentBuilder {
-    let mut builder = common::content_builder(common::dorion())
-        .with_premiums()
-        .mechanic(
-            ro_content::MechanicKey::HelperFreeDailyMinutes,
-            &free_minutes.to_string(),
-        );
+    content_rows_in(common::dorion(), rule, free_minutes)
+}
+
+/// The rows of [`content_in`]: [`content_rows`] with `zone` as the row of the zone.
+fn content_rows_in(
+    zone: ZoneDefinition,
+    rule: Option<ChannelRule>,
+    free_minutes: u32,
+) -> ro_content::test_support::ContentBuilder {
+    let mut builder = common::content_builder(zone).with_premiums().mechanic(
+        ro_content::MechanicKey::HelperFreeDailyMinutes,
+        &free_minutes.to_string(),
+    );
     if let Some(rule) = rule {
         builder = builder.channel_rule(ZoneId(common::DORION), 1, rule);
     }
@@ -314,6 +326,7 @@ pub fn content_rows(
             recovered: FREE_SWORD,
             recovered_flag: ItemFlag::ItemFlagNone,
             price: Gold(RECOVERY_PRICE),
+            needs_premium: false,
         })
         .item_change(recipe(CERTAIN, &[ANKLET, ORB], 10_000, None))
         .item_change(recipe(NEVER_KEPT, &[ANKLET, ORB], 0, Some(ANKLET)))
@@ -453,11 +466,46 @@ pub async fn serve(
     serve_content(desk, helper_every_channel, || content(rule, free_minutes)).await
 }
 
+/// [`serve`] in a zone whose row is `zone` (its rules, such as PvP; the zone number stays Dorion's).
+pub async fn serve_in(
+    zone: ZoneDefinition,
+    desk: Option<SealDesk>,
+    helper_every_channel: bool,
+    rule: Option<ChannelRule>,
+    free_minutes: u32,
+) -> Services {
+    serve_content(desk, helper_every_channel, move || {
+        content_in(zone.clone(), rule, free_minutes)
+    })
+    .await
+}
+
 /// [`serve`] with the content `content` builds.
 pub async fn serve_content(
     desk: Option<SealDesk>,
     helper_every_channel: bool,
     content: impl Fn() -> Content,
+) -> Services {
+    serve_content_on(
+        desk,
+        helper_every_channel,
+        content,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    )
+    .await
+}
+
+/// A joined player with [`PURSE`] and no item on the game server numbered `server` (G-P8-63).
+pub async fn services_on(server: ro_game::server_number::ServerNumber) -> Services {
+    serve_content_on(None, true, || content(None, FREE_MINUTES), server).await
+}
+
+/// [`serve_content`] on the game server numbered `server`.
+pub async fn serve_content_on(
+    desk: Option<SealDesk>,
+    helper_every_channel: bool,
+    content: impl Fn() -> Content,
+    server: ro_game::server_number::ServerNumber,
 ) -> Services {
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
@@ -478,6 +526,7 @@ pub async fn serve_content(
         deps.items.rewards = Some(reward_desk);
         deps.items.helper_every_channel = helper_every_channel;
         deps.session.transfers = port;
+        deps.session.server = server;
     })
     .await;
     let mut s = Services {

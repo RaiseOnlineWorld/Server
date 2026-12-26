@@ -19,6 +19,16 @@ pub trait BitCodec: Sized {
     fn write(&self, w: &mut BitWriter, field: &'static str) -> Result<(), EncodeError>;
 }
 
+/// The value whose every field is zero, its texts and arrays empty: what a struct parameter of a call
+/// carries when the server has nothing to put there. A call writes every struct parameter it has, so
+/// none can be left out. `None` for a struct one of whose enums has no zero.
+pub fn zeroed<T: BitCodec>() -> Option<T> {
+    /// More than any struct of the catalog takes when all of it is zero.
+    const BYTES: usize = 8 * 1024;
+    let zeros = [0_u8; BYTES];
+    T::read(&mut BitReader::new(&zeros, BYTES * 8), "zeroed").ok()
+}
+
 /// Maps a reader error to the field.
 pub fn read_err(field: &'static str) -> impl Fn(BitError) -> DecodeError {
     move |source| DecodeError::Bits { field, source }

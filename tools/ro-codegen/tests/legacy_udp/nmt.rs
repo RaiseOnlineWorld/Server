@@ -1,7 +1,7 @@
 //! NMT and constants.
 
 use ro_codegen::legacy::constants::convert_constants;
-use ro_codegen::legacy::nmt::convert_nmt;
+use ro_codegen::legacy::nmt::{convert_nmt, convert_nmt_with_fixes};
 use ro_codegen::model::{NmtTy, Status};
 
 use crate::{STATIC, sample};
@@ -96,6 +96,62 @@ fn nmt_layouts_are_checked_against_the_corpus() {
         .unwrap_err()
         .to_string();
     assert!(error.contains("Netspeed"), "{error}");
+}
+
+/// The secret assertion above is not vacuous (G-Q-58, R-TEST-1): without its `[[secret]]` row
+/// the fix table no longer marks `NMT_Hello.EncryptionToken`, while the other rows still mark
+/// theirs.
+#[test]
+fn without_its_secret_row_the_hello_token_is_not_marked() {
+    let committed = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("legacy/udp-fixes.toml"),
+    )
+    .unwrap();
+    let row = "[[secret]]\nowner = \"NMT_Hello\"\nname = \"EncryptionToken\"\n";
+    // Line endings as committed (the checkout may write CRLF).
+    let text = committed.replace("\r\n", "\n");
+    assert_eq!(
+        text.matches(row).count(),
+        1,
+        "the row is in the committed table"
+    );
+    // The row with its `basis` line, the last line of the table.
+    let at = text.find(row).unwrap();
+    let basis_end = text[at + row.len()..].find('\n').unwrap();
+    let block = &text[at..at + row.len() + basis_end + 1];
+    assert!(
+        block.ends_with("\"\n") && block.contains("\nbasis = "),
+        "{block}"
+    );
+    let without = text.replacen(block, "", 1);
+    let doc = sample("nmt-wire-formats-sample.md");
+    let corpus = handshake_corpus().join("\n");
+    let marked = |fixes: &str| -> Vec<(String, String)> {
+        convert_nmt_with_fixes(&doc, &corpus, fixes)
+            .unwrap()
+            .messages
+            .iter()
+            .flat_map(|m| {
+                m.params
+                    .iter()
+                    .filter(|p| p.secret)
+                    .map(move |p| (m.name.clone(), p.name.clone()))
+            })
+            .collect()
+    };
+    let pair = |m: &str, p: &str| (m.to_owned(), p.to_owned());
+    assert_eq!(
+        marked(&text),
+        [
+            pair("Hello", "EncryptionToken"),
+            pair("Login", "URL"),
+            pair("JoinSplit", "SplitURL")
+        ]
+    );
+    assert_eq!(
+        marked(&without),
+        [pair("Login", "URL"), pair("JoinSplit", "SplitURL")]
+    );
 }
 
 #[test]

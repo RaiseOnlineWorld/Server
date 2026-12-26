@@ -5,15 +5,26 @@
 //!
 //! The password is moved into the hashing job and never logged (R-SEC-1); log lines carry the
 //! account id and the reason, never the name, the password, the ticket or a token.
+//!
+//! **Limits** ([`crate::throttle`], Phase 8 Task 3). A name that failed too often from an address waits
+//! there, and only there; an address has a share of the logins that run at once. A name without an
+//! account costs the same Argon2 run as a wrong password, so the time of the answer does not tell which
+//! names exist.
+//!
+//! A GM logs in only from the allowed networks ([`crate::gm_networks`]); elsewhere the right password is
+//! answered like a wrong one.
+//!
+//! A password that the account web panel changes while a login checks the old one ends that login too
+//! ([`crate::password_changes`]).
 
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 
 use axum::Extension;
 use axum::body::Bytes;
 use axum::extract::rejection::BytesRejection;
 use axum::extract::{ConnectInfo, State};
 use axum::response::{IntoResponse, Response};
-use ro_db::{AccountRow, CreateAccountError, valid_login_name};
+use ro_db::{AccountRow, CreateAccountError, PasswordError, valid_login_name};
 use ro_protocol::facts;
 use ro_protocol::http::{Endpoint, HttpBody, LoginRequest, LoginResponse};
 
@@ -22,19 +33,29 @@ use super::{request_body, success};
 use crate::config::{AUTO_REGISTER_DEFAULT, AUTO_REGISTER_SETTING};
 use crate::error::Refusal;
 use crate::gateway::GatewayError;
+use crate::gm_networks::{self, Door};
 use crate::jwt::{PreLoginTicketClaims, SessionTokenClaims};
+use crate::places::count_refused;
 use crate::state::{Inner, LoginState};
+use crate::throttle::{Attempt, SLOWED_ANSWER, Throttled};
 
 /// `game.account.status` of an account that may log in (`account_status_check`: `active` or
 /// `closed`).
 const ACTIVE_STATUS: &str = "active";
+
+/// The time from the read request to its answer.
+const DURATION_SECONDS: &str = "ro_login_duration_seconds";
+/// Refused logins, by reason.
+const REFUSED_TOTAL: &str = "ro_login_refused_total";
+/// Answers held back because their name is tried from many addresses.
+const SLOWED_TOTAL: &str = "ro_login_slowed_total";
 
 pub(crate) async fn handle(
     State(state): State<LoginState>,
     peer: Option<Extension<ConnectInfo<SocketAddr>>>,
     body: Result<Bytes, BytesRejection>,
 ) -> Response {
-    let request = match request_body(Endpoint::Login, body) {
+    let request = match request_body(state.inner(), Endpoint::Login, body) {
         Ok(Some(HttpBody::LoginRequest(request))) => request,
         Ok(_) => return Refusal::BAD_REQUEST.into_response(),
         Err(refusal) => return refusal.into_response(),
@@ -43,10 +64,46 @@ pub(crate) async fn handle(
         tracing::error!("login request without the peer address");
         return Refusal::SERVER_ERROR.into_response();
     };
-    match login(state.inner(), request, peer).await {
+    let inner = state.inner();
+    let started = inner.clock.now();
+    let answer = login(inner, request, peer).await;
+    metrics::histogram!(DURATION_SECONDS).record(
+        inner
+            .clock
+            .now()
+            .saturating_duration_since(started)
+            .as_secs_f64(),
+    );
+    match answer {
         Ok(response) => success(&response),
         Err(refusal) => refusal.into_response(),
     }
+}
+
+/// `refusal` for `reason`, counted in `ro_login_refused_total{reason}`.
+fn refused(reason: &'static str, refusal: Refusal) -> Refusal {
+    metrics::counter!(REFUSED_TOTAL, "reason" => reason).increment(1);
+    refusal
+}
+
+/// Logs a refusal that a stranger can repeat at will, once a minute for each reason
+/// ([`Inner::refusal_line`]).
+fn log_repeated(inner: &Inner, reason: &'static str) {
+    if let Some(repeats) = inner.refusal_line(reason) {
+        tracing::info!(reason, repeats, "login refused");
+    }
+}
+
+/// The refusal of a login whose hash could not run.
+fn hash_failed(inner: &Inner, error: PasswordError) -> Refusal {
+    if error == PasswordError::Busy {
+        if let Some(repeats) = inner.refusal_line("hash_queue_full") {
+            tracing::warn!(reason = "hash_queue_full", repeats, "login refused");
+        }
+        return refused("hash_queue_full", Refusal::SERVER_ERROR);
+    }
+    tracing::error!(%error, "password hashing failed");
+    refused("server_error", Refusal::SERVER_ERROR)
 }
 
 async fn login(
@@ -56,17 +113,44 @@ async fn login(
 ) -> Result<LoginResponse, Refusal> {
     check_ticket(inner, &request)?;
     if !valid_login_name(&request.user_name) {
-        tracing::info!(reason = "invalid_name", "login refused");
-        return Err(Refusal::CREDENTIALS);
+        log_repeated(inner, "invalid_name");
+        return Err(refused("invalid_name", Refusal::CREDENTIALS));
     }
-    let account = authenticate(inner, &request.user_name, request.password).await?;
+    let attempt = inner
+        .throttle
+        .begin(&request.user_name, peer.ip(), inner.clock.now())
+        .map_err(|throttled| {
+            let reason = throttled.as_str();
+            log_repeated(inner, reason);
+            count_refused(match throttled {
+                Throttled::NameWaits => "failed_logins_of_name",
+                Throttled::SourceWaits => "failed_logins",
+                Throttled::AtOnce => "running_logins",
+            });
+            refused(reason, throttled.refusal())
+        })?;
+    let started = inner.clock.now();
+    let found = authenticate(
+        inner,
+        &attempt,
+        &request.user_name,
+        request.password,
+        peer.ip(),
+    )
+    .await;
+    // Right or wrong: the wait must not tell which it was.
+    if attempt.is_slowed(inner.clock.now()) {
+        metrics::counter!(SLOWED_TOTAL).increment(1);
+        tokio::time::sleep(SLOWED_ANSWER).await;
+    }
+    let account = found?;
     if account.status != ACTIVE_STATUS {
         tracing::info!(
             account_id = account.id.0,
             reason = "closed",
             "login refused"
         );
-        return Err(Refusal::CREDENTIALS);
+        return Err(refused("closed", Refusal::CREDENTIALS));
     }
     let user_id = i32::try_from(account.id.0).map_err(|_| {
         tracing::error!(
@@ -83,7 +167,7 @@ async fn login(
     }
     let session = inner
         .gateway
-        .open_session(&account)
+        .open_session_from(&account, peer.ip())
         .await
         .map_err(|error| match error {
             // Only who knows the password learns of it.
@@ -96,13 +180,29 @@ async fn login(
                 Refusal::PUNISHED
             }
             error => {
-                tracing::error!(account_id = account.id.0, %error, "session not opened");
+                if let Some(repeats) = inner.refusal_line("session_not_opened") {
+                    tracing::error!(account_id = account.id.0, %error, repeats, "session not opened");
+                }
                 match error {
                     GatewayError::Unavailable => Refusal::SERVER_ERROR,
                     _ => Refusal::CREDENTIALS,
                 }
             }
         })?;
+    if inner.password_changes.since(account.id, started) {
+        // The panel ended the account's sessions before this one was there.
+        if let Err(error) = inner.gateway.logout(&session).await {
+            tracing::error!(account_id = account.id.0, %error, "session of an old password not ended");
+        }
+        tracing::info!(
+            account_id = account.id.0,
+            reason = "password_changed",
+            "login refused"
+        );
+        return Err(refused("password_changed", Refusal::CREDENTIALS));
+    }
+    // The account's history: the login with its shortened address (K300 (3)).
+    inner.gateway.logged_in(account.id, peer.ip()).await;
     let iat = inner.now_s();
     let ttl = i64::try_from(inner.session_ttl_s).unwrap_or(i64::MAX);
     let mobile_login = i32::try_from(facts::HTTP_TOKEN_MOBILE_LOGIN).map_err(|_| {
@@ -168,48 +268,78 @@ fn check_ticket(inner: &Inner, request: &LoginRequest) -> Result<(), Refusal> {
             .keys
             .verify(&request.ticket, inner.now_s())
             .map_err(|error| {
-                tracing::info!(%error, reason = "ticket", "login refused");
-                Refusal::TICKET_INVALID
+                if let Some(repeats) = inner.refusal_line("ticket") {
+                    tracing::info!(%error, reason = "ticket", repeats, "login refused");
+                }
+                refused("ticket", Refusal::TICKET_INVALID)
             })?;
     if claims.username.eq_ignore_ascii_case(&request.user_name) {
         Ok(())
     } else {
-        tracing::info!(reason = "ticket_name", "login refused");
-        Err(Refusal::TICKET_INVALID)
+        log_repeated(inner, "ticket_name");
+        Err(refused("ticket_name", Refusal::TICKET_INVALID))
     }
 }
 
 /// The account of `name` if `password` is its password; an unknown name is created with it when
 /// auto-register is on (K21).
-async fn authenticate(inner: &Inner, name: &str, password: String) -> Result<AccountRow, Refusal> {
+async fn authenticate(
+    inner: &Inner,
+    attempt: &Attempt,
+    name: &str,
+    password: String,
+    peer: IpAddr,
+) -> Result<AccountRow, Refusal> {
     let found = inner.accounts.find_by_login(name).await.map_err(|error| {
-        tracing::error!(%error, "account lookup failed");
-        Refusal::SERVER_ERROR
+        // Everybody who waits tries again and again while the database is away.
+        if let Some(repeats) = inner.refusal_line("account_lookup") {
+            tracing::error!(%error, repeats, "account lookup failed");
+        }
+        refused("server_error", Refusal::SERVER_ERROR)
     })?;
     match found {
-        Some(account) => verify(inner, account, &password).await,
-        None => register(inner, name, password).await,
+        Some(account) => verify(inner, attempt, account, &password, peer).await,
+        None => register(inner, attempt, name, password, peer).await,
     }
 }
 
-async fn verify(inner: &Inner, account: AccountRow, password: &str) -> Result<AccountRow, Refusal> {
+async fn verify(
+    inner: &Inner,
+    attempt: &Attempt,
+    account: AccountRow,
+    password: &str,
+    peer: IpAddr,
+) -> Result<AccountRow, Refusal> {
     match inner
         .passwords
         .verify(password, &account.password_hash)
         .await
     {
-        Ok(true) => Ok(account),
+        // A closed account is refused later, whatever its rights.
+        Ok(true)
+            if account.status == ACTIVE_STATUS
+                && !gm_networks::admits(inner, &account, peer, Door::Game) =>
+        {
+            attempt.failed(inner.clock.now());
+            Err(refused("password", Refusal::CREDENTIALS))
+        }
+        Ok(true) => {
+            attempt.succeeded(inner.clock.now());
+            Ok(account)
+        }
         Ok(false) => {
+            attempt.failed(inner.clock.now());
             tracing::info!(
                 account_id = account.id.0,
                 reason = "password",
                 "login refused"
             );
-            Err(Refusal::CREDENTIALS)
+            Err(refused("password", Refusal::CREDENTIALS))
         }
+        Err(PasswordError::Busy) => Err(hash_failed(inner, PasswordError::Busy)),
         Err(error) => {
             tracing::error!(account_id = account.id.0, %error, "password check failed");
-            Err(Refusal::SERVER_ERROR)
+            Err(refused("server_error", Refusal::SERVER_ERROR))
         }
     }
 }
@@ -239,21 +369,44 @@ async fn auto_register(inner: &Inner) -> bool {
     }
 }
 
-async fn register(inner: &Inner, name: &str, password: String) -> Result<AccountRow, Refusal> {
-    if !auto_register(inner).await {
-        tracing::info!(reason = "unknown_name", "login refused");
-        return Err(Refusal::CREDENTIALS);
+async fn register(
+    inner: &Inner,
+    attempt: &Attempt,
+    name: &str,
+    password: String,
+    peer: IpAddr,
+) -> Result<AccountRow, Refusal> {
+    let refusal = if !auto_register(inner).await {
+        Some("unknown_name")
+    } else if password.is_empty() {
+        Some("empty_password")
+    } else {
+        None
+    };
+    if let Some(reason) = refusal {
+        // The work of a wrong password.
+        inner
+            .passwords
+            .spend(&password)
+            .await
+            .map_err(|error| hash_failed(inner, error))?;
+        attempt.failed(inner.clock.now());
+        tracing::info!(reason, "login refused");
+        return Err(refused(reason, Refusal::CREDENTIALS));
     }
-    if password.is_empty() {
-        tracing::info!(reason = "empty_password", "login refused");
-        return Err(Refusal::CREDENTIALS);
+    if !attempt.may_create(inner.clock.now()) {
+        log_repeated(inner, "new_accounts");
+        count_refused("new_accounts");
+        return Err(refused("new_accounts", Refusal::LOGIN_WAIT));
     }
-    let hash = inner.passwords.hash(&password).await.map_err(|error| {
-        tracing::error!(%error, "password hashing failed");
-        Refusal::SERVER_ERROR
-    })?;
+    let hash = inner
+        .passwords
+        .hash(&password)
+        .await
+        .map_err(|error| hash_failed(inner, error))?;
     match inner.accounts.create(name, &hash).await {
         Ok(account) => {
+            attempt.succeeded(inner.clock.now());
             tracing::info!(
                 account_id = account.id.0,
                 "account created by auto-register"
@@ -262,7 +415,7 @@ async fn register(inner: &Inner, name: &str, password: String) -> Result<Account
         }
         // Another login created the name in the meantime: check the password against it.
         Err(CreateAccountError::NameTaken) => match inner.accounts.find_by_login(name).await {
-            Ok(Some(account)) => verify(inner, account, &password).await,
+            Ok(Some(account)) => verify(inner, attempt, account, &password, peer).await,
             Ok(None) => Err(Refusal::CREDENTIALS),
             Err(error) => {
                 tracing::error!(%error, "account lookup failed");

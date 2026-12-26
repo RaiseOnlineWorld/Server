@@ -12,6 +12,8 @@ test-support = ["dep:dotenvy"]
 [dependencies]
 sqlx = { workspace = true }
 thiserror = { workspace = true }
+# The stamp of the imported snapshot and mapping (`content_stamp`).
+sha2 = { workspace = true }
 dotenvy = { workspace = true, optional = true }
 ro-util = { workspace = true }
 argon2 = { workspace = true }

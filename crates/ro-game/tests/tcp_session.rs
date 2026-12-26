@@ -122,6 +122,7 @@ fn session_deps_with(content: ro_content::Content) -> TcpSessionDeps {
         wire: WireDump::off(),
         transfers: std::sync::Arc::new(ro_game::world::NoTransfers),
         server_zone: ro_game::server_zone::ServerZone::default(),
+        server: ro_game::server_number::ServerNumber::DEVELOPMENT,
     }
 }
 
@@ -339,6 +340,7 @@ fn bind_tcp() -> (TcpEndpoint, SocketAddr) {
             udp_port,
             zone_ids: vec![DORION],
             limits: EndpointLimits::default(),
+            sources: ro_util::source_limit::Sources::default(),
         };
         if let Ok(endpoint) = TcpEndpoint::bind(&cfg) {
             let addr = endpoint.local_addr().unwrap();

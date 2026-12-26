@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH before AS (\n                 SELECT key, value FROM game.server_settings WHERE key = $1 FOR UPDATE\n             )\n             UPDATE game.server_settings AS s SET value = $2, updated_at = now()\n             FROM before WHERE s.key = before.key\n             RETURNING before.value AS \"value!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.server_settings",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8f5167737623fa3c4704975c5a2d9c9f59b0908468730626f71015c5c781f6ca"
+}

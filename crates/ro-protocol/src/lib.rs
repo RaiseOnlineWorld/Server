@@ -20,6 +20,7 @@ mod error;
 mod fstring;
 mod generated;
 pub mod matrix;
+pub mod refusal;
 pub mod rep;
 pub mod sio;
 pub mod tables;

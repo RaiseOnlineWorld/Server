@@ -44,6 +44,8 @@ impl From<ItemRepoError> for SocialRepoError {
             ItemRepoError::AccountQuests => {
                 Self::Conflict("another character of the account has an unfinished quest")
             }
+            // Only a web shop purchase gives it, which no social record carries either.
+            ItemRepoError::SoldOut => Self::Conflict("the product is sold out"),
             ItemRepoError::OutcomeUnknown(error) => Self::OutcomeUnknown(error),
             ItemRepoError::Db(error) => Self::Db(error),
         }

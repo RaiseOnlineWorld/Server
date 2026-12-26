@@ -20,7 +20,7 @@ use std::time::Duration;
 use glam::Vec3;
 use jiff::Timestamp;
 use rand::SeedableRng;
-use ro_content::{ClanCape, Content, Item, ItemBase};
+use ro_content::{ClanCape, Content, ContentHandle, Item, ItemBase};
 use ro_db::clan::{
     ClanChange, ClanCurrency, ClanLogRow, ClanRecord, ClanState, Founding, Recruitment,
 };
@@ -210,6 +210,8 @@ struct Fixture {
     writes: Arc<Semaphore>,
     reads: Arc<Semaphore>,
     handle: ClanHandle,
+    /// The content the owner follows: a test reloads through it (Phase 8 Task 22).
+    content: ContentHandle,
     boxes: Arc<Boxes>,
     news: broadcast::Receiver<ClanNews>,
     wire: mpsc::UnboundedReceiver<Sent>,
@@ -248,6 +250,7 @@ fn side(character: CharacterId) -> ItemTxnRecord {
         bingo: None,
         skill_unlock: None,
         quest: None,
+        recovery: None,
     }
 }
 
@@ -370,9 +373,11 @@ impl Fixture {
             ..ClanRules::default()
         });
         let boxes = Arc::new(Boxes::default());
-        let owner = Clans::load(repo, Arc::new(content()), rules)
+        let content = ContentHandle::new(content());
+        let owner = Clans::load(repo, content.snapshot(), rules)
             .await
             .unwrap()
+            .following(content.clone())
             .with_boxes(boxes.clone())
             .with_serials(Box::new(CountingSerials::starting_at(7_000)));
         let news = owner.news();
@@ -394,6 +399,7 @@ impl Fixture {
             writes,
             reads,
             handle,
+            content,
             boxes,
             news,
             wire,
@@ -507,6 +513,14 @@ fn item(id: ItemId, countable: i32) -> Item {
 }
 
 fn content() -> Content {
+    content_of(alliance::capes(), building::buildings())
+}
+
+/// The content of these tests with `capes` and `buildings`: what a reload brings.
+fn content_of(
+    capes: impl IntoIterator<Item = (i16, ClanCape)>,
+    buildings: ro_content::clan_building::ClanBuildingRows,
+) -> Content {
     let base = |id: ItemId| ItemBase {
         item_base_id: ItemId(id.0 / 1000 * 1000),
         extension_number: 0,
@@ -520,8 +534,8 @@ fn content() -> Content {
         .item(item(building::STONE, 1))
         .item_base(base(building::PLANK))
         .item_base(base(building::STONE))
-        .clan_buildings(building::buildings());
-    alliance::capes()
+        .clan_buildings(buildings);
+    capes
         .into_iter()
         .fold(builder, |builder, (id, cape)| builder.clan_cape(id, cape))
         .build()
@@ -581,6 +595,7 @@ impl Stage {
                 wire: ro_protocol::wire_dump::WireDump::off(),
                 transfers,
                 server_zone: ro_game::server_zone::ServerZone::default(),
+                server: ro_game::server_number::ServerNumber::DEVELOPMENT,
             },
             persist,
             save_interval: Duration::from_secs(60),

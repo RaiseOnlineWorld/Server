@@ -22,6 +22,7 @@
 //! a Rise client never uses them (Task 30 review M-9, kept).
 
 use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ro_bitstream::{BitReader, BitWriter};
@@ -47,6 +48,7 @@ use crate::packet::{
     Datagram, MAX_CONNECTION_PACKET_BITS, PacketError, finish_packet, read_datagram,
 };
 use crate::packet_id::{PacketId, PacketIdRange};
+use crate::refusal::{BunchRefusals, RefusalCounter, RefusedBunch};
 use crate::reliable::{OutRecord, RELIABLE_LIMIT, Released, make_relative, wire_sequence};
 use crate::{fact_u8, fact_usize};
 
@@ -64,6 +66,16 @@ const RELIABLE_THRESHOLD: usize = PARTIAL_BUNCH_RELIABLE_THRESHOLD as usize;
 const MAX_SENT_RECORDS: usize = MAX_PACKETID as usize;
 /// Most control messages held back while the control channel's reliable list is full.
 const MAX_CONTROL_QUEUE: usize = MAX_QUEUED_CONTROL_MESSAGES as usize;
+
+/// Most control messages one bunch of the client may carry. The engine has no such bound; a joined bunch
+/// of 64 KiB could hold 65,536 of one byte, all read before the first is looked at. The most captured is
+/// 1; a client that reports failed channels may send many at once. 512, guessed.
+const MAX_MESSAGES_PER_BUNCH: usize = 512;
+/// Most memory the received bunches of one connection may take while they wait for a gap to close or
+/// for their last piece ([`UeConnection::set_receive_limit`]). The engine has no such bound: each
+/// channel alone may hold 510 bunches and a 64 KiB partial bunch (G-P8-10). 4 MiB, guessed; the
+/// captured join needs under 64 KiB even when every bunch of it waits (`tests/bunch_golden.rs`).
+pub const DEFAULT_RECEIVE_LIMIT: usize = 4 * 1024 * 1024;
 
 const _: () = assert!(
     MAX_SINGLE_BUNCH < MAX_CONNECTION_PACKET_BITS,
@@ -104,9 +116,29 @@ pub enum ConnError {
     /// A channel refused a bunch.
     #[error("channel: {0}")]
     Channel(ChannelError),
-    /// A control message could not be decoded.
+    /// The bunches waiting for a gap or for their last piece take more memory than one connection may
+    /// (our own bound, [`DEFAULT_RECEIVE_LIMIT`]).
+    #[error("{bytes} bytes of received bunches wait, more than a connection may hold")]
+    ReceiveBudgetExceeded {
+        /// The bytes that would wait.
+        bytes: usize,
+    },
+    /// One bunch with more than [`MAX_MESSAGES_PER_BUNCH`] control messages.
+    #[error("more than {MAX_MESSAGES_PER_BUNCH} control messages in one bunch")]
+    TooManyControlMessages,
+    /// A control message could not be written (sending).
     #[error("control message: {0}")]
     Control(#[from] NmtError),
+    /// A received control message could not be decoded: an unknown index, a message without a
+    /// codec, truncated or malformed parameters.
+    #[error("control message: {error}")]
+    ControlDecode {
+        /// Why it did not decode.
+        error: NmtError,
+        /// The control bunch's bits from that message's index byte on, for the development wire
+        /// log (G-Q-64).
+        message: RefusedControl,
+    },
     /// Send on a channel that does not exist.
     #[error("channel {0} is not open")]
     UnknownChannel(u32),
@@ -132,6 +164,32 @@ pub enum ConnError {
     /// A header or message could not be written.
     #[error("encode: {0}")]
     Encode(#[from] EncodeError),
+}
+
+/// The bits of a received control message that did not decode ([`ConnError::ControlDecode`]),
+/// from its index byte to the end of its bunch. Its `Debug` shows only their number: the bits may
+/// hold a credential (an NMT_Login carries the GuidHash, R-SEC-1).
+#[derive(Clone, PartialEq, Eq)]
+pub struct RefusedControl(Bits);
+
+impl RefusedControl {
+    /// Wraps `bits`.
+    pub fn new(bits: Bits) -> Self {
+        Self(bits)
+    }
+
+    /// The bits, the index byte first.
+    pub fn bits(&self) -> &Bits {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for RefusedControl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RefusedControl")
+            .field("bits", &self.0.len())
+            .finish_non_exhaustive()
+    }
 }
 
 /// What a client datagram brought.
@@ -225,6 +283,9 @@ pub struct UeConnection {
     out_reliable: HashMap<u32, i64>,
     init_in_reliable: i64,
     init_out_reliable: i64,
+    /// The sum of the channels' `buffered_bytes`, and the most it may be.
+    receive_bytes: usize,
+    receive_limit: usize,
     /// Id of our next packet (`OutPacketId`; its low bits are the wire sequence).
     next_packet: u64,
     /// Id of the packet the next delivery notification is about.
@@ -251,6 +312,8 @@ pub struct UeConnection {
     jitter_epoch: Instant,
     last_packet_info: Option<Instant>,
     closed: bool,
+    /// Counts the client's bunches dropped while the connection stays open (G-P8-36).
+    refusals: RefusalCounter,
 }
 
 /// Signed distance `a - b` of two packet sequence numbers.
@@ -272,6 +335,8 @@ impl UeConnection {
             out_reliable: HashMap::new(),
             init_in_reliable: reliable(sequences.client),
             init_out_reliable: reliable(sequences.server),
+            receive_bytes: 0,
+            receive_limit: DEFAULT_RECEIVE_LIMIT,
             next_packet: u64::from(sequences.server & SEQ_MASK),
             next_notify: u64::from(sequences.server & SEQ_MASK),
             sent: VecDeque::new(),
@@ -291,6 +356,7 @@ impl UeConnection {
             jitter_epoch: now,
             last_packet_info: None,
             closed: false,
+            refusals: RefusalCounter::default(),
         }
     }
 
@@ -302,6 +368,24 @@ impl UeConnection {
     /// A restarted handshake (K107) keeps the connection but may change the client id.
     pub fn set_client_id(&mut self, client_id: u8) {
         self.client_id = client_id;
+    }
+
+    /// The memory of the received bunches that wait for a gap to close or for their last piece.
+    pub fn receive_bytes(&self) -> usize {
+        self.receive_bytes
+    }
+
+    /// Sets the most [`Self::receive_bytes`] may be; above it the connection must close
+    /// ([`ConnError::ReceiveBudgetExceeded`]).
+    pub fn set_receive_limit(&mut self, bytes: usize) {
+        self.receive_limit = bytes;
+    }
+
+    /// Hands in the counter of the client's bunches this connection drops while it stays open, by
+    /// [`RefusedBunch`] (G-P8-36). Without one nothing is counted. A restarted handshake (K107) keeps the
+    /// connection, and with it the counter.
+    pub fn set_refusal_counter(&mut self, counter: Arc<dyn BunchRefusals>) {
+        self.refusals = RefusalCounter::new(counter);
     }
 
     /// When the last packet of the client was read.
@@ -505,6 +589,7 @@ impl UeConnection {
             if (ChannelIndex::CONTROL.get() + 1..FIRST_ACTOR_CHANNEL_INDEX).contains(&index) {
                 // The engine's static Voice and DataStream channels: not used by the game.
                 tracing::debug!(channel = index, "bunch on a static channel ignored");
+                self.refusals.count(RefusedBunch::StaticChannel);
                 continue;
             }
             let in_reliable = self.in_reliable(index);
@@ -523,6 +608,7 @@ impl UeConnection {
                 if !h.reliable && !(h.open && (h.close || h.partial)) {
                     // Unreliable bunch before the open: not processed, so not acknowledged.
                     *skip_ack = true;
+                    self.refusals.count(RefusedBunch::BeforeOpen);
                     continue;
                 }
                 match kind.flatten() {
@@ -532,7 +618,9 @@ impl UeConnection {
                     }
                     Some(_) => {
                         // Only the server opens actor channels; a control channel lives on 0.
-                        tracing::warn!(channel = index, "client tried to open a channel, ignored");
+                        // One packet can hold a hundred of them.
+                        tracing::debug!(channel = index, "client tried to open a channel, ignored");
+                        self.refusals.count(RefusedBunch::ClientOpen);
                         continue;
                     }
                     None => return Err(ConnError::UnknownChannelType(index)),
@@ -559,7 +647,23 @@ impl UeConnection {
             let last = self.in_reliable.entry(index).or_insert(init);
             let mut complete = Vec::new();
             let mut local_skip = false;
-            let closed = channel.received_raw(bunch, last, &mut local_skip, &mut complete)?;
+            let before = channel.buffered_bytes();
+            let closed = channel.received_raw(
+                bunch,
+                last,
+                &mut local_skip,
+                &mut complete,
+                &self.refusals,
+            )?;
+            self.receive_bytes = self
+                .receive_bytes
+                .saturating_sub(before)
+                .saturating_add(channel.buffered_bytes());
+            if self.receive_bytes > self.receive_limit {
+                return Err(ConnError::ReceiveBudgetExceeded {
+                    bytes: self.receive_bytes,
+                });
+            }
             if local_skip {
                 *skip_ack = true;
             }
@@ -590,8 +694,27 @@ impl UeConnection {
             ChannelKind::Control => {
                 // One control bunch may carry several messages (UControlChannel::ReceivedBunch).
                 let mut r = bunch.data.reader();
+                let mut messages = 0_usize;
                 while r.remaining() > 0 {
-                    incoming.push(Incoming::Control(decode_nmt(&mut r)?));
+                    if messages >= MAX_MESSAGES_PER_BUNCH {
+                        return Err(ConnError::TooManyControlMessages);
+                    }
+                    messages = messages.saturating_add(1);
+                    let start = r.clone();
+                    match decode_nmt(&mut r) {
+                        Ok(msg) => incoming.push(Incoming::Control(msg)),
+                        Err(error) => {
+                            // The refused message and what follows it in the bunch, for the
+                            // wire log; `len` is what remains, so the copy cannot fail.
+                            let mut rest = start;
+                            let len = rest.remaining();
+                            let message = Bits::read(&mut rest, len).unwrap_or_default();
+                            return Err(ConnError::ControlDecode {
+                                error,
+                                message: RefusedControl(message),
+                            });
+                        }
+                    }
                 }
             }
             ChannelKind::Actor => {
@@ -612,7 +735,9 @@ impl UeConnection {
 
     /// Forgets a channel and every bunch of it still waiting; its index is free again.
     fn remove_channel(&mut self, index: u32) {
-        self.channels.remove(&index);
+        if let Some(channel) = self.channels.remove(&index) {
+            self.receive_bytes = self.receive_bytes.saturating_sub(channel.buffered_bytes());
+        }
         self.pending.retain(|q| q.channel() != index);
         self.resend.retain(|(channel, _)| *channel != index);
     }

@@ -20,6 +20,8 @@
 mod common;
 #[path = "gate/floors.rs"]
 mod floors;
+#[path = "gate/punished.rs"]
+mod punished;
 #[path = "common/zone_join.rs"]
 mod zone_join;
 
@@ -195,13 +197,18 @@ impl Gates {
 
     /// World's refusal of a transfer to `zone` and one tick.
     fn refusal(&mut self, zone: ZoneId) {
+        self.refused_for(zone, TransferRefusal::ChannelsFull);
+    }
+
+    /// World's refusal `refusal` of a transfer to `zone` and one tick.
+    fn refused_for(&mut self, zone: ZoneId, refusal: TransferRefusal) {
         self.z
             .inbound
             .try_send(InstanceInput::Transfer(Box::new(TransferAnswer {
                 character: self.z.character,
                 admission: self.z.admission,
                 zone,
-                outcome: Err(TransferRefusal::ChannelsFull),
+                outcome: Err(refusal),
             })))
             .unwrap();
         self.tick();
@@ -467,7 +474,11 @@ fn own(kind: Option<i16>) -> ro_game::premium::Premiums {
         expires_at: jiff::Timestamp::from_second(START_MS / 1000 + 3600).unwrap(),
         is_active: true,
     });
-    ro_game::premium::Premiums::from_stored(rows.as_slice(), START_MS / 1000)
+    ro_game::premium::Premiums::from_stored(
+        rows.as_slice(),
+        START_MS / 1000,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    )
 }
 
 /// Phase 4 Task 14: the active premium's teleport discount (`getGateCostFinal` `0x14557F040`):
@@ -994,6 +1005,28 @@ async fn a_transfer_answer_for_another_zone_is_dropped() {
     g.refusal(ZoneId(common::LUNASKAR));
     assert!(!g.pending());
     refused(&g.answers().await, RejectReason::GateZoneNotServed);
+}
+
+/// G-P8-29: World refuses a gate during a database outage. The client's wait ends with the refusal
+/// World's other refusals get (s2c 0x38 Err-11), the player stays where it is and pays nothing.
+#[tokio::test]
+async fn a_gate_refused_for_a_database_outage_ends_the_wait_and_costs_nothing() {
+    let mut g = Gates::new().await;
+    let at = g.z.instance.player(g.id).unwrap().player.unit.position;
+    g.request(TO_LUNASKAR, common::GATE_GUID);
+    assert!(g.pending(), "vacuum guard: World was asked");
+    assert_eq!(g.requests().len(), 1);
+    g.refused_for(ZoneId(common::LUNASKAR), TransferRefusal::DatabaseOutage);
+    assert!(!g.pending());
+    refused(&g.answers().await, RejectReason::GateZoneNotServed);
+    let placed = g.z.instance.player(g.id).unwrap();
+    assert_eq!(placed.player.unit.position, at, "it stays");
+    assert_eq!(g.gold(), GOLD);
+    assert!(g.charged().is_empty(), "nothing charged");
+    assert_eq!(g.violations(), 0.0, "a refusal, not a violation");
+    // The player may try again: World is asked anew.
+    g.request(TO_LUNASKAR, common::GATE_GUID);
+    assert_eq!(g.requests().len(), 2);
 }
 
 #[tokio::test]

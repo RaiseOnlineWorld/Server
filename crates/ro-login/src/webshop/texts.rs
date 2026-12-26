@@ -26,7 +26,7 @@ impl Lang {
     }
 
     /// The language of a call: its `lang` header.
-    pub(super) fn of_call(headers: &HeaderMap) -> Self {
+    pub(crate) fn of_call(headers: &HeaderMap) -> Self {
         Self::of(headers.get("lang").and_then(|v| v.to_str().ok()))
     }
 
@@ -198,7 +198,7 @@ const ENGLISH: PageTexts = PageTexts {
 
 /// The texts of the script: key, Turkish, English. `{0}`, `{1}` are filled in by the script, which
 /// writes them as text, never as markup.
-const SCRIPT_TEXTS: [(&str, &str, &str); 37] = [
+const SCRIPT_TEXTS: [(&str, &str, &str); 40] = [
     ("product", "Ürün", "Product"),
     ("price", "Fiyat", "Price"),
     ("withdrawn", "Çekilme Tarihi", "Sent to the game"),
@@ -208,6 +208,17 @@ const SCRIPT_TEXTS: [(&str, &str, &str); 37] = [
     ("recipient", "Alıcı", "Recipient"),
     ("note", "Not", "Note"),
     ("gift_from", "Hediye eden:", "Gift from"),
+    ("refuse", "Reddet", "Refuse"),
+    (
+        "refuse_question",
+        "Bu hediye reddedilsin mi? Rise Cash gönderene geri gider. Bu geri alınamaz.",
+        "Refuse this gift? The Rise Cash goes back to the giver. This cannot be undone.",
+    ),
+    (
+        "refused",
+        "Reddedildi, Rise Cash geri verildi",
+        "Refused, Rise Cash returned",
+    ),
     ("no_orders", "Henüz Sipariş Yok", "No orders yet"),
     (
         "no_orders_text",

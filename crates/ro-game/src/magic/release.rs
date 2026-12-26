@@ -140,6 +140,9 @@ pub fn on_release(
                     "arrow release the client never sends (class, points, no open cast)",
                 ));
             }
+            if let Some(action) = refusal.punished() {
+                out.push(Effect::PunishedNotice { player: id, action });
+            }
             out.push(refused(id, magic, refusal.failed_type()));
         }
         Ok(plan) => {

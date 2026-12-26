@@ -4,7 +4,11 @@
 //! an atomic counter of open WebSockets.
 
 use crate::commands::{CommandOutcome, CommandRegistry, View};
-use crate::guard::{AdminConfig, accept_allowed, check_request, validate_exposure};
+use crate::exposition::without_ended_instances;
+use crate::guard::{
+    AdminConfig, MetricsConfig, accept_allowed, check_metrics_request, check_request,
+    validate_exposure,
+};
 use crate::logs::{LogTail, TailQuery, tail_response};
 use crate::{AdminError, AdminEvent};
 use axum::Router;
@@ -86,7 +90,27 @@ impl LogLimiter {
     }
 }
 
+/// What a listener offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Surface {
+    /// The whole admin API.
+    Admin,
+    /// `/health` and `/metrics` only ([`spawn_metrics`]).
+    Metrics,
+}
+
+impl Surface {
+    /// The name of the listener's thread.
+    const fn thread_name(self) -> &'static str {
+        match self {
+            Self::Admin => "ro-admin",
+            Self::Metrics => "ro-metrics-api",
+        }
+    }
+}
+
 struct AppState {
+    surface: Surface,
     cfg: AdminConfig,
     registry: CommandRegistry,
     events: broadcast::Sender<AdminEvent>,
@@ -253,7 +277,48 @@ pub fn spawn_admin_with_limits(
     limits: AdminLimits,
 ) -> Result<AdminHandle, AdminError> {
     validate_exposure(&cfg)?;
+    start(
+        Surface::Admin,
+        cfg,
+        registry,
+        events,
+        metrics,
+        log_tail,
+        limits,
+    )
+}
 
+/// Starts the read-only listener of the monitoring: `GET /health` and `GET /metrics`, nothing else, and
+/// neither without the token. It holds no command, so its token can run none.
+///
+/// # Errors
+/// [`AdminError::UnsafeMetrics`] for an address outside loopback or a blank token; the bind and runtime
+/// errors of [`spawn_admin_with_limits`].
+pub fn spawn_metrics(
+    cfg: MetricsConfig,
+    metrics: PrometheusHandle,
+) -> Result<AdminHandle, AdminError> {
+    let (events, _) = broadcast::channel(1);
+    start(
+        Surface::Metrics,
+        cfg.guarded()?,
+        CommandRegistry::new(),
+        events,
+        metrics,
+        None,
+        AdminLimits::default(),
+    )
+}
+
+fn start(
+    surface: Surface,
+    cfg: AdminConfig,
+    registry: CommandRegistry,
+    events: broadcast::Sender<AdminEvent>,
+    metrics: PrometheusHandle,
+    log_tail: Option<Arc<dyn LogTail>>,
+    limits: AdminLimits,
+) -> Result<AdminHandle, AdminError> {
     let bind = cfg.bind;
     let listener = std::net::TcpListener::bind(bind)
         .map_err(|source| AdminError::Bind { addr: bind, source })?;
@@ -273,6 +338,7 @@ pub fn spawn_admin_with_limits(
     let (stop_tx, stop_rx) = watch::channel(false);
     let (done_tx, done_rx) = oneshot::channel();
     let state = Arc::new(AppState {
+        surface,
         cfg,
         registry,
         events,
@@ -290,7 +356,7 @@ pub fn spawn_admin_with_limits(
     });
 
     let thread = std::thread::Builder::new()
-        .name("ro-admin".to_owned())
+        .name(surface.thread_name().to_owned())
         .spawn(move || {
             if let Some(rt) = rt_guard.0.take() {
                 rt.block_on(serve(listener, state));
@@ -301,7 +367,10 @@ pub fn spawn_admin_with_limits(
         })
         .map_err(AdminError::Runtime)?;
 
-    tracing::info!(addr = %local_addr, "admin API listening");
+    match surface {
+        Surface::Admin => tracing::info!(addr = %local_addr, "admin API listening"),
+        Surface::Metrics => tracing::info!(addr = %local_addr, "metrics listening (read-only)"),
+    }
     Ok(AdminHandle {
         local_addr,
         stop: stop_tx,
@@ -547,16 +616,21 @@ async fn serve_connection<S>(
 }
 
 fn router(state: Arc<AppState>) -> Router {
-    Router::new()
+    let readable = Router::new()
         .route("/health", get(health))
-        .route("/metrics", get(metrics_text))
-        .route("/sessions", get(sessions_view))
-        .route("/world/instances", get(instances_view))
-        .route("/game-servers", get(game_servers_view))
-        .route("/cmd/players", get(players_view))
-        .route("/logs/tail", get(logs_tail))
-        .route("/events", get(events_ws))
-        .route("/cmd/{name}", post(run_command))
+        .route("/metrics", get(metrics_text));
+    let routes = match state.surface {
+        Surface::Metrics => readable,
+        Surface::Admin => readable
+            .route("/sessions", get(sessions_view))
+            .route("/world/instances", get(instances_view))
+            .route("/game-servers", get(game_servers_view))
+            .route("/cmd/players", get(players_view))
+            .route("/logs/tail", get(logs_tail))
+            .route("/events", get(events_ws))
+            .route("/cmd/{name}", post(run_command)),
+    };
+    routes
         .layer(middleware::from_fn_with_state(Arc::clone(&state), guard))
         .with_state(state)
 }
@@ -568,7 +642,11 @@ async fn guard(
     request: Request,
     next: Next,
 ) -> Response {
-    match check_request(
+    let check = match state.surface {
+        Surface::Admin => check_request,
+        Surface::Metrics => check_metrics_request,
+    };
+    match check(
         peer.ip(),
         request.headers(),
         request.uri().authority().map(|a| a.as_str()),
@@ -591,7 +669,7 @@ async fn health() -> Json<Value> {
 async fn metrics_text(State(state): State<Arc<AppState>>) -> Response {
     (
         [(header::CONTENT_TYPE, "text/plain; version=0.0.4")],
-        state.metrics.render(),
+        without_ended_instances(state.metrics.render()),
     )
         .into_response()
 }
@@ -983,6 +1061,7 @@ mod tests {
         std::mem::forget(stop_tx);
         let limits = AdminLimits::default();
         Arc::new(AppState {
+            surface: Surface::Admin,
             cfg: AdminConfig {
                 bind: "0.0.0.0:0".parse().unwrap(),
                 token: Some("tok".to_owned()),

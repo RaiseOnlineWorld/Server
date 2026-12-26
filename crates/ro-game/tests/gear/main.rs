@@ -68,8 +68,12 @@ impl Setup {
     fn new() -> Self {
         Self {
             class: PlayerClass::Paladin,
+            // The client's `COEFFICIENT` row of class 112 (P4-C39): the weapon factors as the table holds them.
             coefficient: ClassCoefficient {
+                sword: 0.000_25,
                 club: 0.000_25,
+                pole: 0.000_1,
+                staff: 0.000_15,
                 defense_factor: 1.0,
                 hit_rate: 0.015,
                 evasion_rate: 0.015,

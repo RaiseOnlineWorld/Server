@@ -54,7 +54,7 @@ use std::fmt;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{Cond, Dir, ImplState, IntTy, Meta, Status};
+use super::{Cond, Dir, ImplState, IntTy, Meta, NeverSentMark, RefusalMark, Status};
 
 /// A TCP opcode with all its messages. Key: `id`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -101,6 +101,13 @@ pub struct TcpMessage {
     /// matrix (`implementation-matrix.toml`).
     #[serde(rename = "impl", default, skip_serializing_if = "Option::is_none")]
     pub impl_state: Option<ImplState>,
+    /// The client may send it and the server refuses it on purpose (K219 (7)); the record is
+    /// `implemented` then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refusal: Option<RefusalMark>,
+    /// The server could send it and never does, on purpose; the record is `implemented` then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub never_sent: Option<NeverSentMark>,
     /// Provenance.
     #[serde(flatten)]
     pub meta: Meta,

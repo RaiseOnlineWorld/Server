@@ -27,6 +27,9 @@
 //! | `POST /cmd/premium_complete` | `<character> <hours>` | Phase 4: `Premium`: the three premiums of a "Complete" (Farm, XP, Battle) |
 //! | `POST /cmd/premium_switch` | `<character> <kind>` | Phase 4: `Premium`: the owned premium becomes the active one, without the player's cooldown |
 //! | `POST /cmd/premium_remove` | `<character> <kind>` | Phase 4: `Premium`: the premium is taken away |
+//! | `POST /cmd/captcha` | `<character> <kind>` | Phase 8: the player has two minutes to solve a captcha (kind 1 to 5, 3 also stops upgrades), else the session ends; refused while the ROW Assistant runs |
+//! | `POST /cmd/cheat_move` | `<character> <fly\|ghost\|walk>` | Phase 8: the engine's cheat move (`ClientCheatFly`, `ClientCheatGhost`, `ClientCheatWalk`) on the own pawn of a full GM, by the authority its instance holds at the call (K240 (5)); anybody else is refused |
+//! | `POST /cmd/debug_call` | `<character> <call 1-9> <repeat 1-10> [parameters]` | development only, and only with `admin.debug_calls` on (K278): sends one of the calls no recording shows to the own client of a full GM, `repeat` times (the calls are unreliable); calls 2 and 3 (no call of the 17.0.0 client) and 4 and 9 (engine debug calls, no-ops in Shipping) are refused with that reason |
 //! | `POST /cmd/reloadlua` | | Phase 5: the quest scripts are read again and checked; every instance takes them over at the start of one of its next ticks. A broken file is named with its line, and nothing changes ([`crate::quest_scripts`]) |
 //!
 //! The event commands stand in [`events`], those of the rankings and the king's titles in [`ranking`], and the
@@ -37,7 +40,7 @@
 //! development, and their handlers refuse again in production at call time. Every call writes one
 //! `admin:` audit line: done, refused, not confirmed, or cut off at the admin API's time limit.
 //!
-//! **The GM panel's other-instance calls** go to the task of [`spawn_gm_forward`], which carries
+//! **The GM panel's other-instance calls** go to the task of [`crate::gm_panel`], which carries
 //! them out by the same path ([`ro_game::gm::execute_call`]) and writes one audit line with the
 //! call's arguments.
 
@@ -47,27 +50,27 @@ mod parse;
 pub mod ranking;
 
 pub use parse::{
-    parse_channel, parse_class, parse_give_item, parse_gold, parse_inspect, parse_inventory,
-    parse_kick, parse_kill, parse_level, parse_notice, parse_players, parse_premium_complete,
-    parse_premium_give, parse_premium_remove, parse_premium_switch, parse_spawn,
-    parse_speed_limit_override, parse_summon, parse_teleport,
+    parse_captcha, parse_channel, parse_cheat_move, parse_class, parse_debug_call, parse_give_item,
+    parse_gold, parse_inspect, parse_inventory, parse_kick, parse_kill, parse_level, parse_notice,
+    parse_players, parse_premium_complete, parse_premium_give, parse_premium_remove,
+    parse_premium_switch, parse_spawn, parse_speed_limit_override, parse_summon, parse_teleport,
 };
 
 use crate::logging::subsystem;
 use ro_admin::{AdminError, CommandHandler, CommandRegistry, View};
 use ro_db::AccountAuthority;
 pub use ro_game::gm::MAX_NOTICE_CHARS;
-use ro_game::gm::{GmCommand, GmContext, GmError, GmForward, GmOutcome, execute, execute_call};
+use ro_game::gm::{GmAudit, GmCommand, GmContext, GmError, GmOutcome, execute};
 use ro_game::world::PeerCharacter;
 use ro_protocol::enums::AuthorityTypes as Authority;
 use serde_json::{Value, json};
 use std::net::SocketAddr;
 use std::sync::Arc;
-use tokio::sync::mpsc;
 
 /// The routes only a development server has (R-SEC-2): `summon` (T29-3: E2E sessions put two
 /// characters together) and `speed_limit_override` (Task 32's live correction check).
-pub const DEVELOPMENT_ROUTES: [&str; 2] = ["summon", "speed_limit_override"];
+/// `debug_call` (K278) is registered only when `admin.debug_calls` turns it on as well.
+pub const DEVELOPMENT_ROUTES: [&str; 3] = ["summon", "speed_limit_override", "debug_call"];
 
 /// The Phase 3 routes (plan Task 32) and their parsers: every one is a GM command of
 /// [`ro_game::gm::GmCommand`], carried out by the same path as the GM panel's calls.
@@ -89,10 +92,6 @@ pub const PHASE4_ROUTES: [(&str, Parser); 4] = [
     ("premium_switch", parse_premium_switch),
     ("premium_remove", parse_premium_remove),
 ];
-
-/// How many forwarded GM panel calls may wait for World at once; a fuller queue drops the call
-/// (logged by the instance).
-pub const GM_FORWARD_QUEUE: usize = 64;
 
 /// Registers the GM commands when the admin API listens on loopback; the development-only ones
 /// only for a development server (`gm.development`). Returns whether they were registered.
@@ -116,10 +115,12 @@ where
     registry.register("notice", gm_handler(gm, "notice", parse_notice))?;
     registry.register("kick", gm_handler(gm, "kick", parse_kick))?;
     registry.register("channel", gm_handler(gm, "channel", parse_channel))?;
-    registry.register("authority", authority_handler(accounts))?;
+    registry.register("authority", authority_handler(gm, accounts))?;
     for (name, parse) in PHASE3_ROUTES.into_iter().chain(PHASE4_ROUTES) {
         registry.register(name, gm_handler(gm, name, parse))?;
     }
+    registry.register("captcha", gm_handler(gm, "captcha", parse_captcha))?;
+    registry.register("cheat_move", gm_handler(gm, "cheat_move", parse_cheat_move))?;
     if gm.development {
         registry.register("summon", gm_handler(gm, "summon", parse_summon))?;
         registry.register(
@@ -130,39 +131,24 @@ where
     Ok(true)
 }
 
-/// Starts the task that carries out the GM panel's calls whose target is not in the GM's
-/// instance; returns where the instances send them.
-pub fn spawn_gm_forward(gm: GmContext) -> mpsc::Sender<GmForward> {
-    let (tx, mut rx) = mpsc::channel::<GmForward>(GM_FORWARD_QUEUE);
-    tokio::spawn(async move {
-        while let Some(forward) = rx.recv().await {
-            let gm_character = forward.gm.0;
-            let rpc = forward.call.rpc();
-            // Ids, kinds and counts only: never the name the GM typed, a notice's text or a player's
-            // items (review m-1, K125, R-SEC-1); `ro-game` logs the resolved target's id.
-            match execute_call(&gm, forward).await {
-                Ok(outcome) => {
-                    let (outcome, count) = outcome.summary();
-                    tracing::info!(
-                        target: subsystem::ADMIN,
-                        gm_character_id = gm_character,
-                        rpc,
-                        outcome,
-                        count,
-                        "GM panel call carried out"
-                    );
-                }
-                Err(why) => tracing::info!(
-                    target: subsystem::ADMIN,
-                    gm_character_id = gm_character,
-                    rpc,
-                    refused = why.kind(),
-                    "GM panel call refused"
-                ),
-            }
-        }
-    });
-    tx
+/// Registers `debug_call` (K278) when the admin API listens on loopback, the server is a development
+/// one and the setting `admin.debug_calls` (off by default) is on. Returns whether it was registered.
+/// Its handler refuses again in production at call time, and the instance sends only to a full GM's
+/// own client (K240 (5)).
+///
+/// # Errors
+/// A name that is already registered.
+pub fn register_debug_call(
+    registry: &mut CommandRegistry,
+    gm: &GmContext,
+    enabled: bool,
+    admin_bind: SocketAddr,
+) -> Result<bool, AdminError> {
+    if !enabled || !gm.development || !admin_bind.ip().to_canonical().is_loopback() {
+        return Ok(false);
+    }
+    registry.register("debug_call", gm_handler(gm, "debug_call", parse_debug_call))?;
+    Ok(true)
 }
 
 /// The parser of a route's arguments: the GM command, or the usage text.
@@ -181,7 +167,7 @@ pub fn gm_handler(gm: &GmContext, name: &'static str, parse: Parser) -> CommandH
                 Err(GmError::DevelopmentOnly.to_string())
             } else {
                 match parse(&args) {
-                    Ok(command) => execute(&gm, command)
+                    Ok(command) => carried_out(&gm, name, &args, command)
                         .await
                         .map(|o| outcome_json(&o))
                         .map_err(|e: GmError| e.to_string()),
@@ -194,16 +180,61 @@ pub fn gm_handler(gm: &GmContext, name: &'static str, parse: Parser) -> CommandH
     })
 }
 
-/// The handler of `authority <login> <value>` ([`set_authority`]) with its audit line.
-pub fn authority_handler<A>(accounts: Arc<A>) -> CommandHandler
+/// Carries `command` out and, when it changed a player, notes it in the player's history (Phase 8 Task 21).
+async fn carried_out(
+    gm: &GmContext,
+    name: &'static str,
+    args: &[String],
+    command: GmCommand,
+) -> Result<GmOutcome, GmError> {
+    let reads = matches!(
+        command,
+        GmCommand::Players
+            | GmCommand::UserInfo { .. }
+            | GmCommand::InspectTarget { .. }
+            | GmCommand::UserInventory { .. }
+            | GmCommand::Notice { .. }
+    );
+    let whom = match command.target() {
+        // Asked before: whoever is disconnected cannot be found afterwards.
+        Some(character) if !reads => gm.world.playing_character(character).await?,
+        _ => None,
+    };
+    let outcome = execute(gm, command).await;
+    if let Some(player) = whom {
+        let (numbers, _) = audit_arguments(name, args);
+        let result = match &outcome {
+            Ok(_) => "done",
+            Err(why) => why.kind(),
+        };
+        let what = format!("admin {name} {numbers}");
+        let target = Some((player.account, player.character));
+        gm.note(GmAudit::new(None, target, what.trim_end(), result))
+            .await;
+    }
+    outcome
+}
+
+/// The handler of `authority <login> <value>` ([`set_authority`]) with its audit line. The account's session
+/// ends with it: a session remembers the authority it began with, and one that was taken away must not go on.
+pub fn authority_handler<A>(gm: &GmContext, accounts: Arc<A>) -> CommandHandler
 where
     A: AccountAuthority + 'static,
 {
+    let gm = gm.clone();
     Arc::new(move |args| {
-        let accounts = Arc::clone(&accounts);
+        let (gm, accounts) = (gm.clone(), Arc::clone(&accounts));
         Box::pin(async move {
             let audit = AuditLine::new("authority", &args);
             let outcome = set_authority(accounts.as_ref(), &args).await;
+            if let Ok(answer) = &outcome
+                && let Some(id) = answer.get("account_id").and_then(Value::as_i64)
+            {
+                let account = ro_util::AccountId(id);
+                if let Err(error) = gm.world.end_account(account).await {
+                    tracing::error!(target: subsystem::ADMIN, account_id = id, %error, "the session of a changed account is not ended");
+                }
+            }
             audit.write(&outcome);
             outcome
         })
@@ -375,6 +406,7 @@ pub fn outcome_json(outcome: &GmOutcome) -> Value {
         GmOutcome::Accepted => json!({ "accepted": true, "completed": false }),
         GmOutcome::NoticeSent { players } => json!({ "players": players }),
         GmOutcome::UserInfo(player) => player_json(player),
+        GmOutcome::Text(text) => json!({ "text": text }),
         GmOutcome::Spawned { count } => json!({ "spawned": count }),
         GmOutcome::Inspected(report) => json!({
             "name": report.name,

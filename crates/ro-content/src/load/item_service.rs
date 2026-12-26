@@ -111,6 +111,9 @@ async fn read_recoveries(conn: &mut PgConnection) -> Result<Vec<ItemRecovery>, C
             recovered: ItemId(row.recovered_item_id),
             recovered_flag: enum_value(TABLE, "recovered_item_flag", row.recovered_item_flag)?,
             price: Gold(i64::from(row.gold_cost)),
+            // `NeedPremiumForExchange` is stored by no asset of the build: the class default false
+            // (`docs/data/tables/item_recovery.md` 2a).
+            needs_premium: false,
         })
     })
     .collect()

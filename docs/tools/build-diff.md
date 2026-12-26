@@ -80,19 +80,17 @@ Check: `ro-uexport` selftest ended with 0; `ro-ramtables compare` of the two dum
 
 ### 4. Catalog layer of the new client
 
-The numbers of calls and fields are written by the import of the prototype's analysis, which reads the type list.
+The layer of 17.0.0 (`catalog/builds/2026-12-17/`) was made this way. The type list of step 2 is the only input for the call numbers; the prototype's scripts are not needed for them any more.
 
-- [ ] Run the prototype's scripts on the new type list (`build_class_net_field_tables.py`, `build_replayout_cmd_tables.py`, `resolve_rpc_param_types_live.py`, `build_c2s_rpc_registry.js`, `build_rpc_value_matrix.js`, `build_handle_value_matrix.py`). Several name the old dump file in their first lines; change it there.
-- [ ] Never let the import write into `catalog/`: it would overwrite what was corrected by hand since. Write into a copy, once from the old and once from the new analysis, so that like is compared with like:
+- [ ] **Class net caches.** `python tools/build-layer/make_cache.py <new dump>.jsonl tools/build-layer/cache-<new>.json` cuts the cache of each class of its list (`CLASSES`) from the type list by the engine's rule: base class first, in a class the replicated properties in declaration order, then the net functions by name. `--check` compares an existing cache with a dump; `cache-2026-12-04.json` checks the rule against the old build.
+- [ ] **What a recording shows.** `tools/build-layer/<new>.toml` names the build, each class with the calls a recording of the new client shows (name, index, why), `cache` for a class that has the cache of another, and `no_cache` for records that belong to no replicated actor.
+- [ ] **Call numbers.** `python tools/build-layer/derive_rpcs.py tools/build-layer/<new>.toml` writes `catalog/builds/<new>/udp/rpcs.toml`, which is never edited by hand. It stops when a recorded index differs from the cache, names the calls of the cache that have no record (new calls: they get their record in the base) and leaves the records the build lost without an index. `--check` compares the file with what the input gives.
+- [ ] **Wire forms.** `python tools/build-layer/compare_layouts.py <old dump> <new dump>` prints the parameters of the net functions and the replicated properties, with their structs and enum widths, that differ. Each difference goes into the catalog by hand.
+- [ ] **The rest by hand**, from the old layer: `udp/classes.toml` (checksums, handles, `net_field_count`), `udp/facts.toml`, `udp/packet.toml`, `tcp/frame_types.toml`, `http/facts.toml`. A value copied from the old layer is not `verified` for the new client (spec §18.4): mark it `guessed` until a recording or the client's files prove it. The test `the_new_layer_is_the_class_net_cache_of_the_dump` (`build_layers`) holds `net_field_count` and every call number to the cache. No tool derives checksums or handles: they come from recordings and from the computation in [build-17-report.md](../phase-4/build-17-report.md).
 
-```
-cargo run -p ro-codegen -- import-legacy enums --dump <dump> --out tmp/patch/<build>/catalog/enums
-cargo run -p ro-codegen -- import-legacy udp ... --enums tmp/patch/<build>/catalog/enums --out tmp/patch/<build>/catalog/udp --build-out tmp/patch/<build>/catalog/builds/<build>/udp
-cargo run -p ro-codegen -- import-legacy rpc ... (the same three directories)
-cargo run --release -p ro-build-diff -- --from <old> --to <new> --from-catalog tmp/patch/<old>/catalog --to-catalog tmp/patch/<new>/catalog
-```
+The legacy import (`ro-codegen import-legacy`) is no longer part of this step. Three scripts of the prototype that feed it still name the type list of 2026-12-04 in their first lines (`build_class_net_field_tables.py`, `resolve_rpc_param_types_live.py`, `build_rpc_value_matrix.js`; they live in `C:\riseonlinepoc`, outside this repository). Whoever runs it again changes them there and lets it write into a copy under `tmp/patch/<build>/catalog`, never into `catalog/`, which was corrected by hand since.
 
-- [ ] Take the differences over by hand: numbers and checksums into `catalog/builds/<new>/`, new fields into the base. A build layer takes away what its build does not have:
+**What a layer can say.** The base holds what the builds share; a layer says how its build differs. The server's source compiles for every build (K248), so a field or call the code names stays in the base, and the layer of a build without it takes it away:
 
 ```toml
 # catalog/builds/<old>/udp/rpcs.toml: the older client does not have the new parameter
@@ -104,8 +102,14 @@ status = "verified"
 params = [{ name = "NewParameter", removed = true }]
 ```
 
-  So the base holds everything any build has. `removed = true` works for whole records (a message, a class, an RPC) and for entries of their lists (a field, a parameter, an enum value). A layer still cannot add an entry or change the order of entries.
-- [ ] A value copied from the old layer is not `verified` for the new client (spec §18.4). Mark it `guessed` until it is proven.
+| In a layer | Meaning |
+|---|---|
+| `removed = true` | the build does not have the record (a message, a class, an RPC) or the entry of a list (a field, a parameter, an enum value); nothing is generated for it |
+| `absent = true` | a TCP field or replicated property stays in the generated struct, but the build neither sends nor reads it |
+| `added = true` | the build has a record or an entry the base does not have; it is written complete, as in the base. An entry comes last in its list; without its own `status` it takes that of the layer record. Adding what the base has is a duplicate |
+| `after = "<key>"`, `before = "<key>"` | an entry of a list stands directly behind or before the entry with that key in this build: an added one, or one of the base, which is moved. The places are taken in the order the layer lists its entries. Records have no order |
+
+What a layer adds, the other builds' generated code lacks, so `both_builds_generate_the_same_names` (`build_layers`) fails when the code could name it. A layer still cannot remove a single value of a record.
 
 Check: `cargo run -p ro-codegen -- validate --build <new>` shows 0 errors.
 
@@ -166,6 +170,7 @@ Way back: stop, restore the backup, start the old program. A database with the n
 | G-K36-04, -05 | answered: every snapshot file comes from our own tools |
 | G-K36-06 | the exports lie only in `tmp/`: keep a copy |
 | G-K36-07 | answered: `removed = true` in a layer, and this tool |
+| G-P8-52 | answered: a layer adds and places entries (step 4), and `tools/build-layer` writes the call numbers of a layer from the type list. Still by hand: checksums and handles |
 | G-K36-08 | three undecoded blocks of the old scanner are no longer in a snapshot; no tool reads them |
 | G-K36-09 | if the patch brings Kurian data, open the race as decided in K45 |
 | G-K36-10 | the first new dump shows whether the dumps of 2026-12-03 and the build 2026-12-04 hold the same data |

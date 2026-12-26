@@ -70,7 +70,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:Abort",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -78,7 +78,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:ActorChannelFailure",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -94,7 +94,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:CloseReason",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Stub,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -102,7 +102,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:DebugText",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -118,7 +118,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:EncryptionAck",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -126,7 +126,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:Failure",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Stub,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -158,7 +158,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:JoinSplit",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: true,
         unvetted: false,
@@ -182,7 +182,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:NetPing",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -198,7 +198,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:PCSwap",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -206,7 +206,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:SecurityViolation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Stub,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -214,7 +214,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "nmt:Skip",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -262,7 +262,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:CharacterHelperComponent_C.StartHelperClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -278,7 +278,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:CharacterHelperComponent_C.TownForce",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -303,7 +303,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:MMOOnlineBeaconClientServer.ClientGetUserInfo",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
@@ -311,7 +311,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:MMOOnlineBeaconClientServer.ClientGetUserInfoFailed",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
@@ -319,14 +319,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.AntiCheatMessageToClient",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.AntiCheatMessageToServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -342,7 +342,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.B9C2B9E",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -350,7 +350,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.BeginClientSetSpectatorCamera",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -358,7 +358,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientAckTimeDilation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -374,7 +374,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientAddTextureStreamingLoc",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -382,7 +382,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientCancelPendingMapChange",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -398,7 +398,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientClearCameraLensEffects",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -406,7 +406,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientCommitMapChange",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -422,7 +422,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientEndOnlineSession",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -430,7 +430,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientFlushLevelStreaming",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -438,7 +438,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientForceGarbageCollection",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -446,7 +446,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientForceUpgradeCaptcha",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -462,7 +462,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientGotoState",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -470,7 +470,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientIgnoreLookInput",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -478,7 +478,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientIgnoreMoveInput",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -494,7 +494,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientMutePlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -502,7 +502,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientPlayForceFeedback_Internal",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -510,7 +510,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientPlaySound",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -518,7 +518,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientPlaySoundAtLocation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -526,7 +526,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientPrepareMapChange",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -534,7 +534,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientPrestreamTextures",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -551,14 +551,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientReceiveMacroReporting",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientRepObjRef",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -566,7 +566,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientReset",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -598,7 +598,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientSetBlockOnAsyncLoading",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -606,7 +606,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientSetCameraFade",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -622,7 +622,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientSetCinematicMode",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -630,7 +630,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientSetForceMipLevelsToBeResident",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -646,7 +646,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientSetLocation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -662,7 +662,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientSetSpectatorWaiting",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -678,7 +678,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientSetupNetworkPhysicsTimestamp",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -686,7 +686,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientSpawnCameraLensEffect",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -694,7 +694,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientSpawnGenericCameraLensEffect",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -702,7 +702,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientStartCameraShake",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -710,7 +710,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientStartOnlineSession",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -718,7 +718,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientStopCameraShake",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -726,7 +726,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientStopForceFeedback",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -742,7 +742,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientTravelInternal",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -750,7 +750,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientUnmutePlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -758,7 +758,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientUnmutePlayers",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -774,7 +774,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientUpdateLevelStreamingStatus",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -782,7 +782,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClientUpdateMultipleLevelsStreamingStatus",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -846,7 +846,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Client_ForceCaptchaReason",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -854,7 +854,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Client_GetPlayerEquipmentInformation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -862,7 +862,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Client_GetPlayerEquipmentInformationError",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -926,7 +926,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Client_StatusChangePlayerEquipmentEnabled",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1023,7 +1023,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClinetOpenServerRemovePlayer",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
@@ -1031,7 +1031,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClinetOpenServerState",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
@@ -1054,7 +1054,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClinetSendDeleteNft",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1070,7 +1070,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClinetSendNft",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1087,14 +1087,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ClinetTravelZone",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: true,
         unvetted: false,
         others: true,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.CreateNftCharter",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: true,
         unvetted: false,
@@ -1102,7 +1102,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.E106F975E",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1118,7 +1118,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ItemBoxRec",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1126,7 +1126,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.JailEscape",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1134,7 +1134,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.NativeServerNftEquip",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1142,7 +1142,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.NativeServerNftUnEquip",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1150,7 +1150,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.NativeServerNftUnEquipBySlot",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1166,7 +1166,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.OnClientRandomMacroCaptcha",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1174,7 +1174,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.OnServerStartedVisualLogger",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1206,7 +1206,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerBlockPlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1214,7 +1214,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerCamera",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1222,7 +1222,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerCaptchaSystemLog",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1238,7 +1238,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerCheckClientPossession",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1294,7 +1294,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerExecRPC",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1318,7 +1318,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerMutePlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1326,7 +1326,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerNotifyLoadedWorld",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1334,7 +1334,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerOpenSystemRemovePlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1342,7 +1342,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerPause",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1350,7 +1350,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerPlayerAnFx",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1382,7 +1382,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerPremiumReloadShop",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: true,
         unvetted: false,
@@ -1390,7 +1390,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerRMC",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1398,7 +1398,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerRandomMacroCaptcha",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1414,7 +1414,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerReportingPlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1422,7 +1422,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerRestartPlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1430,7 +1430,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerSendLatestAsyncPhysicsTimestamp",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1438,7 +1438,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerSendPing",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1454,7 +1454,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerSetSpectatorLocation",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1462,7 +1462,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerSetSpectatorWaiting",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1478,7 +1478,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerToggleAILogging",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1486,7 +1486,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerUnblockPlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1494,7 +1494,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerUnmutePlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1502,7 +1502,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerUpdateCamera",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1510,7 +1510,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerUpdateContainerVisibility",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1542,7 +1542,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerViewNextPlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1550,7 +1550,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerViewPrevPlayer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1558,7 +1558,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerViewSelf",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1638,7 +1638,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Server_GetPlayerEquipmentInformation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1646,7 +1646,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Server_GetPlayerEquipmentInformationByName",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1694,7 +1694,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Server_ResponseCpt",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1710,7 +1710,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Server_SetMyMacAddressAndHardwareID",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1718,7 +1718,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Server_SetNFTBonus",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1734,7 +1734,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Server_StatusChangePlayerEquipmentEnabled",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1766,7 +1766,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.SetClientType",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -1902,7 +1902,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerState_C.ClinetClanMessagePM",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -1966,7 +1966,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerState_C.ClinetSendSeekingPartyStatusUpdate",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2279,7 +2279,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.BankaToBankaMoveClinet",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -2382,7 +2382,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientAckGoodMove",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -2390,7 +2390,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientAdjustPosition",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -2398,7 +2398,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientAdjustRootMotionPosition",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -2406,7 +2406,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientAdjustRootMotionSourcePosition",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -2415,14 +2415,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientBankaToInventory",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientCheatFly",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -2430,7 +2430,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientCheatGhost",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -2438,7 +2438,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientCheatWalk",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -2463,14 +2463,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientGetTargetPlayer",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientMoveResponsePacked",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -2511,7 +2511,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientRandomMacroCaptcha",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -2559,14 +2559,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientSpyMod",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientVeryShortAdjustPosition",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -2575,7 +2575,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientZblock",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -2719,7 +2719,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_SetAreaMaxHPBonusResult",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -2799,7 +2799,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClinetDeatNotice",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
@@ -2982,7 +2982,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.DebugDrawCinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3158,7 +3158,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.LootItemSpecial",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3175,7 +3175,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.MoveInventoryStackClinet",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -3247,7 +3247,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Multi_PlayMontage",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -3255,14 +3255,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Multi_PlaySound",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.MulticastResetLocation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3374,7 +3374,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.PlayerMultiSetRotation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3382,7 +3382,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.PlayerServerSetRotation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3470,7 +3470,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.RobBagExpansionSlots",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3478,7 +3478,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.RootMotionDebugClientPrintOnScreen",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3583,7 +3583,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.SendMyInfo",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -3623,7 +3623,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.SendSkillPoint",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -3750,7 +3750,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerMove",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3758,7 +3758,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerMoveDual",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3766,7 +3766,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerMoveDualHybridRootMotion",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3774,7 +3774,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerMoveDualNoBase",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3782,7 +3782,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerMoveNoBase",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3790,7 +3790,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerMoveOld",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3798,7 +3798,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerMovePacked",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -3862,7 +3862,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerSetRotation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4070,7 +4070,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_SetAreaMaxHPBonus",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4150,7 +4150,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.SkillRangeDebugClient",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4166,7 +4166,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.TeleportFinishServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4174,7 +4174,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.TeleportTest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4182,7 +4182,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.TestRandomizeQuestPool",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4214,7 +4214,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.TryToLootBoxSpecialbox",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4279,7 +4279,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.UpdateInventoryBanka",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -4318,7 +4318,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ahmedtest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4326,7 +4326,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.bpf__MultiCast__pf",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4334,7 +4334,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.bpf__RunOnServer__pf",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4342,7 +4342,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.bpf__runOnOwnerClinet__pf",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4351,14 +4351,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.multiCastRunMontage",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.multiCastSetMovementMode",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4382,7 +4382,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.serverRunMontage",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4390,7 +4390,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.serverSetMovementMode",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4406,7 +4406,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.AddDeleteItemLogCPP",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4414,7 +4414,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.AllPointChangeClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4422,7 +4422,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.AllSkillPointChangeClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4430,7 +4430,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.AllSkillPointPreset",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4438,7 +4438,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.AllStatPointPreset",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4446,7 +4446,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.AuctionHouse_Buy_Items",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4454,7 +4454,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.AuctionHouse_Give_Items",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4462,7 +4462,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.AuctionHouse_Remove_BuyPazar_Items",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4470,7 +4470,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.AuctionHouse_Remove_Items",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4478,7 +4478,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.BankaGoldIslemClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4486,7 +4486,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.BankaGoldIslemServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4494,7 +4494,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ChangeAbilty",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4502,7 +4502,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ChangeCapeSkinBonusType",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4510,7 +4510,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ChangeExpClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4518,7 +4518,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ChangeGoldClinetSend",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4526,7 +4526,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ChangePlayerClass",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4534,7 +4534,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ChangePlayerHelper",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4542,7 +4542,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ChangePlayerLevelMulticast",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4550,7 +4550,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ChangePlayerLvlClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4558,7 +4558,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ChangePlayerLvlMultiCast",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4566,7 +4566,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClassChangeClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4574,7 +4574,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientAckGoodMove",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4582,7 +4582,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientAdjustPosition",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4590,7 +4590,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientAdjustRootMotionPosition",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4598,7 +4598,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientAdjustRootMotionSourcePosition",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4606,7 +4606,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientBankaToInventory",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4614,7 +4614,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientCheatFly",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4622,7 +4622,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientCheatGhost",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4630,7 +4630,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientCheatWalk",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4638,7 +4638,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientMoveResponsePacked",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4646,7 +4646,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientNativeNewOfflineShopItem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4654,7 +4654,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientNativeOfflineShopInventorty",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4662,7 +4662,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientReceiveAuctionMyOrders",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4670,7 +4670,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientReceiveLoot",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4678,7 +4678,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientRefreshAuctionHouse",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4686,7 +4686,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientSpyMod",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4694,7 +4694,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientVeryShortAdjustPosition",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4702,7 +4702,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClientZblock",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4710,7 +4710,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_ClanCapeSkinUpdate",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -4718,7 +4718,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_ClanGradeUpdate",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4726,7 +4726,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_CraftingProcessSpeedChange",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4734,7 +4734,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_GateTeleportCostError",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4742,7 +4742,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_GiveResultEventCompeteMatchReward",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4750,7 +4750,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_JewelryUpgradeResult",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4758,7 +4758,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_ResetPointCallback",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4766,7 +4766,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_RewindableUpgradeResult",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4774,7 +4774,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_SetAreaMaxHPBonusResult",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4782,7 +4782,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_SkillPointPresetResult",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4790,7 +4790,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_TeleportBlockStatusRep",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4798,7 +4798,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_UpdateClanBonusses",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4806,7 +4806,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_UpdatePunishment",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4814,7 +4814,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Client_UpdateSkillCooldownReduceOrAdd",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4822,7 +4822,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClinetBagProcess",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4830,7 +4830,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClinetNativeDeatNotice",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4838,7 +4838,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClinetPazarSatinAlNativeFailed",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4846,7 +4846,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClinetPazarSatinAlNativeSuccesItem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4854,7 +4854,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClinetPlayerClanDoneteNP",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4862,7 +4862,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClinetTradeItemSuccesOwner",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4870,7 +4870,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClinetTradeItemSuccesTarget",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4878,7 +4878,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ClinetUpdateAngerGauge",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4894,7 +4894,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.DebugDrawCinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4902,7 +4902,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ExchangeAgreeTradeClinetSend",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4910,7 +4910,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ExchangeCancelClinetSend",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4918,7 +4918,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ExchangeDecideClinetSend",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -4998,7 +4998,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.MulticatNewGmMode",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5006,7 +5006,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.PlayerMultiSetRotation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5014,7 +5014,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.PlayerServerSetRotation",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5022,7 +5022,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.PointChangeClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5030,7 +5030,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.PointChangeServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5038,7 +5038,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.PvpWaitingUI",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5046,7 +5046,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ReadyActivateClinetSend",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5054,7 +5054,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ReadyDecideClinetSend",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5062,7 +5062,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.RobBagExpansionSlots",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5070,7 +5070,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.RootMotionDebugClientPrintOnScreen",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5078,7 +5078,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClientActionPointsChange",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5086,7 +5086,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetBankaIslem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5094,7 +5094,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetCollectionRacePlusAcceptResult",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5102,7 +5102,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetCollectionRacePlusCompleteResult",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5110,7 +5110,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetCollectionRacePlusPartyCountChange",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5118,7 +5118,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetLoyaltyChange",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5126,7 +5126,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetUpdateCollectionRacePlusAll",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5134,7 +5134,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetUpdateCollectionRacePlusFish",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5142,7 +5142,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetUpdateCollectionRacePlusGather",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5150,7 +5150,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetUpdateCollectionRacePlusTask",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5158,7 +5158,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendClinetUpdateQuestTask",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5166,7 +5166,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendMyInfo",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5174,7 +5174,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SendSkillPoint",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5182,7 +5182,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerBagProcess",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5190,7 +5190,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerBankaIslem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5198,7 +5198,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerBuyPazarKurNative",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5222,7 +5222,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerGetAuctionMyOrders",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5230,7 +5230,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerGetOfflineInventorySlotItem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5238,7 +5238,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerGetofflineinventory",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5246,7 +5246,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerMove",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5254,7 +5254,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerMoveDual",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5262,7 +5262,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerMoveDualHybridRootMotion",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5270,7 +5270,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerMoveDualNoBase",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5278,7 +5278,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerMoveNoBase",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5286,7 +5286,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerMoveOld",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5294,7 +5294,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerMovePacked",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5302,7 +5302,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerPazarKurNative",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5310,7 +5310,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerPazarKurNativeV2",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5318,7 +5318,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerPazarSatinAlNative",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5326,7 +5326,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerTradeGold",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5334,7 +5334,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerTradeItem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5342,7 +5342,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ServerTradeItemFailedClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5350,7 +5350,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Server_ClientReviveReady",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5358,7 +5358,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Server_Dungeon_Reset_Item",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5366,7 +5366,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Server_GetPartyDPSMetrics",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5374,7 +5374,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Server_JewelryUpgradeRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5382,7 +5382,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Server_ResetPartyDPSMetrics",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5390,7 +5390,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Server_RewindableUpgradeRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5398,7 +5398,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Server_SetAreaMaxHPBonus",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5406,7 +5406,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Server_SetDisableXPGain",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5414,7 +5414,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.Server_SetDisabledSkillUsage",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5422,7 +5422,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SetFiveClanCrystalClass",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5430,7 +5430,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SkillPointChangeClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5438,7 +5438,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SkillPointChangeServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5446,7 +5446,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.SkillRangeDebugClient",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5454,7 +5454,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.TradeRecvGoldChangeSuccesClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5462,7 +5462,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.UpdateExpClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5470,7 +5470,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.UpdateInventoryNativeGiveItem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5478,7 +5478,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.UpdateInventoryNativeRobItemClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5486,7 +5486,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.ahmedtest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5494,7 +5494,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.bpf__MultiCast__pf",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5502,7 +5502,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.bpf__RunOnServer__pf",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5510,7 +5510,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:NPC_C.bpf__runOnOwnerClinet__pf",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5526,7 +5526,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.ClientUpdatePlayerAuthorityBp",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5550,7 +5550,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_CharacterNFTMintResult",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5614,7 +5614,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_Client_GetActiveZoneList",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5622,7 +5622,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_CommandBan",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5646,7 +5646,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_CommandUnBan",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5710,7 +5710,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_DropTestRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5726,7 +5726,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_FriendAddRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -5734,7 +5734,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_FriendAddRequestCall",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -5742,7 +5742,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_FriendRequestSendStatus",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -5750,7 +5750,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GMAddAttackDamageEvent",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5790,7 +5790,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetItemDataOnServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5798,7 +5798,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetItemDropInfoOnServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5806,7 +5806,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetItemInfoShoutMsg",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5814,7 +5814,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetNFTBonusChangeMenu",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5830,7 +5830,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetServerTime",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5838,7 +5838,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetSetItemDataOnServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5846,7 +5846,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetSpecificCommandStatus",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5862,7 +5862,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetTargetAttackRateDeffence",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5870,7 +5870,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetTargetResistances",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5902,7 +5902,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_NFTBonusSetResult",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5926,7 +5926,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_OutputUserInfoDetails",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6054,7 +6054,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateFriendList",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6062,7 +6062,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateMagicTrigger",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6070,7 +6070,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdatePlayerAuthority",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6086,7 +6086,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillMain",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6094,7 +6094,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType1",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6102,7 +6102,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType18",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6110,7 +6110,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType2",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6118,7 +6118,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType3",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6126,7 +6126,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType4",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6134,7 +6134,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType5",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6143,14 +6143,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType6",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType7",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6158,7 +6158,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType8",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6166,7 +6166,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateSkillType9",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6214,7 +6214,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.ClinetPing",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6222,7 +6222,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.DumpAIKillArr",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6230,7 +6230,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.DumpCheckExistsAIKillArr",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6246,7 +6246,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.GetTargetAttackRateDeffence",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6254,7 +6254,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.GetTargetResistances",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6279,7 +6279,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.ReloadMagicClinet",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -6318,7 +6318,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.ServerPing",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6335,7 +6335,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_ChangeDamageOverrideByClassToClass",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -6422,7 +6422,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_CreateEmoteMessage",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6446,7 +6446,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_DropTestRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6470,7 +6470,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_ExecuteServerCommand",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6510,7 +6510,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GetItemDataOnServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6518,7 +6518,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GetItemDropInfoOnServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6534,7 +6534,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GetServerTimes",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6542,7 +6542,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GetSetItemDataOnServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6550,7 +6550,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GetSpecificCommandStatus",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6622,7 +6622,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GmGetActiveZoneList",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6630,7 +6630,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GmGetGameTime",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6638,7 +6638,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GmGetUserInfo",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6654,7 +6654,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GmGiveRewardEx",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6750,7 +6750,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GmUpdatePlayerAuthority",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6862,7 +6862,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_RecastSavedMagic",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6934,7 +6934,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_ScanRuneRates",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6950,7 +6950,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_SetItemDataOnServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6958,7 +6958,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_SetItemDropInfoOnServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6966,7 +6966,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_SetSetItemDataOnServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6982,7 +6982,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_SocialCommand_GetMapCount",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -6990,8 +6990,8 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_SocialCommand_ReloadMagic",
-        impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -7006,7 +7006,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_TestCraftingBonusSkill",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7030,7 +7030,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateForceAttackDamageGMEvent",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7046,7 +7046,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateMagicTrigger",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7054,7 +7054,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillMain",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7062,7 +7062,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType1",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7070,7 +7070,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType18",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7078,7 +7078,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType2",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7086,7 +7086,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType3",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7094,7 +7094,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType4",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7102,7 +7102,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType5",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7111,14 +7111,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType6",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType7",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7126,7 +7126,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType8",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7134,7 +7134,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateSkillType9",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7158,7 +7158,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.SetTargetAttackRateDeffence",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7166,7 +7166,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.SetTargetResistances",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7174,7 +7174,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.TestOTPLambdaMethod",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: true,
         unvetted: false,
@@ -7342,7 +7342,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "socketio:clan.c2s.clan_tickets",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -7454,8 +7454,16 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "socketio:clan.c2s.item_failed_pool",
-        impl_state: crate::matrix::Impl::None,
-        phase: 6,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 8,
+        redacted: false,
+        unvetted: true,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.item_recovery",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 8,
         redacted: false,
         unvetted: false,
         others: false,
@@ -7486,7 +7494,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "socketio:clan.c2s.nation_change",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -7661,6 +7669,30 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         others: true,
     },
     crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_tickets_detail",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 8,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_tickets_list",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 8,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_tickets_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 8,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
         id: "socketio:clan.s2c.deposit_reply",
         impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
@@ -7712,6 +7744,22 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         id: "socketio:clan.s2c.handshake_login",
         impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.item_failed_pool_list",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 8,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.item_recovery_list",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 8,
         redacted: false,
         unvetted: true,
         others: true,
@@ -7958,7 +8006,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x02:position_set_facing_yaw",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8111,7 +8159,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x07:hp_set",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -8119,7 +8167,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x07:mp_set",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -8198,7 +8246,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x11:actor_flag_update",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8239,7 +8287,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x13:char_state_full_init",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -8255,7 +8303,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x15:name_message_hp_1",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
@@ -8271,7 +8319,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x15:name_message_mp",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
@@ -8295,7 +8343,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x17:client_mode_flag_toggle",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -8454,7 +8502,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:chat_clan_send",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8470,7 +8518,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:chat_general_send",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8478,7 +8526,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:chat_gm_message_27",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8486,7 +8534,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:chat_gm_message_28",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8494,7 +8542,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:chat_gm_notice",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8510,7 +8558,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:chat_party_message",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8526,7 +8574,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:chat_private_send",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8542,7 +8590,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:chat_say_send",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8558,7 +8606,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:chat_yell_send",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -8839,7 +8887,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x34:item_durability_update_actor",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -8863,7 +8911,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x36:game_loading_screen",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
@@ -8975,7 +9023,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x79:login_push_tunnel_resume",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: true,
         unvetted: false,
         others: false,
@@ -9054,7 +9102,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x82:client_clean_status_report",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -9079,7 +9127,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x84:actor_hp_update",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -9087,7 +9135,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x84:actor_hp_update_alt",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -9095,7 +9143,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x84:actor_invisibility_update",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -9111,7 +9159,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x84:actor_mp_update",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -9119,7 +9167,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x84:actor_mp_update_alt",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -9127,7 +9175,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x84:actor_player_helper_flag_update",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: true,
@@ -9135,7 +9183,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "tcp:0x84:actor_res_hp_type_update",
         impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        phase: 9,
         redacted: false,
         unvetted: false,
         others: false,
@@ -13507,6 +13555,12 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
         "item-failed-pool",
         "socketio:clan.c2s.item_failed_pool",
     ),
+    (
+        "clan",
+        "c2s",
+        "item-recovery",
+        "socketio:clan.c2s.item_recovery",
+    ),
     ("clan", "c2s", "join-clan", "socketio:clan.c2s.join_clan"),
     ("clan", "c2s", "kingdom", "socketio:clan.c2s.kingdom"),
     ("clan", "c2s", "lucky", "socketio:clan.c2s.lucky"),
@@ -13537,6 +13591,12 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
         "c2s",
         "update-member",
         "socketio:clan.c2s.update_member",
+    ),
+    (
+        "clan",
+        "s2c",
+        "item-recovery",
+        "socketio:clan.s2c.item_recovery_list",
     ),
     (
         "clan",
@@ -13597,6 +13657,24 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
         "socketio:clan.s2c.clan_logs_reply",
     ),
     ("clan", "s2c", "message", "socketio:clan.s2c.clan_reply"),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.clan_tickets_detail",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.clan_tickets_list",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.clan_tickets_reply",
+    ),
     ("clan", "s2c", "message", "socketio:clan.s2c.deposit_reply"),
     (
         "clan",
@@ -13633,6 +13711,12 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
         "s2c",
         "message",
         "socketio:clan.s2c.handshake_login",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.item_failed_pool_list",
     ),
     ("clan", "s2c", "message", "socketio:clan.s2c.joined_clan"),
     (
@@ -14492,6 +14576,15 @@ pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     if t == ::std::any::TypeId::of::<crate::socketio::ClanReply>() {
         return Some("socketio:clan.s2c.clan_reply");
     }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanTicketsDetail>() {
+        return Some("socketio:clan.s2c.clan_tickets_detail");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanTicketsList>() {
+        return Some("socketio:clan.s2c.clan_tickets_list");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanTicketsReply>() {
+        return Some("socketio:clan.s2c.clan_tickets_reply");
+    }
     if t == ::std::any::TypeId::of::<crate::socketio::DepositReply>() {
         return Some("socketio:clan.s2c.deposit_reply");
     }
@@ -14512,6 +14605,12 @@ pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     }
     if t == ::std::any::TypeId::of::<crate::socketio::HandshakeLogin>() {
         return Some("socketio:clan.s2c.handshake_login");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ItemFailedPoolList>() {
+        return Some("socketio:clan.s2c.item_failed_pool_list");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ItemRecoveryList>() {
+        return Some("socketio:clan.s2c.item_recovery_list");
     }
     if t == ::std::any::TypeId::of::<crate::socketio::JoinedClan>() {
         return Some("socketio:clan.s2c.joined_clan");
@@ -14638,6 +14737,9 @@ pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     }
     if t == ::std::any::TypeId::of::<crate::socketio::ItemFailedPool>() {
         return Some("socketio:clan.c2s.item_failed_pool");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ItemRecovery>() {
+        return Some("socketio:clan.c2s.item_recovery");
     }
     if t == ::std::any::TypeId::of::<crate::socketio::JoinClan>() {
         return Some("socketio:clan.c2s.join_clan");
@@ -24981,6 +25083,24 @@ pub fn rpc_view(
                         vec![
                             crate ::matrix::ParamView::value("NewItemTable", & p
                             .new_item_table)
+                        ],
+                    )),
+            )
+        }
+        ("SocialSystemComponent_C", "Server_SetItemDropInfoOnServer") => {
+            Some(
+                crate::rpcs::social_system_component_c::ServerSetItemDropInfoOnServerParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::value("sIndex", & p.s_index),
+                            crate ::matrix::ParamView::array("iItem", "IntProperty", p
+                            .i_item.as_ref().map(Vec::len)), crate
+                            ::matrix::ParamView::array("sPercent", "IntProperty", p
+                            .s_percent.as_ref().map(Vec::len)), crate
+                            ::matrix::ParamView::array("RuinType", "IntProperty", p
+                            .ruin_type.as_ref().map(Vec::len))
                         ],
                     )),
             )

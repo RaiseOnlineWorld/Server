@@ -52,7 +52,8 @@ note = "captured: official recording of 2026-12-22, 29 calls decoded strictly"
 class = "NPC_C"
 name = "AddDeleteItemLogCPP"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "logging a destroyed item is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -90,7 +91,8 @@ meaning = ""
 class = "NPC_C"
 name = "AllPointChangeClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "all stat points: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -138,7 +140,8 @@ meaning = ""
 class = "NPC_C"
 name = "AllSkillPointChangeClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "all skill points: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -163,7 +166,8 @@ note = "8 bits: the same parameter of the native event this RPC raises is a Byte
 class = "NPC_C"
 name = "AllSkillPointPreset"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "loading a saved skill point set is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -194,7 +198,8 @@ meaning = ""
 class = "NPC_C"
 name = "AllStatPointPreset"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "loading a saved stat point set is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -230,7 +235,8 @@ meaning = ""
 class = "NPC_C"
 name = "AuctionHouse_Buy_Items"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "buying in the auction house is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -256,7 +262,8 @@ meaning = ""
 class = "NPC_C"
 name = "AuctionHouse_Give_Items"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "putting an item into the auction house is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -282,7 +289,8 @@ meaning = ""
 class = "NPC_C"
 name = "AuctionHouse_Remove_BuyPazar_Items"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "withdrawing a buy order is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -298,7 +306,8 @@ meaning = ""
 class = "NPC_C"
 name = "AuctionHouse_Remove_Items"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "taking an item out of the auction house is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -314,7 +323,8 @@ meaning = ""
 class = "NPC_C"
 name = "BankaGoldIslemClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the gold in the bank: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -343,7 +353,8 @@ meaning = ""
 class = "NPC_C"
 name = "BankaGoldIslemServer"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "moving gold in the bank is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -370,7 +381,8 @@ meaning = ""
 class = "NPC_C"
 name = "ChangeAbilty"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the own health and mana: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -401,7 +413,8 @@ meaning = ""
 class = "NPC_C"
 name = "ChangeCapeSkinBonusType"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "choosing the bonus of a cape skin is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -418,7 +431,8 @@ meaning = ""
 class = "NPC_C"
 name = "ChangeExpClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a change of experience: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -434,7 +448,8 @@ meaning = ""
 class = "NPC_C"
 name = "ChangeGoldClinetSend"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a change of gold: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -463,7 +478,8 @@ meaning = ""
 class = "NPC_C"
 name = "ChangePlayerClass"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a new class: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -480,7 +496,8 @@ note = "8 bits: a ByteProperty without an enum in the cooked MMOCharacter (2026-
 class = "NPC_C"
 name = "ChangePlayerHelper"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "an NPC runs no player helper; the player's own copy shows the helper" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
@@ -497,7 +514,8 @@ value_source = "server: the helper started or stopped"
 class = "NPC_C"
 name = "ChangePlayerLevelMulticast"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "an NPC gains no levels; the player's own copy shows the level-up" }
 direction = "s2c"
 kind = "multicast"
 reliable = true
@@ -522,7 +540,8 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 class = "NPC_C"
 name = "ChangePlayerLvlClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a new level: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -568,7 +587,8 @@ meaning = ""
 class = "NPC_C"
 name = "ChangePlayerLvlMultiCast"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "an NPC gains no levels; the player's own copy shows the level-up" }
 direction = "s2c"
 kind = "multicast"
 reliable = true
@@ -579,7 +599,8 @@ status = "verified"
 class = "NPC_C"
 name = "ClassChangeClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a change of class: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -596,7 +617,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClientAckGoodMove"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the confirmation of an engine move: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -612,7 +634,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClientAdjustPosition"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the correction of an engine move: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -680,7 +703,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ClientAdjustRootMotionPosition"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the correction of an animation's motion: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -742,7 +766,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ClientAdjustRootMotionSourcePosition"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the correction of a motion source: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -814,7 +839,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ClientBankaToInventory"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "an item moved out of the bank: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -845,7 +871,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClientCheatFly"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the fly cheat of a GM: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -856,7 +883,8 @@ status = "verified"
 class = "NPC_C"
 name = "ClientCheatGhost"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the ghost cheat of a GM: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -867,7 +895,8 @@ status = "verified"
 class = "NPC_C"
 name = "ClientCheatWalk"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the end of a GM's fly cheat: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -878,7 +907,8 @@ status = "verified"
 class = "NPC_C"
 name = "ClientMoveResponsePacked"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the packed answer to an engine move: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -894,7 +924,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClientNativeNewOfflineShopItem"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a new item in the offline stall: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -915,7 +946,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClientNativeOfflineShopInventorty"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the goods of the offline stall: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -938,7 +970,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClientReceiveAuctionMyOrders"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the own auction orders: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -960,7 +993,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClientReceiveLoot"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "looted items: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -981,7 +1015,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClientRefreshAuctionHouse"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a refresh of the auction house: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -992,7 +1027,8 @@ status = "verified"
 class = "NPC_C"
 name = "ClientSpyMod"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the spy mode of a GM: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1008,7 +1044,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClientVeryShortAdjustPosition"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the short correction of an engine move: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1055,7 +1092,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ClientZblock"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the block of a punished player: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1066,7 +1104,8 @@ status = "verified"
 class = "NPC_C"
 name = "Client_ClanCapeSkinUpdate"
 phase = 6
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the clan cape skin: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it; no NPC wears a clan cape" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1084,7 +1123,8 @@ note = "8 bits: the event OnClanCapeSkinUpdate it raises has the same ByteProper
 class = "NPC_C"
 name = "Client_ClanGradeUpdate"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the grade of the own clan: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1102,7 +1142,8 @@ note = "8 bits: the same parameter of the native event this RPC raises is a Byte
 class = "NPC_C"
 name = "Client_CraftingProcessSpeedChange"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the crafting speed: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1119,7 +1160,8 @@ note = "8 bits: the same native function as Client_CraftingProcessSpeedChange of
 class = "NPC_C"
 name = "Client_GateTeleportCostError"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "missing gold at a gate: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1135,7 +1177,8 @@ meaning = ""
 class = "NPC_C"
 name = "Client_GiveResultEventCompeteMatchReward"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the reward of a match: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1153,7 +1196,8 @@ note = "the sources do not give the element type of this array"
 class = "NPC_C"
 name = "Client_JewelryUpgradeResult"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the result of a jewellery upgrade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1194,7 +1238,8 @@ meaning = ""
 class = "NPC_C"
 name = "Client_ResetPointCallback"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the result of a point reset: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1211,7 +1256,8 @@ meaning = ""
 class = "NPC_C"
 name = "Client_RewindableUpgradeResult"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the result of a rewindable upgrade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1252,7 +1298,8 @@ meaning = ""
 class = "NPC_C"
 name = "Client_SetAreaMaxHPBonusResult"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the health bonus of an area: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1268,7 +1315,8 @@ meaning = ""
 class = "NPC_C"
 name = "Client_SkillPointPresetResult"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the result of loading a skill point set: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1319,7 +1367,8 @@ note = "8 bits: the same parameter of the native event this RPC raises is a Byte
 class = "NPC_C"
 name = "Client_TeleportBlockStatusRep"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the teleport block: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1335,7 +1384,8 @@ meaning = ""
 class = "NPC_C"
 name = "Client_UpdateClanBonusses"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the bonuses of the own clan: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1351,7 +1401,8 @@ meaning = ""
 class = "NPC_C"
 name = "Client_UpdatePunishment"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the own punishments: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1373,7 +1424,8 @@ meaning = ""
 class = "NPC_C"
 name = "Client_UpdateSkillCooldownReduceOrAdd"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a changed skill cooldown: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1394,7 +1446,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClinetBagProcess"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the result of a move in the magic bags: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1436,7 +1489,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClinetNativeDeatNotice"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the notice of a kill: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1480,7 +1534,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClinetPazarSatinAlNativeFailed"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a failed purchase at a stall: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1498,7 +1553,8 @@ note = "8 bits: the same parameter of the native event this RPC raises is a Byte
 class = "NPC_C"
 name = "ClinetPazarSatinAlNativeSuccesItem"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a purchase at a stall: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1524,7 +1580,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClinetPlayerClanDoneteNP"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a donation to the clan: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1550,7 +1607,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClinetTradeItemSuccesOwner"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the own item laid into a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1571,7 +1629,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClinetTradeItemSuccesTarget"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the partner's item laid into a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1587,7 +1646,8 @@ meaning = ""
 class = "NPC_C"
 name = "ClinetUpdateAngerGauge"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the anger gauge: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1626,7 +1686,8 @@ note = "the official server sends DeathNotify on the spawned NPCs' channels (BP_
 class = "NPC_C"
 name = "DebugDrawCinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a debug drawing: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1657,7 +1718,8 @@ meaning = ""
 class = "NPC_C"
 name = "ExchangeAgreeTradeClinetSend"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the agreement to a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1708,7 +1770,8 @@ note = "8 bits: the same parameter of the native event this RPC raises is a Byte
 class = "NPC_C"
 name = "ExchangeCancelClinetSend"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the end of a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1727,7 +1790,8 @@ note = "8 bits: the same parameter of the native event this RPC raises is a Byte
 class = "NPC_C"
 name = "ExchangeDecideClinetSend"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the decision in a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1971,7 +2035,8 @@ meaning = ""
 class = "NPC_C"
 name = "MulticatNewGmMode"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "an NPC has no GM mode; the player's own copy shows it" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
@@ -1988,7 +2053,8 @@ meaning = ""
 class = "NPC_C"
 name = "PlayerMultiSetRotation"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the turn of a player's character; NPCs and monsters turn with their TCP records" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
@@ -2010,7 +2076,8 @@ meaning = ""
 class = "NPC_C"
 name = "PlayerServerSetRotation"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "turning the own character is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2032,7 +2099,8 @@ meaning = ""
 class = "NPC_C"
 name = "PointChangeClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a spent stat point: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2063,7 +2131,8 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 class = "NPC_C"
 name = "PointChangeServer"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "spending a stat point is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2082,7 +2151,8 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 class = "NPC_C"
 name = "PvpWaitingUI"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the waiting window of a duel: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2104,7 +2174,8 @@ meaning = ""
 class = "NPC_C"
 name = "ReadyActivateClinetSend"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the ready state of a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2121,7 +2192,8 @@ meaning = ""
 class = "NPC_C"
 name = "ReadyDecideClinetSend"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the ready decision of a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2146,7 +2218,8 @@ meaning = ""
 class = "NPC_C"
 name = "RobBagExpansionSlots"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "using a bag slot extension is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2162,7 +2235,8 @@ meaning = ""
 class = "NPC_C"
 name = "RootMotionDebugClientPrintOnScreen"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a debug text: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2178,7 +2252,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendClientActionPointsChange"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a change of action points: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2194,7 +2269,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendClinetBankaIslem"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the result of a move in the bank: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2232,7 +2308,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendClinetCollectionRacePlusAcceptResult"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the entry into a collection race: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2254,7 +2331,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendClinetCollectionRacePlusCompleteResult"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the end of a collection race: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2283,7 +2361,8 @@ note = "the sources do not give the element type of this array"
 class = "NPC_C"
 name = "SendClinetCollectionRacePlusPartyCountChange"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the party count of a collection race: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2311,7 +2390,8 @@ note = "the sources do not give the element type of this array"
 class = "NPC_C"
 name = "SendClinetLoyaltyChange"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a change of battle points: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2337,7 +2417,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendClinetUpdateCollectionRacePlusAll"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the whole state of a collection race: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2353,7 +2434,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendClinetUpdateCollectionRacePlusFish"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the fishing count of a collection race: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2374,7 +2456,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendClinetUpdateCollectionRacePlusGather"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the gathering count of a collection race: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2395,7 +2478,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendClinetUpdateCollectionRacePlusTask"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the task count of a collection race: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2416,7 +2500,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendClinetUpdateQuestTask"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the progress of a quest: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2437,7 +2522,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendMyInfo"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the own character values: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2493,7 +2579,8 @@ meaning = ""
 class = "NPC_C"
 name = "SendSkillPoint"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the free skill points: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2517,7 +2604,8 @@ note = "8 bits: a ByteProperty without an enum in the cooked MMOCharacter (2026-
 class = "NPC_C"
 name = "ServerBagProcess"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "moving an item in the magic bags is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2554,7 +2642,8 @@ meaning = ""
 class = "NPC_C"
 name = "ServerBankaIslem"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "moving an item in the bank is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -2592,7 +2681,8 @@ meaning = ""
 class = "NPC_C"
 name = "ServerBuyPazarKurNative"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "opening a buying stall is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2611,6 +2701,7 @@ class = "NPC_C"
 name = "ServerChangeItem"
 phase = 4
 impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K218", reason = "an NPC has no owning connection, so the engine never sends a server RPC on it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2632,6 +2723,7 @@ class = "NPC_C"
 name = "ServerChangeItem_v2"
 phase = 4
 impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K218", reason = "an NPC has no owning connection, so the engine never sends a server RPC on it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2682,7 +2774,8 @@ note = "the window compares the laid items with the recipe exactly (ChangeItemSu
 class = "NPC_C"
 name = "ServerGetAuctionMyOrders"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "asking for the own auction orders is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2698,7 +2791,8 @@ meaning = ""
 class = "NPC_C"
 name = "ServerGetOfflineInventorySlotItem"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "taking an item back from the offline stall is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2734,7 +2828,8 @@ meaning = ""
 class = "NPC_C"
 name = "ServerGetofflineinventory"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "asking for the goods of the offline stall is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2745,7 +2840,8 @@ status = "verified"
 class = "NPC_C"
 name = "ServerMove"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "an engine move is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -2804,7 +2900,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ServerMoveDual"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "two engine moves in one is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -2884,7 +2981,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ServerMoveDualHybridRootMotion"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "two engine moves with an animation's motion is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -2964,7 +3062,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ServerMoveDualNoBase"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "two engine moves without a floor is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -3034,7 +3133,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ServerMoveNoBase"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "an engine move without a floor is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -3083,7 +3183,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ServerMoveOld"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "a repeated engine move is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -3110,7 +3211,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "NPC_C"
 name = "ServerMovePacked"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "a packed engine move is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -3126,7 +3228,8 @@ meaning = ""
 class = "NPC_C"
 name = "ServerPazarKurNative"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "opening a stall is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3149,7 +3252,8 @@ note = "Phase 6 Task 2: the parameter is named after PazarItemler, TArray<PazarS
 class = "NPC_C"
 name = "ServerPazarKurNativeV2"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "opening a stall is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3172,7 +3276,8 @@ note = "Phase 6 Task 2: as ServerPazarKurNative, whose wire form is the same (do
 class = "NPC_C"
 name = "ServerPazarSatinAlNative"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "buying from a stall is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3193,7 +3298,8 @@ meaning = ""
 class = "NPC_C"
 name = "ServerTradeGold"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "laying gold into a trade is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -3209,7 +3315,8 @@ meaning = ""
 class = "NPC_C"
 name = "ServerTradeItem"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "laying an item into a trade is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3230,7 +3337,8 @@ meaning = ""
 class = "NPC_C"
 name = "ServerTradeItemFailedClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a failed move in a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3241,7 +3349,8 @@ status = "verified"
 class = "NPC_C"
 name = "Server_ClientReviveReady"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "reviving is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3252,7 +3361,8 @@ status = "verified"
 class = "NPC_C"
 name = "Server_Dungeon_Reset_Item"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "using a dungeon reset item is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3268,7 +3378,8 @@ meaning = ""
 class = "NPC_C"
 name = "Server_GetPartyDPSMetrics"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "asking for the damage table of the party is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3279,7 +3390,8 @@ status = "verified"
 class = "NPC_C"
 name = "Server_JewelryUpgradeRequest"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "upgrading jewellery is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3322,7 +3434,8 @@ note = "the sources do not give the element type of this array"
 class = "NPC_C"
 name = "Server_ResetPartyDPSMetrics"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "clearing the damage table of the party is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3333,7 +3446,8 @@ status = "verified"
 class = "NPC_C"
 name = "Server_RewindableUpgradeRequest"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "a rewindable upgrade is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3374,7 +3488,8 @@ meaning = ""
 class = "NPC_C"
 name = "Server_SetAreaMaxHPBonus"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "the health bonus of an area is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3390,7 +3505,8 @@ meaning = ""
 class = "NPC_C"
 name = "Server_SetDisableXPGain"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "switching experience off is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3406,7 +3522,8 @@ meaning = ""
 class = "NPC_C"
 name = "Server_SetDisabledSkillUsage"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "switching skills off is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3428,7 +3545,8 @@ meaning = ""
 class = "NPC_C"
 name = "SetFiveClanCrystalClass"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the class in the clan crystal event: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3444,7 +3562,8 @@ meaning = ""
 class = "NPC_C"
 name = "SkillPointChangeClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a spent skill point: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3482,7 +3601,8 @@ note = "8 bits: the same parameter of the native event this RPC raises is a Byte
 class = "NPC_C"
 name = "SkillPointChangeServer"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "spending a skill point is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3500,7 +3620,8 @@ note = "8 bits: the same native function as SkillPointChangeServer of ModularPla
 class = "NPC_C"
 name = "SkillRangeDebugClient"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a debug drawing of a skill's range: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -3526,7 +3647,8 @@ meaning = ""
 class = "NPC_C"
 name = "TradeRecvGoldChangeSuccesClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the partner's gold in a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -3550,7 +3672,8 @@ meaning = ""
 class = "NPC_C"
 name = "UpdateExpClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "the own experience: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3566,7 +3689,8 @@ meaning = ""
 class = "NPC_C"
 name = "UpdateInventoryNativeGiveItem"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a new item in the inventory: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -3592,7 +3716,8 @@ meaning = ""
 class = "NPC_C"
 name = "UpdateInventoryNativeRobItemClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "an item taken from the inventory: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -3618,7 +3743,8 @@ meaning = ""
 class = "NPC_C"
 name = "ahmedtest"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a leftover test message: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -3637,7 +3763,8 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 class = "NPC_C"
 name = "bpf__MultiCast__pf"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a leftover test function without parameters; it carries nothing to show" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
@@ -3648,7 +3775,8 @@ status = "verified"
 class = "NPC_C"
 name = "bpf__RunOnServer__pf"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K207", reason = "a leftover test function without parameters is a request of the player's own character; an NPC belongs to no connection, so an unmodified client cannot send it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -3659,7 +3787,8 @@ status = "verified"
 class = "NPC_C"
 name = "bpf__runOnOwnerClinet__pf"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "a leftover test function without parameters: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it" }
 direction = "s2c"
 kind = "client"
 reliable = false

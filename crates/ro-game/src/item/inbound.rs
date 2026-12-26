@@ -82,11 +82,6 @@ pub enum ItemRpc {
         /// The channel as sent.
         channel: i32,
     },
-    /// `RobBagExpansionSlots(iBagIndex)`.
-    BagExpansion {
-        /// The bag expansion slot as sent.
-        index: i32,
-    },
     /// `Server_ClearMyInventoryRequest()` on the controller's `SocialSystemComponent`.
     ClearMyInventory,
     /// `ServerSendWebShop(ID, WebShop, CrcWebShop)`: a waiting web shop order sent into the game
@@ -234,12 +229,6 @@ pub(crate) fn rpc_name(class: &str, name: &str) -> Option<ItemRpcName> {
             pc::ServerExchangePremiumCouponParams::CLASS,
             pc::ServerExchangePremiumCouponParams::NAME,
         ) => ItemRpcName::PremiumCoupon,
-        (pc::ServerChangeNameParams::CLASS, pc::ServerChangeNameParams::NAME) => {
-            ItemRpcName::EngineRename
-        }
-        (pawn::RobBagExpansionSlotsParams::CLASS, pawn::RobBagExpansionSlotsParams::NAME) => {
-            ItemRpcName::BagExpansion
-        }
         (
             social::ServerClearMyInventoryRequestParams::CLASS,
             social::ServerClearMyInventoryRequestParams::NAME,
@@ -291,7 +280,6 @@ pub(crate) enum ItemRpcName {
     BattlePoints,
     PremiumReload,
     PremiumCoupon,
-    EngineRename,
     CraftingStart,
     CraftingCancel,
     CraftExchange,
@@ -299,7 +287,6 @@ pub(crate) enum ItemRpcName {
     Dismantle,
     FishSlot,
     GatherObject,
-    BagExpansion,
     ClearMyInventory,
     EquipRepair,
     InventoryRepair,

@@ -2,7 +2,8 @@
 //!
 //! One global `tracing` subscriber with up to three layers, all filtered at `log.level`:
 //! - the log file: daily rotating `ro-server.log.<date>` in `log.dir`, `log.max_files` kept;
-//!   JSON lines ([`format::JsonFormat`]) or, in development only, the human pattern;
+//!   JSON lines ([`format::JsonFormat`]) or, in development only, the human pattern; at most
+//!   `log.max_mib_per_day` a day ([`day_cap`]);
 //! - the console (stdout, `log.console`): the human pattern ([`format::HumanFormat`]), level
 //!   coloured on a terminal;
 //! - the ring ([`ring::LogRing`], `log.ring_lines`, 0 = off): the human pattern without colour,
@@ -18,6 +19,8 @@
 //! at `info` in every layer, whatever `log.level` is (R-SEC-1).
 
 mod console;
+pub mod daily;
+pub mod day_cap;
 pub mod format;
 pub mod ring;
 pub mod subsystem;
@@ -38,6 +41,7 @@ use tracing_subscriber::layer::SubscriberExt as _;
 use tracing_subscriber::util::SubscriberInitExt as _;
 
 use crate::config::{LogConfig, LogFileFormat, Mode};
+use day_cap::DayCap;
 use format::{HumanFormat, JsonFormat, SystemEnv};
 use ring::LogRing;
 
@@ -62,19 +66,22 @@ type BoxedLayer = Box<dyn Layer<tracing_subscriber::Registry> + Send + Sync>;
 
 /// The filter of one layer: `level` for every target, but at most `info` for the side services'
 /// packet-logging libraries ([`ro_social::packet_log_directives`]). A level at or below `info`
-/// already covers them; adding the cap there would raise them above it.
+/// already covers them; adding the cap there would raise them above it. The lines a client can cause
+/// at will are off at every level ([`ro_social::silenced_log_directives`]).
 pub fn layer_filter(level: LevelFilter) -> anyhow::Result<EnvFilter> {
     let cap = LevelFilter::from_str(ro_social::PACKET_LOGGING_CAP)
         .context("ro_social::PACKET_LOGGING_CAP is not a level")?;
     let mut filter = EnvFilter::builder().parse(level.to_string())?;
+    let mut directives = ro_social::silenced_log_directives();
     if level > cap {
-        for directive in ro_social::packet_log_directives() {
-            filter = filter.add_directive(
-                directive
-                    .parse()
-                    .with_context(|| format!("packet log directive {directive:?}"))?,
-            );
-        }
+        directives.extend(ro_social::packet_log_directives());
+    }
+    for directive in directives {
+        filter = filter.add_directive(
+            directive
+                .parse()
+                .with_context(|| format!("side-service log directive {directive:?}"))?,
+        );
     }
     Ok(filter)
 }
@@ -96,6 +103,9 @@ pub fn init_logging(cfg: &LogConfig) -> anyhow::Result<Logging> {
         .build(&cfg.dir)
         .with_context(|| format!("opening the log file in {}", cfg.dir.display()))?;
     let (file_writer, file_guard) = tracing_appender::non_blocking(appender);
+
+    let max_bytes = u64::from(cfg.max_mib_per_day).saturating_mul(1024 * 1024);
+    let file_writer = DayCap::new(file_writer, SystemEnv, cfg.file_format, max_bytes);
 
     let mut layers: Vec<BoxedLayer> = Vec::with_capacity(3);
     let file = tracing_subscriber::fmt::layer()
@@ -158,6 +168,26 @@ pub fn announce_running(mode: Mode, config: &Path) {
 mod tests {
     use super::*;
     use format::tests::{FixedEnv, capture};
+
+    /// Phase 8 Task 34: the side services' lines a client can cause at will are off at every level, in
+    /// production (`info`) too, where the packet lines need no cap.
+    #[test]
+    fn lines_a_client_causes_at_will_are_off_at_every_level() {
+        for level in [
+            LevelFilter::ERROR,
+            LevelFilter::INFO,
+            LevelFilter::DEBUG,
+            LevelFilter::TRACE,
+        ] {
+            let filter = layer_filter(level).unwrap().to_string();
+            for target in ro_social::SILENCED_TARGETS {
+                assert!(
+                    filter.contains(&format!("{target}=off")),
+                    "{level}: {filter}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn banner_names_mode_and_config() {

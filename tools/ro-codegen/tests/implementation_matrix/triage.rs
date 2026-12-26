@@ -35,7 +35,8 @@ fn triage_offenders(c: &Catalog, matrix: &Matrix, rows: &[(String, Triage)]) -> 
                 }
             }
             Triage::Moved(to) => {
-                if phase != Some(*to) {
+                // A phase 8 row that K363 carried on stands in phase 9 (K366 (5)).
+                if phase != Some(carried_phase(c, id, *to)) {
                     offenders.push(format!("{id}: moved to {to}, but phase {phase:?}"));
                 }
                 if !source_of(c, id).is_some_and(|s| s.contains("K121 U-1")) {
@@ -175,7 +176,9 @@ fn phase_three_triage_offenders(
                 if *to == 3 {
                     offenders.push(format!("{id}: moved to phase 3 (a phase 3 row is kept)"));
                 }
-                if phase != Some(*to) {
+                // A phase 8 row that K363 carried on stands in phase 9 (K366 (5)); its Phase 3
+                // note keeps the phase of the triage.
+                if phase != Some(carried_phase(c, id, *to)) {
                     offenders.push(format!("{id}: moved to {to}, but phase {phase:?}"));
                 }
                 let note = phase_three_move_note(*to);
@@ -373,7 +376,10 @@ fn phase_three_decisions_assign_their_rows() {
             "MagicTrigger",
         ] {
             let id = format!("{social}{side}_Update{table}");
-            assert_eq!(phase_of(&matrix, &id), Some(8), "{id}");
+            // K371 moved the type 6 table's editor on to phase 9 (not offered until Phase 9 resolves
+            // its column units).
+            let want = if table == "SkillType6" { 9 } else { 8 };
+            assert_eq!(phase_of(&matrix, &id), Some(want), "{id}");
             editors += 1;
         }
     }
@@ -404,7 +410,8 @@ fn phase_three_decisions_assign_their_rows() {
         ("rpc:MMOPlayerController_C.Server_CanAwakeLevelChange", 4),
         ("rpc:MMOPlayerController_C.Server_UpgradeAwakeLevel", 4),
         ("tcp:0x84:actor_merchant_state_update", 6),
-        ("tcp:0x84:actor_player_helper_flag_update", 8),
+        // Phase 8 by the triage; K363 carried it on to phase 9 (K366 (5)).
+        ("tcp:0x84:actor_player_helper_flag_update", 9),
         ("tcp:0x84:actor_team_id_update", 7),
         ("tcp:0x84:actor_ai_hp_turn_update", 7),
         ("rpc:NPC_C.MultiCastAgreModePlayAnim", 4),

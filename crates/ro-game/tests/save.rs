@@ -64,6 +64,8 @@ mod bank;
 mod barrier;
 #[path = "save/buffs.rs"]
 mod buffs;
+#[path = "save/crash.rs"]
+mod crash;
 #[path = "save/detached.rs"]
 mod detached;
 #[path = "save/durability.rs"]
@@ -365,6 +367,7 @@ impl Fixture {
                 wire: ro_protocol::wire_dump::WireDump::off(),
                 transfers: std::sync::Arc::new(ro_game::world::NoTransfers),
                 server_zone: ro_game::server_zone::ServerZone::default(),
+                server: ro_game::server_number::ServerNumber::DEVELOPMENT,
             },
             persist,
             save_interval: SAVE_INTERVAL,
@@ -399,13 +402,24 @@ impl Fixture {
 
     /// A character of `account`.
     async fn character(&self, account: &AccountRow, name: &str, start: StartGrant) -> CharacterId {
+        self.character_of(account, name, start, CLASS).await
+    }
+
+    /// A character of `account` of `class`.
+    async fn character_of(
+        &self,
+        account: &AccountRow,
+        name: &str,
+        start: StartGrant,
+        class: i32,
+    ) -> CharacterId {
         self.characters
             .create(&NewCharacter {
                 account: account.id,
                 name: name.to_owned(),
                 nation: KARUS,
                 race: RACE,
-                class: CLASS,
+                class,
                 level: 1,
                 experience: 0,
                 health: 41,
@@ -501,6 +515,7 @@ impl Fixture {
             premiums: None,
             helper: None,
             auto_loot: None,
+            hides_equipment_info: None,
             points: None,
             quests: ro_db::QuestSave::default(),
             settled_rewards: Vec::new(),
@@ -596,6 +611,8 @@ impl System for PanicWhenArmed {
 
 /// An item number the test content does not have.
 const UNKNOWN_ITEM: i32 = 999_999_999;
+/// A class of `EPlayerClass` (BountyHunter) the test content has no class coefficient for.
+const NO_COEFFICIENT_CLASS: i32 = 108;
 
 /// An item of the test content with the formula terms of `content.item` (item.md).
 fn item(item_id: i32, countable: i32, weight: i32) -> Item {

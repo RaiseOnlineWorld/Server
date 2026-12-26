@@ -112,7 +112,7 @@ direction = "c2s"
 name = "actor_self_setup_complete"
 phase = 3
 impl = "implemented"
-source = "tcp-field-matrix.json: ACTOR_EVENT_PING (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14564EFD0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1). Name from the call site: the last step of the local pawn setup 0x1457C5E40 (after the player controller exists) sends it with the own actor id. What the client announces and what the server must answer is open (gap list). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 checks the actor id and logs it; the answer is unknown (G-P1-31) and Phase 2 resolves it (Phase 2 plan, K112 rows). Phase 3 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): G-P1-31: the real client played without an answer; the message that follows it in the capture is s2c 0x13/0x02 char_state_full_init (Phase 3); Phase 2 keeps logging it. Phase 3 Task 22: answered with s2c 0x13/0x02 char_state_attr_delta, the server's next record in six of six logins of the official session 2026-12-12 (docs/phase-3/official-session-mining.md; e.g. frame 1083 -> 1085)."
+source = "tcp-field-matrix.json: ACTOR_EVENT_PING (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14564EFD0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1). Name from the call site: the last step of the local pawn setup 0x1457C5E40 (after the player controller exists) sends it with the own actor id. What the client announces and what the server must answer is open (gap list). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 checks the actor id and logs it; the answer is unknown (G-P1-31) and Phase 2 resolves it (Phase 2 plan, K112 rows). Phase 3 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): G-P1-31: the real client played without an answer; the message that follows it in the capture is s2c 0x13/0x02 char_state_full_init (Phase 3); Phase 2 keeps logging it. Phase 3 Task 22: answered with s2c 0x13/0x02 char_state_attr_delta, the server's next record in six of six logins of the official session 2026-12-12 (docs/phase-3/official-session-mining.md; e.g. frame 1083 -> 1085). P9-068 (2026-12-25): no spawn set is pushed at it: in each of the nine decoded official zone TCP streams the client sends one 0x03/0x0a and its first c2s 0x03/0x05 only after it, and the s2c 0x03/0x06 lists equal the c2s 0x03/0x05 requests one to one, so the nearby actors reach the client as answers to its own 0x03/0x05 requests (docs/phase-9/p9-068-setup-complete-recordings.md)."
 status = "verified"
 
 [[opcode.sub_opcodes.fields]]
@@ -2205,9 +2205,9 @@ status = "guessed"
 sub_id = 0x00
 direction = "s2c"
 name = "actor_hp_update"
-phase = 8
+phase = 9
 impl = "none"
-source = "tcp-field-matrix.json: ACTOR_HP_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress."
+source = "tcp-field-matrix.json: ACTOR_HP_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2249,9 +2249,9 @@ note = "Evidence (captured values removed): Second u32 goes to +0x1054. The post
 sub_id = 0x01
 direction = "s2c"
 name = "actor_hp_update_alt"
-phase = 8
+phase = 9
 impl = "none"
-source = "tcp-field-matrix.json: ACTOR_HP_UPDATE_ALT (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress."
+source = "tcp-field-matrix.json: ACTOR_HP_UPDATE_ALT (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2293,9 +2293,9 @@ note = "Evidence (captured values removed): As in subOp 0."
 sub_id = 0x02
 direction = "s2c"
 name = "actor_res_hp_type_update"
-phase = 8
+phase = 9
 impl = "none"
-source = "tcp-field-matrix.json: ACTOR_RES_HP_TYPE_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 29, docs/phase-3/row-triage.md): moved pending evidence: the official sit of 2026-12-12 was answered by s2c 0x18 flag 2 alone (docs/phase-3/official-session-mining.md section 7), observers receive other players' sits as s2c 0x18 flag 2 (docs/phase-3/observation-offline.md section 2), and no s2c 0x84 was sent at a sit, a stand-up by a town return or a death in any of the 16 official sessions (section 9 there); a capture that shows the official server sending it moves it to the phase then in progress (final review, K171 (5))."
+source = "tcp-field-matrix.json: ACTOR_RES_HP_TYPE_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 29, docs/phase-3/row-triage.md): moved pending evidence: the official sit of 2026-12-12 was answered by s2c 0x18 flag 2 alone (docs/phase-3/official-session-mining.md section 7), observers receive other players' sits as s2c 0x18 flag 2 (docs/phase-3/observation-offline.md section 2), and no s2c 0x84 was sent at a sit, a stand-up by a town return or a death in any of the 16 official sessions (section 9 there); a capture that shows the official server sending it moves it to the phase then in progress (final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2327,9 +2327,9 @@ note = "Evidence (captured values removed): Case 2: u8 goes to param_1+0x1DE*8 =
 sub_id = 0x03
 direction = "s2c"
 name = "actor_mp_update"
-phase = 8
+phase = 9
 impl = "none"
-source = "tcp-field-matrix.json: ACTOR_MP_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress."
+source = "tcp-field-matrix.json: ACTOR_MP_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2371,9 +2371,9 @@ note = "Evidence (captured values removed): Second u32 goes to param_1+0x20C*8 =
 sub_id = 0x04
 direction = "s2c"
 name = "actor_mp_update_alt"
-phase = 8
+phase = 9
 impl = "none"
-source = "tcp-field-matrix.json: ACTOR_MP_UPDATE_ALT (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress."
+source = "tcp-field-matrix.json: ACTOR_MP_UPDATE_ALT (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2415,9 +2415,9 @@ note = "Evidence (captured values removed): As in subOp 3."
 sub_id = 0x05
 direction = "s2c"
 name = "actor_invisibility_update"
-phase = 8
+phase = 9
 impl = "none"
-source = "tcp-field-matrix.json: ACTOR_INVISIBILITY_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: never captured (0x84 is absent from the 15 official sessions), the values of invisibility_type are open (R3-07; enum-review 1a), and the abnormal state PlayerAbnormalType 0 INVISIBLE is a value of the s2c 0x09 state tag that carries the captured blink state, a second carrier candidate; Task 31 built the stealth server-side only (G-P3-132); R3-07 or a capture that shows the official server sending it for a stealth skill (MAGIC_TYPE9) moves it to the phase then in progress (final review, K171 (5)). Phase 4 Task 23 settled the carrier: it is not this record. The official writer 0x1457B2B00 returns at once unless the server setting 0x14C48F1EA is on, and the same setting off makes 0x14578A260 replicate the same fields (hp, m_bResHpType, m_bInvisibilityType and others) as UDP properties; the captures hold those properties and no s2c 0x84. A stealth is the s2c 0x09 actor_state_delta with state_tag 7 and the UDP property (docs/phase-4/re-combat.md, RE-22 addendum). Stays phase 8, not sent."
+source = "tcp-field-matrix.json: ACTOR_INVISIBILITY_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: never captured (0x84 is absent from the 15 official sessions), the values of invisibility_type are open (R3-07; enum-review 1a), and the abnormal state PlayerAbnormalType 0 INVISIBLE is a value of the s2c 0x09 state tag that carries the captured blink state, a second carrier candidate; Task 31 built the stealth server-side only (G-P3-132); R3-07 or a capture that shows the official server sending it for a stealth skill (MAGIC_TYPE9) moves it to the phase then in progress (final review, K171 (5)). Phase 4 Task 23 settled the carrier: it is not this record. The official writer 0x1457B2B00 returns at once unless the server setting 0x14C48F1EA is on, and the same setting off makes 0x14578A260 replicate the same fields (hp, m_bResHpType, m_bInvisibilityType and others) as UDP properties; the captures hold those properties and no s2c 0x84. A stealth is the s2c 0x09 actor_state_delta with state_tag 7 and the UDP property (docs/phase-4/re-combat.md, RE-22 addendum). Stays phase 8, not sent. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2478,9 +2478,9 @@ note = "Evidence (captured values removed): Case 6: inline u8 read to param_1+0x
 sub_id = 0x07
 direction = "s2c"
 name = "actor_player_helper_flag_update"
-phase = 8
+phase = 9
 impl = "none"
-source = "tcp-field-matrix.json: ACTOR_PLAYER_HELPER_FLAG_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): not sent by the official server: its one writer 0x1457B2B00, which ChangePlayerHelper calls (0x14577C730), returns at once unless the server setting 0x14C48F1EA is on (Phase 4 Task 23); observers get the UDP ChangePlayerHelper and IsPlayerHelper. Moved by Phase 4 Task 33."
+source = "tcp-field-matrix.json: ACTOR_PLAYER_HELPER_FLAG_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): not sent by the official server: its one writer 0x1457B2B00, which ChangePlayerHelper calls (0x14577C730), returns at once unless the server setting 0x14C48F1EA is on (Phase 4 Task 23); observers get the UDP ChangePlayerHelper and IsPlayerHelper. Moved by Phase 4 Task 33. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]

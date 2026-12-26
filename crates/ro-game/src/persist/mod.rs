@@ -55,7 +55,19 @@
 //!   back after it. It may run twice, so a lost commit answer is a retry, not an unknown outcome.
 //! - **Outage.** While the last attempt failed with the database unreachable,
 //!   [`PersistHandle::is_degraded`] is `true`: the instance refuses new exchanges until a write
-//!   succeeds again (spec 11.4 "new transactional operations are rejected").
+//!   succeeds again (spec 11.4 "new transactional operations are rejected"). A fence writes nothing,
+//!   so its end says nothing about the database.
+//! - **Save limit** (G-P8-26). A job without an answer of the database within `save_limit_s` is
+//!   given up as an unknown outcome, never as a failure before the commit (it may have committed):
+//!   an item transaction or a trade is answered [`ItemTxnFailure::OutcomeUnknown`] and never run
+//!   again; a save is tried again without its item decrements, as after `DbError::CommitUnknown`,
+//!   with the backoff of an unreachable database and never capped like a contended one. Either way
+//!   the outage is noted, so new exchanges are refused from then on (G-P8-27). The writer's
+//!   connections carry no statement limit of the database: one given up with 57014 would count as
+//!   contended.
+//! - **Stall** (`stall.rs`, K234 (3)). [`PersistHandle::stalled_for`] is how long work has waited
+//!   without an answer of the database: an outage, a statement that hangs or a full disk alike. The
+//!   server closes the logins and later sends the players out by it (`ro_server::outage`).
 //! - **Isolation.** Each repository call runs in its own task: a panicking save fails that job
 //!   (`error` line), not the queue.
 //! - **Saved buffs** (Phase 3 Task 28). A final save carries the buffs the character keeps
@@ -75,7 +87,10 @@
 //!   not committed gets one `error` line (character id and job kinds, never values) and is counted
 //!   in `ro_persist_unsaved_at_shutdown_total`; `drain` returns the number of such characters, or
 //!   [`WriterGone`] when the writer task ended without a report. Dropping every handle starts the
-//!   same drain.
+//!   same drain. [`PersistHandle::drain_report`] returns the whole [`DrainReport`]: those characters,
+//!   and the characters whose final save the writer committed once the drain was asked for
+//!   (G-P8-28). The shutdown names the players of an instance that did not stop in time by it: a
+//!   late stop queues its final saves while the drain still writes.
 //!
 //! Time: the writer waits (backoff, drain deadline) on tokio's timer, like the instance's tick
 //! interval, so tests run it on paused tokio time; the database latency is measured with the
@@ -83,20 +98,29 @@
 //!
 //! Metrics (R-RUST-8):
 //! - `ro_persist_queue_depth`: jobs waiting (in the channel and in the per-character queues)
+//! - `ro_persist_stalled_seconds`: how long work has waited without an answer of the database
 //! - `ro_persist_db_latency_seconds`: histogram of one save's database time
 //! - `ro_persist_retries_total`: attempts of a job whose previous attempt failed transiently
 //! - `ro_persist_failures_total{kind}`: failed attempts, `kind` = `unreachable`, `contended`,
-//!   `permanent`, `panic` or `outcome_unknown` (an item transaction whose commit failed)
+//!   `permanent`, `panic`, `outcome_unknown` (an item transaction whose commit failed) or
+//!   `timed_out` (a job without an answer within `save_limit_s`)
 //! - `ro_persist_superseded_total`: failed snapshots replaced by a newer one instead of retried
 //! - `ro_persist_rejected_total{reason}`: jobs refused at enqueue, `reason` = `full` or `stopped`
 //! - `ro_persist_item_txn_refused_total`: item transactions the database refused (a conflict or
 //!   a taken serial)
 //! - `ro_persist_unsaved_at_shutdown_total`: characters with a save not committed when the drain
 //!   stopped
+//! - `ro_persist_last_commit_timestamp_seconds`: when the last job committed (Unix time; the writer's
+//!   start before the first)
+//! - `ro_db_transactions_total{kind}`: committed jobs, `kind` = `save`, `item` or `trade`
+//! - `ro_economy_gold_total{direction, reason}`, `ro_economy_items_total{direction, reason}`: gold and
+//!   pieces of items that committed item transactions gave to characters (`in`) or took from them
+//!   (`out`), by the reason of their economy log row (`writer/economy.rs`)
 //!
 //! Log lines use the `db` subsystem (K95, R-LOG-3).
 
 mod queue;
+mod stall;
 mod writer;
 
 pub use writer::{PersistHandle, spawn_writer, spawn_writer_with};
@@ -107,6 +131,7 @@ use crate::world::SaveCommitted;
 use ro_db::{CharacterSnapshot, ItemTxnRecord, QuestJobRecord, SaveReport};
 use ro_util::CharacterId;
 use serde::Deserialize;
+use std::collections::BTreeSet;
 use std::num::{NonZeroU32, NonZeroU64, NonZeroUsize};
 use tokio::sync::oneshot;
 
@@ -291,6 +316,18 @@ impl PersistFull {
     }
 }
 
+/// What the writer reports when its drain ended (K94 P9, G-P8-28).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DrainReport {
+    /// The characters with a save not committed at the drain deadline, in the writer's turn order;
+    /// the writer named each at `error` and counted it in `ro_persist_unsaved_at_shutdown_total`.
+    pub unsaved: Vec<CharacterId>,
+    /// The characters whose final save the writer committed after the drain was asked for (also one
+    /// queued before the request). A final save committed earlier belongs to an earlier leave: an
+    /// entry waits for the final save of the leave before it, so it is never this one.
+    pub final_saves: BTreeSet<CharacterId>,
+}
+
 /// The writer task ended without reporting a drain (it panicked or was aborted); its queued saves
 /// are lost (their final saves report [`SaveCommitted::Failed`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -303,7 +340,9 @@ pub struct WriterGone;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(try_from = "PersistConfigFile")]
 pub struct PersistConfig {
-    /// Jobs the queue holds before [`PersistHandle::try_enqueue`] refuses one. Default 4096.
+    /// Jobs the queue holds before [`PersistHandle::try_enqueue`] refuses one. Default 12 000: one
+    /// final save of each of 5 000 players (K13), as many item transactions, and a spare (Phase 8
+    /// Task 11).
     pub queue_capacity: NonZeroUsize,
     /// First wait after a transient database error, in milliseconds; doubled after each further
     /// failure. Default 250.
@@ -320,6 +359,13 @@ pub struct PersistConfig {
     /// channel are spread over the interval (K94 P13). Default 60 (K91 (9); the value is
     /// `guessed`).
     pub save_interval_s: NonZeroU64,
+    /// Seconds one job of the writer (a save, an item transaction or a trade, its commit included)
+    /// may wait for the database's answer (G-P8-26). A job without an answer by then ends as an
+    /// unknown outcome, never as a failure before the commit: the database may hold it (spec 11.4).
+    /// Default 120: twice the 60 s statement limit of every other caller
+    /// (`ro_db::PoolSettings::for_server`), so a save that waits behind a row lock of such a
+    /// statement is never cut (`guessed`, docs/phase-8/guessed-values.md).
+    pub save_limit_s: NonZeroU64,
 }
 
 const fn non_zero_usize(n: usize) -> NonZeroUsize {
@@ -347,12 +393,13 @@ impl Default for PersistConfig {
     /// The guessed defaults (docs/phase-1/guessed-values.md).
     fn default() -> Self {
         Self {
-            queue_capacity: non_zero_usize(4096),
+            queue_capacity: non_zero_usize(12_000),
             retry_initial_ms: non_zero_u64(250),
             retry_max_ms: non_zero_u64(10_000),
             drain_deadline_s: non_zero_u64(30),
             max_contended_attempts: non_zero_u32(5),
             save_interval_s: non_zero_u64(60),
+            save_limit_s: non_zero_u64(120),
         }
     }
 }
@@ -367,6 +414,7 @@ struct PersistConfigFile {
     drain_deadline_s: NonZeroU64,
     max_contended_attempts: NonZeroU32,
     save_interval_s: NonZeroU64,
+    save_limit_s: NonZeroU64,
 }
 
 impl Default for PersistConfigFile {
@@ -379,6 +427,7 @@ impl Default for PersistConfigFile {
             drain_deadline_s: d.drain_deadline_s,
             max_contended_attempts: d.max_contended_attempts,
             save_interval_s: d.save_interval_s,
+            save_limit_s: d.save_limit_s,
         }
     }
 }
@@ -408,6 +457,7 @@ impl TryFrom<PersistConfigFile> for PersistConfig {
             drain_deadline_s: f.drain_deadline_s,
             max_contended_attempts: f.max_contended_attempts,
             save_interval_s: f.save_interval_s,
+            save_limit_s: f.save_limit_s,
         })
     }
 }

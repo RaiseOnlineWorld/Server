@@ -5,6 +5,16 @@ edition.workspace = true
 rust-version.workspace = true
 publish = false
 
+[features]
+# A span per phase of the tick, for a profiler (Phase 8 Task 8, spec §16). Only `ro-bench --features tracy`
+# turns it on; no release build does.
+tick-spans = []
+# The `#[doc(hidden)]` hooks on `Instance` that only tests call: a request of a player between ticks, as if its
+# client sent it (`item_request`, `service_request`, `shop_request`, `option_request`), and a monster's
+# experience (`experience_gain`). Only this crate's own tests turn it on (the dev-dependency below); no release
+# build does (`scripts/build.*` and `scripts/release.sh` build without features).
+test-hooks = []
+
 [dependencies]
 ro-util = { workspace = true }
 ro-protocol = { workspace = true }
@@ -21,6 +31,8 @@ bytes = { workspace = true }
 glam = { workspace = true }
 # The character row's logout time (ro_db::CharacterSnapshot).
 jiff = { workspace = true }
+# Catches a panic of the UDP endpoint's per-datagram work.
+futures = { workspace = true }
 metrics = { workspace = true }
 # Credentials come from the injected RNG (R-ARCH-8).
 rand = { workspace = true }
@@ -36,6 +48,8 @@ tracing = { workspace = true }
 zeroize = { workspace = true }
 
 [dev-dependencies]
+# Turns on the test-only hooks on `Instance` for this crate's own tests (`test-hooks` above).
+ro-game = { workspace = true, features = ["test-hooks"] }
 # The interest grid's candidates against a brute-force scan (interest_grid.rs).
 proptest = { workspace = true }
 # The endpoint tests play the client: the UDP packet bits and the TCP frame codec.

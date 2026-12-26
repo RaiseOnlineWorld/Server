@@ -9,7 +9,9 @@
 //! - **What the server sends.** Nothing about a floor. `ClientUpdateLevelStreamingStatus`,
 //!   `ClientUpdateMultipleLevelsStreamingStatus` and `ClientFlushLevelStreaming` are never sent: a level
 //!   with `bUseClientSideLevelStreamingVolumes` (the tower has it set) leaves streaming to its client
-//!   (`AGameModeBase::ReplicateStreamingStatus` returns at once).
+//!   (`AGameModeBase::ReplicateStreamingStatus` returns at once). The catalog marks the three `never_sent`
+//!   (K320, Phase 8); the official server sends `ClientFlushLevelStreaming` all the same, which the
+//!   Phase 9 recording row P9-345 settles.
 //! - **What the client says.** `ServerUpdateMultipleLevelsVisibility` once after the join, with every
 //!   sublevel visible; `ServerUpdateLevelVisibility` for a later change. An entry with a request of the
 //!   client is answered with `ClientAckUpdateLevelVisibility`, the request id repeated

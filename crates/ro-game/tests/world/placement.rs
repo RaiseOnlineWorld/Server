@@ -178,6 +178,7 @@ async fn store_channel(f: &Fixture, p: &Player, channel: u16) {
             points: None,
             settled_rewards: Vec::new(),
             quests: ro_db::QuestSave::default(),
+            hides_equipment_info: None,
         })
         .await
         .unwrap();

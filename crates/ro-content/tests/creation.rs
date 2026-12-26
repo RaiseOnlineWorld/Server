@@ -30,7 +30,8 @@ use ro_db::{
     PasswordHash, valid_character_name,
 };
 use ro_protocol::enums::{
-    ELogTimingProcessSourceType, EMorfKey, EPremiumType, ItemFlag, RoomType, ZoneAbilityType,
+    ELogTimingProcessSourceType, EMorfKey, EPremiumType, ItemFlag, RoomType, ServerEconomyReason,
+    ZoneAbilityType,
 };
 use ro_util::{AccountId, ClientBuild, ItemId, ManualClock, ZoneId};
 
@@ -809,7 +810,23 @@ fn a_new_character_starts_at_its_nations_camp() {
 #[test]
 fn the_seeded_empty_template_gives_nothing() {
     let new = initial_character(AccountId(1), &warrior(), &content(), &mut rng(4)).unwrap();
-    assert_eq!(new.start, ro_db::StartGrant::default());
+    assert_eq!(new.start, nothing_given());
+}
+
+/// A start grant that gives nothing: the default, with the gift's reason every grant of the
+/// content carries (P9-306).
+fn nothing_given() -> ro_db::StartGrant {
+    ro_db::StartGrant {
+        gift_reason: Some(gift_reason()),
+        ..ro_db::StartGrant::default()
+    }
+}
+
+/// `ServerEconomyReason::NewCharacterGift`, the reason of the gift's economy log rows (P9-306).
+fn gift_reason() -> ro_db::ReasonCode {
+    let reason = ro_db::ReasonCode::new(u16::from(ServerEconomyReason::NewCharacterGift)).unwrap();
+    assert_eq!(reason.get(), 1009);
+    reason
 }
 
 fn karus_warrior_value() -> CharacterNewValue {
@@ -883,6 +900,8 @@ fn the_start_template_of_nation_and_class_is_carried_into_the_new_character() {
         ),
         (1000, 700, 20, 5, 3)
     );
+    // The repository logs the gold and the items under this reason (P9-306, K284).
+    assert_eq!(s.gift_reason, Some(gift_reason()));
     let placed: Vec<PlacedItem> = s
         .items
         .iter()
@@ -932,7 +951,7 @@ fn the_start_template_of_nation_and_class_is_carried_into_the_new_character() {
         &mut rng(5),
     )
     .unwrap();
-    assert_eq!(elmorad.start, ro_db::StartGrant::default());
+    assert_eq!(elmorad.start, nothing_given());
 }
 
 /// container, slot, item, amount, duration, flag, lifetime hours

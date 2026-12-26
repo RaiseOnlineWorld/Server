@@ -4,6 +4,7 @@
 //! meaning rests on its name only and that no served behaviour needs is read (every bit of the
 //! payload must be) and not used (R-PROTO-1); its bounds are [`GmCall::check`]'s.
 
+use super::not_offered::NotOffered;
 use super::rpc::{GmCall, GmDecodeError, params, text};
 use ro_net_ue::Bits;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
@@ -11,13 +12,24 @@ use ro_protocol::rpcs::social_system_component_c as ssc;
 use ro_protocol::ue::ObjectRef;
 use ro_protocol::{DecodeError, FString};
 
-/// The pawn's GM RPC `name` (`GMMonsterSpawn`) from its parameter bits; `Ok(None)` for any other
+/// The pawn's GM RPC `name` (`GMMonsterSpawn`, `TestRandomizeQuestPool`, `RobBagExpansionSlots`) from its parameter bits; `Ok(None)` for any other
 /// pawn RPC. Its `GMName` is the client's own and is not read; the other parameters are taken as
 /// sent, their bounds are [`GmCall::check`]'s.
 ///
 /// # Errors
 /// The parameters do not decode.
 pub fn decode_pawn_gm_call(name: &str, payload: &Bits) -> Result<Option<GmCall>, DecodeError> {
+    if let Some(which) =
+        NotOffered::decode(pawn::TestRandomizeQuestPoolParams::CLASS, name, payload)?
+    {
+        return Ok(Some(GmCall::NotOffered(which)));
+    }
+    if name == pawn::RobBagExpansionSlotsParams::NAME {
+        let p = params::<pawn::RobBagExpansionSlotsParams>(payload)?;
+        return Ok(Some(GmCall::BagExpansion {
+            index: p.i_bag_index.unwrap_or(0),
+        }));
+    }
     if name != pawn::GmMonsterSpawnParams::NAME {
         return Ok(None);
     }
@@ -43,9 +55,13 @@ pub(super) fn decode_phase3(name: &str, payload: &Bits) -> Result<Option<GmCall>
                 echo: None,
             }
         }
-        ssc::ServerGmKillNpcParams::NAME => GmCall::KillTarget {
-            target: object(params::<ssc::ServerGmKillNpcParams>(payload)?.p_target),
-        },
+        ssc::ServerGmKillNpcParams::NAME => {
+            let p = params::<ssc::ServerGmKillNpcParams>(payload)?;
+            GmCall::KillTarget {
+                target: object(p.p_target),
+                all: p.all_ssid,
+            }
+        }
         ssc::ServerCommandNpckillParams::NAME => GmCall::CommandNpcKill {
             target: object(params::<ssc::ServerCommandNpckillParams>(payload)?.target),
         },
@@ -95,6 +111,13 @@ pub(super) fn decode_phase3(name: &str, payload: &Bits) -> Result<Option<GmCall>
             GmCall::ForceDamage {
                 name: text(p.target_user_name.as_ref(), "TargetUserName")?,
                 damage: p.n_damage.unwrap_or(0),
+            }
+        }
+        ssc::ServerUpdateForceAttackDamageGmEventParams::NAME => {
+            let p = params::<ssc::ServerUpdateForceAttackDamageGmEventParams>(payload)?;
+            GmCall::AddAttackDamage {
+                name: text(p.target_user_name.as_ref(), "TargetUserName")?,
+                damage: p.n_add_attack_damage.unwrap_or(0),
             }
         }
         ssc::ServerGmGiveRewardItemParams::NAME => {

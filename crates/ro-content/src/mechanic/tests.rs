@@ -149,7 +149,6 @@ fn seeded() -> Vec<MechanicRow> {
         row("HelperFreeDailyMinutes", "0", Some("count"), "verified"),
         row("JobChangeCooldownMs", "60000", Some("ms"), "guessed"),
         row("JobChangeMinimumLevel", "1", Some("count"), "guessed"),
-        row("CraftingRecipeListServer", "1", Some("count"), "verified"),
         row("PremiumSwitchCooldownMs", "60000", Some("ms"), "guessed"),
         row("BattlePoints100Price", "100000", Some("gold"), "guessed"),
         row("BattlePoints250Price", "400000", Some("gold"), "guessed"),
@@ -169,6 +168,24 @@ fn every_key_round_trips_its_name() {
         assert_eq!(MechanicKey::ALL.get(key.index()), Some(&key));
     }
     assert_eq!(MechanicKey::parse("levelcap"), None);
+}
+
+/// K374 (4), P8-N4-1: the shared setting `CraftingRecipeListServer` is gone (content 0554); the recipe list
+/// follows the server's own number or its `game.game_server.crafting_recipe_list`. The code does not know
+/// the key, and a row of it, as a database without content 0554 holds, stops the load.
+#[test]
+fn the_shared_recipe_list_setting_is_gone() {
+    const GONE: &str = "CraftingRecipeListServer";
+    assert_eq!(MechanicKey::parse(GONE), None);
+    assert!(MechanicKey::ALL.iter().all(|key| key.name() != GONE));
+    // Vacuum guard: the seeded rows load without it.
+    let mut rows = seeded();
+    assert!(MechanicSettings::from_rows(&rows).is_ok());
+    rows.push(row(GONE, "1", Some("count"), "verified"));
+    assert_eq!(
+        MechanicSettings::from_rows(&rows).unwrap_err(),
+        (GONE.to_owned(), MechanicProblem::Unknown)
+    );
 }
 
 #[test]

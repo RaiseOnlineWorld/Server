@@ -1,11 +1,14 @@
 //! The web shop's HTTP side (Phase 4 Task 28): the session checks, the page token, the purchase and
 //! the orders box answers, the host dispatch, and no session key or token in a log line.
 
+use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
-use axum::Router;
 use axum::body::Body;
+use axum::extract::ConnectInfo;
 use axum::http::{Method, Request, StatusCode, header};
+use axum::{Extension, Router};
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 use ro_content::test_support::ContentBuilder;
@@ -41,12 +44,18 @@ pub struct Fake {
     pub stuck: Mutex<bool>,
     /// The gifts asked for: product, recipient, message.
     pub gifts: Mutex<Vec<(i32, String, Option<String>)>>,
+    /// The gifts refused, by order.
+    pub refused: Mutex<Vec<i64>>,
     /// The waiting orders given away: order, recipient, message.
     pub given: Mutex<Vec<(i64, String, Option<String>)>>,
     /// The hearts, in the order they were set.
     pub hearts: Mutex<Vec<i32>>,
     /// What the next order given away answers.
     pub given_answer: Mutex<Option<ShopFailure>>,
+    /// The addresses the shop named with its session checks (K309 (6)).
+    pub froms: Mutex<Vec<IpAddr>>,
+    /// The address of a GM's login: a check from another ends the session, as World does (K309 (6)).
+    pub home: Mutex<Option<IpAddr>>,
 }
 
 impl Default for Fake {
@@ -60,9 +69,12 @@ impl Default for Fake {
             cart_answer: Mutex::default(),
             stuck: Mutex::default(),
             gifts: Mutex::default(),
+            refused: Mutex::default(),
             given: Mutex::default(),
             given_answer: Mutex::default(),
             hearts: Mutex::default(),
+            froms: Mutex::default(),
+            home: Mutex::default(),
         }
     }
 }
@@ -88,6 +100,19 @@ impl ShopGateway for Fake {
                 Err(ShopFailure::SessionRejected)
             }
         })
+    }
+    fn open_from<'a>(
+        &'a self,
+        session: &'a SessionKey,
+        user_id: i64,
+        from: IpAddr,
+    ) -> ShopFuture<'a, Result<ShopSession, ShopFailure>> {
+        self.froms.lock().unwrap().push(from);
+        if self.home.lock().unwrap().is_some_and(|home| home != from) {
+            *self.session.lock().unwrap() = Some(ShopFailure::SessionRejected);
+            return Box::pin(async { Err(ShopFailure::SessionRejected) });
+        }
+        self.open(session, user_id)
     }
     fn balance<'a>(&'a self, _: &'a ShopSession) -> ShopFuture<'a, Result<i64, ShopFailure>> {
         let cash = *self.cash.lock().unwrap();
@@ -137,6 +162,7 @@ impl ShopGateway for Fake {
                 currency: CashShopCurrency::RiseCash,
                 ordered_at: jiff::Timestamp::UNIX_EPOCH,
                 delivered_at: None,
+                refused: false,
                 secret: Some("ab".repeat(32)),
                 gift: None,
             });
@@ -175,6 +201,21 @@ impl ShopGateway for Fake {
             message.map(str::to_owned),
         ));
         Box::pin(async { Ok(()) })
+    }
+    fn refuse_gift<'a>(
+        &'a self,
+        _: &'a ShopSession,
+        order: i64,
+    ) -> ShopFuture<'a, Result<(), ShopFailure>> {
+        let is_known = order == 7;
+        if is_known {
+            self.refused.lock().unwrap().push(order);
+        }
+        Box::pin(async move {
+            is_known
+                .then_some(())
+                .ok_or(ShopFailure::Refused("This gift does not wait any more."))
+        })
     }
     fn favourites<'a>(
         &'a self,
@@ -333,6 +374,35 @@ async fn nothing_in_the_url_is_trusted() {
     assert_eq!(status, StatusCode::FORBIDDEN);
     let (status, _) = call(&app, Method::POST, "/ajax/orders", None, "{}").await;
     assert_eq!(status, StatusCode::FORBIDDEN);
+}
+
+/// Phase 8 Task 4: invented session keys stop asking World after a hundred in ten seconds; a player at
+/// another address still gets the page, and the first address again when its window is over.
+#[tokio::test]
+async fn invented_sessions_of_one_address_stop_asking_world() {
+    let (state, fake) = shop(700);
+    let router = ro_login::webshop::router(state);
+    let from = |last: u8| {
+        let peer = SocketAddr::from(([203, 0, 113, last], 40_000));
+        router.clone().layer(Extension(ConnectInfo(peer)))
+    };
+    let (stranger, player) = (from(7), from(8));
+    let forged = "/?session_key=ffffffffffffffffffff&user_id=7";
+    let live = format!("/?session_key={KEY}&user_id={USER}");
+    let allowed = ro_login::LoginLimits::default().forged_sessions;
+    for _ in 0..allowed {
+        let (status, _) = call(&stranger, Method::GET, forged, None, "").await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+    }
+    for uri in [forged, &live] {
+        let (status, _) = call(&stranger, Method::GET, uri, None, "").await;
+        assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "World is not asked");
+    }
+    let (status, _) = call(&player, Method::GET, &live, None, "").await;
+    assert_eq!(status, StatusCode::OK);
+    fake.clock.advance(Duration::from_secs(10));
+    let (status, _) = call(&stranger, Method::GET, &live, None, "").await;
+    assert_eq!(status, StatusCode::OK);
 }
 
 #[tokio::test]
@@ -551,6 +621,10 @@ async fn the_design_folder_serves_its_own_files_and_nothing_outside_it() {
     assert_eq!((status, body.as_str()), (StatusCode::OK, "product picture"));
     let (status, body) = call(&app, Method::GET, "/imgs/b.png", None, "").await;
     assert_eq!((status, body.as_str()), (StatusCode::OK, "site picture"));
+    // G-P4-99: the styles are one file, not a part of every page.
+    let (status, body) = call(&app, Method::GET, "/shop.css", None, "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body.contains(".imodal-container,"), "our own styles");
     let escapes = [
         "/images/..%2F..%2Fsecret.txt",
         "/images/..%2F..%2F..%2Fsecret.txt",
@@ -881,6 +955,55 @@ async fn a_page_token_ends_with_its_session() {
     assert_eq!(orders().await, StatusCode::FORBIDDEN);
     says(None);
     assert_eq!(orders().await, StatusCode::FORBIDDEN, "the token is gone");
+}
+
+/// K309 (6): every page and call of the shop names its address to World, which answers the session of a GM
+/// only at the address of the GM's login. A page token used from elsewhere is refused and ends the session.
+#[tokio::test]
+async fn every_shop_request_names_its_address_and_a_gms_session_ends_elsewhere() {
+    let (state, fake) = shop(700);
+    let router = ro_login::webshop::router(state);
+    let at = |ip: IpAddr| {
+        let peer = SocketAddr::new(ip, 40_000);
+        router.clone().layer(Extension(ConnectInfo(peer)))
+    };
+    let home_ip = IpAddr::from([198, 51, 100, 7]);
+    let elsewhere_ip = IpAddr::from([203, 0, 113, 9]);
+    let (home, elsewhere) = (at(home_ip), at(elsewhere_ip));
+    *fake.home.lock().unwrap() = Some(home_ip);
+    let open = format!("/?session_key={KEY}&user_id={USER}");
+
+    let (status, html) = call(&home, Method::GET, &open, None, "").await;
+    assert_eq!(status, StatusCode::OK);
+    let token = page_token(&html);
+    let pets = format!("/pets?token={token}");
+    assert_eq!(
+        call(&home, Method::GET, &pets, None, "").await.0,
+        StatusCode::OK
+    );
+    for path in ["/ajax/cart", "/ajax/orders"] {
+        let (status, _) = call(&home, Method::POST, path, Some(&token), "{}").await;
+        assert_eq!(status, StatusCode::OK, "{path}");
+    }
+    assert_eq!(*fake.froms.lock().unwrap(), [home_ip; 4], "vacuum guard");
+
+    let (status, _) = call(&elsewhere, Method::POST, "/ajax/orders", Some(&token), "{}").await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "the stolen token");
+    let (status, _) = call(&home, Method::POST, "/ajax/orders", Some(&token), "{}").await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "the page token ended with the session"
+    );
+    assert_eq!(
+        call(&home, Method::GET, &open, None, "").await.0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        *fake.froms.lock().unwrap(),
+        [home_ip, home_ip, home_ip, home_ip, elsewhere_ip, home_ip],
+        "the forgotten token asks nobody"
+    );
 }
 
 /// Re-review N-3: a purchase refused for its form is refused in JSON, like every other.

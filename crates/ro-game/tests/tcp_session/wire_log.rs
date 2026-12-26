@@ -4,26 +4,55 @@ use super::*;
 
 // --- Development wire log (Task 41) ------------------------------------------------------------
 
+/// The TCP hooks write a message whose record is not `implemented` (here the s2c `hp_set` the
+/// instance sends) and nothing for an implemented one: c2s 0x37/0x03 `event_unregister`, served since
+/// Phase 7, and the system message it is answered with.
 #[tokio::test]
 async fn tcp_stubs_are_written_to_the_wire_log_and_implemented_messages_are_not() {
+    // No c2s record is left that is not `implemented` (`event_unregister`, the last one this test
+    // sent, is served since Phase 7), so the stub line comes from the OUT hook. When the catalog
+    // gains a c2s record that is not implemented, send it here again.
+    let unserved: Vec<&str> = ro_protocol::matrix::tcp_keys()
+        .iter()
+        .filter(|(_, dir, _, _)| *dir == Dir::C2S)
+        .map(|(_, _, _, id)| *id)
+        .filter(|id| ro_protocol::matrix::record(id).is_some_and(|e| !e.is_implemented()))
+        .collect();
+    assert_eq!(unserved, Vec::<&str>::new(), "a c2s stub to send here");
+    let unregister = ro_protocol::matrix::record("tcp:0x37:event_unregister").unwrap();
+    assert!(unregister.is_implemented(), "{unregister:?}");
     let (wire, rx) = WireDump::channel(256);
-    let zone = zone_with(wire).await;
+    let system: Box<dyn ro_game::instance::System> =
+        Box::new(SendHpSetOnce(std::sync::atomic::AtomicBool::new(false)));
+    let zone = zone_with_systems(wire, vec![system]).await;
     let (mut client, _, character) = zone.logged_in("Ali").await;
     client.expect_burst().await;
-    // c2s 0x82 is a stub the session answers with nothing (K91 item 12). The 0x18 state flags
-    // (Task 24) and the setup complete 0x03/0x0a (Task 22) are implemented now; the sit request,
-    // the other zone TCP stub, is echoed by the instance and would race the pong.
-    let report = clean_status_report("CLEAN");
-    let mut sent = Vec::new();
-    report.encode(&mut sent).unwrap();
-    client.send(&report).await;
+    client
+        .send(&TcpMessage::EventUnregister(
+            ro_protocol::tcp::EventUnregister { event_id: 7 },
+        ))
+        .await;
     client.send(&keepalive(5)).await;
+    let answer = client.recv().await;
+    assert!(
+        matches!(answer, Some(TcpMessage::WriteLogFromServer(_))),
+        "the unregistration is answered: {answer:?}"
+    );
     assert_eq!(
         client.recv().await,
         Some(pong(PingKeepalive::SUB_OPCODE, 5, false))
     );
-    // The reader handled the ack before the ping, so its event is queued by now.
+    // The reader handled the unregistration before the ping; the instance task ticks on its own,
+    // so wait (bounded) for the stub's line.
+    let deadline = tokio::time::Instant::now() + WAIT;
     let mut events = Vec::new();
+    while events.is_empty() {
+        while let Some(event) = rx.try_recv() {
+            events.push(event);
+        }
+        assert!(tokio::time::Instant::now() < deadline, "no TCP-OUT line");
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
     while let Some(event) = rx.try_recv() {
         events.push(event);
     }
@@ -31,21 +60,23 @@ async fn tcp_stubs_are_written_to_the_wire_log_and_implemented_messages_are_not(
     let event = &events[0];
     assert_eq!(
         (event.flow, event.outcome, &event.peer),
-        (Flow::In, Outcome::Received, &Peer::Character(character.0))
+        (Flow::Out, Outcome::Dropped, &Peer::Character(character.0))
     );
     let Body::Tcp { payload } = &event.body else {
         panic!("{event:?}");
     };
-    assert_eq!(payload, &sent);
     let line = format_event(event);
+    // `hp_set` is a phase 9 record since K366 (5) (K363 carried it on). It is dropped, not sent: it
+    // was never captured, so the catalog gives it no frame kind and the outbox writes no frame
+    // without one (`tick::replicate::write_outbox`).
     assert!(
         line.starts_with(&format!(
-            "[TCP-IN rec=tcp:0x82:client_clean_status_report impl=stub phase=8 peer=char:{} outcome=received opcode=0x82",
+            "[TCP-OUT rec=tcp:0x07:hp_set impl=none phase=9 peer=char:{} outcome=dropped opcode=0x07",
             character.0
         )),
         "{line}"
     );
-    let hex: String = sent.iter().map(|b| format!("{b:02x}")).collect();
+    let hex: String = payload.iter().map(|b| format!("{b:02x}")).collect();
     assert!(line.contains(&format!(" hex={hex}")), "{line}");
 }
 
@@ -104,13 +135,12 @@ async fn refused_frames_are_written_to_the_wire_log_with_their_bytes() {
     }
 }
 
-/// Sends one s2c 0x02/0x01 `position_set_facing_yaw` (matrix `none`, no frame kind yet) to the
-/// first player it sees.
-struct SendFacingYawOnce(std::sync::atomic::AtomicBool);
+/// Sends one s2c 0x07/0x00 `hp_set` (matrix `none`, no frame kind yet) to the first player it sees.
+struct SendHpSetOnce(std::sync::atomic::AtomicBool);
 
-impl ro_game::instance::System for SendFacingYawOnce {
+impl ro_game::instance::System for SendHpSetOnce {
     fn name(&self) -> &'static str {
-        "test: send facing yaw once"
+        "test: send hp set once"
     }
 
     fn run(
@@ -127,11 +157,7 @@ impl ro_game::instance::System for SendFacingYawOnce {
         }
         out.push(ro_game::effect::Effect::SendTcp {
             unit: UnitRef::Player(id),
-            msg: TcpMessage::PositionSetFacingYaw(ro_protocol::tcp::PositionSetFacingYaw {
-                actor_kind: 0,
-                actor_id: FIRST_ACTOR_ID,
-                yaw_degrees: 90.0,
-            }),
+            msg: TcpMessage::HpSet(ro_protocol::tcp::HpSet { current: 1, max: 2 }),
         });
     }
 }
@@ -142,7 +168,7 @@ impl ro_game::instance::System for SendFacingYawOnce {
 async fn the_tcp_out_hook_writes_a_line_for_an_unimplemented_message() {
     let (wire, rx) = WireDump::channel(256);
     let system: Box<dyn ro_game::instance::System> =
-        Box::new(SendFacingYawOnce(std::sync::atomic::AtomicBool::new(false)));
+        Box::new(SendHpSetOnce(std::sync::atomic::AtomicBool::new(false)));
     let zone = zone_with_systems(wire, vec![system]).await;
     let (mut client, _, character) = zone.logged_in("Ali").await;
     client.expect_burst().await;
@@ -159,10 +185,10 @@ async fn the_tcp_out_hook_writes_a_line_for_an_unimplemented_message() {
     let line = format_event(&event);
     assert!(
         line.starts_with(&format!(
-            "[TCP-OUT rec=tcp:0x02:position_set_facing_yaw impl=none phase=8 peer=char:{} outcome=dropped opcode=0x02 sub=0x01",
+            "[TCP-OUT rec=tcp:0x07:hp_set impl=none phase=9 peer=char:{} outcome=dropped opcode=0x07 sub=0x00",
             character.0
         )),
         "{line}"
     );
-    assert!(line.contains(" hex=0201"), "{line}");
+    assert!(line.contains(" hex=0700"), "{line}");
 }

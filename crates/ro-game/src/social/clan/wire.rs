@@ -15,7 +15,6 @@
 //! invitation fields of 0x27/0x17 stay empty: the popup is the RPC, as the client's server body has it
 //! (`docs/phase-4/re-blueprint-server-bodies.md`).
 
-use ro_net_tcp::Framing;
 use ro_protocol::enums::{
     ELogWindowTypeGroup, ENativeSystemMessageType, EPlayerStateMessageType, Eclanyetki,
 };
@@ -23,7 +22,7 @@ use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::tcp::{ClanMembershipSet, WriteLogFromServer};
 use ro_protocol::text::{AnsiString, Utf8String};
-use ro_protocol::{FString, TcpMessage, constants};
+use ro_protocol::{FString, TcpMessage};
 use ro_util::CharacterId;
 
 use super::MemberRef;
@@ -33,18 +32,6 @@ use ro_db::clan::{ClanAuthority, ClanState};
 
 /// No clan, no alliance, no invitation (`tcp.player.id_none`; the last two `guessed`).
 const NONE: i32 = -1;
-
-/// Frame kind of s2c 0x27/0x17 (`guessed`: as its sibling 0x27/0x06).
-const FRAMING_MEMBERSHIP: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_CLAN_MEMBERSHIP_SET);
-
-/// The catalog frame kind (K94 P3) of the clan record no other writer sends.
-pub(crate) fn framing(msg: &TcpMessage) -> Option<Framing> {
-    match msg {
-        TcpMessage::ClanMembershipSet(_) => Some(FRAMING_MEMBERSHIP),
-        _ => None,
-    }
-}
 
 /// What a client asks about its clan. Ids and names are what it says: the owner looks them up.
 #[derive(Debug, Clone, PartialEq, Eq)]

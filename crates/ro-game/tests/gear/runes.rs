@@ -299,3 +299,33 @@ fn a_missing_limit_row_gives_nothing() {
     setup.limits = BonusLimitTable::default();
     assert_eq!(read(&setup), (0, 0, 0, 10), "the HP bonus has no limit");
 }
+
+/// K329: a one-hand weapon's Arcstone counts only in the left hand. The one-hand table of timed runes
+/// (`DT_WeaponOneHandRuneValue_Expirated`) limits every bonus to the left hand, so the rune it writes
+/// adds nothing to a sword in the right hand (6) and its value to the same sword in the left (8).
+#[test]
+fn k329_a_one_hand_arcstone_counts_in_the_left_hand_only() {
+    use ro_protocol::enums::ERuinFlagType;
+    const ARCSTONE_HP: i32 = 20;
+    const THIRTY_DAYS_S: i64 = 30 * 24 * 60 * 60;
+    let setup = Setup::new();
+    // A one-handed sword (kind 21, slot code 0: either hand).
+    let sword = crate::item_rows::def(4, |d| {
+        d.item.kind = 21;
+        d.item.slot = 0;
+    });
+    let arcstone = RuneSlot {
+        is_empty: true,
+        flag: ERuinFlagType::Expirated,
+        limited: ERuinLimitedSlotType::LeftHand,
+        expiration_time: i32::try_from(NOW + THIRTY_DAYS_S).unwrap(),
+        ..rune(ERuinType::Hpbonus, ARCSTONE_HP)
+    };
+    let hp = |slot: u16| {
+        setup
+            .derive(&[(slot, &sword, socketed(&sword, &[arcstone]))])
+            .item_max_health
+    };
+    assert_eq!(hp(6), 0, "right hand");
+    assert_eq!(hp(8), ARCSTONE_HP, "left hand");
+}

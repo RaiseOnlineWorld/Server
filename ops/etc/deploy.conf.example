@@ -1,0 +1,26 @@
+# Settings of the scripts on this machine: /etc/rizeonline/deploy.conf, owner root, mode 0644. No secret
+# belongs here. The lines without `#` are the defaults of scripts/ops/lib.sh, shown for reading.
+
+DB_NAME=rizeonline
+SERVICE=ro-server.service
+ADMIN=127.0.0.1:9130
+SERVER_CONFIG=/etc/rizeonline/production.toml
+PG_BIN=/usr/lib/postgresql/19/bin
+
+# SSH: its port, and the networks it is open to (several with spaces; empty: everybody, keys only).
+SSH_PORT=22
+SSH_FROM=""
+
+# What the players read before a deployment, and how many minutes before.
+WARN_MINUTES="10 5 1"
+NOTICE_TEXT="Sunucu %s dakika sonra bakım için kapanıyor. Lütfen güvenli bir yerde oyundan çıkın. / The server goes down for maintenance in %s minute(s). Please log out in a safe place."
+
+# Backups: on this machine for now (a second target: `second_target` in scripts/db/backup.sh).
+BACKUP_DIR=/var/backups/rizeonline
+FULL_MAX_AGE_HOURS=26
+# How long they stay (K276): a full copy per night kept 7 days, the hourly ones on top of it 1 day.
+KEEP_FULL_DAYS=7
+KEEP_HOURLY_DAYS=1
+
+# The folder of the web shop's design (`web_shop_dir`), saved with the full copy. Empty: no shop.
+SHOP_DIR=""

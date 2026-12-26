@@ -2,6 +2,7 @@
 //! number and name of channel n, World's channel registry (numbers from the game-server rows,
 //! fill-first in channel-number order, seats per channel, open/close), the channel's endpoint in
 //! the selection, the in-zone channel list `zoneChannelInfo` and the 0x35 zone card of channel n.
+//! Channels opened and closed by load (Phase 8 Task 25) are in `channels/load.rs`.
 //! Quick: in-memory repositories, fake instances, no database.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -135,7 +136,10 @@ struct Fixture {
     world: WorldHandle,
     accounts: Arc<MemAccountRepo>,
     characters: Arc<MemCharacterRepo>,
-    _closed: mpsc::Sender<ro_game::instance::InstanceClosed>,
+    /// World's clock (Phase 8 Task 25: the wait of an empty channel).
+    clock: Arc<ManualClock>,
+    /// Where the instances' supervisors report an end: a test reports a crash through it (G-P8-24).
+    closed: mpsc::Sender<ro_game::instance::InstanceClosed>,
 }
 
 fn fixture(default_capacity: u32) -> Fixture {
@@ -150,7 +154,7 @@ fn fixture(default_capacity: u32) -> Fixture {
             queue_capacity: NonZeroUsize::new(QUEUE).unwrap(),
         },
         WorldDeps {
-            clock: clock as Arc<dyn Clock>,
+            clock: clock.clone() as Arc<dyn Clock>,
             rng: Box::new(StdRng::seed_from_u64(17)),
             characters: characters.clone(),
         },
@@ -159,7 +163,8 @@ fn fixture(default_capacity: u32) -> Fixture {
         world: spawned.handle,
         accounts,
         characters,
-        _closed: spawned.instance_closed,
+        clock,
+        closed: spawned.instance_closed,
     }
 }
 
@@ -562,6 +567,7 @@ impl Fixture {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                hides_equipment_info: None,
                 points: None,
                 quests: ro_db::QuestSave::default(),
                 settled_rewards: Vec::new(),
@@ -815,3 +821,6 @@ fn channel_rules_come_from_the_rule_row_and_set_only_true_flags() {
         None
     );
 }
+
+#[path = "channels/load.rs"]
+mod load;

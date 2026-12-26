@@ -294,10 +294,10 @@ impl Sanitizer {
         made
     }
 
-    /// Replaces a secret with a value that has no relation to it: `make` gets only the number of
-    /// earlier opaque replacements, never the original, so neither its length, its characters nor
-    /// its equality with another value survive. The original is kept for the leak scan. An empty
-    /// original stays empty.
+    /// Replaces a secret with a value that has no relation to it: `make` gets only the 1-based
+    /// number of the replacement among the opaque replacements of `kind`, never the original, so
+    /// neither its length, its characters nor its equality with another value survive. The
+    /// original is kept for the leak scan. An empty original stays empty.
     pub(crate) fn replace_opaque(
         &mut self,
         original: &[u8],
@@ -307,7 +307,8 @@ impl Sanitizer {
         if original.is_empty() {
             return Vec::new();
         }
-        let replacement = make(self.opaque.len().saturating_add(1));
+        let earlier = self.opaque.iter().filter(|(_, _, k)| *k == kind).count();
+        let replacement = make(earlier.saturating_add(1));
         self.opaque
             .push((original.to_vec(), replacement.clone(), kind));
         self.synthetic.insert(replacement.clone());
@@ -544,6 +545,23 @@ mod tests {
         }
         assert!(holds_no_identity(b"__") && holds_no_identity(b""));
         assert!(!holds_no_identity(b"_a"));
+    }
+
+    #[test]
+    fn opaque_replacements_are_numbered_per_kind() {
+        let mut s = Sanitizer::new();
+        let number = |n: usize| format!("{n}").into_bytes();
+        // Interleaved kinds: each counts its own replacements (G-Q-34).
+        assert_eq!(s.replace_opaque(b"pw-a", Kind::HttpPassword, number), b"1");
+        assert_eq!(s.replace_opaque(b"key-a", Kind::HttpSecret, number), b"1");
+        assert_eq!(s.replace_opaque(b"pw-b", Kind::HttpPassword, number), b"2");
+        assert_eq!(s.replace_opaque(b"key-b", Kind::HttpSecret, number), b"2");
+        assert_eq!(s.replace_opaque(b"pw-a", Kind::HttpPassword, number), b"3");
+        // An empty original stays empty and is not counted.
+        assert_eq!(s.replace_opaque(b"", Kind::HttpSecret, number), b"");
+        assert_eq!(s.replace_opaque(b"key-c", Kind::HttpSecret, number), b"3");
+        assert_eq!(s.counts.get("http_password"), Some(&3));
+        assert_eq!(s.counts.get("http_secret"), Some(&3));
     }
 
     #[test]

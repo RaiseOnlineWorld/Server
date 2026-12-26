@@ -35,6 +35,7 @@ use std::time::{Duration, Instant};
 mod apply;
 pub(super) use apply::LeavesInTick;
 mod compute;
+mod concerns;
 mod movement;
 mod persist;
 mod players;
@@ -47,15 +48,31 @@ pub(super) use persist::{queue_due_save, queue_snapshot};
 /// character; every refusal is still counted (`ro_persist_rejected_total{reason="full"}`).
 const UNSENT_FINAL_SAVE_LOG_INTERVAL: Duration = Duration::from_secs(1);
 
+/// Runs `$body` inside a span named `$name` when the feature `tick-spans` is on: the phases of the tick
+/// as a profiler shows them (Phase 8 Task 8, spec §16; `ro-bench --features tracy`). Without the
+/// feature, which no release build turns on, it is `$body` alone.
+macro_rules! phase {
+    ($name:literal, $body:expr) => {{
+        #[cfg(feature = "tick-spans")]
+        let _phase = tracing::trace_span!($name).entered();
+        $body
+    }};
+}
+
 impl Instance {
     /// Runs one tick that started at `now` (read from the injected clock) and records its
     /// duration against the tick budget.
     pub fn tick(&mut self, now: Instant) {
+        #[cfg(feature = "tick-spans")]
+        let _tick = tracing::trace_span!("tick").entered();
         self.tick_at = now;
-        self.input_phase();
+        phase!("input", {
+            self.take_content();
+            self.input_phase();
+        });
 
         let mut effects = std::mem::take(&mut self.effects);
-        let ai_stats = self.compute_counted(now, &mut effects);
+        let ai_stats = phase!("compute", self.compute_counted(now, &mut effects));
         // The queued casts and the released volleys were judged by this compute; apply may queue
         // new ones (Tasks 25, 25b).
         self.pending_casts.clear();
@@ -63,28 +80,34 @@ impl Instance {
         self.pending_volleys.clear();
         self.pending_executions.clear();
         self.begin_zone_tick(now);
+        // A fresh search budget, and the ways searched off the tick (Phase 8 Task 18).
+        self.steering.begin_tick();
         self.refresh_area_rates(now);
-        self.apply(&mut effects);
-        self.tell_helpers();
-        self.finish_expiry_sweep(now);
-        self.serve_rewards(now);
-        self.serve_dungeons(now);
-        self.serve_spins();
-        self.show_walk_styles(now);
-        self.show_sign_ins(now);
-        self.show_appearances(now);
-        self.show_trades();
-        self.violations.flush(now);
+        phase!("apply", self.apply(&mut effects));
+        phase!("after_apply", {
+            self.tell_helpers();
+            self.finish_expiry_sweep(now);
+            self.serve_rewards(now);
+            self.serve_dungeons(now);
+            self.serve_spins();
+            self.show_walk_styles(now);
+            self.show_sign_ins(now);
+            self.show_appearances(now);
+            self.show_trades();
+            self.violations.flush(now);
+        });
         // Keep the allocation for the next tick (R-RUST-7).
         self.effects = effects;
         // Recorded after apply, once per tick (a compute run outside a tick counts nothing).
         self.metrics.record_ai(ai_stats);
-        self.project_players();
-        self.project_dynamic(now);
-        self.record_visible_counts();
+        phase!("project", {
+            self.project_players();
+            self.project_dynamic(now);
+            self.record_visible_counts();
+        });
 
-        self.persist(now);
-        self.replicate(now);
+        phase!("persist", self.persist(now));
+        phase!("replicate", self.replicate(now));
         self.inputs.clear();
         self.ticks = self.ticks.wrapping_add(1);
 

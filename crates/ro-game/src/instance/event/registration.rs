@@ -138,7 +138,7 @@ impl Instance {
                 .premiums
                 .entries()
                 .iter()
-                .filter(|entry| entry.works_here() && !entry.has_ended(unix_s))
+                .filter(|entry| player.premiums.works_here(entry) && !entry.has_ended(unix_s))
                 .map(|entry| entry.kind.0)
                 .collect(),
             is_alive: !player.is_dead(),

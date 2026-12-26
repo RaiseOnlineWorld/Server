@@ -658,7 +658,11 @@ async fn premium_experience_replaces_the_normal_one() {
         expires_at: now + SignedDuration::from_hours(24),
         is_active: true,
     };
-    s.player_mut().premiums = Premiums::from_stored(&[premium], now.as_second());
+    s.player_mut().premiums = Premiums::from_stored(
+        &[premium],
+        now.as_second(),
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     hand_in(&mut s, HIDES, 0);
     let record = s.answer(Ok(()));
     let owed = completion(&record).owed.experience;

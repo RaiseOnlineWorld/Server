@@ -85,7 +85,7 @@ impl PgCashShop {
                       (SELECT count(*) FROM game.cash_shop_order o
                        WHERE (o.account_id = $1 OR o.recipient_account_id = $1)
                          AND coalesce(o.recipient_account_id, o.account_id) = $1
-                         AND o.delivered_at IS NULL) AS "waiting!",
+                         AND o.delivered_at IS NULL AND o.refused_at IS NULL) AS "waiting!",
                       (SELECT (extract(epoch FROM p.expires_at) * 1000000)::bigint
                        FROM game.account_premium p
                        WHERE p.account_id = $1 AND p.is_active) AS premium_micros

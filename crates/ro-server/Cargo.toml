@@ -41,6 +41,7 @@ confique = { workspace = true }
 dotenvy = { workspace = true }
 ipnet = { workspace = true }
 jiff = { workspace = true }
+metrics = { workspace = true }
 metrics-exporter-prometheus = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -54,6 +55,10 @@ tracing-subscriber = { workspace = true }
 
 [target.'cfg(windows)'.dependencies]
 nu-ansi-term = { workspace = true }
+
+[build-dependencies]
+# The stamp of the snapshot and mapping this binary was built with (build.rs).
+sha2 = { workspace = true }
 
 [dev-dependencies]
 # Counts the heap the metrics recorder holds (`tests/metrics_upkeep.rs`).
@@ -79,6 +84,11 @@ tokio = { workspace = true, features = ["io-util"] }
 reqwest = { workspace = true }
 tempfile = { workspace = true }
 temp-env = { workspace = true }
+# The Socket.IO clients of the social end-to-end test (`tests/e2e_social.rs`): WebSocket over their own
+# TLS stream, trusting the run-time test certificate.
+rustls = { workspace = true }
+tokio-rustls = { workspace = true }
+tokio-tungstenite = { workspace = true }
 
 [lints]
 workspace = true

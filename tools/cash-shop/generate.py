@@ -1,6 +1,6 @@
 """Writes the generated rows of the cash shop's migrations from data/cash-shop/products.json.
 
-Usage: python -I generate.py [--check | --later <product>,<product>,...]
+Usage: python -I generate.py [--check | --later <product>,<product>,... | --new <product>,<product>,...]
 
 content/0054 (K196, K199) wrote every product; it is applied and frozen since K200 (R-DATA-3), so this
 tool no longer writes it. content/0055 (K200) rewrites the products K200 changed: their product row,
@@ -13,11 +13,13 @@ the content of a sold one changes: write the row of the new number (its price, s
 categories and pictures too) by hand in the migration, before the printed rows.
 It leaves out what the running shop owns (LIVE_COLUMNS: a purchase lowers the stock, the operator sets
 prices and what is on sale), so that a migration never resets them. The products' items must follow the
-rules of docs/phase-4/web-shop.md section 10.
+rules of docs/phase-4/web-shop.md section 10. `--new` prints the rows of products no migration wrote yet: a
+product whose content changes gets a new number (section 10), and the first row states everything.
 """
 
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
@@ -84,12 +86,51 @@ def rows(products, wanted=K200, left_out=frozenset()):
     ids = ", ".join(str(i) for i in sorted(wanted))
     yield f"DELETE FROM content.cash_shop_product_item WHERE {key} IN ({ids});\n"
     yield f"DELETE FROM content.cash_shop_product_premium WHERE {key} IN ({ids});\n"
+    yield from children(chosen)
+
+
+def children(chosen):
+    """The items and premiums of the products `chosen`."""
+    key = "cash_shop_product_id"
     yield insert("cash_shop_product_item", [key, "item_id", "item_count", "use_count", "duration_hours", "row_status", "row_basis"],
                  [(p[key], i["item_id"], i["item_count"], i["use_count"], i["duration_hours"], i["status"], i["basis"])
                   for p in chosen for i in p["items"]])
     yield insert("cash_shop_product_premium", [key, "premium_type", "duration_hours", "row_status", "row_basis"],
                  [(p[key], PREMIUM[i["premium_type"]], i["duration_hours"], i["status"], i["basis"])
                   for p in chosen for i in p["premiums"]])
+
+
+def new_rows(products, wanted):
+    """The `wanted` products, which no migration wrote: every row, what the running shop owns included."""
+    key = "cash_shop_product_id"
+    if len(set(wanted)) != len(wanted):
+        sys.exit("a product is named twice")
+    chosen = [p for p in products if p[key] in wanted]
+    if sorted(p[key] for p in chosen) != sorted(wanted):
+        sys.exit("a product of the list is not in the data file")
+    written = written_products()
+    if not written:
+        sys.exit("no product found in the migrations: their form changed")
+    if known := sorted(written.intersection(wanted)):
+        sys.exit(f"written by a migration already: {known}; use --later")
+    yield insert("cash_shop_product", [key, *PRODUCT_COLUMNS], [(p[key], *product_values(p)) for p in chosen])
+    yield insert("cash_shop_product_category", [key, "category", "sort_order"],
+                 [(p[key], CATEGORY[name], order) for p in chosen for name, order in p["categories"].items()])
+    yield insert("cash_shop_product_image", [key, "sort_order", "file_name"],
+                 [(p[key], order, name) for p in chosen for order, name in enumerate(p["images"])])
+    yield from children(chosen)
+
+
+def written_products():
+    """The numbers of the products the content migrations insert."""
+    folder = os.path.join(ROOT, "migrations/content")
+    found = set()
+    for name in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            text = f.read()
+        for block in re.findall(r"INSERT INTO content\.cash_shop_product \(.*?;\n", text, re.S):
+            found.update(int(number) for number in re.findall(r"^    \((\d+), ", block, re.M))
+    return found
 
 
 def main(check):
@@ -115,5 +156,9 @@ if __name__ == "__main__":
         with open(DATA, encoding="utf-8") as data:
             sys.stdout.reconfigure(encoding="utf-8", newline="\n")
             print("\n".join(rows(json.load(data), [int(n) for n in sys.argv[2].split(",")], LIVE_COLUMNS)))
+    elif sys.argv[1:2] == ["--new"]:
+        with open(DATA, encoding="utf-8") as data:
+            sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+            print("\n".join(filter(None, new_rows(json.load(data), [int(n) for n in sys.argv[2].split(",")]))))
     else:
         main(sys.argv[1:] == ["--check"])

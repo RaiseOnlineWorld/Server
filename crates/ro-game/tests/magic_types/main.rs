@@ -43,6 +43,7 @@ mod cure;
 mod harness;
 mod mage_priest;
 mod party;
+mod punished;
 mod refusals;
 mod rows;
 mod skill_actors;

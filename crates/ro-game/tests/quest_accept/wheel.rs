@@ -76,7 +76,11 @@ fn premiums(kind: EPremiumType, now: Timestamp) -> Premiums {
         expires_at: now + SignedDuration::from_hours(240),
         is_active: true,
     };
-    Premiums::from_stored(&[premium], now.as_second())
+    Premiums::from_stored(
+        &[premium],
+        now.as_second(),
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    )
 }
 
 /// A player of level 84 with an experience premium.

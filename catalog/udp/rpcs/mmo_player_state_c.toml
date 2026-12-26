@@ -409,7 +409,8 @@ meaning = ""
 class = "MMOPlayerState_C"
 name = "ClinetClanMessagePM"
 phase = 6
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K308", reason = "K308 (4): the clan chat runs over the chat socket (chatMessage, type 5); the RPC stays socket-only until a recording shows it on official (recording item 27), as a second copy would show the line twice" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -620,11 +621,12 @@ note = "8 bits on the wire: a ByteProperty quantity; the live-read batch (docs/p
 class = "MMOPlayerState_C"
 name = "ClinetSendSeekingPartyStatusUpdate"
 phase = 6
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K308", reason = "K308 (4): the seeking-party status runs over the clan socket (party-seek); the RPC stays socket-only until a recording shows it on official (recording item 27)" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClinetSendSeekingPartyStatusUpdate, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (Phase 6 Tasks 8 and 14, not sent on purpose, pending the user's word): the clan socket carries it (events friends and party-seek; docs/phase-6/re-friends.md, docs/phase-6/re-party.md)."
+source = "class-net-field-tables.json: NativePlayerState.ClinetSendSeekingPartyStatusUpdate, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (Phase 6 Tasks 8 and 14, not sent on purpose (K308 (4): socket-only until a recording shows it)): the clan socket carries it (events friends and party-seek; docs/phase-6/re-friends.md, docs/phase-6/re-party.md)."
 status = "verified"
 
 [[rpc.params]]

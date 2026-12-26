@@ -1,0 +1,45 @@
+target = "content.imported_value_override"
+kind = "server_owned"
+status = "guessed"
+basis = "no Rise counterpart; values a GM changed against the imported ones, kept apart by K52 (spec 11.1.1); K234 (2)"
+origin = "none"
+
+[[column]]
+target = "override_id"
+ty = "bigint"
+note = "primary key; identity"
+
+[[column]]
+target = "table_name"
+ty = "text"
+note = "a table of the content schema that ro_content::overrides allows"
+
+[[column]]
+target = "row_key"
+ty = "jsonb"
+note = "its key columns and their values"
+
+[[column]]
+target = "column_name"
+ty = "text"
+note = "a column that ro_content::overrides allows"
+
+[[column]]
+target = "value"
+ty = "jsonb"
+note = "the value in force, in the unit of the column"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+note = "false = taken back, the imported value applies"
+
+[[column]]
+target = "changed_by_account_id"
+ty = "bigint"
+note = "game.account; no foreign key, content never points at game"
+
+[[column]]
+target = "updated_at"
+ty = "timestamptz"
+note = "the last change"

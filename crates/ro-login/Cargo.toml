@@ -6,7 +6,7 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
-ro-util = { workspace = true, features = ["stream"] }
+ro-util = { workspace = true, features = ["stream", "tls"] }
 ro-db = { workspace = true }
 ro-protocol = { workspace = true }
 # Zone display names of the character list.
@@ -21,6 +21,8 @@ rustls = { workspace = true }
 tokio-rustls = { workspace = true }
 # HS256 of the login tokens (hand-signed: the expiry is checked with the injected clock, R-ARCH-8).
 hmac = { workspace = true }
+# The `secret` of /pre-login (Phase 8 Task 20).
+md-5 = { workspace = true }
 sha2 = { workspace = true }
 # One signing key per token kind, derived from the secret drawn at start (K123).
 hkdf = { workspace = true }
@@ -28,12 +30,16 @@ base64 = { workspace = true }
 # token2/token3 and the pre-login ticket key come from the injected RNG (R-ARCH-8).
 rand = { workspace = true }
 jiff = { workspace = true }
+# `ro_login_*` and `ro_source_refused_total`.
+metrics = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 # The web shop's host dispatch on the login listener sends a request to the shop's router (Task 28).
 tower = { workspace = true }
+# The panel's mails by SMTP over rustls (K309 (3)).
+lettre = { workspace = true }
 
 [dev-dependencies]
 ro-db = { workspace = true, features = ["test-support"] }
@@ -44,6 +50,8 @@ tokio = { workspace = true, features = ["io-util", "test-util"] }
 # Captures the log lines to prove no password, token or session key is logged (R-SEC-1).
 tracing-subscriber = { workspace = true }
 rcgen = { workspace = true }
+# Hostile bodies and request heads with a fixed seed (tests/api/hostile.rs).
+proptest = { workspace = true }
 reqwest = { workspace = true }
 tempfile = { workspace = true }
 glam = { workspace = true }
@@ -51,6 +59,8 @@ glam = { workspace = true }
 sqlx = { workspace = true }
 # A request body that never ends (request timeout test).
 futures = { workspace = true }
+# Reads the GM login counter (tests/api/gm_networks.rs).
+metrics-exporter-prometheus = { workspace = true }
 
 [lints]
 workspace = true

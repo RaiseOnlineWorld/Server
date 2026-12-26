@@ -52,6 +52,24 @@ const ALLOWED: &[Allowed] = &[
         line_text: "pub(crate) const OUTPUT: &[u8] = &[",
         reason: "compress2(level 6) output of the synthetic INPUT above (the oracle's answer, not captured traffic)",
     },
+    Allowed {
+        file: "crates/ro-content/src/overrides/table.rs",
+        line_text: "const RUNE_CODES: &[i64] = &[",
+        reason: "the rune layout codes the GM editor accepts in a drop table (Phase 8 Task 22), the codes of \
+                 migration content 0022: a list of allowed values, not captured traffic",
+    },
+    Allowed {
+        file: "crates/ro-db/src/rights.rs",
+        line_text: "const GRANTS: &str = include_str!(\"../../../scripts/db/grants.sql\");",
+        reason: "the grants script of the database roles (Phase 8 Task 5), our own SQL in scripts/db: \
+                 not captured traffic",
+    },
+    Allowed {
+        file: "crates/ro-login/src/panel/recovery.rs",
+        line_text: "\"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"",
+        reason: "the published SHA-256 test vector of \"abc\" (FIPS 180-2, appendix B.1) in the unit test of the \
+                 reset link's key: not captured traffic",
+    },
 ];
 
 /// One finding: where, and what.
@@ -481,4 +499,238 @@ const ALIGNED: &str = "0x0102030405060708";
 let _ = "include_bytes!(\"x\") in a string is text";
 "##;
     assert_eq!(scan(src), []);
+}
+
+// ---------------------------------------------------------------- secrets are logged only redacted
+
+/// G-Q-57: the types whose `Debug` writes a redacted form. A secret reaches a log only through them, so
+/// no other path may print one: a `Display` that is not redacted, a `Serialize` (`serde_json` inside a
+/// log line), `#[instrument]` (records every argument) or a `TraceLayer` (records requests). A new type
+/// with a redacting `Debug` must be added here (the first test below finds it).
+const SECRET_TYPES: [&str; 16] = [
+    "AccountRow",
+    "AdminConfig",
+    "GuidHash",
+    "HardwareClaim",
+    "HardwareKey",
+    // ro-social chat identity (Phase 6): the client's constant in the identity token
+    "IdentityKey",
+    "Mail",
+    "MetricsConfig",
+    "PendingEmail",
+    "PreLoginSalt",
+    "SealPassword",
+    "Secret",
+    "SessionKey",
+    "ShopKey",
+    "TeleportHash",
+    "TokenKeys",
+];
+
+/// What turns a whole value into text inside a log line (its fields, the secret ones too).
+const SERIALIZING: [&str; 4] = [
+    "serde_json::to_string",
+    "serde_json::to_value",
+    "serde_json::to_vec",
+    "json!(",
+];
+
+/// What marks a redacted `Debug` or `Display` body.
+const REDACTED: [&str; 4] = ["redact", "<secret>", "***", "prints nothing"];
+
+/// The production part of a source: everything before its first `#[cfg(test)]`.
+fn production(src: &str) -> &str {
+    src.find("#[cfg(test)]").map_or(src, |at| &src[..at])
+}
+
+/// The type an `impl … <trait> for <Type>` line names.
+fn impl_target<'a>(line: &'a str, trait_name: &str) -> Option<&'a str> {
+    let line = line.trim();
+    if !line.starts_with("impl") || !line.contains(&format!("{trait_name} for ")) {
+        return None;
+    }
+    let rest = line.split(&format!("{trait_name} for ")).nth(1)?;
+    let name = rest
+        .split(|c: char| !c.is_alphanumeric() && c != '_')
+        .next()?;
+    (!name.is_empty()).then_some(name)
+}
+
+/// The body of the impl starting at line `at`: until the line that closes it at column 0.
+fn impl_body(lines: &[&str], at: usize) -> String {
+    lines[at..]
+        .iter()
+        .take_while(|l| **l != "}")
+        .copied()
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// The text of a macro call whose `(` stands at column `open` of line `at`, up to its matching `)`:
+/// parentheses inside string literals do not count.
+fn macro_call(lines: &[&str], at: usize, open: usize) -> String {
+    let mut depth = 0_i32;
+    let mut in_string = false;
+    let mut escaped = false;
+    let mut call = String::new();
+    for (k, line) in lines[at..].iter().enumerate() {
+        let text = if k == 0 {
+            line.get(open..).unwrap_or("")
+        } else {
+            line
+        };
+        for c in text.chars() {
+            call.push(c);
+            if in_string {
+                match c {
+                    _ if escaped => escaped = false,
+                    '\\' => escaped = true,
+                    '"' => in_string = false,
+                    _ => {}
+                }
+                continue;
+            }
+            match c {
+                '"' => in_string = true,
+                '(' => depth += 1,
+                ')' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        return call;
+                    }
+                }
+                _ => {}
+            }
+        }
+        call.push(' ');
+    }
+    call
+}
+
+/// The findings of the secret rules in one production source `src`.
+fn secret_findings(src: &str) -> (Vec<String>, Vec<String>) {
+    let lines: Vec<&str> = production(src).lines().collect();
+    let mut redacting = Vec::new();
+    let mut findings = Vec::new();
+    for (at, line) in lines.iter().enumerate() {
+        let n = at + 1;
+        if let Some(name) = impl_target(line, "Debug") {
+            let body = impl_body(&lines, at);
+            if REDACTED.iter().any(|mark| body.contains(mark)) {
+                redacting.push(name.to_owned());
+            }
+        }
+        if let Some(name) = impl_target(line, "Display") {
+            let body = impl_body(&lines, at);
+            if SECRET_TYPES.contains(&name) && !REDACTED.iter().any(|mark| body.contains(mark)) {
+                findings.push(format!("{n}: `Display` of {name} is not redacted"));
+            }
+        }
+        let trimmed = line.trim_start();
+        if trimmed.starts_with("#[derive(") && trimmed.contains("Serialize") {
+            let declared = lines[at + 1..]
+                .iter()
+                .find(|l| !l.trim_start().starts_with("#[") && !l.trim_start().starts_with("///"));
+            if let Some(declared) = declared
+                && let Some(name) = SECRET_TYPES.iter().find(|name| {
+                    declared.contains(&format!("struct {name} "))
+                        || declared.contains(&format!("struct {name}("))
+                })
+            {
+                findings.push(format!("{n}: {name} derives `Serialize`"));
+            }
+        }
+        if trimmed.starts_with("#[instrument") || trimmed.starts_with("#[tracing::instrument") {
+            findings.push(format!("{n}: `#[instrument]` records every argument"));
+        }
+        if line.contains("TraceLayer") {
+            findings.push(format!("{n}: `TraceLayer` records the requests"));
+        }
+        let level = ["trace!(", "debug!(", "info!(", "warn!(", "error!("]
+            .iter()
+            .find_map(|level| line.find(level).map(|at| at + level.len() - 1));
+        if let Some(open) = level
+            && SERIALIZING
+                .iter()
+                .any(|path| macro_call(&lines, at, open).contains(path))
+        {
+            findings.push(format!("{n}: `serde_json` inside a log line"));
+        }
+    }
+    (redacting, findings)
+}
+
+#[test]
+fn a_secret_is_logged_only_in_its_redacted_form() {
+    let (files, _) = sources();
+    // Vacuum guard (R-TEST-3): the scan sees the real crates.
+    assert!(files.len() > 100, "only {} source files found", files.len());
+    let mut redacting = std::collections::BTreeSet::new();
+    let mut findings = Vec::new();
+    for path in &files {
+        let src = std::fs::read_to_string(path).unwrap();
+        let (types, found) = secret_findings(&src);
+        redacting.extend(types);
+        let rel = relative(path);
+        findings.extend(found.into_iter().map(|f| format!("{rel}:{f}")));
+    }
+    let listed: std::collections::BTreeSet<String> =
+        SECRET_TYPES.iter().map(|t| (*t).to_owned()).collect();
+    assert_eq!(
+        redacting, listed,
+        "the types with a redacting `Debug` and SECRET_TYPES differ: add the new one to the list"
+    );
+    assert!(
+        findings.is_empty(),
+        "secrets could reach a log other than redacted (G-Q-57):\n{}",
+        findings.join("\n")
+    );
+}
+
+#[test]
+fn the_secret_rules_find_each_path() {
+    let src = r#"
+pub struct SessionKey(String);
+impl std::fmt::Debug for SessionKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str("<redacted>") }
+}
+impl std::fmt::Display for SessionKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str(&self.0) }
+}
+#[derive(Clone, serde::Serialize)]
+pub struct ShopKey([u8; 32]);
+#[instrument]
+fn handle(key: SessionKey) {}
+fn log(req: &Request) {
+    tracing::info!(
+        body = %serde_json::to_string(req).unwrap(),
+        "request"
+    );
+}
+fn layer() { let _ = TraceLayer::new_for_http(); }
+"#;
+    let (redacting, findings) = secret_findings(src);
+    assert_eq!(redacting, ["SessionKey"]);
+    let kinds: Vec<&str> = findings
+        .iter()
+        .map(|f| f.split_once(": ").unwrap().1)
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            "`Display` of SessionKey is not redacted",
+            "ShopKey derives `Serialize`",
+            "`#[instrument]` records every argument",
+            "`serde_json` inside a log line",
+            "`TraceLayer` records the requests",
+        ]
+    );
+    // Vacuum guard: the same source without the faults has no finding.
+    let clean = src
+        .replace("f.write_str(&self.0)", "f.write_str(\"<redacted>\")")
+        .replace("serde::Serialize", "Debug")
+        .replace("#[instrument]", "")
+        .replace("serde_json::to_string(req).unwrap()", "req.kind")
+        .replace("TraceLayer::new_for_http()", "Layer::new()");
+    assert_eq!(secret_findings(&clean).1, Vec::<String>::new());
 }

@@ -152,6 +152,30 @@ fn escape_in_combat_costs_nothing() {
     );
 }
 
+/// P9-150: the caster's own hit on a monster that has not hit it does not refuse `Escape` (the town
+/// return's window runs from damage taken only; official 17.0.1 session of 2026-12-25): it lands in
+/// town and costs its MP.
+#[test]
+fn escape_right_after_hitting_a_monster_lands() {
+    let skill: Skill = (
+        free(ESCAPE, 30, SkillMoral::MoralSelf, (8, 0), 30),
+        vec![rows::warp(ESCAPE, 1, 50_008)],
+    );
+    let mut t = Types::new(vec![skill], None);
+    let (me, monster) = (UnitRef::Player(t.p), t.monster());
+    let monster_before = t.w.monster().unit.health;
+    hurt(&mut t, me, monster, 100);
+    // Vacuum guards: the hit landed and stamped the caster's dealt clock; nothing hit the caster.
+    assert!(t.w.monster().unit.health < monster_before, "the hit landed");
+    assert!(t.me().combat.last_damage_dealt_at.is_some());
+    assert_eq!(t.me().combat.last_damage_taken_at, None);
+    let mana = t.me().mana;
+    t.send(on_self(CASTING, ESCAPE));
+    assert_eq!(t.me().mana, mana - 30, "charged");
+    let away = (t.me().position - KARUS_TOWN).truncate().length();
+    assert!(away <= KARUS_TOWN_RADIUS + 1.0, "{away} cm from the town");
+}
+
 /// `Escape` goes to the chosen resurrection point (K242 (4)), and to the town when none is chosen.
 #[test]
 fn escape_goes_to_the_chosen_point_or_the_town() {

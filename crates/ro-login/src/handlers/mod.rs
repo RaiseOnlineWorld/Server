@@ -10,7 +10,11 @@ pub(crate) mod pre_login;
 pub(crate) mod select_character;
 pub(crate) mod servers;
 
+use std::net::{IpAddr, SocketAddr};
+
+use axum::Extension;
 use axum::body::Bytes;
+use axum::extract::ConnectInfo;
 use axum::extract::rejection::BytesRejection;
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::Response;
@@ -35,18 +39,28 @@ pub(crate) fn success<T: Serialize>(body: &T) -> Response {
 /// `DefaultBodyLimit`, so a larger one never reaches the JSON parser. An empty body is `None`, which
 /// endpoints whose request has no required key accept.
 pub(crate) fn request_body(
+    state: &Inner,
     endpoint: Endpoint,
     body: Result<Bytes, BytesRejection>,
 ) -> Result<Option<HttpBody>, Refusal> {
     let bytes = body.map_err(|rejection| {
         if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE {
-            tracing::info!(
-                path = endpoint.path(),
-                "request body over the limit refused"
-            );
+            if let Some(repeats) = state.refusal_line("body_too_large") {
+                tracing::info!(
+                    path = endpoint.path(),
+                    repeats,
+                    "request body over the limit refused"
+                );
+            }
             Refusal::TOO_LARGE
         } else {
-            tracing::info!(path = endpoint.path(), "request body could not be read");
+            if let Some(repeats) = state.refusal_line("body_not_read") {
+                tracing::info!(
+                    path = endpoint.path(),
+                    repeats,
+                    "request body could not be read"
+                );
+            }
             Refusal::BAD_REQUEST
         }
     })?;
@@ -57,7 +71,9 @@ pub(crate) fn request_body(
         .map(Some)
         .map_err(|error| {
             // The error names the object, never a value of the body (R-SEC-1).
-            tracing::info!(path = endpoint.path(), %error, "malformed request body refused");
+            if let Some(repeats) = state.refusal_line("body_malformed") {
+                tracing::info!(path = endpoint.path(), %error, repeats, "malformed request body refused");
+            }
             Refusal::BAD_REQUEST
         })
 }
@@ -73,12 +89,22 @@ pub(crate) struct Authenticated {
     pub claims: SessionTokenClaims,
 }
 
+/// The peer address of a request, as the listener adds it to every request (`serve.rs`).
+pub(crate) type Peer = Option<Extension<ConnectInfo<SocketAddr>>>;
+
+/// The address of `peer`, when the listener gave it.
+pub(crate) fn peer_ip(peer: &Peer) -> Option<IpAddr> {
+    peer.as_ref().map(|Extension(ConnectInfo(addr))| addr.ip())
+}
+
 /// Checks the `Authorization` header: a session token (the raw JWT, no `Bearer`, catalog
 /// `endpoints.toml` header note) with a valid signature and expiry, whose session World still
-/// knows for the same account. Anything else is "please log in".
+/// knows for the same account. Anything else is "please log in". World also compares `from`, the request's
+/// address, with the login's when the session is a GM's (P9-288).
 pub(crate) async fn authenticate(
     state: &Inner,
     headers: &HeaderMap,
+    from: Option<IpAddr>,
 ) -> Result<Authenticated, Refusal> {
     let token = headers
         .get(header::AUTHORIZATION)
@@ -86,11 +112,17 @@ pub(crate) async fn authenticate(
         .and_then(|value| value.to_str().ok())
         .ok_or(Refusal::NOT_LOGGED_IN)?;
     let claims: SessionTokenClaims = state.keys.verify(token, state.now_s()).map_err(|error| {
-        tracing::info!(%error, "session token refused");
+        if let Some(repeats) = state.refusal_line("session_token") {
+            tracing::info!(%error, repeats, "session token refused");
+        }
         Refusal::NOT_LOGGED_IN
     })?;
     let session = SessionKey::new(claims.session_key.clone());
-    match state.gateway.session(&session).await {
+    let account = match from {
+        Some(from) => state.gateway.session_from(&session, from).await,
+        None => state.gateway.session(&session).await,
+    };
+    match account {
         Ok(account) if account.0 == i64::from(claims.user_id) => Ok(Authenticated {
             account,
             session,
@@ -109,7 +141,9 @@ pub(crate) async fn authenticate(
             Err(Refusal::SERVER_ERROR)
         }
         Err(error) => {
-            tracing::info!(%error, %session, "session refused");
+            if let Some(repeats) = state.refusal_line("session") {
+                tracing::info!(%error, %session, repeats, "session refused");
+            }
             Err(Refusal::NOT_LOGGED_IN)
         }
     }

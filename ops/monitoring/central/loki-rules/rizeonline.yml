@@ -1,0 +1,31 @@
+# The alerts that need the log lines: /etc/loki/rules/fake/rizeonline.yml of the GAME machine
+# ("fake" is the name Loki gives its only tenant). docs/tools/monitoring.md, "The alerts".
+groups:
+  - name: from the log
+    rules:
+      # Different characters, not lines: one cheater with a thousand refused requests does not count.
+      - alert: ManyPlayersRefused
+        expr: >-
+          count(sum by (fields_character_id) (count_over_time({job="ro-server", level="warn"} |= `"msg":"violation"`
+          | json fields_character_id="fields.character_id" | fields_character_id != "" [5m]))) > 20
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "The server refuses requests of {{ $value }} different players at once."
+          do: "That many do not cheat at the same moment: it is OUR fault. Since the last release? runbooks.md, 'The new release is open and broken'. Dashboard 'Server', the log below, says what is refused ('detail')."
+
+      # The process ends a moment later, so no number of /metrics can tell it.
+      - alert: PlayersNotSaved
+        expr: sum(count_over_time({job="ro-server", level="error"} |= `character not saved at shutdown` [10m])) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "The server stopped and could not save {{ $value }} character(s): they lost what they did since their last save."
+          do: "Was the database gone? The log names each character. Nothing brings it back by itself: write the names down for the support, then find out why the database did not answer."
+
+      # The admin command release_character is the only other way back in before a restart.
+      - alert: CharacterHeldBack
+        expr: sum(count_over_time({job="ro-server"} |= `made its instance panic again and is held back` [10m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value }} character(s) broke their channel twice and cannot enter now."
+          do: "The log line names the character. runbooks.md, 'One character breaks its channel'."

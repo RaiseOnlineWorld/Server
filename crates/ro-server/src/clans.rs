@@ -5,7 +5,6 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use futures::future::BoxFuture;
-use ro_content::ClanCape;
 use ro_db::clan::{
     Balances, ClanAuthority, ClanCurrency, ClanLogEvent, ClanLogRow, ClanMemberRow, ClanRepo,
     ClanState, Recruitment,
@@ -15,10 +14,10 @@ use ro_game::moderation::punishment::Forbidden;
 use ro_game::social::clan::{ClanDraft, ClanNews, ClanQuery, MemberRef, Newcomer, NewsKind};
 use ro_game::social::{ClanAnswer, ClanCommand, ClanHandle, SocialInput, SocialRefusal};
 use ro_game::world::WorldHandle;
-use ro_protocol::enums::{EExternalBonusTypes, SpinBoardPriceType};
+use ro_protocol::enums::EExternalBonusTypes;
 use ro_social::{
-    ApplicationView, CapePay, CapeShelf, CapeView, ClanAct, ClanAmounts, ClanMemberView, ClanMoney,
-    ClanRole, ClanSearch, ClanService, ClanSockets, ClanView, ClanYard,
+    ApplicationView, CapeShelf, ClanAct, ClanAmounts, ClanMemberView, ClanMoney, ClanRole,
+    ClanSearch, ClanService, ClanSockets, ClanView, ClanYard,
 };
 use ro_util::{CharacterId, ClanId, ItemId};
 use tokio::sync::broadcast;
@@ -342,10 +341,9 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanService for ClanDesk
         let desk = self.clone();
         Box::pin(async move {
             let state = desk.state(CharacterId(character), ClanCommand::Own).await?;
-            let capes = desk.look.content.clan_capes.for_sale(state.clan.nation);
             Some(CapeShelf {
                 grade: i32::from(state.clan.grade),
-                capes: capes.filter_map(|(id, cape)| shown(id, cape)).collect(),
+                capes: desk.look.capes(state.clan.nation),
             })
         })
     }
@@ -386,19 +384,6 @@ fn query(search: ClanSearch) -> ClanQuery {
         ClanSearch::Ranking => ClanQuery::Ranking,
         ClanSearch::Ally => ClanQuery::Ally,
     }
-}
-
-fn shown(id: i16, cape: &ClanCape) -> Option<CapeView> {
-    Some(CapeView {
-        id: i32::from(id),
-        price: cape.price,
-        pay: match cape.pay_type {
-            SpinBoardPriceType::PriceGold => CapePay::Gold,
-            SpinBoardPriceType::PriceBattlePoint => CapePay::BattlePoints,
-            SpinBoardPriceType::PriceRiseCash => CapePay::Cash,
-            _ => return None,
-        },
-    })
 }
 
 /// An entry of the diary in words (ours: no recorded message has one).
@@ -508,11 +493,7 @@ fn view(state: &ClanState, look: &ClanLook, online: &HashSet<CharacterId>) -> Cl
         minimum_level: clan.recruitment.minimum_level,
         minimum_points: clan.recruitment.minimum_points,
         base_member_limit,
-        member_limit: ro_game::social::clan::member_limit(
-            base_member_limit,
-            &look.content.clan_buildings,
-            state,
-        ),
+        member_limit: look.member_limit(state),
         balances: amounts(clan.balances),
         members: state.members.iter().map(member).collect(),
     }

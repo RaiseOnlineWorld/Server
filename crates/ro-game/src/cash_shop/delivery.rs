@@ -2,7 +2,7 @@
 //! to the database, where the order is marked delivered and the premiums are written in the same
 //! transaction (K204 (4)).
 
-use ro_content::{CashShopProduct, CashShopProductId, Content};
+use ro_content::{CashShopPremium, CashShopProductId, Content};
 use ro_db::AccountPremiumSave;
 use ro_protocol::enums::CashShopCurrency;
 use ro_util::{AccountId, ItemId};
@@ -25,6 +25,8 @@ pub struct ShopDelivery {
     pub reward: Option<ItemId>,
     /// The account's premiums after the delivery, when the order gives premiums.
     pub premiums: Option<AccountPremiumSave>,
+    /// The premiums the order gives: memory follows with them after the commit.
+    pub given: Vec<CashShopPremium>,
 }
 
 /// An order bought in the character's instance with its Action Points or gold (K203): what the
@@ -71,18 +73,18 @@ pub(crate) fn writes_premiums(txn: &ItemTxn) -> bool {
     ) || matches!(txn.service(), Some(ro_db::ServiceChange::Premium(_)))
 }
 
-/// Gives the premiums of `product` to `premiums` at `now_s` (T14's give: a held premium ends that
+/// Gives the premiums `given` to `premiums` at `now_s` (T14's give: a held premium ends that
 /// much later).
 ///
 /// # Errors
 /// [`PurchaseRefusal::BadProduct`] for a kind the content does not have or an end out of range.
 pub fn give_premiums(
     premiums: &mut Premiums,
-    product: &CashShopProduct,
+    given: &[CashShopPremium],
     content: &Content,
     now_s: i64,
 ) -> Result<(), PurchaseRefusal> {
-    for given in &product.premiums {
+    for given in given {
         premiums
             .give(
                 given.kind,
@@ -95,24 +97,24 @@ pub fn give_premiums(
     Ok(())
 }
 
-/// The account's premiums as the delivery of `product` to `player` leaves them; `None` when the
-/// product gives none.
+/// The account's premiums as the delivery of `given` to `player` leaves them; `None` when there are
+/// none.
 ///
 /// # Errors
 /// [`give_premiums`].
 pub(super) fn premiums_after(
     player: &Player,
-    product: &CashShopProduct,
+    given: &[CashShopPremium],
     content: &Content,
     now: jiff::Timestamp,
 ) -> Result<Option<AccountPremiumSave>, PurchaseRefusal> {
-    if product.premiums.is_empty() {
+    if given.is_empty() {
         return Ok(None);
     }
     // As the mirror after the commit does (`instance::web_shop`): ended premiums leave first, so the
     // database and memory hold the same entries (review I-4).
     let mut after = player.premiums.clone();
     after.refresh(now.as_second());
-    give_premiums(&mut after, product, content, now.as_second())?;
+    give_premiums(&mut after, given, content, now.as_second())?;
     Ok(after.save())
 }

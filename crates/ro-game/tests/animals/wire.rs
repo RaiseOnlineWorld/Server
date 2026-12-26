@@ -302,7 +302,7 @@ async fn a_ride_reaches_the_rider_and_its_observer() {
     assert!(own.contains(&change(MOUNT_ITEM, actor)), "{own:?}");
     assert!(run_cap(&own).is_empty(), "{own:?}");
     assert_eq!(friend, [change(MOUNT_ITEM, actor)], "the observer");
-    // c2s 0x33 with any byte: refused, nothing sent.
+    // c2s 0x33 with any byte: nothing sent.
     for byte in [0_u8, 1, 255] {
         r.h.send_tcp(TcpMessage::PlayerChangeMountRequest(
             PlayerChangeMountRequest {
@@ -313,7 +313,7 @@ async fn a_ride_reaches_the_rider_and_its_observer() {
     r.h.update();
     assert_eq!(r.mount(), MOUNT_ITEM);
     assert!(r.records().await.iter().all(Vec::is_empty));
-    assert_eq!(r.unexpected_messages(), 3.0, "each one is a violation");
+    assert_eq!(r.unexpected_messages(), 0.0, "the connection counts it");
     r.h.clock.advance(Duration::from_millis(2100));
     r.cast();
     assert_eq!(r.mount(), 0);

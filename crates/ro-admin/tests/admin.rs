@@ -5,6 +5,9 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[path = "admin/hostile.rs"]
+mod hostile;
+
 use futures::StreamExt;
 use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
 use ro_admin::{
@@ -1062,4 +1065,114 @@ async fn registered_views_serve_their_source() {
         404
     );
     h.shutdown(Duration::from_secs(5)).await.unwrap();
+}
+
+// ---- the read-only listener of the monitoring ----
+
+const METRICS_TOKEN: &str = "metrics-token-of-the-admin-tests-1";
+
+async fn metrics_status(h: &AdminHandle, method: reqwest::Method, path: &str, token: &str) -> u16 {
+    let mut request = reqwest::Client::new()
+        .request(method, url(h, path))
+        .json(&json!({ "args": [] }));
+    if !token.is_empty() {
+        request = request.bearer_auth(token);
+    }
+    request.send().await.unwrap().status().as_u16()
+}
+
+#[tokio::test]
+async fn the_metrics_token_runs_no_command() {
+    let h = ro_admin::spawn_metrics(
+        ro_admin::MetricsConfig {
+            bind: "127.0.0.1:0".parse().unwrap(),
+            token: METRICS_TOKEN.to_owned(),
+        },
+        metrics_handle(),
+    )
+    .unwrap();
+    // Vacuum guard: the token reads what it is for.
+    let text = reqwest::Client::new()
+        .get(url(&h, "/metrics"))
+        .bearer_auth(METRICS_TOKEN)
+        .send()
+        .await
+        .unwrap()
+        .text()
+        .await
+        .unwrap();
+    assert!(text.contains("ro_up 1"), "{text}");
+    assert_eq!(
+        metrics_status(&h, reqwest::Method::GET, "/health", METRICS_TOKEN).await,
+        200
+    );
+    // Every other route of the admin API does not exist here.
+    for path in ["/cmd/shutdown", "/cmd/authority", "/cmd/cash_give"] {
+        assert_eq!(
+            metrics_status(&h, reqwest::Method::POST, path, METRICS_TOKEN).await,
+            404,
+            "{path}"
+        );
+    }
+    for path in [
+        "/sessions",
+        "/world/instances",
+        "/game-servers",
+        "/cmd/players",
+        "/logs/tail",
+        "/events",
+    ] {
+        assert_eq!(
+            metrics_status(&h, reqwest::Method::GET, path, METRICS_TOKEN).await,
+            404,
+            "{path}"
+        );
+    }
+    h.shutdown(Duration::from_secs(10)).await.unwrap();
+}
+
+#[tokio::test]
+async fn the_metrics_listener_asks_a_loopback_peer_for_its_token() {
+    let h = ro_admin::spawn_metrics(
+        ro_admin::MetricsConfig {
+            bind: "127.0.0.1:0".parse().unwrap(),
+            token: METRICS_TOKEN.to_owned(),
+        },
+        metrics_handle(),
+    )
+    .unwrap();
+    for token in ["", "wrong", "metrics-token-of-the-admin-tests-2"] {
+        for path in ["/metrics", "/health"] {
+            assert_eq!(
+                metrics_status(&h, reqwest::Method::GET, path, token).await,
+                401,
+                "{path} {token:?}"
+            );
+        }
+    }
+    h.shutdown(Duration::from_secs(10)).await.unwrap();
+}
+
+#[test]
+fn the_metrics_listener_needs_loopback_and_a_token() {
+    for (bind, token) in [
+        ("0.0.0.0:0", METRICS_TOKEN),
+        ("10.0.0.5:0", METRICS_TOKEN),
+        ("127.0.0.1:0", ""),
+        ("127.0.0.1:0", "  "),
+    ] {
+        let config = ro_admin::MetricsConfig {
+            bind: bind.parse().unwrap(),
+            token: token.to_owned(),
+        };
+        let shown = format!("{config:?}");
+        assert!(!shown.contains(METRICS_TOKEN), "{shown}");
+        assert!(
+            matches!(
+                ro_admin::spawn_metrics(config, metrics_handle()),
+                Err(AdminError::UnsafeMetrics)
+            ),
+            "{shown}"
+        );
+    }
 }

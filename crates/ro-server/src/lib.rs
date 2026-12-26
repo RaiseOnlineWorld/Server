@@ -1,31 +1,55 @@
 //! The RiseOnline server: configuration, logging, the boot flow, the wiring of the game crates
 //! (R-ARCH-5: the only crate that depends on all of them) and the one shutdown path.
 
+pub mod account_panel;
 pub mod admin_commands;
 pub mod boot;
 pub mod bosses;
+pub mod channel_starter;
 pub mod chat_directory;
 pub mod clan_yard;
 pub mod clans;
 pub mod companions;
 pub mod config;
+pub mod content_editor;
+pub mod content_reload;
 pub mod dev_commands;
+pub mod economy_purge;
 pub mod env;
 pub mod event_scripts;
+pub mod firewall;
 pub mod game_server_admin;
 pub mod games;
+pub mod gm_audit;
+pub mod gm_panel;
+mod gm_window;
+pub mod hardware_log;
+pub mod held_back;
+pub mod item_recovery;
+pub mod jail;
+pub mod kick_log;
 pub mod kings;
+pub mod load_permit;
 pub mod logging;
+pub mod maintenance;
 pub mod marketplace;
 pub mod moderation;
 pub mod monitor;
 pub mod network;
+pub mod operations;
+pub mod outage;
+pub mod play_log;
+pub mod public_sockets;
 pub mod quest_scripts;
 pub mod rooms;
+pub mod setting_command;
 pub mod shutdown;
+pub mod side_violations;
 pub mod social_services;
 pub mod tasks;
 #[cfg(test)]
 mod test_lines;
+pub mod ticket_desk;
+pub mod violation_config;
 pub mod web_shop;
 pub mod wiring;

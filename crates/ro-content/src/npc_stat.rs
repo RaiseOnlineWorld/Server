@@ -276,6 +276,11 @@ impl NpcStatTable {
         }
     }
 
+    /// The NPCs with a row, ascending.
+    pub fn ids(&self) -> impl Iterator<Item = NpcId> {
+        self.stats.keys().copied()
+    }
+
     /// The values of `npc`, if it has a row.
     pub fn get(&self, npc: NpcId) -> Option<&NpcStat> {
         self.stats.get(&npc)

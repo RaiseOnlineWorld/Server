@@ -9,22 +9,23 @@ use axum::response::{IntoResponse, Response};
 use ro_protocol::facts;
 use ro_protocol::http::{Endpoint, HttpBody, LogoutResponse};
 
-use super::{authenticate, request_body, success};
+use super::{Peer, authenticate, peer_ip, request_body, success};
 use crate::error::Refusal;
 use crate::state::LoginState;
 
 pub(crate) async fn handle(
     State(state): State<LoginState>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Bytes, BytesRejection>,
 ) -> Response {
-    match request_body(Endpoint::Logout, body) {
+    let inner = state.inner();
+    match request_body(inner, Endpoint::Logout, body) {
         Ok(None | Some(HttpBody::LogoutRequest(_))) => {}
         Ok(Some(_)) => return Refusal::BAD_REQUEST.into_response(),
         Err(refusal) => return refusal.into_response(),
     }
-    let inner = state.inner();
-    if let Ok(auth) = authenticate(inner, &headers).await {
+    if let Ok(auth) = authenticate(inner, &headers, peer_ip(&peer)).await {
         match inner.gateway.logout(&auth.session).await {
             Ok(()) => tracing::info!(account_id = auth.account.0, "logout"),
             Err(error) => tracing::warn!(account_id = auth.account.0, %error, "logout failed"),

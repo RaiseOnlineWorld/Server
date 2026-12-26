@@ -33,14 +33,13 @@
 //! without a melee montage plays none.
 
 use ro_content::{NpcStat, NpcTemplate};
-use ro_net_tcp::Framing;
 use ro_protocol::enums::{Nation, UnitType};
 use ro_protocol::tcp::{
     ActorSpawnFullListEntries, ActorSpawnFullListEntriesCharacter,
     ActorSpawnFullListEntriesCharacterShortBody, AiPlayMontage,
 };
 use ro_protocol::text::AnsiString;
-use ro_protocol::{TcpMessage, constants, facts};
+use ro_protocol::{TcpMessage, facts};
 
 use super::NpcAnimationKind;
 use super::arena::Npc;
@@ -90,17 +89,6 @@ pub(crate) const MONSTER_CLAN_ID: u32 =
 const MONTAGE_ACTOR_REALM: u8 = fact_u8(facts::TCP_AI_PLAY_MONTAGE_ACTOR_REALM_MONSTER);
 /// `montage_type` of a basic attack swing (`tcp.ai_play_montage.type_basic_attack`).
 const MONTAGE_TYPE_BASIC_ATTACK: u8 = fact_u8(facts::TCP_AI_PLAY_MONTAGE_TYPE_BASIC_ATTACK);
-/// Frame kind of s2c 0x26 (`TCP_FRAME_TYPE_AI_PLAY_MONTAGE`, guessed).
-const FRAMING_MONTAGE: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_AI_PLAY_MONTAGE);
-
-/// The catalog frame kind (K94 P3) of a record an NPC writes on its own; `None` for any other
-/// message.
-pub fn framing(msg: &TcpMessage) -> Option<Framing> {
-    match msg {
-        TcpMessage::AiPlayMontage(_) => Some(FRAMING_MONTAGE),
-        _ => None,
-    }
-}
 
 /// Why a spawned NPC's entry could not be written: a server-side fault (content or state that does
 /// not fit the wire), logged at `error`.

@@ -1557,10 +1557,10 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sIndex |  | i32 |  |  |  |  |  | verified | base |
-| iItem |  | array:i32 |  |  |  |  |  | verified | base |
-| sPercent |  | array:i32 |  |  |  |  |  | verified | base |
-| RuinType |  | array:i32 |  |  |  |  |  | verified | base |
+| sIndex |  | i32 |  |  |  | content.monster\_drop\_slot.drop\_table\_id, the monster's number (docs/data/tables/monster\_drop\_slot.md) | content: monster\_drop\_slot.drop\_table\_id | verified | base |
+| iItem |  | array:i32 |  |  |  | content.monster\_drop\_slot.item\_id or drop\_group\_id of the slots 1 to 12, 0 for an empty one (docs/data/tables/monster\_drop\_slot.md) | content: monster\_drop\_slot.item\_id, drop\_group\_id | verified | base |
+| sPercent |  | array:i32 |  |  |  | content.monster\_drop\_slot.drop\_rate of the slots 1 to 12, of 10,000 (docs/data/tables/monster\_drop\_slot.md; docs/phase-3/blockers.md, capture of 2026-12-12) | content: monster\_drop\_slot.drop\_rate | verified | base |
+| RuinType |  | array:i32 |  |  |  | content.monster\_drop\_slot.rune\_type of the slots 1 to 12 (docs/data/tables/monster\_drop\_slot.md) | content: monster\_drop\_slot.rune\_type | verified | base |
 
 ## LinearColor
 
@@ -1642,34 +1642,34 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| MagicIcon |  | i32 |  |  |  |  |  | verified | base |
-| EnName |  | fstring |  |  |  |  |  | verified | base |
-| KrName |  | fstring |  |  |  |  |  | verified | base |
-| Description |  | fstring |  |  |  |  |  | verified | base |
-| BeforeAction |  | i32 |  |  |  |  |  | verified | base |
-| TargetAction |  | i32 |  |  |  |  |  | verified | base |
-| SelfEffect |  | i32 |  |  |  |  |  | verified | base |
-| FlyingEffect |  | i32 |  |  |  |  |  | verified | base |
-| TargetEffect |  | i32 |  |  |  |  |  | verified | base |
-| Moral |  | i32 |  |  |  |  |  | verified | base |
-| SkillLevel |  | i32 |  |  |  |  |  | verified | base |
-| Skill |  | i32 |  |  |  |  |  | verified | base |
-| Msp |  | i32 |  |  |  |  |  | verified | base |
-| hp |  | i32 |  |  |  |  |  | verified | base |
-| ItemGroup |  | u8 |  |  |  |  |  | verified | base |
-| UseItem |  | i32 |  |  |  |  |  | verified | base |
-| RegItem |  | i32 |  |  |  |  |  | verified | base |
-| CastTime |  | f32 |  |  |  |  |  | verified | base |
-| ReCastTime |  | f32 |  |  |  |  |  | verified | base |
-| SuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| Type1 |  | i32 |  |  |  |  |  | verified | base |
-| Type2 |  | i32 |  |  |  |  |  | verified | base |
-| Range |  | f32 |  |  |  |  |  | verified | base |
-| Etc |  | i32 |  |  |  |  |  | verified | base |
-| UseStanding |  | i32 |  |  |  |  |  | verified | base |
-| mStamina |  | i32 |  |  |  |  |  | verified | base |
-| AnimBreakSuccessRate |  | i32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic.magic\_id (docs/data/tables/magic.md) | content: magic.magic\_id | verified | base |
+| MagicIcon |  | i32 |  |  |  | content.magic.icon\_id (docs/data/tables/magic.md) | content: magic.icon\_id | verified | base |
+| EnName |  | fstring |  |  |  | content.magic.english\_name (docs/data/tables/magic.md) | content: magic.english\_name | verified | base |
+| KrName |  | fstring |  |  |  | content.magic.korean\_name (docs/data/tables/magic.md) | content: magic.korean\_name | verified | base |
+| Description |  | fstring |  |  |  | content.magic.description (docs/data/tables/magic.md) | content: magic.description | verified | base |
+| BeforeAction |  | i32 |  |  |  | content.magic.before\_action (docs/data/tables/magic.md) | content: magic.before\_action | verified | base |
+| TargetAction |  | i32 |  |  |  | content.magic.target\_action (docs/data/tables/magic.md) | content: magic.target\_action | verified | base |
+| SelfEffect |  | i32 |  |  |  | content.magic.self\_effect (docs/data/tables/magic.md) | content: magic.self\_effect | verified | base |
+| FlyingEffect |  | i32 |  |  |  | content.magic.flying\_effect (docs/data/tables/magic.md) | content: magic.flying\_effect | verified | base |
+| TargetEffect |  | i32 |  |  |  | content.magic.target\_effect (docs/data/tables/magic.md) | content: magic.target\_effect | verified | base |
+| Moral |  | i32 |  |  |  | content.magic.target\_type (docs/data/tables/magic.md) | content: magic.target\_type | verified | base |
+| SkillLevel |  | i32 |  |  |  | content.magic.required\_skill\_points (docs/data/tables/magic.md) | content: magic.required\_skill\_points | verified | base |
+| Skill |  | i32 |  |  |  | content.magic.skill\_page\_id (docs/data/tables/magic.md) | content: magic.skill\_page\_id | verified | base |
+| Msp |  | i32 |  |  |  | content.magic.mana\_cost (docs/data/tables/magic.md) | content: magic.mana\_cost | verified | base |
+| hp |  | i32 |  |  |  | content.magic.health\_cost (docs/data/tables/magic.md) | content: magic.health\_cost | verified | base |
+| ItemGroup |  | u8 |  |  |  | content.magic.item\_group (docs/data/tables/magic.md) | content: magic.item\_group | verified | base |
+| UseItem |  | i32 |  |  |  | content.magic.required\_item\_id (docs/data/tables/magic.md) | content: magic.required\_item\_id | verified | base |
+| RegItem |  | i32 |  |  |  | the second required item: no table of the client holds it, so it is 0 (docs/data/tables/magic.md 2b) | constant: 0 | verified | base |
+| CastTime |  | f32 |  |  |  | content.magic.cast\_time (docs/data/tables/magic.md) | content: magic.cast\_time | verified | base |
+| ReCastTime |  | f32 |  |  |  | content.magic.cooldown\_seconds (docs/data/tables/magic.md) | content: magic.cooldown\_seconds | verified | base |
+| SuccessRate |  | i32 |  |  |  | content.magic.success\_rate (docs/data/tables/magic.md) | content: magic.success\_rate | verified | base |
+| Type1 |  | i32 |  |  |  | content.magic.first\_effect\_type (docs/data/tables/magic.md) | content: magic.first\_effect\_type | verified | base |
+| Type2 |  | i32 |  |  |  | content.magic.second\_effect\_type (docs/data/tables/magic.md) | content: magic.second\_effect\_type | verified | base |
+| Range |  | f32 |  |  |  | content.magic.cast\_range (docs/data/tables/magic.md) | content: magic.cast\_range | verified | base |
+| Etc |  | i32 |  |  |  | content.magic.special\_type (docs/data/tables/magic.md) | content: magic.special\_type | verified | base |
+| UseStanding |  | i32 |  |  |  | content.magic.use\_standing (docs/data/tables/magic.md) | content: magic.use\_standing | verified | base |
+| mStamina |  | i32 |  |  |  | content.magic.stamina\_cost (docs/data/tables/magic.md) | content: magic.stamina\_cost | verified | base |
+| AnimBreakSuccessRate |  | i32 |  |  |  | content.magic.animation\_break\_success\_rate (docs/data/tables/magic.md) | content: magic.animation\_break\_success\_rate | verified | base |
 
 ## MAGIC\_TRIGGER
 
@@ -1677,16 +1677,16 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| BaseNum |  | i32 |  |  |  |  |  | verified | base |
-| BaseType |  | i32 |  |  |  |  |  | verified | base |
-| NeedChargeCount |  | i32 |  |  |  |  |  | verified | base |
-| ChargeCooldown |  | f32 |  |  |  |  |  | verified | base |
-| ResetChargeAfterDead |  | i32 |  |  |  |  |  | verified | base |
-| ChargeType |  | i32 |  |  |  |  |  | verified | base |
-| TriggerSuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| ExecuteType |  | i32 |  |  |  |  |  | verified | base |
-| ExecuteMagicNum |  | i32 |  |  |  |  |  | verified | base |
-| ChargeLifeTime |  | f32 |  |  |  |  |  | verified | base |
+| BaseNum |  | i32 |  |  |  | content.magic\_trigger.base\_id (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.base\_id | verified | base |
+| BaseType |  | i32 |  |  |  | content.magic\_trigger.base\_type (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.base\_type | verified | base |
+| NeedChargeCount |  | i32 |  |  |  | content.magic\_trigger.required\_charge\_count (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.required\_charge\_count | verified | base |
+| ChargeCooldown |  | f32 |  |  |  | content.magic\_trigger.charge\_cooldown\_seconds (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.charge\_cooldown\_seconds | verified | base |
+| ResetChargeAfterDead |  | i32 |  |  |  | content.magic\_trigger.reset\_charge\_after\_death (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.reset\_charge\_after\_death | verified | base |
+| ChargeType |  | i32 |  |  |  | content.magic\_trigger.charge\_type (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.charge\_type | verified | base |
+| TriggerSuccessRate |  | i32 |  |  |  | content.magic\_trigger.trigger\_success\_rate (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.trigger\_success\_rate | verified | base |
+| ExecuteType |  | i32 |  |  |  | content.magic\_trigger.execution\_type (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.execution\_type | verified | base |
+| ExecuteMagicNum |  | i32 |  |  |  | content.magic\_trigger.executed\_magic\_id (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.executed\_magic\_id | verified | base |
+| ChargeLifeTime |  | f32 |  |  |  | content.magic\_trigger.charge\_lifetime\_seconds (docs/data/tables/magic\_trigger.md) | content: magic\_trigger.charge\_lifetime\_seconds | verified | base |
 
 ## MAGIC\_TYPE1
 
@@ -1694,28 +1694,28 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| TypeValue | Type | u8 |  |  |  |  |  | verified | base |
-| Hitrate |  | i32 |  |  |  |  |  | verified | base |
-| hit |  | i32 |  |  |  |  |  | verified | base |
-| Delay |  | f32 |  |  |  |  |  | verified | base |
-| AddDamage |  | i32 |  |  |  |  |  | verified | base |
-| ComboCount |  | i32 |  |  |  |  |  | verified | base |
-| ComboDamage |  | i32 |  |  |  |  |  | verified | base |
-| ComboType |  | i32 |  |  |  |  |  | verified | base |
-| Range |  | i32 |  |  |  |  |  | verified | base |
-| sHitForWarriors |  | i32 |  |  |  |  |  | verified | base |
-| sHitForRogues |  | i32 |  |  |  |  |  | verified | base |
-| sHitForMages |  | i32 |  |  |  |  |  | verified | base |
-| sHitForPriests |  | i32 |  |  |  |  |  | verified | base |
-| sHitForKurians |  | i32 |  |  |  |  |  | verified | base |
-| sHitForPriestAttacker |  | i32 |  |  |  |  |  | verified | base |
-| sAddForWarriors |  | i32 |  |  |  |  |  | verified | base |
-| sAddForRogues |  | i32 |  |  |  |  |  | verified | base |
-| sAddForMages |  | i32 |  |  |  |  |  | verified | base |
-| sAddForPriests |  | i32 |  |  |  |  |  | verified | base |
-| sAddForKurians |  | i32 |  |  |  |  |  | verified | base |
-| sAddForPriestAttacker |  | i32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic\_type\_1.magic\_id (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.magic\_id | verified | base |
+| TypeValue | Type | u8 |  |  |  | content.magic\_type\_1.attack\_type (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.attack\_type | verified | base |
+| Hitrate |  | i32 |  |  |  | content.magic\_type\_1.hit\_rate (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.hit\_rate | verified | base |
+| hit |  | i32 |  |  |  | content.magic\_type\_1.hit (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.hit | verified | base |
+| Delay |  | f32 |  |  |  | content.magic\_type\_1.delay (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.delay | verified | base |
+| AddDamage |  | i32 |  |  |  | content.magic\_type\_1.additional\_damage (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.additional\_damage | verified | base |
+| ComboCount |  | i32 |  |  |  | content.magic\_type\_1.combo\_count (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.combo\_count | verified | base |
+| ComboDamage |  | i32 |  |  |  | content.magic\_type\_1.combo\_damage (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.combo\_damage | verified | base |
+| ComboType |  | i32 |  |  |  | content.magic\_type\_1.combo\_type (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.combo\_type | verified | base |
+| Range |  | i32 |  |  |  | content.magic\_type\_1.area\_range (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.area\_range | verified | base |
+| sHitForWarriors |  | i32 |  |  |  | content.magic\_type\_1.hit\_against\_warriors (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.hit\_against\_warriors | verified | base |
+| sHitForRogues |  | i32 |  |  |  | content.magic\_type\_1.hit\_against\_rogues (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.hit\_against\_rogues | verified | base |
+| sHitForMages |  | i32 |  |  |  | content.magic\_type\_1.hit\_against\_mages (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.hit\_against\_mages | verified | base |
+| sHitForPriests |  | i32 |  |  |  | content.magic\_type\_1.hit\_against\_priests (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.hit\_against\_priests | verified | base |
+| sHitForKurians |  | i32 |  |  |  | content.magic\_type\_1.hit\_against\_kurians (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.hit\_against\_kurians | verified | base |
+| sHitForPriestAttacker |  | i32 |  |  |  | content.magic\_type\_1.hit\_against\_attacker\_priests (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.hit\_against\_attacker\_priests | verified | base |
+| sAddForWarriors |  | i32 |  |  |  | content.magic\_type\_1.additional\_damage\_against\_warriors (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.additional\_damage\_against\_warriors | verified | base |
+| sAddForRogues |  | i32 |  |  |  | content.magic\_type\_1.additional\_damage\_against\_rogues (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.additional\_damage\_against\_rogues | verified | base |
+| sAddForMages |  | i32 |  |  |  | content.magic\_type\_1.additional\_damage\_against\_mages (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.additional\_damage\_against\_mages | verified | base |
+| sAddForPriests |  | i32 |  |  |  | content.magic\_type\_1.additional\_damage\_against\_priests (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.additional\_damage\_against\_priests | verified | base |
+| sAddForKurians |  | i32 |  |  |  | content.magic\_type\_1.additional\_damage\_against\_kurians (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.additional\_damage\_against\_kurians | verified | base |
+| sAddForPriestAttacker |  | i32 |  |  |  | content.magic\_type\_1.additional\_damage\_against\_attacker\_priests (docs/data/tables/magic\_type\_1.md) | content: magic\_type\_1.additional\_damage\_against\_attacker\_priests | verified | base |
 
 ## MAGIC\_TYPE18
 
@@ -1723,11 +1723,11 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| SkillId |  | i32 |  |  |  |  |  | verified | base |
-| skillType |  | i32 |  |  |  |  |  | verified | base |
-| lifreTime |  | f32 |  |  |  |  |  | verified | base |
-| radious |  | f32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic\_type\_18.magic\_id (docs/data/tables/magic\_type\_18.md) | content: magic\_type\_18.magic\_id | verified | base |
+| SkillId |  | i32 |  |  |  | content.magic\_type\_18.action\_id (docs/data/tables/magic\_type\_18.md) | content: magic\_type\_18.action\_id | verified | base |
+| skillType |  | i32 |  |  |  | content.magic\_type\_18.action\_type (docs/data/tables/magic\_type\_18.md) | content: magic\_type\_18.action\_type | verified | base |
+| lifreTime |  | f32 |  |  |  | content.magic\_type\_18.lifetime (docs/data/tables/magic\_type\_18.md) | content: magic\_type\_18.lifetime | verified | base |
+| radious |  | f32 |  |  |  | content.magic\_type\_18.radius (docs/data/tables/magic\_type\_18.md) | content: magic\_type\_18.radius | verified | base |
 
 ## MAGIC\_TYPE2
 
@@ -1735,17 +1735,17 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| HitType |  | i32 |  |  |  |  |  | verified | base |
-| Hitrate |  | i32 |  |  |  |  |  | verified | base |
-| AddDamage |  | i32 |  |  |  |  |  | verified | base |
-| AddRange |  | i32 |  |  |  |  |  | verified | base |
-| NeedArrow |  | i32 |  |  |  |  |  | verified | base |
-| sAddDamageWarriors |  | i32 |  |  |  |  |  | verified | base |
-| sAddDamageRogues |  | i32 |  |  |  |  |  | verified | base |
-| sAddDamageMages |  | i32 |  |  |  |  |  | verified | base |
-| sAddDamagePriests |  | i32 |  |  |  |  |  | verified | base |
-| sAddDamageKurians |  | i32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic\_type\_2.magic\_id (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.magic\_id | verified | base |
+| HitType |  | i32 |  |  |  | content.magic\_type\_2.hit\_type (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.hit\_type | verified | base |
+| Hitrate |  | i32 |  |  |  | content.magic\_type\_2.hit\_rate (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.hit\_rate | verified | base |
+| AddDamage |  | i32 |  |  |  | content.magic\_type\_2.additional\_damage (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.additional\_damage | verified | base |
+| AddRange |  | i32 |  |  |  | content.magic\_type\_2.additional\_range (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.additional\_range | verified | base |
+| NeedArrow |  | i32 |  |  |  | content.magic\_type\_2.required\_arrow\_count (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.required\_arrow\_count | verified | base |
+| sAddDamageWarriors |  | i32 |  |  |  | content.magic\_type\_2.additional\_damage\_against\_warriors (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.additional\_damage\_against\_warriors | verified | base |
+| sAddDamageRogues |  | i32 |  |  |  | content.magic\_type\_2.additional\_damage\_against\_rogues (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.additional\_damage\_against\_rogues | verified | base |
+| sAddDamageMages |  | i32 |  |  |  | content.magic\_type\_2.additional\_damage\_against\_mages (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.additional\_damage\_against\_mages | verified | base |
+| sAddDamagePriests |  | i32 |  |  |  | content.magic\_type\_2.additional\_damage\_against\_priests (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.additional\_damage\_against\_priests | verified | base |
+| sAddDamageKurians |  | i32 |  |  |  | content.magic\_type\_2.additional\_damage\_against\_kurians (docs/data/tables/magic\_type\_2.md) | content: magic\_type\_2.additional\_damage\_against\_kurians | verified | base |
 
 ## MAGIC\_TYPE3
 
@@ -1753,15 +1753,15 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| DirectType |  | i32 |  |  |  |  |  | verified | base |
-| Angle |  | i32 |  |  |  |  |  | verified | base |
-| FirstDamage |  | i32 |  |  |  |  |  | verified | base |
-| EndDamage |  | i32 |  |  |  |  |  | verified | base |
-| TimeDamage |  | i32 |  |  |  |  |  | verified | base |
-| Radius |  | i32 |  |  |  |  |  | verified | base |
-| Duration |  | i32 |  |  |  |  |  | verified | base |
-| Attribute |  | i32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic\_type\_3.magic\_id (docs/data/tables/magic\_type\_3.md) | content: magic\_type\_3.magic\_id | verified | base |
+| DirectType |  | i32 |  |  |  | content.magic\_type\_3.direct\_type (docs/data/tables/magic\_type\_3.md) | content: magic\_type\_3.direct\_type | verified | base |
+| Angle |  | i32 |  |  |  | content.magic\_type\_3.angle (docs/data/tables/magic\_type\_3.md) | content: magic\_type\_3.angle | verified | base |
+| FirstDamage |  | i32 |  |  |  | content.magic\_type\_3.first\_damage (docs/data/tables/magic\_type\_3.md) | content: magic\_type\_3.first\_damage | verified | base |
+| EndDamage |  | i32 |  |  |  | content.magic\_type\_3.end\_damage (docs/data/tables/magic\_type\_3.md) | content: magic\_type\_3.end\_damage | verified | base |
+| TimeDamage |  | i32 |  |  |  | content.magic\_type\_3.damage\_over\_time (docs/data/tables/magic\_type\_3.md) | content: magic\_type\_3.damage\_over\_time | verified | base |
+| Radius |  | i32 |  |  |  | content.magic\_type\_3.radius (docs/data/tables/magic\_type\_3.md) | content: magic\_type\_3.radius | verified | base |
+| Duration |  | i32 |  |  |  | content.magic\_type\_3.duration\_seconds (docs/data/tables/magic\_type\_3.md) | content: magic\_type\_3.duration\_seconds | verified | base |
+| Attribute |  | i32 |  |  |  | content.magic\_type\_3.element (docs/data/tables/magic\_type\_3.md) | content: magic\_type\_3.element | verified | base |
 
 ## MAGIC\_TYPE4
 
@@ -1769,40 +1769,40 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| BuffType |  | i32 |  |  |  |  |  | verified | base |
-| Radius |  | i32 |  |  |  |  |  | verified | base |
-| Duration |  | i32 |  |  |  |  |  | verified | base |
-| AttackSpeed |  | i32 |  |  |  |  |  | verified | base |
-| Speed |  | i32 |  |  |  |  |  | verified | base |
-| Ac |  | i32 |  |  |  |  |  | verified | base |
-| ACPct |  | i32 |  |  |  |  |  | verified | base |
-| attack |  | i32 |  |  |  |  |  | verified | base |
-| MagicAttack |  | i32 |  |  |  |  |  | verified | base |
-| MaxHp |  | i32 |  |  |  |  |  | verified | base |
-| MaxHPPct |  | i32 |  |  |  |  |  | verified | base |
-| MaxMP |  | i32 |  |  |  |  |  | verified | base |
-| MaxMPPct |  | i32 |  |  |  |  |  | verified | base |
-| Hitrate |  | i32 |  |  |  |  |  | verified | base |
-| AvoidRate |  | i32 |  |  |  |  |  | verified | base |
-| str |  | i32 |  |  |  |  |  | verified | base |
-| Sta |  | i32 |  |  |  |  |  | verified | base |
-| dex |  | i32 |  |  |  |  |  | verified | base |
-| Intel |  | i32 |  |  |  |  |  | verified | base |
-| Cha |  | i32 |  |  |  |  |  | verified | base |
-| FireR |  | i32 |  |  |  |  |  | verified | base |
-| ColdR |  | i32 |  |  |  |  |  | verified | base |
-| LightningR |  | i32 |  |  |  |  |  | verified | base |
-| MagicR |  | i32 |  |  |  |  |  | verified | base |
-| DiseaseR |  | i32 |  |  |  |  |  | verified | base |
-| PoisonR |  | i32 |  |  |  |  |  | verified | base |
-| ExpPct |  | i32 |  |  |  |  |  | verified | base |
-| SpecialAmount |  | i32 |  |  |  |  |  | verified | base |
-| SpecialWarriorAmount |  | i32 |  |  |  |  |  | verified | base |
-| SpecialRogueAmount |  | i32 |  |  |  |  |  | verified | base |
-| SpecialMageAmount |  | i32 |  |  |  |  |  | verified | base |
-| SpecialPriestAmount |  | i32 |  |  |  |  |  | verified | base |
-| SpecialPriestAttackerAmount |  | i32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic\_type\_4.magic\_id (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.magic\_id | verified | base |
+| BuffType |  | i32 |  |  |  | content.magic\_type\_4.buff\_type (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.buff\_type | verified | base |
+| Radius |  | i32 |  |  |  | content.magic\_type\_4.radius (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.radius | verified | base |
+| Duration |  | i32 |  |  |  | content.magic\_type\_4.duration\_seconds (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.duration\_seconds | verified | base |
+| AttackSpeed |  | i32 |  |  |  | content.magic\_type\_4.attack\_speed\_percent (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.attack\_speed\_percent | verified | base |
+| Speed |  | i32 |  |  |  | content.magic\_type\_4.movement\_speed\_percent (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.movement\_speed\_percent | verified | base |
+| Ac |  | i32 |  |  |  | content.magic\_type\_4.defense (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.defense | verified | base |
+| ACPct |  | i32 |  |  |  | content.magic\_type\_4.defense\_percent (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.defense\_percent | verified | base |
+| attack |  | i32 |  |  |  | content.magic\_type\_4.attack (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.attack | verified | base |
+| MagicAttack |  | i32 |  |  |  | content.magic\_type\_4.magic\_attack (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.magic\_attack | verified | base |
+| MaxHp |  | i32 |  |  |  | content.magic\_type\_4.maximum\_health (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.maximum\_health | verified | base |
+| MaxHPPct |  | i32 |  |  |  | content.magic\_type\_4.maximum\_health\_percent (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.maximum\_health\_percent | verified | base |
+| MaxMP |  | i32 |  |  |  | content.magic\_type\_4.maximum\_mana (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.maximum\_mana | verified | base |
+| MaxMPPct |  | i32 |  |  |  | content.magic\_type\_4.maximum\_mana\_percent (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.maximum\_mana\_percent | verified | base |
+| Hitrate |  | i32 |  |  |  | content.magic\_type\_4.hit\_rate (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.hit\_rate | verified | base |
+| AvoidRate |  | i32 |  |  |  | content.magic\_type\_4.avoid\_rate (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.avoid\_rate | verified | base |
+| str |  | i32 |  |  |  | content.magic\_type\_4.strength (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.strength | verified | base |
+| Sta |  | i32 |  |  |  | content.magic\_type\_4.stamina (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.stamina | verified | base |
+| dex |  | i32 |  |  |  | content.magic\_type\_4.dexterity (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.dexterity | verified | base |
+| Intel |  | i32 |  |  |  | content.magic\_type\_4.intelligence (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.intelligence | verified | base |
+| Cha |  | i32 |  |  |  | content.magic\_type\_4.charisma (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.charisma | verified | base |
+| FireR |  | i32 |  |  |  | content.magic\_type\_4.fire\_resistance (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.fire\_resistance | verified | base |
+| ColdR |  | i32 |  |  |  | content.magic\_type\_4.cold\_resistance (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.cold\_resistance | verified | base |
+| LightningR |  | i32 |  |  |  | content.magic\_type\_4.lightning\_resistance (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.lightning\_resistance | verified | base |
+| MagicR |  | i32 |  |  |  | content.magic\_type\_4.magic\_resistance (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.magic\_resistance | verified | base |
+| DiseaseR |  | i32 |  |  |  | content.magic\_type\_4.disease\_resistance (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.disease\_resistance | verified | base |
+| PoisonR |  | i32 |  |  |  | content.magic\_type\_4.poison\_resistance (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.poison\_resistance | verified | base |
+| ExpPct |  | i32 |  |  |  | content.magic\_type\_4.experience\_percent (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.experience\_percent | verified | base |
+| SpecialAmount |  | i32 |  |  |  | content.magic\_type\_4.special\_amount (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.special\_amount | verified | base |
+| SpecialWarriorAmount |  | i32 |  |  |  | content.magic\_type\_4.special\_warrior\_amount (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.special\_warrior\_amount | verified | base |
+| SpecialRogueAmount |  | i32 |  |  |  | content.magic\_type\_4.special\_rogue\_amount (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.special\_rogue\_amount | verified | base |
+| SpecialMageAmount |  | i32 |  |  |  | content.magic\_type\_4.special\_mage\_amount (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.special\_mage\_amount | verified | base |
+| SpecialPriestAmount |  | i32 |  |  |  | content.magic\_type\_4.special\_priest\_amount (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.special\_priest\_amount | verified | base |
+| SpecialPriestAttackerAmount |  | i32 |  |  |  | content.magic\_type\_4.special\_priest\_attacker\_amount (docs/data/tables/magic\_type\_4.md) | content: magic\_type\_4.special\_priest\_attacker\_amount | verified | base |
 
 ## MAGIC\_TYPE5
 
@@ -1810,10 +1810,10 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| TypeValue | Type | i32 |  |  |  |  |  | verified | base |
-| ExpRecover |  | i32 |  |  |  |  |  | verified | base |
-| NeedStone |  | i32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic\_type\_5.magic\_id (docs/data/tables/magic\_type\_5.md) | content: magic\_type\_5.magic\_id | verified | base |
+| TypeValue | Type | i32 |  |  |  | content.magic\_type\_5.recover\_type (docs/data/tables/magic\_type\_5.md) | content: magic\_type\_5.recover\_type | verified | base |
+| ExpRecover |  | i32 |  |  |  | content.magic\_type\_5.experience\_recovery\_percent (docs/data/tables/magic\_type\_5.md) | content: magic\_type\_5.experience\_recovery\_percent | verified | base |
+| NeedStone |  | i32 |  |  |  | content.magic\_type\_5.required\_stone\_count (docs/data/tables/magic\_type\_5.md) | content: magic\_type\_5.required\_stone\_count | verified | base |
 
 ## MAGIC\_TYPE6
 
@@ -1821,32 +1821,32 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| Name |  | fstring |  |  |  |  |  | verified | base |
-| Description |  | fstring |  |  |  |  |  | verified | base |
-| Size |  | i32 |  |  |  |  |  | verified | base |
-| TransformID |  | i32 |  |  |  |  |  | verified | base |
-| Duration |  | i32 |  |  |  |  |  | verified | base |
-| MaxHp |  | i32 |  |  |  |  |  | verified | base |
-| MaxMP |  | i32 |  |  |  |  |  | verified | base |
-| Speed |  | i32 |  |  |  |  |  | verified | base |
-| AttackSpeed |  | i32 |  |  |  |  |  | verified | base |
-| TotalHit |  | i32 |  |  |  |  |  | verified | base |
-| TotalAc |  | i32 |  |  |  |  |  | verified | base |
-| TotalHitRate |  | i32 |  |  |  |  |  | verified | base |
-| TotalEvasionRate |  | i32 |  |  |  |  |  | verified | base |
-| TotalFireR |  | i32 |  |  |  |  |  | verified | base |
-| TotalColdR |  | i32 |  |  |  |  |  | verified | base |
-| TotalLightningR |  | i32 |  |  |  |  |  | verified | base |
-| TotalMagicR |  | i32 |  |  |  |  |  | verified | base |
-| TotalDiseaseR |  | i32 |  |  |  |  |  | verified | base |
-| TotalPoisonR |  | i32 |  |  |  |  |  | verified | base |
-| Class |  | i32 |  |  |  |  |  | verified | base |
-| UserSkillUse |  | i32 |  |  |  |  |  | verified | base |
-| NeedItem |  | i32 |  |  |  |  |  | verified | base |
-| SkillSuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| MonsterFriendly |  | i32 |  |  |  |  |  | verified | base |
-| Nation |  | i32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic\_type\_6.magic\_id (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.magic\_id | verified | base |
+| Name |  | fstring |  |  |  | content.magic\_type\_6.name (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.name | verified | base |
+| Description |  | fstring |  |  |  | content.magic\_type\_6.description (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.description | verified | base |
+| Size |  | i32 |  |  |  | content.magic\_type\_6.size (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.size | verified | base |
+| TransformID |  | i32 |  |  |  | content.magic\_type\_6.transform\_id (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.transform\_id | verified | base |
+| Duration |  | i32 |  |  |  | content.magic\_type\_6.duration (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.duration | verified | base |
+| MaxHp |  | i32 |  |  |  | content.magic\_type\_6.maximum\_health (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.maximum\_health | verified | base |
+| MaxMP |  | i32 |  |  |  | content.magic\_type\_6.maximum\_mana (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.maximum\_mana | verified | base |
+| Speed |  | i32 |  |  |  | content.magic\_type\_6.movement\_speed (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.movement\_speed | verified | base |
+| AttackSpeed |  | i32 |  |  |  | content.magic\_type\_6.attack\_speed (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.attack\_speed | verified | base |
+| TotalHit |  | i32 |  |  |  | content.magic\_type\_6.total\_hit (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_hit | verified | base |
+| TotalAc |  | i32 |  |  |  | content.magic\_type\_6.total\_defense (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_defense | verified | base |
+| TotalHitRate |  | i32 |  |  |  | content.magic\_type\_6.total\_hit\_rate (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_hit\_rate | verified | base |
+| TotalEvasionRate |  | i32 |  |  |  | content.magic\_type\_6.total\_evasion\_rate (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_evasion\_rate | verified | base |
+| TotalFireR |  | i32 |  |  |  | content.magic\_type\_6.total\_fire\_resistance (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_fire\_resistance | verified | base |
+| TotalColdR |  | i32 |  |  |  | content.magic\_type\_6.total\_cold\_resistance (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_cold\_resistance | verified | base |
+| TotalLightningR |  | i32 |  |  |  | content.magic\_type\_6.total\_lightning\_resistance (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_lightning\_resistance | verified | base |
+| TotalMagicR |  | i32 |  |  |  | content.magic\_type\_6.total\_magic\_resistance (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_magic\_resistance | verified | base |
+| TotalDiseaseR |  | i32 |  |  |  | content.magic\_type\_6.total\_disease\_resistance (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_disease\_resistance | verified | base |
+| TotalPoisonR |  | i32 |  |  |  | content.magic\_type\_6.total\_poison\_resistance (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.total\_poison\_resistance | verified | base |
+| Class |  | i32 |  |  |  | content.magic\_type\_6.allowed\_classes (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.allowed\_classes | verified | base |
+| UserSkillUse |  | i32 |  |  |  | content.magic\_type\_6.own\_skill\_use (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.own\_skill\_use | verified | base |
+| NeedItem |  | i32 |  |  |  | content.magic\_type\_6.required\_item\_code (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.required\_item\_code | verified | base |
+| SkillSuccessRate |  | i32 |  |  |  | content.magic\_type\_6.skill\_success\_rate (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.skill\_success\_rate | verified | base |
+| MonsterFriendly |  | i32 |  |  |  | content.magic\_type\_6.monster\_friendly (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.monster\_friendly | verified | base |
+| Nation |  | i32 |  |  |  | content.magic\_type\_6.allowed\_nation (docs/data/tables/magic\_type\_6.md) | content: magic\_type\_6.allowed\_nation | verified | base |
 
 ## MAGIC\_TYPE7
 
@@ -1854,20 +1854,20 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| nIndex |  | i32 |  |  |  |  |  | verified | base |
-| strName |  | fstring |  |  |  |  |  | verified | base |
-| strNote |  | fstring |  |  |  |  |  | verified | base |
-| byValidGroup |  | i32 |  |  |  |  |  | verified | base |
-| byNatoinChange |  | i32 |  |  |  |  |  | verified | base |
-| shMonsterNum |  | i32 |  |  |  |  |  | verified | base |
-| byTargetChange |  | i32 |  |  |  |  |  | verified | base |
-| byStateChange |  | i32 |  |  |  |  |  | verified | base |
-| byRadius |  | i32 |  |  |  |  |  | verified | base |
-| shHitrate |  | i32 |  |  |  |  |  | verified | base |
-| shDuration |  | i32 |  |  |  |  |  | verified | base |
-| shDamage |  | i32 |  |  |  |  |  | verified | base |
-| byVisoin |  | i32 |  |  |  |  |  | verified | base |
-| nNeedItem |  | i32 |  |  |  |  |  | verified | base |
+| nIndex |  | i32 |  |  |  | content.magic\_type\_7.magic\_id (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.magic\_id | verified | base |
+| strName |  | fstring |  |  |  | content.magic\_type\_7.name (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.name | verified | base |
+| strNote |  | fstring |  |  |  | content.magic\_type\_7.note (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.note | verified | base |
+| byValidGroup |  | i32 |  |  |  | content.magic\_type\_7.valid\_group (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.valid\_group | verified | base |
+| byNatoinChange |  | i32 |  |  |  | content.magic\_type\_7.nation\_change (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.nation\_change | verified | base |
+| shMonsterNum |  | i32 |  |  |  | content.magic\_type\_7.monster\_id (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.monster\_id | verified | base |
+| byTargetChange |  | i32 |  |  |  | content.magic\_type\_7.target\_change (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.target\_change | verified | base |
+| byStateChange |  | i32 |  |  |  | content.magic\_type\_7.state\_change (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.state\_change | verified | base |
+| byRadius |  | i32 |  |  |  | content.magic\_type\_7.radius (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.radius | verified | base |
+| shHitrate |  | i32 |  |  |  | content.magic\_type\_7.hit\_rate (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.hit\_rate | verified | base |
+| shDuration |  | i32 |  |  |  | content.magic\_type\_7.duration\_seconds (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.duration\_seconds | verified | base |
+| shDamage |  | i32 |  |  |  | content.magic\_type\_7.damage (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.damage | verified | base |
+| byVisoin |  | i32 |  |  |  | content.magic\_type\_7.vision (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.vision | verified | base |
+| nNeedItem |  | i32 |  |  |  | content.magic\_type\_7.required\_item\_id (docs/data/tables/magic\_type\_7.md) | content: magic\_type\_7.required\_item\_id | verified | base |
 
 ## MAGIC\_TYPE8
 
@@ -1875,14 +1875,14 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| Name |  | fstring |  |  |  |  |  | verified | base |
-| Description |  | fstring |  |  |  |  |  | verified | base |
-| Target |  | i32 |  |  |  |  |  | verified | base |
-| Radius |  | i32 |  |  |  |  |  | verified | base |
-| WarpType |  | i32 |  |  |  |  |  | verified | base |
-| ExpRecover |  | i32 |  |  |  |  |  | verified | base |
-| KickDistance |  | i32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic\_type\_8.magic\_id (docs/data/tables/magic\_type\_8.md) | content: magic\_type\_8.magic\_id | verified | base |
+| Name |  | fstring |  |  |  | content.magic\_type\_8.name (docs/data/tables/magic\_type\_8.md) | content: magic\_type\_8.name | verified | base |
+| Description |  | fstring |  |  |  | content.magic\_type\_8.description (docs/data/tables/magic\_type\_8.md) | content: magic\_type\_8.description | verified | base |
+| Target |  | i32 |  |  |  | content.magic\_type\_8.target (docs/data/tables/magic\_type\_8.md) | content: magic\_type\_8.target | verified | base |
+| Radius |  | i32 |  |  |  | content.magic\_type\_8.radius (docs/data/tables/magic\_type\_8.md) | content: magic\_type\_8.radius | verified | base |
+| WarpType |  | i32 |  |  |  | content.magic\_type\_8.warp\_type (docs/data/tables/magic\_type\_8.md) | content: magic\_type\_8.warp\_type | verified | base |
+| ExpRecover |  | i32 |  |  |  | content.magic\_type\_8.experience\_recovery (docs/data/tables/magic\_type\_8.md) | content: magic\_type\_8.experience\_recovery | verified | base |
+| KickDistance |  | i32 |  |  |  | content.magic\_type\_8.knockback\_distance (docs/data/tables/magic\_type\_8.md) | content: magic\_type\_8.knockback\_distance | verified | base |
 
 ## MAGIC\_TYPE9
 
@@ -1890,20 +1890,20 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iNum |  | i32 |  |  |  |  |  | verified | base |
-| Name |  | fstring |  |  |  |  |  | verified | base |
-| Description |  | fstring |  |  |  |  |  | verified | base |
-| ValidGroup |  | i32 |  |  |  |  |  | verified | base |
-| NationChange |  | i32 |  |  |  |  |  | verified | base |
-| MonsterNum |  | i32 |  |  |  |  |  | verified | base |
-| TargetChange |  | i32 |  |  |  |  |  | verified | base |
-| StateChange |  | i32 |  |  |  |  |  | verified | base |
-| Radius |  | i32 |  |  |  |  |  | verified | base |
-| Hitrate |  | i32 |  |  |  |  |  | verified | base |
-| Duration |  | i32 |  |  |  |  |  | verified | base |
-| AddDamage |  | i32 |  |  |  |  |  | verified | base |
-| Vision |  | i32 |  |  |  |  |  | verified | base |
-| NeedItem |  | i32 |  |  |  |  |  | verified | base |
+| iNum |  | i32 |  |  |  | content.magic\_type\_9.magic\_id (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.magic\_id | verified | base |
+| Name |  | fstring |  |  |  | content.magic\_type\_9.name (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.name | verified | base |
+| Description |  | fstring |  |  |  | content.magic\_type\_9.description (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.description | verified | base |
+| ValidGroup |  | i32 |  |  |  | content.magic\_type\_9.valid\_group (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.valid\_group | verified | base |
+| NationChange |  | i32 |  |  |  | content.magic\_type\_9.nation\_change (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.nation\_change | verified | base |
+| MonsterNum |  | i32 |  |  |  | content.magic\_type\_9.monster\_id (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.monster\_id | verified | base |
+| TargetChange |  | i32 |  |  |  | content.magic\_type\_9.target\_change (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.target\_change | verified | base |
+| StateChange |  | i32 |  |  |  | content.magic\_type\_9.state\_change (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.state\_change | verified | base |
+| Radius |  | i32 |  |  |  | content.magic\_type\_9.radius (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.radius | verified | base |
+| Hitrate |  | i32 |  |  |  | content.magic\_type\_9.hit\_rate (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.hit\_rate | verified | base |
+| Duration |  | i32 |  |  |  | content.magic\_type\_9.duration\_seconds (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.duration\_seconds | verified | base |
+| AddDamage |  | i32 |  |  |  | content.magic\_type\_9.additional\_damage (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.additional\_damage | verified | base |
+| Vision |  | i32 |  |  |  | content.magic\_type\_9.vision (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.vision | verified | base |
+| NeedItem |  | i32 |  |  |  | content.magic\_type\_9.required\_item\_id (docs/data/tables/magic\_type\_9.md) | content: magic\_type\_9.required\_item\_id | verified | base |
 
 ## MMOPartyFrame
 
@@ -2090,12 +2090,12 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PunishmentGroup |  | enum:EPunishmentGroups | 3 |  |  |  |  | verified | base |
-| PunishmentType |  | enum:EPunishmentTypes | 6 |  |  |  |  | verified | base |
-| PunishmentStartAt |  | i32 |  |  |  |  |  | verified | base |
-| PunishmentEndAt |  | i32 |  |  |  |  |  | verified | base |
-| AffectIP |  | bool |  |  |  |  |  | verified | base |
-| AffectHardware |  | bool |  |  |  |  |  | verified | base |
+| PunishmentGroup |  | enum:EPunishmentGroups | 3 |  |  | whether the account or the character is punished (docs/data/tables/character\_punishment.md) | character\_punishment: account\_id, character\_id | verified | base |
+| PunishmentType |  | enum:EPunishmentTypes | 6 |  |  | content of character\_punishment.punishment\_type (docs/data/tables/character\_punishment.md) | character\_punishment: punishment\_type | verified | base |
+| PunishmentStartAt |  | i32 |  |  |  | the start, Unix seconds (docs/data/tables/character\_punishment.md) | character\_punishment: starts\_at | verified | base |
+| PunishmentEndAt |  | i32 |  |  |  | the end, Unix seconds (docs/data/tables/character\_punishment.md) | character\_punishment: ends\_at | verified | base |
+| AffectIP |  | bool |  |  |  | whether the address is punished too (docs/data/tables/character\_punishment.md) | character\_punishment: is\_ip\_address\_affected | verified | base |
+| AffectHardware |  | bool |  |  |  | whether the machine is punished too (docs/data/tables/character\_punishment.md) | character\_punishment: is\_hardware\_affected | verified | base |
 | PunishmentParameters |  | fstring |  |  |  |  |  | verified | base |
 
 ## QuestStatusCPP
@@ -2167,104 +2167,104 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SetIndex |  | i32 |  |  |  |  |  | verified | base |
-| SetRealID |  | i32 |  |  |  |  |  | verified | base |
-| SetName |  | fstring |  |  |  |  |  | verified | base |
-| HPBonus |  | i32 |  |  |  |  |  | verified | base |
-| MPBonus |  | i32 |  |  |  |  |  | verified | base |
-| StrengthBonus |  | i32 |  |  |  |  |  | verified | base |
-| StaminaBonus |  | i32 |  |  |  |  |  | verified | base |
-| DexterityBonus |  | i32 |  |  |  |  |  | verified | base |
-| IntelBonus |  | i32 |  |  |  |  |  | verified | base |
-| CharismaBonus |  | i32 |  |  |  |  |  | verified | base |
-| FlameResistance |  | i32 |  |  |  |  |  | verified | base |
-| GlacierResistance |  | i32 |  |  |  |  |  | verified | base |
-| LightningResistance |  | i32 |  |  |  |  |  | verified | base |
-| PoisonResistance |  | i32 |  |  |  |  |  | verified | base |
-| MagicResistance |  | i32 |  |  |  |  |  | verified | base |
-| CurseResistance |  | i32 |  |  |  |  |  | verified | base |
-| XPBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| CoinBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| APBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| APBonusClassType |  | i32 |  |  |  |  |  | verified | base |
-| APBonusClassPercent |  | i32 |  |  |  |  |  | verified | base |
-| ACBonus |  | i32 |  |  |  |  |  | verified | base |
-| ACBonusClassType |  | i32 |  |  |  |  |  | verified | base |
-| ACBonusClassPercent |  | i32 |  |  |  |  |  | verified | base |
-| MaxWeightBonus |  | i32 |  |  |  |  |  | verified | base |
-| NPBonus |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAp1 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyApBonus1 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAp2 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyApBonus2 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAp3 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyApBonus3 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAp4 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyApBonus4 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAc1 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAcBonus1 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAc2 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAcBonus2 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAc3 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAcBonus3 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAc4 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAcBonus4 |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAllApBonus |  | i32 |  |  |  |  |  | verified | base |
-| FamilyAllACBonus |  | i32 |  |  |  |  |  | verified | base |
-| FamilyBossApBonus |  | i32 |  |  |  |  |  | verified | base |
-| FamilyBossACBonus |  | i32 |  |  |  |  |  | verified | base |
-| WarriorApBonus |  | i32 |  |  |  |  |  | verified | base |
-| WarriorACBonus |  | i32 |  |  |  |  |  | verified | base |
-| RougueApBonus |  | i32 |  |  |  |  |  | verified | base |
-| RougueACBonus |  | i32 |  |  |  |  |  | verified | base |
-| MageApBonus |  | i32 |  |  |  |  |  | verified | base |
-| MageACBonus |  | i32 |  |  |  |  |  | verified | base |
-| PrestApBonus |  | i32 |  |  |  |  |  | verified | base |
-| PrestACBonus |  | i32 |  |  |  |  |  | verified | base |
-| HPDrainBonus |  | i32 |  |  |  |  |  | verified | base |
-| MPDrainBonus |  | i32 |  |  |  |  |  | verified | base |
-| MPDamageBonus |  | i32 |  |  |  |  |  | verified | base |
-| IncDropRate |  | i32 |  |  |  |  |  | verified | base |
-| IncSpeedDebuffRate |  | i32 |  |  |  |  |  | verified | base |
-| DecSpeedDebuffRate |  | i32 |  |  |  |  |  | verified | base |
-| IncHPRegenValue |  | i32 |  |  |  |  |  | verified | base |
-| IncHPPotionRecoverySuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| IncHPPotionRecovery |  | i32 |  |  |  |  |  | verified | base |
-| IncMPRegenValue |  | i32 |  |  |  |  |  | verified | base |
-| IncMPPotionRecoverySuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| IncMPPotionRecovery |  | i32 |  |  |  |  |  | verified | base |
-| IncDamageSuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| IncDamageRate |  | i32 |  |  |  |  |  | verified | base |
-| IncMountSpeed |  | i32 |  |  |  |  |  | verified | base |
-| IncHPRegenSuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| IncHPRegenRate |  | i32 |  |  |  |  |  | verified | base |
-| IncMPRegenSuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| IncMPRegenRate |  | i32 |  |  |  |  |  | verified | base |
-| IncUpgradeRate |  | i32 |  |  |  |  |  | verified | base |
-| IncRewindableUpgradeRate |  | i32 |  |  |  |  |  | verified | base |
-| IncDungeonMonsterDamageRate |  | i32 |  |  |  |  |  | verified | base |
-| IncreaseXPPartyMemberRate |  | i32 |  |  |  |  |  | verified | base |
-| TriggerExtrasID |  | i32 |  |  |  |  |  | verified | base |
-| UseSkillHP10 |  | i32 |  |  |  |  |  | verified | base |
-| UseSkillHP20 |  | i32 |  |  |  |  |  | verified | base |
-| ReceiveDamageSkillMonster |  | i32 |  |  |  |  |  | verified | base |
-| ReceiveDamageSuccessRateMonster |  | i32 |  |  |  |  |  | verified | base |
-| ReceiveDamageSkillPlayer |  | i32 |  |  |  |  |  | verified | base |
-| ReceiveDamageSuccessRatePlayer |  | i32 |  |  |  |  |  | verified | base |
-| CauseDamageSkillMonster |  | i32 |  |  |  |  |  | verified | base |
-| CauseDamageSuccessRateMonster |  | i32 |  |  |  |  |  | verified | base |
-| CauseDamageSkillPlayer |  | i32 |  |  |  |  |  | verified | base |
-| CauseDamageSuccessRatePlayer |  | i32 |  |  |  |  |  | verified | base |
-| UseAutomaticAntiDefSkill |  | i32 |  |  |  |  |  | verified | base |
-| ReduceDebuffDurationPct |  | i32 |  |  |  |  |  | verified | base |
-| HPLeechSuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| MPLeechSuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| MPBurnSuccessRate |  | i32 |  |  |  |  |  | verified | base |
-| GatheringBonusGroup |  | i32 |  |  |  |  |  | verified | base |
-| GatheringBonusRate |  | i32 |  |  |  |  |  | verified | base |
-| GatheringDoubleDropRate |  | i32 |  |  |  |  |  | verified | base |
-| GatheringDoubleXPRate |  | i32 |  |  |  |  |  | verified | base |
-| CraftingDoubleXPRate |  | i32 |  |  |  |  |  | verified | base |
+| SetIndex |  | i32 |  |  |  | content.item\_set.item\_set\_id (docs/data/tables/item\_set.md) | content: item\_set.item\_set\_id | verified | base |
+| SetRealID |  | i32 |  |  |  | content.item\_set.set\_real\_id (docs/data/tables/item\_set.md) | content: item\_set.set\_real\_id | verified | base |
+| SetName |  | fstring |  |  |  | content.item\_set.set\_name (docs/data/tables/item\_set.md) | content: item\_set.set\_name | verified | base |
+| HPBonus |  | i32 |  |  |  | content.item\_set.health\_bonus (docs/data/tables/item\_set.md) | content: item\_set.health\_bonus | verified | base |
+| MPBonus |  | i32 |  |  |  | content.item\_set.mana\_bonus (docs/data/tables/item\_set.md) | content: item\_set.mana\_bonus | verified | base |
+| StrengthBonus |  | i32 |  |  |  | content.item\_set.strength\_bonus (docs/data/tables/item\_set.md) | content: item\_set.strength\_bonus | verified | base |
+| StaminaBonus |  | i32 |  |  |  | content.item\_set.stamina\_bonus (docs/data/tables/item\_set.md) | content: item\_set.stamina\_bonus | verified | base |
+| DexterityBonus |  | i32 |  |  |  | content.item\_set.dexterity\_bonus (docs/data/tables/item\_set.md) | content: item\_set.dexterity\_bonus | verified | base |
+| IntelBonus |  | i32 |  |  |  | content.item\_set.intelligence\_bonus (docs/data/tables/item\_set.md) | content: item\_set.intelligence\_bonus | verified | base |
+| CharismaBonus |  | i32 |  |  |  | content.item\_set.charisma\_bonus (docs/data/tables/item\_set.md) | content: item\_set.charisma\_bonus | verified | base |
+| FlameResistance |  | i32 |  |  |  | content.item\_set.flame\_resistance (docs/data/tables/item\_set.md) | content: item\_set.flame\_resistance | verified | base |
+| GlacierResistance |  | i32 |  |  |  | content.item\_set.glacier\_resistance (docs/data/tables/item\_set.md) | content: item\_set.glacier\_resistance | verified | base |
+| LightningResistance |  | i32 |  |  |  | content.item\_set.lightning\_resistance (docs/data/tables/item\_set.md) | content: item\_set.lightning\_resistance | verified | base |
+| PoisonResistance |  | i32 |  |  |  | content.item\_set.poison\_resistance (docs/data/tables/item\_set.md) | content: item\_set.poison\_resistance | verified | base |
+| MagicResistance |  | i32 |  |  |  | content.item\_set.magic\_resistance (docs/data/tables/item\_set.md) | content: item\_set.magic\_resistance | verified | base |
+| CurseResistance |  | i32 |  |  |  | content.item\_set.curse\_resistance (docs/data/tables/item\_set.md) | content: item\_set.curse\_resistance | verified | base |
+| XPBonusPercent |  | i32 |  |  |  | content.item\_set.experience\_bonus\_percent (docs/data/tables/item\_set.md) | content: item\_set.experience\_bonus\_percent | verified | base |
+| CoinBonusPercent |  | i32 |  |  |  | content.item\_set.coin\_bonus\_percent (docs/data/tables/item\_set.md) | content: item\_set.coin\_bonus\_percent | verified | base |
+| APBonusPercent |  | i32 |  |  |  | content.item\_set.attack\_bonus\_percent (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_percent | verified | base |
+| APBonusClassType |  | i32 |  |  |  | content.item\_set.attack\_bonus\_class\_type (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_class\_type | verified | base |
+| APBonusClassPercent |  | i32 |  |  |  | content.item\_set.attack\_bonus\_class\_percent (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_class\_percent | verified | base |
+| ACBonus |  | i32 |  |  |  | content.item\_set.defense\_bonus (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus | verified | base |
+| ACBonusClassType |  | i32 |  |  |  | content.item\_set.defense\_bonus\_class\_type (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_class\_type | verified | base |
+| ACBonusClassPercent |  | i32 |  |  |  | content.item\_set.defense\_bonus\_class\_percent (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_class\_percent | verified | base |
+| MaxWeightBonus |  | i32 |  |  |  | content.item\_set.maximum\_weight\_bonus (docs/data/tables/item\_set.md) | content: item\_set.maximum\_weight\_bonus | verified | base |
+| NPBonus |  | i32 |  |  |  | content.item\_set.national\_point\_bonus (docs/data/tables/item\_set.md) | content: item\_set.national\_point\_bonus | verified | base |
+| FamilyAp1 |  | i32 |  |  |  | content.item\_set.attack\_bonus\_family\_1 (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_family\_1 | verified | base |
+| FamilyApBonus1 |  | i32 |  |  |  | content.item\_set.attack\_bonus\_against\_family\_1 (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_against\_family\_1 | verified | base |
+| FamilyAp2 |  | i32 |  |  |  | content.item\_set.attack\_bonus\_family\_2 (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_family\_2 | verified | base |
+| FamilyApBonus2 |  | i32 |  |  |  | content.item\_set.attack\_bonus\_against\_family\_2 (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_against\_family\_2 | verified | base |
+| FamilyAp3 |  | i32 |  |  |  | content.item\_set.attack\_bonus\_family\_3 (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_family\_3 | verified | base |
+| FamilyApBonus3 |  | i32 |  |  |  | content.item\_set.attack\_bonus\_against\_family\_3 (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_against\_family\_3 | verified | base |
+| FamilyAp4 |  | i32 |  |  |  | content.item\_set.attack\_bonus\_family\_4 (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_family\_4 | verified | base |
+| FamilyApBonus4 |  | i32 |  |  |  | content.item\_set.attack\_bonus\_against\_family\_4 (docs/data/tables/item\_set.md) | content: item\_set.attack\_bonus\_against\_family\_4 | verified | base |
+| FamilyAc1 |  | i32 |  |  |  | content.item\_set.defense\_bonus\_family\_1 (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_family\_1 | verified | base |
+| FamilyAcBonus1 |  | i32 |  |  |  | content.item\_set.defense\_bonus\_against\_family\_1 (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_against\_family\_1 | verified | base |
+| FamilyAc2 |  | i32 |  |  |  | content.item\_set.defense\_bonus\_family\_2 (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_family\_2 | verified | base |
+| FamilyAcBonus2 |  | i32 |  |  |  | content.item\_set.defense\_bonus\_against\_family\_2 (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_against\_family\_2 | verified | base |
+| FamilyAc3 |  | i32 |  |  |  | content.item\_set.defense\_bonus\_family\_3 (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_family\_3 | verified | base |
+| FamilyAcBonus3 |  | i32 |  |  |  | content.item\_set.defense\_bonus\_against\_family\_3 (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_against\_family\_3 | verified | base |
+| FamilyAc4 |  | i32 |  |  |  | content.item\_set.defense\_bonus\_family\_4 (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_family\_4 | verified | base |
+| FamilyAcBonus4 |  | i32 |  |  |  | content.item\_set.defense\_bonus\_against\_family\_4 (docs/data/tables/item\_set.md) | content: item\_set.defense\_bonus\_against\_family\_4 | verified | base |
+| FamilyAllApBonus |  | i32 |  |  |  | content.item\_set.all\_family\_attack\_bonus (docs/data/tables/item\_set.md) | content: item\_set.all\_family\_attack\_bonus | verified | base |
+| FamilyAllACBonus |  | i32 |  |  |  | content.item\_set.all\_family\_defense\_bonus (docs/data/tables/item\_set.md) | content: item\_set.all\_family\_defense\_bonus | verified | base |
+| FamilyBossApBonus |  | i32 |  |  |  | content.item\_set.boss\_attack\_bonus (docs/data/tables/item\_set.md) | content: item\_set.boss\_attack\_bonus | verified | base |
+| FamilyBossACBonus |  | i32 |  |  |  | content.item\_set.boss\_defense\_bonus (docs/data/tables/item\_set.md) | content: item\_set.boss\_defense\_bonus | verified | base |
+| WarriorApBonus |  | i32 |  |  |  | content.item\_set.warrior\_attack\_bonus (docs/data/tables/item\_set.md) | content: item\_set.warrior\_attack\_bonus | verified | base |
+| WarriorACBonus |  | i32 |  |  |  | content.item\_set.warrior\_defense\_bonus (docs/data/tables/item\_set.md) | content: item\_set.warrior\_defense\_bonus | verified | base |
+| RougueApBonus |  | i32 |  |  |  | content.item\_set.rogue\_attack\_bonus (docs/data/tables/item\_set.md) | content: item\_set.rogue\_attack\_bonus | verified | base |
+| RougueACBonus |  | i32 |  |  |  | content.item\_set.rogue\_defense\_bonus (docs/data/tables/item\_set.md) | content: item\_set.rogue\_defense\_bonus | verified | base |
+| MageApBonus |  | i32 |  |  |  | content.item\_set.mage\_attack\_bonus (docs/data/tables/item\_set.md) | content: item\_set.mage\_attack\_bonus | verified | base |
+| MageACBonus |  | i32 |  |  |  | content.item\_set.mage\_defense\_bonus (docs/data/tables/item\_set.md) | content: item\_set.mage\_defense\_bonus | verified | base |
+| PrestApBonus |  | i32 |  |  |  | content.item\_set.priest\_attack\_bonus (docs/data/tables/item\_set.md) | content: item\_set.priest\_attack\_bonus | verified | base |
+| PrestACBonus |  | i32 |  |  |  | content.item\_set.priest\_defense\_bonus (docs/data/tables/item\_set.md) | content: item\_set.priest\_defense\_bonus | verified | base |
+| HPDrainBonus |  | i32 |  |  |  | content.item\_set.health\_drain\_bonus (docs/data/tables/item\_set.md) | content: item\_set.health\_drain\_bonus | verified | base |
+| MPDrainBonus |  | i32 |  |  |  | content.item\_set.mana\_drain\_bonus (docs/data/tables/item\_set.md) | content: item\_set.mana\_drain\_bonus | verified | base |
+| MPDamageBonus |  | i32 |  |  |  | content.item\_set.mana\_damage\_bonus (docs/data/tables/item\_set.md) | content: item\_set.mana\_damage\_bonus | verified | base |
+| IncDropRate |  | i32 |  |  |  | content.item\_set.increase\_drop\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_drop\_rate | verified | base |
+| IncSpeedDebuffRate |  | i32 |  |  |  | content.item\_set.increase\_speed\_debuff\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_speed\_debuff\_rate | verified | base |
+| DecSpeedDebuffRate |  | i32 |  |  |  | content.item\_set.decrease\_speed\_debuff\_rate (docs/data/tables/item\_set.md) | content: item\_set.decrease\_speed\_debuff\_rate | verified | base |
+| IncHPRegenValue |  | i32 |  |  |  | content.item\_set.increase\_health\_regeneration\_value (docs/data/tables/item\_set.md) | content: item\_set.increase\_health\_regeneration\_value | verified | base |
+| IncHPPotionRecoverySuccessRate |  | i32 |  |  |  | content.item\_set.increase\_health\_potion\_recovery\_success\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_health\_potion\_recovery\_success\_rate | verified | base |
+| IncHPPotionRecovery |  | i32 |  |  |  | content.item\_set.increase\_health\_potion\_recovery (docs/data/tables/item\_set.md) | content: item\_set.increase\_health\_potion\_recovery | verified | base |
+| IncMPRegenValue |  | i32 |  |  |  | content.item\_set.increase\_mana\_regeneration\_value (docs/data/tables/item\_set.md) | content: item\_set.increase\_mana\_regeneration\_value | verified | base |
+| IncMPPotionRecoverySuccessRate |  | i32 |  |  |  | content.item\_set.increase\_mana\_potion\_recovery\_success\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_mana\_potion\_recovery\_success\_rate | verified | base |
+| IncMPPotionRecovery |  | i32 |  |  |  | content.item\_set.increase\_mana\_potion\_recovery (docs/data/tables/item\_set.md) | content: item\_set.increase\_mana\_potion\_recovery | verified | base |
+| IncDamageSuccessRate |  | i32 |  |  |  | content.item\_set.increase\_damage\_success\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_damage\_success\_rate | verified | base |
+| IncDamageRate |  | i32 |  |  |  | content.item\_set.increase\_damage\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_damage\_rate | verified | base |
+| IncMountSpeed |  | i32 |  |  |  | content.item\_set.increase\_mount\_speed (docs/data/tables/item\_set.md) | content: item\_set.increase\_mount\_speed | verified | base |
+| IncHPRegenSuccessRate |  | i32 |  |  |  | content.item\_set.increase\_health\_regeneration\_success\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_health\_regeneration\_success\_rate | verified | base |
+| IncHPRegenRate |  | i32 |  |  |  | content.item\_set.increase\_health\_regeneration\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_health\_regeneration\_rate | verified | base |
+| IncMPRegenSuccessRate |  | i32 |  |  |  | content.item\_set.increase\_mana\_regeneration\_success\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_mana\_regeneration\_success\_rate | verified | base |
+| IncMPRegenRate |  | i32 |  |  |  | content.item\_set.increase\_mana\_regeneration\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_mana\_regeneration\_rate | verified | base |
+| IncUpgradeRate |  | i32 |  |  |  | content.item\_set.increase\_upgrade\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_upgrade\_rate | verified | base |
+| IncRewindableUpgradeRate |  | i32 |  |  |  | content.item\_set.increase\_rewindable\_upgrade\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_rewindable\_upgrade\_rate | verified | base |
+| IncDungeonMonsterDamageRate |  | i32 |  |  |  | content.item\_set.increase\_dungeon\_monster\_damage\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_dungeon\_monster\_damage\_rate | verified | base |
+| IncreaseXPPartyMemberRate |  | i32 |  |  |  | content.item\_set.increase\_party\_member\_experience\_rate (docs/data/tables/item\_set.md) | content: item\_set.increase\_party\_member\_experience\_rate | verified | base |
+| TriggerExtrasID |  | i32 |  |  |  | content.item\_set.trigger\_extras\_id (docs/data/tables/item\_set.md) | content: item\_set.trigger\_extras\_id | verified | base |
+| UseSkillHP10 |  | i32 |  |  |  | content.item\_set.use\_skill\_at\_health\_10 (docs/data/tables/item\_set.md) | content: item\_set.use\_skill\_at\_health\_10 | verified | base |
+| UseSkillHP20 |  | i32 |  |  |  | content.item\_set.use\_skill\_at\_health\_20 (docs/data/tables/item\_set.md) | content: item\_set.use\_skill\_at\_health\_20 | verified | base |
+| ReceiveDamageSkillMonster |  | i32 |  |  |  | content.item\_set.receive\_damage\_skill\_monster (docs/data/tables/item\_set.md) | content: item\_set.receive\_damage\_skill\_monster | verified | base |
+| ReceiveDamageSuccessRateMonster |  | i32 |  |  |  | content.item\_set.receive\_damage\_success\_rate\_monster (docs/data/tables/item\_set.md) | content: item\_set.receive\_damage\_success\_rate\_monster | verified | base |
+| ReceiveDamageSkillPlayer |  | i32 |  |  |  | content.item\_set.receive\_damage\_skill\_player (docs/data/tables/item\_set.md) | content: item\_set.receive\_damage\_skill\_player | verified | base |
+| ReceiveDamageSuccessRatePlayer |  | i32 |  |  |  | content.item\_set.receive\_damage\_success\_rate\_player (docs/data/tables/item\_set.md) | content: item\_set.receive\_damage\_success\_rate\_player | verified | base |
+| CauseDamageSkillMonster |  | i32 |  |  |  | content.item\_set.cause\_damage\_skill\_monster (docs/data/tables/item\_set.md) | content: item\_set.cause\_damage\_skill\_monster | verified | base |
+| CauseDamageSuccessRateMonster |  | i32 |  |  |  | content.item\_set.cause\_damage\_success\_rate\_monster (docs/data/tables/item\_set.md) | content: item\_set.cause\_damage\_success\_rate\_monster | verified | base |
+| CauseDamageSkillPlayer |  | i32 |  |  |  | content.item\_set.cause\_damage\_skill\_player (docs/data/tables/item\_set.md) | content: item\_set.cause\_damage\_skill\_player | verified | base |
+| CauseDamageSuccessRatePlayer |  | i32 |  |  |  | content.item\_set.cause\_damage\_success\_rate\_player (docs/data/tables/item\_set.md) | content: item\_set.cause\_damage\_success\_rate\_player | verified | base |
+| UseAutomaticAntiDefSkill |  | i32 |  |  |  | content.item\_set.use\_automatic\_anti\_defense\_skill (docs/data/tables/item\_set.md) | content: item\_set.use\_automatic\_anti\_defense\_skill | verified | base |
+| ReduceDebuffDurationPct |  | i32 |  |  |  | content.item\_set.reduce\_debuff\_duration\_percent (docs/data/tables/item\_set.md) | content: item\_set.reduce\_debuff\_duration\_percent | verified | base |
+| HPLeechSuccessRate |  | i32 |  |  |  | content.item\_set.health\_leech\_success\_rate (docs/data/tables/item\_set.md) | content: item\_set.health\_leech\_success\_rate | verified | base |
+| MPLeechSuccessRate |  | i32 |  |  |  | content.item\_set.mana\_leech\_success\_rate (docs/data/tables/item\_set.md) | content: item\_set.mana\_leech\_success\_rate | verified | base |
+| MPBurnSuccessRate |  | i32 |  |  |  | content.item\_set.mana\_burn\_success\_rate (docs/data/tables/item\_set.md) | content: item\_set.mana\_burn\_success\_rate | verified | base |
+| GatheringBonusGroup |  | i32 |  |  |  | content.item\_set.gathering\_bonus\_group (docs/data/tables/item\_set.md) | content: item\_set.gathering\_bonus\_group | verified | base |
+| GatheringBonusRate |  | i32 |  |  |  | content.item\_set.gathering\_bonus\_rate (docs/data/tables/item\_set.md) | content: item\_set.gathering\_bonus\_rate | verified | base |
+| GatheringDoubleDropRate |  | i32 |  |  |  | content.item\_set.gathering\_double\_drop\_rate (docs/data/tables/item\_set.md) | content: item\_set.gathering\_double\_drop\_rate | verified | base |
+| GatheringDoubleXPRate |  | i32 |  |  |  | content.item\_set.gathering\_double\_experience\_rate (docs/data/tables/item\_set.md) | content: item\_set.gathering\_double\_experience\_rate | verified | base |
+| CraftingDoubleXPRate |  | i32 |  |  |  | content.item\_set.crafting\_double\_experience\_rate (docs/data/tables/item\_set.md) | content: item\_set.crafting\_double\_experience\_rate | verified | base |
 
 ## SKILLSHOTCUT
 

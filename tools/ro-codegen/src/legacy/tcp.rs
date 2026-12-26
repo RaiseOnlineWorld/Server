@@ -195,6 +195,8 @@ fn messages(
                     name: r.name.clone(),
                     phase: None,
                     impl_state: None,
+                    refusal: None,
+                    never_sent: None,
                     meta: meta(source(layout, &r.basis, fix.note.as_deref())?, r.status),
                     fields: r.fields.clone(),
                 })
@@ -325,6 +327,8 @@ fn messages(
         name,
         phase: None,
         impl_state: None,
+        refusal: None,
+        never_sent: None,
         meta: meta(source(layout, &fix.basis, fix.note.as_deref())?, fix.status),
         fields: leading,
     }])

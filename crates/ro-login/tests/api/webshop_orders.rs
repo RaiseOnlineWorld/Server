@@ -29,6 +29,7 @@ fn order(number: i64, product: i32) -> ShopOrder {
         currency: CashShopCurrency::RiseCash,
         ordered_at: Timestamp::from_second(1_000).unwrap(),
         delivered_at: None,
+        refused: false,
         secret: Some("ab".repeat(32)),
         gift: None,
     }

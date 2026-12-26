@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (extract(epoch FROM starts_at) * 1000000)::bigint AS \"starts_us!\",\n                      (extract(epoch FROM ends_at) * 1000000)::bigint AS \"ends_us!\"\n               FROM game.character_punishment\n               WHERE character_id = $1 AND parameters = $2 AND ends_at IS NOT NULL\n               ORDER BY ends_at DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "starts_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "ends_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "b221ad58bb4af5db55d75c2b01e5f363597c4fdfa1ad597c436284bef399a08c"
+}

@@ -237,6 +237,7 @@ impl AntiDupeSim {
             bingo: None,
             skill_unlock: None,
             quest: None,
+            recovery: None,
         };
         let stall = StallRow {
             owner,
@@ -621,6 +622,108 @@ impl AntiDupeSim {
     }
 }
 
+/// `CharacterItem::container` of a bag tab's slot.
+const BAG_CONTAINER: i16 = 4;
+
+/// Pieces per item and gold in every store that holds them, as the database holds them (Phase 8 Task 31,
+/// pulled forward into Task 11): the characters' inventories and equipment, their bags, the accounts'
+/// banks, and the market's listings and boxes. No clan, party, duel or pending reward is in the sim.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Stores {
+    pub carried: BTreeMap<ItemId, i64>,
+    pub bags: BTreeMap<ItemId, i64>,
+    pub bank: BTreeMap<ItemId, i64>,
+    pub market: BTreeMap<ItemId, i64>,
+    pub gold: i64,
+    pub bank_gold: i64,
+    pub market_gold: i64,
+    /// Every serial of every store, sorted.
+    pub serials: Vec<i64>,
+}
+
+impl Stores {
+    /// The pieces of all stores together.
+    pub fn items(&self) -> BTreeMap<ItemId, i64> {
+        totals_of(
+            [&self.carried, &self.bags, &self.bank, &self.market]
+                .into_iter()
+                .flat_map(|store| store.iter().map(|(item, n)| (*item, *n))),
+        )
+    }
+
+    /// The gold of all stores together.
+    pub fn all_gold(&self) -> i64 {
+        self.gold + self.bank_gold + self.market_gold
+    }
+
+    /// A serial two stores (or two places) hold, if any.
+    pub fn twice(&self) -> Option<i64> {
+        self.serials
+            .windows(2)
+            .find(|pair| pair[0] == pair[1])
+            .map(|pair| pair[0])
+    }
+}
+
+fn add_to(store: &mut BTreeMap<ItemId, i64>, item: &CharacterItem) {
+    *store.entry(ItemId(item.item_id)).or_default() += i64::from(item.amount);
+}
+
+impl AntiDupeSim {
+    /// What every store holds now ([`Stores`]).
+    pub fn stores(&self) -> Stores {
+        let mut stores = Stores::default();
+        let mut accounts = BTreeSet::new();
+        for c in &self.chars {
+            let row = ready(self.repo.load(c.id)).unwrap().unwrap();
+            stores.gold += row.gold;
+            for item in self.repo.held_items(c.id) {
+                if item.container == BAG_CONTAINER {
+                    add_to(&mut stores.bags, &item);
+                } else {
+                    add_to(&mut stores.carried, &item);
+                }
+                stores.serials.push(item.serial);
+            }
+            if accounts.insert(c.account) {
+                stores.bank_gold += self.repo.bank_gold(c.account).unwrap_or(0);
+                for item in self.repo.bank_items(c.account) {
+                    add_to(&mut stores.bank, &item);
+                    stores.serials.push(item.serial);
+                }
+            }
+        }
+        if let Some(side) = &self.market {
+            let rows = ready(side.repo.load_all()).unwrap();
+            for listing in &rows.listings {
+                stores.market_gold += listing.escrow_gold;
+                if let Some(item) = &listing.item {
+                    add_to(&mut stores.market, item);
+                    stores.serials.push(item.serial);
+                }
+            }
+            for claim in &rows.claims {
+                match &claim.content {
+                    ClaimContent::Item(item) => {
+                        add_to(&mut stores.market, item);
+                        stores.serials.push(item.serial);
+                    }
+                    ClaimContent::Gold { gold, tax } => stores.market_gold += gold + tax,
+                }
+            }
+        }
+        for store in [
+            &mut stores.carried,
+            &mut stores.bags,
+            &mut stores.bank,
+            &mut stores.market,
+        ] {
+            store.retain(|_, n| *n != 0);
+        }
+        stores.serials.sort_unstable();
+        stores
+    }
+}
 /// The entries in a box, by number.
 pub fn entries(shelf: &Shelf) -> Vec<ClaimId> {
     shelf.claims.keys().copied().collect()

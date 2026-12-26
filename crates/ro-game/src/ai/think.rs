@@ -163,7 +163,10 @@ pub fn think(
             .filter(|a| hostile && takes_on_sight(a))
         {
             scanned = true;
-            engagement.target = view.nearest_target(position, aggro.distance_cm);
+            // A trigger that asks for line of sight takes only a player the monster sees (Phase 8
+            // Task 18, [`AiView::sees`]).
+            let eyes = aggro.line_of_sight.then(|| view.npc_feet(npc));
+            engagement.target = view.nearest_seen_target(position, aggro.distance_cm, eyes);
         }
         if engagement.target.is_none() && engagement.dropped && fights_back(profile, hostile) {
             engagement.target =
@@ -351,7 +354,8 @@ fn resolve_strike(
 }
 
 /// Step 8: a swing within reach (or the skill in its place), else a step toward the target; a monster whose
-/// cast is shown (`holds`) stands.
+/// cast is shown (`holds`) stands. A profile that asks for sight of the target (`attack_require_line_of_sight`)
+/// swings only at a target it sees ([`AiView::sees`]).
 #[expect(
     clippy::too_many_arguments,
     reason = "one step of the pass reading the pass's own locals; a struct would only rename them"
@@ -378,7 +382,11 @@ fn engage(
             next_swing_at: memory.next_action_at.unwrap_or(now),
         };
     }
-    if distance_cm > reach {
+    // An attack row that asks for line of sight swings only at a target the monster sees (Phase 8
+    // Task 18); else it walks on toward it.
+    let unseen = profile.attack_requires_line_of_sight
+        && !view.sees(view.npc_feet(npc), view.feet(target.unit, target.position));
+    if distance_cm > reach || unseen {
         let since = match npc.ai {
             AiState::Chase { target: t, since } if t == target.unit => since,
             _ => now,

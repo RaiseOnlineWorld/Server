@@ -18,6 +18,7 @@ mod enums;
 mod http;
 mod nmt;
 mod packet;
+mod refusals;
 mod rep_codec;
 mod rpcs;
 mod socketio;
@@ -170,10 +171,14 @@ pub fn generate_with(c: &Catalog, evidence: &TestEvidence) -> Result<Generated, 
     }
     let header = format!("<!-- {} -->\n\n", header_text(c));
     let matrix = c.matrix.is_some().then(|| {
-        (
-            MATRIX_DOC.to_owned(),
-            matrix_document(&Matrix::new(c, evidence)),
-        )
+        (MATRIX_DOC.to_owned(), {
+            let matrix = Matrix::new(c, evidence);
+            format!(
+                "{}{}",
+                matrix_document(&matrix),
+                crate::refusal::document(c, &matrix)
+            )
+        })
     });
     let docs = docs::documents(&model)?
         .into_iter()
@@ -198,6 +203,7 @@ fn rust_modules(m: &Model<'_>) -> Result<Vec<(String, TokenStream)>, GenError> {
         ("packet.rs".to_owned(), packet::module(m)?),
         ("http.rs".to_owned(), http::module(m)?),
         ("matrix.rs".to_owned(), wire_matrix::module(m)?),
+        ("refusals.rs".to_owned(), refusals::module(m)?),
     ];
     files.extend(udp::modules(m)?);
     files.extend(enums::modules(m)?);
@@ -221,6 +227,8 @@ fn root_module() -> TokenStream {
         pub mod nmt;
         #[deny(clippy::indexing_slicing)]
         pub mod packet;
+        #[deny(clippy::indexing_slicing)]
+        pub mod refusals;
         #[deny(clippy::indexing_slicing)]
         pub mod rpcs;
         #[deny(clippy::indexing_slicing)]

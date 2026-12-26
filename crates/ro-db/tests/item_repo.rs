@@ -15,6 +15,7 @@
 
 mod bingo_card;
 mod helper_time;
+mod recoverable_item;
 mod sign_in_place;
 
 use std::num::{NonZeroI32, NonZeroI64};
@@ -228,6 +229,7 @@ fn txn(row: &CharacterRow, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     }
 }
 
@@ -290,6 +292,7 @@ fn purchase(row: &CharacterRow, serial: i64, slot: i32, amount: i32, price: i64)
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     }
 }
 
@@ -834,6 +837,7 @@ async fn log_row_carries_counterpart_kind_and_id() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     })
     .await
     .unwrap();
@@ -858,6 +862,7 @@ async fn log_row_carries_counterpart_kind_and_id() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     })
     .await
     .unwrap();
@@ -911,6 +916,7 @@ async fn rows_of_every_shape(repo: &PgItemRepo, row: &CharacterRow) {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     })
     .await
     .unwrap();
@@ -934,6 +940,7 @@ async fn rows_of_every_shape(repo: &PgItemRepo, row: &CharacterRow) {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     })
     .await
     .unwrap();
@@ -1124,6 +1131,7 @@ async fn gold_update_refuses_beyond_the_cap() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     // Exactly the cap is allowed.
     repo.apply_txn(&pay(50, 150)).await.unwrap();
@@ -1163,6 +1171,7 @@ async fn gold_update_refuses_below_zero() {
             bingo: None,
             reward: None,
             quest: None,
+            recovery: None,
         })
         .await,
     );
@@ -1231,6 +1240,7 @@ async fn snapshot_save_never_touches_item_rows() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -1325,6 +1335,7 @@ async fn a_save_writes_the_item_durations_of_its_own_items_only() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -1467,6 +1478,7 @@ async fn a_save_writes_its_decrements_and_skips_one_that_does_not_fit() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         settled_rewards: Vec::new(),
         item_rune_flags: Vec::new(),
         item_decrements: vec![
@@ -1624,6 +1636,7 @@ async fn a_balance_above_the_cap_can_still_pay_but_not_gain() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     repo.apply_txn(&change(-100, 15)).await.unwrap();
     assert_eq!(stored_gold(pool, &rich).await, 2_900);
@@ -1671,6 +1684,7 @@ async fn gold_above_two_to_the_thirty_one_is_written_and_read_whole() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     repo.apply_txn(&change(NINE_BILLION, 6)).await.unwrap();
     assert_eq!(stored_gold(pool, &row).await, 100 + NINE_BILLION);
@@ -1787,6 +1801,7 @@ async fn a_save_built_before_an_awakening_leaves_its_level_and_experience() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -1846,6 +1861,7 @@ async fn helper_time_is_bought_by_the_item_transaction_and_used_by_the_save() {
         item_decrements: Vec::new(),
         premiums: None,
         auto_loot: None,
+        hides_equipment_info: None,
         settled_rewards: Vec::new(),
         professions: None,
         helper: None,
@@ -1941,6 +1957,7 @@ async fn a_save_writes_the_rune_flags_of_its_own_items_only() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -2256,4 +2273,36 @@ async fn an_entry_ends_by_the_injected_clock() {
         .map(|(serial, ..)| serial)
         .collect();
     assert_eq!(stored, [94], "deleted by the clock's time");
+}
+
+/// K319: the items kept for a buy-back ([`recoverable_item::steps`]) on Postgres, and what the table refuses: a
+/// loss that paid gold, no piece, another source.
+#[tokio::test]
+async fn a_kept_item_is_listed_by_its_source_and_claimed_once() {
+    let (db, repo, row) = setup().await;
+    let other = character(db.pool(), "ItemRepoOther", 0).await;
+    recoverable_item::steps(
+        &repo,
+        txn(&row, Vec::new()),
+        txn(&other, Vec::new()),
+        SWORD,
+        POTION,
+    )
+    .await;
+    for wrong in [
+        "sale_price = 5 WHERE source = 2",
+        "amount = 0",
+        "source = 3",
+        "price = -1",
+    ] {
+        let sql = format!("UPDATE game.recoverable_item SET {wrong}");
+        let mut savepoint = db.pool().begin().await.unwrap();
+        let error = sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(&mut *savepoint)
+            .await
+            .unwrap_err();
+        savepoint.rollback().await.unwrap();
+        let code = error.as_database_error().and_then(|e| e.code());
+        assert_eq!(code.as_deref(), Some("23514"), "{wrong}");
+    }
 }

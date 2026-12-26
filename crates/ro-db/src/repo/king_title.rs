@@ -9,7 +9,7 @@ use sqlx::PgPool;
 use crate::DbError;
 
 /// The king's own title (`content.king_title`).
-const KING: i16 = 1;
+pub(crate) const KING: i16 = 1;
 
 /// A title held.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

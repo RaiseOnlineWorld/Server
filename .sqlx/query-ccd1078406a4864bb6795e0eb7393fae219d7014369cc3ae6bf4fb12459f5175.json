@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account SET authority = $2\n                     WHERE account_id = $1 AND authority = $3\n                       AND EXISTS (SELECT 1 FROM game.character_punishment\n                                   WHERE character_punishment_id = $4 AND punishment_type = $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ccd1078406a4864bb6795e0eb7393fae219d7014369cc3ae6bf4fb12459f5175"
+}

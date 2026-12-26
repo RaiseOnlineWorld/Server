@@ -3,21 +3,24 @@
 
 use std::time::Instant;
 
-use super::{Endpoint, LinkState, UdpConnector};
+use super::{Endpoint, UdpConnector};
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 use crate::zone::UdpLinkId;
 
 impl<C: UdpConnector> Endpoint<C> {
-    /// A datagram over the link's limit was dropped. The link stays, however long it goes on
+    /// Whether the link may send `len` bytes more at `now`. A datagram over the limit is dropped before
+    /// anything of it is read. The link stays, however long it goes on
     /// ([`UdpInboundLimit`](crate::zone::UdpInboundLimit)): what is over the limit costs only this task.
-    pub(super) fn on_flood(&mut self, id: UdpLinkId, now: Instant) {
+    pub(super) fn within_limit(&mut self, id: UdpLinkId, len: usize, now: Instant) -> bool {
+        let Some(link) = self.links.get_mut(&id) else {
+            return true;
+        };
+        if link.inbound.admit(now, len) {
+            return true;
+        }
+        link.last_seen = now;
+        let character = link.state.character();
         self.metrics.dropped_flood.increment(1);
-        let character = self.links.get(&id).and_then(|link| match &link.state {
-            LinkState::Attached { character, .. } | LinkState::Attaching { character, .. } => {
-                Some(*character)
-            }
-            LinkState::Login(_) => None,
-        });
         self.floods.record(
             &Violation {
                 kind: ViolationKind::FloodRate,
@@ -30,5 +33,6 @@ impl<C: UdpConnector> Endpoint<C> {
             },
             now,
         );
+        false
     }
 }

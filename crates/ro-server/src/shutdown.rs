@@ -9,14 +9,17 @@
 //! so can run only once: the events that end with the server (Phase 7 Task 5) → stop login, the zone endpoints
 //! and the side services from accepting → the owners of clans, market and friends finish what runs → the
 //! instances push their players' final saves → the persistence queue drains until
-//! `persistence.drain_deadline_s`, every character not saved logged at `error` (K94 P9) → World →
+//! `persistence.drain_deadline_s`, every character not saved logged at `error` (K94 P9; a player of an
+//! instance that did not stop in time is named unless the writer reports its final save committed during
+//! the drain, G-P8-28) → World →
 //! the admin API last → the database pool. Every step is a `shutdown:` line (K95).
 //!
 //! Every step is bounded, so the whole shutdown takes at most `drain_deadline_s` +
 //! [`WORST_CASE_FIXED`] (2 × [`ACCEPT_STOP_LIMIT`] for login and the side services,
-//! [`EVENT_STOP_LIMIT`], [`SOCIAL_STOP_LIMIT`], [`INSTANCE_STOP_LIMIT`], the admin API's 5 s,
-//! [`POOL_CLOSE_LIMIT`]): 30 s + 40 s = 70 s with the committed configuration. A service manager's stop timeout (systemd `TimeoutStopSec`, default
-//! 90 s) must be above it. A healthy shutdown ends as soon as the queue is empty.
+//! [`EVENT_STOP_LIMIT`], [`SOCIAL_STOP_LIMIT`], [`INSTANCE_STOP_LIMIT`], [`HUNG_PLAYERS_LIST_LIMIT`] when an
+//! instance did not stop, the admin API's 5 s, [`POOL_CLOSE_LIMIT`]): 30 s + 45 s = 75 s with the committed
+//! configuration. A service manager's stop timeout (systemd `TimeoutStopSec`, default 90 s) must be above it.
+//! A healthy shutdown ends as soon as the queue is empty.
 //!
 //! Windows limits the time a process has after a console close or a system shutdown (a few
 //! seconds); a drain that needs longer is cut there by the system.
@@ -28,12 +31,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ro_game::instance::{InstanceId, InstanceInput};
-use ro_game::world::WorldHandle;
+use ro_game::persist::DrainReport;
+use ro_game::world::{WorldHandle, WorldOverview};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
 use crate::logging::subsystem;
-use crate::tasks::GameTask;
+use crate::tasks::{GameTask, WatchedTask};
 use crate::wiring::Game;
 
 /// How long login and the side services (each) get to stop accepting and close their
@@ -54,6 +58,21 @@ pub const SOCIAL_STOP_LIMIT: Duration = Duration::from_secs(5);
 /// logged as not saved. `guessed`.
 pub const INSTANCE_STOP_LIMIT: Duration = Duration::from_secs(10);
 
+/// How long World gets to list the players of the instances that did not stop, so that each whose
+/// final save the writer did not report is logged as not saved. World answers at once unless it hangs
+/// too; the drain runs meanwhile. `guessed`.
+pub const HUNG_PLAYERS_LIST_LIMIT: Duration = Duration::from_secs(5);
+
+/// How long a leaving player waits for the answers to its pending exchanges
+/// (`ro_game::instance::ItemDeps::pending_deadline`): never longer than half of
+/// [`INSTANCE_STOP_LIMIT`]. A player that waits keeps its instance from ending, so a longer wait (the
+/// whole `drain_deadline_s`, as before Phase 8 Task 11) lost its final save at a shutdown with a slow
+/// or missing database. Leaving earlier loses nothing: its save is queued behind its exchanges and its
+/// next entry waits for both.
+pub fn leave_wait(drain_deadline: Duration) -> Duration {
+    drain_deadline.min(INSTANCE_STOP_LIMIT / 2)
+}
+
 /// How long the database pool gets to close. Closing waits for every connection to come back; a
 /// connection held by a query against a database that stopped answering would hold it for ever.
 /// `guessed`.
@@ -68,6 +87,7 @@ pub const WORST_CASE_FIXED: Duration = Duration::from_secs(
         + EVENT_STOP_LIMIT.as_secs()
         + SOCIAL_STOP_LIMIT.as_secs()
         + INSTANCE_STOP_LIMIT.as_secs()
+        + HUNG_PLAYERS_LIST_LIMIT.as_secs()
         + ADMIN_STOP_LIMIT.as_secs()
         + POOL_CLOSE_LIMIT.as_secs(),
 );
@@ -230,6 +250,7 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
         stop_accepting,
         admin,
         addrs: _,
+        outage: _,
         drain_deadline,
     } = game;
 
@@ -245,13 +266,8 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
 
     tracing::info!(target: subsystem::SHUTDOWN, "stopping login, the zone endpoints and the side services from accepting");
     stop_accepting.send_replace(true);
-    if tokio::time::timeout(ACCEPT_STOP_LIMIT, login_task.stopped())
-        .await
-        .is_err()
-    {
+    if !stop_within(&login_task, ACCEPT_STOP_LIMIT).await {
         tracing::error!(target: subsystem::SHUTDOWN, "login API did not stop in time; aborted");
-        login_task.abort();
-        login_task.stopped().await;
     }
     for task in &endpoint_tasks {
         task.abort();
@@ -259,13 +275,8 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
     for task in &endpoint_tasks {
         task.stopped().await;
     }
-    if tokio::time::timeout(ACCEPT_STOP_LIMIT, social_task.stopped())
-        .await
-        .is_err()
-    {
+    if !stop_within(&social_task, ACCEPT_STOP_LIMIT).await {
         tracing::error!(target: subsystem::SHUTDOWN, "side services did not stop in time; aborted");
-        social_task.abort();
-        social_task.stopped().await;
     }
 
     // From here on no room opens and nobody enters one; the open ones stop like the channels. Their players
@@ -323,14 +334,13 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
             tracing::error!(
                 target: subsystem::SHUTDOWN,
                 instance_id = instance.id.0,
-                "instance did not stop in time; its players' final saves are lost"
+                "instance did not stop in time; its players are named unless the writer reports their final saves"
             );
             hung.push(instance.id);
         }
     }
     drop(instances);
     tracing::info!(target: subsystem::SHUTDOWN, stopped, instances = total, "instances stopped");
-    let lost = log_players_of(&world, &hung).await;
     rooms_task.abort();
 
     tracing::info!(
@@ -338,21 +348,29 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
         deadline_s = drain_deadline.as_secs(),
         "draining the persistence queue"
     );
-    let unsaved = match persist.drain().await {
-        Ok(0) if lost == 0 => {
-            tracing::info!(target: subsystem::SHUTDOWN, unsaved = 0, "persistence drained");
-            Some(0)
-        }
-        Ok(drained) => {
-            let unsaved = drained.saturating_add(lost);
-            tracing::error!(
-                target: subsystem::SHUTDOWN,
-                unsaved,
-                "persistence drained; characters not saved (each logged above)"
-            );
+    // The drain is asked for at once, so a final save a late instance queues counts from now on
+    // (G-P8-28); World lists the players of the instances that did not stop meanwhile.
+    let (listed, drained) = tokio::join!(players_of(&world, &hung), persist.drain_report());
+    let unsaved = match drained {
+        Ok(report) => {
+            let lost = listed.map_or(0, |overview| log_players_in(&overview, &hung, &report));
+            let unsaved = unsaved_total(&report, lost);
+            if unsaved == 0 {
+                tracing::info!(target: subsystem::SHUTDOWN, unsaved = 0, "persistence drained");
+            } else {
+                tracing::error!(
+                    target: subsystem::SHUTDOWN,
+                    unsaved,
+                    "persistence drained; characters not saved (each logged above)"
+                );
+            }
             Some(unsaved)
         }
         Err(error) => {
+            // No report: every player of an instance that did not stop is named.
+            if let Some(overview) = listed {
+                log_players_in(&overview, &hung, &DrainReport::default());
+            }
             // The writer is gone; how it ended says why.
             writer_task.stopped().await;
             tracing::error!(target: subsystem::SHUTDOWN, %error, "persistence not drained");
@@ -372,40 +390,70 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
     }
 }
 
-/// Logs one `error` line per character in an instance that did not stop (its final save never
-/// reached the persistence queue, so the writer cannot name it, spec 11.4); returns their number.
-async fn log_players_of(world: &WorldHandle, hung: &[InstanceId]) -> usize {
-    if hung.is_empty() {
-        return 0;
+/// Waits up to `limit` for `task` to stop by itself; aborts it then and waits for its end. `false`
+/// when it had to be aborted.
+async fn stop_within(task: &WatchedTask, limit: Duration) -> bool {
+    if tokio::time::timeout(limit, task.stopped()).await.is_ok() {
+        return true;
     }
-    let overview = match tokio::time::timeout(ACCEPT_STOP_LIMIT, world.overview()).await {
-        Ok(Ok(overview)) => overview,
+    task.abort();
+    task.stopped().await;
+    false
+}
+
+/// What World lists of the sessions when an instance did not stop (its final saves may never have
+/// reached the persistence queue, so the writer cannot name its players, spec 11.4); `None` when
+/// every instance stopped, or World could not answer (logged).
+async fn players_of(world: &WorldHandle, hung: &[InstanceId]) -> Option<WorldOverview> {
+    if hung.is_empty() {
+        return None;
+    }
+    match tokio::time::timeout(HUNG_PLAYERS_LIST_LIMIT, world.overview()).await {
+        Ok(Ok(overview)) => Some(overview),
         Ok(Err(error)) => {
             tracing::error!(target: subsystem::SHUTDOWN, %error, "cannot list the players of the instances that did not stop");
-            return 0;
+            None
         }
         Err(_) => {
             tracing::error!(target: subsystem::SHUTDOWN, "world did not list the players of the instances that did not stop in time");
-            return 0;
+            None
         }
-    };
+    }
+}
+
+/// Logs one `error` line per character World listed in an instance that did not stop, and returns
+/// their number, leaving out (G-P8-28) a character whose final save the writer reports committed
+/// during the drain (the instance stopped late) and one the writer named itself (a save of it still
+/// waited at the deadline), so no character is named or counted twice. The writer's report is the
+/// authority, never what the instance holds.
+fn log_players_in(overview: &WorldOverview, hung: &[InstanceId], report: &DrainReport) -> usize {
     let mut lost = 0usize;
     for session in &overview.sessions {
         let (Some(character_id), Some(instance_id)) = (session.character_id, session.instance_id)
         else {
             continue;
         };
-        if hung.iter().any(|id| id.0 == instance_id) {
-            tracing::error!(
-                target: subsystem::SHUTDOWN,
-                character_id,
-                instance_id,
-                "character not saved at shutdown: its instance did not stop"
-            );
-            lost = lost.saturating_add(1);
+        if !hung.iter().any(|id| id.0 == instance_id) {
+            continue;
         }
+        let character = ro_util::CharacterId(character_id);
+        if report.final_saves.contains(&character) || report.unsaved.contains(&character) {
+            continue;
+        }
+        tracing::error!(
+            target: subsystem::SHUTDOWN,
+            character_id,
+            instance_id,
+            "character not saved at shutdown: its instance did not stop"
+        );
+        lost = lost.saturating_add(1);
     }
     lost
+}
+
+/// The characters not saved: those the writer named and those [`log_players_in`] named (`lost`).
+fn unsaved_total(report: &DrainReport, lost: usize) -> usize {
+    report.unsaved.len().saturating_add(lost)
 }
 
 /// What [`stop_game`] leaves: the admin API, which stops last, and the counts of the report.
@@ -507,54 +555,4 @@ mod platform {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_documented_worst_case_holds() {
-        // shutdown.rs module docs, docs/tools/logging.md and the guessed-values row say 40 s (Phase 7 Task 5
-        // added the event service's 5 s).
-        assert_eq!(WORST_CASE_FIXED, Duration::from_secs(40));
-    }
-
-    /// I-1: a stop nobody asked for ends the process with an error even when every save was made.
-    #[test]
-    fn a_stop_after_a_task_ended_is_a_failure() {
-        let report = |cause, unsaved_characters| ShutdownReport {
-            cause,
-            instances_stopped: 1,
-            instances: 1,
-            unsaved_characters,
-        };
-        for cause in [StopCause::CtrlC, StopCause::AdminCommand] {
-            assert_eq!(report(cause, Some(0)).failure(), None);
-            assert!(report(cause, Some(2)).failure().unwrap().contains('2'));
-            assert!(report(cause, None).failure().is_some());
-        }
-        let ended = StopCause::TaskEnded(GameTask::World);
-        let failure = report(ended, Some(0)).failure().unwrap();
-        assert!(failure.contains("world"), "{failure}");
-        let failure = report(ended, Some(2)).failure().unwrap();
-        assert!(
-            failure.contains("world") && failure.contains('2'),
-            "{failure}"
-        );
-    }
-
-    #[tokio::test]
-    async fn only_the_first_request_counts() {
-        let latch = ShutdownLatch::new();
-        assert_eq!(latch.requested(), None);
-        let waiter = tokio::spawn({
-            let latch = latch.clone();
-            async move { latch.wait().await }
-        });
-        assert!(latch.request(StopCause::CtrlC));
-        assert!(!latch.request(StopCause::AdminCommand));
-        assert!(!latch.clone().request(StopCause::Terminate));
-        assert_eq!(latch.requested(), Some(StopCause::CtrlC));
-        assert_eq!(waiter.await.ok(), Some(StopCause::CtrlC));
-        // A late waiter sees the request too.
-        assert_eq!(latch.wait().await, StopCause::CtrlC);
-    }
-}
+mod tests;

@@ -73,9 +73,9 @@ enum LandingRefusal {
     /// A unit the landing places (a swap's target) holds `TP Block` by now: a landing of the same tick
     /// blocked it (gate 10c again, P9-308).
     TeleportBlocked,
-    /// The warp to the resurrection point (`Escape`) meets the town return's reason 2 or 3 by now: damage
-    /// taken or dealt, or a town return, earlier in the same pass (gate 9c again, P9-309); the town
-    /// return's own apply would refuse it after the charge.
+    /// The warp to the resurrection point (`Escape`) meets the town return's reason 2 by now: damage
+    /// taken or a town return earlier in the same pass (gate 9c again, P9-309; damage dealt refuses
+    /// nothing, P9-150); the town return's own apply would refuse it after the charge.
     TownWindow,
     /// The caster holds its most placed actors by now: a placement of the same pass took the last place
     /// (gate 9b again, P9-309).
@@ -103,7 +103,7 @@ impl Instance {
     /// (gate 3 again, K177), the caster's place (gate 2 again), the archery release floor of a release, the cooldown,
     /// the entry that takes it off (`Fresh Mind`), the MP, a single target's active buff of the landing's kind
     /// (gate 8, Task 28), a consumable's heal over time while one runs (gate 8b, K168, K170), a placed unit
-    /// under `TP Block` (gate 10c, P9-308), a town return's reasons 2 and 3 and the placed actors' live cap
+    /// under `TP Block` (gate 10c, P9-308), a town return's reason 2 and the placed actors' live cap
     /// (gates 9c and 9b, P9-309) and the item are checked against the state now; one that fails
     /// answers s2c 0x20 and changes nothing. Else the item's Consume starts first (a start that fails
     /// is the same refusal), the MP is charged and the effects apply in order, the Consume's records at
@@ -327,11 +327,16 @@ impl Instance {
     }
 
     /// Whether `effects` place a unit that holds `TP Block` at `at` (P9-308: a server teleport of a unit
-    /// under the block is refused before anything is charged).
+    /// under the block is refused before anything is charged), or a player under a teleport punishment (kind
+    /// 9, Phase 8 Task 19).
     fn teleport_blocked(&self, effects: &[crate::effect::Effect], at: Instant) -> bool {
         let blocked = |unit: UnitRef| {
-            self.unit(unit)
-                .is_some_and(|u| u.holds_buff(BuffType::NO_TELEPORT, at))
+            let punished = matches!(unit, UnitRef::Player(id)
+                if self.forbids_action(id, crate::punished_action::PunishedAction::Teleport));
+            punished
+                || self
+                    .unit(unit)
+                    .is_some_and(|u| u.holds_buff(BuffType::NO_TELEPORT, at))
         };
         effects.iter().any(|effect| match *effect {
             crate::effect::Effect::PlacePlayer { player, .. } => blocked(UnitRef::Player(player)),
@@ -341,8 +346,9 @@ impl Instance {
     }
 
     /// Whether `effects` hold a town return (`Escape`, [`crate::effect::Effect::TownReturn`]) that the town
-    /// return's reasons 2 or 3 refuse at `at`: the checks its apply makes (`tick::movement`), made here
-    /// before anything is charged (P9-309). A stun, a freeze and `TP Block` of this pass are gate 3's.
+    /// return's reason 2 refuses at `at` (damage taken or a return; damage dealt refuses nothing, P9-150):
+    /// the check its apply makes (`tick::movement`), made here before anything is charged (P9-309). A
+    /// stun, a freeze and `TP Block` of this pass are gate 3's.
     fn town_return_refused(&self, effects: &[crate::effect::Effect], at: Instant) -> bool {
         let window = crate::teleport::town::combat_window(&self.session.content);
         effects.iter().any(|effect| match *effect {
@@ -351,12 +357,6 @@ impl Instance {
                 ..
             } => self.players.get(id).is_some_and(|placed| {
                 crate::teleport::town::reason_two_left(placed, window, at).is_some()
-                    || crate::teleport::town::recent_left(
-                        placed.player.unit.combat.last_damage_dealt_at,
-                        window,
-                        at,
-                    )
-                    .is_some()
             }),
             _ => false,
         })

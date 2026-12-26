@@ -13,12 +13,18 @@
     reason = "test code"
 )]
 
+#[path = "bank_repo/account_email.rs"]
+mod account_email;
 #[path = "bank_repo/cash_gift.rs"]
 mod cash_gift;
 #[path = "bank_repo/cash_shop.rs"]
 mod cash_shop;
+#[path = "bank_repo/panel.rs"]
+mod panel;
 #[path = "bank_repo/races.rs"]
 mod races;
+#[path = "bank_repo/refused_gift.rs"]
+mod refused_gift;
 #[path = "bank_repo/seal.rs"]
 mod seal;
 #[path = "bank_repo/shop_box.rs"]
@@ -81,22 +87,26 @@ async fn seed(pool: &PgPool) {
             .unwrap_or_else(|e| panic!("{sql}: {e}"));
     }
     for item in [POTION, SWORD] {
-        // Every NOT NULL column of content.item with its zero value, the key set.
-        sqlx::raw_sql(AssertSqlSafe(format!(
-            "DO $$ DECLARE c text; v text; BEGIN \
-             SELECT string_agg(quote_ident(column_name), ', ' ORDER BY ordinal_position), \
-                    string_agg(CASE WHEN column_name = 'item_id' THEN '{item}' \
-                    WHEN data_type = 'text' THEN '''''' WHEN data_type = 'boolean' THEN 'false' \
-                    ELSE '0' END, ', ' ORDER BY ordinal_position) INTO c, v \
-             FROM information_schema.columns WHERE table_schema = 'content' \
-             AND table_name = 'item' AND is_nullable = 'NO'; \
-             EXECUTE format('INSERT INTO content.item (%s) VALUES (%s) ON CONFLICT DO NOTHING', c, v); \
-             END $$"
-        )))
-        .execute(pool)
-        .await
-        .unwrap_or_else(|e| panic!("item {item}: {e}"));
+        item_row(pool, item).await;
     }
+}
+
+/// A row of `content.item` for `item`: every NOT NULL column with its zero value, the key set.
+async fn item_row(pool: &PgPool, item: i32) {
+    sqlx::raw_sql(AssertSqlSafe(format!(
+        "DO $$ DECLARE c text; v text; BEGIN \
+         SELECT string_agg(quote_ident(column_name), ', ' ORDER BY ordinal_position), \
+                string_agg(CASE WHEN column_name = 'item_id' THEN '{item}' \
+                WHEN data_type = 'text' THEN '''''' WHEN data_type = 'boolean' THEN 'false' \
+                ELSE '0' END, ', ' ORDER BY ordinal_position) INTO c, v \
+         FROM information_schema.columns WHERE table_schema = 'content' \
+         AND table_name = 'item' AND is_nullable = 'NO'; \
+         EXECUTE format('INSERT INTO content.item (%s) VALUES (%s) ON CONFLICT DO NOTHING', c, v); \
+         END $$"
+    )))
+    .execute(pool)
+    .await
+    .unwrap_or_else(|e| panic!("item {item}: {e}"));
 }
 
 fn new_character(account: AccountId, name: &str, gold: i64) -> NewCharacter {
@@ -223,6 +233,7 @@ fn txn(character: CharacterId, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     }
 }
 
@@ -485,6 +496,7 @@ fn snapshot(row: &CharacterRow) -> CharacterSnapshot {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),

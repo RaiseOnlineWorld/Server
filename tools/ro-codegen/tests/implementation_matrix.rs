@@ -15,12 +15,16 @@ use ro_codegen::generate::{MATRIX_DOC, generate_with};
 use ro_codegen::matrix::{Matrix, TestEvidence, marker_ids};
 use ro_codegen::{Catalog, Severity, ValidationError, load, validate};
 
+#[path = "implementation_matrix/carried.rs"]
+mod carried;
 #[path = "implementation_matrix/k129.rs"]
 mod k129;
 #[path = "implementation_matrix/model.rs"]
 mod model;
 #[path = "implementation_matrix/phase_two.rs"]
 mod phase_two;
+#[path = "implementation_matrix/refusals.rs"]
+mod refusals;
 #[path = "implementation_matrix/triage.rs"]
 mod triage;
 
@@ -148,6 +152,41 @@ fn source_of<'c>(c: &'c Catalog, id: &str) -> Option<&'c str> {
     sources(c)
         .find(|(rid, _)| rid == id)
         .map(|(_, source)| source)
+}
+
+// ---------------------------------------------------------------- the K363 rows carried to phase 9
+
+/// The note appended to the `source` of each phase 8 server record that K363 carried on to phase 9
+/// (K366 (5); the list: `docs/superpowers/plans/2026-12-22-phase-8-hardening.md`, "Carried to
+/// Phase 9"). It follows the legacy cut point " Owning phase ", so the rerun comparison never sees
+/// it and `hand-edits.txt` needs no entry.
+const K366_NOTE: &str = "Owning phase 9 (K363, K366: not never_sent; to be researched and built)";
+
+/// The note of the phase 8 record that K368 (4) found gone from the client of build 2026-12-17
+/// (`multiCastRunMontage`): it was a K363 row, and the matrix closes no row for being absent from the
+/// served build, so it stays in phase 9.
+const K368_GONE_NOTE: &str =
+    "Owning phase 9 (K368: removed from the client in build 2026-12-17; not in this build)";
+
+/// The start of the note appended to the `source` of each phase 8 GM record that K371 moved to phase 9
+/// (`Server_UpdateSkillType6` and its answer, `Server_ChangeDamageOverrideByClassToClass`, and the two
+/// `/ReLoadMagic` calls); the reason of each record follows it. Like the [`K366_NOTE`] it follows the
+/// legacy cut point " Owning phase ", so `hand-edits.txt` needs no entry.
+const K371_NOTE: &str = "Owning phase 9 (K371: ";
+
+/// The phase that a triage line moving `id` to `to` stands for now: a phase 8 row that K363 carried
+/// on (the [`K366_NOTE`] in its `source`), that K368 left there (the [`K368_GONE_NOTE`]) or that K371
+/// moved (the [`K371_NOTE`]) is a phase 9 row; every other move stands as written.
+fn carried_phase(c: &Catalog, id: &str, to: u8) -> u8 {
+    if to == 8
+        && source_of(c, id).is_some_and(|s| {
+            s.contains(K366_NOTE) || s.contains(K368_GONE_NOTE) || s.contains(K371_NOTE)
+        })
+    {
+        9
+    } else {
+        to
+    }
 }
 
 /// The K112 rows of the Phase 2 plan ("K112 matrix rows Phase 2 owns") that exist in the catalog,

@@ -1,0 +1,153 @@
+npc_id,measure,value,low,high,observations,confidence,basis,capture_dates,builds
+40001,idle_speed_cm_s,300,290,305,8490,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40001,chase_speed_cm_s,700,695,700,39,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40001,regeneration_percent,5,5,5,11,good,11 of 11 rises of the HP are exactly 5 % of the maximum,2026-12-12,2026-12-04
+40001,regeneration_interval_ms,9015,8980,9250,8,good,time between two rises of one monster's HP,2026-12-12,2026-12-04
+40001,hit_distance_cm,226,226,226,1,only seen,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+40001,strikes_first_percent,0,,,1,only seen,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04
+40001,idle_speed_cm_s,300,290,300,13044,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+40001,chase_speed_cm_s,700,690,700,116,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+40001,regeneration_percent,5,5,5,19,good,19 of 19 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+40001,regeneration_interval_ms,9020,9000,9250,13,good,time between two rises of one monster's HP,2026-12-22,2026-12-17
+40001,hit_distance_cm,574,451,626,495,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+40001,strikes_first_percent,0,,,10,good,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+40002,idle_speed_cm_s,300,290,310,18409,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+40002,chase_speed_cm_s,700,695,700,32,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+40008,idle_speed_cm_s,150,140,145,2,only seen,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40008,chase_speed_cm_s,350,360,360,1,only seen,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40018,idle_speed_cm_s,290,280,290,9810,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40018,chase_speed_cm_s,700,695,700,10,rough,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40018,regeneration_percent,5,5,5,4,only seen,4 of 4 rises of the HP are exactly 5 % of the maximum,2026-12-12,2026-12-04
+40021,idle_speed_cm_s,300,295,300,58,good,steps between two position records at the speed of the client's monster table,2026-12-06,2026-12-04
+40031,idle_speed_cm_s,150,145,145,3,only seen,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40036,regeneration_percent,5,5,5,1,only seen,1 of 1 rises of the HP are exactly 5 % of the maximum,2026-12-12,2026-12-04
+40036,hit_distance_cm,69,69,115,6,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+40036,strikes_first_percent,0,,,1,only seen,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04
+40038,idle_speed_cm_s,260,250,260,247,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40038,chase_speed_cm_s,700,700,700,20,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40038,regeneration_percent,5,5,5,4,only seen,4 of 4 rises of the HP are exactly 5 % of the maximum,2026-12-12,2026-12-04
+40038,hit_distance_cm,183,129,249,15,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+40038,strikes_first_percent,50,,,2,only seen,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04
+40039,idle_speed_cm_s,250,240,255,11,rough,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40039,chase_speed_cm_s,700,695,700,30,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40039,regeneration_percent,5,5,5,2,only seen,2 of 2 rises of the HP are exactly 5 % of the maximum,2026-12-12,2026-12-04
+40039,hit_distance_cm,122,88,122,7,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+40039,strikes_first_percent,50,,,2,only seen,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04
+40042,idle_speed_cm_s,250,240,245,3,only seen,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40046,idle_speed_cm_s,300,290,300,156,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40054,idle_speed_cm_s,250,240,260,3,only seen,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40054,hit_distance_cm,87,87,239,5,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+40054,strikes_first_percent,0,,,1,only seen,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04
+40055,idle_speed_cm_s,300,295,300,39,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+40057,regeneration_percent,5,5,5,1,only seen,1 of 1 rises of the HP are exactly 5 % of the maximum,2026-12-12,2026-12-04
+40057,hit_distance_cm,270,270,353,10,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+40057,strikes_first_percent,0,,,1,only seen,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04
+52001,idle_speed_cm_s,200,190,210,192,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52001,chase_speed_cm_s,700,690,705,4,only seen,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52002,idle_speed_cm_s,300,290,310,13888,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52002,chase_speed_cm_s,700,690,700,20,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52002,hit_distance_cm,127,69,610,10,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52002,strikes_first_percent,0,,,2,only seen,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52003,idle_speed_cm_s,300,290,310,4332,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52003,chase_speed_cm_s,700,690,700,32,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52003,hit_distance_cm,268,29,325,17,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52004,idle_speed_cm_s,150,140,160,572,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52004,chase_speed_cm_s,450,440,450,5336,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52004,hit_distance_cm,308,126,427,6,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52006,idle_speed_cm_s,300,290,310,4396,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52006,chase_speed_cm_s,700,695,705,12,rough,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52006,regeneration_percent,5,5,5,1,only seen,1 of 1 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+52006,hit_distance_cm,270,244,333,6,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52006,strikes_first_percent,0,,,3,only seen,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52008,idle_speed_cm_s,150,140,160,31,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52008,chase_speed_cm_s,700,695,700,48,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52008,hit_distance_cm,267,184,327,10,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52008,strikes_first_percent,0,,,8,rough,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52009,idle_speed_cm_s,150,140,160,36,good,steps between two position records at the speed of the client's monster table,2026-12-10;2026-12-12,2026-12-04
+52009,idle_speed_cm_s,150,140,160,215,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52009,chase_speed_cm_s,700,695,700,82,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52009,regeneration_percent,5,5,5,1,only seen,1 of 1 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+52009,hit_distance_cm,398,315,454,34,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52009,strikes_first_percent,0,,,22,good,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52010,idle_speed_cm_s,200,210,210,1,only seen,steps between two position records at the speed of the client's monster table,2026-12-10;2026-12-12,2026-12-04
+52010,idle_speed_cm_s,200,200,210,2,only seen,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52010,chase_speed_cm_s,700,690,700,12,rough,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52010,regeneration_percent,5,5,5,1,only seen,1 of 1 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+52010,hit_distance_cm,218,4,330,6,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52010,strikes_first_percent,0,,,2,only seen,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52011,idle_speed_cm_s,300,290,310,3038,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52011,chase_speed_cm_s,700,690,700,41,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52011,regeneration_percent,5,5,5,16,good,16 of 16 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+52011,regeneration_interval_ms,9910,7840,9990,4,only seen,time between two rises of one monster's HP,2026-12-22,2026-12-17
+52011,hit_distance_cm,241,155,299,82,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52011,strikes_first_percent,0,,,16,good,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52012,idle_speed_cm_s,300,290,310,1662,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52012,chase_speed_cm_s,700,690,705,28,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52012,regeneration_percent,5,5,5,10,good,10 of 10 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+52012,hit_distance_cm,293,173,328,69,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52012,strikes_first_percent,0,,,16,good,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52013,idle_speed_cm_s,300,290,310,1431,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52013,chase_speed_cm_s,700,690,700,53,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52013,regeneration_percent,5,5,5,6,good,6 of 6 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+52013,hit_distance_cm,261,190,326,20,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52013,strikes_first_percent,0,,,10,good,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52014,idle_speed_cm_s,300,290,300,1588,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52014,chase_speed_cm_s,700,690,700,18,rough,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52014,hit_distance_cm,262,213,323,16,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52014,strikes_first_percent,0,,,7,rough,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52015,idle_speed_cm_s,300,290,310,1217,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52015,chase_speed_cm_s,700,690,700,57,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52015,regeneration_percent,5,5,5,9,rough,8 of 9 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+52015,hit_distance_cm,246,223,327,84,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52015,strikes_first_percent,0,,,9,rough,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52018,idle_speed_cm_s,300,290,300,494,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52021,idle_speed_cm_s,150,140,160,27,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52021,chase_speed_cm_s,700,690,700,57,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52021,hit_distance_cm,376,18,479,47,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52021,strikes_first_percent,0,,,6,rough,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52022,idle_speed_cm_s,150,140,160,87,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52022,chase_speed_cm_s,700,690,700,97,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52022,regeneration_percent,5,5,5,6,good,6 of 6 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+52022,regeneration_interval_ms,8880,8750,9010,2,only seen,time between two rises of one monster's HP,2026-12-22,2026-12-17
+52022,hit_distance_cm,392,325,466,23,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52022,strikes_first_percent,0,,,17,good,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+52023,idle_speed_cm_s,150,140,160,115,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52023,chase_speed_cm_s,700,690,700,41,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+52023,regeneration_percent,5,5,5,9,good,9 of 9 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+52023,regeneration_interval_ms,9000,8580,9200,5,good,time between two rises of one monster's HP,2026-12-22,2026-12-17
+52023,hit_distance_cm,379,291,466,25,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-22,2026-12-17
+52023,strikes_first_percent,0,,,11,good,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+55006,idle_speed_cm_s,300,290,300,11212,good,steps between two position records at the speed of the client's monster table,2026-12-06;2026-12-10;2026-12-12,2026-12-04
+55006,idle_speed_cm_s,300,295,300,332,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+62002,idle_speed_cm_s,150,140,160,34,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+62002,regeneration_percent,5,5,5,3,only seen,3 of 3 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+62002,regeneration_interval_ms,8410,8410,8410,1,only seen,time between two rises of one monster's HP,2026-12-22,2026-12-17
+62002,fixed_damage_per_hit,20,20,20,10,good,"every hit of the character that did not kill does this damage, as the client's family types 197 to 202 do",2026-12-22,2026-12-17
+62002,strikes_first_percent,0,,,1,only seen,monsters whose first swing near the character came before they lost HP,2026-12-22,2026-12-17
+62006,idle_speed_cm_s,300,290,310,253,good,steps between two position records at the speed of the client's monster table,2026-12-22,2026-12-17
+62006,regeneration_percent,5,5,5,1,only seen,1 of 1 rises of the HP are exactly 5 % of the maximum,2026-12-22,2026-12-17
+70001,idle_speed_cm_s,300,290,300,156,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70002,idle_speed_cm_s,300,290,300,12786,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70002,chase_speed_cm_s,700,690,700,70,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70002,regeneration_percent,5,5,5,23,good,23 of 23 rises of the HP are exactly 5 % of the maximum,2026-12-12,2026-12-04
+70002,regeneration_interval_ms,9020,8800,9270,6,good,time between two rises of one monster's HP,2026-12-12,2026-12-04
+70002,hit_distance_cm,312,14,512,133,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+70002,strikes_first_percent,40,,,20,good,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04
+70003,idle_speed_cm_s,300,290,300,7111,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70003,regeneration_percent,5,5,5,3,only seen,3 of 3 rises of the HP are exactly 5 % of the maximum,2026-12-12,2026-12-04
+70003,regeneration_interval_ms,9005,8990,9020,2,only seen,time between two rises of one monster's HP,2026-12-12,2026-12-04
+70003,hit_distance_cm,123,123,123,19,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+70003,strikes_first_percent,0,,,1,only seen,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04
+70009,idle_speed_cm_s,250,240,240,5,rough,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70009,chase_speed_cm_s,700,690,700,40,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70009,regeneration_percent,5,5,5,3,only seen,3 of 3 rises of the HP are exactly 5 % of the maximum,2026-12-12,2026-12-04
+70009,regeneration_interval_ms,8995,8990,9000,2,only seen,time between two rises of one monster's HP,2026-12-12,2026-12-04
+70009,hit_distance_cm,419,419,592,8,rough,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+70009,strikes_first_percent,0,,,1,only seen,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04
+70011,idle_speed_cm_s,250,240,240,1,only seen,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70011,chase_speed_cm_s,700,700,700,4,only seen,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70020,idle_speed_cm_s,300,295,300,14,rough,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70021,idle_speed_cm_s,300,290,300,159,good,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70021,chase_speed_cm_s,700,700,700,2,only seen,steps between two position records at the speed of the client's monster table,2026-12-12,2026-12-04
+70021,hit_distance_cm,299,164,434,2,only seen,"distance of the character at the swing, from the last known positions; high is the 90 % point",2026-12-12,2026-12-04
+70021,strikes_first_percent,0,,,1,only seen,monsters whose first swing near the character came before they lost HP,2026-12-12,2026-12-04

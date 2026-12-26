@@ -172,7 +172,20 @@ fn unhex(text: &str) -> Option<Vec<u8>> {
 
 /// Converts the document table and checks it against the corpus.
 pub fn convert_nmt(doc: &str, corpus: &str) -> Result<NmtImport, LegacyError> {
-    let fixes = udp_fixes::load()?;
+    convert_with(doc, corpus, &udp_fixes::load()?)
+}
+
+/// As [`convert_nmt`], with the fix table read from `fixes` (the text of a `udp-fixes.toml`)
+/// instead of the committed one: for tests that prove what a row of the table does.
+pub fn convert_nmt_with_fixes(
+    doc: &str,
+    corpus: &str,
+    fixes: &str,
+) -> Result<NmtImport, LegacyError> {
+    convert_with(doc, corpus, &udp_fixes::parse(fixes)?)
+}
+
+fn convert_with(doc: &str, corpus: &str, fixes: &UdpFixes) -> Result<NmtImport, LegacyError> {
     let mut bodies: BTreeMap<u8, Vec<(Vec<u8>, String, u64)>> = BTreeMap::new();
     for (n, line) in corpus
         .lines()
@@ -252,7 +265,7 @@ pub fn convert_nmt(doc: &str, corpus: &str) -> Result<NmtImport, LegacyError> {
                     ));
                 }
             };
-            let (ty, type_note) = nmt_type(ty_name, &fixes)
+            let (ty, type_note) = nmt_type(ty_name, fixes)
                 .unwrap_or_else(|| (NmtTy::Unresolved(ty_name.clone()), None));
             let note = match (note, type_note) {
                 (Some(a), Some(b)) => Some(format!("{a} {b}")),
@@ -324,6 +337,8 @@ pub fn convert_nmt(doc: &str, corpus: &str) -> Result<NmtImport, LegacyError> {
             direction: Some(row.direction),
             phase,
             impl_state: None,
+            refusal: None,
+            never_sent: None,
             meta: Meta {
                 source,
                 status,

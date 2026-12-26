@@ -52,7 +52,11 @@ impl Instance {
             systems: deps.systems,
             inputs: Vec::with_capacity(inbound.max_capacity()),
             gm_forward: None,
+            jail: super::jail::JailState::default(),
+            gm_audit: None,
             gm_notices: None,
+            announce_rare_drops: false,
+            upgrade_captcha_every: crate::upgrade::tally::DEFAULT_EVERY,
             inbound,
             effects: Vec::new(),
             pending_casts: Vec::new(),
@@ -71,7 +75,10 @@ impl Instance {
             metrics,
             awake_faults: std::collections::BTreeSet::new(),
             violations: ViolationRecorder::new(ViolationCounters::register()),
+            policy: super::policy::Policy::default(),
             session: deps.session,
+            content_source: None,
+            replaced_content: None,
             actor_ids: ActorIdAllocator::new(deps.config.player_actor_ids.ids()),
             player_actor_ids: deps.config.player_actor_ids,
             session_slots: SessionSlots::default(),
@@ -98,6 +105,7 @@ impl Instance {
             item_deps: deps.items,
             next_txn_id: 0,
             shop_purchases: Vec::new(),
+            recovery_claims: Vec::new(),
             dungeons: super::dungeon::DungeonSide::default(),
             spins: super::spin::Spins::default(),
             npcs: NpcArena::default(),
@@ -107,6 +115,7 @@ impl Instance {
             pets: crate::pet::Pets::default(),
             skill_actors: crate::magic::type18::SkillActors::default(),
             trades: super::trade::Trades::default(),
+            probe: None,
             parties: super::party::Parties::default(),
             quest_scripts: super::quest_scripts::ScriptHost::default(),
             quest_settings: crate::quest::rules::QuestSettings::default(),
@@ -120,6 +129,7 @@ impl Instance {
             market: super::market_desk::MarketDesks::default(),
             moderation: super::punished::Moderation::default(),
             leaves_in_tick: super::tick::LeavesInTick::default(),
+            steering: crate::nav::steer::Steering::default(),
         }
         .with_world_drop_limits()
     }
@@ -300,6 +310,11 @@ impl Instance {
         self.zone = Some(Box::new(zone));
         self.show_gathering_nodes();
         self.file_level_actors();
+    }
+
+    /// Where each thing a GM does in this instance is noted (Phase 8 Task 21).
+    pub fn set_gm_audit(&mut self, tx: mpsc::Sender<crate::gm::GmAudit>) {
+        self.gm_audit = Some(tx);
     }
 
     /// Sets where the GM panel's calls whose target is not in this instance go (Phase 2 Task 29,
@@ -505,6 +520,11 @@ impl Instance {
         let Some(mut removed) = self.players.remove(id) else {
             return;
         };
+        // A GM order parked with the pending channel change is answered: the player left before
+        // World answered (Task 28 review N-2), not "the instance has ended".
+        if let Some(reply) = removed.transfer_reply.take() {
+            let _ = reply.send(crate::gm::GmReply::NotHere);
+        }
         removed.save_alive_after_the_room(reason);
         self.serials.leave(id, &removed.player.inventory);
         // Its pick-ups still waiting for their answers are settled when the answers arrive.
@@ -512,6 +532,7 @@ impl Instance {
         let character = removed.character();
         self.drop_shop_purchases(character);
         self.party_player_left(&removed.player, reason);
+        self.drop_recovery_claims(character);
         self.events.note_leave(character, reason);
         self.by_character.remove(&character);
         self.metrics.set_players(self.players.len());
@@ -526,6 +547,12 @@ impl Instance {
         let Some(mut conn) = removed.conn else {
             return;
         };
+        if reason == LeaveReason::Kicked {
+            // World ends the login session, and with it the side-service sockets (Phase 8 Task 19). Told
+            // now, before the leave report (it waits for the final save) and before this tick's replicate
+            // phase closes the zone links (`world::session_end`).
+            conn.leave.kicked();
+        }
         if let Some(session) = conn.udp.take() {
             // Every leave ends the UDP side: the endpoint forgets the link, the cache the actors.
             self.end_session(&session, true);

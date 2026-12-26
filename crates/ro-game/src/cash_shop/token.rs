@@ -2,9 +2,9 @@
 //! as `HASH` and `SECRET` of `ServerSendWebShop(ID, HASH, SECRET)` (`re-premium.md` B9). The page is
 //! ours, so the fields are ours to define:
 //! - `ID`: the order number (`cash_shop_order_id`);
-//! - `HASH`: the order's product number in decimal, for a free piece of a premium with its item
-//!   ([`WaitingOrder::hash`], not secret);
-//! - `SECRET`: the HMAC-SHA256, in lower-case hex, of the order, `HASH`, the account and the
+//! - `HASH`: the order's product number in decimal, for a free piece of a premium with its item behind a
+//!   `/` ([`WaitingOrder::hash`]), then what the order gives ([`super::contents`]); not secret;
+//! - `SECRET`: the HMAC-SHA256, in lower-case hex, of the order, the whole `HASH`, the account and the
 //!   session key, under a key the server draws at boot ([`ShopKey`]).
 //!
 //! The instance checks the token against the account and the session key of the player that sent
@@ -45,14 +45,15 @@ impl ShopKey {
     /// `None` only if HMAC refused the key, which it does for no length.
     fn mac(
         &self,
-        order: &WaitingOrder,
+        order: i64,
+        hash: &str,
         account: AccountId,
         session_key: &str,
     ) -> Option<HmacSha256> {
         let mut mac = HmacSha256::new_from_slice(&self.0).ok()?;
         for part in [
-            order.order.to_string(),
-            order.hash(),
+            order.to_string(),
+            hash.to_owned(),
             account.0.to_string(),
             session_key.to_owned(),
         ] {
@@ -62,16 +63,27 @@ impl ShopKey {
         Some(mac)
     }
 
-    /// The `SECRET` of `order` for `account` in the session `session_key`; `None` only
-    /// if HMAC refused the key.
+    /// [`ShopKey::secret_of`] for the `HASH` of `order` without what it gives ([`WaitingOrder::hash`]).
     pub fn secret(
         &self,
         order: &WaitingOrder,
         account: AccountId,
         session_key: &str,
     ) -> Option<String> {
+        self.secret_of(order.order, &order.hash(), account, session_key)
+    }
+
+    /// The `SECRET` of `order` with the `HASH` `hash` for `account` in the session `session_key`; `None`
+    /// only if HMAC refused the key.
+    pub fn secret_of(
+        &self,
+        order: i64,
+        hash: &str,
+        account: AccountId,
+        session_key: &str,
+    ) -> Option<String> {
         let bytes = self
-            .mac(order, account, session_key)?
+            .mac(order, hash, account, session_key)?
             .finalize()
             .into_bytes();
         let mut text = String::with_capacity(bytes.len().saturating_mul(2));
@@ -82,7 +94,7 @@ impl ShopKey {
         Some(text)
     }
 
-    /// Whether `secret` is the `SECRET` of the order (a comparison in constant time).
+    /// [`ShopKey::verify_of`] for the `HASH` of `order` without what it gives ([`WaitingOrder::hash`]).
     pub fn verify(
         &self,
         secret: &str,
@@ -90,10 +102,23 @@ impl ShopKey {
         account: AccountId,
         session_key: &str,
     ) -> bool {
+        self.verify_of(secret, order.order, &order.hash(), account, session_key)
+    }
+
+    /// Whether `secret` is the `SECRET` of the order with the `HASH` `hash` (a comparison in constant
+    /// time).
+    pub fn verify_of(
+        &self,
+        secret: &str,
+        order: i64,
+        hash: &str,
+        account: AccountId,
+        session_key: &str,
+    ) -> bool {
         let Some(bytes) = decode_hex(secret) else {
             return false;
         };
-        self.mac(order, account, session_key)
+        self.mac(order, hash, account, session_key)
             .is_some_and(|mac| mac.verify_slice(&bytes).is_ok())
     }
 }
@@ -157,6 +182,13 @@ mod tests {
         ));
         assert!(!key.verify("zz", &order(41, "54"), AccountId(3), "session-a"));
         assert!(!key.verify("abc", &order(41, "54"), AccountId(3), "session-a"));
+        // What the order gives is covered too: another count is another text.
+        let sold = key
+            .secret_of(41, "54;i7,1,-,-", AccountId(3), "session-a")
+            .unwrap();
+        assert!(key.verify_of(&sold, 41, "54;i7,1,-,-", AccountId(3), "session-a"));
+        assert!(!key.verify_of(&sold, 41, "54;i7,9,-,-", AccountId(3), "session-a"));
+        assert!(!key.verify(&sold, &order(41, "54"), AccountId(3), "session-a"));
         assert_eq!(format!("{key:?}"), "ShopKey(<redacted>)");
     }
 }

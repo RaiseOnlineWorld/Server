@@ -6,8 +6,9 @@ use crate::unit::PlayerId;
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 
 impl Instance {
-    /// Records `violation`.
+    /// Records `violation` and leaves it to the rules (`policy.rs`).
     pub(super) fn record_violation(&mut self, violation: &Violation) {
+        self.policy.note(violation, self.tick_at);
         self.violations.record(violation, self.tick_at);
     }
 

@@ -4,12 +4,13 @@
 use super::{Metrics, Shared, wait};
 use crate::item::ItemTxnFailure;
 use crate::persist::queue::{Pushed, Queues, Work, Written};
-use crate::persist::{JobKind, LOG_TARGET, PersistJob, QuestJobFailure};
+use crate::persist::{DrainReport, JobKind, LOG_TARGET, PersistJob, QuestJobFailure};
 use crate::social::{SocialCommit, SocialRefusal};
 use ro_db::{
     CharacterRepo, DbError, Failure, ItemRepo, ItemRepoError, QuestJobError, SocialRepoError,
 };
 use ro_util::{CharacterId, Clock, ItemSerial};
+use std::collections::BTreeSet;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -87,6 +88,7 @@ impl From<ItemRepoError> for JobError {
             ItemRepoError::OutcomeUnknown(_) => Self::OutcomeUnknown(error),
             ItemRepoError::Conflict(_) => Self::Refused(ItemTxnFailure::Conflict, error),
             ItemRepoError::NameTaken => Self::Refused(ItemTxnFailure::NameTaken, error),
+            ItemRepoError::SoldOut => Self::Refused(ItemTxnFailure::SoldOut, error),
             ItemRepoError::AccountQuests => Self::Refused(ItemTxnFailure::AccountQuests, error),
             ItemRepoError::SerialTaken(serial) => {
                 Self::Refused(ItemTxnFailure::SerialTaken(ItemSerial(serial)), error)
@@ -108,10 +110,15 @@ pub(super) struct Writer<R, I> {
     pub(super) drain_rx: watch::Receiver<Option<Instant>>,
     /// The drain signal still has senders (handles).
     pub(super) drain_signal: bool,
-    pub(super) report_tx: watch::Sender<Option<usize>>,
+    pub(super) report_tx: watch::Sender<Option<DrainReport>>,
+    /// The characters whose final save committed once the drain was asked for (G-P8-28); empty
+    /// before.
+    pub(super) final_saves: BTreeSet<CharacterId>,
     /// Set once a drain started.
     pub(super) deadline: Option<Pin<Box<Sleep>>>,
     pub(super) drain_deadline: Duration,
+    /// How long one job may wait for the database's answer (`save_limit_s`, G-P8-26).
+    pub(super) save_limit: Duration,
     pub(super) retry_wait: Option<Pin<Box<Sleep>>>,
     pub(super) queues: Queues,
     pub(super) shared: Arc<Shared>,
@@ -128,11 +135,16 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
         let unsaved = self.work().await;
         self.shared.queued.store(0, Ordering::Relaxed);
         self.metrics.depth.set(0.0);
-        self.report_tx.send_replace(Some(unsaved));
+        self.shared.stall.work_waits(false);
+        let report = DrainReport {
+            unsaved,
+            final_saves: std::mem::take(&mut self.final_saves),
+        };
+        self.report_tx.send_replace(Some(report));
     }
 
-    /// Runs until the drain ends; returns the number of characters left unsaved.
-    async fn work(&mut self) -> usize {
+    /// Runs until the drain ends; returns the characters left unsaved.
+    async fn work(&mut self) -> Vec<CharacterId> {
         loop {
             self.absorb();
             self.notice_drain();
@@ -152,7 +164,7 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                         continue;
                     }
                     tracing::info!(target: LOG_TARGET, "persistence queue drained");
-                    return 0;
+                    return Vec::new();
                 }
             }
             if self.retry_wait.is_none() && !self.queues.is_empty() {
@@ -217,8 +229,9 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                     self.drain_signal = false;
                 }
             }
-            // Unreachable by the loop's state (without a deadline the channel is open), but a
-            // drain is the safe way out rather than a panic.
+            // Unreachable by the loop's state (without a deadline the channel is open), but
+            // `select!` panics when every branch is disabled and it has no `else`; a drain is the
+            // safe way out.
             else => self.start_drain(deadline_after(self.drain_deadline)),
         }
     }
@@ -249,6 +262,11 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
         }
     }
 
+    /// A drain was asked for: by a handle, or by the last handle going away.
+    fn drain_asked(&self) -> bool {
+        self.deadline.is_some() || self.drain_rx.borrow().is_some()
+    }
+
     fn start_drain(&mut self, at: Instant) {
         if self.deadline.is_some() {
             return;
@@ -262,9 +280,9 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
         self.deadline = Some(Box::pin(tokio::time::sleep_until(at)));
     }
 
-    /// Attempts the next save in its own task, raced against a drain request and the deadline.
-    /// Changes the queues only after the save returned, so a save the deadline interrupts stays
-    /// queued (and is reported unsaved).
+    /// Attempts the next save in its own task, raced against a drain request, the deadline and the
+    /// save limit. Changes the queues only after the save returned or reached the limit, so a save
+    /// the deadline interrupts stays queued (and is reported unsaved).
     pub(super) async fn attempt(&mut self) {
         let Some((job, retry)) = self.queues.next() else {
             return;
@@ -305,9 +323,13 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
             };
             Ok::<_, JobError>(written)
         });
+        let mut limit = Box::pin(tokio::time::sleep(self.save_limit));
         let joined = loop {
             tokio::select! {
                 biased;
+                // Aborting drops the save's future, but a commit the database already received
+                // may still land after `give_up` reported this final save `Failed` and so let its
+                // character go (shutdown only; the next entry loads what the database holds).
                 () = wait(self.deadline.as_mut()), if self.deadline.is_some() => {
                     save.abort();
                     return;
@@ -320,15 +342,31 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                     }
                 }
                 joined = &mut save => break joined,
+                // After the save: one that ends at the limit counts as answered.
+                () = &mut limit => {
+                    save.abort();
+                    self.no_answer(id, kind);
+                    return;
+                }
             }
         };
         let took = self.clock.now().saturating_duration_since(started);
         self.metrics.latency.record(took.as_secs_f64());
         let error = match joined {
             Ok(Ok(written)) => {
-                self.reachable();
-                self.backoff.reset();
+                // A fence never asked the database (Phase 8 Task 11): it ends no outage.
+                if kind != JobKind::Barrier {
+                    self.reachable();
+                    self.backoff.reset();
+                }
                 if let Some(job) = self.queues.pop_head(id) {
+                    self.metrics
+                        .count_commit(&job.work, self.clock.unix_millis());
+                    // G-P8-28: the shutdown's authority on a player of an instance that did not
+                    // stop in time. Before the drain a final save belongs to an earlier leave.
+                    if job.kind() == JobKind::FinalSave && self.drain_asked() {
+                        self.final_saves.insert(job.character());
+                    }
                     job.report_committed(written);
                 }
                 return;
@@ -387,6 +425,13 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                         target: LOG_TARGET,
                         character_id,
                         "name change refused: another character has the name"
+                    );
+                } else if matches!(failure, ItemTxnFailure::SoldOut) {
+                    // Another buyer took the last piece first: no fault of the server.
+                    tracing::info!(
+                        target: LOG_TARGET,
+                        character_id,
+                        "web shop purchase refused: the product is sold out"
                     );
                 } else if matches!(failure, ItemTxnFailure::AccountQuests) {
                     tracing::info!(
@@ -495,6 +540,8 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                         %error,
                         "save failed on a contended row too often and was dropped"
                     );
+                    // The dropped job has no retry due, so the next job waits for no backoff
+                    // (G-Q-35).
                     self.drop_head(id);
                 } else {
                     tracing::warn!(
@@ -505,8 +552,8 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                         %error,
                         "save failed on a contended row, retrying"
                     );
+                    self.retry_later();
                 }
-                self.retry_later();
             }
             Failure::Permanent => {
                 self.metrics.permanent.increment(1);
@@ -522,6 +569,47 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
         }
     }
 
+    /// The head job of `id` got no answer within the save limit (G-P8-26). Its commit may have
+    /// reached the database, so it ends as an unknown outcome, never as a failure before the commit
+    /// (spec 11.4): an item transaction or a trade is answered as unknown and never run again (Task 15
+    /// review C1); a save is tried again without its item decrements (K173 (1)), with the backoff of
+    /// an unreachable database and never capped as a contended one. The database did not answer, so
+    /// the outage is noted and new exchanges are refused until it answers (G-P8-27). The stall goes
+    /// on: no answer came.
+    fn no_answer(&mut self, id: CharacterId, kind: JobKind) {
+        let character_id = id.0;
+        let limit_s = self.save_limit.as_secs();
+        self.metrics.timed_out.increment(1);
+        self.outage = true;
+        self.shared.outage.store(true, Ordering::Relaxed);
+        match kind {
+            JobKind::Snapshot | JobKind::FinalSave => {
+                self.queues.strip_head_differences(id);
+                tracing::error!(
+                    target: LOG_TARGET,
+                    character_id,
+                    job = %kind.as_str(),
+                    limit_s,
+                    "save got no answer of the database within the save limit, its outcome is unknown; it is tried again without its item decrements"
+                );
+                self.queues.fail_head(id, false);
+                self.retry_later();
+            }
+            JobKind::ItemTxn | JobKind::Social | JobKind::Quest | JobKind::Barrier => {
+                tracing::error!(
+                    target: LOG_TARGET,
+                    character_id,
+                    job = %kind.as_str(),
+                    limit_s,
+                    "item transaction got no answer of the database within the save limit, its outcome is unknown; it is not run again"
+                );
+                if let Some(job) = self.queues.pop_head(id) {
+                    job.report_unknown();
+                }
+            }
+        }
+    }
+
     /// Drops the head job of `id`; a final save reports `Failed`, an item transaction
     /// [`ItemTxnFailure::Database`].
     fn drop_head(&mut self, id: CharacterId) {
@@ -532,6 +620,7 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
 
     /// The database answered a statement: an outage, if one was noted, is over.
     fn reachable(&mut self) {
+        self.shared.stall.answered();
         if self.outage {
             self.outage = false;
             self.shared.outage.store(false, Ordering::Relaxed);
@@ -545,8 +634,9 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
     }
 
     /// The drain deadline passed: one `error` line per character with a save not committed, and
-    /// the count. The jobs are dropped; their final saves report `Failed`.
-    fn give_up(&mut self) -> usize {
+    /// the characters. The jobs are dropped; their final saves report `Failed`, even one whose
+    /// aborted save may still commit (see `attempt`).
+    fn give_up(&mut self) -> Vec<CharacterId> {
         let unsaved = self.queues.take_unsaved();
         for (id, kinds) in &unsaved {
             log_unsaved(id.0, kinds);
@@ -561,13 +651,14 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
             deadline_s = self.drain_deadline.as_secs(),
             "persistence drain stopped at its deadline"
         );
-        count
+        unsaved.into_iter().map(|(id, _)| id).collect()
     }
 
     pub(super) fn publish_depth(&self) {
         self.shared
             .queued
             .store(self.queues.len(), Ordering::Relaxed);
+        self.shared.stall.work_waits(!self.queues.is_empty());
         self.shared.publish_depth(self.rx.len());
     }
 }

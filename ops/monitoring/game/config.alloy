@@ -1,0 +1,100 @@
+// Grafana Alloy on the GAME machine (docs/tools/monitoring.md): /etc/alloy/config.alloy.
+// It reads the server's read-only metrics listener, the machine's own figures and the server's log file, and
+// hands them to Prometheus and Loki on the same machine (K275 (2): the monitoring runs on the game machine for
+// now). Every address is this machine itself; nothing outside connects to it for this, and it sends nothing
+// out of it.
+//
+// No token stands in this file: it lies in /etc/alloy/metrics-token.
+
+logging {
+	level = "warn"
+}
+
+// The game server. This is the read-only listener ([metrics] in production.toml), never the admin API on
+// port 9130, which runs commands for whoever reaches it.
+prometheus.scrape "server" {
+	targets           = [{"__address__" = "127.0.0.1:9131", "instance" = "game"}]
+	job_name          = "ro-server"
+	scrape_interval   = "15s"
+	bearer_token_file = "/etc/alloy/metrics-token"
+	forward_to        = [prometheus.remote_write.local.receiver]
+}
+
+// The machine: processor, memory, disks, network, and the files the backup and the economy check write.
+prometheus.exporter.unix "machine" {
+	set_collectors = ["cpu", "diskstats", "filesystem", "loadavg", "meminfo", "netdev", "textfile", "udp_queues", "uname"]
+
+	textfile {
+		directory = "/var/lib/rizeonline/metrics"
+	}
+}
+
+discovery.relabel "machine" {
+	targets = prometheus.exporter.unix.machine.targets
+
+	rule {
+		target_label = "instance"
+		replacement  = "game"
+	}
+
+	rule {
+		target_label = "job"
+		replacement  = "machine"
+	}
+}
+
+prometheus.scrape "machine" {
+	targets         = discovery.relabel.machine.output
+	scrape_interval = "30s"
+	forward_to      = [prometheus.remote_write.local.receiver]
+}
+
+prometheus.remote_write "local" {
+	endpoint {
+		url = "http://127.0.0.1:9090/api/v1/write"
+	}
+
+	// While Prometheus is stopped (an update, a restart) the numbers wait here, two hours at most.
+	wal {
+		max_keepalive_time = "2h"
+	}
+}
+
+// The server's log. Only the level and the part of the server become labels; a character's number or an
+// address stays inside the line.
+loki.source.file "server" {
+	targets    = [{"__path__" = "/var/log/rizeonline/ro-server.log.*", "job" = "ro-server"}]
+	forward_to = [loki.process.server.receiver]
+
+	file_match {
+		enabled = true
+	}
+}
+
+loki.process "server" {
+	forward_to = [loki.write.local.receiver]
+
+	stage.json {
+		expressions = {"level" = "level", "subsystem" = "subsystem", "ts" = "ts"}
+	}
+
+	stage.timestamp {
+		source = "ts"
+		format = "RFC3339Nano"
+	}
+
+	stage.labels {
+		values = {"level" = "", "subsystem" = ""}
+	}
+
+	// One label per file and day would make a new stream every day.
+	stage.label_drop {
+		values = ["filename"]
+	}
+}
+
+loki.write "local" {
+	endpoint {
+		url = "http://127.0.0.1:3100/loki/api/v1/push"
+	}
+}

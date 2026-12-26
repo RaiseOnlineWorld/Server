@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character_export\n             SET cancelled_at = TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'\n             WHERE character_id = $1 AND from_account_id = $2\n               AND imported_at IS NULL AND cancelled_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "be015515188280ea58a7b4ab37cc2bd7f6df8604d8ea67f86b46e379c02d11c9"
+}

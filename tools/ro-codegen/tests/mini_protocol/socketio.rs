@@ -22,6 +22,22 @@ fn a_payload_reads_the_wire_names_and_both_id_forms() {
 }
 
 #[test]
+fn a_payload_with_keys_is_read_from_a_json_object_only() {
+    let object: Hello = serde_json::from_str(r#"{"sessionKey":"k","clubID":7}"#).unwrap();
+    assert_eq!(object.club, StringOrNumber::Number(7));
+    for bad in [r#"["k",[],7,1,null]"#, r#"["k"]"#, "null", "7"] {
+        // Read from a parsed value, so that the message carries no input position.
+        let value: serde_json::Value = serde_json::from_str(bad).unwrap();
+        let error = serde_json::from_value::<Hello>(value).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "expected a JSON object for `Hello`",
+            "{bad}"
+        );
+    }
+}
+
+#[test]
 fn an_empty_payload_is_not_read_and_written_as_an_empty_object() {
     for text in ["{}", "null", r#"{"x":1}"#, "[1]"] {
         assert_eq!(serde_json::from_str::<Ping>(text).unwrap(), Ping);

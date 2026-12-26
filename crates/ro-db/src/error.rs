@@ -56,8 +56,9 @@ impl DbError {
     }
 
     /// The error of a failed commit: a transport failure (the connection broke, the driver lost
-    /// track of it) leaves open whether the database committed ([`Self::CommitUnknown`]); any other
-    /// error is the database's definite answer ([`Self::Query`]: nothing was committed).
+    /// track of it) leaves open whether the database committed ([`Self::CommitUnknown`]), and so does a
+    /// server that ends the connection instead of answering; any other error is the database's definite
+    /// answer ([`Self::Query`]: nothing was committed).
     pub fn commit(error: sqlx::Error) -> Self {
         match error {
             sqlx::Error::Io(_)
@@ -65,6 +66,13 @@ impl DbError {
             | sqlx::Error::Protocol(_)
             | sqlx::Error::WorkerCrashed
             | sqlx::Error::PoolClosed => Self::CommitUnknown(error),
+            // The server ends this connection instead of answering the COMMIT: it says nothing about the
+            // commit, which may stand already (a shutdown while the commit waited for a standby).
+            sqlx::Error::Database(ref db)
+                if db.code().is_some_and(|code| ends_the_connection(&code)) =>
+            {
+                Self::CommitUnknown(error)
+            }
             other => Self::Query(other),
         }
     }
@@ -113,16 +121,29 @@ fn failure_of_sqlx(e: &sqlx::Error) -> Failure {
     }
 }
 
+/// Whether a SQLSTATE says that the server ends the connection: class 08 connection exception, 57P01
+/// admin shutdown, 57P02 crash shutdown.
+fn ends_the_connection(code: &str) -> bool {
+    code.starts_with("08") || matches!(code, "57P01" | "57P02")
+}
+
 /// The failure kind of a SQLSTATE (PostgreSQL appendix A):
-/// - unreachable: class 08 connection exception, class 53 insufficient resources (e.g. 53300 too
-///   many connections), 57P01 admin shutdown, 57P02 crash shutdown, 57P03 cannot connect now;
+/// - unreachable: class 08 connection exception, class 53 insufficient resources (e.g. 53100 disk
+///   full, 53300 too many connections), 57P01 admin shutdown, 57P02 crash shutdown, 57P03 cannot
+///   connect now, and what a server says that is being replaced, restored or has lost its disk, where
+///   nothing is wrong with the statement (Phase 8 Task 11: the writer drops a permanent failure, so
+///   each of these lost every save it met): 25006 read-only transaction (a standby), class 28
+///   (the login is refused), 3D000 and 57P04 (the database is gone), class 58 system error (e.g.
+///   58030 I/O error);
 /// - contended: 57014 query canceled (a statement timeout), 40001 serialization failure, 40P01
 ///   deadlock detected;
 /// - everything else is permanent.
 fn failure_of_sqlstate(code: &str) -> Failure {
-    if code.starts_with("08")
-        || code.starts_with("53")
-        || matches!(code, "57P01" | "57P02" | "57P03")
+    if ends_the_connection(code)
+        || ["28", "53", "58"]
+            .iter()
+            .any(|class| code.starts_with(class))
+        || matches!(code, "25006" | "3D000" | "57P03" | "57P04")
     {
         Failure::Unreachable
     } else if matches!(code, "57014" | "40001" | "40P01") {
@@ -294,6 +315,22 @@ mod tests {
         }
     }
 
+    /// Phase 8 Task 11: a server that ends the connection instead of answering the COMMIT leaves the
+    /// outcome open. Taken for a rejection, the writer would run the character save again with its item
+    /// decrements and take the pieces twice. (An item transaction takes every error of its commit as
+    /// unknown already.)
+    #[test]
+    fn a_commit_the_server_shut_down_on_is_unknown() {
+        for code in ["57P01", "57P02", "08006"] {
+            let e = DbError::commit(sqlx::Error::Database(Box::new(Answer(code))));
+            assert!(matches!(e, DbError::CommitUnknown(_)), "{code}: {e}");
+            assert_eq!(e.failure(), Failure::Unreachable, "{code}");
+        }
+        // A full disk at the commit is the database's answer: nothing was committed.
+        let e = DbError::commit(sqlx::Error::Database(Box::new(Answer("53100"))));
+        assert!(matches!(e, DbError::Query(_)), "{e}");
+    }
+
     /// K173 (1), fix round 1 M-2: a commit whose outcome is unknown is classified like the driver
     /// error it carries, so the writer retries it (without its relative writes) or drops it.
     #[test]
@@ -321,6 +358,10 @@ mod tests {
         for code in [
             "08000", "08006", "53300", "53100", "57P01", "57P02", "57P03",
         ] {
+            assert_eq!(failure_of_sqlstate(code), Failure::Unreachable, "{code}");
+        }
+        // Phase 8 Task 11: a standby, a refused login, a database that is gone, a broken disk.
+        for code in ["25006", "28P01", "28000", "3D000", "57P04", "58030"] {
             assert_eq!(failure_of_sqlstate(code), Failure::Unreachable, "{code}");
         }
         for code in ["57014", "40001", "40P01"] {

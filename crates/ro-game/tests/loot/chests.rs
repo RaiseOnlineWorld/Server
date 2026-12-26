@@ -9,17 +9,18 @@ use ro_game::instance::LootRpc;
 use ro_game::item::{Container, ItemInstance, SlotRef, TxnError};
 use ro_game::loot::chest::{Opener, RewardRoom, largest_rewards};
 use ro_game::persist::PersistJob;
-use ro_protocol::TcpMessage;
 use ro_protocol::enums::ItemFlag;
 use ro_protocol::rep::Rpc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::ue::ObjectRef;
+use ro_protocol::{TcpMessage, udp};
 use ro_util::{ItemId, ItemSerial};
 use tokio::sync::mpsc;
 
 use super::{ARROW, CHEST, POTION, SPECIAL, SWORD, content, harness, next_job};
 use crate::remote::Harness;
+use crate::ue_client;
 
 /// The inventory slot of the chest.
 pub(super) const CHEST_SLOT: u8 = 3;
@@ -816,6 +817,88 @@ fn a_chest_without_a_candidate_that_takes_part_is_refused_and_kept() {
             |op| matches!(op, ro_game::item::ItemOp::SetAmount { at: a, to: 1, .. } if *a == at)
         )
     );
+}
+
+/// The answers of the chest window since `mark`: the code, and the item, count and flag it shows.
+fn told(h: &Harness, mark: usize) -> Vec<(u8, i32, i32, u8)> {
+    let channel = h.pc_channel();
+    h.client.delivered[mark..]
+        .iter()
+        .filter(|d| d.channel == channel && !d.open)
+        .flat_map(|d| ue_client::items(d, &udp::MMO_PLAYER_CONTROLLER_C))
+        .filter_map(|item| match item {
+            ue_client::Item::SubRpc(_, "Client_ExchangeItemRunResult", params) => {
+                let p = ue_client::decode::<social::ClientExchangeItemRunResultParams>(&params);
+                // A parameter equal to its default is not sent (the engine's rule for RPC parameters): a
+                // refusal's empty lot and the code 0 ("done") arrive as none.
+                let (item, count, flag) = p.exchange_item_group.map_or((0, 0, 0), |lot| {
+                    (lot.item_id, lot.item_count, lot.item_flag)
+                });
+                Some((p.result_code.unwrap_or(0), item, count, flag))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// Phase 8 Task 27: "done" is told with the reward, and only once the database has it; a commit that is
+/// refused is told as busy.
+// covers: rpc:SocialSystemComponent_C.Client_ExchangeItemRunResult
+#[tokio::test]
+async fn an_exchange_reports_success_only_after_its_commit() {
+    let certain = ChestLot {
+        chance: Some(ChestChance::BasisPoints(10_000)),
+        count: Some(3),
+        ..half_chance(1, POTION)
+    };
+    let (mut h, _, mut jobs) = harness(content(|b| b.chest_lot(CHEST, certain))).await;
+    // The answers go to the social component, which exists once the entry is authorised.
+    h.authorize_entry();
+    hold_chests(&mut h);
+    let viewer = h.viewer;
+    h.instance.player_mut(viewer).unwrap().weight.maximum = 5000;
+    let mark = h.client.delivered.len();
+    open_chest(&mut h);
+    h.tick();
+    assert_eq!(told(&h, mark), [], "not before the commit");
+    let refused = ro_game::item::ItemTxnFailure::Conflict;
+    next_job(&mut jobs).done.send(Err(refused)).unwrap();
+    h.tick();
+    assert_eq!(told(&h, mark), [(1, 0, 0, 0)]);
+
+    let mark = h.client.delivered.len();
+    open_chest(&mut h);
+    next_job(&mut jobs).done.send(Ok(())).unwrap();
+    h.tick();
+    assert_eq!(told(&h, mark), [(0, POTION.0, 3, 0)]);
+    // Three more pieces join the stack: the window shows what came, not what is there now.
+    let mark = h.client.delivered.len();
+    open_chest(&mut h);
+    next_job(&mut jobs).done.send(Ok(())).unwrap();
+    h.tick();
+    assert_eq!(told(&h, mark), [(0, POTION.0, 3, 0)]);
+}
+
+#[tokio::test]
+async fn each_refused_exchange_has_its_code() {
+    let (mut h, _, mut jobs) = harness(chest_content()).await;
+    h.authorize_entry();
+    let viewer = h.viewer;
+    let refused = |h: &mut Harness| {
+        let mark = h.client.delivered.len();
+        open_chest(h);
+        h.tick();
+        told(h, mark)
+    };
+    assert_eq!(refused(&mut h), [(3, 0, 0, 0)], "no chest there");
+    hold_chests(&mut h);
+    h.instance.player_mut(viewer).unwrap().weight.maximum = 0;
+    assert_eq!(refused(&mut h), [(2, 0, 0, 0)], "too heavy");
+    let player = h.instance.player_mut(viewer).unwrap();
+    player.weight.maximum = 5000;
+    player.activity.posture = ro_protocol::enums::PlayerResHpType::PlayerUserDead;
+    assert_eq!(refused(&mut h), [(1, 0, 0, 0)], "dead");
+    assert!(jobs.try_recv().is_err());
 }
 
 /// K294 (every opening gives exactly one reward; Phase 5 close audit D-13): a drawn group lot whose

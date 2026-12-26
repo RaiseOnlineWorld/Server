@@ -18,6 +18,8 @@
     reason = "test code"
 )]
 
+#[path = "wiring/account_panel.rs"]
+mod account_panel;
 mod common;
 #[path = "wiring/web_shop.rs"]
 mod web_shop;
@@ -241,6 +243,34 @@ async fn admin_sessions_lists_the_joined_player() {
     server.running.shutdown(StopCause::Requested).await;
 }
 
+/// The exposition after a login and a joined player names nobody. The labels themselves are checked in
+/// `ro-server::monitoring`; this is the proof on a running server.
+#[tokio::test]
+async fn metrics_hold_no_personal_data() {
+    let db = TestDb::pooled().await;
+    let server = start(&db).await;
+    let (_account, _character, key, _client) = join(&server, &db, "Zeliha").await;
+    let text = reqwest::get(admin_url(&server, "/metrics"))
+        .await
+        .unwrap()
+        .text()
+        .await
+        .unwrap();
+    // Vacuum guard: the player is in the numbers.
+    assert!(
+        text.lines()
+            .any(|l| l.starts_with("ro_zone_tcp_logins_total")
+                && l.contains("accepted")
+                && !l.ends_with(" 0")),
+        "{text}"
+    );
+    assert!(text.contains("ro_db_pool_connections"), "{text}");
+    for private in ["Zeliha", "127.0.0.1", key.as_str()] {
+        assert!(!text.contains(private), "/metrics holds {private:?}");
+    }
+    server.running.shutdown(StopCause::Requested).await;
+}
+
 #[tokio::test]
 async fn admin_game_server_commands_write_the_rows_for_the_next_start() {
     let db = TestDb::pooled().await;
@@ -367,6 +397,8 @@ async fn admin_game_server_commands_write_the_rows_for_the_next_start() {
         .await
         .unwrap();
     assert_eq!(view[0]["lan_public_ip"], json!("203.0.113.6"));
+    // K374: NULL, the server's own number, until SQL sets it (no admin command changes it).
+    assert_eq!(view[0]["crafting_recipe_list"], Value::Null);
 
     // Another server's rows are checked with its own process's rules: not from here.
     sqlx::raw_sql(

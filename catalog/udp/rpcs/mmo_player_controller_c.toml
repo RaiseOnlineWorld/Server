@@ -4,12 +4,12 @@
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "AntiCheatMessageToClient"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.AntiCheatMessageToClient, flags 0x1020CC0, net NetReliable|NetClient; rpc-value-matrix.json: UE AntiCheat relay (PlayerControllerNative): carries one EOS Anti-Cheat server→client protocol message. Client handler: exec thunk 0x14550A4F0 → vtable+0x1238 = 0x1456731E0, which calls IOnlineSubsystem::Get(\"EOS\") (string at 0x149CFD960) and, if non-null, its anti-cheat interface (vtable+0x210) → ReceiveMessage (vtable+0x50) with the TArray. OnlineSubsystemEOS is not linked into this client (memory eac-gate-structural), so the subsystem is null and the bytes are dropped unread. Owning phase 8 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 does not send it (G-P1-29); anti-cheat messages are hardening (Phase 8).; recorded on 2026-12-22 (official, build 2026-12-17): 611 times, 209..4113 bits, first at 20:11:32"
+source = "class-net-field-tables.json: PlayerControllerNative.AntiCheatMessageToClient, flags 0x1020CC0, net NetReliable|NetClient; rpc-value-matrix.json: UE AntiCheat relay (PlayerControllerNative): carries one EOS Anti-Cheat server→client protocol message. Client handler: exec thunk 0x14550A4F0 → vtable+0x1238 = 0x1456731E0, which calls IOnlineSubsystem::Get(\"EOS\") (string at 0x149CFD960) and, if non-null, its anti-cheat interface (vtable+0x210) → ReceiveMessage (vtable+0x50) with the TArray. OnlineSubsystemEOS is not linked into this client (memory eac-gate-structural), so the subsystem is null and the bytes are dropped unread. Owning phase 8 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 does not send it (G-P1-29); anti-cheat messages are hardening (Phase 8).; recorded on 2026-12-22 (official, build 2026-12-17): 611 times, 209..4113 bits, first at 20:11:32. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -26,7 +26,7 @@ note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): 
 class = "MMOPlayerController_C"
 name = "AntiCheatMessageToServer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -56,18 +56,19 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "B9C2B9E"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerController_C.B9C2B9E, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerController_C.B9C2B9E, flags 0xD0000C0, net NetReliable|NetClient; the client closes its game (QuitGame, client bytecode). Sent to a client that claims to be a GM and is none (Phase 8 Task 19, [violation] gm_claim_disconnect)"
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "BeginClientSetSpectatorCamera"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (the spectator camera) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -88,7 +89,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientAckTimeDilation"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (time dilation) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -138,7 +140,8 @@ value_source = "server: whether the player may see the sublevel"
 class = "MMOPlayerController_C"
 name = "ClientAddTextureStreamingLoc"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (texture streaming) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -164,7 +167,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientCancelPendingMapChange"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (map change) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -194,7 +198,8 @@ value_source = "session:netSpeed"
 class = "MMOPlayerController_C"
 name = "ClientClearCameraLensEffects"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (camera) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -205,7 +210,8 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ClientCommitMapChange"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (map change) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -233,7 +239,8 @@ value_source = "const:0"
 class = "MMOPlayerController_C"
 name = "ClientEndOnlineSession"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (online session) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -244,18 +251,20 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ClientFlushLevelStreaming"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K320", reason = "our server leaves the floors of Narun Tower to the client: every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); the official server sent it three times in the 2026-12-22 recording, so this holds until the Phase 9 recording row P9-345 finds the moment of each send" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged Owning phase 8 (K320, 2026-12-25): never sent on purpose; it waits for the never_sent key of Phase 8 Task 2, and the three ClientFlushLevelStreaming calls of the official recording of 2026-12-22 are a Phase 9 recording row."
+source = "class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345"
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientForceGarbageCollection"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (memory) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -266,7 +275,7 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ClientForceUpgradeCaptcha"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -298,7 +307,8 @@ meaning = "whether the player is on the winning side"
 class = "MMOPlayerController_C"
 name = "ClientGotoState"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (controller state) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -314,7 +324,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientIgnoreLookInput"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (input) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -330,7 +341,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientIgnoreMoveInput"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (input) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -373,7 +385,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientMutePlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (voice mute) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -389,7 +402,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientPlayForceFeedback_Internal"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (force feedback) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -410,7 +424,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientPlaySound"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (sound) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -436,7 +451,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientPlaySoundAtLocation"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (sound) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -467,7 +483,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientPrepareMapChange"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (map change) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -493,7 +510,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientPrestreamTextures"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (texture streaming) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -559,12 +577,12 @@ meaning = ""
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientReceiveMacroReporting"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerController_C.ClientReceiveMacroReporting, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerController_C.ClientReceiveMacroReporting, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -581,7 +599,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientRepObjRef"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (object reference) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -597,7 +616,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientReset"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (controller reset) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -660,7 +680,8 @@ note = "FText is replicated by its own serializer, which the catalog has no type
 class = "MMOPlayerController_C"
 name = "ClientSetBlockOnAsyncLoading"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (loading) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -671,7 +692,8 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ClientSetCameraFade"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (camera) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -729,7 +751,8 @@ value_source = "const:{\"hardcoded\":204}"
 class = "MMOPlayerController_C"
 name = "ClientSetCinematicMode"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (cinematic mode) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -760,7 +783,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientSetForceMipLevelsToBeResident"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (textures) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -803,7 +827,8 @@ value_source = "static:class/MMOHud_C"
 class = "MMOPlayerController_C"
 name = "ClientSetLocation"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "the server puts a player back with s2c 0x05, the carrier chosen after the correction test" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -855,7 +880,8 @@ value_source = "const:1"
 class = "MMOPlayerController_C"
 name = "ClientSetSpectatorWaiting"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (spectator) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -894,7 +920,8 @@ value_source = "const:{\"BlendTime\":0,\"BlendFunction\":1,\"BlendExp\":2,\"bLoc
 class = "MMOPlayerController_C"
 name = "ClientSetupNetworkPhysicsTimestamp"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (network physics) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -910,7 +937,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientSpawnCameraLensEffect"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (camera) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -926,7 +954,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientSpawnGenericCameraLensEffect"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (camera) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -942,7 +971,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientStartCameraShake"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (camera) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -974,7 +1004,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientStartOnlineSession"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (online session) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -985,7 +1016,8 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ClientStopCameraShake"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (camera) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1006,7 +1038,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientStopForceFeedback"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (force feedback) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1059,7 +1092,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientTravelInternal"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (map change) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1092,7 +1126,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientUnmutePlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (voice mute) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1108,7 +1143,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientUnmutePlayers"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K276", reason = "K276 (1): a call of the engine's own player controller (voice mute) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1149,11 +1185,12 @@ status = "observed"
 class = "MMOPlayerController_C"
 name = "ClientUpdateLevelStreamingStatus"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K320", reason = "our server leaves the floors of Narun Tower to the client: every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); no recording holds it" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged Owning phase 8 (K320, 2026-12-25): never sent on purpose; it waits for the never_sent key of Phase 8 Task 2, and the three ClientFlushLevelStreaming calls of the official recording of 2026-12-22 are a Phase 9 recording row."
+source = "class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345"
 status = "verified"
 
 [[rpc.params]]
@@ -1204,11 +1241,12 @@ value_source = "server: the floor the player may see"
 class = "MMOPlayerController_C"
 name = "ClientUpdateMultipleLevelsStreamingStatus"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K320", reason = "our server leaves the floors of Narun Tower to the client: every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); the Phase 9 recording row P9-345 checks the sends its source names" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged Owning phase 8 (K320, 2026-12-25): never sent on purpose; it waits for the never_sent key of Phase 8 Task 2, and the three ClientFlushLevelStreaming calls of the official recording of 2026-12-22 are a Phase 9 recording row."
+source = "class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345"
 status = "verified"
 
 [[rpc.params]]
@@ -1358,7 +1396,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Client_ForceCaptchaReason"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1369,12 +1407,17 @@ status = "verified"
 name = "DataType"
 type = "enum:ECaptchaType"
 bits = 3
-meaning = ""
+meaning = "which captcha the window asks for; Server_ResponseCpt names it again"
+value_source = "server: the kind the GM chose"
 
 [[rpc.params]]
 name = "TerminationInterval"
 type = "i32"
-meaning = ""
+meaning = "how long the player has to answer; the client keeps it and reads it nowhere (its window counts 80 to 95 s of its own)"
+unit = "seconds"
+value_source = "server: 90"
+status = "guessed"
+note = "the unit is not shown by the client (RE8-2)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1858,12 +1901,12 @@ value_source = "character:pcSpawn.rotation"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetOpenServerRemovePlayer"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerRemovePlayer, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerRemovePlayer, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -1879,12 +1922,12 @@ meaning = ""
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetOpenServerState"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerState, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerState, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -1943,7 +1986,8 @@ note = "the five cases of PvpDuel_C Trade Decide UI; not DualWinnerMode; the pro
 class = "MMOPlayerController_C"
 name = "ClinetSendDeleteNft"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K206", reason = "NFT is not offered: no wallet, no minting, no NFT equipment; there is none to delete" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1988,7 +2032,7 @@ note = "the handler casts the byte with GetValidValue(PVPDuelError); the propert
 class = "MMOPlayerController_C"
 name = "ClinetSendNft"
 phase = 8
-impl = "stub"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2033,12 +2077,12 @@ status = "observed"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetTravelZone"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetTravelZone, flags 0x5020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 2 Task 27 review R1-I-2, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ClinetTravelZone in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login."
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetTravelZone, flags 0x5020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 2 Task 27 review R1-I-2, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ClinetTravelZone in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -2076,7 +2120,8 @@ secret = true
 class = "MMOPlayerController_C"
 name = "CreateNftCharter"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "expected", answer = "rpc:SocialSystemComponent_C.Client_CharacterNFTMintResult", decision = "K206", reason = "NFT is not offered: no wallet, no minting, no NFT equipment; the window is told that the wallet is not registered. The Export Character Scroll's window sends it (P9-002): the player is told of the account page, where our own transfer is (K245 (1))" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2086,35 +2131,35 @@ status = "verified"
 [[rpc.params]]
 name = "PlayerID"
 type = "i32"
-meaning = ""
+meaning = "the sender's own player id (the client's GetPlayerId), filled by the Export Character Scroll's export window (P9-002, the thunk 0x145634800 of build 2026-12-17)"
 
 [[rpc.params]]
 name = "WalletAddress"
 type = "fstring"
-meaning = ""
+meaning = "the wallet address of the export window, from the player's NFT data (GameNftInfo) (P9-002)"
 sensitive = true
 
 [[rpc.params]]
 name = "ProtectionPassword"
 type = "fstring"
-meaning = ""
+meaning = "the protection password the player types into the export window (P9-002)"
 secret = true
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "E106F975E"
 phase = 8
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerController_C.E106F975E, flags 0xC2000C0, net NetReliable|NetServer Owning phase 8 (K112 implementation matrix, matrix sweep 2026-12-24): stub: the GM client's keepalive (every 15 s, docs/phase-2/blockers.md R-14 #2) is decoded and logged, never answered (`ro_game::zone::udp_join::calls`, `Call::GmHeartbeat`)."
+source = "class-net-field-tables.json: MMOPlayerController_C.E106F975E, flags 0xC2000C0, net NetReliable|NetServer; sent every 15 s by the client of a GM (Phase 8 Task 19)"
 status = "verified"
 
 [[rpc.params]]
 name = "ClientIsGM?"
 type = "bool"
-meaning = ""
+meaning = "The client takes itself for a GM; compared with the account"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -2185,12 +2230,13 @@ note = "G-P1-04 (docs/phase-1/blockers.md): plain uint8, no enum, 8 bits on the 
 class = "MMOPlayerController_C"
 name = "ItemBoxRec"
 phase = 8
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
 source = "class-net-field-tables.json: MMOPlayerController_C.ItemBoxRec, flags 0xC200040, net NetServer Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls in the 15 sessions and in the official session 2026-12-12, and which actor the trigger names is open (R3-04); no special box was ever captured (`IsSpecial` false in all 38 captured `OpenLootContainer`) and no call of it is in any capture (G-P3-122); decoded and logged, never served. Take-back: a capture of a special box or of a call of it moves it to the phase then in progress."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "the trigger of a special box; no special box exists here, and none was ever captured" }
 
 [[rpc.params]]
 name = "TriggerPlayer"
@@ -2212,7 +2258,7 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "MMOPlayerController_C"
 name = "JailEscape"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -2222,13 +2268,15 @@ status = "verified"
 [[rpc.params]]
 name = "EscapeObje"
 type = "object"
-meaning = ""
+meaning = "the gate of Exile Island, BP_JailEscape_C (docs/phase-8/re-world-item-residues.md RE8-18); the server looks at the position of the player instead"
+value_source = "client: the clicked gate"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "NativeServerNftEquip"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K206", reason = "NFT is not offered: no wallet, no minting, no NFT equipment; the client can equip only an NFT of its list, and the list is empty" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2252,7 +2300,8 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 class = "MMOPlayerController_C"
 name = "NativeServerNftUnEquip"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K206", reason = "NFT is not offered: no wallet, no minting, no NFT equipment; the client can take off only an NFT of its list, and the list is empty" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2268,7 +2317,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "NativeServerNftUnEquipBySlot"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K206", reason = "NFT is not offered: no wallet, no minting, no NFT equipment; the bonus menu that sends it is never opened" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2312,7 +2362,7 @@ note = "8 bits on the wire: the registered ByteProperty (0x149E11A10, second par
 class = "MMOPlayerController_C"
 name = "OnClientRandomMacroCaptcha"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2323,7 +2373,8 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "OnServerStartedVisualLogger"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K278", reason = "the engine Visual Logger (PlayerController), compiled out of a Shipping client: a no-op (docs/phase-4/re-live-batch-20261223.md)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2388,12 +2439,13 @@ value_source = "client:AcknowledgedPawn = NetGUID the server sent in ClientResta
 class = "MMOPlayerController_C"
 name = "ServerBlockPlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerBlockPlayer, flags 0x80220CC2, net NetReliable|NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a call of the engine's own player controller; nothing in the client's Blueprints sends it and no system of Rise uses it" }
 
 [[rpc.params]]
 name = "PlayerID"
@@ -2404,12 +2456,13 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerCamera"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerCamera, flags 0x80220CC2, net NetReliable|NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "the engine's Camera console command" }
 
 [[rpc.params]]
 name = "NewMode"
@@ -2420,12 +2473,13 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerCaptchaSystemLog"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: MMOPlayerController_C.ServerCaptchaSystemLog, flags 0xC2000C0, net NetReliable|NetServer"
 status = "verified"
+refusal = { level = "expected", answer = "none", decision = "K219", reason = "the client notes something about its captcha; it carries nothing, and a claim of the client proves nothing" }
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -2437,6 +2491,7 @@ kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerChangeName, flags 0x80220CC2, net NetReliable|NetServer|NetValidate"
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K376", reason = "the engine's console rename (`setname`); no Blueprint of the client calls it, and a name changes only through the paid name service" }
 
 [[rpc.params]]
 name = "S"
@@ -2451,7 +2506,7 @@ note = "engine APlayerController::ServerChangeName; no Blueprint of the client c
 class = "MMOPlayerController_C"
 name = "ServerCheckClientPossession"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -2558,12 +2613,13 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ServerExecRPC"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerExecRPC, flags 0x80220CC2, net NetReliable|NetServer|NetValidate"
 status = "verified"
+refusal = { level = "high", answer = "none", decision = "K219", reason = "a console command for the server; nothing in the client calls it" }
 
 [[rpc.params]]
 name = "Msg"
@@ -2618,12 +2674,13 @@ note = "cooked CosplayRune, ubergraph 0x14AE; a ByteProperty without an enum: 8 
 class = "MMOPlayerController_C"
 name = "ServerMutePlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerMutePlayer, flags 0x80220CC2, net NetReliable|NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a call of the engine's own player controller; nothing in the client's Blueprints sends it and no system of Rise uses it" }
 
 [[rpc.params]]
 name = "PlayerID"
@@ -2634,12 +2691,13 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerNotifyLoadedWorld"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerNotifyLoadedWorld, flags 0x80220CC3, net NetReliable|NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): moved pending the R-05 completion order, which is open (docs/phase-2/re/R-05-12-zone-change.md: the captures show the gate request and the reconnect, not the server messages between); engine seamless travel, while a Rise zone change is a reconnect with 0x01 LoginType 2; the wire log or a capture that shows it moves it to the phase then in progress (Phase 2 closed, K136; final review, K171 (5)); to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "expected", answer = "none", decision = "K219", reason = "the engine sends it by itself after a seamless travel; a zone change of Rise is a new login, so nothing waits for it" }
 
 [[rpc.params]]
 name = "WorldPackageName"
@@ -2650,12 +2708,13 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerOpenSystemRemovePlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerControllerNative.ServerOpenSystemRemovePlayer, flags 0x4220CC0, net NetReliable|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "leaving the waiting list of a full dungeon; there is no such list, so nobody can be on it" }
 
 [[rpc.params]]
 name = "IsForce"
@@ -2666,23 +2725,25 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerPause"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerPause, flags 0x80220CC2, net NetReliable|NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "the engine's pause command; a shared world does not pause" }
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerPlayerAnFx"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerControllerNative.ServerPlayerAnFx, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "an effect the client wants everybody to see; no session holds one" }
 
 [[rpc.params]]
 name = "BaseType"
@@ -2774,7 +2835,8 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerPremiumReloadShop"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "K219 (7), Phase 8 Task 27 (G-P4-94): the shop page of this server reads its orders again by itself and never sends it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2806,23 +2868,25 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerRMC"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerControllerNative.ServerRMC, flags 0x220CC0, net NetReliable|NetServer"
 status = "verified"
+refusal = { level = "high", answer = "none", decision = "K219", reason = "a leftover function without parameters and without a caller in the client" }
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerRandomMacroCaptcha"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: MMOPlayerController_C.ServerRandomMacroCaptcha, flags 0xC2000C0, net NetReliable|NetServer"
 status = "verified"
+refusal = { level = "expected", answer = "none", decision = "K219", reason = "the client asks for a captcha check by itself; the server's own numbers decide when one starts" }
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -2848,7 +2912,7 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ServerReportingPlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2858,34 +2922,40 @@ status = "verified"
 [[rpc.params]]
 name = "TargetPlayerCharacter"
 type = "object"
-meaning = ""
+meaning = "the pawn of the reported player"
+value_source = "client: the player its menu was opened on"
 
 [[rpc.params]]
 name = "ReporterId"
 type = "i32"
-meaning = ""
+meaning = "who reports; the server goes by the connection and only refuses another player's number"
+value_source = "client: a number of its own player"
+status = "guessed"
+note = "whether it is the account or the character is not proven; never captured"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerRestartPlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerRestartPlayer, flags 0x80220CC2, net NetReliable|NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "expected", answer = "none", decision = "K219", reason = "the engine sends it at a click while the player has no pawn yet; the server gives the pawn by itself" }
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerSendLatestAsyncPhysicsTimestamp"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
 source = "class-net-field-tables.json: PlayerController.ServerSendLatestAsyncPhysicsTimestamp, flags 0x220C42, net NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "only with the engine's asynchronous physics, which Rise does not use" }
 
 [[rpc.params]]
 name = "Timestamp"
@@ -2896,12 +2966,13 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerSendPing"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerControllerNative.ServerSendPing, flags 0x4220CC0, net NetReliable|NetServer"
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a ping without a known answer; no session holds one, the latency is measured with TCP 0x80" }
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -2947,13 +3018,14 @@ secret = true
 class = "MMOPlayerController_C"
 name = "ServerSetSpectatorLocation"
 phase = 8
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
 implemented_in_node = true
-source = "class-net-field-tables.json: PlayerController.ServerSetSpectatorLocation, flags 0x80A20C42, net NetServer|NetValidate; c2s-rpc-registry.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime); rpc-value-matrix.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b fix round 1): Phase 1 decodes it and sends nothing; whether the engine answers (ClientGotoState, ClientSetViewTarget or SafeRetryClientRestart while the client is not spectating) is not verifiable from the local sources (no UE source on this machine, the prototype only ignores it), see G-P2-27. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; the client sends it once at join (prototype live session 2026-12-06), the engine applies it only to a spectating controller and a Rise player never spectates; Phase 1 and 2 log it."
+source = "class-net-field-tables.json: PlayerController.ServerSetSpectatorLocation, flags 0x80A20C42, net NetServer|NetValidate; c2s-rpc-registry.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime); rpc-value-matrix.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b fix round 1): Phase 1 decodes it and sends nothing; whether the engine answers (ClientGotoState, ClientSetViewTarget or SafeRetryClientRestart while the client is not spectating) is not verifiable from the local sources (no UE source on this machine, the prototype only ignores it), see G-P2-27. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; the client sends it once at join (prototype live session 2026-12-06), the engine applies it only to a spectating controller and a Rise player never spectates; Phase 1 and 2 log it. Phase 8 Task 15 (K363, P8-MGATE-2): the official server answers nothing; the s2c messages near the call in the recordings answer the other calls of the same datagram (docs/phase-8/refusals.md, Task 15)."
 status = "verified"
+refusal = { level = "expected", answer = "none", decision = "K363", reason = "the engine sends it by itself while the controller has no pawn yet, once at every join; the official server answers nothing, and a Rise player never spectates" }
 
 [[rpc.params]]
 name = "NewLoc"
@@ -2975,12 +3047,13 @@ value_source = "client:APlayerController::GetControlRotation()"
 class = "MMOPlayerController_C"
 name = "ServerSetSpectatorWaiting"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerSetSpectatorWaiting, flags 0x80220CC2, net NetReliable|NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a call of the engine's own player controller; nothing in the client's Blueprints sends it and no system of Rise uses it" }
 
 [[rpc.params]]
 name = "bWaiting"
@@ -3002,7 +3075,8 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ServerToggleAILogging"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "medium", answer = "none", decision = "K219", reason = "a debug command of the engine that records what monsters think; a player has no command for it" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3013,12 +3087,13 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ServerUnblockPlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerUnblockPlayer, flags 0x80220CC2, net NetReliable|NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a call of the engine's own player controller; nothing in the client's Blueprints sends it and no system of Rise uses it" }
 
 [[rpc.params]]
 name = "PlayerID"
@@ -3029,12 +3104,13 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerUnmutePlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerUnmutePlayer, flags 0x80220CC2, net NetReliable|NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a call of the engine's own player controller; nothing in the client's Blueprints sends it and no system of Rise uses it" }
 
 [[rpc.params]]
 name = "PlayerID"
@@ -3045,12 +3121,13 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerUpdateCamera"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
 source = "class-net-field-tables.json: PlayerController.ServerUpdateCamera, flags 0x80220C42, net NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "expected", answer = "none", decision = "K219", reason = "the engine's camera manager can send it by itself; the server does not follow the camera" }
 
 [[rpc.params]]
 name = "CamLoc"
@@ -3066,12 +3143,13 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ServerUpdateContainerVisibility"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerController.ServerUpdateContainerVisibility, flags 0x220CC3, net NetReliable|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a call of the engine's own player controller; nothing in the client's Blueprints sends it and no system of Rise uses it" }
 
 [[rpc.params]]
 name = "Container"
@@ -3137,34 +3215,37 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "ServerViewNextPlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
 source = "class-net-field-tables.json: PlayerController.ServerViewNextPlayer, flags 0x80220C42, net NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "expected", answer = "none", decision = "K219", reason = "the engine sends it at a click while the player is a spectator; nobody watches other players here" }
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerViewPrevPlayer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
 source = "class-net-field-tables.json: PlayerController.ServerViewPrevPlayer, flags 0x80220C42, net NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a call of the engine's own player controller; nothing in the client's Blueprints sends it and no system of Rise uses it" }
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerViewSelf"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
 source = "class-net-field-tables.json: PlayerController.ServerViewSelf, flags 0x80220C42, net NetServer|NetValidate Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a call of the engine's own player controller; nothing in the client's Blueprints sends it and no system of Rise uses it" }
 
 [[rpc.params]]
 name = "TransitionParams"
@@ -3401,7 +3482,7 @@ impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.Server_RecoverItem, flags 0x4220CC0, net NetReliable|NetServer Owning phase 4 (Phase 4 Task 11c): turns a bound item into its free version for gold (content.item_recovery); the only sender is a button of the GM page WBP_RAP_SelfPage, the server body is a stub in the client (docs/phase-4/RE-queue.md Q-UP-3, docs/phase-4/re-item-services.md)."
+source = "class-net-field-tables.json: PlayerControllerNative.Server_RecoverItem, flags 0x4220CC0, net NetReliable|NetServer Owning phase 4 (Phase 4 Task 11c): turns a bound item into its free version for gold (content.item_recovery); the only sender is a button of the GM page WBP_RAP_SelfPage, the server body is a stub in the client (docs/phase-4/RE-queue.md Q-UP-3, docs/phase-4/re-item-services.md). R-K319 client-emitter clarification (2026-12-25, docs/phase-9/re-k319-item-recovery-reclamation.md): no player recovery widget (Item-recovery, WBP_GiftofReclamation, Item-RecoveryInfo) emits this request; it is the GM/RAP or a server-internal path, where the fee is the asset row's RecovedCostPrice in gold. The player's reclaim of a lost item is the clan socket's item-recovery buy (K319, K341 (3), ro_server::item_recovery). The server serves a full GM's alone, the authority read at every call (K240 (5)); anyone else's is an unauthorized GM call."
 status = "verified"
 
 [[rpc.params]]
@@ -3469,7 +3550,7 @@ note = "UseBingoCoupon sends the dialog's Index, the inventory slot the chip was
 class = "MMOPlayerController_C"
 name = "Server_ResponseCpt"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3481,7 +3562,8 @@ name = "CaptchaType"
 client_name = "Type"
 type = "enum:ECaptchaType"
 bits = 3
-meaning = ""
+meaning = "the captcha the player solved, by the client's own word"
+value_source = "client: the kind its window was opened with"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -3503,7 +3585,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Server_SetMyMacAddressAndHardwareID"
 phase = 8
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3528,7 +3610,8 @@ value_source = "client:machine hardware GUID"
 class = "MMOPlayerController_C"
 name = "Server_SetNFTBonus"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K206", reason = "NFT is not offered: no wallet, no minting, no NFT equipment; the bonus menu that sends it is never opened" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3609,12 +3692,13 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "SetClientType"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: PlayerControllerNative.SetClientType, flags 0x220CC0, net NetReliable|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): client type report whose values are unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
 status = "verified"
+refusal = { level = "expected", answer = "none", decision = "K219", reason = "the client reports a type byte and an address it believes to be its own; neither is used, and the address is never logged" }
 
 [[rpc.params]]
 name = "client_type"
@@ -3677,7 +3761,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Client_GetPlayerEquipmentInformation"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3702,7 +3786,7 @@ status = "guessed"
 class = "MMOPlayerController_C"
 name = "Client_GetPlayerEquipmentInformationError"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3722,7 +3806,7 @@ note = "the type is EnumProperty of EPlayerEquipmentInfoReason, 9 values, highes
 class = "MMOPlayerController_C"
 name = "Client_StatusChangePlayerEquipmentEnabled"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3741,7 +3825,7 @@ note = "recorded once in each login, always true"
 class = "MMOPlayerController_C"
 name = "Server_GetPlayerEquipmentInformation"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3759,7 +3843,7 @@ status = "guessed"
 class = "MMOPlayerController_C"
 name = "Server_GetPlayerEquipmentInformationByName"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3777,7 +3861,7 @@ status = "guessed"
 class = "MMOPlayerController_C"
 name = "Server_StatusChangePlayerEquipmentEnabled"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true

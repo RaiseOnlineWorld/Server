@@ -94,6 +94,7 @@ impl UdpSession {
             self.write_companion_calls(zone)?;
             self.write_level_acks(zone)?;
             self.write_gm_calls(zone)?;
+            self.write_client_row(zone)?;
         }
         if self.stage == Stage::Joined {
             self.close_and_open(zone)?;
@@ -347,10 +348,7 @@ impl UdpSession {
             "actor channel opened"
         );
         let every = zone.update_every(class.name);
-        let phase = match key {
-            ActorKey::Level(_) | ActorKey::Remote(_) | ActorKey::Dynamic(_) => open.actor.actor.0,
-            _ => 0,
-        };
+        let phase = key.update_phase(open.actor.actor);
         self.channels.insert(
             key,
             ActorChannel::new(channel, class, open.actor.actor, every, phase),

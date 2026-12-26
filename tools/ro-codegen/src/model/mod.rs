@@ -8,6 +8,7 @@ mod matrix;
 mod meta;
 mod nmt;
 mod packet;
+mod refusal;
 mod rep_ty;
 mod socketio;
 mod tcp;
@@ -31,6 +32,7 @@ pub use matrix::{
 pub use meta::{Dir, ImplState, IntTy, MATRIX_PHASES, Merged, Meta, Origin, Status};
 pub use nmt::{NmtDir, NmtMessage, NmtParam, NmtTy};
 pub use packet::{ConstModule, PacketField, PacketRecord, PacketTy};
+pub use refusal::{NO_ANSWER, NeverSentMark, RefusalLevel, RefusalMark};
 pub use rep_ty::RepTy;
 pub use socketio::{SioEvent, SioParam, SioQueryKey, SioService, SioServiceName, SioTy, SioValue};
 pub use tcp::{ConstPolicy, Encoding, FieldConst, LenSpec, TcpField, TcpMessage, TcpOpcode, TcpTy};
@@ -45,8 +47,9 @@ use crate::validate::ValidationError;
 ///
 /// Files of a build layer (`builds/<build>/`) use the same tables, but a record there holds only
 /// its key, `source`, `status` and the values that the build changes, or `removed = true` when the build
-/// does not have the record or entry. Known limit: a layer can change and fill in values, but not
-/// remove a single value and not add an entry to a list.
+/// does not have the record or entry. `added = true` adds a complete record or entry that the base does
+/// not have; `after` or `before` with the key of another entry places an entry of a list. Known limit: a
+/// layer cannot remove a single value.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, default)]
 pub struct CatalogFile {

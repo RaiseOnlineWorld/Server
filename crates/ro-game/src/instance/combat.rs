@@ -411,6 +411,12 @@ impl Instance {
                 self.stealth_on_attack(from);
             }
         }
+        // P9-185: a hit the official rules name stops the struck player's ROW Assistant.
+        if change < 0
+            && let UnitRef::Player(id) = to
+        {
+            self.helper_struck(id, from, outcome.hp_after, fields.max_hp);
+        }
         if outcome.notify {
             self.hp_records(from, to, outcome.shown, outcome.hp_after);
         }

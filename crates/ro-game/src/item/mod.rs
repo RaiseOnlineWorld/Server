@@ -213,16 +213,29 @@ impl Inventory {
 
     /// The stored items of a character and of its account's bank, placed by container and slot.
     ///
+    /// An item the content does not know is left out and reported at `error` (G-P4-16, Phase 8 Task 11):
+    /// its owner plays without it and its row stays, since no save and no transaction names a serial that
+    /// memory does not hold. The key of `content.item` keeps such a row out today; one is a fault of an
+    /// import, not of the player. Its slot looks free: a change into it is refused by the database and
+    /// disconnects (K145), so nothing is lost there either.
+    ///
     /// # Errors
-    /// [`ItemError`] when an item is unknown to the content, lies outside the containers, shares
-    /// a slot or a serial with another one, or carries a value outside its type
-    /// ([`ItemError::StoredItem`] names the item and the column).
+    /// [`ItemError`] when an item lies outside the containers, shares a slot or a serial with another
+    /// one, or carries a value outside its type ([`ItemError::StoredItem`] names the item and the
+    /// column).
     pub fn from_stored(stored: &[CharacterItem], items: &ItemTable) -> Result<Self, ItemError> {
         let mut inventory = Self::new();
         for row in stored {
-            let def = items
-                .get(ItemId(row.item_id))
-                .ok_or(ItemError::UnknownItem(row.item_id))?;
+            let Some(def) = items.get(ItemId(row.item_id)) else {
+                tracing::error!(
+                    item_serial = row.serial,
+                    item_id = row.item_id,
+                    container = row.container,
+                    slot = row.slot_number,
+                    "a stored item the content does not know is kept aside; its owner plays without it"
+                );
+                continue;
+            };
             let instance = ItemInstance::from_stored(row).map_err(|error| match error {
                 ItemError::StoredValue(column) => ItemError::StoredItem {
                     serial: row.serial,

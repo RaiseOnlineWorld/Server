@@ -1121,7 +1121,7 @@ Moved out of Task 1, so that it has its own review.
 
 **Files:** modify `crates/ro-game/src/helper/`.
 
-- [ ] The official rules: on PvP maps and in Death Valley the assistant stops below 50 % HP and on damage from the other nation, and cannot start in the centre; no crafting while it runs. First the peer reads whether the client enforces them; what is the server's is built here. Tests: `assistant_stops_below_half_health_on_a_pvp_map`, `assistant_stops_when_the_other_nation_hits`, `no_craft_while_the_assistant_runs`.
+- [ ] (Built ahead in Phase 8, P9-185, `crates/ro-game/src/helper/rules.rs`, but for the Death Valley centre, open in G-P4-134.) The official rules: on PvP maps and in Death Valley the assistant stops below 50 % HP and on damage from the other nation, and cannot start in the centre; no crafting while it runs. First the peer reads whether the client enforces them; what is the server's is built here. Tests: `assistant_stops_below_half_health_on_a_pvp_map`, `assistant_stops_when_the_other_nation_hits`, `no_craft_while_the_assistant_runs`.
 - [ ] Result codes are `ECollectionRacePlusResultCode` for accept and complete: up to 14 who may take part and in which state, 15 to 20 what is missing (RE 7-25). The element of the `rewards` array comes from the SDK dump (Task 1). Kills are counted in the bucket of the party's size at the kill, by the server; that members in range share a kill is our reading (guessed). Tests: one per code we use. The asset `Dorion_Kill_Basic` (Task 2) is the model of the first scenario (G-P7-07).
 
 ---

@@ -186,13 +186,13 @@ pub(super) async fn read_gates(
     .fetch_all(&mut *conn)
     .await?;
     for r in rows {
-        // The foreign key to map_gate guarantees the actor.
-        if let Some(actor) = actors
-            .iter_mut()
-            .find(|a| a.level_path == r.level_path && a.actor_name == r.actor_name)
-        {
-            actor.destination_names.push(r.destination_name);
-        }
+        // The foreign key to map_gate guarantees the actor; a row without one is refused.
+        GateTable::add_destination(
+            &mut actors,
+            &r.level_path,
+            &r.actor_name,
+            r.destination_name,
+        )?;
     }
     let teleports: Vec<TeleportGate> = sqlx::query!(
         "SELECT gate_name, minimum_level, maximum_level, zone_id, teleport_cost \

@@ -761,6 +761,104 @@ impl ClanReply {
         }
     }
 }
+/// `message` (s2c, service `clan`). Answer to clan-tickets with action detail: one ticket's messages, the oldest first, which the window shows as a conversation (TicketInitMessages, InitWidgetMSG); the client keeps id as the ticket a reply goes to.
+/// Source: client Blueprints MMOPlayerController.ClanGenericEvent (event clan-tickets, self detail) and TicketSystemGame_C.InitWidgetMSG kismet (docs/phase-8/re-clan-tickets.md section 3) (verified).
+/// The texts of created_at and sender, and the type of a player's message, are ours (guessed, docs/phase-8/guessed-values.md); only `admin` is the client's.
+/// catalog: socketio_event `clan_tickets_detail`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanTicketsDetail {
+    /// `event`: The request this message answers. Always `clan-tickets`.
+    pub event: String,
+    /// `self`: The client's handler: the messages of one ticket. Always `detail`.
+    #[serde(rename = "self")]
+    pub route: String,
+    /// `id`: The ticket; the client keeps it (TickedID) for its next reply.
+    pub id: i64,
+    /// `results`: One object per message, the oldest first: type (`admin` for a GM's message, which the window puts on the GM's side; anything else is the player's), created_at (when, as text), message (the text), sender (who wrote it, as text).
+    pub results: Vec<::serde_json::Value>,
+}
+impl ClanTicketsDetail {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(id: i64, results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "clan-tickets".to_owned(),
+            route: "detail".to_owned(),
+            id,
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Answer to clan-tickets with action list: the account's tickets, which the window's list shows (TicketInitList, InitClanTicket).
+/// Source: client Blueprints MMOPlayerController.ClanGenericEvent (event clan-tickets, self open) and TicketSystemGame_C.InitClanTicket kismet (docs/phase-8/re-clan-tickets.md section 3) (verified).
+/// The texts of status, subject and created_at are ours (guessed, docs/phase-8/guessed-values.md): the client shows them as they come.
+/// catalog: socketio_event `clan_tickets_list`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanTicketsList {
+    /// `event`: The request this message answers. Always `clan-tickets`.
+    pub event: String,
+    /// `self`: The client's handler: the list of the tickets. Always `open`.
+    #[serde(rename = "self")]
+    pub route: String,
+    /// `results`: One object per ticket, the last changed first: id (the ticket, a number), status (its state as text), subject (what it is about, as text), created_at (when it was opened, as text).
+    pub results: Vec<::serde_json::Value>,
+}
+impl ClanTicketsList {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "clan-tickets".to_owned(),
+            route: "open".to_owned(),
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Answer to clan-tickets with action reply: the message is stored. The client asks for the ticket's messages again (TicketRefreshInfo, RefleshTicketInfo emits action detail for id).
+/// Source: client Blueprints MMOPlayerController.ClanGenericEvent (event clan-tickets, self reply) and TicketSystemGame_C.RefleshTicketInfo kismet (docs/phase-8/re-clan-tickets.md section 3) (verified).
+/// catalog: socketio_event `clan_tickets_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanTicketsReply {
+    /// `event`: The request this message answers. Always `clan-tickets`.
+    pub event: String,
+    /// `self`: The client's handler: refresh the ticket's messages. Always `reply`.
+    #[serde(rename = "self")]
+    pub route: String,
+    /// `id`: The ticket the message went to; the client reads its messages again.
+    pub id: i64,
+}
+impl ClanTicketsReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(id: i64) -> Self {
+        Self {
+            event: "clan-tickets".to_owned(),
+            route: "reply".to_owned(),
+            id,
+        }
+    }
+}
 /// `message` (s2c, service `clan`). Reply to deposit.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
 /// catalog: socketio_event `deposit_reply`
@@ -972,9 +1070,44 @@ impl GlobalServerReply {
         }
     }
 }
+/// The `character` object of `message` (s2c, service `clan`): The acting character, its 12 captured keys in the captured order (G-P6-07).
+/// catalog: socketio_event `handshake_login`, key `character`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct HandshakeLoginCharacter {
+    /// `id`: The id of the character.
+    pub id: i64,
+    /// `user_id`: The id of the account that owns the character.
+    pub user_id: i64,
+    /// `name`: The name of the character.
+    pub name: String,
+    /// `level`: The level of the character.
+    pub level: i32,
+    /// `loyalty`: The national points of the character, written as a decimal string as captured.
+    pub loyalty: String,
+    /// `loyaltymonthly`: The national points the character earned this month.
+    #[serde(rename = "loyaltymonthly")]
+    pub loyalty_monthly: i64,
+    /// `nclan_id`: The id of the clan of the character: the clan sent beside it, otherwise the value the clans' owner reports for a character without a clan.
+    #[serde(rename = "nclan_id")]
+    pub clan_id: i64,
+    /// `nation`: The nation of the character.
+    pub nation: i32,
+    /// `class`: The class of the character.
+    pub class: i32,
+    /// `race`: The race of the character.
+    pub race: i32,
+    /// `awakelevel`: The awakening level of the character.
+    #[serde(rename = "awakelevel")]
+    pub awake_level: i32,
+    /// `seek_open`: The state of the character on the party board, as in party_seek_state: 0 no entry, 1 it leads a party and looks for members, 2 it looks for a party (docs/phase-6/re-party.md). The handshake always writes the fact socketio.clan.handshake_login.seek_open (0); an entry that stands is told by party_seek_state after it.
+    pub seek_open: i64,
+    /// `is_king`: 1 for the character that is its nation's king: the king's page of the client opens by this key (Phase 7). Absent for everybody else. Not one of the 12 captured keys: no recording of a king's login shows where the official server puts it (guessed).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is_king: Option<i32>,
+}
 /// `message` (s2c, service `clan`). Pushed once after the connection: the acting character and its clan.
 /// Source: prototype docs/auxiliary-sockets.md 6.2 (captured 2026-12-06); Node social-model.js:269-279; the spike saw the client accept it without a disconnect (observed).
-/// The inner objects have 12 (character) and 43 (clan) captured keys; ro-social builds them, they are passed on as JSON.
+/// The inner objects have 12 (character) and 43 (clan) captured keys. The character is typed (HandshakeLoginCharacter, G-P6-07); ro-social builds the clan and passes it on as JSON.
 /// catalog: socketio_event `handshake_login`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct HandshakeLogin {
@@ -987,8 +1120,8 @@ pub struct HandshakeLogin {
     pub sub_type: String,
     /// `message`: Text of the message; always empty in the capture. Always ``.
     pub message: String,
-    /// `character`: The acting character: id, user_id, name, level, loyalty, loyaltymonthly, nclan_id, nation, class, race, awakelevel, seek_open.
-    pub character: ::serde_json::Value,
+    /// `character`: The acting character, its 12 captured keys in the captured order (G-P6-07).
+    pub character: HandshakeLoginCharacter,
     /// `clan`: The clan of the character; null when the character has none. Recorded keys: id, name, nation, flag, symbol (text), symbol_version, description, created_at, updated_at, dungeon_at, leader, leader_name, parent_id (0 = none), status, grade, cape_skin_id, ranking, points, requirements, application_type, min_level, min_point, max_member (30), member_slot and imax_member (31 with a Main Hall of level 1), total_member, total_bp, total_cash, total_price, total_action_point (texts), attack, shield, guild_boss, guild_status, guild_activity, is_premium, premium_type, premium_time, premium_end_at, premium_bonuses (the Clan Premium), active_buffs, passives, features {buffs, passives}.
     #[serde(default)]
     pub clan: Option<::serde_json::Value>,
@@ -1003,7 +1136,7 @@ impl HandshakeLogin {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
     /// A reply with the fixed keys set.
-    pub fn new(character: ::serde_json::Value, clan: Option<::serde_json::Value>) -> Self {
+    pub fn new(character: HandshakeLoginCharacter, clan: Option<::serde_json::Value>) -> Self {
         Self {
             kind: "success".to_owned(),
             event: "character".to_owned(),
@@ -1012,6 +1145,52 @@ impl HandshakeLogin {
             character,
             clan,
         }
+    }
+}
+/// `message` (s2c, service `clan`). The Gift of Reclamation window's list: the answer to item-failed-pool with action list.
+/// Source: client Blueprint WBP_GiftofReclamation kismet (reply keys results[] of character_name and item_id), docs/phase-9/re-k319-item-recovery-reclamation.md Q4, Q5; the reply event message, docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U15 (observed).
+/// Entry key types are ours (guessed, docs/phase-8/guessed-values.md): character_name a string, item_id a number. The window also shows a cost whose key is not known; it is not sent.
+/// catalog: socketio_event `item_failed_pool_list`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ItemFailedPoolList {
+    /// `results`: One object per item the character lost in a failed upgrade and may still reclaim, newest first: character_name (the character's name) and item_id (the item number).
+    pub results: Vec<::serde_json::Value>,
+}
+impl ItemFailedPoolList {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self { results }
+    }
+}
+/// `item-recovery` (s2c, service `clan`). The Item-recovery window's list: the answer to a list request and, refreshed, to every buy whatever its outcome (the window leaves its loading state and shows whether the entry is claimed). The client handler ItemGenericEvent fills the window with it.
+/// Source: client Blueprints MMOPlayerController.ItemGenericEvent (docs/phase-4/re-combat.md B7) and Item-recovery_C kismet (docs/phase-9/re-k319-item-recovery-reclamation.md Q2, Q3) (observed).
+/// Entry key types are ours (guessed, docs/phase-8/guessed-values.md): buy_index and buy_id as strings, the form the client sends back; buy_price, amount and itemId as numbers; is_claimed a boolean. The entry key type is left out: its meaning is not known.
+/// catalog: socketio_event `item_recovery_list`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ItemRecoveryList {
+    /// `results`: One object per kept item the window lists, newest first: buy_index (its position in this list, from 0), buy_id (the kept item's number, which a buy names), buy_price (the gold a buy costs), amount (the pieces), itemId (the item number), is_claimed (whether it was bought back already).
+    pub results: Vec<::serde_json::Value>,
+}
+impl ItemRecoveryList {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "item-recovery";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self { results }
     }
 }
 /// `message` (s2c, service `clan`). The player is in this clan from now on: the client takes it as its own.
@@ -1151,7 +1330,7 @@ impl MembersReply {
         }
     }
 }
-/// `notice-message` (s2c, service `clan`). A server notice the client shows as a banner: a GM notice (Server_GmNotice to the clan sockets of the players of the GM's instance, Server_GmNoticeGlobal and the admin API's notice to every verified clan socket).
+/// `notice-message` (s2c, service `clan`). A server notice the client shows as a banner: a GM notice (Server_GmNotice to the clan sockets of the players of the GM's instance, Server_GmNoticeGlobal and the admin API's notice to every verified clan socket), and the server's own announcement of a picked-up unique item to every verified clan socket (K308 (5), ro_game::loot::announce; this use and its text are ours, guessed: the official card of a drop, shout-iteminfo, was never captured with values), and the item-recovery window's notice of a refused buy or of one whose outcome is not certain, to the buying clan socket alone after the refreshed list (K329, ro_social::recovery; this use and its texts are ours, guessed: the window's own error form is not known).
 /// Source: official session 3 S3.2 (docs/phase-2/official-session.md): s2c clan-socket notice-message {type, message, event, position}, the top-of-screen notice the user saw; peer read of the official captures (2026-12-11): broadcast to every connected clan socket, no relevancy and no per-connection rule; keys in the order type, message, event, position; type and event the string notice, position an integer (1 the top banner; 0 seen once for another placement) (observed).
 /// catalog: socketio_event `notice_message`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
@@ -1630,7 +1809,7 @@ impl WarehouseReply {
 /// `alliance` (c2s, service `clan`). A leader asks for an ally, answers, or ends the alliance.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `alliance`
-#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct Alliance {
     /// `action`: `invite`, `accept`, `denied`, `quit` (the clan that joined) or `remove` (the clan that leads).
     pub action: String,
@@ -1666,6 +1845,47 @@ impl ::std::fmt::Debug for Alliance {
             .finish()
     }
 }
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for Alliance {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            character_id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            sender: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            accept_hash: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            parent_id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            child_id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            clan_id: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `Alliance`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            character_id: repr.character_id,
+            sender: repr.sender,
+            accept_hash: repr.accept_hash,
+            parent_id: repr.parent_id,
+            child_id: repr.child_id,
+            clan_id: repr.clan_id,
+        })
+    }
+}
 impl Alliance {
     /// The service of the event.
     pub const SERVICE: Service = Service::Clan;
@@ -1679,7 +1899,7 @@ impl Alliance {
 /// `buffs` (c2s, service `clan`). The client asks for the buffs of its clan (the payload is null), or activates one.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads; the request without a payload: prototype docs/auxiliary-sockets.md 6.2 (captured) (verified).
 /// catalog: socketio_event `buffs`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct Buffs {
     /// `action`: `active`: activates the bonus; absent when the list is asked for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1690,6 +1910,36 @@ pub struct Buffs {
     /// `self`: `buffactive` with an activation; the answer carries it back.
     #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
     pub self_marker: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for Buffs {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            action: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            buff: Option<crate::sio::StringOrNumber>,
+            #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+            self_marker: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `Buffs`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            buff: repr.buff,
+            self_marker: repr.self_marker,
+        })
+    }
 }
 impl Buffs {
     /// The service of the event.
@@ -1730,7 +1980,7 @@ impl Building {
 /// `building-upgrade` (c2s, service `clan`). A building is upgraded, or its construction stopped or its bonus repaired.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
 /// catalog: socketio_event `building_upgrade`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct BuildingUpgrade {
     /// `id`: Number of the building (1 to 15).
     #[serde(rename = "id")]
@@ -1738,6 +1988,33 @@ pub struct BuildingUpgrade {
     /// `type`: `cancel` or `repair`; absent: the next level.
     #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for BuildingUpgrade {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "id")]
+            building_id: crate::sio::StringOrNumber,
+            #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+            kind: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `BuildingUpgrade`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            building_id: repr.building_id,
+            kind: repr.kind,
+        })
+    }
 }
 impl BuildingUpgrade {
     /// The service of the event.
@@ -1804,7 +2081,7 @@ impl CharacterShortcuts {
 /// `clan-capes` (c2s, service `clan`). The client asks for the capes, or buys one.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `clan_capes`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct ClanCapes {
     /// `action`: `list` or `buy`.
     pub action: String,
@@ -1814,6 +2091,35 @@ pub struct ClanCapes {
     /// `sub_type`: `buy` with a purchase.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sub_type: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for ClanCapes {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+            cape_id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            sub_type: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ClanCapes`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            cape_id: repr.cape_id,
+            sub_type: repr.sub_type,
+        })
+    }
 }
 impl ClanCapes {
     /// The service of the event.
@@ -1828,11 +2134,35 @@ impl ClanCapes {
 /// `invite` (c2s, service `clan`). A player is invited over the menu on its character.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `clan_invite`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct ClanInvite {
     /// `id`: The player.
     #[serde(rename = "id")]
     pub character_id: crate::sio::StringOrNumber,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for ClanInvite {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "id")]
+            character_id: crate::sio::StringOrNumber,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ClanInvite`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            character_id: repr.character_id,
+        })
+    }
 }
 impl ClanInvite {
     /// The service of the event.
@@ -1896,20 +2226,63 @@ impl ClanNameChange {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `clan-tickets` (c2s, service `clan`). The support tickets of the game (RE 7-26). The keys are not known: the payload is not read, the event is logged by name and refused.
-/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (guessed).
+/// `clan-tickets` (c2s, service `clan`). The in-game ticket window (TicketSystemGame_C) of the support tickets (K301 (3), P9-224): it lists the account's tickets (action list), reads one (action detail) or sends another message to one (action reply). It cannot open a ticket: tickets are opened in the web window (docs/phase-8/support-tickets.md). The account is always the one of the socket's verified character, never a key of the client.
+/// Source: client Blueprint TicketSystemGame_C kismet: FuncBalanceEmit_ClanEmit, FuncEmit_TicketDetail_0, FuncEmit_TicketDetail (docs/phase-8/re-clan-tickets.md section 2) (verified).
 /// catalog: socketio_event `clan_tickets`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ClanTickets;
-impl<'de> ::serde::Deserialize<'de> for ClanTickets {
-    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct ClanTickets {
+    /// `action`: What the window asks: `list` (its tickets), `detail` (the messages of the ticket id) or `reply` (another message, content, to the ticket id).
+    pub action: String,
+    /// `self`: The client's handler of the answer, written back unchanged in the answer's `self`: `open` with action list, `detail` with action detail, `reply` with action reply.
+    #[serde(rename = "self")]
+    pub route: String,
+    /// `id`: With action detail or reply: the ticket (the window's TickedID, an int the client writes as a JSON number).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<crate::sio::IntegralNumber>,
+    /// `content`: With action reply: the text the player typed; the window sends no empty text. Personal data: never logged, Debug prints it redacted. The text of a ticket is personal data (docs/phase-8/support-tickets.md section 4): the generated Debug prints it redacted, and no log line carries it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content: Option<String>,
+}
+impl ::std::fmt::Debug for ClanTickets {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("ClanTickets")
+            .field("action", &self.action)
+            .field("route", &self.route)
+            .field("id", &self.id)
+            .field("content", &"<redacted>")
+            .finish()
     }
 }
-impl ::serde::Serialize for ClanTickets {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for ClanTickets {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(rename = "self")]
+            route: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            id: Option<crate::sio::IntegralNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            content: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ClanTickets`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            route: repr.route,
+            id: repr.id,
+            content: repr.content,
+        })
     }
 }
 impl ClanTickets {
@@ -1926,7 +2299,7 @@ impl ClanTickets {
 /// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes (verified).
 /// Closes G-P6-05. The TCP clan_create {new_clan_name, motd} is older and never sent by the window.
 /// catalog: socketio_event `create_clan`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct CreateClan {
     /// `name`: Name of the clan, 3 to 21 letters.
     #[serde(rename = "name")]
@@ -1944,6 +2317,42 @@ pub struct CreateClan {
     #[serde(rename = "min_level")]
     pub minimum_level: crate::sio::StringOrNumber,
 }
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for CreateClan {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "name")]
+            clan_name: String,
+            symbol: crate::sio::StringOrNumber,
+            description: String,
+            application_type: crate::sio::StringOrNumber,
+            #[serde(rename = "min_point")]
+            minimum_points: crate::sio::StringOrNumber,
+            #[serde(rename = "min_level")]
+            minimum_level: crate::sio::StringOrNumber,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `CreateClan`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            clan_name: repr.clan_name,
+            symbol: repr.symbol,
+            description: repr.description,
+            application_type: repr.application_type,
+            minimum_points: repr.minimum_points,
+            minimum_level: repr.minimum_level,
+        })
+    }
+}
 impl CreateClan {
     /// The service of the event.
     pub const SERVICE: Service = Service::Clan;
@@ -1957,7 +2366,7 @@ impl CreateClan {
 /// `deposit` (c2s, service `clan`). A member gives something to the clan; there is no way back.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
 /// catalog: socketio_event `deposit`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct Deposit {
     /// `type`: What is given: `GOLD`, `BP`, `CASH`, `ACP` (action points), or `ITEM` for a building material.
     #[serde(rename = "type")]
@@ -1967,6 +2376,35 @@ pub struct Deposit {
     pub value: Option<crate::sio::StringOrNumber>,
     /// `quantity`: How much.
     pub quantity: crate::sio::StringOrNumber,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for Deposit {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "type")]
+            kind: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            value: Option<crate::sio::StringOrNumber>,
+            quantity: crate::sio::StringOrNumber,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `Deposit`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            kind: repr.kind,
+            value: repr.value,
+            quantity: repr.quantity,
+        })
+    }
 }
 impl Deposit {
     /// The service of the event.
@@ -1981,7 +2419,7 @@ impl Deposit {
 /// `friends` (c2s, service `clan`). The friend list: read it, ask a player, accept an invitation, remove a friend.
 /// Source: client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys KarakterMenusuUI, Clan_ToolTip and dialog write; list and invite also in recorded clan sockets of the official client (shapes only) (verified).
 /// catalog: socketio_event `friends_request`
-#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct FriendsRequest {
     /// `action`: `list`, `invite`, `accept` or `delete`.
     pub action: String,
@@ -2005,6 +2443,38 @@ impl ::std::fmt::Debug for FriendsRequest {
             .finish()
     }
 }
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for FriendsRequest {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
+            player_name: Option<String>,
+            #[serde(rename = "hash", default, skip_serializing_if = "Option::is_none")]
+            invitation: Option<String>,
+            #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+            entry_id: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `FriendsRequest`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            player_name: repr.player_name,
+            invitation: repr.invitation,
+            entry_id: repr.entry_id,
+        })
+    }
+}
 impl FriendsRequest {
     /// The service of the event.
     pub const SERVICE: Service = Service::Clan;
@@ -2018,11 +2488,35 @@ impl FriendsRequest {
 /// `get-building-levels` (c2s, service `clan`). The client asks what the levels of a building give.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
 /// catalog: socketio_event `get_building_levels`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct GetBuildingLevels {
     /// `id`: Number of the building (1 to 15).
     #[serde(rename = "id")]
     pub building_id: crate::sio::StringOrNumber,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for GetBuildingLevels {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "id")]
+            building_id: crate::sio::StringOrNumber,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `GetBuildingLevels`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            building_id: repr.building_id,
+        })
+    }
 }
 impl GetBuildingLevels {
     /// The service of the event.
@@ -2037,7 +2531,7 @@ impl GetBuildingLevels {
 /// `get-clan` (c2s, service `clan`). The client asks for one clan with its members.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `get_clan`
-#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct GetClan {
     /// `id`: Number of the clan.
     #[serde(rename = "id")]
@@ -2054,6 +2548,33 @@ impl ::std::fmt::Debug for GetClan {
             .finish()
     }
 }
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for GetClan {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "id")]
+            clan_id: crate::sio::StringOrNumber,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            hash: Option<::serde_json::Value>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `GetClan`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            clan_id: repr.clan_id,
+            hash: repr.hash,
+        })
+    }
+}
 impl GetClan {
     /// The service of the event.
     pub const SERVICE: Service = Service::Clan;
@@ -2067,11 +2588,33 @@ impl GetClan {
 /// `get-clan-balances` (c2s, service `clan`). The client asks for the balances of its clan.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
 /// catalog: socketio_event `get_clan_balances`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct GetClanBalances {
     /// `type`: `building`: for the window of the buildings, `donate`: for the donation window, `all`: with the materials; absent: the donation window refreshes.
     #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for GetClanBalances {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+            kind: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `GetClanBalances`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self { kind: repr.kind })
+    }
 }
 impl GetClanBalances {
     /// The service of the event.
@@ -2086,7 +2629,7 @@ impl GetClanBalances {
 /// `get-clans` (c2s, service `clan`). The client asks for a list of clans.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `get_clans`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct GetClans {
     /// `type`: `ranking`, `alliance_parent` or `alliance_child`; absent for a search.
     #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
@@ -2103,6 +2646,42 @@ pub struct GetClans {
     /// `min_point`: Battle points of the clan's join rule.
     #[serde(rename = "min_point", default, skip_serializing_if = "Option::is_none")]
     pub minimum_points: Option<crate::sio::StringOrNumber>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for GetClans {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+            kind: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            search: Option<String>,
+            #[serde(rename = "min_grade", default, skip_serializing_if = "Option::is_none")]
+            minimum_grade: Option<crate::sio::StringOrNumber>,
+            #[serde(rename = "min_level", default, skip_serializing_if = "Option::is_none")]
+            minimum_level: Option<crate::sio::StringOrNumber>,
+            #[serde(rename = "min_point", default, skip_serializing_if = "Option::is_none")]
+            minimum_points: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `GetClans`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            kind: repr.kind,
+            search: repr.search,
+            minimum_grade: repr.minimum_grade,
+            minimum_level: repr.minimum_level,
+            minimum_points: repr.minimum_points,
+        })
+    }
 }
 impl GetClans {
     /// The service of the event.
@@ -2143,7 +2722,7 @@ impl GetMembers {
 /// `get-requests` (c2s, service `clan`). The client asks for the own applications, for those to its clan, or takes one of its own back.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `get_requests`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct GetRequests {
     /// `sender`: `me`: the own ones.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2163,6 +2742,45 @@ pub struct GetRequests {
     /// `id`: The application that is taken back: the id of its entry.
     #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
     pub clan_id: Option<crate::sio::StringOrNumber>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for GetRequests {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            sender: Option<String>,
+            #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+            self_marker: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            page: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            limit: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            action: Option<String>,
+            #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+            clan_id: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `GetRequests`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            sender: repr.sender,
+            self_marker: repr.self_marker,
+            page: repr.page,
+            limit: repr.limit,
+            action: repr.action,
+            clan_id: repr.clan_id,
+        })
+    }
 }
 impl GetRequests {
     /// The service of the event.
@@ -2203,7 +2821,7 @@ impl GetServer {
 /// `get-warehouse` (c2s, service `clan`). The client asks for the building materials of its clan.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
 /// catalog: socketio_event `get_warehouse`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct GetWarehouse {
     /// `action`: Absent or `list`: the materials; `speed`: the speed-ups; `delete`: destroys an entry.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2211,6 +2829,33 @@ pub struct GetWarehouse {
     /// `id`: The entry that is destroyed.
     #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
     pub entry_id: Option<crate::sio::StringOrNumber>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for GetWarehouse {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            action: Option<String>,
+            #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+            entry_id: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `GetWarehouse`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            entry_id: repr.entry_id,
+        })
+    }
 }
 impl GetWarehouse {
     /// The service of the event.
@@ -2274,20 +2919,45 @@ impl GuildBossControl {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `item-failed-pool` (c2s, service `clan`). A list of items; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
-/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (guessed).
+/// `item-failed-pool` (c2s, service `clan`). The Gift of Reclamation window (WBP_GiftofReclamation) asks for the items its character lost in failed upgrades (action list). The server compares character_name with the socket's verified character; another action is refused with a logged reason (K319).
+/// Source: client Blueprint WBP_GiftofReclamation bytecode and the development server's wire log of 2026-12-25 (docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U15; docs/phase-9/re-k319-item-recovery-reclamation.md Q4, Q5: the window emits list only) (observed).
 /// catalog: socketio_event `item_failed_pool`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ItemFailedPool;
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct ItemFailedPool {
+    /// `action`: What the window asks: list (observed, the only value the window emits) lists the pool.
+    pub action: String,
+    /// `character_name`: The name of the character whose pool is asked for, as the client writes it; never trusted, compared with the socket's verified character.
+    pub character_name: String,
+    /// `item_id`: not read by the server (the list needs none; the window emits no reclaim (RE K319 Q5), so the server never reads it).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item_id: Option<::serde_json::Value>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
 impl<'de> ::serde::Deserialize<'de> for ItemFailedPool {
     fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
-    }
-}
-impl ::serde::Serialize for ItemFailedPool {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            character_name: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            item_id: Option<::serde_json::Value>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ItemFailedPool`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            character_name: repr.character_name,
+            item_id: repr.item_id,
+        })
     }
 }
 impl ItemFailedPool {
@@ -2300,10 +2970,65 @@ impl ItemFailedPool {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
+/// `item-recovery` (c2s, service `clan`). The Item-recovery window asks for its list (no action) or buys back one entry (action buy). The character is always the socket's verified one; a buy is checked against the list the window would show now (K319).
+/// Source: client Blueprint Item-recovery_C kismet (FuncReocveryEmit: no action; FuncItemRecoveryEmit: SetStringField action, buy_id, buy_index), docs/phase-9/re-k319-item-recovery-reclamation.md Q1, Q2 (observed).
+/// catalog: socketio_event `item_recovery`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct ItemRecovery {
+    /// `action`: Absent: the window asks for its list; buy: it buys back the entry buy_id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    /// `buy_id`: With action buy: the entry bought back, the buy_id of the list's entry (the number of the kept item's row).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub buy_id: Option<crate::sio::StringOrNumber>,
+    /// `buy_index`: With action buy: the entry's position in the list the window shows, the buy_index of the list's entry; a position that no longer holds that entry is refused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub buy_index: Option<crate::sio::StringOrNumber>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for ItemRecovery {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            action: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            buy_id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            buy_index: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ItemRecovery`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            buy_id: repr.buy_id,
+            buy_index: repr.buy_index,
+        })
+    }
+}
+impl ItemRecovery {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "item-recovery";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
 /// `join-clan` (c2s, service `clan`). A character asks to join a clan, answers an application, or accepts an invitation.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `join_clan`
-#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct JoinClan {
     /// `id`: The clan it asks.
     #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
@@ -2326,6 +3051,39 @@ impl ::std::fmt::Debug for JoinClan {
             .field("kind", &self.kind)
             .field("hash", &"<redacted>")
             .finish()
+    }
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for JoinClan {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+            clan_id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            request_id: Option<crate::sio::StringOrNumber>,
+            #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+            kind: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            hash: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `JoinClan`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            clan_id: repr.clan_id,
+            request_id: repr.request_id,
+            kind: repr.kind,
+            hash: repr.hash,
+        })
     }
 }
 impl JoinClan {
@@ -2393,10 +3151,33 @@ impl Lucky {
 /// `nation-change` (c2s, service `clan`). The client asks for the price of a change of the faction.
 /// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes (verified).
 /// catalog: socketio_event `nation_change`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct NationChange {
     /// `action`: `price`.
     pub action: String,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for NationChange {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `NationChange`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+        })
+    }
 }
 impl NationChange {
     /// The service of the event.
@@ -2411,7 +3192,7 @@ impl NationChange {
 /// `party-seek` (c2s, service `clan`). The party board: read it, enter it or leave it.
 /// Source: client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty writes (verified).
 /// catalog: socketio_event `party_seek`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct PartySeek {
     /// `action`: `list`, `new` or `delete`; `my_list` and `update` come only from a test panel for game masters.
     pub action: String,
@@ -2449,6 +3230,62 @@ pub struct PartySeek {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub current: Option<String>,
 }
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for PartySeek {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            page: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            search: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            zone: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            min_level: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            max_level: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            title: Option<String>,
+            #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+            kind: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            jobs: Option<::serde_json::Value>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            role: Option<::serde_json::Value>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            zone_id: Option<::serde_json::Value>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            current: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `PartySeek`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            page: repr.page,
+            search: repr.search,
+            zone: repr.zone,
+            min_level: repr.min_level,
+            max_level: repr.max_level,
+            title: repr.title,
+            kind: repr.kind,
+            jobs: repr.jobs,
+            role: repr.role,
+            zone_id: repr.zone_id,
+            current: repr.current,
+        })
+    }
+}
 impl PartySeek {
     /// The service of the event.
     pub const SERVICE: Service = Service::Clan;
@@ -2462,7 +3299,7 @@ impl PartySeek {
 /// `quit-clan` (c2s, service `clan`). The character leaves its clan (an empty object), or the leader removes a member.
 /// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (verified).
 /// catalog: socketio_event `quit_clan`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct QuitClan {
     /// `type`: `kick`: the named member is removed; absent: the sender leaves.
     #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
@@ -2470,6 +3307,33 @@ pub struct QuitClan {
     /// `character_id`: Character id of the member that is removed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub character_id: Option<crate::sio::StringOrNumber>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for QuitClan {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+            kind: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            character_id: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `QuitClan`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            kind: repr.kind,
+            character_id: repr.character_id,
+        })
+    }
 }
 impl QuitClan {
     /// The service of the event.
@@ -2510,7 +3374,7 @@ impl Spin {
 /// `store` (c2s, service `clan`). The clan shop and its history: goods (`type` `shop`), a purchase (`action` `buy`), the donations (`action` `history`).
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
 /// catalog: socketio_event `store`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct Store {
     /// `action`: `history`, `buy` or `use`; absent when the goods are asked for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2537,6 +3401,51 @@ pub struct Store {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub building_id: Option<crate::sio::StringOrNumber>,
 }
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for Store {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            action: Option<String>,
+            #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+            kind: Option<String>,
+            #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
+            purchase: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            page: Option<crate::sio::StringOrNumber>,
+            #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+            entry_id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            quantity: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            resource_id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            building_id: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `Store`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            kind: repr.kind,
+            purchase: repr.purchase,
+            page: repr.page,
+            entry_id: repr.entry_id,
+            quantity: repr.quantity,
+            resource_id: repr.resource_id,
+            building_id: repr.building_id,
+        })
+    }
+}
 impl Store {
     /// The service of the event.
     pub const SERVICE: Service = Service::Clan;
@@ -2550,7 +3459,7 @@ impl Store {
 /// `teleport-event` (c2s, service `clan`). The gate asks for the zones of the shared PvP server (the client calls it the global server), or the player chose one.
 /// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
 /// catalog: socketio_event `teleport_event`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct TeleportEvent {
     /// `action`: `servers`: the list. `teleport`: the player goes to the entry `port`.
     pub action: String,
@@ -2560,6 +3469,35 @@ pub struct TeleportEvent {
     /// `port`: `ZonePort` of the chosen entry.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub port: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for TeleportEvent {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+            self_marker: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            port: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `TeleportEvent`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            self_marker: repr.self_marker,
+            port: repr.port,
+        })
+    }
 }
 impl TeleportEvent {
     /// The service of the event.
@@ -2574,7 +3512,7 @@ impl TeleportEvent {
 /// `update-clan` (c2s, service `clan`). The leader changes what the clan says about itself and asks for.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `update_clan`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct UpdateClan {
     /// `application_type`: The join rule.
     pub application_type: crate::sio::StringOrNumber,
@@ -2590,6 +3528,40 @@ pub struct UpdateClan {
     /// `description`: What the clan says about itself.
     pub description: String,
 }
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for UpdateClan {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            application_type: crate::sio::StringOrNumber,
+            #[serde(rename = "min_level")]
+            minimum_level: crate::sio::StringOrNumber,
+            #[serde(rename = "min_point")]
+            minimum_points: crate::sio::StringOrNumber,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            requirements: Option<String>,
+            description: String,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `UpdateClan`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            application_type: repr.application_type,
+            minimum_level: repr.minimum_level,
+            minimum_points: repr.minimum_points,
+            requirements: repr.requirements,
+            description: repr.description,
+        })
+    }
+}
 impl UpdateClan {
     /// The service of the event.
     pub const SERVICE: Service = Service::Clan;
@@ -2603,12 +3575,37 @@ impl UpdateClan {
 /// `update-member` (c2s, service `clan`). The leader changes the rank of a member.
 /// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (verified).
 /// catalog: socketio_event `update_member`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct UpdateMember {
     /// `character_id`: Character id of the member.
     pub character_id: crate::sio::StringOrNumber,
     /// `role`: The new rank as the socket counts it: 50 leader, 5 assistant, 0 member.
     pub role: crate::sio::StringOrNumber,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for UpdateMember {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            character_id: crate::sio::StringOrNumber,
+            role: crate::sio::StringOrNumber,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `UpdateMember`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            character_id: repr.character_id,
+            role: repr.role,
+        })
+    }
 }
 impl UpdateMember {
     /// The service of the event.
@@ -2722,7 +3719,7 @@ impl PazarMessageReply {
 /// Source: Phase 2 Task 15: our development wire log logs/wire.log.2026-12-10 lines 149-160 (Phase 2 Task 36 live probe; the user labelled each message with its channel); peer live net-cache and Blueprint read (Phase 2 RE Task 8 "CORRECTED", .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md); official capture captures/social-records-20261206 (shapes only; R-08, docs/phase-2/re/R-08-09-chat.md); docs/phase-0/socketio-spike.md; prototype docs/auxiliary-sockets.md 6.1 (verified).
 /// G-P2-13 root cause: the client writes MessageType as a JSON float (1.0); the strict i32 of Phase 1 refused every line (logs/ro-server.log.2026-12-09 'payload rejected class=Data'). The values are the client's EMessageType enum (catalog enum EMessageType); the prototype's earlier 1 whisper / 2 general / 5 clan / 8 party was a guess and is replaced. K126: Phase 2 delivers Say (1, to the players in range), Yell (2, to the same zone instance), Global (8, to the whole server) and Whisper (6, to the target); Party (4), Guild (5) and Alliance (12) are decoded and logged and wait for Phase 6.
 /// catalog: socketio_event `chat_message`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct ChatMessage {
     /// `IRP`: Recipient character ids, as decimal strings, of Say (1) and Yell (2): the players in the client's view the line goes to, the sender included (official session 3: length 1-2). Absent for Whisper (6, which gives its target's player id in RMP) and for the membership-routed types (Party, Guild, Global, Alliance).
     #[serde(rename = "IRP", default, skip_serializing_if = "Vec::is_empty")]
@@ -2736,6 +3733,39 @@ pub struct ChatMessage {
     /// `MessageType`: The chat type: a value of the client's EMessageType enum (catalog enum EMessageType), written as a JSON float (1.0).
     #[serde(rename = "MessageType")]
     pub message_type: crate::sio::IntegralNumber,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for ChatMessage {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "IRP", default, skip_serializing_if = "Vec::is_empty")]
+            irp: Vec<String>,
+            #[serde(rename = "RMP", default, skip_serializing_if = "Option::is_none")]
+            rmp: Option<String>,
+            #[serde(rename = "Message")]
+            message: String,
+            #[serde(rename = "MessageType")]
+            message_type: crate::sio::IntegralNumber,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ChatMessage`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            irp: repr.irp,
+            rmp: repr.rmp,
+            message: repr.message,
+            message_type: repr.message_type,
+        })
+    }
 }
 impl ChatMessage {
     /// The service of the event.
@@ -2768,7 +3798,7 @@ impl ChatMessage {
 /// `ClientRegistration` (c2s, service `chat_auction`). The client announces the clan and the zone it is in. The server sends no reply.
 /// Source: docs/phase-0/socketio-spike.md (shape {clanID: string, zoneID: string} from a real client run); prototype docs/auxiliary-sockets.md 6.1; Phase 2 Task 15: official capture captures/social-records-20261206 (shapes only; R-08, docs/phase-2/re/R-08-09-chat.md) (2 of 2 with string clanID and zoneID); our development wire log logs/wire.log.2026-12-10 (len 31) (verified).
 /// catalog: socketio_event `client_registration`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct ClientRegistration {
     /// `clanID`: Id of the clan of the sending character; the server joins the clan channel with it.
     #[serde(rename = "clanID")]
@@ -2776,6 +3806,33 @@ pub struct ClientRegistration {
     /// `zoneID`: Id of the zone the sending character is in.
     #[serde(rename = "zoneID")]
     pub zone_id: crate::sio::StringOrNumber,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for ClientRegistration {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "clanID")]
+            clan_id: crate::sio::StringOrNumber,
+            #[serde(rename = "zoneID")]
+            zone_id: crate::sio::StringOrNumber,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ClientRegistration`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            clan_id: repr.clan_id,
+            zone_id: repr.zone_id,
+        })
+    }
 }
 impl ClientRegistration {
     /// The service of the event.
@@ -2791,7 +3848,7 @@ impl ClientRegistration {
 /// Source: docs/phase-0/socketio-spike.md (shape {character_id, session_key, hash}, all strings); prototype docs/auxiliary-sockets.md 6.3 (observed).
 /// The server binds the socket to the session of `session_key`.
 /// catalog: socketio_event `pazar_items`
-#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct PazarItems {
     /// `character_id`: Id of the character that owns the socket.
     pub character_id: crate::sio::StringOrNumber,
@@ -2810,6 +3867,34 @@ impl ::std::fmt::Debug for PazarItems {
             .finish()
     }
 }
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for PazarItems {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            character_id: crate::sio::StringOrNumber,
+            session_key: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            hash: Option<::serde_json::Value>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `PazarItems`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            character_id: repr.character_id,
+            session_key: repr.session_key,
+            hash: repr.hash,
+        })
+    }
+}
 impl PazarItems {
     /// The service of the event.
     pub const SERVICE: Service = Service::ChatAuction;
@@ -2823,7 +3908,7 @@ impl PazarItems {
 /// `pazarMessage` (c2s, service `chat_auction`). The client asks for a list of the marketplace window or closes it. Three shapes were seen: MessageType alone; with PazarType and ZoneId; with PazarType, RightClickedPlayerId and ZoneId.
 /// Source: docs/phase-0/socketio-spike.md (three shapes, all numbers); prototype docs/auxiliary-sockets.md 6.3 (observed).
 /// catalog: socketio_event `pazar_message`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct PazarMessage {
     /// `MessageType`: What the client wants to do with the pazar list.
     #[serde(rename = "MessageType")]
@@ -2841,6 +3926,43 @@ pub struct PazarMessage {
     /// `ZoneId`: Id of the zone the sending character is in.
     #[serde(rename = "ZoneId", default, skip_serializing_if = "Option::is_none")]
     pub zone_id: Option<crate::sio::StringOrNumber>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for PazarMessage {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "MessageType")]
+            message_type: i32,
+            #[serde(rename = "PazarType", default, skip_serializing_if = "Option::is_none")]
+            pazar_type: Option<i32>,
+            #[serde(
+                rename = "RightClickedPlayerId",
+                default,
+                skip_serializing_if = "Option::is_none"
+            )]
+            right_clicked_player_id: Option<crate::sio::StringOrNumber>,
+            #[serde(rename = "ZoneId", default, skip_serializing_if = "Option::is_none")]
+            zone_id: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `PazarMessage`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            message_type: repr.message_type,
+            pazar_type: repr.pazar_type,
+            right_clicked_player_id: repr.right_clicked_player_id,
+            zone_id: repr.zone_id,
+        })
+    }
 }
 impl PazarMessage {
     /// The service of the event.
@@ -2865,7 +3987,7 @@ impl PazarMessage {
 /// `hcr@es2` (c2s, service `chat_auction`). A search in the marketplace window; it is answered like a list.
 /// Source: client bytecode: AuctionHouse.PazarCrypto, called by NodeServerSearch (docs/phase-6/re-market.md) (verified).
 /// catalog: socketio_event `pazar_search`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct PazarSearch {
     /// `PazarType`: The list that is searched, as in pazarMessage.
     #[serde(rename = "PazarType")]
@@ -2876,6 +3998,36 @@ pub struct PazarSearch {
     /// `IsSearchFullName`: The text is the whole name, not a part of it.
     #[serde(rename = "IsSearchFullName")]
     pub is_search_full_name: bool,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for PazarSearch {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "PazarType")]
+            pazar_type: i32,
+            #[serde(rename = "ItemName")]
+            item_name: String,
+            #[serde(rename = "IsSearchFullName")]
+            is_search_full_name: bool,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `PazarSearch`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            pazar_type: repr.pazar_type,
+            item_name: repr.item_name,
+            is_search_full_name: repr.is_search_full_name,
+        })
+    }
 }
 impl PazarSearch {
     /// The service of the event.
@@ -2890,11 +4042,35 @@ impl PazarSearch {
 /// `pmBlock` (c2s, service `chat_auction`). The client sets whether whispers to its character are blocked. The server sends no reply.
 /// Source: Phase 2 Task 15: official capture captures/social-records-20261206 (shapes only; R-08, docs/phase-2/re/R-08-09-chat.md) (2 of {action: unblock} and 2 of {} at login); our development wire log logs/wire.log.2026-12-10 (len 2: {}); R-08 (observed).
 /// catalog: socketio_event `pm_block`
-#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct PmBlock {
     /// `action`: What the client asks for: `unblock` lifts the whisper block (captured at login); `{}` is sent right after it at login. The whisper block list is the client's own (peer static RE, official session S3.8): the event only notifies, the server keeps the last one of the character as sent and enforces nothing. The server keeps it in memory per character, across reconnects and later logins while the server runs; nothing reads it back (no s2c exists). Keeping it across a server restart is not evidenced as needed: the client keeps its own list.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub action: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for PmBlock {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            action: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `PmBlock`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+        })
+    }
 }
 impl PmBlock {
     /// The service of the event.
@@ -3247,7 +4423,7 @@ impl LuckyDrawSession {
 /// Source: client binary string (event name); Node luckydraw-socket-server.js:86-93 (payload and binding) (guessed).
 /// The server binds the socket to the session of `session_key`.
 /// catalog: socketio_event `sub_event_auth`
-#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct SubEventAuth {
     /// `sessionKey`: Session key of the login session of the client. Secret: never logged, Debug prints it redacted.
     #[serde(rename = "sessionKey")]
@@ -3258,6 +4434,30 @@ impl ::std::fmt::Debug for SubEventAuth {
         f.debug_struct("SubEventAuth")
             .field("session_key", &"<redacted>")
             .finish()
+    }
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for SubEventAuth {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "sessionKey")]
+            session_key: String,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `SubEventAuth`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            session_key: repr.session_key,
+        })
     }
 }
 impl SubEventAuth {
@@ -3359,6 +4559,24 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "clan_tickets_detail",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_tickets_list",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_tickets_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "deposit_reply",
         event: "message",
     },
@@ -3397,6 +4615,18 @@ pub const EVENTS: &[EventInfo] = &[
         direction: EventDirection::S2C,
         name: "handshake_login",
         event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "item_failed_pool_list",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "item_recovery_list",
+        event: "item-recovery",
     },
     EventInfo {
         service: Service::Clan,
@@ -3649,6 +4879,12 @@ pub const EVENTS: &[EventInfo] = &[
         direction: EventDirection::C2S,
         name: "item_failed_pool",
         event: "item-failed-pool",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "item_recovery",
+        event: "item-recovery",
     },
     EventInfo {
         service: Service::Clan,

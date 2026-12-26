@@ -96,7 +96,7 @@ fn judge(speed: &EffectiveSpeed, next: Vec3, elapsed: Duration) -> MoveVerdict {
         history: &history,
         last_state_at: start,
     };
-    check_move(basis, next, start + elapsed, speed, &CFG, &AlwaysWalkable)
+    check_move(basis, next, start + elapsed, speed, &CFG)
 }
 
 fn is_accept(v: &MoveVerdict) -> bool {
@@ -336,12 +336,16 @@ fn instance_config() -> InstanceConfig {
 
 /// The instance's dependencies; its periodic saves land in `persist` (no writer: the speed tests
 /// do not read them).
-fn instance_deps(clock: Arc<dyn Clock>, persist: PersistHandle) -> InstanceDeps {
+fn instance_deps(
+    clock: Arc<dyn Clock>,
+    persist: PersistHandle,
+    nav: Arc<dyn NavValidator>,
+) -> InstanceDeps {
     let (closed, _) = mpsc::channel(1);
     InstanceDeps {
         config: instance_config(),
         clock,
-        nav: Arc::new(AlwaysWalkable),
+        nav,
         systems: Vec::new(),
         world: WorldNotifier::new(closed),
         session: TcpSessionDeps {
@@ -357,6 +361,7 @@ fn instance_deps(clock: Arc<dyn Clock>, persist: PersistHandle) -> InstanceDeps 
             wire: ro_protocol::wire_dump::WireDump::off(),
             transfers: std::sync::Arc::new(ro_game::world::NoTransfers),
             server_zone: ro_game::server_zone::ServerZone::default(),
+            server: ro_game::server_number::ServerNumber::DEVELOPMENT,
         },
         persist,
         save_interval: Duration::from_secs(PersistConfig::default().save_interval_s.get()),
@@ -402,6 +407,11 @@ struct Hand {
 
 impl Hand {
     fn new() -> Self {
+        Self::with_nav(Arc::new(AlwaysWalkable))
+    }
+
+    /// [`Hand::new`] over the navigation `nav`.
+    fn with_nav(nav: Arc<dyn NavValidator>) -> Self {
         let clock = Arc::new(ManualClock::new(1_765_000_000_000));
         let recorder = PrometheusBuilder::new().build_recorder();
         let metrics = recorder.handle();
@@ -415,7 +425,7 @@ impl Hand {
                     zone: ZoneId(common::DORION),
                     channel: 1,
                 },
-                instance_deps(clock.clone() as Arc<dyn Clock>, persist),
+                instance_deps(clock.clone() as Arc<dyn Clock>, persist, nav),
                 rx,
             );
             (instance, saves)
@@ -472,6 +482,17 @@ impl Hand {
         self.instance.player(id).unwrap().player.snapshot().position
     }
 
+    /// The value of the counter `name` without labels; 0 before it is written.
+    fn counter(&self, name: &str) -> f64 {
+        let series = format!("{name} ");
+        self.metrics
+            .render()
+            .lines()
+            .find(|l| l.starts_with(&series))
+            .and_then(|l| l.rsplit(' ').next())
+            .map_or(0.0, |v| v.parse().unwrap())
+    }
+
     fn violations(&self, kind: &str) -> f64 {
         let label = format!("kind=\"{kind}\"");
         self.metrics
@@ -497,7 +518,8 @@ fn spawned() -> (Hand, ro_game::unit::PlayerId) {
 
 /// A jump of 100 m one tick after the entry is refused: the position stays, a `SpeedExceeded`
 /// violation is counted and logged in one line with the distance, the interval and the limit. A
-/// client that keeps sending refused states within the second is counted, not logged again.
+/// client that keeps sending refused states within the period (one minute, G-P8-34) is counted, not
+/// logged again.
 #[test]
 fn teleport_jump_is_rejected_and_logged() {
     let (mut hand, id) = spawned();
@@ -530,7 +552,7 @@ fn teleport_jump_is_rejected_and_logged() {
     assert!(line.contains("limit_cm=562.5"), "{line}");
     assert!(line.contains("speed_cm_per_s=450"), "{line}");
 
-    // A second later the next refusal is logged again.
+    // A second later the next refusal is counted, not logged: the period goes on.
     hand.clock.advance(ONE_SECOND);
     hand.send(smoothsync(east(10_002.0), 1.066));
     let later = Captured::default();
@@ -542,9 +564,9 @@ fn teleport_jump_is_rejected_and_logged() {
     let text = later.text();
     assert_eq!(
         text.lines()
-            .filter(|l| l.contains("WARN") && l.contains("move refused"))
+            .filter(|l| l.contains("move refused") || l.contains("violations repeated"))
             .count(),
-        1,
+        0,
         "{text}"
     );
 }
@@ -908,10 +930,11 @@ impl io::Write for Captured {
     }
 }
 
-/// The nav interface is consulted: a position it refuses is rejected whatever the speed (K18:
-/// production accepts every position until the navmesh exists).
+/// Phase 8 Task 18: players are only observed. A move to a position the navigation refuses is
+/// accepted whatever it is, counted in `ro_moves_off_navmesh_total` and noted in one `info` line for
+/// the period (G-P8-34's minute); it is no violation, so no rule sees it.
 #[test]
-fn a_position_the_navigation_refuses_is_rejected() {
+fn a_move_off_the_navmesh_is_counted_and_never_refused() {
     struct Wall;
     impl NavValidator for Wall {
         fn is_walkable(&self, _pos: Vec3) -> bool {
@@ -921,18 +944,38 @@ fn a_position_the_navigation_refuses_is_rejected() {
             false
         }
     }
-    let speed = unit().effective_speed();
-    let start = Instant::now();
-    let anchor = anchor(start);
-    let history = history(anchor, speed.cm_per_s);
-    let basis = MoveBasis {
-        anchor: &anchor,
-        history: &history,
-        last_state_at: start,
+    let moves = |hand: &mut Hand| {
+        hand.clock.advance(ONE_SECOND);
+        hand.send(smoothsync(east(100.0), 1.0));
+        hand.tick();
+        hand.clock.advance(ONE_TICK);
+        hand.send(smoothsync(east(110.0), 1.033));
+        hand.tick();
     };
-    let verdict = check_move(basis, east(1.0), start + ONE_SECOND, &speed, &CFG, &Wall);
-    assert!(
-        matches!(&verdict, MoveVerdict::Reject(v, _) if v.kind == ViolationKind::InvalidPosition),
-        "{verdict:?}"
-    );
+
+    // Vacuum guard: over the same moves a level that accepts every position counts nothing.
+    let (mut plain, plain_id) = spawned();
+    moves(&mut plain);
+    assert_eq!(plain.position(plain_id), east(110.0));
+    assert_eq!(plain.counter("ro_moves_off_navmesh_total"), 0.0);
+
+    let mut hand = Hand::with_nav(Arc::new(Wall));
+    let id = hand.add(common::player(&common::warrior_row(), 1));
+    let logs = Captured::default();
+    {
+        let _guard = logs.install();
+        moves(&mut hand);
+    }
+    assert_eq!(hand.position(id), east(110.0), "never refused");
+    assert_eq!(hand.violations("invalid_position"), 0.0);
+    assert_eq!(hand.counter("ro_moves_off_navmesh_total"), 2.0);
+    let text = logs.text();
+    let lines: Vec<_> = text
+        .lines()
+        .filter(|l| l.contains("move off the navmesh"))
+        .collect();
+    assert_eq!(lines.len(), 1, "one line for the period: {text}");
+    assert!(lines[0].contains("INFO"), "{}", lines[0]);
+    assert!(lines[0].contains("character_id=170647"), "{}", lines[0]);
+    assert!(lines[0].contains("x=-103510"), "{}", lines[0]);
 }

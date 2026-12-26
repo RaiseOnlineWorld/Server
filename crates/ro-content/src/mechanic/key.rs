@@ -254,10 +254,6 @@ pub enum MechanicKey {
     /// The least character level of a job change (K208 (1), Phase 4 Task 34; `guessed`: every class of
     /// `content.class_start` is open to a new character, so 1).
     JobChangeMinimumLevel,
-    /// The server number whose crafting recipe list this server offers, as the client's crafting window
-    /// maps it: 0 Default, 1 AArvad, 2 Tournament, 3 test server, 4 to 7 Galantis (K65 27-A;
-    /// `verified` for a server the client knows as number 1).
-    CraftingRecipeListServer,
     /// How long an account waits between two switches of its active premium (Phase 4 Task 14; `guessed`).
     PremiumSwitchCooldownMs,
     /// The gold for 100 battle points (K220 (1), Phase 4 Task 34; `guessed` for the PC edition, as the
@@ -286,7 +282,7 @@ pub enum MechanicKey {
 
 impl MechanicKey {
     /// Every key, in declaration order: the set the table must hold.
-    pub const ALL: [Self; 116] = [
+    pub const ALL: [Self; 115] = [
         Self::CombatRecentDamageWindowMs,
         Self::ChannelChangeCombatWindowMs,
         Self::GoldCarryCap,
@@ -393,7 +389,6 @@ impl MechanicKey {
         Self::HelperFreeDailyMinutes,
         Self::JobChangeCooldownMs,
         Self::JobChangeMinimumLevel,
-        Self::CraftingRecipeListServer,
         Self::PremiumSwitchCooldownMs,
         Self::BattlePoints100Price,
         Self::BattlePoints250Price,
@@ -514,7 +509,6 @@ impl MechanicKey {
             Self::HelperFreeDailyMinutes => "HelperFreeDailyMinutes",
             Self::JobChangeCooldownMs => "JobChangeCooldownMs",
             Self::JobChangeMinimumLevel => "JobChangeMinimumLevel",
-            Self::CraftingRecipeListServer => "CraftingRecipeListServer",
             Self::PremiumSwitchCooldownMs => "PremiumSwitchCooldownMs",
             Self::BattlePoints100Price => "BattlePoints100Price",
             Self::BattlePoints250Price => "BattlePoints250Price",

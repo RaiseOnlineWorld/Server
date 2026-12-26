@@ -220,6 +220,11 @@ impl NpcTable {
         self.templates.get(&npc_id)
     }
 
+    /// The templates' ids, ascending.
+    pub fn ids(&self) -> impl Iterator<Item = NpcId> {
+        self.templates.keys().copied()
+    }
+
     /// Number of templates.
     pub fn len(&self) -> usize {
         self.templates.len()

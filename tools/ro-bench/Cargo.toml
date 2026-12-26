@@ -1,0 +1,51 @@
+[package]
+name = "ro-bench"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "ro_bench"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ro-bench"
+path = "src/main.rs"
+
+[features]
+# Counts the heap blocks of a tick (`--ticks` few: dhat keeps a backtrace per block). A run with it
+# says nothing about time.
+heap = ["dep:dhat"]
+# Sends the spans of every phase of the tick to a running Tracy (docs/tools/ro-bench.md; spec §16). No
+# release build turns it on.
+tracy = ["dep:tracing-tracy", "dep:tracing-subscriber", "ro-game/tick-spans"]
+
+[dependencies]
+ro-bitstream = { workspace = true }
+# The scenarios' content is built in memory (`ContentBuilder`).
+ro-content = { workspace = true, features = ["test-support"] }
+# `save_storm` writes into a test database (`TestDb`).
+ro-db = { workspace = true, features = ["test-support"] }
+ro-game = { workspace = true }
+ro-net-tcp = { workspace = true }
+ro-net-ue = { workspace = true }
+ro-protocol = { workspace = true }
+ro-util = { workspace = true }
+anyhow = { workspace = true }
+bytes = { workspace = true }
+clap = { workspace = true }
+dhat = { workspace = true, optional = true }
+glam = { workspace = true }
+jiff = { workspace = true }
+# The seeded generators: the same seed gives the same run (R-ARCH-8).
+rand = { workspace = true, features = ["std_rng"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true }
+tracing-subscriber = { workspace = true, optional = true }
+tracing-tracy = { workspace = true, optional = true }
+
+[lints]
+workspace = true

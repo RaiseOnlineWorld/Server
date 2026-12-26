@@ -97,11 +97,11 @@ impl PremiumOrder {
                     .entries()
                     .iter()
                     .filter(held)
-                    .find(|e| e.works_here())
+                    .find(|e| premiums.works_here(e))
                     .or_else(|| premiums.entries().iter().find(held))
                     .copied()
                     .ok_or(Code::InvalidPremiumType)?;
-                usable(entry, now_s)?;
+                usable(premiums, entry, now_s)?;
                 if premiums.active() == Some(entry) {
                     return Err(Code::AlreadySameSelected.into());
                 }

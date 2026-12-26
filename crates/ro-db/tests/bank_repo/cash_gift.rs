@@ -63,7 +63,7 @@ fn cart(account: AccountId, character: CharacterId) -> CashPurchase {
 const CART_COST: i64 = 2 * PRICE + SCROLL_PRICE;
 
 /// One Kitty of the first account for the stranger's character.
-fn gift(c: &Cast, message: Option<&str>) -> CashPurchase {
+pub fn gift(c: &Cast, message: Option<&str>) -> CashPurchase {
     CashPurchase {
         recipient: Some(GiftRecipient {
             account: c.stranger.account,

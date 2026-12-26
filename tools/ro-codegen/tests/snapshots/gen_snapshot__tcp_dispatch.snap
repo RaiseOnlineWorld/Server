@@ -72,6 +72,11 @@ impl TcpMessage {
             Self::EmptyText(m) => m.encode(out),
         }
     }
+    /// The catalog frame kind (K94 P3) of an s2c message: the value of its
+    /// `constants::TCP_FRAME_TYPE_<MESSAGE>`; `None` for a message without one.
+    pub const fn frame_type(&self) -> Option<&'static str> {
+        None
+    }
 }
 /// Decodes a payload (opcode first) received in direction `dir`: the layout is chosen by
 /// opcode, direction, sub-opcode and `when`.

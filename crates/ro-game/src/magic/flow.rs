@@ -312,6 +312,9 @@ fn judge(
                     msg: TcpMessage::WriteLogFromServer(owner.buff_active_line()),
                 });
             }
+            if let (Some(action), UnitRef::Player(player)) = (refusal.punished(), caster.who) {
+                out.push(Effect::PunishedNotice { player, action });
+            }
             out.push(refused(caster.who, magic, refusal));
         }
         Ok(plan) if stage == CastStage::Open => {

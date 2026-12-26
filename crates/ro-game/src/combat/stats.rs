@@ -447,7 +447,8 @@ pub fn player_fields(player: &Player, items: &ItemTable) -> CombatFields {
             intelligence: byte(stats.intelligence),
             charisma: byte(stats.charisma),
         },
-        total_hit: derived.total_hit,
+        // Phase 8 Task 22c: the attack a GM added (0 unless one did; guessed from the name).
+        total_hit: derived.total_hit.saturating_add(player.gm_added_attack),
         total_ac: derived.total_ac,
         hit_rate: derived.hit_rate,
         evasion_rate: derived.evasion_rate,

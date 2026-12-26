@@ -45,11 +45,80 @@ impl Instance {
             }
             CharacterChange::Level(level) => self.gm_set_level(id, level),
             CharacterChange::Premium(order) => self.gm_premium(id, order),
+            CharacterChange::Captcha(kind) => self.gm_start_captcha(id, kind),
+            CharacterChange::DebugCall { call, repeat } => self.gm_debug_call(id, call, repeat),
             CharacterChange::Quests(order) => self.gm_quests(id, order),
+            CharacterChange::AddAttackDamage(damage) => match self.players.get_mut(id) {
+                // In memory only, until the character leaves (Phase 8 Task 22c): never saved.
+                Some(placed) => {
+                    placed.player.gm_added_attack = damage;
+                    GmReply::Done
+                }
+                None => GmReply::NotHere,
+            },
+            CharacterChange::CheatMove(mode) => self.gm_cheat_move(id, mode),
             CharacterChange::Class(_) | CharacterChange::Nation(_) | CharacterChange::Race(_) => {
                 self.gm_plan_identity(id, change)
             }
         }
+    }
+
+    /// Development only (K278): `repeat` sends of `call` to the own client of player `id`, who must be a
+    /// full GM by the authority the instance holds at this call (K240 (5)).
+    fn gm_debug_call(&mut self, id: PlayerId, call: crate::gm::DebugCall, repeat: u8) -> GmReply {
+        let Some(placed) = self.players.get(id) else {
+            return GmReply::NotHere;
+        };
+        let character = placed.player.character;
+        if !crate::gm::is_full_gm(placed.player.authority) {
+            tracing::warn!(
+                character_id = character.0,
+                call = call.name(),
+                "GM: development call refused: not a full GM"
+            );
+            return GmReply::Refused(GmRefusal::DebugCallNotAGm);
+        }
+        let Some(session) = self.udp_session_mut(id).filter(|s| s.is_joined()) else {
+            return GmReply::Refused(GmRefusal::NotJoined);
+        };
+        session.queue_debug_call(call, repeat);
+        tracing::info!(
+            character_id = character.0,
+            call = call.name(),
+            number = call.number(),
+            params = %call.params_text(),
+            repeat,
+            "GM: development call sent to the GM's own client"
+        );
+        GmReply::Done
+    }
+
+    /// Phase 8 Task 21: the engine's cheat move `mode` on the own pawn of player `id`, who must be a full GM
+    /// by the authority the instance holds at this call (K240 (5)); a full GM's moves are never pulled back
+    /// (K131), so its flight is not corrected.
+    fn gm_cheat_move(&mut self, id: PlayerId, mode: crate::gm::CheatMove) -> GmReply {
+        let Some(placed) = self.players.get(id) else {
+            return GmReply::NotHere;
+        };
+        let character = placed.player.character;
+        if !crate::gm::is_full_gm(placed.player.authority) {
+            tracing::warn!(
+                character_id = character.0,
+                mode = mode.name(),
+                "GM: cheat move refused: not a full GM"
+            );
+            return GmReply::Refused(GmRefusal::CheatMoveNotAGm);
+        }
+        let Some(session) = self.udp_session_mut(id).filter(|s| s.is_joined()) else {
+            return GmReply::Refused(GmRefusal::NotJoined);
+        };
+        session.queue_gm_call(GmClientCall::CheatMove(mode));
+        tracing::info!(
+            character_id = character.0,
+            mode = mode.name(),
+            "GM: cheat move sent to the GM's own pawn"
+        );
+        GmReply::Done
     }
 
     /// The GM's refusal of a reset that `refusal` stopped.

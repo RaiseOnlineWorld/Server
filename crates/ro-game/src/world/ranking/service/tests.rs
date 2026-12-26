@@ -632,6 +632,7 @@ fn citizen(id: i64, name: &str) -> CharacterRow {
         logged_out_at: None,
         created_at: Timestamp::UNIX_EPOCH,
         resurrection_gate_name: None,
+        hides_equipment_info: false,
     }
 }
 

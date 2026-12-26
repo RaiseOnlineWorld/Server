@@ -113,7 +113,7 @@ pub enum ShopRefusal {
     #[error("item {} is not in the test shop", .0.0)]
     NotInTestShop(ItemId),
     /// The item core refused the planned exchange for a reason the checks above do not name (a
-    /// server fault).
+    /// server fault): code 112, which the shop window has no text for (P9-148).
     #[error("the exchange was refused: {0}")]
     Planner(TxnError),
 }
@@ -160,6 +160,14 @@ impl ShopRefusal {
     /// (`BuyingErrorCode`, `0x145798D70`); `None` when the purchase is answered otherwise:
     /// `NpcMesafeError` for [`Self::OutOfRange`], nothing for a request that names no merchant (a
     /// client that follows its view never sends it).
+    ///
+    /// The shop window shows the text its `ShopError` Select holds at the raw code (P9-148,
+    /// `docs/phase-9/re-r3-p9-148-shop-error-text.md`): 1 "can't carry more than 9999", 3 "can't
+    /// buy multiple amount", 4 "max weight", 5 "max gold", 6 "not enough gold", 7 "inventory full";
+    /// 111 and 112 have no text (the window's default `UnkNow`). A cause of the client's own check
+    /// keeps the client's code whatever its text (its check sends 1 for an unknown or unlisted item
+    /// too); a cause the check does not know takes the code of the text that names it, else 112
+    /// (a server fault: no text names it, and a refused commit of the same Exchange answers 112).
     pub fn buying_code(&self) -> Option<BuyingErrorCode> {
         Some(match self {
             Self::UnknownNpc
@@ -167,7 +175,9 @@ impl ShopRefusal {
             | Self::OutOfRange { .. }
             | Self::TestShopClosed
             | Self::NotInTestShop(_) => return None,
-            Self::Busy | Self::Dead | Self::Locked(_) => BuyingErrorCode::BuyerBusy,
+            Self::Busy | Self::Dead | Self::Locked(_) | Self::Planner(_) => {
+                BuyingErrorCode::BuyerBusy
+            }
             Self::OwnerControllerBlocked => BuyingErrorCode::OwnerControllerBlocked,
             Self::TooManyLines(_) | Self::NoFreeSlot => BuyingErrorCode::NoFreeSlot,
             Self::NotCountable(_) => BuyingErrorCode::NotCountable,
@@ -185,14 +195,17 @@ impl ShopRefusal {
             | Self::SlotHoldsAnotherItem(_)
             | Self::NotSellable(_)
             | Self::TestShopItem
-            | Self::NotEnoughPieces(_)
-            | Self::Planner(_) => BuyingErrorCode::ItemNotOffered,
+            | Self::NotEnoughPieces(_) => BuyingErrorCode::ItemNotOffered,
         })
     }
 
     /// The code `SellingError` carries for this refusal of a sale, the client's own
     /// (`SellingErrorCode`, `0x14579ADA0`); `None` when the sale is answered otherwise (as
     /// [`Self::buying_code`]).
+    ///
+    /// The window's texts (P9-148): 1 "can't carry more than 9999", 2 "not enough amount", 3
+    /// "can't buy multiple amount", 4 "Max Gold", 5 "can't sell this item"; 11, 111 and 112 have
+    /// none. The rule of [`Self::buying_code`] holds: a server fault answers 112.
     pub fn selling_code(&self) -> Option<SellingErrorCode> {
         Some(match self {
             Self::UnknownNpc
@@ -200,7 +213,9 @@ impl ShopRefusal {
             | Self::OutOfRange { .. }
             | Self::TestShopClosed
             | Self::NotInTestShop(_) => return None,
-            Self::Busy | Self::Dead | Self::Locked(_) => SellingErrorCode::SellerBusy,
+            Self::Busy | Self::Dead | Self::Locked(_) | Self::Planner(_) => {
+                SellingErrorCode::SellerBusy
+            }
             Self::OwnerControllerBlocked => SellingErrorCode::OwnerControllerBlocked,
             Self::SlotHoldsAnotherItem(_) | Self::BadSlot(_) => {
                 SellingErrorCode::SlotHoldsAnotherItem
@@ -219,8 +234,7 @@ impl ShopRefusal {
             | Self::NotInList(_)
             | Self::NoWeight
             | Self::NoGold
-            | Self::NoFreeSlot
-            | Self::Planner(_) => SellingErrorCode::NotSellable,
+            | Self::NoFreeSlot => SellingErrorCode::NotSellable,
         })
     }
 

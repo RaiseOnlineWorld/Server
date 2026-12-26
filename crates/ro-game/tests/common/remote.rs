@@ -237,6 +237,9 @@ pub struct Harness {
     pub opens: Vec<(u32, usize)>,
     /// The most packets in flight the session had after any tick.
     pub max_in_flight: usize,
+    /// The links the instance told the endpoint to forget (`OutboundDatagram::Close`), in order:
+    /// [`Harness::tick`] drains `out` after every tick, so a close is kept here.
+    pub closed: Vec<UdpLinkId>,
     pub next_subject: u64,
     /// The viewer's zone TCP connection and its admission.
     pub tcp: crate::zone_join::TcpClient,
@@ -384,6 +387,7 @@ impl Harness {
             viewer,
             opens: Vec::new(),
             max_in_flight: 0,
+            closed: Vec::new(),
             next_subject: 0,
             tcp: zone.tcp,
             admission: zone.admission,
@@ -426,14 +430,18 @@ impl Harness {
             self.max_in_flight = self.max_in_flight.max(session.packets_in_flight());
         }
         while let Ok(out) = self.out.try_recv() {
-            if let OutboundDatagram::Send { bytes, .. } = out {
-                let before = self.client.delivered.len();
-                self.client.receive(&bytes);
-                for (i, d) in self.client.delivered.iter().enumerate().skip(before) {
-                    if d.open {
-                        self.opens.push((d.channel, i));
+            match out {
+                OutboundDatagram::Send { bytes, .. } => {
+                    let before = self.client.delivered.len();
+                    self.client.receive(&bytes);
+                    for (i, d) in self.client.delivered.iter().enumerate().skip(before) {
+                        if d.open {
+                            self.opens.push((d.channel, i));
+                        }
                     }
                 }
+                OutboundDatagram::Close { link } => self.closed.push(link),
+                _ => {}
             }
         }
     }
@@ -444,6 +452,7 @@ impl Harness {
         self.input(InstanceInput::Udp {
             character: self.character,
             link: LINK,
+            client_id: CLIENT_ID,
             datagram: Bytes::from(datagram),
         });
     }
@@ -464,6 +473,23 @@ impl Harness {
         .await
     }
 
+    /// The client authorises its entry (`AuthorizeEnterGame`), as every client does after its join: only
+    /// then does the controller's `SocialSystemComponent` exist, which the answers of the social calls go to
+    /// (`udp_join::receive`). One tick.
+    #[allow(
+        dead_code,
+        reason = "each test binary compiles this module; not all use it"
+    )]
+    pub fn authorize_entry(&mut self) {
+        let channel = self.pc_channel();
+        let field = crate::ue_client::call(
+            &ro_protocol::rpcs::mmo_player_controller_c::AuthorizeEnterGameParams {},
+            &ro_protocol::udp::MMO_PLAYER_CONTROLLER_C,
+        );
+        let bunch = self.client.actor_calls(channel, true, &[field]);
+        self.send(&[bunch]);
+    }
+
     /// The channel of the viewer's PlayerController and of its pawn.
     pub fn pc_channel(&self) -> u32 {
         self.channel_of(self.session().actor_ids().unwrap().controller)
@@ -479,6 +505,8 @@ impl Harness {
             transfer: Arc::new(ro_game::gm::NoZoneTransfer),
             development: true,
             notices: None,
+            clock: self.clock.clone(),
+            audit: None,
             events: None,
         }
     }

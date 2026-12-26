@@ -3,20 +3,44 @@
 //! player, the hand-over of a call to World and the GM mode.
 
 use super::Instance;
-use crate::gm::{GmCall, GmForward};
+use crate::gm::{GmAudit, GmCall, GmForward};
 use crate::unit::{PlayerId, UnitRef};
-use crate::violation::{Severity, ViolationKind};
 use ro_protocol::enums::EGmModeType;
 
 impl Instance {
-    /// Records one `UnauthorizedGm` violation (High) per call of `calls` from player `gm`.
+    /// Records one violation per call of `calls` from player `gm`, `UnauthorizedGm` (High) but for a typed
+    /// command ([`GmCall::refusal_of_a_player`]).
     pub(in crate::instance) fn refuse_gm_calls(&mut self, gm: PlayerId, calls: &[GmCall]) {
         for call in calls {
-            self.record_client_violation(
-                gm,
-                ViolationKind::UnauthorizedGm,
-                Severity::High,
-                call.rpc(),
+            let (kind, severity) = call.refusal_of_a_player();
+            self.record_client_violation(gm, kind, severity, call.rpc());
+        }
+    }
+
+    /// Notes what the full GM `gm` did in this instance itself, to `target` if it was done to somebody
+    /// (Phase 8 Task 21). What goes to World is noted there. Never waits.
+    pub(super) fn note_gm_call(
+        &self,
+        gm: PlayerId,
+        call: &GmCall,
+        target: Option<PlayerId>,
+        result: &str,
+    ) {
+        let (Some(audit), Some(placed)) = (&self.gm_audit, self.players.get(gm)) else {
+            return;
+        };
+        let whom = target.and_then(|id| self.players.get(id));
+        let row = GmAudit::new(
+            Some(placed.player.account),
+            whom.map(|p| (p.player.account, p.player.character)),
+            &call.audit_text(),
+            result,
+        );
+        if audit.try_send(row).is_err() {
+            tracing::error!(
+                character_id = placed.player.character.0,
+                rpc = call.rpc(),
+                "GM: the audit is full or closed; the call is only in the log"
             );
         }
     }

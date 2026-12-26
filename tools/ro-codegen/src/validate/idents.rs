@@ -139,6 +139,18 @@ impl Checker<'_> {
             let mut params = Namespace::new("socketio_event");
             for p in &e.params {
                 self.add(&mut params, &key, &p.name, &p.name, ident::snake(&p.name));
+                if p.fields.is_empty() {
+                    continue;
+                }
+                // The struct of an object key stands beside the event types.
+                let object = format!("{}_{}", e.name, p.name);
+                self.add(&mut events, &key, &p.name, &object, ident::camel(&object));
+                let mut fields = Namespace::new("socketio_event");
+                for f in &p.fields {
+                    let place = format!("{}.{}", p.name, f.name);
+                    self.add(&mut fields, &key, &place, &f.name, ident::snake(&f.name));
+                }
+                self.report(fields);
             }
             self.report(params);
         }

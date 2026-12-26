@@ -4,6 +4,8 @@
 //! Each listener has a connection cap: a slot is taken at accept and travels inside the stream
 //! ([`Held`]), so it is released only when the connection ends, also after the WebSocket upgrade
 //! hands the stream to socketioxide. A connection over the cap is closed at once (ro-admin pattern).
+//! Each client address has a share of the slots, so one address cannot take the chat from everybody
+//! else (Phase 8 Task 4, `SocialConfig::players_per_address`).
 //!
 //! **The request head (Phase 2 Task 30, G-P2-14).** After a server restart the real client's
 //! Socket.IO reconnects ended in hyper's `invalid URI` (`docs/phase-1/e2e-2.md`): the `http`
@@ -34,9 +36,12 @@ use axum::Router;
 use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
 use hyper_util::server::conn::auto;
 use hyper_util::service::TowerToHyperService;
+use ro_util::source_limit::SourceRate;
+use ro_util::source_places::{NoPlaceReason, Place, SOURCE_REFUSED_TOTAL, SourcePlaces};
+use ro_util::stream::WriteTimeout;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, ReadBuf};
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::{OwnedSemaphorePermit, Semaphore, watch};
+use tokio::sync::watch;
 use tokio_rustls::TlsAcceptor;
 
 use crate::SocialError;
@@ -45,6 +50,18 @@ use crate::SocialError;
 const TLS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long a client may take to send its HTTP request head. Ours, not protocol.
 const HEADER_READ_TIMEOUT: Duration = Duration::from_secs(10);
+/// How often the log repeats that a listener is full, or that an address is over its share. As the
+/// other endpoints; guessed.
+pub(crate) const REFUSED_LOG_INTERVAL: Duration = ro_util::source_places::REPEATED_LINE_INTERVAL;
+/// A connection whose client takes nothing of what the server sends for this long is dropped: it would
+/// hold its place for ever. The kernel's buffer is full by then, so an idle socket or a short stall is
+/// not meant. 30 s, guessed.
+const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
+/// The most hyper buffers of a connection before the upgrade; four times the longest request line
+/// ([`MAX_HEAD`]). Guessed.
+const HTTP_BUFFER: usize = 64 * 1024;
+/// The window of an address's new connections and of its session lookups. Ten seconds, guessed.
+pub(crate) const RATE_WINDOW: Duration = Duration::from_secs(10);
 /// Pause after a failed accept (typically descriptor exhaustion) instead of spinning.
 const ACCEPT_BACKOFF: Duration = Duration::from_millis(50);
 /// The longest first request line the listener reads ahead of hyper, in bytes. Ours: a longer
@@ -67,13 +84,15 @@ pub(crate) struct Listener {
     /// The router of the service (HTTP routes plus the Socket.IO layer).
     pub app: Router,
     /// The connection slots of this listener (`SocialConfig::max_connections`).
-    pub slots: Arc<Semaphore>,
+    pub slots: Arc<SourcePlaces>,
+    /// The new connections of each client address.
+    pub new_connections: SourceRate,
 }
 
 /// A stream that holds its connection slot until it is dropped.
 pub(crate) struct Held<S> {
     inner: S,
-    _slot: OwnedSemaphorePermit,
+    _slot: Place,
 }
 
 impl<S: AsyncRead + Unpin> AsyncRead for Held<S> {
@@ -149,6 +168,7 @@ pub(crate) async fn accept_loop(listener: Listener, stop: watch::Receiver<bool>)
         tls,
         app,
         slots,
+        mut new_connections,
     } = listener;
     let mut stop_accept = stop.clone();
     loop {
@@ -163,13 +183,31 @@ pub(crate) async fn accept_loop(listener: Listener, stop: watch::Receiver<bool>)
             },
             () = stopped(&mut stop_accept) => return,
         };
-        let Ok(slot) = Arc::clone(&slots).try_acquire_owned() else {
-            // Dropping the stream closes it. Logged without the peer: no per-peer flood.
-            tracing::debug!(service, "connection cap reached, connection closed");
+        let now = tokio::time::Instant::now().into_std();
+        if !new_connections.admit(peer.ip(), now) {
+            metrics::counter!(SOURCE_REFUSED_TOTAL, "limit" => "social_new_connections")
+                .increment(1);
+            tracing::debug!(service, "too many new connections of an address, closed");
             continue;
+        }
+        let slot = match slots.enter(peer.ip(), now) {
+            Ok(slot) => slot,
+            // Dropping the stream closes it. Logged without the peer, once per interval.
+            Err(no_place) => {
+                let (limit, reason) = match no_place.reason {
+                    NoPlaceReason::Full => ("social_places", "connection cap reached"),
+                    NoPlaceReason::Source => ("social_connections", "address share reached"),
+                };
+                metrics::counter!(SOURCE_REFUSED_TOTAL, "limit" => limit).increment(1);
+                if let Some(repeats) = no_place.log {
+                    tracing::warn!(service, reason, repeats, "connection closed at accept");
+                }
+                continue;
+            }
         };
         let stream = Held {
-            inner: stream,
+            // Below the TLS layer, where every byte that leaves counts as progress.
+            inner: WriteTimeout::new(stream, WRITE_TIMEOUT),
             _slot: slot,
         };
         let app = app.clone();
@@ -186,7 +224,7 @@ pub(crate) async fn accept_loop(listener: Listener, stop: watch::Receiver<bool>)
 
 async fn connection(
     service: &'static str,
-    stream: Held<TcpStream>,
+    stream: Held<WriteTimeout<TcpStream>>,
     peer: SocketAddr,
     tls: Option<TlsAcceptor>,
     app: Router,
@@ -257,7 +295,8 @@ where
     builder
         .http1()
         .timer(TokioTimer::new())
-        .header_read_timeout(left);
+        .header_read_timeout(left)
+        .max_buf_size(HTTP_BUFFER);
     let builder = builder.http1_only();
     // The handlers read the client's address from the request (the chat binding, Phase 2 Task 18),
     // canonical so that an IPv4-mapped IPv6 address equals its IPv4 form.
@@ -638,6 +677,38 @@ mod tests {
             .unwrap();
         assert_eq!(head, [0x16, 0x03, 0x01, 0x00, 0x05]);
         drop(client);
+    }
+
+    /// Phase 8 Task 4: a client that asks for a large answer and does not read it is cut off, and its slot
+    /// is free again.
+    #[tokio::test]
+    async fn a_client_that_does_not_read_frees_its_slot() {
+        let slots = SourcePlaces::new(
+            ro_util::source_places::PlaceLimits::shared(1, 1, 1),
+            ro_util::source_limit::Sources::default(),
+            REFUSED_LOG_INTERVAL,
+        );
+        let peer: SocketAddr = "127.0.0.1:4000".parse().unwrap();
+        let slot = slots
+            .enter(peer.ip(), tokio::time::Instant::now().into_std())
+            .unwrap();
+        let (server_side, mut client) = tokio::io::duplex(1024);
+        let stream = Held {
+            inner: WriteTimeout::new(server_side, WRITE_TIMEOUT),
+            _slot: slot,
+        };
+        tokio::time::pause();
+        let app = Router::new().fallback(|| async { vec![b'x'; 1 << 20] });
+        let served = tokio::spawn(http("test", peer, stream, app));
+        tokio::io::AsyncWriteExt::write_all(&mut client, b"GET / HTTP/1.1\r\nHost: h\r\n\r\n")
+            .await
+            .unwrap();
+        assert_eq!(slots.open(), 1, "vacuum guard");
+        tokio::time::timeout(WRITE_TIMEOUT * 4, served)
+            .await
+            .expect("the connection is still held")
+            .unwrap();
+        assert_eq!(slots.open(), 0);
     }
 
     #[tokio::test]

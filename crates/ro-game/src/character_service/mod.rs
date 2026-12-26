@@ -32,6 +32,10 @@ use ro_protocol::ue::ObjectRef;
 use ro_util::{Gold, ItemId};
 
 use crate::gm::character::Identity;
+
+/// What a player reads who uses the Export Character Scroll in the game. Ours. No window of the client is known for
+/// our transfer, so the page of the account is the only way (`docs/phase-8/character-transfer.md`).
+pub const TRANSFER_LINE: &str = "Characters are given to another account on the account page, under Transfer. Keep the scroll in the bag of the character that leaves.";
 use ro_content::PremiumKind;
 
 /// "Character Name Change": pays for a new name.
@@ -72,8 +76,6 @@ pub enum CharacterRequest {
     Coupon(pc::ServerExchangePremiumCouponParams),
     /// `Server_ReloadPremiumFromDB`: a player's pawn.
     ReloadPremium(Option<ObjectRef>),
-    /// `ServerChangeName`: the engine's console rename.
-    EngineRename,
 }
 
 /// A service whose transaction waits or was carried out: what the instance does after the commit.

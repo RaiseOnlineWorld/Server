@@ -37,6 +37,8 @@ None.
 
 `DT_DefaultRuneValue_Expirated` and ten more tables (5 armor, 4 jewelry, gathering tools) hold the same 5,280 rows. One copy is stored under `DT_DefaultRuneValue_Expirated`; the extractor compares the ten others with it on every import (`identical`, `identical_to`) and stops if a patch makes one differ. The three `DT_Weapon*_Expirated` tables differ (5,412 rows each) and are stored.
 
+Every place has its `_Expirated` table: the timed-rune records of that place, one per bonus, grade and level, named `<BONUS>_<grade>_+<n>_(Expirated)`; an ended Arcstone's socket shows the matching record of its place (P9-139, `docs/phase-9/re-r2-p9-139-expirated-runes.md`). The server reads the weapon, shield and armour tables by name (`ro_content::rune::RuneBonusTable`); the 5,280 records of the armour copies carry no bonus, so their sockets are left empty at the end (`content.rune_stone_type` decision 3, K329). The rows of the weapon tables carry the hand an Arcstone counts in: the one hand and the shield the left, the two hands the right (decision 4, C-11).
+
 ## 3. Keys, constraints, indexes
 
 | Object | Name | Definition | Reason |

@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use ro_content::Content;
+use ro_content::{Content, ContentHandle};
 use ro_game::server_zone::ServerZone;
 use ro_game::social::market::{Merchant, MerchantKey, MerchantKind, Merchants};
 use ro_game::stall::marketplace::window_lines;
@@ -119,6 +119,8 @@ fn seller(merchant: &Merchant, content: &Content, zone: ServerZone) -> MarketSel
 #[derive(Debug, Default)]
 struct Built {
     of: Merchants,
+    /// The content the sellers were built with: the names of the items.
+    content: Option<Arc<Content>>,
     /// Every seller with what it was built from.
     sellers: BTreeMap<MerchantKey, (Arc<Merchant>, Arc<MarketSeller>)>,
     merchants: Arc<[Arc<MarketSeller>]>,
@@ -164,7 +166,8 @@ impl Built {
 #[derive(Debug)]
 pub struct MarketWindow {
     merchants: watch::Receiver<Merchants>,
-    content: Arc<Content>,
+    /// The names of the items: those of the last reload (Phase 8 Task 22).
+    content: ContentHandle,
     not_ordered: Arc<[i32]>,
     /// The server's local time, in which the goods name the end of a timed item.
     zone: ServerZone,
@@ -175,7 +178,7 @@ impl MarketWindow {
     /// The window on `merchants`, where nobody may order `not_ordered`, in the server's local time `zone`.
     pub fn new(
         merchants: watch::Receiver<Merchants>,
-        content: Arc<Content>,
+        content: ContentHandle,
         not_ordered: &BTreeSet<ItemId>,
         zone: ServerZone,
     ) -> Self {
@@ -193,8 +196,22 @@ impl MarketService for MarketWindow {
     fn sellers(&self, list: MarketList) -> Arc<[Arc<MarketSeller>]> {
         let now = Arc::clone(&self.merchants.borrow());
         let mut built = self.built.lock().unwrap_or_else(PoisonError::into_inner);
+        let reloaded = match built.content.as_ref() {
+            None => Some(self.content.snapshot()),
+            Some(held) => self.content.newer_than(held),
+        };
+        if let Some(content) = reloaded {
+            // The names of the items may be others now: every seller is built again.
+            built.sellers.clear();
+            built.of = Merchants::default();
+            built.content = Some(content);
+        }
         if !Arc::ptr_eq(&built.of, &now) {
-            built.follow(now, &self.content, self.zone);
+            let content = built
+                .content
+                .clone()
+                .unwrap_or_else(|| self.content.snapshot());
+            built.follow(now, &content, self.zone);
         }
         Arc::clone(match list {
             MarketList::Merchants => &built.merchants,
@@ -284,7 +301,7 @@ mod tests {
         let (publisher, merchants) = watch::channel(publish(&all));
         let build = ro_util::ClientBuild::new("2026-12-04").unwrap();
         let content = ro_content::test_support::ContentBuilder::new(build);
-        let content = Arc::new(content.build().unwrap());
+        let content = ContentHandle::new(content.build().unwrap());
         let window = MarketWindow::new(merchants, content, &BTreeSet::new(), ServerZone::default());
         let of = |list| {
             let sellers = window.sellers(list);
@@ -303,5 +320,36 @@ mod tests {
         assert_eq!(after.len(), 1);
         assert!(Arc::ptr_eq(&after[0], &before[1]), "not built again");
         assert!(of(MarketList::Merchants).is_empty());
+    }
+
+    /// Phase 8 Task 22: after a reload every seller is built again from the new content (the names of the
+    /// items); without one the lists stay as they were built.
+    #[test]
+    fn a_reload_of_the_content_builds_the_sellers_again() {
+        let empty = || {
+            let build = ro_util::ClientBuild::new("2026-12-04").unwrap();
+            ro_content::test_support::ContentBuilder::new(build)
+                .build()
+                .unwrap()
+        };
+        let seller = merchant(1, MerchantKind::Orders, false, 10);
+        let (_publisher, merchants) = watch::channel(publish(&[seller]));
+        let handle = ContentHandle::new(empty());
+        let window = MarketWindow::new(
+            merchants,
+            handle.clone(),
+            &BTreeSet::new(),
+            ServerZone::default(),
+        );
+        let before = window.sellers(MarketList::Sales);
+        let again = window.sellers(MarketList::Sales);
+        assert!(Arc::ptr_eq(&before[0], &again[0]), "no reload: kept");
+        handle.replace(empty()).unwrap();
+        let after = window.sellers(MarketList::Sales);
+        let characters: Vec<i64> = after.iter().map(|s| s.character).collect();
+        assert_eq!(characters, [1]);
+        assert!(!Arc::ptr_eq(&before[0], &after[0]), "built again");
+        let kept = window.sellers(MarketList::Sales);
+        assert!(Arc::ptr_eq(&after[0], &kept[0]), "once per reload");
     }
 }

@@ -7,6 +7,7 @@ use jiff::civil::Date;
 use ro_util::{AccountId, CharacterId, Clock, SystemClock};
 use sqlx::PgPool;
 
+use super::economy_log::{self, EconomyLogEntry, ReasonCode};
 use super::profession::CharacterProfession;
 use super::quest::{QuestJobError, QuestJobRecord, SaveReport};
 use super::saved_skill::SavedSkill;
@@ -93,6 +94,34 @@ pub struct StartGrant {
     pub items: Vec<StartItem>,
     /// Shortcuts written to the new character's skill bar.
     pub shortcuts: Vec<StartShortcut>,
+    /// The `game.economy_log` reason of the gift (P9-306, K284): `Some` writes one gold row for
+    /// [`Self::gold`] and one item row per item of [`Self::items`] in the creation transaction, at the
+    /// character's `created_at` and without a counterpart (the server gives it). The content's start
+    /// template sets `ServerEconomyReason::NewCharacterGift`; `None` writes no row (characters made
+    /// by tests of other things). Loyalty, Action Points and the account's bank money are no carried
+    /// gold and no item, so they have no row.
+    pub gift_reason: Option<ReasonCode>,
+}
+
+impl StartGrant {
+    /// The economy log rows of the gift ([`Self::gift_reason`]): the gold first, then the items in
+    /// grant order. Empty without a reason; no gold row for 0 gold (a log row never holds a 0).
+    pub(crate) fn gift_log(&self) -> Vec<EconomyLogEntry> {
+        let Some(reason) = self.gift_reason else {
+            return Vec::new();
+        };
+        let gold = std::num::NonZeroI64::new(self.gold)
+            .map(|delta| EconomyLogEntry::Gold { delta, reason });
+        let items = self.items.iter().filter_map(move |item| {
+            std::num::NonZeroI32::new(item.amount).map(|amount| EconomyLogEntry::Item {
+                serial: item.serial,
+                item_id: item.item_id,
+                amount,
+                reason,
+            })
+        });
+        gold.into_iter().chain(items).collect()
+    }
 }
 
 /// One item of a [`StartGrant`]: a new `game.item_instance` in a `game.inventory_slot` of the character.
@@ -254,6 +283,8 @@ pub struct CharacterRow {
     pub game_total_seconds: i32,
     pub logged_out_at: Option<Timestamp>,
     pub created_at: Timestamp,
+    /// Nobody may look at the character's equipment (Phase 8 Task 35).
+    pub hides_equipment_info: bool,
 }
 
 /// A character as it enters the game: its row, its items and the values of its account that the
@@ -396,6 +427,9 @@ pub struct CharacterSnapshot {
     /// The auto-loot filter to store (Phase 4 Task 35): `Some` once the player set one in this entry,
     /// and then in every later save of it; `None` leaves the row as it is.
     pub auto_loot: Option<super::auto_loot::CharacterAutoLoot>,
+    /// Whether nobody may look at the equipment (Phase 8 Task 35): `Some` once it changed in this entry,
+    /// and then in every later save of it; `None` leaves it as it is.
+    pub hides_equipment_info: Option<bool>,
     /// The battle points and action points earned or lost in memory that no save and no payment took yet
     /// (Phase 6 Task 12): added to the stored values, like [`Self::item_decrements`], so a donation or a
     /// refund written meanwhile stays. What a quest owes is not in it: the quest part pays that.
@@ -758,6 +792,7 @@ struct RawCharacter {
     game_total_seconds: i32,
     logged_out_micros: Option<i64>,
     created_micros: i64,
+    hides_equipment_info: bool,
 }
 
 impl TryFrom<RawCharacter> for CharacterRow {
@@ -830,6 +865,7 @@ impl TryFrom<RawCharacter> for CharacterRow {
                 .map(|m| timestamp("logged_out_at", m))
                 .transpose()?,
             created_at: timestamp("created_at", r.created_micros)?,
+            hides_equipment_info: r.hides_equipment_info,
         })
     }
 }
@@ -851,9 +887,13 @@ async fn fetch_by_account(pool: &PgPool, account: i64) -> Result<Vec<CharacterRo
                lip_center_color, eye_shadow_color, eyelash_color, head_tattoo_image_index,
                tattoo_color, mask_scalar, fade_distance, morph_array, game_total_seconds,
                (extract(epoch FROM logged_out_at) * 1000000)::bigint AS logged_out_micros,
-               (extract(epoch FROM created_at) * 1000000)::bigint AS "created_micros!"
+               (extract(epoch FROM created_at) * 1000000)::bigint AS "created_micros!",
+               hides_equipment_info
            FROM game.character
            WHERE deleted_at IS NULL AND account_id = $1
+             AND NOT EXISTS (SELECT 1 FROM game.character_export e
+                           WHERE e.character_id = character.character_id
+                             AND e.imported_at IS NULL AND e.cancelled_at IS NULL)
            ORDER BY slot"#,
         account
     )
@@ -862,7 +902,8 @@ async fn fetch_by_account(pool: &PgPool, account: i64) -> Result<Vec<CharacterRo
     rows.into_iter().map(CharacterRow::try_from).collect()
 }
 
-/// One living character.
+/// One living character; `None` also for one on its way to another account (`character_export`): it is in no list
+/// and cannot be entered.
 async fn fetch_by_id<'e>(
     db: impl sqlx::PgExecutor<'e>,
     id: i64,
@@ -882,9 +923,13 @@ async fn fetch_by_id<'e>(
                lip_center_color, eye_shadow_color, eyelash_color, head_tattoo_image_index,
                tattoo_color, mask_scalar, fade_distance, morph_array, game_total_seconds,
                (extract(epoch FROM logged_out_at) * 1000000)::bigint AS logged_out_micros,
-               (extract(epoch FROM created_at) * 1000000)::bigint AS "created_micros!"
+               (extract(epoch FROM created_at) * 1000000)::bigint AS "created_micros!",
+               hides_equipment_info
            FROM game.character
-           WHERE deleted_at IS NULL AND character_id = $1"#,
+           WHERE deleted_at IS NULL AND character_id = $1
+             AND NOT EXISTS (SELECT 1 FROM game.character_export e
+                           WHERE e.character_id = character.character_id
+                             AND e.imported_at IS NULL AND e.cancelled_at IS NULL)"#,
         id
     )
     .fetch_optional(db)
@@ -1259,6 +1304,9 @@ impl CharacterRepo for PgCharacterRepo {
                    JOIN game.item_instance i ON i.item_serial = s.item_serial
                    JOIN game.character c ON c.character_id = s.character_id
                    WHERE c.account_id = $1 AND c.deleted_at IS NULL AND s.container = $2
+             AND NOT EXISTS (SELECT 1 FROM game.character_export e
+                           WHERE e.character_id = c.character_id
+                             AND e.imported_at IS NULL AND e.cancelled_at IS NULL)
                    ORDER BY c.character_id, s.slot_number"#,
                 account.0,
                 EQUIPMENT_CONTAINER,
@@ -1279,8 +1327,9 @@ impl CharacterRepo for PgCharacterRepo {
     /// The steps of `docs/data/tables/character.md` (life cycle, creation), in one transaction: lock
     /// the account row, check the nation, take an advisory lock on the folded name, check the name,
     /// take the lowest free slot, set the account's nation if it has none, insert; then the start
-    /// grant (K101): the account's bank money on its first character ever, the items and the skill
-    /// bar. A request that would fail never reaches the insert, so it draws no identity value. The
+    /// grant (K101): the account's bank money on its first character ever, the items, the gift's
+    /// economy log rows ([`StartGrant::gift_log`], P9-306) and the skill bar. A request that would
+    /// fail never reaches the insert, so it draws no identity value. The
     /// unique indexes stay as the backstop. The name check relies on READ COMMITTED (the server default, which nothing
     /// here changes): each statement then sees what the previous lock holder committed.
     fn create(
@@ -1367,7 +1416,7 @@ impl CharacterRepo for PgCharacterRepo {
                 .await
                 .map_err(DbError::from)?;
             }
-            let inserted = sqlx::query_scalar!(
+            let inserted = sqlx::query!(
                 r#"INSERT INTO game.character (
                        account_id, slot, name, nation, race, class, level, experience, health, mana,
                        strength, stamina, dexterity, intelligence, charisma, stat_points,
@@ -1385,7 +1434,8 @@ impl CharacterRepo for PgCharacterRepo {
                        ($17::int4[])[9], ($17::int4[])[10], ($17::int4[])[11],
                        $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32,
                        $33, $34, $35, $36, $37, $38, $39, $40)
-                   RETURNING character_id"#,
+                   RETURNING character_id,
+                       (extract(epoch FROM created_at) * 1000000)::bigint AS "created_micros!""#,
                 new.account.0,
                 slot,
                 new.name,
@@ -1429,8 +1479,8 @@ impl CharacterRepo for PgCharacterRepo {
             )
             .fetch_one(&mut *tx)
             .await;
-            let id = match inserted {
-                Ok(id) => id,
+            let (id, created_micros) = match inserted {
+                Ok(row) => (row.character_id, row.created_micros),
                 Err(e) => {
                     return Err(match violated_constraint(&e) {
                         Some("character_name_key") => CreateCharacterError::NameTaken,
@@ -1454,6 +1504,14 @@ impl CharacterRepo for PgCharacterRepo {
                 .map_err(DbError::from)?;
             }
             insert_start_items(&mut tx, id, &new.start.items, created_at).await?;
+            // The gift's log rows (P9-306): in this transaction, at the character's creation time.
+            let gift = new.start.gift_log();
+            if !gift.is_empty() {
+                let created = timestamp("created_at", created_micros)?;
+                for entry in &gift {
+                    economy_log::insert(&mut tx, CharacterId(id), created, None, entry).await?;
+                }
+            }
             insert_start_shortcuts(&mut tx, id, &new.start.shortcuts).await?;
             tx.commit().await.map_err(DbError::from)?;
             fetch_by_id(&pool, id)
@@ -1471,11 +1529,11 @@ impl CharacterRepo for PgCharacterRepo {
     }
 
     /// One transaction (READ COMMITTED, the server default): the row first, then its account's bank
-    /// money and protection password, then the clearing of a stored waiting-process flag (K59), the items, the skill bar and the
-    /// other parts of the character (the last: its unlocked skills, K295). A deletion or
-    /// a bank or item change committed by another session between two of these statements is
-    /// therefore seen by the later ones of the same load, and the K59 clear commits only together
-    /// with the load that reported it.
+    /// money and protection password, then the clearing of a stored waiting-process flag (K59),
+    /// the items, the skill bar and the other parts of the character (the last: its unlocked
+    /// skills, K295). A deletion or a bank or item change committed by another session between two
+    /// of these statements is therefore seen by the later ones of the same load, and the K59 clear
+    /// commits only together with the load that reported it.
     fn load_entry(
         &self,
         id: CharacterId,
@@ -1602,7 +1660,8 @@ impl CharacterRepo for PgCharacterRepo {
                        eye_color = $17, lip_edge_color = $18, lip_center_color = $19,
                        eye_shadow_color = $20, eyelash_color = $21, head_tattoo_image_index = $22,
                        tattoo_color = $23, mask_scalar = $24, fade_distance = $25, morph_array = $26,
-                       channel = $27
+                       channel = $27,
+                       hides_equipment_info = COALESCE($29, hides_equipment_info)
                    WHERE character_id = $1 AND deleted_at IS NULL"#,
                 s.id.0,
                 s.zone_id,
@@ -1632,6 +1691,7 @@ impl CharacterRepo for PgCharacterRepo {
                 &a.morph_array[..],
                 channel,
                 s.progress.map(|p| p.awake_level),
+                s.hides_equipment_info,
             )
             .execute(&mut *tx)
             .await?;

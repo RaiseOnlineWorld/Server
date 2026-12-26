@@ -76,8 +76,63 @@ pub enum CharacterChange {
     ForceDamage(i32),
     /// The premiums of the character's account (Phase 4 Task 14, [`super::premium`]).
     Premium(super::PremiumOrder),
+    /// The player has to solve a captcha of this kind (Phase 8 Task 20, [`crate::captcha`]).
+    Captcha(ro_protocol::enums::ECaptchaType),
+    /// Development only: `repeat` sends of `call` to the GM's own client (K278, [`super::debug_call`]).
+    DebugCall {
+        /// The call and its parameters.
+        call: super::DebugCall,
+        /// How many times it is sent.
+        repeat: u8,
+    },
     /// The character's quests (Phase 5 Task 17, [`super::QuestOrder`]).
     Quests(super::QuestOrder),
+    /// The attack added to the character's hits in memory until it leaves, `0` none (Phase 8 Task 22c,
+    /// [`super::target`]): at least 0.
+    AddAttackDamage(i32),
+    /// The engine's cheat move on the own pawn of a full GM (Phase 8 Task 21).
+    CheatMove(CheatMove),
+}
+
+/// The engine's cheat moves of a character (`ACharacter::ClientCheatFly`, `ClientCheatGhost`,
+/// `ClientCheatWalk`, UE 5.8 `Character.cpp`): the owning client flies, flies without collision, or walks
+/// with collision again. The server only sends them; the GM's moves are never pulled back (K131).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CheatMove {
+    /// `ClientCheatFly`: the flying movement mode.
+    Fly,
+    /// `ClientCheatGhost`: flying, without collision.
+    Ghost,
+    /// `ClientCheatWalk`: walking, with collision again.
+    Walk,
+}
+
+impl CheatMove {
+    /// The three.
+    pub const ALL: [Self; 3] = [Self::Fly, Self::Ghost, Self::Walk];
+
+    /// The mode's name, as the admin command takes it.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Fly => "fly",
+            Self::Ghost => "ghost",
+            Self::Walk => "walk",
+        }
+    }
+
+    /// The mode named `text` (`fly`, `ghost`, `walk`).
+    pub fn parse(text: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|mode| mode.name() == text)
+    }
+
+    /// The RPC that carries it.
+    pub const fn rpc(self) -> &'static str {
+        match self {
+            Self::Fly => pawn::ClientCheatFlyParams::NAME,
+            Self::Ghost => pawn::ClientCheatGhostParams::NAME,
+            Self::Walk => pawn::ClientCheatWalkParams::NAME,
+        }
+    }
 }
 
 impl CharacterChange {
@@ -93,7 +148,11 @@ impl CharacterChange {
             Self::Kill => "kill",
             Self::ForceDamage(_) => "force_damage",
             Self::Premium(order) => order.name(),
+            Self::Captcha(_) => "captcha",
+            Self::DebugCall { .. } => "debug_call",
             Self::Quests(order) => order.name(),
+            Self::AddAttackDamage(_) => "add_attack_damage",
+            Self::CheatMove(_) => "cheat_move",
         }
     }
 
@@ -105,9 +164,15 @@ impl CharacterChange {
     pub fn check(self) -> Result<(), GmError> {
         match self {
             Self::Level(level) if level < 1 => Err(GmError::OutOfRange("level")),
-            Self::ForceDamage(damage) if damage < 0 => Err(GmError::OutOfRange("damage")),
+            Self::ForceDamage(damage) | Self::AddAttackDamage(damage) if damage < 0 => {
+                Err(GmError::OutOfRange("damage"))
+            }
             Self::Premium(order) => order.check(),
+            Self::Captcha(kind) if crate::captcha::kind(u8::from(kind)).is_none() => {
+                Err(GmError::OutOfRange("captcha kind"))
+            }
             Self::Nation(nation) if !is_playable(nation) => Err(GmError::OutOfRange("nation")),
+            Self::DebugCall { repeat, .. } => super::debug_call::check_repeat(repeat),
             _ => Ok(()),
         }
     }
@@ -347,5 +412,20 @@ mod tests {
         );
         assert_eq!(CharacterChange::Nation(Nation::Elmorad).check(), Ok(()));
         assert_eq!(CharacterChange::Level(85).check(), Ok(()));
+        assert_eq!(
+            CharacterChange::AddAttackDamage(-1).check(),
+            Err(GmError::OutOfRange("damage"))
+        );
+        assert_eq!(CharacterChange::AddAttackDamage(0).check(), Ok(()));
+    }
+
+    #[test]
+    fn a_cheat_move_is_named_by_its_mode() {
+        assert_eq!(CheatMove::parse("fly"), Some(CheatMove::Fly));
+        assert_eq!(CheatMove::parse("ghost"), Some(CheatMove::Ghost));
+        assert_eq!(CheatMove::parse("walk"), Some(CheatMove::Walk));
+        assert_eq!(CheatMove::parse("Fly"), None);
+        assert_eq!(CheatMove::parse(""), None);
+        assert_eq!(CheatMove::Ghost.rpc(), "ClientCheatGhost");
     }
 }

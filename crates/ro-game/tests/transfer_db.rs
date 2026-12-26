@@ -277,6 +277,7 @@ async fn start(db: &TestDb, clock: &Arc<ManualClock>) -> Run {
                     [DORION, LUNASKAR],
                 )),
                 server_zone: ro_game::server_zone::ServerZone::default(),
+                server: ro_game::server_number::ServerNumber::DEVELOPMENT,
             },
             persist: persist.clone(),
             save_interval: Duration::from_secs(SAVE_INTERVAL_S),
@@ -412,6 +413,7 @@ async fn enter(
         .send(InstanceInput::Udp {
             character,
             link: LINK,
+            client_id: CLIENT_ID,
             datagram: Bytes::from(client.packet(&[join])),
         })
         .await
@@ -546,6 +548,8 @@ async fn a_gm_teleport_into_another_zone_moves_the_player_there() {
         transfer: Arc::new(WorldTransfers::new(run.world.clone(), [DORION, LUNASKAR])),
         development: false,
         notices: None,
+        clock: clock.clone() as Arc<dyn Clock>,
+        audit: None,
         events: None,
     };
     let command = GmCommand::Teleport {

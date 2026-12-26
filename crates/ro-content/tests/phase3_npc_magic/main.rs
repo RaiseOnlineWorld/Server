@@ -313,6 +313,7 @@ async fn magic(pool: &PgPool, magic_id: i32, set: &[(&str, &str)]) {
 }
 
 mod ai;
+mod edits;
 mod magic;
 mod mechanic;
 mod npc_stat;

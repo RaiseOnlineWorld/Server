@@ -20,6 +20,8 @@ async fn override_limit(m: &mut Moving, run_cm_s: Option<u16>) {
         transfer: Arc::new(NoZoneTransfer),
         development: true,
         notices: None,
+        clock: m.zone.clock.clone(),
+        audit: None,
         events: None,
     };
     let character = m.zone.character;

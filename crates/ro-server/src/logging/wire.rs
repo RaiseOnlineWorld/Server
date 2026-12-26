@@ -2,8 +2,8 @@
 //!
 //! - **Switch:** `log.wire_dump` (default `false`), development only: [`crate::config::Config`]
 //!   refuses it in production, and [`start_wire_log`] refuses it again.
-//! - **File:** `log.dir/wire.log.<YYYY-MM-DD>`, daily rotation, `log.max_files` kept, like the main
-//!   log file (K95); never the console, the main log or the ring.
+//! - **File:** `log.dir/wire.log.<YYYY-MM-DD>` of the local day ([`super::daily`]), `log.max_files`
+//!   kept, like the main log file (K95); never the console, the main log or the ring.
 //! - **Line:** `YYYY-MM-DD HH:MM:SS.mmm ` (local time) and the event line of
 //!   `ro_protocol::wire_dump::format_event`.
 //! - **Throttle:** per connection and record at most `log.wire_dump_lines_per_minute` lines in a
@@ -27,8 +27,8 @@ use ro_protocol::wire_dump::{
     format_suppressed,
 };
 use ro_util::{Clock, SystemClock};
-use tracing_appender::rolling::{RollingFileAppender, Rotation};
 
+use super::daily::DailyFile;
 use super::format::{LineEnv, SystemEnv, write_local_time};
 use super::subsystem;
 use crate::config::{LogConfig, Mode};
@@ -243,18 +243,11 @@ pub fn start_wire_log(cfg: &LogConfig, mode: Mode) -> anyhow::Result<WireDump> {
     }
     std::fs::create_dir_all(&cfg.dir)
         .with_context(|| format!("creating log directory {}", cfg.dir.display()))?;
-    let mut builder = RollingFileAppender::builder()
-        .rotation(Rotation::DAILY)
-        .filename_prefix(FILE_PREFIX);
-    if cfg.max_files > 0 {
-        builder = builder.max_log_files(cfg.max_files);
-    }
-    let appender = builder
-        .build(&cfg.dir)
+    let file = DailyFile::open(&cfg.dir, FILE_PREFIX, cfg.max_files, SystemEnv)
         .with_context(|| format!("opening the wire log in {}", cfg.dir.display()))?;
     let (dump, rx) = WireDump::channel(CHANNEL_CAPACITY);
     let mut writer = WireWriter::new(
-        appender,
+        file,
         SystemEnv,
         Arc::new(SystemClock),
         cfg.wire_dump_lines_per_minute,

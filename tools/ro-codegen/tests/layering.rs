@@ -4,7 +4,7 @@ mod common;
 
 use common::{META, b, class, errors, fx, handles, load_files, opcode};
 use ro_codegen::generate::generate_to_string;
-use ro_codegen::model::Location;
+use ro_codegen::model::{Location, Status};
 use ro_codegen::{Severity, ValidationError as E, load, validate};
 
 fn at(file: &str, line: usize) -> Location {
@@ -422,4 +422,231 @@ fn an_absent_property_needs_no_handle() {
     assert!(text.contains("pub struct CRep") && text.contains("pub g:"));
     assert!(!text.contains("self.g.get("), "never written");
     assert!(!text.contains("self.g.is_dirty()"), "never pending");
+}
+
+/// The names of the fields of message `kept` (opcode 0x10, sub-opcode 1) with `layer` as the build
+/// layer of [`two_messages`].
+#[allow(
+    clippy::expect_used,
+    reason = "a test helper: a fixture that does not load fails the test"
+)]
+fn kept_fields(layer: &str) -> Vec<String> {
+    let base = two_messages();
+    let catalog = load_files(&[("a.toml", &*base), ("builds/x/a.toml", layer)])
+        .expect("the base and its layer load");
+    let kept = &catalog.tcp[0].sub_opcodes[0];
+    assert_eq!(kept.name, "kept");
+    kept.fields.iter().map(|f| f.name.clone()).collect()
+}
+
+/// A layer record for message `kept` with `fields` as its field list and `meta` as its provenance.
+fn kept_layer(meta: &str, fields: &str) -> String {
+    format!(
+        "[[opcode]]\nid = 0x10\n{META}\
+         [[opcode.sub_opcodes]]\nsub_id = 1\ndirection = \"s2c\"\n{meta}\
+         fields = [{fields}]\n"
+    )
+}
+
+/// `added = true`: an entry only this build has. Without a place it comes last, with `after` or
+/// `before` directly behind or before the entry it names; the generated reader follows that order.
+#[test]
+fn a_layer_adds_entries_at_the_end_or_at_their_place() {
+    assert_eq!(kept_fields(""), ["a", "b"], "vacuum guard: the base alone");
+    let layer = kept_layer(
+        "source = \"layer\"\nstatus = \"guessed\"\n",
+        r#"{ name = "c", type = "u8", added = true },
+           { name = "d", type = "u8", added = true, after = "a" },
+           { name = "e", type = "u8", added = true, before = "a" }"#,
+    );
+    assert_eq!(kept_fields(&layer), ["e", "a", "d", "b", "c"]);
+    let base = two_messages();
+    let files = [("a.toml", &*base), ("builds/x/a.toml", &*layer)];
+    assert_eq!(errors(&files), []);
+    let catalog = load_files(&files).unwrap();
+    let kept = &catalog.tcp[0].sub_opcodes[0];
+    let merged = kept
+        .meta
+        .merged
+        .as_ref()
+        .expect("merged from the build layer");
+    assert_eq!(
+        merged.changes,
+        ["fields/c/added", "fields/d/added", "fields/e/added"]
+    );
+    // The layer vouches for what it adds: an added entry without its own status takes the layer's,
+    // the entries of the base keep theirs.
+    let status: Vec<_> = kept
+        .fields
+        .iter()
+        .map(|f| (f.name.as_str(), f.status))
+        .collect();
+    assert_eq!(
+        status,
+        [
+            ("e", Some(Status::Guessed)),
+            ("a", None),
+            ("d", Some(Status::Guessed)),
+            ("b", None),
+            ("c", Some(Status::Guessed))
+        ]
+    );
+    let text: String = generate_to_string(&catalog)
+        .unwrap()
+        .rust
+        .into_values()
+        .collect();
+    let read = |field: &str| {
+        let ty = if field == "b" { "u16" } else { "u8" };
+        let call = format!("reader.{ty}(\"Kept.{field}\")");
+        text.find(&call)
+            .unwrap_or_else(|| panic!("no {call}: {text}"))
+    };
+    assert!(read("e") < read("a") && read("a") < read("d"));
+    assert!(read("d") < read("b") && read("b") < read("c"));
+}
+
+/// `after` or `before` on an entry of the base moves it. The places are taken in the order the
+/// layer lists them, each in the list as the entries before it left it.
+#[test]
+fn a_layer_changes_the_order_of_entries() {
+    let moved = |fields: &str| kept_fields(&kept_layer(META, fields));
+    assert_eq!(moved(r#"{ name = "a", after = "b" }"#), ["b", "a"]);
+    assert_eq!(moved(r#"{ name = "b", before = "a" }"#), ["b", "a"]);
+    assert_eq!(moved(r#"{ name = "a", before = "b" }"#), ["a", "b"]);
+    assert_eq!(
+        moved(
+            r#"{ name = "c", type = "u8", added = true, before = "a" },
+               { name = "b", after = "c" }"#
+        ),
+        ["c", "b", "a"]
+    );
+    // A move is a change of the build, and a moved entry can change its values as well.
+    let base = two_messages();
+    let layer = kept_layer(META, r#"{ name = "a", after = "b", meaning = "moved" }"#);
+    let files = [("a.toml", &*base), ("builds/x/a.toml", &*layer)];
+    assert_eq!(errors(&files), []);
+    let catalog = load_files(&files).unwrap();
+    let kept = &catalog.tcp[0].sub_opcodes[0];
+    let merged = kept
+        .meta
+        .merged
+        .as_ref()
+        .expect("merged from the build layer");
+    assert_eq!(merged.changes, ["fields/a/meaning", "fields/a/moved"]);
+    assert_eq!(kept.fields[1].meaning, "moved");
+}
+
+/// A record the base lacks can be added as a whole too; it has no place, records have no order.
+#[test]
+fn a_layer_adds_a_whole_record() {
+    let fact =
+        |key: &str, extra: &str| format!("[[fact]]\nkey = \"{key}\"\nvalue = 1\n{extra}{META}");
+    let base = fact("k", "");
+    let files = [
+        ("a.toml", &*base),
+        ("builds/x/a.toml", &*fact("n", "added = true\n")),
+    ];
+    assert_eq!(errors(&files), []);
+    let keys: Vec<_> = load_files(&files)
+        .unwrap()
+        .facts
+        .iter()
+        .map(|f| f.key.clone())
+        .collect();
+    assert_eq!(keys, ["k", "n"]);
+    let without: Vec<_> = load_files(&[("a.toml", &*base), ("builds/x/a.toml", "")])
+        .unwrap()
+        .facts
+        .iter()
+        .map(|f| f.key.clone())
+        .collect();
+    assert_eq!(without, ["k"], "vacuum guard: the base alone");
+}
+
+/// Adding what the base has is a duplicate; the base entry stays as it was.
+#[test]
+fn adding_what_is_there_is_a_duplicate() {
+    let base = two_messages();
+    let layer = kept_layer(META, r#"{ name = "a", type = "u16", added = true }"#);
+    let files = [("a.toml", &*base), ("builds/x/a.toml", &*layer)];
+    assert_eq!(
+        errors(&files),
+        [E::Duplicate {
+            kind: "tcp_field",
+            key: "0x10/0x01 s2c/a".into(),
+            locations: vec![at("builds/x/a.toml", 1)],
+        }]
+    );
+    assert_eq!(kept_fields(&layer), ["a", "b"]);
+    let fact = |extra: &str| format!("[[fact]]\nkey = \"k\"\nvalue = 1\n{extra}{META}");
+    let files = [
+        ("a.toml", &*fact("")),
+        ("builds/x/a.toml", &*fact("added = true\n")),
+    ];
+    assert_eq!(
+        errors(&files),
+        [E::Duplicate {
+            kind: "fact",
+            key: "k".into(),
+            locations: vec![at("a.toml", 1), at("builds/x/a.toml", 1)],
+        }]
+    );
+}
+
+#[test]
+fn a_place_that_cannot_be_taken_is_an_error() {
+    let base = two_messages();
+    let load_error = |layer: String| {
+        load_files(&[("a.toml", &base), ("builds/x/a.toml", &layer)])
+            .unwrap_err()
+            .to_string()
+    };
+    let cases = [
+        (
+            r#"{ name = "c", type = "u8", added = false }"#,
+            "`added` can only be `true`",
+        ),
+        (
+            r#"{ name = "a", after = "b", before = "b" }"#,
+            "`after` and `before` exclude each other",
+        ),
+        (
+            r#"{ name = "a", after = "x" }"#,
+            "names `x`, which the list does not have",
+        ),
+        (r#"{ name = "a", after = "a" }"#, "names the entry itself"),
+        (
+            r#"{ name = "a", after = 1 }"#,
+            "`after` must be the key of another entry",
+        ),
+        (
+            r#"{ name = "a", added = true, removed = true }"#,
+            "`added` has no effect beside `removed`",
+        ),
+        (
+            r#"{ name = "a", after = "b", removed = true }"#,
+            "`after` has no effect beside `removed`",
+        ),
+    ];
+    for (fields, want) in cases {
+        let found = load_error(kept_layer(META, fields));
+        assert!(found.contains(want), "{fields}: {found}");
+        assert!(
+            found.contains("tcp_field `0x10/0x01 s2c/"),
+            "{fields}: {found}"
+        );
+    }
+    let record = load_error(format!("[[class]]\nname = \"C\"\nafter = \"D\"\n{META}"));
+    assert!(record.contains("records have no order"), "{record}");
+    // In the base they are unknown keys: the base is complete and has one order.
+    for key in ["added = true", "after = \"a\""] {
+        let in_base = base.replacen(
+            "name = \"b\", type",
+            &format!("name = \"b\", {key}, type"),
+            1,
+        );
+        assert_ne!(in_base, base, "vacuum guard");
+        assert!(load_files(&[("a.toml", &in_base)]).is_err(), "{key}");
+    }
 }

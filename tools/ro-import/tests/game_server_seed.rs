@@ -13,9 +13,9 @@ use std::net::{IpAddr, Ipv4Addr};
 use ro_db::test_support::TestDb;
 use ro_db::{
     ChangeOutcome, EndpointZone, GameServerChange, GameServerState, ListenerService,
-    PgGameServerRepo,
+    PgGameServerRepo, ReplacedRows,
 };
-use ro_import::game_server_rows::{parse_rows, write_rows};
+use ro_import::game_server_rows::{Written, parse_rows, write_rows};
 use ro_import::seed::{
     DEVELOPMENT_SERVER_ID, DEVELOPMENT_SERVER_NAME, development_game_server, seed_game_server,
 };
@@ -32,6 +32,10 @@ fn the_development_rows_carry_todays_ports_on_loopback() {
     assert_eq!(
         seed.server.lan_public_ip, None,
         "Task 42 workaround: unset by default"
+    );
+    assert_eq!(
+        seed.server.crafting_recipe_list, None,
+        "K374: the development server offers the list of its own number"
     );
     let ports = |service: ListenerService| {
         seed.listeners
@@ -206,18 +210,41 @@ async fn a_rows_file_goes_into_an_empty_table_or_replaces_its_server() {
     };
     // The seed exists: without --replace nothing is written.
     assert!(seed_game_server(db.pool()).await.unwrap());
-    assert!(
-        !write_rows(db.pool(), &file(7000, ""), false).await.unwrap(),
-        "rows exist"
+    assert_eq!(
+        write_rows(db.pool(), &file(7000, ""), false).await.unwrap(),
+        Written::RowsExist
     );
     assert_eq!(
         repo.network(1).await.unwrap().unwrap().listeners.len(),
         9,
         "the seed stays"
     );
-    // --replace swaps every row of server 1, the LAN public address included (Task 42).
+    // --replace swaps every row of server 1, the LAN public address included (Task 42), and says
+    // what it deleted: the seed's rows (G-Q-65).
+    let seed = development_game_server();
     let lan = "lan_public_ip = \"203.0.113.6\"\n";
-    assert!(write_rows(db.pool(), &file(7100, lan), true).await.unwrap());
+    assert_eq!(
+        write_rows(db.pool(), &file(7100, lan), true).await.unwrap(),
+        Written::Replaced(ReplacedRows {
+            servers: 1,
+            listeners: 9,
+            zone_endpoints: 27,
+            channels: 27,
+        })
+    );
+    // vacuum guard: those are the seed's counts (`DEVELOPMENT_ZONES`: 27 endpoints of one channel each since
+    // K316 serves Dragon's Lair 15500 and K349 the Snowball War 18501)
+    assert_eq!(
+        (
+            seed.listeners.len(),
+            seed.zone_endpoints.len(),
+            seed.zone_endpoints
+                .iter()
+                .map(|e| e.zones.len())
+                .sum::<usize>()
+        ),
+        (9, 27, 27)
+    );
     let replaced = repo.network(1).await.unwrap().unwrap();
     assert_eq!(replaced.listeners.len(), 2);
     assert_eq!(replaced.zone_endpoints.len(), 1);

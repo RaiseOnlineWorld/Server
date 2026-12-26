@@ -113,6 +113,7 @@ fn queue_wheel_request(h: &mut Harness) {
         .try_send(InstanceInput::Udp {
             character: h.character,
             link: LINK,
+            client_id: h.client.client_id,
             datagram: Bytes::from(datagram),
         })
         .unwrap();

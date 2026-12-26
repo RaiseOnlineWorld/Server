@@ -244,6 +244,8 @@ pub struct ItemTxn {
     counterpart: Counterpart,
     /// The web shop order the transaction delivers (Phase 4 Task 28).
     shop_order: Option<Box<crate::cash_shop::ShopWrite>>,
+    /// The items it keeps for a buy-back, or the kept item it gives back (K319, [`crate::item_recovery`]).
+    recovery: Option<Box<ro_db::RecoveryWrite>>,
     /// The daily sign-in gift it gives (Phase 7 Task 27, [`crate::daily::sign_in`]).
     sign_in: Option<crate::daily::sign_in::SignInGift>,
     /// The step of the account's bingo card it carries (Phase 7 Task 29, [`crate::daily::bingo`]).
@@ -280,10 +282,25 @@ impl ItemTxn {
             reason,
             counterpart,
             shop_order: None,
+            recovery: None,
             sign_in: None,
             bingo: None,
             reward: None,
         }
+    }
+
+    /// The transaction, which also keeps items for a buy-back or gives a kept item back (K319,
+    /// [`crate::item_recovery`]).
+    pub(crate) fn with_recovery(self, write: ro_db::RecoveryWrite) -> Self {
+        Self {
+            recovery: Some(Box::new(write)),
+            ..self
+        }
+    }
+
+    /// The items the transaction keeps, or the kept item it gives back.
+    pub fn recovery(&self) -> Option<&ro_db::RecoveryWrite> {
+        self.recovery.as_deref()
     }
 
     /// The transaction, which also delivers the web shop order `delivery` (Phase 4 Task 28,

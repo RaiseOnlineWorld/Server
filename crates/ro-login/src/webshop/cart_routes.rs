@@ -1,5 +1,5 @@
 //! The JSON calls of the cart and of a gift (Phase 4 Task 36, K212): `/ajax/cart` and its `add`,
-//! `update`, `delete`, `buy`, and `/ajax/gift`. The cart is the server's ([`super::cart`]): the page
+//! `update`, `delete`, `buy`, `/ajax/gift` and its `refuse`. The cart is the server's ([`super::cart`]): the page
 //! names products and, for a purchase, the total it showed, never a price.
 
 use std::sync::Arc;
@@ -17,7 +17,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::cart::{CART_LIMIT, CartLine, CartRefusal, pieces};
-use super::handlers::{call_session, error_json, failure_json, refusal_json};
+use super::handlers::{Peer, address, call_session, error_json, failure_json, refusal_json};
 use super::page::escape;
 use super::texts::Lang;
 use super::{ShopFailure, ShopState, locked};
@@ -35,6 +35,7 @@ pub(super) fn routes() -> Router<Shared> {
         .route("/ajax/cart/delete", post(delete))
         .route("/ajax/cart/buy", post(buy))
         .route("/ajax/gift", post(gift))
+        .route("/ajax/gift/refuse", post(refuse_gift))
 }
 
 /// The refusal of a gift without a recipient (our own text, `guessed`).
@@ -91,9 +92,9 @@ fn cart_text(refusal: CartRefusal) -> &'static str {
     }
 }
 
-async fn show(State(state): State<Shared>, headers: HeaderMap) -> Response {
+async fn show(State(state): State<Shared>, headers: HeaderMap, peer: Peer) -> Response {
     let lang = Lang::of_call(&headers);
-    match call_session(&state, &headers).await {
+    match call_session(&state, &headers, address(peer)).await {
         Ok(session) => {
             let carts = locked(&state.carts);
             Json(cart_json(&state, carts.lines(session.account), None)).into_response()
@@ -111,10 +112,11 @@ struct ProductBody {
 async fn add(
     State(state): State<Shared>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Json<ProductBody>, JsonRejection>,
 ) -> Response {
     let lang = Lang::of_call(&headers);
-    let session = match call_session(&state, &headers).await {
+    let session = match call_session(&state, &headers, address(peer)).await {
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };
@@ -149,10 +151,11 @@ struct QuantityBody {
 async fn update(
     State(state): State<Shared>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Json<QuantityBody>, JsonRejection>,
 ) -> Response {
     let lang = Lang::of_call(&headers);
-    let session = match call_session(&state, &headers).await {
+    let session = match call_session(&state, &headers, address(peer)).await {
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };
@@ -188,10 +191,11 @@ fn named(body: Option<&LinesBody>) -> Option<Vec<CashShopProductId>> {
 async fn delete(
     State(state): State<Shared>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Json<LinesBody>, JsonRejection>,
 ) -> Response {
     let lang = Lang::of_call(&headers);
-    let session = match call_session(&state, &headers).await {
+    let session = match call_session(&state, &headers, address(peer)).await {
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };
@@ -206,10 +210,11 @@ async fn delete(
 async fn buy(
     State(state): State<Shared>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Json<LinesBody>, JsonRejection>,
 ) -> Response {
     let lang = Lang::of_call(&headers);
-    let session = match call_session(&state, &headers).await {
+    let session = match call_session(&state, &headers, address(peer)).await {
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };
@@ -320,10 +325,11 @@ pub(super) fn gift_message(text: &str) -> Result<Option<String>, &'static str> {
 async fn gift(
     State(state): State<Shared>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Json<GiftBody>, JsonRejection>,
 ) -> Response {
     let lang = Lang::of_call(&headers);
-    let session = match call_session(&state, &headers).await {
+    let session = match call_session(&state, &headers, address(peer)).await {
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };
@@ -356,6 +362,44 @@ async fn gift(
                 "type": "success",
                 "message": lang.say(GIFT_SENT_TEXT),
                 "balance": balance,
+            }))
+            .into_response()
+        }
+        Err(failure) => failure_json(lang, &failure),
+    }
+}
+
+/// The body of `/ajax/gift/refuse`.
+#[derive(Debug, Deserialize)]
+struct OrderBody {
+    order: i64,
+}
+
+/// The recipient refuses a waiting gift (K223 (2)).
+async fn refuse_gift(
+    State(state): State<Shared>,
+    headers: HeaderMap,
+    peer: Peer,
+    body: Result<Json<OrderBody>, JsonRejection>,
+) -> Response {
+    let lang = Lang::of_call(&headers);
+    let session = match call_session(&state, &headers, address(peer)).await {
+        Ok(session) => session,
+        Err(failure) => return failure_json(lang, &failure),
+    };
+    let Some(body) = shaped(body) else {
+        return refusal_json(lang, "This gift does not wait any more.");
+    };
+    match state.gateway.refuse_gift(&session, body.order).await {
+        Ok(()) => {
+            tracing::info!(
+                account_id = session.account.0,
+                order = body.order,
+                "web shop gift refused"
+            );
+            Json(json!({
+                "type": "success",
+                "message": lang.say("You refused the gift. The Rise Cash went back to the giver."),
             }))
             .into_response()
         }

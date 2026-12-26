@@ -11,6 +11,8 @@
 //!   and at least one enabled zone endpoint;
 //! - `tls` matches the service (the client speaks plain HTTP to `login_dev` and plain WebSocket to
 //!   `game_events`, TLS to every other service);
+//! - at most one `account_panel` listener (Phase 8 Task 12), with TLS unless it listens on loopback:
+//!   it carries the players' passwords;
 //! - an advertised host only where the client is given one: the first enabled `clan` row (the host
 //!   of the s2c 0x35 clan URL); a host name or an address a client can reach. `chat_auction` keeps
 //!   the catalog hosts (chat and auction share its listeners and are told apart by the `Host`
@@ -44,8 +46,9 @@ use ro_login::ListedServer;
 use ro_protocol::facts;
 use ro_social::SocialConfig;
 use ro_util::ZoneId;
+use ro_util::source_limit::Sources;
 
-use crate::config::{ChannelCapacity, Mode, ZoneEndpointLimits};
+use crate::config::{ChannelCapacity, LimitsSection, Mode, ZoneEndpointLimits};
 
 /// Longest host name (RFC 1035: 253 characters in text form); also the table's check.
 const MAX_HOST_LEN: usize = 253;
@@ -78,6 +81,8 @@ pub struct Network {
     pub login_bind: SocketAddr,
     /// The login API's plain-HTTP development listener.
     pub login_dev_bind: Option<SocketAddr>,
+    /// The account web panel's listener and whether it speaks TLS; `None`: there is no panel.
+    pub panel: Option<(SocketAddr, bool)>,
     /// The side services' listeners, shard name and connection cap.
     pub social: SocialConfig,
     /// The host of the clan URL the zone announces in s2c 0x35: the first clan listener's
@@ -93,6 +98,28 @@ pub struct Network {
     pub listed: Vec<ListedServer>,
     /// `ro_login::LoginConfig::lan_public_ip`: the server row's `lan_public_ip` (Task 42, guessed).
     pub lan_public_ip: Option<IpAddr>,
+    /// The server row's `crafting_recipe_list` (K374): the number whose crafting recipe list this server
+    /// offers; `None`: its own `server_id` (`ro_game::server_number::ServerNumber::recipe_list`).
+    pub crafting_recipe_list: Option<i16>,
+}
+
+impl Network {
+    /// Applies the limits per client address of `[limits]` to the zone endpoints and the side services
+    /// (Phase 8 Task 4); the login takes its own from the same section.
+    ///
+    /// # Errors
+    /// A text of `trusted_test_sources` that is no network.
+    pub fn limit_addresses(&mut self, limits: &LimitsSection) -> anyhow::Result<()> {
+        let sources = limits.sources()?;
+        let players = limits.players_per_address;
+        self.social.players_per_address = usize::try_from(players.get()).unwrap_or(usize::MAX);
+        self.social.sources = sources.clone();
+        for endpoint in &mut self.zone_endpoints {
+            endpoint.limits.players_per_address = players;
+            endpoint.sources = sources.clone();
+        }
+        Ok(())
+    }
 }
 
 /// Checks the rows of one game server against every rule of the module documentation.
@@ -104,8 +131,9 @@ pub fn validate_network(rows: &GameServerNetwork, mode: Mode) -> Result<(), Netw
         server_id: rows.server.id,
         message,
     };
+    // An IPv4-mapped address is checked as the IPv4 address it maps (G-Q-65).
     if let Some(ip) = rows.server.lan_public_ip
-        && (ip.is_unspecified() || ip.to_canonical().is_loopback())
+        && (ip.to_canonical().is_unspecified() || ip.to_canonical().is_loopback())
     {
         return Err(fail(format!(
             "lan_public_ip {ip} is unspecified or loopback: it names the LAN's public address (the pre-login ticket's ip claim, Task 42)"
@@ -132,7 +160,11 @@ pub fn validate_network(rows: &GameServerNetwork, mode: Mode) -> Result<(), Netw
             )));
         }
     }
-    for service in [ListenerService::LoginTls, ListenerService::LoginDev] {
+    for service in [
+        ListenerService::LoginTls,
+        ListenerService::LoginDev,
+        ListenerService::AccountPanel,
+    ] {
         let rows_of: Vec<i64> = enabled
             .iter()
             .filter(|l| l.service == service)
@@ -140,7 +172,7 @@ pub fn validate_network(rows: &GameServerNetwork, mode: Mode) -> Result<(), Netw
             .collect();
         if rows_of.len() > 1 {
             return Err(fail(format!(
-                "{} enabled {} listeners {rows_of:?}: the login API takes one",
+                "{} enabled {} listeners {rows_of:?}: the service takes one",
                 rows_of.len(),
                 service.as_str()
             )));
@@ -179,6 +211,9 @@ fn advertised_host_refusal(listener: &ListenerRow, first_clan: Option<i64>) -> O
             facts::SOCKETIO_CHAT_HOST,
             facts::SOCKETIO_AUCTION_HOST
         )),
+        ListenerService::AccountPanel => Some(
+            "the panel's address is `[panel] origin` of the configuration".to_owned(),
+        ),
         _ => Some(
             "the client has this service's host built in and is never sent one; point the host name at the server instead (docs/phase-2/two-pc-setup.md)"
                 .to_owned(),
@@ -193,7 +228,9 @@ fn validate_listener(
 ) -> Result<(), String> {
     let name = || format!("listener {} ({})", listener.id, listener.service.as_str());
     let expected = service_uses_tls(listener.service);
-    if listener.tls != expected {
+    let may_be_plain = listener.service == ListenerService::AccountPanel
+        && listener.listen_ip.to_canonical().is_loopback();
+    if listener.tls != expected && !may_be_plain {
         return Err(format!(
             "{}: tls must be {expected}: the client speaks {} to this service",
             name(),
@@ -235,7 +272,8 @@ fn validate_listener(
 /// not unspecified.
 fn validate_host(host: &str) -> Result<(), &'static str> {
     if let Ok(ip) = host.parse::<IpAddr>() {
-        if ip.is_unspecified() {
+        // `::ffff:0.0.0.0` is the unspecified IPv4 address too (G-Q-65).
+        if ip.to_canonical().is_unspecified() {
             return Err("is unspecified: clients cannot connect to it");
         }
         return Ok(());
@@ -553,14 +591,11 @@ fn endpoint_config(
                 endpoint.max_connections
             )
         })?;
-    // one entry per zone: an endpoint may serve several channels of one zone
-    let mut zone_ids: Vec<ZoneId> = Vec::new();
-    for zone in &endpoint.zones {
-        let id = ZoneId(zone.zone_id);
-        if !zone_ids.contains(&id) {
-            zone_ids.push(id);
-        }
-    }
+    // One entry per zone (an endpoint may serve several channels of one zone), in zone order
+    // whatever the order the rows were read in (G-Q-65).
+    let mut zone_ids: Vec<ZoneId> = endpoint.zones.iter().map(|z| ZoneId(z.zone_id)).collect();
+    zone_ids.sort_unstable();
+    zone_ids.dedup();
     Ok(ZoneEndpointConfig {
         endpoint: EndpointId(endpoint_id),
         bind_ip: endpoint.listen_ip,
@@ -568,6 +603,7 @@ fn endpoint_config(
         udp_port: endpoint.udp_port,
         zone_ids,
         limits: limits.with_connection_cap(tcp_max_connections),
+        sources: Sources::default(),
     })
 }
 
@@ -604,6 +640,9 @@ pub fn build_network(
         .copied()
         .ok_or_else(|| fail("no enabled login_tls listener".to_owned()))?;
     let login_dev_bind = addrs(ListenerService::LoginDev).first().copied();
+    let panel = enabled(ListenerService::AccountPanel)
+        .next()
+        .map(|l| (SocketAddr::new(l.listen_ip, l.port), l.tls));
     let mut clan = addrs(ListenerService::Clan);
     clan.extend(addrs(ListenerService::ClanHttp));
     let clan_host = enabled(ListenerService::Clan)
@@ -617,6 +656,8 @@ pub fn build_network(
         game_events: addrs(ListenerService::GameEvents),
         shard_name: rows.server.shard_name.clone(),
         max_connections: social_max_connections,
+        players_per_address: ro_social::PLAYERS_PER_ADDRESS,
+        sources: Sources::default(),
         chat_limits: ro_social::ChatLimits::DEVELOPMENT,
     };
     let mut zone_endpoints = Vec::new();
@@ -643,11 +684,13 @@ pub fn build_network(
         server_id: rows.server.id,
         login_bind,
         login_dev_bind,
+        panel,
         social,
         clan_host,
         zone_endpoints,
         channels,
         listed,
         lan_public_ip: rows.server.lan_public_ip,
+        crafting_recipe_list: rows.server.crafting_recipe_list,
     })
 }

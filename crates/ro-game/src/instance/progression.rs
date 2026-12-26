@@ -114,6 +114,13 @@ impl Instance {
         }
     }
 
+    /// [`Self::gain_exp`] of a monster's experience for the player `id` between ticks. Test support only.
+    #[cfg(feature = "test-hooks")]
+    #[doc(hidden)]
+    pub fn experience_gain(&mut self, id: PlayerId, amount: Exp) {
+        self.gain_exp(id, amount, EExpChangeProcessTye::Monster);
+    }
+
     /// Apply of [`Effect::GainExp`]: `amount` (above 0) through the level-up loop
     /// ([`level::apply`]: one level at most), then `UpdateExpClinet` and `ChangeExpClinet` with what was
     /// credited; a level-up fills HP and MP ([`Instance::fill_vitals`]) and sends its own sequence
@@ -133,6 +140,17 @@ impl Instance {
                 amount = amount.0,
                 ?reason,
                 "experience gain turned off by the client"
+            );
+            return;
+        }
+        // Phase 8 Task 19: a punishment of experience (kind 18, or 24) stops every gain of this kind; what a
+        // finished quest owes is the player's already ([`Self::credit_exp`], guessed). A gain is no request of
+        // the player, so no line is told for it.
+        if self.forbids_action(id, crate::punished_action::PunishedAction::EarnExperience) {
+            tracing::debug!(
+                amount = amount.0,
+                ?reason,
+                "experience gain stopped by a punishment"
             );
             return;
         }

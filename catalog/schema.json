@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CatalogFile",
-  "description": "Content of one base-layer catalog file. Every table is optional and may be repeated.\n\nFiles of a build layer (`builds/<build>/`) use the same tables, but a record there holds only\nits key, `source`, `status` and the values that the build changes, or `removed = true` when the build\ndoes not have the record or entry. Known limit: a layer can change and fill in values, but not\nremove a single value and not add an entry to a list.",
+  "description": "Content of one base-layer catalog file. Every table is optional and may be repeated.\n\nFiles of a build layer (`builds/<build>/`) use the same tables, but a record there holds only\nits key, `source`, `status` and the values that the build changes, or `removed = true` when the build\ndoes not have the record or entry. `added = true` adds a complete record or entry that the base does\nnot have; `after` or `before` with the key of another entry places an entry of a list. Known limit: a\nlayer cannot remove a single value.",
   "type": "object",
   "properties": {
     "class": {
@@ -345,7 +345,7 @@
           "type": "string"
         },
         "phase": {
-          "description": "The phase that owns the record in the implementation matrix (K112, 1..=8). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
+          "description": "The phase that owns the record in the implementation matrix (K112, 1..=9). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
           "type": [
             "integer",
             "null"
@@ -820,6 +820,25 @@
         "rotation"
       ]
     },
+    "NeverSentMark": {
+      "description": "A message the server never sends on purpose. TOML:\n`never_sent = { decision = \"K207\", reason = \"..\" }`.",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision, for example `\"K207\"`.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the server never sends it, in a sentence.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "reason"
+      ]
+    },
     "NmtDir": {
       "description": "Direction of a control channel message. TOML: `\"s2c\"`, `\"c2s\"` or `\"both\"`.",
       "oneOf": [
@@ -891,6 +910,17 @@
           "description": "Name without the `NMT_` prefix.",
           "type": "string"
         },
+        "never_sent": {
+          "description": "The server could send it and never does, on purpose; the record is `implemented` then.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeverSentMark"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "params": {
           "description": "The parameters in wire order, without the index byte.",
           "type": "array",
@@ -908,6 +938,17 @@
           "format": "uint8",
           "maximum": 255,
           "minimum": 0
+        },
+        "refusal": {
+          "description": "The client may send it and the server refuses it on purpose (K219 (7)); the record is\n`implemented` then.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RefusalMark"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "source": {
           "description": "The document, capture or dump the record was taken from. Must not be empty.",
@@ -1231,6 +1272,60 @@
       "description": "bool uint u8 u16 u32 f64 bytes int_packed serialize_int fname notify_history rest_bytes.",
       "type": "string"
     },
+    "RefusalLevel": {
+      "description": "What a refused request says about its client. TOML: `\"expected\"`, `\"low\"`, `\"medium\"`, `\"high\"`.",
+      "oneOf": [
+        {
+          "description": "The unmodified client sends it by itself: counted, never a violation.",
+          "type": "string",
+          "const": "expected"
+        },
+        {
+          "description": "A violation that may be a glitch of the client.",
+          "type": "string",
+          "const": "low"
+        },
+        {
+          "description": "A violation that is unlikely without a modified client.",
+          "type": "string",
+          "const": "medium"
+        },
+        {
+          "description": "A violation that only a modified client can cause.",
+          "type": "string",
+          "const": "high"
+        }
+      ]
+    },
+    "RefusalMark": {
+      "description": "A request of the client that the server refuses on purpose. TOML:\n`refusal = { level = \"low\", answer = \"none\", decision = \"K218\", reason = \"..\" }`.",
+      "type": "object",
+      "properties": {
+        "answer": {
+          "description": "`\"none\"`: the dispatch point drops the request and nothing is sent. Otherwise the record id\n(`\"rpc:<class>.<name>\"`, `\"tcp:<opcode>:<name>\"`) of the message that tells the client: the\ndispatch point counts the request and hands it to its ordinary handler, which sends it.",
+          "type": "string"
+        },
+        "decision": {
+          "description": "The user decision, for example `\"K218\"`.",
+          "type": "string"
+        },
+        "level": {
+          "description": "What the request says about its client.",
+          "$ref": "#/$defs/RefusalLevel"
+        },
+        "reason": {
+          "description": "Why the server refuses, in a sentence.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "answer",
+        "decision",
+        "reason"
+      ]
+    },
     "RepCond": {
       "description": "Replication condition: the values of the engine's `ELifetimeCondition` without `COND_None`.\nTOML: snake case, for example `\"owner_only\"`.",
       "type": "string",
@@ -1470,6 +1565,17 @@
           "description": "Function name; it differs from the client's only where `client_name` says so.",
           "type": "string"
         },
+        "never_sent": {
+          "description": "The server could send it and never does, on purpose; the record is `implemented` then.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeverSentMark"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "params": {
           "description": "The parameters in wire order.",
           "type": "array",
@@ -1487,6 +1593,17 @@
           "format": "uint8",
           "maximum": 255,
           "minimum": 0
+        },
+        "refusal": {
+          "description": "The client may send it and the server refuses it on purpose (K219 (7)); the record is\n`implemented` then.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RefusalMark"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "reliable": {
           "description": "Whether it is sent in a reliable bunch.",
@@ -1696,7 +1813,7 @@
           }
         },
         "phase": {
-          "description": "The phase that owns the record in the implementation matrix (K112, 1..=8). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
+          "description": "The phase that owns the record in the implementation matrix (K112, 1..=9). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
           "type": [
             "integer",
             "null"
@@ -1709,6 +1826,17 @@
           "description": "The payload is accepted as any JSON object and kept as it is (a `c2s` event whose content\nan `s2c` event echoes). Needs an empty `params`.",
           "type": "boolean",
           "default": false
+        },
+        "refusal": {
+          "description": "`c2s`: the client may send it and the server refuses it on purpose (K219 (7), K376 (3)); the record\nis `implemented` then.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RefusalMark"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "service": {
           "description": "The service the event belongs to.",
@@ -1744,6 +1872,13 @@
             "string",
             "null"
           ]
+        },
+        "fields": {
+          "description": "`object` keys only: the keys of the JSON object, one level deep (an `s2c` event). The code\ngenerator writes a struct of its own for them, named after the event and the key\n(`handshake_login` and `character` give `HandshakeLoginCharacter`).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SioParam"
+          }
         },
         "fixed": {
           "description": "`s2c` string keys: the server always writes exactly this text (a discriminator such as the\n`event` key of the clan `message` event). The constructor sets it.",
@@ -1988,7 +2123,7 @@
       ]
     },
     "SioTy": {
-      "description": "string bool i32 i64 string_or_number integral_number string_list json json_list, unresolved:<source type>.",
+      "description": "string bool i32 i64 string_or_number integral_number string_list json json_list object, unresolved:<source type>.",
       "type": "string"
     },
     "SioValue": {
@@ -2285,6 +2420,17 @@
           "description": "Name of the message, unique within the opcode.",
           "type": "string"
         },
+        "never_sent": {
+          "description": "The server could send it and never does, on purpose; the record is `implemented` then.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeverSentMark"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "phase": {
           "description": "Phase that needs the message; absent means the opcode's phase.",
           "type": [
@@ -2294,6 +2440,17 @@
           "format": "uint8",
           "maximum": 255,
           "minimum": 0
+        },
+        "refusal": {
+          "description": "The client may send it and the server refuses it on purpose (K219 (7)); the record is\n`implemented` then.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RefusalMark"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "source": {
           "description": "The document, capture or dump the record was taken from. Must not be empty.",

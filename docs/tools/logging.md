@@ -8,8 +8,23 @@ The logging standard is K95; the binding rules are R-LOG-1..9 in
 | Output | Format | Configured by |
 |---|---|---|
 | Console (stdout) | human pattern, level coloured on a terminal | `log.console` (default `true`) |
-| File `log.dir/ro-server.log.<YYYY-MM-DD>` | JSON lines (`json`, required in production) or the human pattern (`human`, development only) | `log.file_format` (default `json`), `log.max_files` (default 7 daily files; 0 keeps all) |
+| File `log.dir/ro-server.log.<YYYY-MM-DD>` | JSON lines (`json`, required in production) or the human pattern (`human`, development only) | `log.file_format` (default `json`), `log.max_files` (default 7 daily files; 0 keeps all), `log.max_mib_per_day` (default 1024) |
 | In-memory ring | human pattern without colour | `log.ring_lines` (default 1000, 0 = off, max 100 000) |
+
+**The day's limit (Phase 8 Task 4).** Once the lines of a day have reached `log.max_mib_per_day`, only
+`error` lines are written to the file, and one line says so; at twice the limit nothing more is written
+until the next day. The console, the ring and the metrics go on; `ro_log_lines_dropped_total` counts what
+is left out. The count starts anew when the server restarts.
+
+**Violations of a connection** (zone endpoints) are all counted, but each kind writes at most one line in
+60 seconds per connection, with the number of `repeats` since; connections that have not logged in share
+one such log per endpoint.
+
+**Violations of a player** (the instance, and the flood check of a zone UDP link; G-P8-34) are all counted
+and all go to the rules, but each player and kind writes at most one `violation` (or `move refused`) line
+in 60 seconds. The rest of that minute becomes one `violations repeated` line when the minute is over,
+with their `count`, the highest `severity` and the `last` detail. A flood of one player and kind thus
+writes two lines a minute; `ro_violations_total{kind}` shows how many there were.
 
 All three use the minimum level `log.level` (`trace`, `debug`, `info`, `warn`, `error`).
 
@@ -73,8 +88,8 @@ refuses the key in production at boot. How to run an experiment: [wire-dump.md](
 | `log.wire_dump` | `false` | the switch; development only |
 | `log.wire_dump_lines_per_minute` | `60` | the most lines per connection and record in one minute (at least 1) |
 
-- **File:** `log.dir/wire.log.<YYYY-MM-DD>`, daily rotation, `log.max_files` kept (like the main
-  file). A thread of its own (`ro-wire-dump`) writes it; the sessions hand it the raw bytes through
+- **File:** `log.dir/wire.log.<YYYY-MM-DD>` of the local day (a new file from the first line after local
+  midnight on; the main file changes at midnight UTC), `log.max_files` kept. A thread of its own (`ro-wire-dump`) writes it; the sessions hand it the raw bytes through
   a bounded channel (4096 events) and never wait: a full channel drops the event and counts it.
 - **What:** zone TCP messages (c2s from the logged-in connection, s2c from the instance), UDP RPCs on
   the actor and on sub-objects (both directions, with the outcome `handled`, `not_served` or
@@ -90,6 +105,14 @@ refuses the key in production at boot. How to run an experiment: [wire-dump.md](
   Example (asserted by `ro-protocol::wire_dump
   a_refused_frame_of_an_unknown_sub_opcode_is_written_with_its_bytes`):
   `[TCP-IN rec=? impl=unknown phase=? peer=char:42 outcome=refused opcode=0x05 sub=0x03 len=4 decode_error=no layout for opcode 0x05, sub-opcode Some(3), c2s hex=0503aabb]`.
+- **Refused UDP control messages (G-Q-64):** a received NMT message that does not decode (an
+  index outside the catalog, a message without a codec, truncated or malformed parameters) is
+  written as `NMT-IN outcome=refused` with the control bunch's bits from its index byte on
+  (`index`, `name`, `bits`, `len`, `decode_error`, `hex`), on an attached link and on a link still
+  in its NMT login (`peer=link:<link id>`, the endpoint's link id; the handshake's own messages are
+  implemented records and are not written). A record with a `secret` field (NMT_Login) gets no
+  `hex`. The link closes as without the log. Asserted by `ro-protocol::wire_dump
+  a_control_message_that_did_not_decode_is_written_refused_with_its_bytes`.
 - **Throttle:** a connection and record write at most `log.wire_dump_lines_per_minute` lines in a
   one-minute window; the rest of the window is reported in one line
   `[WIRE-SUPPRESSED rec=<id> peer=<peer> count=<k>]` when it ends (the writer checks ended windows,
@@ -139,7 +162,7 @@ refuses the key in production at boot. How to run an experiment: [wire-dump.md](
   inflate, a frame over the rate limit or over `max_payload_len`).
 
 Line format: the local time, then `[<CARRIER>-<IN|OUT> rec=<record id> impl=<none|stub> phase=<n>
-peer=<char:<id>|sid:<socket id>> outcome=<…> …]`. Carriers: `TCP` (`opcode`, `sub`, `len`,
+peer=<char:<id>|sid:<socket id>|link:<udp link id>> outcome=<…> …]`. Carriers: `TCP` (`opcode`, `sub`, `len`,
 `params`, `hex` of the plaintext payload), `RPC` (`class`, `object=actor|sub_object|
 unresolved_sub_object`, `idx` (field index), `name`, `bits`, `len`, `params`, `hex` of the
 parameter bits, LSB first), `NMT` (`index`, `name`, `bits`, `len`, `params`, `hex`), `SIO`
@@ -147,12 +170,12 @@ parameter bits, LSB first), `NMT` (`index`, `name`, `bits`, `len`, `params`, `he
 own form: `[SIO-UPGRADE peer=sid:<socket id> service=<service> method=<method> [redacted=true]
 target=<path?query> headers=[["<name>","<value>"],…]]`. RPC parameters: a `u8` array as
 `ByteProperty[<count>]:<hex>`, another array as `<element property>[<count>]` (`StructProperty`,
-`StrProperty`, …, from the catalog type), a parameter that was not sent as `absent`, any other value
-as its `Debug` text.
+`StrProperty`, …, from the catalog type), an array that was not sent as `absent`, any other value
+as its `Debug` text (`Some(…)`, or `None` when it was not sent).
 
 ```text
 2026-12-10 14:02:11.481 [RPC-IN rec=rpc:MMOPlayerController_C.AntiCheatMessageToServer impl=none phase=8 peer=char:42 outcome=not_served class=MMOPlayerController_C object=actor idx=95 name=AntiCheatMessageToServer bits=49 len=7 params={Message=ByteProperty[4]:deadbeef} hex=0900bc5b7ddf01]
-2026-12-10 14:02:11.513 [RPC-OUT rec=rpc:MMOPlayerController_C.ClinetSendNft impl=stub phase=4 peer=char:42 outcome=sent class=MMOPlayerController_C object=actor idx=129 name=ClinetSendNft bits=1 len=1 params={newNftArray=absent} hex=00]
+2026-12-10 14:02:11.513 [RPC-OUT rec=rpc:MMOPlayerState_C.ClientUpdateRaceRank impl=none phase=7 peer=char:42 outcome=sent class=MMOPlayerState_C object=actor idx=129 name=ClientUpdateRaceRank bits=1 len=1 params={PlayersRankTablosu=absent} hex=00]
 ```
 
 Grep one RPC or one record:
@@ -174,19 +197,28 @@ second request is logged and changes nothing. A task the server cannot run witho
 persistence writer, the login API, the side services, a zone endpoint) that ends by itself takes the
 same path: `shutdown: a task the server cannot run without ended by itself` at `error`, one line for
 each such task that has ended, with how it ended and the text of a panic (an instance that panics is closed by World and the server runs on,
-K41). It logs its steps under `shutdown:`: stop accepting
+K41). It logs its steps under `shutdown:`: ending the events that end with the server → stop accepting
 (login, zone endpoints, side services) → finishing the running changes of clans, market and friend
 lists → stopping the instances (their players' final saves) →
 draining the persistence queue → `persistence drained` → `world stopped` → stopping the admin API →
 closing the database pools → `shutdown complete`. Every character whose save was not committed is
-named at `error`.
+named at `error`, once: a player of an instance that did not stop in time is named after the drain,
+unless the writer reports its final save committed during the drain (the instance stopped late,
+G-P8-28) or named it itself.
 
-Every step is bounded: the whole shutdown takes at most `persistence.drain_deadline_s` + 40 s (70 s
-with the committed configuration; `ro_server::shutdown::WORST_CASE_FIXED`). Set a service manager's
+Every step is bounded: the whole shutdown takes at most `persistence.drain_deadline_s` + 45 s (75 s
+with the committed configuration; `ro_server::shutdown::WORST_CASE_FIXED`, 5 s of it for the events that
+end with the server (Phase 7 Task 5), 5 s for the owners of clans, market and friends to finish and 5 s for
+World to name the players of an instance that did not stop). Set a service manager's
 stop timeout above it (systemd's default `TimeoutStopSec` is 90 s). On Windows a console close or a
 system shutdown leaves the process only a few seconds; a longer drain is cut by the system. The
 process exits with an error when a save was lost (`unsaved` > 0 or the writer was gone) or when a task
 ended by itself, so a service manager set to restart on failure starts it again.
+
+With `RO_MAINTENANCE=true` the boot stops before any public listener with `boot: closed for maintenance …`
+(`warn`) and goes on at the admin command `open_listeners` ([deployment.md](deployment.md)). The deployment
+reads three lines of this log as proof: `persistence drained unsaved=0`, `shutdown complete` and `login API
+serving`. Whoever changes one of them changes `scripts/deploy.sh` too.
 
 ## Non-ASCII text on Windows
 

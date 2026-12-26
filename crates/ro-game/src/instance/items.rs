@@ -87,11 +87,12 @@ pub struct ItemDeps {
     /// The most gold a character carries (`GoldCarryCap` of `content.mechanic_setting`, D-7;
     /// `ro_content::MechanicSettings::gold_carry_cap`).
     pub gold_carry_cap: Gold,
-    /// How long a leaving player waits for the replies of its pending exchanges
-    /// (`persistence.drain_deadline_s`, spec 11.4).
+    /// How long a leaving player waits for the replies of its pending exchanges (spec 11.4): the
+    /// server gives `persistence.drain_deadline_s`, but less than an instance gets to stop.
     pub pending_deadline: Duration,
     /// Whether the developer test shop (list 1000) is open: `game.server_settings.test_shop_open`
-    /// (K55, `npc_shop_item.md` §2d.4), read at boot; open by default.
+    /// (K55, `npc_shop_item.md` §2d.4), read at boot, changed by [`crate::instance::InstanceInput::TestShop`]; open by
+    /// default.
     pub test_shop_open: bool,
     /// `[items] helper_every_channel` (K211, Phase 4 Task 33): the player helper runs on every channel;
     /// off, `content.zone_channel_rule` decides. `false` by default.

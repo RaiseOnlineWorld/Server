@@ -27,6 +27,7 @@ fn an_ended_premium_gives_its_place_to_the_next_one_that_works_here() {
             row(BATTLE, 1, 300, false),
         ],
         0,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
     );
     assert!(!p.refresh(99), "its last second still counts");
     assert_eq!(active_kind(&p), Some(FARM));
@@ -42,11 +43,52 @@ fn an_ended_premium_gives_its_place_to_the_next_one_that_works_here() {
     assert_eq!(kinds(&p), [3, 4, 5]);
 }
 
+/// G-P4-55: the server a premium works on is the server's own number (`server_id`), which the boot hands to
+/// every instance; no constant stands for it. The same account is loaded on server 1 and on server 2.
+#[test]
+fn a_premium_of_another_server_is_inactive_here() {
+    use ro_game::premium::{SwitchCheck, check_switch};
+    use ro_game::server_number::ServerNumber;
+    use ro_protocol::enums::ESwitchPremiumResultCode as Code;
+    let stored = [row(XP, 2, 900, true), row(BATTLE, 1, 900, false)];
+    let on = |n| Premiums::from_stored(&stored, 0, ServerNumber::new(n).unwrap());
+    let (one, two) = (on(1), on(2));
+    // The marked XP is server 2's: on server 1 Battle takes its place, on server 2 it stays.
+    assert_eq!(active_kind(&one), Some(BATTLE));
+    assert_eq!(active_kind(&two), Some(XP));
+    let (xp, battle) = (two.entries()[0], two.entries()[1]);
+    assert_eq!((xp.kind, battle.kind), (XP, BATTLE), "the list's order");
+    assert!(!one.works_here(&xp) && one.works_here(&battle));
+    assert!(two.works_here(&xp) && !two.works_here(&battle));
+    // A switch to the other server's entry is refused with its code on each server.
+    let check = SwitchCheck {
+        now_s: 0,
+        now: std::time::Instant::now(),
+        last_switch_at: None,
+        cooldown: std::time::Duration::ZERO,
+        busy: false,
+    };
+    assert_eq!(check_switch(&one, 0, check), Err(Code::InvalidServer));
+    assert_eq!(check_switch(&two, 1, check), Err(Code::InvalidServer));
+    // Vacuum guard: a premium of every server works on both, and a server whose number does not fit
+    // `ActiveServer` (above 255) has only those.
+    let everywhere = [row(FARM, 0, 900, true), row(XP, 1, 900, false)];
+    for n in [1, 2, 256] {
+        let p = Premiums::from_stored(&everywhere, 0, ServerNumber::new(n).unwrap());
+        assert_eq!(active_kind(&p), Some(FARM), "server {n}");
+        assert_eq!(p.works_here(&p.entries()[1]), n == 1, "server {n}");
+    }
+}
+
 #[test]
 fn a_premium_bought_while_away_is_active_only_when_no_unexpired_one_is() {
     let bought = row(BATTLE, 0, 900, false);
     let after = |stored: &[ro_db::AccountPremium]| {
-        let p = Premiums::from_stored(stored, 100);
+        let p = Premiums::from_stored(
+            stored,
+            100,
+            ro_game::server_number::ServerNumber::DEVELOPMENT,
+        );
         (active_kind(&p), p.save().is_some())
     };
     // Whatever the earlier stay left: no row, no mark, the mark on an ended row, or an ended row
@@ -75,7 +117,11 @@ fn the_entry_leaves_ended_premiums_out_and_replaces_an_ended_active_one() {
         row(FARM, 0, 100, true),
         row(CRAFT, 0, 99, false),
     ];
-    let p = Premiums::from_stored(&stored, 100);
+    let p = Premiums::from_stored(
+        &stored,
+        100,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     assert_eq!(kinds(&p), [5], "sorted, without the ended ones");
     assert_eq!(active_kind(&p), Some(BATTLE));
     assert!(
@@ -83,7 +129,11 @@ fn the_entry_leaves_ended_premiums_out_and_replaces_an_ended_active_one() {
         "the new active premium is worth a write"
     );
     // Everything ended: none, and nothing to write.
-    let p = Premiums::from_stored(&stored, 900);
+    let p = Premiums::from_stored(
+        &stored,
+        900,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     assert!(p.entries().is_empty());
     assert_eq!(active_kind(&p), None);
     assert_eq!(p.save(), None);
@@ -118,7 +168,11 @@ fn a_given_premium_starts_now_and_a_held_one_ends_later() {
 #[test]
 fn a_given_premium_leaves_the_positions_the_client_holds() {
     // The client holds [XP, Battle] and asks for position 1 while a GM gives Farm, the lower kind.
-    let mut p = Premiums::from_stored(&[row(XP, 0, 900, true), row(BATTLE, 0, 900, false)], 0);
+    let mut p = Premiums::from_stored(
+        &[row(XP, 0, 900, true), row(BATTLE, 0, 900, false)],
+        0,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     p.give(FARM, 60, 0, &content().premiums).unwrap();
     assert_eq!(p.entries()[1].kind, BATTLE);
     assert_eq!(kinds(&p), [4, 5, 3]);
@@ -131,7 +185,11 @@ fn an_entry_drops_ended_premiums_and_the_free_resets_they_kept() {
     let content = content();
     let table = &content.premiums;
     let stored = [row(XP, 0, 100, true)];
-    let mut stay = Premiums::from_stored(&stored, 0);
+    let mut stay = Premiums::from_stored(
+        &stored,
+        0,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     assert!(stay.refresh(100));
     assert!(stay.free_stat_reset(table) && stay.free_skill_reset(table));
     assert_eq!(
@@ -139,7 +197,11 @@ fn an_entry_drops_ended_premiums_and_the_free_resets_they_kept() {
         1,
         "what the client counts with"
     );
-    let next = Premiums::from_stored(&stored, 100);
+    let next = Premiums::from_stored(
+        &stored,
+        100,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     assert!(!next.free_stat_reset(table) && !next.free_skill_reset(table));
     assert!(next.login_infos(ServerZone::default()).is_empty());
 }
@@ -168,7 +230,11 @@ fn a_premium_outside_the_table_or_the_wire_is_not_given() {
 #[test]
 fn a_removed_premium_is_deleted_by_the_save_and_the_next_takes_its_place() {
     let stored = [row(FARM, 0, 900, true), row(BATTLE, 0, 900, false)];
-    let mut p = Premiums::from_stored(&stored, 0);
+    let mut p = Premiums::from_stored(
+        &stored,
+        0,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     assert_eq!(p.save(), None, "unchanged: no save writes the premiums");
     assert!(!p.remove(XP, 0), "the account has none");
     assert!(p.remove(FARM, 0));
@@ -196,6 +262,7 @@ fn the_wire_carries_unix_seconds_and_date_time_ticks() {
             row(BATTLE, 1, 1_796_003_600, false),
         ],
         1_795_000_000,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
     );
     let change = p.state_change(ServerZone::default());
     assert_eq!(change.b_premium_type, Some(3));
@@ -219,4 +286,56 @@ fn the_wire_carries_unix_seconds_and_date_time_ticks() {
         (none.b_premium_type, none.i_premium_time),
         (Some(0), Some(0))
     );
+}
+
+/// The client's test of the active premium (`RO_IsPremiumActive_SystemTimeVsEndSeconds` `0x1456F29E0`
+/// behind `GetPlayerPremium`, `docs/phase-4/re-build17-live-globals-and-clock.md` "B1 CORRECTION"): the
+/// PC's system time in local shape, `pc_ahead_s` ahead of UTC, read as seconds since 1970, against
+/// `iPremiumTime`: active while `now < end`.
+fn client_sees_active(i_premium_time: i32, utc_now_s: i64, pc_ahead_s: i64) -> bool {
+    utc_now_s + pc_ahead_s < i64::from(i_premium_time)
+}
+
+/// P9-277: a premium of N hours runs out on a PC in Turkey (UTC+3, the server's zone) in the second it
+/// runs out on the server, under 3 hours left included; the date of its list entry names the same second.
+#[test]
+fn a_premium_runs_out_on_a_pc_in_turkey_in_the_second_it_does_on_the_server() {
+    const TURKEY_S: i64 = 3 * 3600;
+    const EPOCH_TICKS: i64 = 621_355_968_000_000_000;
+    let start: i64 = 1_795_000_000;
+    let zone = ServerZone::default();
+    let mut checked = 0;
+    for hours in [1_i64, 2, 3, 4, 24, 720] {
+        let end = start + hours * 3600;
+        let mut p = Premiums::default();
+        p.give(FARM, hours * 3600, start, &content().premiums)
+            .unwrap();
+        let wire = p.wire_end(zone);
+        assert_eq!(i64::from(wire), end + TURKEY_S, "{hours} h");
+        assert_eq!(
+            p.login_infos(zone)[0].expiration_date_ticks,
+            EPOCH_TICKS + (end + TURKEY_S) * 10_000_000,
+            "{hours} h"
+        );
+        for now in [start, end - 1] {
+            assert!(!p.active().unwrap().has_ended(now), "{hours} h at {now}");
+            assert!(
+                client_sees_active(wire, now, TURKEY_S),
+                "{hours} h at {now}"
+            );
+        }
+        assert!(p.active().unwrap().has_ended(end), "{hours} h");
+        assert!(!client_sees_active(wire, end, TURKEY_S), "{hours} h");
+        assert!(p.refresh(end), "the server ends it in the same second");
+        assert_eq!(p.active(), None);
+        checked += 1;
+    }
+    assert_eq!(checked, 6);
+    // Vacuum guard: the end in real UTC (a zone of UTC+0) is the fault P9-277 feared, 3 hours early.
+    let mut p = Premiums::default();
+    p.give(FARM, 2 * 3600, start, &content().premiums).unwrap();
+    let utc = p.wire_end(ServerZone::from_hours(0).unwrap());
+    let end = start + 2 * 3600;
+    assert!(client_sees_active(utc, end - TURKEY_S - 1, TURKEY_S));
+    assert!(!client_sees_active(utc, end - TURKEY_S, TURKEY_S));
 }

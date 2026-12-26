@@ -12,6 +12,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use ro_content::Content;
+use ro_content::NavMeshes;
 use ro_content::event::config::EventConfig;
 use ro_content::event::definition::{EventDefinition, RunMode};
 use ro_game::cash_shop::token::ShopKey;
@@ -19,11 +20,11 @@ use ro_game::event::dungeon::port::{DungeonDesk, DungeonInput, DungeonStart};
 use ro_game::gm::{GmForward, GmNotice};
 use ro_game::instance::{
     ActorIdRange, InstanceClosed, InstanceConfig, InstanceDef, InstanceDeps, InstanceHandle,
-    InstanceId, InstanceInput, ItemDeps, WorldNotifier, spawn_zone_instance,
+    InstanceId, InstanceInput, InstanceLinks, ItemDeps, WorldNotifier, spawn_zone_instance,
 };
 use ro_game::item::CsprngSerials;
 use ro_game::item::service::SealDesk;
-use ro_game::nav::AlwaysWalkable;
+use ro_game::nav::NavMeshValidator;
 use ro_game::npc::NpcConfig;
 use ro_game::persist::PersistHandle;
 use ro_game::reward::desk::RewardDesk;
@@ -120,7 +121,25 @@ pub fn closed_events<'c>(
         .collect()
 }
 
-/// Starts the instances of this server: everything they share, and the next instance number.
+/// The numbers of the instances started while the server runs, rooms and channels opened by load, after
+/// the boot's channels: one counter for both, so that no two instances ever share a number and a channel
+/// that opens again gets a new one.
+#[derive(Debug)]
+pub struct InstanceNumbers(AtomicU32);
+
+impl InstanceNumbers {
+    /// The numbers after `last`, the last instance the boot planned.
+    pub fn after(last: InstanceId) -> Self {
+        Self(AtomicU32::new(last.0))
+    }
+
+    /// The next number.
+    pub fn next(&self) -> InstanceId {
+        InstanceId(self.0.fetch_add(1, Ordering::Relaxed).wrapping_add(1))
+    }
+}
+
+/// Starts the instances of this server: everything they share.
 pub(crate) struct InstanceFactory {
     pub config: InstanceConfig,
     pub clock: Arc<dyn Clock>,
@@ -143,6 +162,11 @@ pub(crate) struct InstanceFactory {
     pub quest_scripts: Arc<ScriptDesk>,
     /// The quest rules of the settings (`[quest]`, P9-294).
     pub quest: ro_game::quest::rules::QuestSettings,
+    /// What a running server connects every instance with (Phase 8).
+    pub links: InstanceLinks,
+    /// The navmesh of every level that has one (Phase 8 Task 18), read once at the boot; an instance
+    /// gets its level's ([`ZoneSetup::level_path`]), a level without one accepts every position.
+    pub navmeshes: Arc<NavMeshes>,
 }
 
 impl InstanceFactory {
@@ -157,10 +181,12 @@ impl InstanceFactory {
         setup: ZoneSetup,
     ) -> Result<InstanceHandle, BootError> {
         let followed = self.quest_scripts.host()?;
+        let mesh = self.navmeshes.level(&setup.level_path).cloned();
         let deps = InstanceDeps {
             config: self.config,
             clock: Arc::clone(&self.clock),
-            nav: Arc::new(AlwaysWalkable),
+            // Phase 8 Task 18: the navmesh of the instance's level, or none.
+            nav: Arc::new(NavMeshValidator::new(mesh)),
             systems: Vec::new(),
             world: WorldNotifier::new(self.closed.clone()),
             session: self.session.clone(),
@@ -195,6 +221,7 @@ impl InstanceFactory {
             Some(self.gm_notices.clone()),
             // The level's NPCs are populated before the first tick (Phase 3 Task 18).
             Some(self.npc),
+            self.links.clone(),
             Some(followed),
             Some(self.quest),
         )?;
@@ -212,20 +239,21 @@ pub(crate) struct ServerRooms {
     announced: HashMap<EndpointId, SocketAddr>,
     npc_actor_ids: ActorIdRange,
     spawned_actor_ids: ActorIdRange,
-    last_instance: AtomicU32,
+    /// The numbers of the instances started while the server runs, shared with the channels opened by load.
+    numbers: Arc<InstanceNumbers>,
     /// The dungeon desk, which needs the keeper of these rooms and so is started after them.
     dungeon_desk: Arc<OnceLock<DungeonDesk>>,
 }
 
 impl ServerRooms {
-    /// Rooms at `endpoints`, numbered after `last_instance`, the last channel's instance.
+    /// Rooms at `endpoints`, numbered by `numbers`.
     pub fn new(
         factory: Arc<InstanceFactory>,
         content: Arc<Content>,
         endpoints: BTreeMap<ZoneId, EndpointId>,
         announced: HashMap<EndpointId, SocketAddr>,
         (npc_actor_ids, spawned_actor_ids): (ActorIdRange, ActorIdRange),
-        last_instance: InstanceId,
+        numbers: Arc<InstanceNumbers>,
         dungeon_desk: Arc<OnceLock<DungeonDesk>>,
     ) -> Self {
         Self {
@@ -236,7 +264,7 @@ impl ServerRooms {
             announced,
             npc_actor_ids,
             spawned_actor_ids,
-            last_instance: AtomicU32::new(last_instance.0),
+            numbers,
             dungeon_desk,
         }
     }
@@ -332,10 +360,7 @@ impl RoomSpawner for ServerRooms {
             )));
         }
         let (name, rules) = (setup.zone_name.clone(), setup.channel_rules);
-        let id = self
-            .last_instance
-            .fetch_add(1, Ordering::Relaxed)
-            .wrapping_add(1);
+        let id = self.numbers.next();
         let def = InstanceDef {
             name: format!("{name} room {room}"),
             zone: plan.zone,
@@ -343,7 +368,7 @@ impl RoomSpawner for ServerRooms {
         };
         let handle = self
             .factory
-            .start(InstanceId(id), def, setup)
+            .start(id, def, setup)
             .map_err(|error| content_error(error.to_string()))?;
         if let Err(error) = self.start_dungeon(plan, room, level, &handle) {
             // Nobody knows the instance yet: it is stopped here.

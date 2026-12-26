@@ -46,7 +46,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 use jiff::Timestamp;
-use ro_content::{ClanBuildingTable, Content};
+use ro_content::{ClanBuildingTable, Content, ContentHandle};
 use ro_db::clan::{ClanAuthority, ClanChange, ClanState};
 use ro_db::{CharacterItem, ClanRepo, DbError};
 use ro_protocol::enums::EClanBankaCloseReason;
@@ -69,6 +69,7 @@ use super::{
     Group, SocialChange, SocialCommitted, SocialEvent, SocialInput, SocialRefusal, SocialUpdate,
 };
 use crate::item::SerialSource;
+use crate::player::stats::RunningBonus;
 
 /// `content.clan_building_type` of the Main Hall.
 const MAIN_HALL: i32 = 1;
@@ -264,7 +265,10 @@ pub enum ClanKey {
 pub struct Clans<R> {
     repo: Arc<R>,
     rules: ClanRules,
+    /// The buildings, the capes and the items it judges with: those of the last reload it took.
     content: Arc<Content>,
+    /// Where a reload puts new content ([`Self::following`]); `None`: the content of the start stays.
+    content_source: Option<ContentHandle>,
     clans: BTreeMap<ClanId, Arc<ClanState>>,
     clan_of: HashMap<CharacterId, ClanId>,
     /// By who is invited and who invites.
@@ -305,6 +309,7 @@ impl<R: ClanRepo + 'static> Clans<R> {
             repo,
             rules,
             content,
+            content_source: None,
             clans: BTreeMap::new(),
             clan_of: HashMap::new(),
             invitations: BTreeMap::new(),
@@ -349,6 +354,18 @@ impl<R> Clans<R> {
     pub fn with_serials(self, serials: Box<dyn SerialSource>) -> Self {
         Self {
             serials: Some(RefCell::new(serials)),
+            ..self
+        }
+    }
+
+    /// The same following `source`: from its next message on, the owner judges with the content of the last
+    /// reload ([`Owner::take_content`], Phase 8 Task 22): a cape's price and grade, a building's prices,
+    /// times, needs and effects. What was committed before keeps what it was judged with.
+    #[must_use]
+    pub fn following(self, source: ContentHandle) -> Self {
+        Self {
+            content: source.snapshot(),
+            content_source: Some(source),
             ..self
         }
     }
@@ -749,6 +766,49 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             }
         }
         changed.into_iter().collect()
+    }
+
+    fn take_content(&mut self) -> Vec<CharacterId> {
+        let Some(new) = self
+            .content_source
+            .as_ref()
+            .and_then(|source| source.newer_than(&self.content))
+        else {
+            return Vec::new();
+        };
+        // The running bonuses of the clans of members in the game, as the old content counts them.
+        let played: BTreeSet<ClanId> = self
+            .playing
+            .iter()
+            .filter_map(|member| self.clan_of.get(member).copied())
+            .collect();
+        let before: Vec<(ClanId, Vec<RunningBonus>)> = played
+            .into_iter()
+            .filter_map(|id| Some((id, self.running(self.clans.get(&id)?))))
+            .collect();
+        self.content = new;
+        let moved = before.into_iter().filter(|(id, bonuses)| {
+            self.clans
+                .get(id)
+                .is_some_and(|state| self.running(state) != *bonuses)
+        });
+        let moved: BTreeSet<ClanId> = moved.map(|(id, _)| id).collect();
+        let told: Vec<CharacterId> = self
+            .playing
+            .iter()
+            .filter(|member| {
+                self.clan_of
+                    .get(*member)
+                    .is_some_and(|id| moved.contains(id))
+            })
+            .copied()
+            .collect();
+        tracing::info!(
+            clans = self.clans.len(),
+            told = told.len(),
+            "the clans work with new content"
+        );
+        told
     }
 
     fn project(&self, character: CharacterId) -> SocialUpdate {

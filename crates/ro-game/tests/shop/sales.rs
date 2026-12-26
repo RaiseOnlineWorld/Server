@@ -37,6 +37,52 @@ async fn sell_pays_the_ported_price() {
     assert_eq!(s.gold_changes(mark), [(2, 7840, 8840)]);
 }
 
+/// K319: every line of a sale is kept for a buy-back in the sale's own transaction: the pieces sold, the gold
+/// they paid, the same gold as the price of the buy-back.
+#[tokio::test]
+async fn a_sale_keeps_every_line_for_a_buy_back() {
+    use ro_db::{RecoverableSource, RecoveryWrite};
+    let mut s = shop().await;
+    s.set(
+        &[
+            (0, ItemInstance::plain(ItemSerial(1), KNIFE, 1, 4000)),
+            (1, stack(2, POTION, 10)),
+        ],
+        Gold(1000),
+    );
+    s.sell(&[(KNIFE, 0, 1), (POTION, 1, 4)]);
+    let job = s.next_job();
+    let Some(RecoveryWrite::Keep(kept)) = &job.record.recovery else {
+        panic!("the sale keeps nothing: {:?}", job.record.recovery);
+    };
+    let rows: Vec<_> = kept
+        .iter()
+        .map(|kept| {
+            (
+                kept.source,
+                kept.item.serial,
+                kept.item.item_id,
+                kept.item.amount,
+                kept.item.duration,
+                kept.sale_price,
+                kept.price,
+            )
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            (RecoverableSource::Sold, 1, KNIFE.0, 1, 4000, 7680, 7680),
+            (RecoverableSource::Sold, 2, POTION.0, 4, 0, 160, 160),
+        ]
+    );
+    // What is kept is what the gold row pays.
+    assert_eq!(job.record.gold.map(|g| g.delta.get()), Some(7680 + 160));
+    job.done.send(Ok(())).unwrap();
+    s.h.tick();
+    assert_eq!(s.gold(), 8840);
+}
+
 // covers: rpc:ModularPlayerCharacter_C.SellingError
 #[tokio::test]
 async fn sell_of_a_slot_that_holds_another_item_is_refused_and_recorded() {

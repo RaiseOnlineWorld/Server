@@ -22,6 +22,7 @@ use crate::death::{Credited, DeathCall, DeathRecord, exp_loss};
 use crate::effect::Effect;
 use crate::event::module::Fallen;
 use crate::npc::NpcKey;
+use crate::punished_action::PunishedAction;
 use crate::teleport::{TeleportKind, teleport_within_zone, town};
 use crate::unit::{Life, PlayerId, UnitRef};
 use crate::violation::{Severity, ViolationKind};
@@ -41,9 +42,10 @@ impl Instance {
             );
             return;
         }
-        // Task 28: a death ends every skill's buff and the freeze (observed: the dead Priest's five buffs
-        // ended in its death frame, each with s2c 0x13/0x02 and 0x11; `official-session-mining.md` §9); the
-        // buffs of consumed items stay (K352 (2)).
+        // Task 28: a death ends every skill's buff and debuff and the freeze (observed: the dead Priest's
+        // five buffs ended in its death frame, each with s2c 0x13/0x02 and 0x11;
+        // `official-session-mining.md` §9); the buffs of consumed items run on (K323, guessed; settled by
+        // K352 (2)).
         self.buffs_on_death(UnitRef::Player(id));
         // Phase 4 Task 13: a death ends the mount (guessed); the pet stays (observed).
         self.mount_down(id);
@@ -210,6 +212,9 @@ impl Instance {
         let Some(victim_character) = self.players.get(victim).map(|p| p.player.character) else {
             return false;
         };
+        // Phase 8 Task 19: a punishment of battle points (kind 19, or 24) gives the killer none; the victim's
+        // loss stands (guessed). A gain is no request, so no line is told.
+        let earns_no_points = self.forbids_action(attacker, PunishedAction::EarnBattlePoints);
         let Some(placed) = self.players.get_mut(attacker) else {
             return false;
         };
@@ -230,9 +235,13 @@ impl Instance {
             return true;
         };
         // The killer's own bonuses, on a kill the zone rewards ([`crate::gain`]).
-        let gained = placed
-            .player
-            .kill_battle_points(loyalty.killer, &self.session.content);
+        let gained = if earns_no_points {
+            0
+        } else {
+            placed
+                .player
+                .kill_battle_points(loyalty.killer, &self.session.content)
+        };
         for (id, delta) in [(attacker, gained), (victim, loyalty.victim)] {
             let Some(placed) = self.players.get_mut(id) else {
                 continue;
@@ -356,7 +365,13 @@ impl Instance {
             .is_some_and(|zone| zone.is_blink_enabled);
         let content = std::sync::Arc::clone(&self.session.content);
         let level = self.player_level().map(str::to_owned);
-        let spot = town_spot(&points, &content.ground, level.as_deref(), &mut self.rng);
+        let spot = town_spot(
+            &points,
+            &content.ground,
+            level.as_deref(),
+            self.nav.as_ref(),
+            &mut self.rng,
+        );
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };

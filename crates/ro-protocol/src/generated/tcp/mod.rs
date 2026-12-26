@@ -558,6 +558,144 @@ impl TcpMessage {
             Self::ActorAiHpTurnUpdate(m) => m.encode(out),
         }
     }
+    /// The catalog frame kind (K94 P3) of an s2c message: the value of its
+    /// `constants::TCP_FRAME_TYPE_<MESSAGE>`; `None` for a message without one.
+    pub const fn frame_type(&self) -> Option<&'static str> {
+        match self {
+            Self::LoginResult(_) => Some(crate::constants::TCP_FRAME_TYPE_LOGIN_RESULT),
+            Self::PositionSmoothsyncBroadcast(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_POSITION_SMOOTHSYNC_BROADCAST)
+            }
+            Self::ActorSpawnSelfCompact(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ACTOR_SPAWN_SELF_COMPACT)
+            }
+            Self::ActorSpawnSelfFull(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ACTOR_SPAWN_SELF_FULL)
+            }
+            Self::ActorSpawnFullList(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ACTOR_SPAWN_FULL_LIST)
+            }
+            Self::ActorSpawnCompactRemoteList(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ACTOR_SPAWN_COMPACT_REMOTE_LIST)
+            }
+            Self::ZlibEnvelopeS2c(_) => Some(crate::constants::TCP_FRAME_TYPE_ZLIB_ENVELOPE_S2_C),
+            Self::ActorInitTransform(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ACTOR_INIT_TRANSFORM)
+            }
+            Self::PlayerAttackEvent(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PLAYER_ATTACK_EVENT)
+            }
+            Self::PartyMemberHpUpdate(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PARTY_MEMBER_HP_UPDATE)
+            }
+            Self::PartyMemberMpUpdate(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PARTY_MEMBER_MP_UPDATE)
+            }
+            Self::PartyMemberStatusUpdate(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PARTY_MEMBER_STATUS_UPDATE)
+            }
+            Self::PartyMemberRemoveSkill(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL)
+            }
+            Self::ActorStateDelta(_) => Some(crate::constants::TCP_FRAME_TYPE_ACTOR_STATE_DELTA),
+            Self::StealthSkillNotice(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_STEALTH_SKILL_NOTICE)
+            }
+            Self::BpU8U32U8Update(_) => Some(crate::constants::TCP_FRAME_TYPE_BP_U8_U32_U8_UPDATE),
+            Self::ItemWeightUpdate(_) => Some(crate::constants::TCP_FRAME_TYPE_ITEM_WEIGHT_UPDATE),
+            Self::CharStateAttrDelta(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_CHAR_STATE_ATTR_DELTA)
+            }
+            Self::ActorSkillEffect(_) => Some(crate::constants::TCP_FRAME_TYPE_ACTOR_SKILL_EFFECT),
+            Self::NameMessageHp2(_) => Some(crate::constants::TCP_FRAME_TYPE_NAME_MESSAGE_HP_2),
+            Self::SkillLockRemovedBroadcast(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_SKILL_LOCK_REMOVED_BROADCAST)
+            }
+            Self::ActorStateFlagBroadcast(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ACTOR_STATE_FLAG_BROADCAST)
+            }
+            Self::SkillCastPhaseBroadcast(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_SKILL_CAST_PHASE_BROADCAST)
+            }
+            Self::MagicAttackResult(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_MAGIC_ATTACK_RESULT)
+            }
+            Self::MagicAttackArrowApply(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_MAGIC_ATTACK_ARROW_APPLY)
+            }
+            Self::MagicType4Damage(_) => Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TYPE4_DAMAGE),
+            Self::ActorMaxWalkSpeedSet(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ACTOR_MAX_WALK_SPEED_SET)
+            }
+            Self::MagicType3TimeDamageSelf(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TYPE3_TIME_DAMAGE_SELF)
+            }
+            Self::MagicType3StunActor(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_ACTOR)
+            }
+            Self::AiPlayMontage(_) => Some(crate::constants::TCP_FRAME_TYPE_AI_PLAY_MONTAGE),
+            Self::PartyMembershipSet(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET)
+            }
+            Self::WriteLogFromServer(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_WRITE_LOG_FROM_SERVER)
+            }
+            Self::ClanMembershipSet(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_CLAN_MEMBERSHIP_SET)
+            }
+            Self::ChatItemLink(_) => Some(crate::constants::TCP_FRAME_TYPE_CHAT_ITEM_LINK),
+            Self::PartySeekingSet(_) => Some(crate::constants::TCP_FRAME_TYPE_PARTY_SEEKING_SET),
+            Self::PartyTargetSet(_) => Some(crate::constants::TCP_FRAME_TYPE_PARTY_TARGET_SET),
+            Self::EquipItemResult(_) => Some(crate::constants::TCP_FRAME_TYPE_EQUIP_ITEM_RESULT),
+            Self::EquipItemVisualMulticast(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_EQUIP_ITEM_VISUAL_MULTICAST)
+            }
+            Self::UnequipItemResult(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_UNEQUIP_ITEM_RESULT)
+            }
+            Self::InventoryRefresh(_) => Some(crate::constants::TCP_FRAME_TYPE_INVENTORY_REFRESH),
+            Self::InventoryMoveStackResult(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_INVENTORY_MOVE_STACK_RESULT)
+            }
+            Self::InventoryFullSync(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_INVENTORY_FULL_SYNC)
+            }
+            Self::PlayerChangeMount(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PLAYER_CHANGE_MOUNT)
+            }
+            Self::ItemDurabilityUpdateSelf(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ITEM_DURABILITY_UPDATE_SELF)
+            }
+            Self::ItemDurabilityUpdateActor(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ITEM_DURABILITY_UPDATE_ACTOR)
+            }
+            Self::ZoneInfo(_) => Some(crate::constants::TCP_FRAME_TYPE_ZONE_INFO),
+            Self::EventNotify(_) => Some(crate::constants::TCP_FRAME_TYPE_EVENT_NOTIFY),
+            Self::EventScoreUpdate(_) => Some(crate::constants::TCP_FRAME_TYPE_EVENT_SCORE_UPDATE),
+            Self::TownTeleportReject(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_TOWN_TELEPORT_REJECT)
+            }
+            Self::RuneSocketResultFailure(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE)
+            }
+            Self::RuneSocketResultSuccess(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS)
+            }
+            Self::SquadGameSignal(_) => Some(crate::constants::TCP_FRAME_TYPE_SQUAD_GAME_SIGNAL),
+            Self::LoginSubTunnel(_) => Some(crate::constants::TCP_FRAME_TYPE_LOGIN_SUB_TUNNEL),
+            Self::Pong(_) => Some(crate::constants::TCP_FRAME_TYPE_PONG),
+            Self::MagicTriggerUpdateCharge(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_CHARGE)
+            }
+            Self::PlayerHelperStartResult(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT)
+            }
+            Self::ActorMerchantStateUpdate(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE)
+            }
+            _ => None,
+        }
+    }
 }
 /// Decodes a payload (opcode first) received in direction `dir`: the layout is chosen by
 /// opcode, direction, sub-opcode and `when`.

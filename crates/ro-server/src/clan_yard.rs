@@ -1,18 +1,20 @@
 //! The buildings, the Warehouse and the balances of a clan as its windows show them (Phase 6 Task 12b): the
-//! state of the clans' owner beside the content, at one moment.
+//! state of the clans' owner beside the content, at one moment. The content is that of the last reload
+//! (Phase 8 Task 22): every view takes one snapshot of the [`ContentHandle`] and builds from it alone.
 
 use std::sync::Arc;
 
 use jiff::Timestamp;
 use ro_content::clan_building::{ClanBuildingPrice, ClanEffect};
-use ro_content::{Content, Nation};
+use ro_content::{ClanCape, Content, ContentHandle, Nation};
 use ro_db::clan::ClanState;
 use ro_game::social::clan::ClanRules;
 use ro_game::social::clan::building::{material_places, standing};
 use ro_game::social::clan::speed_up::{SPEED_UPS, percent_taken, speed_up_of};
-use ro_protocol::enums::EExternalBonusTypes;
+use ro_protocol::enums::{EExternalBonusTypes, SpinBoardPriceType};
 use ro_social::{
-    Asked, BuildingBonus, BuildingEffect, BuildingView, ClanGood, ClanYard, Construction, Need,
+    Asked, BuildingBonus, BuildingEffect, BuildingView, CapePay, CapeView, ClanGood, ClanYard,
+    Construction, Need,
 };
 use ro_util::{Clock, ItemId};
 
@@ -43,8 +45,8 @@ fn of_kind(state: &ClanState, speed_ups: bool) -> Vec<(i32, i64)> {
 pub struct ClanLook {
     /// The numbers of the clans.
     pub rules: ClanRules,
-    /// The buildings and the names of the materials.
-    pub content: Arc<Content>,
+    /// The buildings, the capes and the names of the materials: those of the last reload.
+    pub content: ContentHandle,
     /// The time.
     pub clock: Arc<dyn Clock>,
 }
@@ -82,7 +84,8 @@ impl ClanLook {
     pub fn yard(&self, state: &ClanState) -> ClanYard {
         let at =
             Timestamp::from_millisecond(self.clock.unix_millis()).unwrap_or(Timestamp::UNIX_EPOCH);
-        let table = &self.content.clan_buildings;
+        let content = self.content.snapshot();
+        let table = &content.clan_buildings;
         let clan = &state.clan;
         let blueprint = self.rules.blueprint;
         let buildings = standing(table, &self.rules, state).into_iter().map(|b| {
@@ -117,9 +120,12 @@ impl ClanLook {
                     }
                 }),
                 next_s,
-                needs: b.next.map(|price| self.needs(price)).unwrap_or_default(),
+                needs: b
+                    .next
+                    .map(|price| self.needs(&content, price))
+                    .unwrap_or_default(),
                 repair: now
-                    .map(|price| self.materials(&price.repair))
+                    .map(|price| materials(&content, &price.repair))
                     .unwrap_or_default(),
                 levels: (1..=b.maximum_level)
                     .map(|level| effects(table.effects(b.id, level)))
@@ -179,7 +185,20 @@ impl ClanLook {
         }
     }
 
-    fn needs(&self, price: &ClanBuildingPrice) -> Vec<Need> {
+    /// The capes a clan of `nation` can buy, with their prices now.
+    pub fn capes(&self, nation: i32) -> Vec<CapeView> {
+        let content = self.content.snapshot();
+        let capes = content.clan_capes.for_sale(nation);
+        capes.filter_map(|(id, cape)| shown(id, cape)).collect()
+    }
+
+    /// The most members `state` may have now.
+    pub fn member_limit(&self, state: &ClanState) -> i64 {
+        let content = self.content.snapshot();
+        ro_game::social::clan::member_limit(self.rules.member_limit, &content.clan_buildings, state)
+    }
+
+    fn needs(&self, content: &Content, price: &ClanBuildingPrice) -> Vec<Need> {
         let money = [
             (Asked::Gold, "Gold", price.gold),
             (Asked::BattlePoints, "Battle Points", price.battle_points),
@@ -193,26 +212,42 @@ impl ClanLook {
                 amount,
             })
             .collect();
-        needs.extend(self.materials(&price.materials));
+        needs.extend(materials(content, &price.materials));
         if price.blueprints > 0 {
-            needs.extend(self.materials(&[(self.rules.blueprint, price.blueprints)]));
+            needs.extend(materials(
+                content,
+                &[(self.rules.blueprint, price.blueprints)],
+            ));
         }
         needs
     }
+}
 
-    fn materials(&self, materials: &[(ItemId, i32)]) -> Vec<Need> {
-        let need = |(item, amount): &(ItemId, i32)| Need {
-            what: Asked::Item(item.0),
-            name: self
-                .content
-                .items
-                .get(*item)
-                .map(|def| def.item.name.clone())
-                .unwrap_or_default(),
-            amount: i64::from(*amount),
-        };
-        materials.iter().map(need).collect()
-    }
+fn materials(content: &Content, materials: &[(ItemId, i32)]) -> Vec<Need> {
+    let need = |(item, amount): &(ItemId, i32)| Need {
+        what: Asked::Item(item.0),
+        name: content
+            .items
+            .get(*item)
+            .map(|def| def.item.name.clone())
+            .unwrap_or_default(),
+        amount: i64::from(*amount),
+    };
+    materials.iter().map(need).collect()
+}
+
+/// A cape as the windows show it; `None` for a currency they have no word for.
+fn shown(id: i16, cape: &ClanCape) -> Option<CapeView> {
+    Some(CapeView {
+        id: i32::from(id),
+        price: cape.price,
+        pay: match cape.pay_type {
+            SpinBoardPriceType::PriceGold => CapePay::Gold,
+            SpinBoardPriceType::PriceBattlePoint => CapePay::BattlePoints,
+            SpinBoardPriceType::PriceRiseCash => CapePay::Cash,
+            _ => return None,
+        },
+    })
 }
 
 fn effects(of_level: &[(ClanEffect, i32)]) -> Vec<BuildingEffect> {
@@ -267,6 +302,117 @@ mod tests {
         };
         assert_eq!(bonus(EExternalBonusTypes::StrStat, 24), of(2, 24, false));
         assert_eq!(bonus(EExternalBonusTypes::MonsterXp, 18), of(23, 18, true));
+    }
+
+    const HALL: i32 = 1;
+    /// A cape of nation 1 (`ClanCapeTable::suits`).
+    const CAPE: i16 = 101;
+
+    /// A Main Hall of one level for `gold`, a cape for `gold`, and a hall that gives `places` member places.
+    fn content(gold: i64, places: i32) -> Content {
+        use ro_content::ClanCostVersion;
+        use ro_content::clan_building::{ClanBuildingRows, ClanBuildingType};
+        let mut rows = ClanBuildingRows::default();
+        let kind = ClanBuildingType {
+            name_protean: "Main Hall".to_owned(),
+            name_lunaskar: "Main Hall".to_owned(),
+            maximum_level: 1,
+        };
+        rows.types.push((HALL, kind));
+        for version in ClanCostVersion::ALL {
+            let price = ClanBuildingPrice {
+                gold,
+                upgrade_seconds: 60,
+                ..ClanBuildingPrice::default()
+            };
+            rows.prices.push((version, HALL, 1, price));
+        }
+        rows.effects
+            .push((HALL, 1, ClanEffect::MemberPlaces, places));
+        let cape = ClanCape {
+            required_grade: 0,
+            price: gold,
+            pay_type: SpinBoardPriceType::PriceGold,
+        };
+        let build = ro_util::ClientBuild::new("2026-12-04").unwrap();
+        ro_content::test_support::ContentBuilder::new(build)
+            .clan_buildings(rows)
+            .clan_cape(CAPE, cape)
+            .build()
+            .unwrap()
+    }
+
+    /// A clan of nation 1 whose Main Hall stands at level 1.
+    fn clan() -> ClanState {
+        use ro_db::clan::{Balances, ClanBuildingRow, ClanRow, Recruitment};
+        use ro_util::{CharacterId, ClanId};
+        ClanState {
+            clan: ClanRow {
+                id: ClanId(1),
+                name: "Wolves".to_owned(),
+                nation: 1,
+                type_flag: 0,
+                grade: 0,
+                notice: String::new(),
+                recruitment: Recruitment::default(),
+                symbol: 1,
+                leader: CharacterId(1),
+                cape_id: None,
+                alliance_parent: None,
+                alliance_left_at: None,
+                balances: Balances::default(),
+                premium_ends_at: None,
+                is_premium_nation_change_used: false,
+                created_at: Timestamp::UNIX_EPOCH,
+                name_changed_at: None,
+            },
+            members: Vec::new(),
+            applications: Vec::new(),
+            buildings: vec![ClanBuildingRow {
+                building_id: HALL,
+                level: 1,
+                upgrade_ends_at: None,
+                sped_up_seconds: 0,
+                bonus_uses: 0,
+                bonus_ends_at: None,
+                bonus_available_at: None,
+            }],
+            materials: Vec::new(),
+            bank: Vec::new(),
+        }
+    }
+
+    /// Phase 8 Task 22: the clan windows show the capes and the buildings of the last reload. The values before
+    /// it are asserted first, so a view that never follows the handle fails.
+    #[test]
+    fn the_clan_windows_show_the_content_of_the_last_reload() {
+        let handle = ContentHandle::new(content(60, 4));
+        let look = ClanLook {
+            rules: ClanRules::default(),
+            content: handle.clone(),
+            clock: Arc::new(ro_util::ManualClock::new(1_800_000_000_000)),
+        };
+        let gold = |price| CapeView {
+            id: i32::from(CAPE),
+            price,
+            pay: CapePay::Gold,
+        };
+        let base = ClanRules::default().member_limit;
+        assert_eq!(look.capes(1), [gold(60)]);
+        assert_eq!(look.member_limit(&clan()), base + 4);
+        handle.replace(content(25, 9)).unwrap();
+        assert_eq!(look.capes(1), [gold(25)]);
+        assert_eq!(look.member_limit(&clan()), base + 9);
+        let mut fresh = clan();
+        fresh.buildings.clear();
+        let yard = look.yard(&fresh);
+        let hall = yard.buildings.iter().find(|b| b.id == HALL).unwrap();
+        let wanted = Need {
+            what: Asked::Gold,
+            name: "Gold".to_owned(),
+            amount: 25,
+        };
+        assert_eq!(hall.needs, [wanted]);
     }
 
     /// The client has pictures for 5 to 12: 5 minutes, 10, 30, 1 hour, 2, 4, 8 and a day.

@@ -181,7 +181,7 @@ fn history_closes_the_window_boundary_allowance() {
         last_state_at: at(1000),
     };
     let next = east(1124.0);
-    match check_move(basis, next, at(1050), &speed, &CFG, &AlwaysWalkable) {
+    match check_move(basis, next, at(1050), &speed, &CFG) {
         MoveVerdict::Reject(v, measure) => {
             assert_eq!(v.kind, ViolationKind::SpeedExceeded);
             // measured from the start point: 1.05 s plus the slack, 562.5 × 1.35 cm allowed
@@ -204,12 +204,12 @@ fn history_closes_the_window_boundary_allowance() {
         ..basis
     };
     assert!(matches!(
-        check_move(restarted, next, at(1050), &speed, &CFG, &AlwaysWalkable),
+        check_move(restarted, next, at(1050), &speed, &CFG),
         MoveVerdict::Accept
     ));
     // and the history never refuses a move within the speed: 590 cm from the start in 1.05 s
     assert!(matches!(
-        check_move(basis, east(590.0), at(1050), &speed, &CFG, &AlwaysWalkable),
+        check_move(basis, east(590.0), at(1050), &speed, &CFG),
         MoveVerdict::Accept
     ));
 }

@@ -161,6 +161,17 @@ pub enum Effect {
         /// When (the tick's time): the log rate limit reads it.
         at: Instant,
     },
+    /// A player's client moved it to a position beside the level's navmesh (Phase 8 Task 18): counted
+    /// in `ro_moves_off_navmesh_total` and noted in a line limited per player
+    /// ([`crate::violation::ViolationRecorder::observe_off_mesh`]); never refused, never a violation.
+    OffNavMesh {
+        /// The player's unit.
+        unit: UnitRef,
+        /// The position its client sent.
+        position: glam::Vec3,
+        /// When (the tick's time): the line's limit reads it.
+        at: Instant,
+    },
     /// The player's instance accepted a channel change (Phase 2 Task 28,
     /// [`crate::world::channel_change`]): World checks the seat and the cooldown and moves the
     /// player through the zone transfer.
@@ -302,6 +313,14 @@ pub enum Effect {
     },
     /// Record a violation of a client message that changes nothing else (R-SEC-3).
     Violation(Violation),
+    /// Tell `player` the client's own line (`Client_UpdatePunishment`) of the punishment that forbids
+    /// `action` now; nothing when none holds by apply (Phase 8 Task 19, [`crate::punished_action`]).
+    PunishedNotice {
+        /// The refused player.
+        player: PlayerId,
+        /// What it asked for.
+        action: crate::punished_action::PunishedAction,
+    },
     /// Take the zone TCP login of this tick's input `input` into the instance as a player
     /// (`zone::tcp_session`). Only the instance creates it.
     Admit {
@@ -529,6 +548,9 @@ pub enum Effect {
     /// A GM notice for the clan sockets of the instance's players (apply phase): handed to the
     /// side services without waiting ([`crate::instance::Instance::set_gm_notices`]).
     GmNotice(crate::gm::GmNotice),
+    /// A full GM's ban or its end, for every joined player of the instance (K377 (2), apply phase): the record
+    /// goes to each player's UDP session ([`crate::gm::BanNotice::call`]).
+    BanNotice(crate::gm::BanNotice),
     /// Development only (Phase 2 Task 29): the speed check judges `player`'s moves against
     /// `cm_per_s` instead of its effective speed; `None` ends the override. Nothing is sent to the
     /// client (no s2c 0x24).
@@ -550,6 +572,12 @@ pub enum Effect {
     /// Plan and start the web shop purchase of the input `input`
     /// ([`crate::instance::InstanceInput::ShopPurchase`], Phase 4 Task 28).
     ShopPurchase {
+        /// The input that carries it.
+        input: InputIndex,
+    },
+    /// Plan and start the claim of a kept item of the input `input`
+    /// ([`crate::instance::InstanceInput::ItemRecoveryClaim`], K319).
+    ItemRecoveryClaim {
         /// The input that carries it.
         input: InputIndex,
     },

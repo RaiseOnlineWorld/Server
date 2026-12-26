@@ -1,31 +1,13 @@
 //! The settings requests and records of a player's UDP session (Phase 4 Task 35,
-//! [`crate::options`]), and the requests no shipped client sends.
+//! [`crate::options`]).
 
 use super::{SessionError, Stage, UdpSession, ZoneNet, params, pawn, pc};
-use crate::options::{OptionCall, OptionRpc};
+use crate::options::{LookTarget, OptionCall, OptionRpc};
 use crate::progression::PawnTarget;
 use ro_net_ue::Bits;
 use ro_protocol::DecodeError;
 use ro_protocol::enums::LocamatifEnum;
 use ro_protocol::structs::AutoLootSettings;
-use ro_protocol::udp;
-
-/// The requests no shipped client sends (K218 (2)): `ServerChangeItem`, the first
-/// version of the item change; both item changes on an NPC, which has no owning connection; and
-/// `UcusDurum`, whose server body would set the movement mode to flying. Their name, if `name` of
-/// `class` is one. Their parameters are not read.
-pub(super) fn unsent(class: &str, name: &str) -> Option<&'static str> {
-    [
-        (PAWN, pawn::ServerChangeItemParams::NAME),
-        (PAWN, pawn::UcusDurumParams::NAME),
-        (udp::NPC_C.name, pawn::ServerChangeItemParams::NAME),
-        (udp::NPC_C.name, pawn::ServerChangeItemV2Params::NAME),
-    ]
-    .into_iter()
-    .find_map(|(c, n)| ((c, n) == (class, name)).then_some(n))
-}
-
-const PAWN: &str = pawn::ServerChangeItemParams::CLASS;
 
 /// A settings request; `None` for another RPC. An absent parameter is the zero value (the engine
 /// does not send one).
@@ -55,6 +37,26 @@ pub(super) fn decode_option_rpc(
                     .unwrap_or(LocamatifEnum::BasiniEg),
             ))
         }
+        (
+            pc::ServerStatusChangePlayerEquipmentEnabledParams::CLASS,
+            pc::ServerStatusChangePlayerEquipmentEnabledParams::NAME,
+        ) => Some(OptionRpc::ShowEquipmentInfo(
+            params::<pc::ServerStatusChangePlayerEquipmentEnabledParams>(payload)?.b_val,
+        )),
+        (
+            pc::ServerGetPlayerEquipmentInformationParams::CLASS,
+            pc::ServerGetPlayerEquipmentInformationParams::NAME,
+        ) => Some(OptionRpc::LookAt(LookTarget::Pawn(
+            params::<pc::ServerGetPlayerEquipmentInformationParams>(payload)?.p_target_player,
+        ))),
+        (
+            pc::ServerGetPlayerEquipmentInformationByNameParams::CLASS,
+            pc::ServerGetPlayerEquipmentInformationByNameParams::NAME,
+        ) => Some(OptionRpc::LookAt(LookTarget::Name(
+            params::<pc::ServerGetPlayerEquipmentInformationByNameParams>(payload)?
+                .target_player_name
+                .and_then(|name| name.to_text().ok()),
+        ))),
         _ => None,
     })
 }
@@ -77,6 +79,9 @@ impl UdpSession {
                     self.write_progression_on(PawnTarget::Own, p.as_ref(), zone)?;
                 }
                 OptionCall::WalkStyle(on, p) => self.write_progression_on(on, &p, zone)?,
+                OptionCall::ShowEquipmentInfo(p) => self.write_controller_call(&p, zone)?,
+                OptionCall::EquipmentInfo(p) => self.write_controller_call(p.as_ref(), zone)?,
+                OptionCall::EquipmentInfoRefused(p) => self.write_controller_call(&p, zone)?,
                 OptionCall::SystemLine(p) => self.write_social_call(&p, zone)?,
                 OptionCall::Forbidden(p) => {
                     self.write_progression_on(PawnTarget::Own, p.as_ref(), zone)?;

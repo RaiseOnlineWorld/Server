@@ -18,12 +18,16 @@
 //!   credential (K34, K91 (5)). A session has one ticket: a new selection discards the previous
 //!   one, even when it is refused. When a channel opens or closes, every instance of its zone gets
 //!   the zone's channel list (`zoneChannelInfo`); a channel with players or reserved seats is not
-//!   closed.
+//!   closed. The zones World is given pools of open and close their channels by load
+//!   (`channel_pool.rs`, Phase 8 Task 25).
 //! - **Single active session** (spec 8): every selection or zone TCP login of an account that is in
 //!   the game tells the old instance to drop its player (`LeaveReason::Replaced`; the instance
 //!   ignores a leave for a player it no longer has). The new admission loads the character only
 //!   after the old player's leave is reported with its final save committed (handover barrier,
 //!   spec 11.4).
+//! - **One account, one character in the game** (K365, `kick_account.rs`): World keeps one stay per account;
+//!   [`WorldHandle::kick_account_character`] ends it through the kick path when the account's newer login
+//!   asks for it.
 //! - **Exactly one leave report per admission**: every [`TcpAdmission`] carries an [`AdmissionId`]
 //!   and a drop guard. The instance that takes the player calls [`TcpAdmission::hand_over`] and
 //!   later reports the leave with the [`LeaveReporter`] it got; an admission dropped before that
@@ -41,6 +45,10 @@
 //!   [`LeaveReporter`] reports `Failed` only after a fence job
 //!   ([`crate::persist::PersistJob::Barrier`]) queued behind them has been answered, so the next
 //!   admission's load comes after every write the lost instance queued (final review B I-1).
+//! - **A character that breaks its instance again** (`hold.rs`, Phase 8 Task 11) is held back: its
+//!   selections and entries are refused until a GM releases it.
+//! - **A database outage closes travel** (`travel.rs`, Phase 8 Task 11): while the server's outage
+//!   rule says so, every zone transfer and channel change is refused before anything moves.
 //! - **Rooms** (`room.rs`, `room_moves.rs`, Phase 7 Task 4a): instances of event and dungeon zones,
 //!   opened and closed while the server runs. They are no channels; World keeps their members, leads a
 //!   member back after a lost connection and home at the end. The records in the database are kept by
@@ -53,13 +61,19 @@
 //!   then a clan member, when that channel has a free seat; then the stored channel and fill-first.
 
 mod admission;
+mod ban_notice;
 pub mod channel_change;
+mod channel_pool;
 mod channels;
 mod credential;
+mod end_account;
 pub mod event;
+mod faults;
 mod handle;
+mod hold;
 mod identity;
 mod join;
+mod kick_account;
 mod lifecycle;
 mod overview;
 mod party;
@@ -73,8 +87,13 @@ mod room_moves;
 mod routing;
 mod select;
 mod session;
+mod session_end;
+mod session_home;
+mod side_reports;
 mod social;
+mod test_shop;
 mod transfer;
+mod travel;
 mod zone_moves;
 
 pub use channels::{
@@ -83,8 +102,10 @@ pub use channels::{
 };
 pub use credential::CredentialKind;
 pub use handle::{WorldDropLimits, WorldHandle, WorldRequest};
+pub use hold::{HELD_AFTER_PANICS, PANIC_WINDOW};
 pub use overview::{
-    InstancePlace, InstanceView, PeerCharacter, SessionCharacter, SessionView, WorldOverview,
+    ChannelLoad, InstancePlace, InstanceView, PeerCharacter, SessionCharacter, SessionView,
+    WorldOverview,
 };
 pub use presence::{Presence, PresenceUpdate};
 pub use room::{
@@ -92,11 +113,14 @@ pub use room::{
     RoomRefusal, RoomRoll, RoomSeat, RoomStep, RoomView,
 };
 pub use routing::{EndpointId, Selection};
-pub use session::SessionAccount;
+pub use session::{ClaimedIdentity, SessionAccount};
+pub use session_end::SessionEnded;
+pub use session_home::SessionDoor;
 pub use transfer::{
     NoTransfers, TransferAnswer, TransferIssued, TransferKind, TransferPort, TransferRefusal,
     TransferRequest, WorldTransfers,
 };
+pub use travel::TravelClosed;
 
 use self::credential::{CredentialStore, Ticket};
 use self::routing::Registry;
@@ -120,10 +144,10 @@ use tokio::task::JoinHandle;
 use tokio::time::MissedTickBehavior;
 
 use admission::LeaveGuard;
-pub(super) use admission::LeaveReport;
 pub use admission::{
     AdmissionId, HandedOver, LeaveReporter, SaveCommitted, TcpAdmission, UdpAdmission,
 };
+pub(super) use admission::{LeaveNote, LeaveReport};
 
 /// World settings from the server configuration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -165,6 +189,10 @@ pub enum WorldError {
         /// Which credential.
         kind: CredentialKind,
     },
+    /// The login names another account than the credential's; the credential stays usable and nothing
+    /// changed (K94 P6).
+    #[error("the login names another account than its credential")]
+    IdentityMismatch,
     /// The account or the character is banned (Phase 6 Task 19).
     #[error("banned")]
     Punished,
@@ -195,6 +223,9 @@ pub enum WorldError {
     /// (Phase 2 Task 27).
     #[error("the old zone still holds the player")]
     TeleportWait,
+    /// The character made its instance panic more than once and is held back (Phase 8 Task 11).
+    #[error("character {} is held back: it made its instance panic", .0.0)]
+    HeldBack(CharacterId),
     /// The instance the credential was bound to has ended.
     #[error("the instance has ended")]
     InstanceGone,
@@ -304,12 +335,19 @@ where
     let (loads_tx, loads) = mpsc::channel(capacity);
     let (leaves_tx, leaves) = mpsc::unbounded_channel();
     let (presence, _) = broadcast::channel(capacity);
+    let (session_ends, _) = broadcast::channel(capacity);
     let (party_updates, _) = broadcast::channel(capacity);
     let credential_ttl = Duration::from_millis(config.credential_ttl_ms);
+    session_home::register();
     let world = World {
         capacity: config.instance_capacity,
         channel_generation: 0,
         drop_limits: crate::loot::limits::DropLimitCounters::default(),
+        held_back: hold::HeldBack::default(),
+        ledgers: crate::violation_policy::LedgerShelf::default(),
+        faults: faults::Faults::default(),
+        test_shop: None,
+        travel_closed: None,
         clock: deps.clock,
         rng: deps.rng,
         characters: deps.characters,
@@ -320,6 +358,7 @@ where
         registry: Registry::default(),
         rooms: room_moves::Rooms::new(rooms.limits, rooms.ledger, notices),
         in_game: HashMap::new(),
+        account_kicks: kick_account::AccountKicks::default(),
         joining: HashMap::new(),
         punishment_readings: HashMap::new(),
         player_facts: HashMap::new(),
@@ -330,6 +369,8 @@ where
         leaves_tx: leaves_tx.clone(),
         failed_final_saves: ::metrics::counter!(FAILED_FINAL_SAVES),
         presence: presence.clone(),
+        session_ends: session_ends.clone(),
+        managed_channels: None,
         parties: PartyBook::new(party_rules),
         party_behind: BTreeMap::new(),
         party_updates: party_updates.clone(),
@@ -337,7 +378,8 @@ where
     };
     let task = tokio::spawn(world.run(requests, closed, loads, leaves));
     let spawned = SpawnedWorld {
-        handle: WorldHandle::new(tx, leaves_tx, presence, party_updates),
+        handle: WorldHandle::new(tx, leaves_tx, presence, party_updates)
+            .with_session_ends(session_ends),
         instance_closed,
         task,
     };
@@ -354,6 +396,8 @@ enum Loaded {
     /// The punishments of an account that logs in (Phase 6 Task 19).
     Session {
         account: SessionAccount,
+        /// Where the login came from, when the login API knows it (a GM's session is bound to it).
+        from: Option<std::net::IpAddr>,
         punishments: Result<Vec<PunishmentRow>, DbError>,
         reply: oneshot::Sender<Result<SessionKey, WorldError>>,
     },
@@ -393,6 +437,11 @@ enum Loaded {
         change: ro_db::IdentityChange,
         result: Result<Vec<ro_db::CharacterIdentity>, ro_db::IdentityError>,
         reply: identity::IdentityReply,
+    },
+    /// The start of a channel opened by load (Phase 8 Task 25).
+    Channel {
+        key: ChannelKey,
+        started: Box<Result<ChannelOpen, crate::instance::ChannelStartError>>,
     },
 }
 
@@ -438,6 +487,8 @@ struct Joining {
     /// The id the admission gets; distinguishes it from a later one of the same account.
     admission: AdmissionId,
     ticket: Ticket,
+    /// The login session the zone login presented; the admitted player keeps it ([`InGame::session`]).
+    session: SessionKey,
     /// The address the zone TCP login came from, when the endpoint gave it.
     peer: Option<IpAddr>,
     stage: Stage,
@@ -450,6 +501,16 @@ struct World<C> {
     channel_generation: u64,
     /// The server-wide drop counters of the capped items (Phase 3 Task 30, R-ARCH-3).
     drop_limits: crate::loot::limits::DropLimitCounters,
+    /// The characters that broke their instance (Phase 8 Task 11).
+    held_back: hold::HeldBack,
+    /// What counts against the accounts that are not in an instance (Phase 8 Task 19).
+    ledgers: crate::violation_policy::LedgerShelf,
+    /// Violations that players of the whole server share.
+    faults: faults::Faults,
+    /// Whether the developer test shop is open, once it was changed in the running server.
+    test_shop: Option<bool>,
+    /// Set while a database outage closes travel (`travel.rs`, G-P8-29).
+    travel_closed: Option<travel::TravelClosed>,
     clock: Arc<dyn Clock>,
     rng: Box<dyn CryptoRng + Send>,
     characters: Arc<C>,
@@ -464,6 +525,8 @@ struct World<C> {
     /// The open rooms and their members (Phase 7 Task 4a).
     rooms: room_moves::Rooms,
     in_game: HashMap<AccountId, InGame>,
+    /// The kicks by account that wait for their stay's leave (K365, `kick_account.rs`).
+    account_kicks: kick_account::AccountKicks,
     joining: HashMap<AccountId, Joining>,
     /// The last reading of an account's punishments that was started, by account.
     punishment_readings: HashMap<AccountId, u64>,
@@ -478,11 +541,17 @@ struct World<C> {
     /// review m-A).
     identities: identity::IdentityWrites,
     loads_tx: mpsc::Sender<Loaded>,
-    leaves_tx: mpsc::UnboundedSender<LeaveReport>,
+    leaves_tx: mpsc::UnboundedSender<LeaveNote>,
     /// `ro_world_failed_final_saves_total`: leaves whose final save failed.
     failed_final_saves: ::metrics::Counter,
     /// Where admissions and leaves are announced (Task 30); sending never waits.
     presence: broadcast::Sender<PresenceUpdate>,
+    /// Where the login sessions World ends against the player's will are announced (Phase 8 Task 19); sending
+    /// never waits.
+    session_ends: broadcast::Sender<SessionEnded>,
+    /// The zones whose channels open and close by load (Phase 8 Task 25); `None`: every channel stays
+    /// as it was opened.
+    managed_channels: Option<channel_pool::ManagedChannels>,
     /// Every party of the server (Phase 5 Task 7).
     parties: PartyBook,
     /// The instances whose full queue lost a party change, with the characters it was about.
@@ -500,7 +569,7 @@ impl<C: CharacterRepo + 'static> World<C> {
         mut requests: mpsc::Receiver<WorldRequest>,
         mut closed: mpsc::Receiver<InstanceClosed>,
         mut loads: mpsc::Receiver<Loaded>,
-        mut leaves: mpsc::UnboundedReceiver<LeaveReport>,
+        mut leaves: mpsc::UnboundedReceiver<LeaveNote>,
     ) {
         tracing::info!("world started");
         let mut party_clock = tokio::time::interval(party::PARTY_CLOCK);
@@ -511,13 +580,19 @@ impl<C: CharacterRepo + 'static> World<C> {
                 biased;
                 Some(loaded) = loads.recv() => self.on_loaded(loaded),
                 Some(closed) = closed.recv() => self.on_instance_closed(closed),
-                Some(leave) = leaves.recv() => self.on_leave(leave),
+                Some(note) = leaves.recv() => match note {
+                    LeaveNote::Kicked { character, admission } => self.on_kicked(character, admission),
+                    LeaveNote::Left(leave) => self.on_leave(leave),
+                },
                 _ = party_clock.tick(), if self.party_clock_runs() => self.on_party_clock(),
                 request = requests.recv() => match request {
                     Some(WorldRequest(request)) => self.on_request(request),
                     None => break,
                 },
             }
+            // Whatever the message changed may ask for a channel to open or close (Phase 8 Task 25).
+            let now = self.clock.now();
+            self.review_channels(now);
         }
         tracing::info!("world stopped: every handle is dropped");
     }
@@ -528,6 +603,7 @@ impl<C: CharacterRepo + 'static> World<C> {
     fn maintain(&mut self) -> Instant {
         let now = self.clock.now();
         self.keep_in_game_sessions(now);
+        self.expire_faults(now);
         self.tickets.purge(now);
         self.guid_hashes.purge(now);
         self.teleport_hashes.purge(now);

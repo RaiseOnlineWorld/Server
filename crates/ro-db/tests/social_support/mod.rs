@@ -307,6 +307,7 @@ pub fn txn(character: CharacterId, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         bingo: None,
         skill_unlock: None,
         quest: None,
+        recovery: None,
     }
 }
 

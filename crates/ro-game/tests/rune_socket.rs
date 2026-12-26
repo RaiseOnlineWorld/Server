@@ -13,17 +13,17 @@
 
 mod common;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use jiff::{SignedDuration, Timestamp};
-use ro_content::rune::RUNE_STONES;
+use ro_content::rune::{RUNE_STONES, weight_sum};
 use ro_content::{
-    Content, Item, ItemBase, ItemDef, ItemGear, RuneBonusRow, RuneBonusTable as Table,
+    Content, Item, ItemBase, ItemDef, ItemGear, RuneBonusRow, RuneBonusTable as Table, RuneTable,
 };
 use ro_db::AccountPremium;
 use ro_game::item::rune::{
-    RuneAttempt, RuneOutcome, RuneRefusal as Refusal, RuneRequest, plan_rune,
+    RuneAttempt, RuneOutcome, RuneRefusal as Refusal, RuneRequest, pick_bonus, plan_rune,
 };
 use ro_game::item::{
     Container, EconomyReason, Inventory, ItemInstance, ItemTxn, SlotRef, TxnClass,
@@ -63,6 +63,10 @@ const ARMOUR_SLOTS: [(i32, Table); 5] = [
     (9, Table::Boot),
 ];
 const VEST: (i32, i32) = (210, 5);
+const HELMET: (i32, i32) = (210, 7);
+const BOOTS: (i32, i32) = (210, 9);
+/// The tables of temporary runes that hold bonuses in the build: the weapons' and the shield's.
+const WEAPON_TIMED: [Table; 3] = [Table::OneHandTimed, Table::TwoHandTimed, Table::ShieldTimed];
 
 const GENESIS: i32 = 508_150_107;
 const ARC_GENESIS: i32 = 508_150_119;
@@ -219,7 +223,20 @@ static CONTENT: LazyLock<Content> = LazyLock::new(|| {
                 };
                 builder = builder.rune_bonus(table, stone, row);
             }
-        } else if table.timed().is_some() || ARMOUR_SLOTS.iter().any(|(_, t)| *t == table) {
+        } else if table == Table::HelmetTimed {
+            // One record of a timed rune in an armour table: the build's are all empty (P9-139), so
+            // this one only shows that each place's own table is read.
+            for (minutes, weight) in LIFETIMES {
+                let row = RuneBonusRow {
+                    flag: ERuinFlagType::Expirated,
+                    lifetime_minutes: minutes,
+                    ..bonus(ERuinType::Hpbonus, value, value, weight)
+                };
+                builder = builder.rune_bonus(table, 3_000_000 + ARC_HP, row);
+            }
+        } else if table.timed().is_none() && !WEAPON_TIMED.contains(&table) {
+            // The other armour tables of timed runes hold no bonus, as in the build.
+        } else if table.timed().is_some() {
             for stone in RUNES {
                 for (kind, weight) in [(ERuinType::Hpbonus, 800), (ERuinType::Acbonus, 900)] {
                     let row = bonus(kind, value, value + 2, weight);
@@ -227,11 +244,17 @@ static CONTENT: LazyLock<Content> = LazyLock::new(|| {
                 }
             }
         } else {
+            // The hand of the build's rows: the one hand's and the shield's left, the two hands' right.
+            let hand = if table == Table::TwoHandTimed {
+                ERuinLimitedSlotType::RightHand
+            } else {
+                ERuinLimitedSlotType::LeftHand
+            };
             for class in [1, 2, 3, 33, 36, 39] {
                 for (minutes, weight) in LIFETIMES {
                     let row = |kind| RuneBonusRow {
                         flag: ERuinFlagType::Expirated,
-                        limited: ERuinLimitedSlotType::LeftHand,
+                        limited: hand,
                         lifetime_minutes: minutes,
                         ..bonus(kind, value, value, weight)
                     };
@@ -800,25 +823,144 @@ fn an_arcstone_writes_its_own_bonus_for_one_of_the_lifetimes() {
     }
 }
 
+/// C-11 (`docs/phase-9/re-c11-runeslot-socket-types.md`, P9-385): a rune is accepted only when its socket
+/// is open, the socket's nature (`RuinFlag`: permanent 0, temporary 1, reforgeable 2) is the rune's, and
+/// its `LimitedSlot` is a hand the item is worn in. The Arcstones of the build are limited: the one
+/// hand's and the shield's to the left hand, the two hands' to the right (K329).
+#[test]
+fn c11_a_rune_needs_an_open_socket_of_its_nature_and_a_hand_of_the_item() {
+    use ERuinLimitedSlotType as Hand;
+    let arcstone = stone(ARCSTONES[2]);
+    let written = |table, hand| RuneSlot {
+        kind: ERuinType::Hpbonus,
+        value: mark(table),
+        limited: hand,
+        ..empty(TEMPORARY)
+    };
+    // Accepted: a one-handed weapon for either hand, the shield (left), a two-handed sword (right).
+    let accepted = [
+        (SWORD, written(Table::OneHandTimed, Hand::LeftHand)),
+        (SHIELD, written(Table::ShieldTimed, Hand::LeftHand)),
+        (
+            TWO_HANDED_SWORD,
+            written(Table::TwoHandTimed, Hand::RightHand),
+        ),
+    ];
+    for (shape, expected) in accepted {
+        let held = item(shape, 3, runes(empty(TEMPORARY)));
+        let (outcome, _) = success(held, arcstone, 1);
+        let RuneOutcome::Written(rune) = outcome else {
+            panic!("{shape:?}: {outcome:?}");
+        };
+        assert_eq!(
+            RuneSlot {
+                expiration_time: 0,
+                ..rune
+            },
+            expected,
+            "{shape:?}"
+        );
+        let lifetime = i64::from(rune.expiration_time) - NOW_S;
+        let lifetimes = LIFETIMES.map(|(minutes, _)| i64::from(minutes) * 60);
+        assert!(lifetimes.contains(&lifetime), "{shape:?}: {lifetime}");
+    }
+    // A permanent rune and a shoulder's rune in a socket of their own nature.
+    assert!(asked(item(SWORD, 1, runes(empty(PERMANENT))), stone(RUNES[0]), 1).is_ok());
+    let shoulder = |socket| item(SHOULDER, 33, [socket, ABSENT, ABSENT, ABSENT]);
+    assert!(asked(shoulder(empty(REFORGEABLE)), stone(SHOULDER_WRITE), 1).is_ok());
+
+    let refused = [
+        // (a) The socket is not open: none, or a locked one.
+        (
+            item(SWORD, 3, [ABSENT; 4]),
+            arcstone,
+            Refusal::SocketNotUpgradeable,
+        ),
+        (
+            item(SWORD, 3, runes(locked(TEMPORARY))),
+            arcstone,
+            Refusal::SocketNotUpgradeable,
+        ),
+        // (b) The socket is of another nature: a reforgeable one for an Arcstone, a temporary one for a
+        // permanent rune, a permanent one of a shoulder for the shoulder's rune.
+        (
+            item(SWORD, 3, runes(empty(REFORGEABLE))),
+            arcstone,
+            Refusal::WrongStone,
+        ),
+        (
+            item(SWORD, 1, runes(empty(TEMPORARY))),
+            stone(RUNES[0]),
+            Refusal::WrongStone,
+        ),
+        (
+            shoulder(empty(PERMANENT)),
+            stone(SHOULDER_WRITE),
+            Refusal::WrongStone,
+        ),
+        // (c) The rune's hand is not the item's: a spear of the right hand only takes no Arcstone of the
+        // left hand, a bow (two-handed, left) none of the right.
+        (
+            item(SPEAR, 3, runes(empty(TEMPORARY))),
+            arcstone,
+            Refusal::ItemNotSuitable,
+        ),
+        (
+            item(BOW, 3, runes(empty(TEMPORARY))),
+            arcstone,
+            Refusal::ItemNotSuitable,
+        ),
+    ];
+    let mut codes = BTreeSet::new();
+    for (held, laid, why) in refused {
+        let found = refusal(held, laid, 1);
+        assert_eq!(found, why, "{:?} {:?}", held.runes[0], laid.item);
+        codes.insert(u8::from(found.code()));
+    }
+    assert_eq!(
+        codes,
+        BTreeSet::from([
+            u8::from(RuneErrorCode::SocketNotUpgradeable),
+            u8::from(RuneErrorCode::WrongStone),
+            u8::from(RuneErrorCode::ItemNotSuitable),
+        ])
+    );
+    assert_eq!((accepted.len(), refused.len()), (3, 7), "vacuum guard");
+}
+
 // --- What takes no runes -------------------------------------------------------------------------
 
-/// K216 (1). The jewellery of build 2026-12-04 has the classes 1 to 3 too, which have a fee: its kind
-/// decides, not its class.
+/// K216 (1), K324: no rune stone works on jewellery. The jewellery of build 2026-12-04 has the classes 1
+/// to 3 too, which have a fee: its kind decides, not its class. Every one of the 20 stones is refused,
+/// with an empty, a filled and a temporary socket or none.
 #[test]
 fn jewellery_is_refused_and_nothing_is_taken() {
     let mut checked = 0;
     for shape in [RING, EARRING, NECKLACE, BELT] {
         for quality in [1, 2, 3, 33, 34] {
-            for id in [GENESIS, ARC_GENESIS, DESIRE, RUNES[0], SHOULDER_UNLOCK] {
-                for sockets in [runes(ABSENT), runes(empty(PERMANENT))] {
+            for id in RUNE_STONES.map(|stone| stone.item.0) {
+                for sockets in [
+                    runes(ABSENT),
+                    runes(empty(PERMANENT)),
+                    runes(filled(PERMANENT)),
+                    runes(empty(TEMPORARY)),
+                ] {
                     let held = item(shape, quality, sockets);
-                    assert_eq!(refusal(held, stone(id), 1), Refusal::ItemNotSuitable);
+                    assert_eq!(
+                        refusal(held, stone(id), 1),
+                        Refusal::ItemNotSuitable,
+                        "{shape:?} {quality} {id}"
+                    );
+                    assert_eq!(
+                        Refusal::ItemNotSuitable.code(),
+                        RuneErrorCode::ItemNotSuitable
+                    );
                     checked += 1;
                 }
             }
         }
     }
-    assert_eq!(checked, 200);
+    assert_eq!(checked, 4 * 5 * 20 * 4);
     for other in [PICKAXE, FISHING_ROD, COSTUME] {
         let held = item(other, 3, [ABSENT; 4]);
         assert_eq!(refusal(held, stone(GENESIS), 1), Refusal::ItemNotSuitable);
@@ -1075,7 +1217,11 @@ fn the_premium_discount_is_taken_off() {
         expires_at: now() + SignedDuration::from_hours(1),
         is_active: true,
     };
-    player.premiums = Premiums::from_stored(&[battle], NOW_S);
+    player.premiums = Premiums::from_stored(
+        &[battle],
+        NOW_S,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     assert_eq!(fee(&player), Gold(85_000_000));
     // The gold has to cover the lowered fee, not the full one.
     player.gold = Gold(85_000_000);
@@ -1216,4 +1362,134 @@ fn the_test_items_are_reachable() {
     for (shape, quality) in [(VEST, 1), (SWORD, 41), (SHOULDER, 33), (BOW, 36)] {
         assert!(CONTENT.items.is_reachable(number(shape, quality, 9)));
     }
+}
+
+// --- K324: relative weights ----------------------------------------------------------------------
+
+/// K324: the weights are relative. A pool of three bonuses whose weights add up to 2,400 (a fourth, an
+/// excluded bonus, is neither in the pool nor in the sum) gives each bonus by its weight over that sum:
+/// the counts of 10,000 draws of the seed 324 are exact, and every draw gives a bonus.
+#[test]
+fn k324_a_bonus_is_drawn_by_its_share_of_the_allowed_weights() {
+    let stone = RUNES[0];
+    let rows = [
+        (ERuinType::Hpbonus, 800),
+        (ERuinType::Maxweightbonus, 750),
+        (ERuinType::Acbonus, 900),
+        (ERuinType::Strstat, 700),
+    ]
+    .map(|(kind, weight)| (Table::Helmet, stone, bonus(kind, 1, 1, weight)));
+    let table = RuneTable::new(rows, &[ERuinType::Maxweightbonus]).unwrap();
+    let pool = table.pool(Table::Helmet, stone);
+    assert_eq!(pool.len(), 3);
+    assert_eq!(
+        weight_sum(pool),
+        Some(2_400),
+        "the excluded bonus is not in the sum"
+    );
+    let mut stream = FRandomStream::with_seed(324);
+    let mut counts: BTreeMap<u8, u32> = BTreeMap::new();
+    for draw in 0..10_000 {
+        let row = pick_bonus(pool, &mut stream).unwrap_or_else(|| panic!("draw {draw}: no bonus"));
+        *counts.entry(u8::from(row.kind)).or_default() += 1;
+    }
+    let expected = BTreeMap::from([
+        (u8::from(ERuinType::Hpbonus), 3_350),
+        (u8::from(ERuinType::Acbonus), 3_744),
+        (u8::from(ERuinType::Strstat), 2_906),
+    ]);
+    assert_eq!(counts, expected);
+    assert_eq!(counts.values().sum::<u32>(), 10_000, "vacuum guard");
+    assert_eq!(
+        pick_bonus(&[], &mut stream),
+        None,
+        "only a pool without weight gives none"
+    );
+}
+
+/// K324 through the attempt: 1,000 rolls of a common rune (60 percent) on one stream of the seed 324.
+/// Every roll that works writes one of the two bonuses of the stone (weights 800 and 900); none works
+/// without a bonus.
+#[test]
+fn k324_a_rune_that_takes_always_gets_a_bonus() {
+    let held = item(SWORD, 1, runes(empty(PERMANENT)));
+    let attempt = asked(held, stone(RUNES[0]), 1).unwrap();
+    let mut stream = FRandomStream::with_seed(324);
+    let (mut failed, mut hp, mut ac) = (0, 0, 0);
+    for roll in 0..1_000 {
+        match attempt.roll(&mut stream, now()).unwrap().outcome {
+            RuneOutcome::Failed => failed += 1,
+            RuneOutcome::Written(rune) if rune.kind == ERuinType::Hpbonus => hp += 1,
+            RuneOutcome::Written(rune) if rune.kind == ERuinType::Acbonus => ac += 1,
+            other => panic!("roll {roll}: {other:?}"),
+        }
+    }
+    assert_eq!((failed, hp, ac), (388, 269, 343));
+}
+
+// --- P9-139: a timed rune that ends --------------------------------------------------------------
+
+/// P9-139 (`docs/phase-9/re-r2-p9-139-expirated-runes.md`): every place has its `_Expirated` table, and an
+/// ended timed rune is refreshed to the matching record of its own place's table. The weapons' and the
+/// shield's records hold the bonus: the rune stays, `Reforgable`, as before. The helmet's test table
+/// holds one record too; the boots' and the vest's tables hold none (as every armour table of the
+/// build), and a ring takes no rune (K324): their sockets are left empty temporary ones. A bonus or a
+/// value its own table does not hold leaves the socket empty as well.
+#[test]
+fn an_ended_timed_rune_becomes_the_record_of_its_places_table() {
+    let stamp = i32::try_from(NOW_S).unwrap();
+    let timed = |kind, value| RuneSlot {
+        kind,
+        value,
+        limited: ERuinLimitedSlotType::LeftHand,
+        expiration_time: stamp,
+        ..empty(TEMPORARY)
+    };
+    let hp = ERuinType::Hpbonus;
+    let cases = [
+        (SWORD, timed(hp, mark(Table::OneHandTimed)), true),
+        (TWO_HANDED_SWORD, timed(hp, mark(Table::TwoHandTimed)), true),
+        (SHIELD, timed(hp, mark(Table::ShieldTimed)), true),
+        (
+            SHIELD,
+            timed(ERuinType::Acbonus, mark(Table::ShieldTimed)),
+            true,
+        ),
+        (HELMET, timed(hp, mark(Table::HelmetTimed)), true),
+        (BOOTS, timed(hp, mark(Table::BootTimed)), false),
+        (VEST, timed(hp, mark(Table::PauldronTimed)), false),
+        (RING, timed(hp, mark(Table::OneHandTimed)), false),
+        // The one-hand table's bonus with another table's value, and a bonus it does not hold.
+        (SWORD, timed(hp, mark(Table::TwoHandTimed)), false),
+        (
+            SWORD,
+            timed(ERuinType::Acbonus, mark(Table::OneHandTimed)),
+            false,
+        ),
+    ];
+    for (shape, rune, stays) in cases {
+        let beside = filled(PERMANENT);
+        let held = item(shape, 3, [rune, beside, ABSENT, ABSENT]);
+        let mut player = holding(held, stone(GENESIS));
+        assert!(
+            !player.runes_ended(NOW_S - 1),
+            "{shape:?}: one second early"
+        );
+        assert!(player.runes_ended(NOW_S), "{shape:?}");
+        assert_eq!(player.end_runes(NOW_S, &CONTENT), 1, "{shape:?}");
+        let after = player.inventory.get(at(ITEM_AT)).unwrap().runes;
+        let first = if stays {
+            RuneSlot {
+                flag: REFORGEABLE,
+                ..rune
+            }
+        } else {
+            empty(TEMPORARY)
+        };
+        assert_eq!(after, [first, beside, ABSENT, ABSENT], "{shape:?} {rune:?}");
+        assert!(!player.runes_ended(NOW_S), "{shape:?}: once only");
+        assert_eq!(player.end_runes(NOW_S, &CONTENT), 0, "{shape:?}");
+    }
+    let kept = cases.iter().filter(|(_, _, stays)| *stays).count();
+    assert_eq!((kept, cases.len()), (5, 10), "vacuum guard");
 }

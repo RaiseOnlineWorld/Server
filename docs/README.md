@@ -28,18 +28,25 @@
 | Document | Description |
 |---|---|
 | [tools/ci.md](tools/ci.md) | CI scopes and test categories (K72): `quick`, `db`, `golden`, `codegen`, `deny`, `full`, `all`, `affected`; every test binary's category |
-| [tools/skill-matrix.md](tools/skill-matrix.md) | The skill matrix tool: where its answers come from, how to write it anew and how to tick off a skill |
+| [tools/deployment.md](tools/deployment.md) | Linux deployment: the machine to rent, the list of secrets, a new machine step by step, a deployment and what "back" means, firewall, admin API from outside |
+| [tools/runbooks.md](tools/runbooks.md) | What to do when something breaks: server or PostgreSQL down, disk full, flood, failed deployment, wrong migration, lost machine, dupe, stolen GM account, leaked secret |
+| [tools/database-operations.md](tools/database-operations.md) | Database roles and rights, `migrate` and `schema-status`, backup, restore, comparing two databases, the drills and their dates |
 | [tools/logging.md](tools/logging.md) | Reading the server logs (K95): console/file/ring outputs, the human and JSON line formats, subsystem prefixes, `GET /logs/tail`, the development wire log (`log.wire_dump`) |
+| [tools/monitoring.md](tools/monitoring.md) | Watching the server (Phase 8 Task 6): what each number means, the alerts and what to do then, the hourly check for gold and items from nowhere, setting up Prometheus, Loki, Grafana and Alloy (optional) |
+| [tools/debug-calls.md](tools/debug-calls.md) | Trying the calls no recording shows (K278): the development command `debug_call`, its setting `admin.debug_calls`, the five offered calls |
+| [tools/skill-matrix.md](tools/skill-matrix.md) | The skill matrix tool: where its answers come from, how to write it anew and how to tick off a skill |
 | [tools/event-script-functions.md](tools/event-script-functions.md) | The functions an event script may call: arguments, hooks, results (generated from `ro-script`) |
 | [tools/event-scripts.md](tools/event-scripts.md) | Event scripts (Phase 7): registering an event in Luau, hooks, texts and their languages, rules |
 | [tools/script-functions.md](tools/script-functions.md) | The functions a quest script may call: arguments, hooks, results (generated from `ro-script`) |
 | [tools/wire-dump.md](tools/wire-dump.md) | The development wire log experiment (Task 41): switch on `log.wire_dump`, play, grep one RPC (RPC 95 `AntiCheatMessageToServer`, clean versus Cheat Engine) |
+| [tools/ro-bench.md](tools/ro-bench.md) | `ro-bench`: load inside the process and the tick profile (Phase 8 Task 8): scenarios, reports, what the numbers prove and what not |
 | [tools/game-servers.md](tools/game-servers.md) | Game-server tables (K116): server list, listeners, zone endpoints, boot checks, development seed, admin view and commands, SQL template |
 | [tools/scripts.md](tools/scripts.md) | Quest scripts (K214): adding or changing a quest in Luau, a plain and a detailed example, the generator and the check |
 | [tools/build-diff.md](tools/build-diff.md) | What to do when the official client is patched (K36): the comparison of two client builds in one command, how to read it, and the steps to the new release |
 | [tools/level-data-17.0.0.md](tools/level-data-17.0.0.md) | Client 17.0.0: what changed on the maps, how each level and package file is read again |
 | [tools/switch-build.md](tools/switch-build.md) | Moving the server and its database to another client build and back (K248): the trial of the quest reset, the switch script, going back |
 | [tools/capture-inventory.md](tools/capture-inventory.md) | Check of a recording for opcodes, sub-opcodes and calls that the catalog does not know; run it on every new recording. The client version of each matrix row (K254) and the steps at every new patch |
+| [tools/recording-pipeline.md](tools/recording-pipeline.md) | One command for a new recording: drops, monster values, unknown messages, coverage, the generator's input and a Turkish summary |
 
 ## Plans
 
@@ -184,6 +191,7 @@
 | [phase-5/gathering-recorded.md](phase-5/gathering-recorded.md) | Gathering nodes in the official recordings: points seen, respawn bounds, the generator (K285, K288) |
 | [phase-5/re-gathering.md](phase-5/re-gathering.md) | Gathering nodes: what the client shows, the replicated record, codes, rules, open questions |
 | [phase-5/re-peer-answers.md](phase-5/re-peer-answers.md) | RE answers for Phase 5 (rune slots, skill quests, quest records) |
+| [phase-5/monster-stats-measured.md](phase-5/monster-stats-measured.md) | Monsters' level, HP, attack, defence measured from the official recordings, and the check of the damage formula |
 | [phase-5/quest-coverage.md](phase-5/quest-coverage.md) | All 727 quests: needs, target and where it is, reward, verdict |
 | [phase-5/quest-coverage-17.md](phase-5/quest-coverage-17.md) | All 853 quests of client 17.0.0: zone, state, script; the drop slots their items need |
 | [phase-5/build-17-comparison.md](phase-5/build-17-comparison.md) | Client snapshots 2026-12-04 and 2026-12-17 (17.0.0) old against new: quests, monsters, drops, maps, items, with counts (P4-C1) |
@@ -211,10 +219,28 @@
 | [phase-7/research-event-reward-bracket.md](phase-7/research-event-reward-bracket.md) | Which gear and level decide the bracket of an event reward, and when they are read (K252 (4)) |
 | [phase-7/web-values-2026-12-23.md](phase-7/web-values-2026-12-23.md) | Phase 7 values checked against the official patch notes and forum: what changed, what is confirmed, what is contradictory |
 | [phase-7/sign-in-rewards.csv](phase-7/sign-in-rewards.csv) | The 28 daily sign-in rewards of the official capture |
+| [phase-8/client-rates.md](phase-8/client-rates.md) | Phase 8 measured send rates and connection counts of the official client, the base of the network limits |
+| [phase-8/build-list.md](phase-8/build-list.md) | What to generate, build and run for the parts of Phase 8 written ahead, in order |
+| [phase-8/guessed-values.md](phase-8/guessed-values.md) | Phase 8 values without an official source |
+| [phase-8/hostile-input.md](phase-8/hostile-input.md) | What a stranger can send before the login on every surface, and what it may cost (memory, time, log lines) |
+| [phase-8/crash-safety.md](phase-8/crash-safety.md) | What a crash, a panic or a database outage can cost a player, the tests, the gaps |
+| [phase-8/violation-policy.md](phase-8/violation-policy.md) | What follows from a violation, and what protects an honest player from it |
+| [phase-8/web-panel.md](phase-8/web-panel.md) | The account web panel: pages, rules, protection, set-up (Phase 8 Task 12) |
+| [phase-8/content-editor.md](phase-8/content-editor.md) | The content editor of the GMs, in the browser and in the game's window: how to use it, what holds it (Phase 8 Task 22) |
+| [phase-8/gm-functions.md](phase-8/gm-functions.md) | Who is a GM: where the server looks at it for every GM function, and the test that watches it (K240 (5)) |
+| [phase-8/gm-chat-commands.md](phase-8/gm-chat-commands.md) | The 37 GM commands of the chat (K291): grammar, wire path, what each is mapped to, built or refused and why |
+| [phase-8/jail.md](phase-8/jail.md) | Exile Island: how a GM sends a player there, the rules there, what is guessed (K245 (2)) |
+| [phase-8/character-transfer.md](phase-8/character-transfer.md) | Giving a character to another account with the Export Character Scroll (K245 (1)) |
+| [phase-8/support-tickets.md](phase-8/support-tickets.md) | Support tickets: the player's web window, the GMs' pages, the limits, what is still open (K301 (3), K308 (6)) |
 | [phase-8/re-gm.md](phase-8/re-gm.md) | Phase 8 GM calls: every GM RPC with its parameters and meaning; upgrade captcha and macro checks |
 | [phase-8/re-nft.md](phase-8/re-nft.md) | Phase 8 NFT records (K206 (4)) |
+| [phase-8/refusals.md](phase-8/refusals.md) | Requests refused and messages never sent: how they were checked, rows taken back, the engine calls counted in our logs |
 | [phase-8/re-combat-records.md](phase-8/re-combat-records.md) | Phase 8 combat, stat and progression records |
+| [phase-8/pending-combat.md](phase-8/pending-combat.md) | Phase 8 Task 26: each of the 33 combat, stat and progression rows with its evidence, way and test |
 | [phase-8/re-world-item-residues.md](phase-8/re-world-item-residues.md) | Phase 8 world, item and shop records left over from earlier phases |
+| [phase-8/one-character.md](phase-8/one-character.md) | K365: one account, one character in the game; today's login steps, the client's disconnect question candidates, the kick by account |
+| [phase-8/acceptance-report.md](phase-8/acceptance-report.md) | Phase 8 gate report (K379): runs, acceptance lines, done, carried, the next phase |
+| [phase-8/closing-scan.md](phase-8/closing-scan.md) | Phase 8 closing scan (K215, K379): every task, matrix row and gap row with its state; carried as P9-503 to P9-532 |
 | [phase-2/re-findings.md](phase-2/re-findings.md) | Phase 2 reverse-engineering findings (channels, relevancy, zone change, remote players, own-pawn movement, chat, GM RPCs) with the per-topic evidence files under `phase-2/re/` |
 | [phase-2/official-session.md](phase-2/official-session.md) | Phase 2 Task 13: the short proxied official session (HTTP route shapes, channel numbering ch2 = 7001 / TCP 27001, relevancy data, chat address leak) |
 | [phase-2/row-triage.md](phase-2/row-triage.md) | Triage of the 187 Phase 2 implementation-matrix rows (K121 U-1): kept with the owning Phase 2 task, or moved to their system's phase with the reason |
@@ -250,6 +276,8 @@
 | [data/ram-tables.md](data/ram-tables.md) | `ro-ramtables`: extracting all tables from client minidumps, page-cache recovery, and the procedure for a new client build (K36) |
 | [tools/ro-gamedb.md](tools/ro-gamedb.md) | `ro-gamedb`: the client's game database file as JSONL, the snapshot origin `gamedb` and its cross-check against the RAM tables (K265) |
 | [tools/ro-uexport.md](tools/ro-uexport.md) | `ro-uexport`: the .NET pak and level exporter (CUE4Parse, pinned provider, self-test) and the snapshot files it writes (K71) |
+| [tools/socketio-emits.md](tools/socketio-emits.md) | `socketio-emits`: the Socket.IO events of the client Blueprints (event names, request and reply keys) read from the `ro-uexport kismet` bytecode export |
+| [tools/zendecode.md](tools/zendecode.md) | `zendecode`: legacy `.uasset`/`.uexp` copies of the client's cooked packages under the git-ignored `zendecoded/` (retoc + repak), and the packages retoc leaves out |
 | [data/quest-item-sources.md](data/quest-item-sources.md) | Every item a quest asks for: what gives it today and with which chance, which quests stay impossible, proposals; the Skill Book against its official chance (Phase 5 Task 15a) |
 | [data/build-17-tables-diff.md](data/build-17-tables-diff.md) | Content tables of client 17.0.0 against 2026-12-04: what is new and changed, which tables need a memory dump, what the importer needs |
 | [data/naming-standard.md](data/naming-standard.md) | Binding naming rules for tables, columns, constraints and indexes, with real Rise before/after examples (K17) |
@@ -276,9 +304,13 @@
 | [data/tables/awake_level.md](data/tables/awake_level.md) | Awake levels: experience to fill, active flag |
 | [data/tables/awake_level_bonus.md](data/tables/awake_level_bonus.md) | Stat bonuses per awake level, for all classes or one class |
 | [data/tables/awake_level_required_item.md](data/tables/awake_level_required_item.md) | Items and currencies an awake level upgrade costs |
+| [data/tables/account_hardware.md](data/tables/account_hardware.md) | The machines an account played on, as keyed hashes (K234) |
+| [data/tables/character_export.md](data/tables/character_export.md) | Characters on their way to another account (K245) |
+| [data/tables/account_event.md](data/tables/account_event.md) | What happened to an account: logins, password changes, resets (K234) |
 | [data/tables/account_premium.md](data/tables/account_premium.md) | The premiums an account owns (K189) |
 | [data/tables/character_animal.md](data/tables/character_animal.md) | The registered mounts and pets of a character (K202) |
 | [data/tables/character_auto_loot.md](data/tables/character_auto_loot.md) | The auto-loot filter of a character (K210) |
+| [data/tables/cash_shop_order_item.md](data/tables/cash_shop_order_item.md) | What a web shop order gives, as it was sold (K234) |
 | [data/tables/bingo_event.md](data/tables/bingo_event.md) | A bingo season (K309 (1)) |
 | [data/tables/bingo_reward.md](data/tables/bingo_reward.md) | The rewards of the rows of a bingo card (K309 (1)) |
 | [data/tables/bingo_number_source.md](data/tables/bingo_number_source.md) | Which monsters drop the chips of a bingo (K309 (1)) |
@@ -291,6 +323,9 @@
 | [data/tables/cash_shop_order.md](data/tables/cash_shop_order.md) | The web shop orders, with delivery and gifts (K204, K212) |
 | [data/tables/pet.md](data/tables/pet.md) | The NPC a pet item brings out (Phase 4 Task 13) |
 | [data/tables/costume_rune.md](data/tables/costume_rune.md) | The costume coupons and their bonuses (K210) |
+| [data/tables/imported_value_override.md](data/tables/imported_value_override.md) | Values a GM changed against the imported ones (K52, K234) |
+| [data/tables/content_edit.md](data/tables/content_edit.md) | The history of the values a GM edits, for an undo (K234) |
+| [data/tables/support_ticket.md](data/tables/support_ticket.md) | Support tickets and their messages (K308 (6)) |
 | [data/tables/npc_swing_skill.md](data/tables/npc_swing_skill.md) | The skill an ordinary monster lands instead of a hit |
 | [data/tables/upgrade_cost.md](data/tables/upgrade_cost.md) | Gold fee of an anvil attempt (K188) |
 | [data/tables/upgrade_enchant_scroll.md](data/tables/upgrade_enchant_scroll.md) | Enchant scrolls per class and kind (K188) |

@@ -161,6 +161,23 @@ pub enum GmCommand {
         /// The gold.
         amount: Gold,
     },
+    /// Phase 8 Task 20: `character` has to solve a captcha of `kind` ([`crate::captcha`]).
+    Captcha {
+        /// The character.
+        character: CharacterId,
+        /// The kind, 1 to 5.
+        kind: ro_protocol::enums::ECaptchaType,
+    },
+    /// Development only (K278, [`super::debug_call`]): `repeat` sends of `call` to the own client of
+    /// `character`, who must be a full GM at this call.
+    DebugCall {
+        /// The GM whose client gets the call.
+        character: CharacterId,
+        /// The call and its parameters.
+        call: super::DebugCall,
+        /// How many times it is sent (1 to [`super::MAX_DEBUG_CALL_REPEAT`]): the calls are unreliable.
+        repeat: u8,
+    },
     /// Phase 3: one HP change of `−damage` on `character` with no source (Task 24's HP-change
     /// body; [`super::character`]).
     ForceDamage {
@@ -168,6 +185,22 @@ pub enum GmCommand {
         character: CharacterId,
         /// The damage (0 or more).
         damage: i32,
+    },
+    /// Phase 8 Task 22c: `damage` added to the attack of `character`'s hits in memory until it leaves, 0 none
+    /// ([`super::target`]; the panel's `Server_UpdateForceAttackDamageGMEvent`).
+    AddAttackDamage {
+        /// The character.
+        character: CharacterId,
+        /// The attack added (0 or more).
+        damage: i32,
+    },
+    /// Phase 8 Task 21: the engine's cheat move `mode` on the own pawn of `character`, who must be a full GM
+    /// at this call (K240 (5); the admin API's `cheat_move`).
+    CheatMove {
+        /// The GM whose pawn moves so.
+        character: CharacterId,
+        /// Fly, ghost or walk.
+        mode: super::CheatMove,
     },
     /// Phase 4 Task 14: an order on the premiums of `character`'s account ([`super::premium`]); an
     /// offline character is refused.
@@ -195,6 +228,30 @@ pub enum GmCommand {
         /// The character.
         character: CharacterId,
     },
+    /// K291 (`/RobItem <Slot>`): the item in inventory slot `slot` of `character` is destroyed, as by the
+    /// client's own `DestroyInventoryStack(slot)` (the slot counted as that call counts it, guessed).
+    DestroyItem {
+        /// The character.
+        character: CharacterId,
+        /// The inventory slot, as the client counts it.
+        slot: i32,
+    },
+    /// K291 (`/NpcKill`): the living monster of `npc` nearest to `near` in its instance dies (Task 26);
+    /// the GM's client hears `Client_CommandNpcKill`.
+    KillNearest {
+        /// The GM, whose instance holds it.
+        near: CharacterId,
+        /// The monster's number.
+        npc: NpcId,
+    },
+    /// K291 (`/Hide`, `/UnHide`): `character`, a GM's, takes the GM mode `HideGmMode` (`hide`) or leaves it
+    /// for `NoGmMode` (guessed, `docs/phase-8/gm-chat-commands.md`).
+    Hide {
+        /// The character.
+        character: CharacterId,
+        /// Hidden; otherwise shown again.
+        hide: bool,
+    },
 }
 
 impl GmCommand {
@@ -220,10 +277,18 @@ impl GmCommand {
             Self::GiveItem { .. } => "give_item",
             Self::GiveGold { .. } => "gold",
             Self::ForceDamage { .. } => "force_damage",
+            Self::AddAttackDamage { .. } => "add_attack_damage",
+            Self::CheatMove { .. } => "cheat_move",
+            Self::Captcha { .. } => "captcha",
+            Self::DebugCall { .. } => "debug_call",
             Self::Premium { order, .. } => order.name(),
             Self::Quests { order, .. } => order.name(),
             Self::InspectTarget { .. } => "inspect",
             Self::UserInventory { .. } => "inventory",
+            Self::DestroyItem { .. } => "rob_item",
+            Self::KillNearest { .. } => "npc_kill",
+            Self::Hide { hide: true, .. } => "hide",
+            Self::Hide { hide: false, .. } => "unhide",
         }
     }
 
@@ -270,6 +335,18 @@ impl GmCommand {
             Self::ForceDamage { character, damage } => {
                 change(character, CharacterChange::ForceDamage(damage))
             }
+            Self::AddAttackDamage { character, damage } => {
+                change(character, CharacterChange::AddAttackDamage(damage))
+            }
+            Self::CheatMove { character, mode } => {
+                change(character, CharacterChange::CheatMove(mode))
+            }
+            Self::Captcha { character, kind } => change(character, CharacterChange::Captcha(kind)),
+            Self::DebugCall {
+                character,
+                call,
+                repeat,
+            } => change(character, CharacterChange::DebugCall { call, repeat }),
             Self::Premium { character, order } => {
                 change(character, CharacterChange::Premium(order))
             }
@@ -294,6 +371,11 @@ impl GmCommand {
             ),
             Self::InspectTarget { target } => (target.character(), GmAction::Inspect { target }),
             Self::UserInventory { character } => (character, GmAction::Inventory { character }),
+            Self::DestroyItem { character, slot } => {
+                (character, GmAction::DestroyItem { character, slot })
+            }
+            Self::KillNearest { near, npc } => (near, GmAction::KillNearest { near, npc }),
+            Self::Hide { character, hide } => (character, GmAction::Hide { character, hide }),
             _ => return None,
         })
     }
@@ -301,7 +383,10 @@ impl GmCommand {
     /// Whether only a development server runs it (R-SEC-2). A summon is a GM action of the panel;
     /// only the admin API's `summon` route is development-only, by its registration.
     pub const fn development_only(&self) -> bool {
-        matches!(self, Self::SpeedLimitOverride { .. })
+        matches!(
+            self,
+            Self::SpeedLimitOverride { .. } | Self::DebugCall { .. }
+        )
     }
 
     /// The bounds both carriers share (review M-1): a position finite and within
@@ -334,13 +419,21 @@ impl GmCommand {
             Self::SetLevel { level, .. } => CharacterChange::Level(*level).check(),
             Self::SetNation { nation, .. } => CharacterChange::Nation(*nation).check(),
             Self::ForceDamage { damage, .. } => CharacterChange::ForceDamage(*damage).check(),
+            Self::AddAttackDamage { damage, .. } => {
+                CharacterChange::AddAttackDamage(*damage).check()
+            }
             Self::Premium { order, .. } => order.check(),
+            Self::Captcha { kind, .. } => CharacterChange::Captcha(*kind).check(),
+            Self::DebugCall { repeat, .. } => super::debug_call::check_repeat(*repeat),
             Self::GiveItem { item, count, .. } => Grant::Item {
                 item: *item,
                 count: *count,
             }
             .check(),
             Self::GiveGold { amount, .. } => Grant::Gold(*amount).check(),
+            Self::DestroyItem { slot, .. } if u16::try_from(*slot).is_err() => {
+                Err(GmError::OutOfRange("slot"))
+            }
             _ => Ok(()),
         }
     }
@@ -388,6 +481,8 @@ pub enum GmOutcome {
     Inspected(Box<UnitReport>),
     /// Phase 3: the items and gold of a character.
     Inventory(Box<InventoryView>),
+    /// Phase 8 Task 21: a line for the GM.
+    Text(String),
 }
 
 /// Why a command was not carried out. The text goes to the admin API's caller: no secret in it.
@@ -465,6 +560,21 @@ pub enum GmError {
     /// A part of a GM call whose parameters' meanings are open is not served (R-PROTO-1).
     #[error("not served: {0}")]
     NotServed(&'static str),
+    /// The GM gave as much as one may within an hour (Phase 8 Task 21); nothing was given.
+    #[error("no more than {0} pieces within an hour; the admin of the server can give more")]
+    HourlyLimit(u32),
+    /// Whoever sent it is no full GM any more.
+    #[error("only a full GM may do that")]
+    NotAGm,
+    /// The change of an authority was refused.
+    #[error("{0}")]
+    Authority(ro_db::AuthorityRefusal),
+    /// The order about Exile Island was refused.
+    #[error("{0}")]
+    Jail(ro_db::jail::JailRefusal),
+    /// A punishment was refused by Phase 6's one way in (`ro_db::moderation`).
+    #[error("{0}")]
+    Punishment(ro_db::moderation::PunishmentRefusal),
     /// World or an instance is gone.
     #[error("{0}")]
     Unavailable(String),

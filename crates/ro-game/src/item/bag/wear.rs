@@ -12,7 +12,7 @@ use crate::player::Player;
 use crate::zone::channel_info::fact_i32;
 
 /// The Bag Expansion, the Material Bag and the Crafted Bag (`udp.bag.*expansion_item`).
-const EXPANSION: ItemId = ItemId(fact_i32(facts::UDP_BAG_EXPANSION_ITEM));
+pub const EXPANSION: ItemId = ItemId(fact_i32(facts::UDP_BAG_EXPANSION_ITEM));
 const MATERIAL_EXPANSION: ItemId = ItemId(fact_i32(facts::UDP_BAG_MATERIAL_EXPANSION_ITEM));
 const CRAFTED_EXPANSION: ItemId = ItemId(fact_i32(facts::UDP_BAG_CRAFTED_EXPANSION_ITEM));
 /// Seconds per hour of a bag expansion's `Duration` (`udp.bag.expansion_seconds_per_duration`).

@@ -1,0 +1,19 @@
+# Prometheus on the GAME machine (K275 (2): the monitoring runs on the same machine for now;
+# docs/tools/monitoring.md): /etc/prometheus/prometheus.yml.
+# Start options: --web.listen-address=127.0.0.1:9090 --web.enable-remote-write-receiver
+#                --storage.tsdb.retention.time=90d --storage.tsdb.retention.size=4GB
+# The size limit (guessed) keeps the numbers from filling the disk the database lives on: whichever of
+# the two limits is reached first deletes the oldest numbers. The memory and processor it may take stand
+# in ../systemd/prometheus.service.d/rizeonline.conf.
+# It asks nobody: Alloy on this machine sends the numbers to it. So no token stands here.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["127.0.0.1:9093"]

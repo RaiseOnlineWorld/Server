@@ -25,6 +25,7 @@ fn packet_logging_targets_are_capped_at_info_at_trace_level() {
         wire_dump: false,
         wire_dump_lines_per_minute: 20,
         max_files: 7,
+        max_mib_per_day: 1024,
     };
     let logging = init_logging(&cfg).unwrap();
     let ring = logging.ring().expect("ring_lines = 64 installs a ring");

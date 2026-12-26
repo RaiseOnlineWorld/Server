@@ -359,6 +359,7 @@ impl Stay {
                 transfers: Arc::new(ro_game::world::NoTransfers),
                 // The official server's zone, the default of `server_utc_offset_hours`.
                 server_zone: ro_game::server_zone::ServerZone::default(),
+                server: ro_game::server_number::ServerNumber::DEVELOPMENT,
             },
             persist,
             save_interval: Duration::from_secs(60),

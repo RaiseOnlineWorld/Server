@@ -3,12 +3,14 @@
 //! [`super::order_routes`]). Every call checks the session again ([`super::ShopGateway::open`]).
 
 use std::collections::BTreeSet;
+use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 
+use axum::Extension;
 use axum::Json;
 use axum::Router;
 use axum::extract::rejection::JsonRejection;
-use axum::extract::{Path as UrlPath, Query, State};
+use axum::extract::{ConnectInfo, Path as UrlPath, Query, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::{get, post};
@@ -26,6 +28,9 @@ use super::{ShopFailure, ShopSession, ShopState, refuse};
 
 type Shared = Arc<ShopState>;
 
+/// The peer address of a request, as the listener adds it to every request.
+pub(super) type Peer = Option<Extension<ConnectInfo<SocketAddr>>>;
+
 /// The longest session key or page token accepted (a session key is 20 hex characters).
 const MAX_KEY_CHARS: usize = 64;
 
@@ -35,6 +40,7 @@ pub(super) fn routes() -> Router<Shared> {
         .route("/assets/{*path}", get(site_file))
         .route("/imgs/{*path}", get(site_image))
         .route("/images/{*path}", get(product_image))
+        .route(super::STYLESHEET_PATH, get(stylesheet))
         .route("/ajax/buy", post(buy))
         .route("/ajax/favourite", post(favourite))
         .route("/{page}", get(page))
@@ -42,8 +48,10 @@ pub(super) fn routes() -> Router<Shared> {
 
 /// The query of a page: the client's first open carries `session_key` and `user_id`, a link of the
 /// page carries `token`; `page` is the page of the list (a malformed one is the first), `q` the search.
+/// The support ticket window names the key `sessionKey` (`docs/phase-9/re-p9-static-batch13.md`).
 #[derive(Debug, Default, Deserialize)]
 pub(super) struct PageQuery {
+    #[serde(alias = "sessionKey")]
     session_key: Option<String>,
     user_id: Option<String>,
     token: Option<String>,
@@ -53,6 +61,11 @@ pub(super) struct PageQuery {
 }
 
 impl PageQuery {
+    /// The language the page asks for.
+    pub(super) fn lang(&self) -> Lang {
+        Lang::of(self.lang.as_deref())
+    }
+
     /// The page of the list asked for, from 1.
     fn list_page(&self) -> usize {
         self.page
@@ -68,7 +81,7 @@ impl PageQuery {
     }
 }
 
-fn bounded(text: &str) -> bool {
+pub(super) fn bounded(text: &str) -> bool {
     !text.is_empty()
         && text.len() <= MAX_KEY_CHARS
         && text.chars().all(|c| c.is_ascii_alphanumeric())
@@ -91,8 +104,9 @@ impl std::ops::Deref for ShopCall {
 }
 
 /// The session of a page request, and the page token to write into the page.
-async fn page_session(
+pub(super) async fn page_session(
     state: &ShopState,
+    peer: Option<IpAddr>,
     query: &PageQuery,
 ) -> Result<(ShopCall, String), ShopFailure> {
     if let (Some(key), Some(user)) = (&query.session_key, &query.user_id) {
@@ -103,8 +117,7 @@ async fn page_session(
             return Err(ShopFailure::SessionRejected);
         }
         let session = state
-            .gateway
-            .open(&SessionKey::new(key.clone()), user_id)
+            .open_for(peer, &SessionKey::new(key.clone()), user_id)
             .await?;
         // Counted once World knows the account: a forged `user_id` must not use up another's calls.
         let running = state.begin_call(user_id)?;
@@ -120,17 +133,22 @@ async fn page_session(
         .as_deref()
         .filter(|t| bounded(t))
         .ok_or(ShopFailure::SessionRejected)?;
-    let call = token_call(state, token).await?;
+    let call = token_call(state, token, peer).await?;
     Ok((call, token.to_owned()))
 }
 
-/// The call of a page of ours: counted before World is asked. A token whose session is over is
-/// forgotten (area review M-7).
-async fn token_call(state: &ShopState, token: &str) -> Result<ShopCall, ShopFailure> {
+/// The call of a page of ours from `peer`: counted before World is asked. A token whose session is over is
+/// forgotten (area review M-7). Every call names its address, so the session of a GM answers only at the
+/// address of the GM's login (K309 (6)).
+pub(super) async fn token_call(
+    state: &ShopState,
+    token: &str,
+    peer: Option<IpAddr>,
+) -> Result<ShopCall, ShopFailure> {
     let known = super::locked(&state.pages).session_of(token);
     let (key, user_id) = known.ok_or(ShopFailure::SessionRejected)?;
     let running = state.begin_call(user_id)?;
-    match state.gateway.open(&key, user_id).await {
+    match state.open_session(&key, user_id, peer).await {
         Ok(session) => Ok(ShopCall {
             session,
             _running: running,
@@ -188,24 +206,35 @@ fn failure_page(lang: Lang, failure: &ShopFailure) -> Response {
         .into_response()
 }
 
-async fn home(State(state): State<Shared>, Query(query): Query<PageQuery>) -> Response {
-    render_page(&state, "", &query).await
+async fn home(State(state): State<Shared>, peer: Peer, Query(query): Query<PageQuery>) -> Response {
+    render_page(&state, "", address(peer), &query).await
 }
 
 async fn page(
     State(state): State<Shared>,
+    peer: Peer,
     UrlPath(path): UrlPath<String>,
     Query(query): Query<PageQuery>,
 ) -> Response {
-    render_page(&state, &path, &query).await
+    render_page(&state, &path, address(peer), &query).await
 }
 
-async fn render_page(state: &ShopState, path: &str, query: &PageQuery) -> Response {
+/// The client's address; the listener adds it to every request.
+pub(super) fn address(peer: Peer) -> Option<IpAddr> {
+    peer.map(|Extension(ConnectInfo(peer))| peer.ip())
+}
+
+async fn render_page(
+    state: &ShopState,
+    path: &str,
+    peer: Option<IpAddr>,
+    query: &PageQuery,
+) -> Response {
     let lang = Lang::of(query.lang.as_deref());
     let Some((_, category)) = page_of(path) else {
         return refuse(StatusCode::NOT_FOUND, "no such page");
     };
-    let (session, token) = match page_session(state, query).await {
+    let (session, token) = match page_session(state, peer, query).await {
         Ok(found) => found,
         Err(failure) => return failure_page(lang, &failure),
     };
@@ -226,7 +255,6 @@ async fn render_page(state: &ShopState, path: &str, query: &PageQuery) -> Respon
     let search = query.search();
     Html(render(&PageView {
         lang,
-        styles: state.assets.styles(),
         path,
         products: &products,
         page: query.list_page(),
@@ -273,17 +301,30 @@ async fn product_image(State(state): State<Shared>, UrlPath(path): UrlPath<Strin
     serve_file(&state, AssetKind::ProductImage, &path).await
 }
 
-/// The call of a JSON request: its `token` header.
+/// The official styles and ours: one copy in memory, whoever reads it how slowly.
+async fn stylesheet(State(state): State<Shared>) -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, "text/css; charset=utf-8"),
+            (header::CACHE_CONTROL, CACHE_CONTROL),
+        ],
+        state.stylesheet.clone(),
+    )
+        .into_response()
+}
+
+/// The call of a JSON request from `peer`: its `token` header.
 pub(super) async fn call_session(
     state: &ShopState,
     headers: &HeaderMap,
+    peer: Option<IpAddr>,
 ) -> Result<ShopCall, ShopFailure> {
     let token = headers
         .get("token")
         .and_then(|v| v.to_str().ok())
         .filter(|t| bounded(t))
         .ok_or(ShopFailure::SessionRejected)?;
-    token_call(state, token).await
+    token_call(state, token, peer).await
 }
 
 /// A refusal of a call with its text.
@@ -321,10 +362,11 @@ pub(super) struct BuyBody {
 async fn buy(
     State(state): State<Shared>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Json<BuyBody>, JsonRejection>,
 ) -> Response {
     let lang = Lang::of_call(&headers);
-    let session = match call_session(&state, &headers).await {
+    let session = match call_session(&state, &headers, address(peer)).await {
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };
@@ -364,10 +406,11 @@ struct FavouriteBody {
 async fn favourite(
     State(state): State<Shared>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Json<FavouriteBody>, JsonRejection>,
 ) -> Response {
     let lang = Lang::of_call(&headers);
-    let session = match call_session(&state, &headers).await {
+    let session = match call_session(&state, &headers, address(peer)).await {
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };

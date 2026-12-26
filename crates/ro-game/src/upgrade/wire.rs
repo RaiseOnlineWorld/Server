@@ -84,6 +84,9 @@ pub struct UpgradeNotice {
     pub window: Window,
     /// The slot of the item.
     pub at: SlotRef,
+    /// The item before the attempt (for the announcement of a high upgrade, K309 (5)); `None` only
+    /// when the slot was found empty.
+    pub from: Option<ItemId>,
     /// Whether the roll succeeded.
     pub succeeded: bool,
     /// The flag of the item changed (it is bound now).

@@ -14,6 +14,7 @@ use ro_content::quest::{
 };
 use ro_content::test_support::{ContentBuilder, bring_quest};
 use ro_content::upgrade::{AccessoryRow, CostRow, MaterialRow, RateRow, UpgradeRows};
+use ro_content::{CharacterClass, ClassStart, Mount};
 use ro_content::{CrossExchangeGroup, ItemChange, ItemRecovery};
 use ro_content::{Expiration, MagicId, RuneBonusRow, RuneBonusTable};
 use ro_content::{RecipeScroll, RewindableRecipe, UpgradeMaterial, UpgradeRate};
@@ -231,7 +232,7 @@ pub fn content(box_life_s: f32) -> Content {
             .shop_row(LIST, id, 0);
     }
     // K201: an upgrade needs the level's anvil within reach; the characters stand around HOME.
-    quest_rows(professions(services(b)))
+    identities_and_animals(quest_rows(professions(services(b))))
         .cash_shop_product(packs::product())
         .chest_lot(PACK_CHEST, chests::lot())
         .anvil(common::DORION_LEVEL, "DorionAnvil_2", HOME)
@@ -443,12 +444,94 @@ fn services(b: ContentBuilder) -> ContentBuilder {
         recovered: FREE_SWORD,
         recovered_flag: ItemFlag::ItemFlagNone,
         price: SERVICE_PRICE,
+        needs_premium: false,
     })
     .item_change(recipe(RECIPE, None))
     .item_change(recipe(KEEPING_RECIPE, Some(GEM)))
 }
 
-/// The recipe list of the server number 1 (`CraftingRecipeListServer`).
+/// The hours of the mount, the pet and the emote items (`Duration` 720 in the build).
+const ANIMAL_HOURS: i32 = 720;
+
+/// The character services and the registrations of Phase 8 Task 11: the premium coupon, the nation and
+/// race scrolls with the starts they lead to (an orc warrioress of Karus; a human warrior and warrioress of
+/// El Morad, the counterparts), and a mount, a pet and an emote with their skills. None of the items is on
+/// the merchant's list.
+fn identities_and_animals(mut b: ContentBuilder) -> ContentBuilder {
+    let animal = |id: ItemId, kind: i32, magic: i32| {
+        let mut def = item_def(id, 0, 1, 5);
+        def.item.kind = kind;
+        def.item.duration = ANIMAL_HOURS;
+        def.effect_magic = magic;
+        def
+    };
+    let mut coupon = item_def(COUPON, 0, 1, 5);
+    coupon.item.duration = COUPON_HOURS;
+    for def in [
+        coupon,
+        item_def(NATION_SCROLL, 0, 1, 5),
+        item_def(RACE_SCROLL, 0, 1, 5),
+        animal(MOUNT, 222, crate::rows::DINO_MOUNT),
+        animal(PET, 221, crate::rows::RAE_PET),
+        animal(EMOTE, 223, crate::rows::ANIM_83),
+    ] {
+        let id = def.item.item_id;
+        b = b
+            .item_base(ItemBase {
+                item_base_id: ItemId(id.0 / 1000 * 1000),
+                extension_number: 0,
+            })
+            .item_def(def);
+    }
+    for (base, effects) in [
+        crate::rows::dino_mount(),
+        crate::rows::rae_pet(),
+        crate::rows::anim_83(),
+    ] {
+        b = b.magic_def(base, effects);
+    }
+    let start = |nation, race, family, class| ClassStart {
+        nation,
+        ..common::start(
+            race,
+            family,
+            class,
+            [70, 70, 60, 50, 40],
+            (41, 21),
+            ValueStatus::Guessed,
+        )
+    };
+    b.mount(Mount {
+        item_id: MOUNT,
+        speed_cm_per_s: 900.0,
+    })
+    .class_start(start(
+        Nation::Karus,
+        Race::OrcWarriorFemale,
+        CharacterClass::Warrior,
+        PlayerClass::Warlord,
+    ))
+    .class_start(start(
+        Nation::Elmorad,
+        Race::HumanWarriorBarbar,
+        CharacterClass::Warrior,
+        PlayerClass::ProteanKnight,
+    ))
+    .class_start(start(
+        Nation::Elmorad,
+        Race::HumanWarriorFemale,
+        CharacterClass::Warrior,
+        PlayerClass::ProteanKnight,
+    ))
+    .class_coefficient(common::coefficient(
+        PlayerClass::ProteanKnight,
+        0.0026,
+        0.0,
+        0.003,
+    ))
+    .with_premiums()
+}
+/// The recipe list of the server number 1 (`ServerNumber::DEVELOPMENT`, `Set_DBInfo` 1 AArvad).
 const OFFERED_LIST: &str = "DT_CraftExchange_AArvadDB";
 
 /// The tables of the professions (Phase 4 Task 32).

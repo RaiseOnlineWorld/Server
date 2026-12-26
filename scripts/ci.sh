@@ -565,8 +565,16 @@ manifest_plan() {
 }
 
 # The mapping table is documented in docs/tools/ci.md ("affected"); ci.ps1 has the same rules.
+# Whether a line `// covers: <record id>` was added or removed in a source file (G-K36-12): the
+# implementation matrix is built from these markers, and its test lives in ro-codegen.
+covers_changed() { # path merge-base
+    { git diff --no-color -U0 "$2" -- "$1"; git ls-files --others --exclude-standard -- "$1" | while IFS= read -r f; do sed 's/^/+/' "$f"; done; } \
+        | grep -E '^[+-][[:space:]]*//[[:space:]]*covers:' > /dev/null # not -q: it would end the pipe early (pipefail)
+}
+
 plan_affected() {
-    local graph changed path add wide all what dir name note m kind
+    local graph changed path add wide all what dir name note m kind base_commit
+    base_commit="$(git merge-base "$BASE" HEAD)" || stop_ci "git merge-base $BASE HEAD failed" 1
     graph="$(workspace_graph)"
     changed="$(changed_paths)"
     declare -A pkgs=()
@@ -582,16 +590,21 @@ plan_affected() {
                 if [ -z "$name" ]; then all=1; else
                     add="$name"
                     case "$dir" in crates/ro-protocol | crates/ro-db | tools/ro-codegen | tools/ro-import) wide="codegen" ;; esac
-                fi ;;
+                fi
+                case "$path" in
+                    *.rs) if covers_changed "$path" "$base_commit"; then add="$add ro-codegen"; note="covers marker"; fi ;;
+                esac ;;
             catalog/*) wide="codegen golden"; add="ro-codegen ro-net-ue" ;;
             migrations/content/9[0-9][0-9][0-9]_*) wide="db codegen"; add="ro-db" ;; # the generators' block
             migrations/*) wide="db"; add="ro-db" ;;
             .sqlx/*) wide="codegen"; add="ro-db ro-import ro-content" ;;
-            docs/data/mapping/*) wide="codegen"; add="ro-import" ;;
+            docs/data/mapping/*) wide="codegen"; add="ro-import ro-server" ;; # ro-server/build.rs stamps them
+            scripts/db/*) add="ro-db ro-server" ;; # grants.sql is built into ro-db
+            scripts/deploy.sh | scripts/ops/* | ops/* | docs/tools/monitoring.md) add="ro-server" ;; # compared with the code by its tests
             docs/protocol/*) wide="codegen" ;;
             tests/golden/*) wide="golden" ;;
             config/*) add="ro-server" ;;
-            data/builds/*) wide="codegen"; add="ro-import" ;;
+            data/builds/*) wide="codegen"; add="ro-import ro-server" ;;
             data/official-values/*) wide="codegen" ;; # the generators' tracked values
             deny.toml) wide="deny" ;;
             .config/nextest.toml) ;; # a new test binary: its crate is affected and the category guard runs
@@ -605,7 +618,7 @@ plan_affected() {
                 note="${m#* }" ;;
             rust-toolchain.toml | clippy.toml | .config/* | .cargo/*) all=1 ;;
             docs/* | graphify-out/* | .claude/* | release/* | scripts/lua/* | scripts/build.bat | scripts/build.sh \
-                | scripts/start.bat | scripts/start.sh | .gitignore | .gitattributes | .env.example) ;;
+                | scripts/start.bat | scripts/start.sh | scripts/release.sh | .gitignore | .gitattributes | .env.example) ;;
             */*) all=1 ;; # unknown paths fail safe
             *.md) ;;
             *) all=1 ;;
@@ -646,7 +659,7 @@ fmt_step() { run_step "cargo fmt" cargo fmt --all --check; }
 clippy_step() { run_step "cargo clippy" cargo clippy --workspace --all-targets -- -D warnings; }
 deny_step() { run_step "cargo deny" cargo deny check; add_category deny; }
 sqlx_step() {
-    # Proc macros are not re-run when an env var changes, so force ro-db to expand its macros offline.
+    # Proc macros are not re-run when an env var changes, so force the crates with `query!` macros to expand them offline (G-P8-05).
     # In a build directory of its own, as in ci.ps1: a clean in the main one made every later step rebuild
     # ro-db and all crates that depend on it. There the crates with `query!` macros are cleaned only when
     # the offline data differs from the data of the last run, because cargo does not track `.sqlx/`.
@@ -659,8 +672,8 @@ sqlx_step() {
             mkdir -p "$target"
             printf "%s\n" "$stamp" > "$target/sqlx-data.stamp"
         fi
-        cargo clean -p ro-db --target-dir "$target/sqlx-check"
-        cargo check -p ro-db --all-targets --target-dir "$target/sqlx-check"'
+        cargo clean -p ro-db -p ro-content -p ro-import --target-dir "$target/sqlx-check"
+        cargo check -p ro-db -p ro-content -p ro-import --all-targets --target-dir "$target/sqlx-check"'
 }
 # The tests of the `affected` mapping (K315), the ci.sh half: ci.ps1 runs both halves (it needs Windows
 # PowerShell). Nothing is built: a fake `cargo` answers `cargo metadata`.

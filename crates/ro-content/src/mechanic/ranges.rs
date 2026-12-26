@@ -119,7 +119,6 @@ impl MechanicKey {
             Self::JobChangeCooldownMs => MechanicUnit::Milliseconds,
             Self::JobChangeMinimumLevel => MechanicUnit::Count,
             // Phase 4 Task 20.
-            Self::CraftingRecipeListServer => MechanicUnit::Count,
             Self::PremiumSwitchCooldownMs => MechanicUnit::Milliseconds,
             // Phase 4 Task 38c.
             Self::MonsterAreaHitDelayMs
@@ -265,9 +264,7 @@ impl MechanicKey {
             // Phase 4 Task 34: 0 switches the wait off; a level is a byte on the wire.
             Self::JobChangeCooldownMs => (0.0, WINDOW_MAXIMUM_MS),
             Self::JobChangeMinimumLevel => (1.0, f64::from(u8::MAX)),
-            // Phase 4 Task 20: the server numbers the client's crafting window has a list for; 0
-            // switches the wait between two premium switches off.
-            Self::CraftingRecipeListServer => (0.0, 7.0),
+            // Phase 4 Task 20: 0 switches the wait between two premium switches off.
             Self::PremiumSwitchCooldownMs => (0.0, WINDOW_MAXIMUM_MS),
             // Never free: a price of 0 would be a slip.
             Self::BattlePoints100Price
@@ -391,16 +388,15 @@ impl MechanicKey {
             Self::HelperFreeDailyMinutes => 103,
             Self::JobChangeCooldownMs => 104,
             Self::JobChangeMinimumLevel => 105,
-            Self::CraftingRecipeListServer => 106,
-            Self::PremiumSwitchCooldownMs => 107,
-            Self::BattlePoints100Price => 108,
-            Self::BattlePoints250Price => 109,
-            Self::BattlePoints500Price => 110,
-            Self::MonsterAreaHitDelayMs => 111,
-            Self::MonsterAreaWarningMs => 112,
-            Self::MonsterThrowDelayMs => 113,
-            Self::MonsterTurnWaitPercent => 114,
-            Self::MonsterRandomAreaIntervalMs => 115,
+            Self::PremiumSwitchCooldownMs => 106,
+            Self::BattlePoints100Price => 107,
+            Self::BattlePoints250Price => 108,
+            Self::BattlePoints500Price => 109,
+            Self::MonsterAreaHitDelayMs => 110,
+            Self::MonsterAreaWarningMs => 111,
+            Self::MonsterThrowDelayMs => 112,
+            Self::MonsterTurnWaitPercent => 113,
+            Self::MonsterRandomAreaIntervalMs => 114,
         }
     }
 }

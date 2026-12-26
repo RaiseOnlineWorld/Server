@@ -18,6 +18,7 @@ use ro_protocol::enums::EChannelCloseReason;
 
 use crate::bunch::{Bits, ChannelKind, MAX_BUNCH_BYTES};
 use crate::conn::ConnError;
+use crate::refusal::{RefusalCounter, RefusedBunch};
 use crate::reliable::{OutRec, RELIABLE_LIMIT};
 
 /// Bits per byte.
@@ -39,6 +40,13 @@ pub(crate) struct InBunch {
     pub(crate) partial_final: bool,
     pub(crate) has_must_be_mapped_guids: bool,
     pub(crate) data: Bits,
+}
+
+impl InBunch {
+    /// The memory the bunch takes while it waits: an empty one is not free.
+    fn cost(&self) -> usize {
+        size_of::<Self>().saturating_add(self.data.as_bytes().len())
+    }
 }
 
 /// A whole bunch the channel hands to its owner (`ReceivedBunch`).
@@ -101,6 +109,8 @@ pub(crate) struct Channel {
     pub(crate) out: OutRec,
     /// Reliable bunches received ahead of a gap, by full sequence (`InRec`).
     in_queue: BTreeMap<i64, InBunch>,
+    /// The memory of `in_queue` ([`InBunch::cost`]).
+    queued_bytes: usize,
     /// The partial bunch being joined (`InPartialBunch`); kept with `partial_final` set after it
     /// completed, as the engine does.
     in_partial: Option<InBunch>,
@@ -127,19 +137,28 @@ impl Channel {
             paused_until_reliable_ack: false,
             out: OutRec::default(),
             in_queue: BTreeMap::new(),
+            queued_bytes: 0,
             in_partial: None,
         }
     }
 
+    /// The memory of what the channel received and could not hand on yet: the bunches behind a gap and
+    /// the partial bunch being joined.
+    pub(crate) fn buffered_bytes(&self) -> usize {
+        let partial = self.in_partial.as_ref().map_or(0, InBunch::cost);
+        self.queued_bytes.saturating_add(partial)
+    }
+
     /// `UChannel::ReceivedRawBunch`. `in_reliable` is the channel's last processed reliable
     /// sequence. Whole bunches are appended to `out`. Returns `true` when the bunch closed the
-    /// channel; the caller then removes it.
+    /// channel; the caller then removes it. A bunch dropped without an error is counted in `refusals`.
     pub(crate) fn received_raw(
         &mut self,
         bunch: InBunch,
         in_reliable: &mut i64,
         skip_ack: &mut bool,
         out: &mut Vec<Complete>,
+        refusals: &RefusalCounter,
     ) -> Result<bool, ChannelError> {
         if bunch.reliable && bunch.seq != in_reliable.saturating_add(1) {
             // A bunch after a gap waits (the caller dropped older and duplicate ones).
@@ -149,13 +168,14 @@ impl Channel {
             if self.in_queue.contains_key(&bunch.seq) {
                 return Ok(false);
             }
+            self.queued_bytes = self.queued_bytes.saturating_add(bunch.cost());
             self.in_queue.insert(bunch.seq, bunch);
             if self.in_queue.len() >= RELIABLE_LIMIT {
                 return Err(ChannelError::MaxReliableExceeded);
             }
             return Ok(false);
         }
-        if self.received_next(bunch, in_reliable, skip_ack, out)? {
+        if self.received_next(bunch, in_reliable, skip_ack, out, refusals)? {
             return Ok(true);
         }
         // Release the bunches the gap held back.
@@ -164,8 +184,9 @@ impl Channel {
                 break;
             }
             let queued = entry.remove();
+            self.queued_bytes = self.queued_bytes.saturating_sub(queued.cost());
             let mut local_skip = false;
-            let closed = self.received_next(queued, in_reliable, &mut local_skip, out)?;
+            let closed = self.received_next(queued, in_reliable, &mut local_skip, out, refusals)?;
             if local_skip {
                 tracing::warn!("queued reliable bunch asked to skip the ack of an acked packet");
             }
@@ -183,6 +204,7 @@ impl Channel {
         in_reliable: &mut i64,
         skip_ack: &mut bool,
         out: &mut Vec<Complete>,
+        refusals: &RefusalCounter,
     ) -> Result<bool, ChannelError> {
         if bunch.reliable {
             *in_reliable = bunch.seq;
@@ -191,7 +213,7 @@ impl Channel {
             if bunch.partial_custom_exports_final {
                 return Err(ChannelError::CustomExports);
             }
-            let Some(handle) = self.join_partial(bunch, skip_ack)? else {
+            let Some(handle) = self.join_partial(bunch, skip_ack, refusals)? else {
                 return Ok(false);
             };
             handle
@@ -211,6 +233,7 @@ impl Channel {
             }
             // Not processed, so not acknowledged.
             *skip_ack = true;
+            refusals.count(RefusedBunch::BeforeOpen);
             return Ok(false);
         }
         Ok(self.received_sequenced(handle, out))
@@ -221,6 +244,7 @@ impl Channel {
         &mut self,
         bunch: InBunch,
         skip_ack: &mut bool,
+        refusals: &RefusalCounter,
     ) -> Result<Option<InBunch>, ChannelError> {
         let mut handle = None;
         if bunch.partial_initial {
@@ -232,6 +256,7 @@ impl Channel {
                     return Err(ChannelError::PartialInitialReliableDestroy);
                 }
                 *skip_ack = true;
+                refusals.count(RefusedBunch::PartialOutOfOrder);
                 return Ok(None);
             }
             if !bunch.data.is_empty() && !bunch.data.len().is_multiple_of(BYTE_BITS) {
@@ -278,8 +303,10 @@ impl Channel {
                         if bunch.reliable {
                             return Err(ChannelError::PartialMergeReliableDestroy);
                         }
+                        refusals.count(RefusedBunch::PartialOutOfOrder);
                         return Ok(None);
                     }
+                    refusals.count(RefusedBunch::PartialOutOfOrder);
                     self.in_partial = None;
                 }
             }

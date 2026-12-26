@@ -2,31 +2,36 @@
 //! (`catalog/socketio/events.toml`). A recorded key whose meaning is not known is left out (R-PROTO-1).
 
 use ro_protocol::facts;
-use ro_protocol::socketio::{CreateClan, JoinClan, QuitClan, UpdateMember};
+use ro_protocol::socketio::{
+    CreateClan, HandshakeLoginCharacter, JoinClan, QuitClan, UpdateMember,
+};
 use serde_json::{Value, json};
 
 use super::service::{ClanAct, ClanForm, ClanMemberView, ClanRole, ClanView};
 use crate::actor::ClanCharacter;
 
-/// The `character` object of `handshake_login` (key names as captured, prototype
-/// docs/auxiliary-sockets.md 6.2; `loyalty` is a decimal string there).
-pub(super) fn character(c: &ClanCharacter, clan: Option<&ClanView>) -> Value {
-    json!({
-        "id": c.id,
-        "user_id": c.user_id,
-        "name": c.name,
-        "level": c.level,
-        "loyalty": c.loyalty.to_string(),
-        "loyaltymonthly": c.loyalty_monthly,
-        "nclan_id": clan.map_or(c.clan_id, |clan| clan.id),
-        "nation": c.nation,
-        "class": c.class,
-        "race": c.race,
-        "awakelevel": c.awake_level,
+/// The `character` object of `handshake_login`, the struct the catalog generates for it (G-P6-07; key
+/// names and order as captured, prototype docs/auxiliary-sockets.md 6.2; `loyalty` is a decimal string
+/// there).
+pub(super) fn character(c: &ClanCharacter, clan: Option<&ClanView>) -> HandshakeLoginCharacter {
+    HandshakeLoginCharacter {
+        id: c.id,
+        user_id: c.user_id,
+        name: c.name.clone(),
+        level: c.level,
+        loyalty: c.loyalty.to_string(),
+        loyalty_monthly: c.loyalty_monthly,
+        clan_id: clan.map_or(c.clan_id, |clan| clan.id),
+        nation: c.nation,
+        class: c.class,
+        race: c.race,
+        awake_level: c.awake_level,
         // The state on the party board: none here, and a `party-message` follows when the character has
         // an entry (`companions::Seat::tell_state`).
-        "seek_open": facts::SOCKETIO_CLAN_HANDSHAKE_LOGIN_SEEK_OPEN,
-    })
+        seek_open: facts::SOCKETIO_CLAN_HANDSHAKE_LOGIN_SEEK_OPEN,
+        // Set by the handshake for the nation's king only (`guessed`, catalog key `is_king`).
+        is_king: None,
+    }
 }
 
 /// The `clan` object of `handshake_login` and of the message to a removed member.
@@ -139,6 +144,40 @@ pub(super) fn new_role(request: &UpdateMember) -> Option<ClanAct> {
 #[allow(clippy::unwrap_used, clippy::panic, reason = "test code")]
 mod tests {
     use super::*;
+
+    /// G-P6-07: the generated struct writes the 12 captured keys in the captured order, with the
+    /// captured types (`loyalty` a decimal string), and the clan's id wins over the directory's.
+    #[test]
+    fn the_handshake_character_writes_the_captured_keys_in_order() {
+        let character = ClanCharacter {
+            id: 41,
+            user_id: 77,
+            name: "Tester".to_owned(),
+            level: 12,
+            loyalty: 9_000_000_000,
+            loyalty_monthly: 6,
+            clan_id: -1,
+            nation: 1,
+            class: 101,
+            race: 2,
+            awake_level: 3,
+        };
+        let text = serde_json::to_string(&super::character(&character, None)).unwrap();
+        assert_eq!(
+            text,
+            r#"{"id":41,"user_id":77,"name":"Tester","level":12,"loyalty":"9000000000","loyaltymonthly":6,"nclan_id":-1,"nation":1,"class":101,"race":2,"awakelevel":3,"seek_open":0}"#
+        );
+        // The whole handshake carries the object as it is.
+        let message =
+            ro_protocol::socketio::HandshakeLogin::new(super::character(&character, None), None);
+        let value = serde_json::to_value(&message).unwrap();
+        assert_eq!(value["character"]["loyalty"], "9000000000");
+        assert_eq!(
+            value["character"].as_object().map(serde_json::Map::len),
+            Some(12)
+        );
+        assert_eq!(value["clan"], Value::Null);
+    }
 
     #[test]
     fn a_form_with_a_number_that_does_not_fit_is_none() {

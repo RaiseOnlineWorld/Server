@@ -375,7 +375,6 @@ fn seeded_mechanics() -> Vec<MechanicRow> {
         ("HelperFreeDailyMinutes", "0", Some("count"), "verified"),
         ("JobChangeCooldownMs", "60000", Some("ms"), "guessed"),
         ("JobChangeMinimumLevel", "1", Some("count"), "guessed"),
-        ("CraftingRecipeListServer", "1", Some("count"), "verified"),
         ("PremiumSwitchCooldownMs", "60000", Some("ms"), "guessed"),
         ("BattlePoints100Price", "100000", Some("gold"), "guessed"),
         ("BattlePoints250Price", "400000", Some("gold"), "guessed"),
@@ -713,6 +712,8 @@ impl ContentBuilder {
             clan_capes: crate::ClanCapeTable::new(self.clan_capes),
             build: self.build,
             ground: self.ground,
+            edits: crate::overrides::ApplyReport::default(),
+            client_rows: Vec::new(),
         };
         check_start_zones(&content.classes, &content.zones)?;
         check_start_templates(&content.classes, &content.items, &content.start_templates)?;

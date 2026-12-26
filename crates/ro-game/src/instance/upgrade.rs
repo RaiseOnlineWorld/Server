@@ -17,9 +17,17 @@
 //!
 //! **The effect** of the anvil is shown to everyone who sees the player once the Exchange is carried
 //! out ([`Instance::show_anvil_effect`]).
+//!
+//! **The announcement** of a success to +9 or higher, or to +7 or higher for an Epic or Unique item,
+//! goes to every clan socket after the commit (K309 (5), K324, [`crate::upgrade::announce`];
+//! `Instance::announce_upgrade`).
+//!
+//! **The upgrade captcha** comes after every `[items] upgrade_captcha_every` attempts (K324,
+//! [`crate::upgrade::tally`]): the attempt that reaches the number goes ahead and opens it; while it is
+//! owed, every request is refused with `UpgradeMacro` and takes nothing.
 
 use ro_net_ue::NetGuid;
-use ro_protocol::enums::EUpgradeRequestType;
+use ro_protocol::enums::{ECaptchaType, EUpgradeRequestType};
 use ro_protocol::facts;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::ue::ObjectRef;
@@ -27,8 +35,9 @@ use std::sync::Arc;
 
 use super::Instance;
 use crate::effect::Effect;
-use crate::item::{ItemCall, TxnNotice, UpgradeOutcome};
+use crate::item::{ItemCall, SlotChange, TxnNotice, UpgradeOutcome};
 use crate::progression::PawnTarget;
+use crate::punished_action::PunishedAction;
 use crate::random_stream::FRandomStream;
 use crate::unit::{PlayerId, UnitRef};
 use crate::upgrade::wire::{UpgradeCall, anvil_effect};
@@ -55,6 +64,12 @@ struct Asked<'a> {
 }
 
 impl Instance {
+    /// The upgrade captcha comes after `every` upgrade attempts, 0: never (K324, `[items]
+    /// upgrade_captcha_every`, [`crate::upgrade::tally`]). Before the instance runs.
+    pub fn set_upgrade_captcha_every(&mut self, every: u32) {
+        self.upgrade_captcha_every = every;
+    }
+
     /// An upgrade request of the player `id` between ticks, as if its client sent it. Test support only
     /// (a player without a connection): production takes requests from the UDP session.
     #[doc(hidden)]
@@ -104,6 +119,29 @@ impl Instance {
                 self.answer_upgrade_needs(id, request);
                 return;
             }
+        };
+        // While the captcha of the anvil waits, nothing is upgraded and nothing taken (Phase 8 Task 20).
+        // One owed after the upgrades but not open (the player left with it, or its time ran out) is
+        // opened again (K324).
+        let owed = placed.upgrade_tally.is_due(self.upgrade_captcha_every);
+        let planned = if self.open_captcha(id) == Some(ECaptchaType::UpgradeCount) {
+            Err(UpgradeRefusal::Captcha)
+        } else if owed {
+            self.open_upgrade_captcha(id);
+            Err(UpgradeRefusal::Captcha)
+        } else {
+            planned
+        };
+        // Phase 8 Task 19: a punishment of the upgrade (kind 14, or 24) takes nothing; a preview is still shown.
+        // The player reads the client's line of the punishment, the window the refusal `Busy` (guessed: no
+        // result code of the client names a punishment).
+        let planned = match planned {
+            preview @ Ok(Planned::Preview(_)) => preview,
+            _ if self.forbids_action(id, PunishedAction::Upgrade) => {
+                self.tell_punished(id, PunishedAction::Upgrade);
+                Err(UpgradeRefusal::Busy)
+            }
+            other => other,
         };
         let reach = match planned {
             Ok(_) => self.anvil_in_reach(id, &asked),
@@ -209,17 +247,22 @@ impl Instance {
         });
         let [won, lost] = plans;
         let (won, lost) = (won?, lost?);
-        let old_flag = placed
-            .player
-            .inventory
-            .get(attempt.at)
-            .map(|item| item.flag);
+        let old = placed.player.inventory.get(attempt.at);
+        let old_flag = old.map(|item| item.flag);
+        let from = old.map(|item| item.item);
         let character_id = placed.player.character.0;
 
         let roll = chance::roll(&mut FRandomStream::with_seed(self.rng.next_u32()));
         let succeeded = attempt.chance.succeeds(roll);
+        let every = self.upgrade_captcha_every;
+        let mut captcha_due = false;
         if let Some(placed) = self.players.get_mut(id) {
             placed.last_upgrade_s = Some(now.saturating_add(facts::UDP_UPGRADE_COOLDOWN_S));
+            // The attempt counts towards the upgrade captcha (K324), carried to World for the next stay.
+            captcha_due = placed.upgrade_tally.count_attempt(every);
+            if let Some(conn) = placed.conn.as_mut() {
+                conn.leave.upgrades_counted(placed.upgrade_tally.count());
+            }
         }
         let flag_changed = matches!(
             attempt.outcome(succeeded),
@@ -241,6 +284,7 @@ impl Instance {
         let notice = UpgradeNotice {
             window,
             at: attempt.at,
+            from,
             succeeded,
             flag_changed,
             cost: attempt.gold,
@@ -253,6 +297,10 @@ impl Instance {
             if succeeded { won } else { lost },
             TxnNotice::Upgraded(Box::new(notice)),
         );
+        // The attempt that reaches the number goes ahead; the next one waits for the answer (K324).
+        if captcha_due {
+            self.open_upgrade_captcha(id);
+        }
         Ok(())
     }
 
@@ -304,6 +352,49 @@ impl Instance {
         for call in calls {
             self.queue_item_call(id, call);
         }
+    }
+
+    /// Apply phase: the attempt of `notice` was committed as `changes`. A success whose result is +9 or
+    /// higher (+7 for an Epic or Unique item, K324) and above the item before it
+    /// ([`crate::upgrade::announce::upgrade_notice`]) is handed to the side services for every clan
+    /// socket, without waiting (R-ARCH-1); nothing for a failure or while `[items] announce_rare_drops`
+    /// is off. One attempt, one banner at most.
+    pub(super) fn announce_upgrade(
+        &self,
+        id: PlayerId,
+        notice: &UpgradeNotice,
+        changes: &[SlotChange],
+    ) {
+        if !self.announce_rare_drops || !notice.succeeded {
+            return;
+        }
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        let items = &self.session.content.items;
+        let Some(from) = notice.from.and_then(|item| items.get(item)) else {
+            return;
+        };
+        // The item the slot holds after the commit: the result of the success.
+        let Some(to) = changes
+            .iter()
+            .find(|change| change.at == notice.at)
+            .and_then(|change| change.item.as_ref())
+            .and_then(|held| items.get(held.item))
+        else {
+            return;
+        };
+        let Some(banner) = crate::upgrade::announce::upgrade_notice(&placed.player.name, from, to)
+        else {
+            return;
+        };
+        tracing::info!(
+            character_id = placed.player.character.0,
+            from = from.item.item_id.0,
+            to = to.item.item_id.0,
+            "high upgrade announced"
+        );
+        self.gm_notice_out(banner);
     }
 
     /// Shows the effect of `notice`'s anvil to every other player who sees `id`; the owner's own comes

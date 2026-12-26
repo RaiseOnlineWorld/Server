@@ -71,11 +71,13 @@ pub enum ListenerService {
     Subevent,
     /// The game events socket, plain WebSocket (K94 P11).
     GameEvents,
+    /// The account web panel (Phase 8 Task 12): HTTPS for ordinary browsers, plain only on loopback.
+    AccountPanel,
 }
 
 impl ListenerService {
     /// Every service, in the order the wiring binds them.
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::LoginTls,
         Self::LoginDev,
         Self::ChatAuction,
@@ -83,10 +85,12 @@ impl ListenerService {
         Self::ClanHttp,
         Self::Subevent,
         Self::GameEvents,
+        Self::AccountPanel,
     ];
 
     /// Whether the client speaks TLS to the service: plain HTTP to `login_dev`, plain WebSocket to
-    /// `game_events` (K94 P11), TLS to every other service. The `tls` column must equal it.
+    /// `game_events` (K94 P11), TLS to every other service. The `tls` column must equal it; only the
+    /// account panel's may be plain on a loopback address.
     pub const fn uses_tls(self) -> bool {
         !matches!(self, Self::LoginDev | Self::GameEvents)
     }
@@ -101,6 +105,7 @@ impl ListenerService {
             Self::ClanHttp => "clan_http",
             Self::Subevent => "subevent",
             Self::GameEvents => "game_events",
+            Self::AccountPanel => "account_panel",
         }
     }
 }
@@ -131,6 +136,9 @@ pub struct GameServerRow {
     /// The LAN's public address: the `ip` claim of a pre-login ticket asked from inside the LAN
     /// (Task 42, guessed). `None`: the peer's own address.
     pub lan_public_ip: Option<IpAddr>,
+    /// The server number whose crafting recipe list this server offers (K374, game 0561: 0 to 7, the
+    /// numbers the client's crafting window has a list for). `None`: the server's own `id`.
+    pub crafting_recipe_list: Option<i16>,
 }
 
 /// A row of `game.game_server_listener`.
@@ -223,6 +231,20 @@ pub enum GameServerChange {
     ZoneEndpoint(ZoneEndpointRow),
 }
 
+/// The rows [`PgGameServerRepo::replace`] deleted before it wrote the new ones (all zero when the
+/// server had no row), so the operator sees what a replace overwrote (G-Q-65).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ReplacedRows {
+    /// `game.game_server` rows (0 or 1).
+    pub servers: u64,
+    /// `game.game_server_listener` rows.
+    pub listeners: u64,
+    /// `game.game_server_zone_endpoint` rows.
+    pub zone_endpoints: u64,
+    /// `game.game_server_endpoint_zone` rows (the channels).
+    pub channels: u64,
+}
+
 /// What [`PgGameServerRepo::change`] did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChangeOutcome<E> {
@@ -244,6 +266,7 @@ struct RawServer {
     state: String,
     sort_order: i32,
     lan_public_ip: Option<String>,
+    crafting_recipe_list: Option<i16>,
 }
 
 impl TryFrom<RawServer> for GameServerRow {
@@ -264,6 +287,7 @@ impl TryFrom<RawServer> for GameServerRow {
                 .as_deref()
                 .map(|text| ip("game_server.lan_public_ip", text))
                 .transpose()?,
+            crafting_recipe_list: raw.crafting_recipe_list,
         })
     }
 }
@@ -373,7 +397,7 @@ impl PgGameServerRepo {
         let raws = sqlx::query_as!(
             RawServer,
             r#"SELECT game_server_id, name, shard_name, state, sort_order,
-                      host(lan_public_ip) AS "lan_public_ip?"
+                      host(lan_public_ip) AS "lan_public_ip?", crafting_recipe_list
                FROM game.game_server
                ORDER BY sort_order, game_server_id"#
         )
@@ -447,9 +471,11 @@ impl PgGameServerRepo {
     /// server's row lock; other servers are not touched. For row files an operator (or a test
     /// setup on a scratch database) applies as a whole (`ro-import game-server-rows --replace`).
     ///
+    /// Returns how many rows of each table it deleted.
+    ///
     /// # Errors
     /// A failed statement (a row the table checks refuse); nothing is changed then.
-    pub async fn replace(&self, server: &NewGameServer) -> Result<(), DbError> {
+    pub async fn replace(&self, server: &NewGameServer) -> Result<ReplacedRows, DbError> {
         let id = server.server.id;
         let mut conn = self.pool.acquire().await?;
         let mut tx = conn.begin().await?;
@@ -459,30 +485,39 @@ impl PgGameServerRepo {
         )
         .fetch_optional(&mut *tx)
         .await?;
-        sqlx::query!(
+        let channels = sqlx::query!(
             "DELETE FROM game.game_server_endpoint_zone WHERE game_server_id = $1",
             id
         )
         .execute(&mut *tx)
-        .await?;
-        sqlx::query!(
+        .await?
+        .rows_affected();
+        let zone_endpoints = sqlx::query!(
             "DELETE FROM game.game_server_zone_endpoint WHERE game_server_id = $1",
             id
         )
         .execute(&mut *tx)
-        .await?;
-        sqlx::query!(
+        .await?
+        .rows_affected();
+        let listeners = sqlx::query!(
             "DELETE FROM game.game_server_listener WHERE game_server_id = $1",
             id
         )
         .execute(&mut *tx)
-        .await?;
-        sqlx::query!("DELETE FROM game.game_server WHERE game_server_id = $1", id)
+        .await?
+        .rows_affected();
+        let servers = sqlx::query!("DELETE FROM game.game_server WHERE game_server_id = $1", id)
             .execute(&mut *tx)
-            .await?;
+            .await?
+            .rows_affected();
         insert_server(&mut tx, server).await?;
         tx.commit().await?;
-        Ok(())
+        Ok(ReplacedRows {
+            servers,
+            listeners,
+            zone_endpoints,
+            channels,
+        })
     }
 
     /// The server a listener belongs to; `None` without such a listener.
@@ -660,7 +695,7 @@ async fn load_network(
     let Some(raw) = sqlx::query_as!(
         RawServer,
         r#"SELECT game_server_id, name, shard_name, state, sort_order,
-                  host(lan_public_ip) AS "lan_public_ip?"
+                  host(lan_public_ip) AS "lan_public_ip?", crafting_recipe_list
            FROM game.game_server WHERE game_server_id = $1"#,
         id
     )
@@ -717,14 +752,16 @@ async fn insert_server(conn: &mut PgConnection, new: &NewGameServer) -> Result<(
     let server = &new.server;
     sqlx::query!(
         "INSERT INTO game.game_server
-             (game_server_id, name, shard_name, state, sort_order, lan_public_ip)
-         VALUES ($1, $2, $3, $4, $5, $6::text::inet)",
+             (game_server_id, name, shard_name, state, sort_order, lan_public_ip,
+              crafting_recipe_list)
+         VALUES ($1, $2, $3, $4, $5, $6::text::inet, $7)",
         server.id,
         server.name,
         server.shard_name,
         server.state.as_str(),
         server.sort_order,
-        server.lan_public_ip.map(|ip| ip.to_string())
+        server.lan_public_ip.map(|ip| ip.to_string()),
+        server.crafting_recipe_list
     )
     .execute(&mut *conn)
     .await?;

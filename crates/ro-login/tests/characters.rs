@@ -424,6 +424,9 @@ fn fixture() -> Fixture {
             servers: Vec::new(),
             session_ttl_s: 7_200,
             lan_public_ip: None,
+            limits: ro_login::LoginLimits::default(),
+            gm_networks: ro_util::source_limit::AllowedNetworks::EVERYWHERE,
+            pre_login_salt: None,
         },
         LoginDeps {
             accounts: accounts.clone(),
@@ -1218,6 +1221,7 @@ async fn the_list_names_the_stored_channel_while_it_is_open() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            hides_equipment_info: None,
             points: None,
             quests: ro_db::QuestSave::default(),
             settled_rewards: Vec::new(),

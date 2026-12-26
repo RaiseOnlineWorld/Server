@@ -572,9 +572,19 @@ function Get-CargoLockPlan {
     return @{ All = $false; Add = $add; Detail = $detail }
 }
 
+# Whether a line `// covers: <record id>` was added or removed in a source file (G-K36-12): the
+# implementation matrix is built from these markers, and its test lives in ro-codegen.
+function Test-CoversChanged([string]$Path, [string]$MergeBase) {
+    $lines = @(& git diff --no-color -U0 $MergeBase -- $Path)
+    if (@(& git ls-files --others --exclude-standard -- $Path).Count) { $lines += @(Get-Content -Encoding UTF8 $Path | ForEach-Object { "+$_" }) }
+    return @($lines | Where-Object { $_ -match '^[+-]\s*//\s*covers:' }).Count -gt 0
+}
+
 # The mapping table is documented in docs/tools/ci.md ("affected"); ci.sh has the same rules.
 function Get-AffectedPlan {
     $graph = Get-WorkspaceGraph
+    $mergeBase = & git merge-base $Base HEAD
+    if ($LASTEXITCODE -ne 0) { Stop-Ci "git merge-base $Base HEAD failed" 1 }
     $plan = @{ All = $false; Packages = @(); Wide = @(); Reasons = @() }
     $pkgs = @{}
     foreach ($path in (Get-ChangedPaths)) {
@@ -593,16 +603,19 @@ function Get-AffectedPlan {
                 $add += $name
                 if (@('crates/ro-protocol', 'crates/ro-db', 'tools/ro-codegen', 'tools/ro-import') -contains $dir) { $wide += 'codegen' }
             }
+            if ($path -match '\.rs$' -and (Test-CoversChanged $path $mergeBase)) { $add += 'ro-codegen'; $note = 'covers marker' }
         }
         elseif ($path -match '^catalog/') { $wide += @('codegen', 'golden'); $add += @('ro-codegen', 'ro-net-ue') }
         elseif ($path -match '^migrations/content/9\d{3}_') { $wide += @('db', 'codegen'); $add += 'ro-db' } # the generators' block
         elseif ($path -match '^migrations/') { $wide += 'db'; $add += 'ro-db' }
         elseif ($path -match '^\.sqlx/') { $wide += 'codegen'; $add += @('ro-db', 'ro-import', 'ro-content') }
-        elseif ($path -match '^docs/data/mapping/') { $wide += 'codegen'; $add += 'ro-import' }
+        elseif ($path -match '^docs/data/mapping/') { $wide += 'codegen'; $add += @('ro-import', 'ro-server') } # ro-server/build.rs stamps them
+        elseif ($path -match '^scripts/db/') { $add += @('ro-db', 'ro-server') } # grants.sql is built into ro-db
+        elseif ($path -match '^(scripts/ops/|ops/|scripts/deploy\.sh$|docs/tools/monitoring\.md$)') { $add += 'ro-server' } # compared with the code by its tests
         elseif ($path -match '^docs/protocol/') { $wide += 'codegen' }
         elseif ($path -match '^tests/golden/') { $wide += 'golden' }
         elseif ($path -match '^config/') { $add += 'ro-server' }
-        elseif ($path -match '^data/builds/') { $wide += 'codegen'; $add += 'ro-import' }
+        elseif ($path -match '^data/builds/') { $wide += 'codegen'; $add += @('ro-import', 'ro-server') }
         elseif ($path -match '^data/official-values/') { $wide += 'codegen' } # the generators' tracked values
         elseif ($path -eq 'deny.toml') { $wide += 'deny' }
         elseif ($path -eq '.config/nextest.toml') { } # a new test binary: its crate is affected and the category guard runs
@@ -613,7 +626,7 @@ function Get-AffectedPlan {
         }
         elseif ($NoDependents -and $path -match '^scripts/(ci\.(ps1|sh)|tests/test_ci_affected\.py)$') { $wide += 'ciscripts' } # K315
         elseif ($path -match '^(rust-toolchain\.toml|clippy\.toml|\.config/|\.cargo/|scripts/ci\.(ps1|sh)$)') { $all = $true }
-        elseif ($path -match '^(docs/|graphify-out/|\.claude/|release/|scripts/lua/|scripts/(build|start)\.(bat|sh)$|[^/]+\.md$|\.gitignore$|\.gitattributes$|\.env\.example$)') { }
+        elseif ($path -match '^(docs/|graphify-out/|\.claude/|release/|scripts/lua/|scripts/(build|start)\.(bat|sh)$|scripts/release\.sh$|[^/]+\.md$|\.gitignore$|\.gitattributes$|\.env\.example$)') { }
         else { $all = $true } # unknown paths fail safe
         $what = @()
         if ($all) { $what += 'all' }
@@ -655,7 +668,7 @@ function Invoke-Deny {
     $script:CategoriesRun += 'deny'
 }
 function Invoke-SqlxOffline {
-    # Proc macros are not re-run when an env var changes, so force ro-db to expand its macros offline.
+    # Proc macros are not re-run when an env var changes, so force the crates with `query!` macros to expand them offline (G-P8-05).
     # In a build directory of its own: a clean in the main one made every later step rebuild ro-db and
     # all crates that depend on it. There the crates with `query!` macros are cleaned only when the
     # offline data differs from the data of the last run, because cargo does not track `.sqlx/`.
@@ -670,8 +683,8 @@ function Invoke-SqlxOffline {
             [IO.File]::WriteAllText((Join-Path (Resolve-Path $target).Path 'sqlx-data.stamp'), $stamp)
         }
         $check = Join-Path $target 'sqlx-check'
-        cargo clean -p ro-db --target-dir $check; if ($LASTEXITCODE -ne 0) { return }
-        cargo check -p ro-db --all-targets --target-dir $check
+        cargo clean -p ro-db -p ro-content -p ro-import --target-dir $check; if ($LASTEXITCODE -ne 0) { return }
+        cargo check -p ro-db -p ro-content -p ro-import --all-targets --target-dir $check
     }
 }
 # The client build we serve: the one setting is client_build in config/*.toml.

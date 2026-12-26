@@ -1,5 +1,6 @@
-//! [`NavValidator`] over the navmesh of one level (Phase 8 Task 18; K18). The instances still get
-//! [`super::AlwaysWalkable`]: wiring this in, in observation only first, is Task 18's.
+//! [`NavValidator`] over the navmesh of one level (Phase 8 Task 18; K18). The server gives every
+//! instance the validator of its level (`ro-server`'s `rooms.rs`); the tests' instances keep
+//! [`super::AlwaysWalkable`].
 
 use std::sync::Arc;
 
@@ -51,5 +52,9 @@ impl NavValidator for NavMeshValidator {
             return true;
         }
         !matches!(mesh.straight_line(a, b), Line::Blocked(_))
+    }
+
+    fn mesh(&self) -> Option<&Arc<NavMesh>> {
+        self.mesh.as_ref()
     }
 }

@@ -10,13 +10,23 @@
 //! that of the base record. [`Merged`] holds both provenances and the list of what the layer changed.
 //!
 //! A layer removes a record or an entry the build does not have with `removed = true` beside its key
-//! (and its `source` and `status`, where the kind has them); nothing else may stand there. So the
-//! base describes everything any supported build has, and the layer of a build takes away what that
-//! build lacks. A record that is gone is not in the catalog of the build: nothing is generated for it.
+//! (and its `source` and `status`, where the kind has them); nothing else may stand there. A record
+//! that is gone is not in the catalog of the build: nothing is generated for it.
 //!
-//! Known limit: a layer cannot remove a single value, cannot add an entry and cannot change the order
-//! of entries. A client patch that adds a field puts it into the base, and the layer of the older
-//! build removes it.
+//! A layer adds a record or an entry the base does not have with `added = true`; the record or entry
+//! is then complete, as in the base. An added entry without its own `status` takes that of the layer
+//! record, which vouches for it. Adding what the base has is a duplicate.
+//!
+//! `after = "<key>"` or `before = "<key>"` on an entry of a list places it directly behind or before
+//! the entry with that key: an added entry (which comes last without them) or one of the base, which
+//! is moved. The places are taken in the order the layer lists its entries. Records have no order.
+//!
+//! What a layer adds, the generated code of the other builds lacks. The server's source compiles for
+//! every build (K248), so a field or call the code names stays in the base, and the layers of the
+//! builds without it remove it or mark it `absent`; the tests of `build_layers` hold the builds to the
+//! same names.
+//!
+//! Known limit: a layer cannot remove a single value.
 
 use std::collections::BTreeMap;
 
@@ -108,7 +118,7 @@ pub(crate) fn merge(
     layer: Layer,
     findings: &mut Vec<ValidationError>,
 ) -> Result<(), LoadError> {
-    for (id, entry) in layer {
+    for (id, mut entry) in layer {
         require_meta(entry.kind, &entry.table, &entry.key, &entry.at)?;
         if is_removed(entry.kind, &entry.table, &entry.key, &entry.at)? {
             if base.remove(&id).is_none() {
@@ -120,12 +130,37 @@ pub(crate) fn merge(
             }
             continue;
         }
+        let (added, position) = placement(entry.kind, &entry.table, &entry.key, &entry.at)?;
+        if position.is_some() {
+            return Err(LoadError::at(
+                &entry.at,
+                format!(
+                    "{} `{}`: records have no order, `{AFTER}` and `{BEFORE}` are for entries",
+                    entry.kind.name(),
+                    entry.key
+                ),
+            ));
+        }
+        if added {
+            if let Some(there) = base.get(&id) {
+                findings.push(ValidationError::Duplicate {
+                    kind: entry.kind.name(),
+                    key: entry.key,
+                    locations: vec![there.at.clone(), entry.at],
+                });
+                continue;
+            }
+            entry.table = without_placement(&entry.table);
+            base.insert(id, entry);
+            continue;
+        }
         match base.get_mut(&id) {
             Some(target) => {
                 let mut merge = Merge {
                     at: &entry.at,
                     findings,
                     merged: &mut target.merged,
+                    status: None,
                 };
                 merge.record(&mut target.table, &entry.table, entry.kind, &entry.key)?;
                 target.overridden_at = Some(entry.at);
@@ -145,6 +180,8 @@ struct Merge<'a> {
     at: &'a Location,
     findings: &'a mut Vec<ValidationError>,
     merged: &'a mut BTreeMap<String, Merged>,
+    /// The status of the innermost layer record being merged, for the entries it adds.
+    status: Option<Status>,
 }
 
 impl Merge<'_> {
@@ -162,7 +199,10 @@ impl Merge<'_> {
             keep_status(kind, base, base_origin.status);
         }
         let mut changes = Vec::new();
-        self.values(base, over, kind, path, "", &mut changes)?;
+        let outer = self.status.replace(layer_origin.status);
+        let done = self.values(base, over, kind, path, "", &mut changes);
+        self.status = outer;
+        done?;
         if takes_over {
             for key in META_KEYS {
                 if let Some(value) = over.get(key) {
@@ -191,7 +231,8 @@ impl Merge<'_> {
         changes: &mut Vec<String>,
     ) -> Result<(), LoadError> {
         for (name, value) in over {
-            if kind.key_names().contains(&&**name) || (kind.has_meta() && is_meta(name)) {
+            let is_key = kind.key_names().contains(&&**name);
+            if is_key || (kind.has_meta() && is_meta(name)) || is_placement(name) {
                 continue;
             }
             let Some((list, item_kind)) = kind.list().filter(|(list, _)| list == name) else {
@@ -221,19 +262,59 @@ impl Merge<'_> {
                     done.push(key);
                     continue;
                 }
-                match entry_mut(base, list, item_kind, &key) {
-                    Some(target) if item_kind.has_meta() => {
-                        self.record(target, item, item_kind, &item_path)?;
+                let (added, position) = placement(item_kind, item, &item_path, self.at)?;
+                if added {
+                    if entry(base, list, item_kind, &key).is_some() {
+                        self.findings.push(ValidationError::Duplicate {
+                            kind: item_kind.name(),
+                            key: item_path,
+                            locations: vec![self.at.clone()],
+                        });
+                        done.push(key);
+                        continue;
                     }
-                    Some(target) => {
-                        let place = format!("{place}{list}/{key}/");
-                        self.values(target, item, item_kind, &item_path, &place, changes)?;
+                    let mut new = without_placement(item);
+                    if let Some(status) = self.status.filter(|_| item_kind.has_status()) {
+                        if !new.contains_key("status") {
+                            new.insert("status".to_owned(), status.as_str().into());
+                        }
+                        keep_status(item_kind, &mut new, status);
                     }
-                    None => self.findings.push(ValidationError::DanglingOverride {
-                        kind: item_kind.name(),
-                        key: item_path,
-                        location: self.at.clone(),
-                    }),
+                    if !push_entry(base, list, new) {
+                        return Err(LoadError::at(
+                            self.at,
+                            format!("`{list}` of `{path}` is not a list of tables"),
+                        ));
+                    }
+                    changes.push(format!("{place}{list}/{key}/{ADDED}"));
+                } else {
+                    match entry_mut(base, list, item_kind, &key) {
+                        Some(target) if item_kind.has_meta() => {
+                            self.record(target, item, item_kind, &item_path)?;
+                        }
+                        Some(target) => {
+                            let place = format!("{place}{list}/{key}/");
+                            self.values(target, item, item_kind, &item_path, &place, changes)?;
+                        }
+                        None => {
+                            self.findings.push(ValidationError::DanglingOverride {
+                                kind: item_kind.name(),
+                                key: item_path,
+                                location: self.at.clone(),
+                            });
+                            done.push(key);
+                            continue;
+                        }
+                    }
+                }
+                if let Some(position) = position {
+                    move_entry(base, list, item_kind, &key, &position).map_err(|reason| {
+                        let what = format!("{} `{item_path}`", item_kind.name());
+                        LoadError::at(self.at, format!("{what}: {reason}"))
+                    })?;
+                    if !added {
+                        changes.push(format!("{place}{list}/{key}/{MOVED}"));
+                    }
                 }
                 done.push(key);
             }
@@ -259,6 +340,117 @@ const META_KEYS: [&str; 4] = ["source", "status", "decision", "decision_reason"]
 
 /// The key with which a layer takes a record or an entry of the base away.
 const REMOVED: &str = "removed";
+
+/// The key with which a layer adds a record or an entry the base does not have.
+const ADDED: &str = "added";
+
+/// The keys with which a layer places an entry of a list directly behind or before another one.
+const AFTER: &str = "after";
+const BEFORE: &str = "before";
+
+/// What [`Merged::changes`] says of an entry of the base that the layer moved.
+const MOVED: &str = "moved";
+
+/// Where a layer puts an entry of a list: next to the entry with the given key.
+enum Position {
+    After(String),
+    Before(String),
+}
+
+fn is_placement(name: &str) -> bool {
+    [ADDED, AFTER, BEFORE].contains(&name)
+}
+
+/// Whether the layer adds the record or entry, and where it places it. `added = false`, a key that is
+/// no text and both `after` and `before` are errors.
+fn placement(
+    kind: Kind,
+    entry: &Table,
+    path: &str,
+    at: &Location,
+) -> Result<(bool, Option<Position>), LoadError> {
+    let fail = |reason: String| LoadError::at(at, format!("{} `{path}`: {reason}", kind.name()));
+    let added = match entry.get(ADDED) {
+        None => false,
+        Some(value) if value.as_bool() == Some(true) => true,
+        Some(_) => return Err(fail(format!("`{ADDED}` can only be `true`"))),
+    };
+    let target_of = |name: &str| match entry.get(name) {
+        None => Ok(None),
+        Some(Value::String(target)) => Ok(Some(target.clone())),
+        Some(_) => Err(fail(format!("`{name}` must be the key of another entry"))),
+    };
+    let position = match (target_of(AFTER)?, target_of(BEFORE)?) {
+        (Some(_), Some(_)) => {
+            return Err(fail(format!("`{AFTER}` and `{BEFORE}` exclude each other")));
+        }
+        (Some(target), None) => Some(Position::After(target)),
+        (None, Some(target)) => Some(Position::Before(target)),
+        (None, None) => None,
+    };
+    Ok((added, position))
+}
+
+/// The record or entry as the catalog holds it: without the keys that only say where it goes.
+fn without_placement(entry: &Table) -> Table {
+    let kept = entry.iter().filter(|(name, _)| !is_placement(name));
+    kept.map(|(name, value)| (name.clone(), value.clone()))
+        .collect()
+}
+
+/// Appends an entry to a list of the base, which gets the list if it has none; `false` when the
+/// value of that name is no list.
+fn push_entry(table: &mut Table, list: &str, item: Table) -> bool {
+    let items = table
+        .entry(list)
+        .or_insert_with(|| Value::Array(Vec::new()));
+    match items.as_array_mut() {
+        Some(items) => {
+            items.push(Value::Table(item));
+            true
+        }
+        None => false,
+    }
+}
+
+/// Moves the entry `key` of a list directly behind or before the entry `position` names.
+fn move_entry(
+    table: &mut Table,
+    list: &str,
+    kind: Kind,
+    key: &str,
+    position: &Position,
+) -> Result<(), String> {
+    let (target, behind, word) = match position {
+        Position::After(target) => (target, true, AFTER),
+        Position::Before(target) => (target, false, BEFORE),
+    };
+    let missing = || format!("`{word}` names `{target}`, which the list does not have");
+    if target == key {
+        return Err(format!("`{word}` names the entry itself"));
+    }
+    let Some(items) = table.get_mut(list).and_then(Value::as_array_mut) else {
+        return Err(missing());
+    };
+    let index_of = |items: &[Value], wanted: &str| {
+        items.iter().position(|item| {
+            item.as_table()
+                .is_some_and(|t| kind.key(t).is_ok_and(|k| k == wanted))
+        })
+    };
+    let found = (
+        index_of(items.as_slice(), key),
+        index_of(items.as_slice(), target),
+    );
+    let (Some(from), Some(_)) = found else {
+        return Err(missing());
+    };
+    let moved = items.remove(from);
+    // The target is still there: only the entry itself was taken out.
+    let to = index_of(items.as_slice(), target).unwrap_or(from);
+    items.insert(if behind { to + 1 } else { to }, moved);
+    Ok(())
+}
 
 /// Whether an entry of the layer removes its counterpart. `removed = false` and further values beside
 /// `removed = true` are errors: they would have no effect.

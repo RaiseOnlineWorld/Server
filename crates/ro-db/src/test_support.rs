@@ -39,7 +39,8 @@
 //! Heavy slots: building or dropping the schema holds thousands of locks in one transaction (the
 //! baseline about 2,000, dropping it about 4,000) and Postgres has one lock table for all sessions,
 //! so such work (a rebuild, the first `TestDb::tx()` of a migration set, every `pooled_empty`
-//! lease for its whole life) needs one of [`HEAVY_SLOTS`] server-wide slots, taken by polling. A
+//! lease for its whole life, or until it calls [`TestDb::release_heavy_slot`] once its schema work
+//! is over) needs one of [`HEAVY_SLOTS`] server-wide slots, taken by polling. A
 //! process that holds a slot for a `pooled_empty` lease and asks for another one would wait for
 //! itself; that panics instead. So a test takes `TestDb::tx()`/`pooled()` before `pooled_empty()`
 //! and holds one `pooled_empty()` at a time. A DB test that still hangs is killed by nextest
@@ -67,7 +68,8 @@
 //!
 //! Lease queue: a pool lease (not [`TestDb::pooled_slot`]) first takes the set's lease queue lock
 //! ([`QUEUE_LOCK_CLASS`]) with a blocking wait, so concurrent runs of the same migration set are
-//! served in order instead of the most frequent poller winning every free database.
+//! served in order instead of the most frequent poller winning every free database. The queue, the
+//! pool database and the heavy slot of one lease share one wait limit (`POLL_LIMIT_SECS`).
 //!
 //! Snapshot templates (decision K130, amending K100/K109): a test that needs a database filled by
 //! an expensive step (the import of the real build snapshot) takes [`TestDb::from_template`]. The
@@ -163,10 +165,14 @@ static EMPTY_LEASE_HELD: AtomicBool = AtomicBool::new(false);
 static UNTRACKED_REPORTED: AtomicBool = AtomicBool::new(false);
 /// Back-off of the polling lock waits (first and longest pause), and how long they wait at most.
 /// The longest pause is short: a waiter that polls rarely loses every free database to newcomers
-/// (pool leases are queued as well, [`QUEUE_LOCK_CLASS`]).
+/// (pool leases are queued as well, [`QUEUE_LOCK_CLASS`]). The limit bounds all the waits of one
+/// pool lease together (the lease queue, the pool database, the heavy slot; [`WaitLimit`]), so a
+/// long wait ends with its message before nextest's 40-minute kill (`.config/nextest.toml`).
 const POLL_FIRST_MS: u64 = 50;
 const POLL_LONGEST_MS: u64 = 200;
 const POLL_LIMIT_SECS: u64 = 30 * 60;
+/// `lock_not_available`: the SQLSTATE of a lock wait cut by `lock_timeout`.
+const LOCK_NOT_AVAILABLE: &str = "55P03";
 
 // ---------------------------------------------------------------- names and fingerprint
 
@@ -505,16 +511,44 @@ async fn try_lock(conn: &mut PgConnection, class: i32, key: i32) -> Result<bool,
         .map_err(|e| format!("advisory lock: {e}"))
 }
 
+/// The end of one bounded wait, or of several waits that share one limit (the waits of a pool
+/// lease, [`POLL_LIMIT_SECS`] together).
+#[derive(Debug, Clone, Copy)]
+struct WaitLimit {
+    deadline: std::time::Instant,
+    secs: u64,
+}
+
+impl WaitLimit {
+    fn new(limit: std::time::Duration) -> Self {
+        let now = std::time::Instant::now();
+        Self {
+            deadline: now.checked_add(limit).unwrap_or(now),
+            secs: limit.as_secs(),
+        }
+    }
+
+    /// [`POLL_LIMIT_SECS`] from now.
+    fn standard() -> Self {
+        Self::new(std::time::Duration::from_secs(POLL_LIMIT_SECS))
+    }
+
+    fn remaining(&self) -> std::time::Duration {
+        self.deadline
+            .saturating_duration_since(std::time::Instant::now())
+    }
+}
+
 /// Takes the first free of `keys` (two-key advisory locks of `class`), polling all of them with a
 /// growing pause instead of waiting on one fixed key (a fixed key may be held by this very
-/// process). Returns the index of the key taken; fails after [`POLL_LIMIT_SECS`].
+/// process). Returns the index of the key taken; fails once `limit` has passed.
 async fn poll_lock(
     conn: &mut PgConnection,
     class: i32,
     keys: &[i32],
     what: &str,
+    limit: &WaitLimit,
 ) -> Result<usize, String> {
-    let started = std::time::Instant::now();
     let mut pause = POLL_FIRST_MS;
     loop {
         for (i, key) in keys.iter().enumerate() {
@@ -522,13 +556,42 @@ async fn poll_lock(
                 return Ok(i);
             }
         }
-        if started.elapsed().as_secs() > POLL_LIMIT_SECS {
+        let remaining = limit.remaining();
+        if remaining.is_zero() {
             return Err(format!(
-                "waited {POLL_LIMIT_SECS} s for {what}; every one stayed taken"
+                "{what}: every one still taken at the end of the {} s limit",
+                limit.secs
             ));
         }
-        tokio::time::sleep(std::time::Duration::from_millis(pause)).await;
+        tokio::time::sleep(std::time::Duration::from_millis(pause).min(remaining)).await;
         pause = (pause * 2).min(POLL_LONGEST_MS);
+    }
+}
+
+/// Enters the lease queue `(QUEUE_LOCK_CLASS, key)`: a blocking wait, so Postgres grants it in
+/// request order, cut by `lock_timeout` at the end of `limit` (G-Q-51: a blocking wait alone is not
+/// bounded by the poll limit). The session's `lock_timeout` is back at 0 (none) afterwards, since
+/// the lease keeps the session.
+async fn enter_queue(conn: &mut PgConnection, key: i32, limit: &WaitLimit) -> Result<(), String> {
+    // 0 would mean "no timeout": at least 1 ms.
+    let timeout_ms = limit.remaining().as_millis().max(1);
+    exec(conn, format!("SET lock_timeout = {timeout_ms}")).await?;
+    // runtime: test support (K81)
+    let entered = sqlx::query("SELECT pg_advisory_lock($1, $2)")
+        .bind(QUEUE_LOCK_CLASS)
+        .bind(key)
+        .execute(&mut *conn)
+        .await;
+    let reset = exec(conn, "SET lock_timeout = 0".to_owned()).await;
+    match entered {
+        Ok(_) => reset,
+        Err(sqlx::Error::Database(e)) if e.code().as_deref() == Some(LOCK_NOT_AVAILABLE) => {
+            Err(format!(
+                "waited {} s in the lease queue; it did not move",
+                limit.secs
+            ))
+        }
+        Err(e) => Err(format!("advisory lock (lease queue): {e}")),
     }
 }
 
@@ -914,14 +977,19 @@ CREATE TABLE IF NOT EXISTS ro_test.reset (
     kind text NOT NULL CHECK (kind IN ('probe', 'seeded', 'insert', 'sequence')),
     stmt text NOT NULL
 );
-CREATE OR REPLACE FUNCTION ro_test.ddl_end() RETURNS event_trigger LANGUAGE plpgsql AS $$
+-- Both run with the rights of the test login that installed them (SECURITY DEFINER): DDL made under
+-- another role (`SET ROLE`, the role tests) must still mark the database, and that role has no right on
+-- ro_test.
+CREATE OR REPLACE FUNCTION ro_test.ddl_end() RETURNS event_trigger LANGUAGE plpgsql
+    SECURITY DEFINER SET search_path = pg_catalog AS $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_event_trigger_ddl_commands()
                WHERE schema_name IS NULL OR (schema_name NOT LIKE 'pg\_temp%' AND schema_name <> 'ro_test')) THEN
         UPDATE ro_test.state SET schema_dirty = true;
     END IF;
 END $$;
-CREATE OR REPLACE FUNCTION ro_test.dropped() RETURNS event_trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION ro_test.dropped() RETURNS event_trigger LANGUAGE plpgsql
+    SECURITY DEFINER SET search_path = pg_catalog AS $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_event_trigger_dropped_objects()
                WHERE NOT is_temporary AND (schema_name IS NULL OR schema_name <> 'ro_test')) THEN
@@ -937,7 +1005,7 @@ const SNAPSHOT_FORMAT: i32 = 2;
 /// Version of the `ro_test` schema of a pool database (tables and functions of
 /// [`POOL_STATE_SQL`]); a pool database with another version gets `ro_test` installed again and is
 /// rebuilt. Raise it whenever `POOL_STATE_SQL` changes.
-const STATE_LAYOUT: i32 = 3;
+const STATE_LAYOUT: i32 = 4;
 
 /// State of a pool database at the start of a lease.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1247,7 +1315,7 @@ async fn restore(conn: &mut PgConnection) -> Result<(), String> {
 /// server), and a few such transactions at once exhaust it ("out of shared memory"). Released with
 /// [`release_heavy`] or when the session ends. Panics when this process already holds a slot for a
 /// `pooled_empty` lease: waiting would wait for itself.
-async fn lease_heavy(conn: &mut PgConnection) -> Result<i32, String> {
+async fn lease_heavy(conn: &mut PgConnection, limit: &WaitLimit) -> Result<i32, String> {
     if EMPTY_LEASE_HELD.load(Ordering::Acquire) {
         panic!(
             "this process already holds a heavy slot for a TestDb::pooled_empty() lease and asked \
@@ -1257,7 +1325,7 @@ async fn lease_heavy(conn: &mut PgConnection) -> Result<i32, String> {
         );
     }
     let slots: Vec<i32> = (0..HEAVY_SLOTS).collect();
-    let taken = poll_lock(conn, HEAVY_LOCK_CLASS, &slots, "a heavy slot").await?;
+    let taken = poll_lock(conn, HEAVY_LOCK_CLASS, &slots, "a heavy slot", limit).await?;
     Ok(slots.get(taken).copied().unwrap_or(0))
 }
 
@@ -1291,15 +1359,20 @@ async fn prepare_empty_pool_database(url: &str) -> Result<(), String> {
 }
 
 /// Brings the pool database at `url` into the baseline state and marks it data-dirty for the test.
-/// `admin` is the lease session (admin database), where a rebuild takes its heavy slot.
-async fn prepare_pool_database(url: &str, admin: &mut PgConnection) -> Result<(), String> {
+/// `admin` is the lease session (admin database), where a rebuild takes its heavy slot within the
+/// lease's `limit`.
+async fn prepare_pool_database(
+    url: &str,
+    admin: &mut PgConnection,
+    limit: &WaitLimit,
+) -> Result<(), String> {
     let mut conn = connect_url(url).await?;
     let result = async {
         let tracked = install_state(&mut conn).await?;
         let state = read_state(&mut conn, tracked).await?;
         match reset_action(state) {
             ResetAction::Rebuild => {
-                let slot = lease_heavy(admin).await?;
+                let slot = lease_heavy(admin, limit).await?;
                 let rebuilt = rebuild(&mut conn, url).await;
                 let released = release_heavy(admin, slot).await;
                 rebuilt?;
@@ -1384,7 +1457,7 @@ where
 {
     create_marked(conn, name).await?;
     let url = with_database(base, name);
-    let slot = lease_heavy(conn).await?;
+    let slot = lease_heavy(conn, &WaitLimit::standard()).await?;
     let migrated = async {
         let settings = PoolSettings {
             max_connections: 1,
@@ -1462,10 +1535,10 @@ enum Kind {
     /// Rollback mode: the backend whose transaction is rolled back by ending it.
     Tx { backend: i32 },
     /// A leased pool database: the admin session holding the lease (and, for an empty lease, the
-    /// process's heavy slot).
+    /// process's heavy slot until [`TestDb::release_heavy_slot`]).
     Pooled {
         lease_backend: i32,
-        holds_heavy: bool,
+        heavy_slot: Option<i32>,
     },
     /// A clone of a template database: dropped with the handle (K130).
     Cloned,
@@ -1478,9 +1551,10 @@ pub struct TestDb {
     url: String,
     kind: Kind,
     admin: PgConnectOptions,
-    /// The admin session that holds a pool lease; never used again (its runtime is the test's),
-    /// the lease ends by ending this session on the server.
-    _lease: Option<PgConnection>,
+    /// The admin session that holds a pool lease; used again only by
+    /// [`TestDb::release_heavy_slot`], inside the test (its runtime is the test's). The lease ends
+    /// by ending this session on the server.
+    lease: Option<PgConnection>,
 }
 
 impl std::fmt::Debug for TestDb {
@@ -1582,7 +1656,7 @@ impl TestDb {
                     )
                     .await
                     .map_err(|e| format!("cannot connect to {name}: {e}"))?;
-                    let slot = lease_heavy(&mut conn).await?;
+                    let slot = lease_heavy(&mut conn, &WaitLimit::standard()).await?;
                     let migrated = migrate_all(&pool).await;
                     pool.close().await;
                     release_heavy(&mut conn, slot).await?;
@@ -1618,7 +1692,7 @@ impl TestDb {
             url,
             kind: Kind::Tx { backend },
             admin,
-            _lease: None,
+            lease: None,
         }
     }
 
@@ -1646,13 +1720,38 @@ impl TestDb {
     /// database across two leases. Not through the lease queue: a test waiting for one fixed
     /// database must not hold up every other lease of the set.
     pub async fn pooled_slot(n: u32, empty: bool) -> Self {
-        Self::lease_inner(&small_pool(), empty, Some(n), None).await
+        Self::lease_inner(&small_pool(), empty, Some(n), None, WaitLimit::standard()).await
     }
 
     /// Leases pool database `n` through the lease queue `(QUEUE_LOCK_CLASS, queue_key)`, for the
     /// queue test of this module, which uses a queue key of its own (not [`lease_queue_key`]).
     pub async fn pooled_slot_queued(n: u32, queue_key: i32) -> Self {
-        Self::lease_inner(&small_pool(), false, Some(n), Some(queue_key)).await
+        Self::lease_inner(
+            &small_pool(),
+            false,
+            Some(n),
+            Some(queue_key),
+            WaitLimit::standard(),
+        )
+        .await
+    }
+
+    /// [`Self::pooled_slot_queued`] with `limit` for all the waits of the lease instead of
+    /// [`POLL_LIMIT_SECS`], for the test that the wait in the queue is bounded too. Panics when the
+    /// limit passes.
+    pub async fn pooled_slot_queued_within(
+        n: u32,
+        queue_key: i32,
+        limit: std::time::Duration,
+    ) -> Self {
+        Self::lease_inner(
+            &small_pool(),
+            false,
+            Some(n),
+            Some(queue_key),
+            WaitLimit::new(limit),
+        )
+        .await
     }
 
     /// A clone of the template database of key `key` (16 lowercase hex digits, [`KeyHasher`]) for
@@ -1676,7 +1775,15 @@ impl TestDb {
         let template = template_name(&current_fingerprint(), key);
         let lock_id = template_lock_key(key);
         let mut conn = admin_connect(&admin).await;
-        if let Err(e) = poll_lock(&mut conn, TEMPLATE_LOCK_CLASS, &[lock_id], "a template").await {
+        if let Err(e) = poll_lock(
+            &mut conn,
+            TEMPLATE_LOCK_CLASS,
+            &[lock_id],
+            "a template",
+            &WaitLimit::standard(),
+        )
+        .await
+        {
             panic!("cannot lock template {template}: {e}");
         }
         let cloned = async {
@@ -1728,7 +1835,7 @@ impl TestDb {
             url,
             kind: Kind::Cloned,
             admin,
-            _lease: None,
+            lease: None,
         };
         // runtime: test support (K81)
         let payload: String =
@@ -1743,14 +1850,23 @@ impl TestDb {
     }
 
     async fn lease(settings: &PoolSettings, empty: bool) -> Self {
-        Self::lease_inner(settings, empty, None, Some(lease_queue_key())).await
+        Self::lease_inner(
+            settings,
+            empty,
+            None,
+            Some(lease_queue_key()),
+            WaitLimit::standard(),
+        )
+        .await
     }
 
+    /// `limit` bounds the lease's waits together: the queue, the pool database, the heavy slot.
     async fn lease_inner(
         settings: &PoolSettings,
         empty: bool,
         slot: Option<u32>,
         queue: Option<i32>,
+        limit: WaitLimit,
     ) -> Self {
         let base = base_url();
         let admin = admin_options();
@@ -1770,17 +1886,12 @@ impl TestDb {
         // In the queue (a blocking wait, granted in request order) while polling: waiting leases
         // are served first come, first served. A panic below ends the session and leaves the queue.
         if let Some(key) = queue
-            && let Err(e) = lock(
-                &mut conn,
-                "SELECT pg_advisory_lock($1, $2)",
-                QUEUE_LOCK_CLASS,
-                key,
-            )
-            .await
+            && let Err(e) = enter_queue(&mut conn, key, &limit).await
         {
             panic!("cannot enter the lease queue: {e}");
         }
-        let n = match poll_lock(&mut conn, POOL_LOCK_CLASS, &keys, "a pool database").await {
+        let n = match poll_lock(&mut conn, POOL_LOCK_CLASS, &keys, "a pool database", &limit).await
+        {
             Ok(i) => candidates.get(i).copied().unwrap_or(0),
             Err(e) => panic!("cannot lease a pool database: {e}"),
         };
@@ -1803,19 +1914,22 @@ impl TestDb {
             }
             mark_used(&mut conn, &name).await?;
             if empty {
-                // Held until the lease ends: the test builds the schema itself (thousands of locks).
-                lease_heavy(&mut conn).await?;
+                // Held until the lease ends or the test gives it back: the test builds the schema
+                // itself (thousands of locks).
+                let slot = lease_heavy(&mut conn, &limit).await?;
                 EMPTY_LEASE_HELD.store(true, Ordering::Release);
                 prepare_empty_pool_database(&url).await?;
+                Ok::<Option<i32>, String>(Some(slot))
             } else {
-                prepare_pool_database(&url, &mut conn).await?;
+                prepare_pool_database(&url, &mut conn, &limit).await?;
+                Ok(None)
             }
-            Ok::<(), String>(())
         }
         .await;
-        if let Err(e) = prepared {
-            panic!("cannot prepare the pool database {name}: {e}");
-        }
+        let heavy_slot = match prepared {
+            Ok(slot) => slot,
+            Err(e) => panic!("cannot prepare the pool database {name}: {e}"),
+        };
         // runtime: test support (K81)
         let lease_backend: i32 = match sqlx::query_scalar("SELECT pg_backend_pid()")
             .fetch_one(&mut conn)
@@ -1834,11 +1948,37 @@ impl TestDb {
             url,
             kind: Kind::Pooled {
                 lease_backend,
-                holds_heavy: empty,
+                heavy_slot,
             },
             admin,
-            _lease: Some(conn),
+            lease: Some(conn),
         }
+    }
+
+    /// Gives the heavy slot of a `pooled_empty` lease back before the lease ends (G-Q-52). The
+    /// slot exists for the thousands of locks of building or dropping a schema; a test whose own
+    /// schema work is over (its migration returned, no transaction of it open) calls this so the
+    /// rest of its run does not keep one of the `HEAVY_SLOTS` server-wide slots from other runs.
+    /// Afterwards the test must not build or drop a schema on this database again. Does nothing
+    /// for any other lease or a second time. Panics when the slot cannot be unlocked.
+    pub async fn release_heavy_slot(&mut self) {
+        let Kind::Pooled {
+            heavy_slot: Some(slot),
+            ..
+        } = self.kind
+        else {
+            return;
+        };
+        let Some(conn) = self.lease.as_mut() else {
+            return;
+        };
+        if let Err(e) = release_heavy(conn, slot).await {
+            panic!("cannot give the heavy slot of {} back: {e}", self.name);
+        }
+        if let Kind::Pooled { heavy_slot, .. } = &mut self.kind {
+            *heavy_slot = None;
+        }
+        EMPTY_LEASE_HELD.store(false, Ordering::Release);
     }
 
     pub fn pool(&self) -> &PgPool {
@@ -1883,8 +2023,8 @@ impl Drop for TestDb {
             Kind::Tx { backend } => (Some(backend), None, false),
             Kind::Pooled {
                 lease_backend,
-                holds_heavy,
-            } => (None, Some(lease_backend), holds_heavy),
+                heavy_slot,
+            } => (None, Some(lease_backend), heavy_slot.is_some()),
             Kind::Cloned => (None, None, false),
         };
         let clone = matches!(self.kind, Kind::Cloned);

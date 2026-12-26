@@ -23,17 +23,17 @@ Other pages: [buffs and debuffs by type](skills/buff-types.md), [what the items 
 | Who uses it | Skills | none | stub | implemented | tested | verified | text differs | played |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | class skills | 1255 | 25 | 18 | 260 | 952 | 0 | 129 | 36 |
-| item skills | 437 | 51 | 0 | 43 | 343 | 0 | 9 | 1 |
+| item skills | 437 | 48 | 0 | 43 | 346 | 0 | 9 | 1 |
 | monster skills | 128 | 23 | 4 | 2 | 99 | 0 | 27 | 0 |
 | no user found | 71 | 71 | 0 | 0 | 0 | 0 | 6 | 0 |
-| all | 1891 | 170 | 22 | 305 | 1394 | 0 | 171 | 37 |
+| all | 1891 | 167 | 22 | 305 | 1397 | 0 | 171 | 37 |
 
 What a player can get today (in the class tree, by a skill quest, or from an item with a source):
 
 | Obtainable | Skills | none | stub | implemented | tested | verified | text differs | played |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | class skills | 1226 | 19 | 18 | 254 | 935 | 0 | 129 | 36 |
-| item skills | 253 | 38 | 0 | 39 | 176 | 0 | 4 | 1 |
+| item skills | 253 | 35 | 0 | 39 | 179 | 0 | 4 | 1 |
 
 By class line and nation:
 
@@ -55,10 +55,10 @@ Each skill was compared by hand with its text, its rows and the code; the page o
 | Who uses it | correct | correct on a branch | cannot be judged | text against data | missing | wrong | fixed since | not checked | engine: whole | to check again |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | class skills | 556 | 0 | 19 | 129 | 60 | 18 | 473 | 0 | 54 | 1255 |
-| item skills | 94 | 49 | 21 | 9 | 49 | 3 | 212 | 0 | 11 | 437 |
+| item skills | 94 | 49 | 21 | 9 | 49 | 3 | 212 | 0 | 14 | 437 |
 | monster skills | 27 | 0 | 17 | 27 | 37 | 2 | 18 | 0 | 16 | 128 |
 | no user found | 0 | 0 | 54 | 6 | 9 | 0 | 2 | 0 | 0 | 71 |
-| all | 677 | 49 | 111 | 171 | 155 | 23 | 705 | 0 | 81 | 1891 |
+| all | 677 | 49 | 111 | 171 | 155 | 23 | 705 | 0 | 84 | 1891 |
 
 ## Kinds of effects
 
@@ -166,7 +166,7 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `detection` | sees invisible enemies (`Sharp Eye`) | 4 | 4 | 0 | 0 | guessed | ro-game::magic_types | 3 |
 | `direct-type-201` | the explosion of `Explosive Bolt` | 2 | 0 | 0 | 2 | guessed | none | 4 |
 | `direct-type-35` | a repair of the worn items (Repair Hammer, repair food) | 8 | 8 | 0 | 0 | guessed | none | 4 |
-| `direct-type-51` | damage as a percent of the maximum HP near a dying player (set proc) | 3 | 0 | 0 | 3 | guessed | none | 7 |
+| `direct-type-51` | damage as a percent of each target's own maximum HP (the set procs; K323) | 3 | 3 | 0 | 0 | guessed | ro-game::magic | 8 |
 | `drain` | the part of a drain that heals the caster | 14 | 14 | 0 | 0 | guessed | ro-game::magic | 3 |
 | `emote` | an emote | 100 | 100 | 0 | 0 | guessed | ro-game::magic_types | 4 |
 | `heal` | HP restored at once | 87 | 87 | 0 | 0 | capture | ro-game::magic | 3 |
@@ -227,7 +227,6 @@ Sorted by the number of skills a player can get, then by the skills of monsters.
 | `passive` | a passive that nothing reads | 10 | 0 | 4 | Build now: the warrior's 14 shield passives are built on branch phase-4/skills-warrior-rogue (`write_passives`); the low-HP and after-a-kill passives need RE |
 | `placed-actor` | an actor on the ground: trap, aura, shield, portal, healing circle | 7 | 0 | 4 | Needs the capture of one official placed skill (G-P3-135) |
 | `buff-246` | 5% HP when hit (set proc) | 3 | 0 | 7 | With the set procs |
-| `direct-type-51` | damage as a percent of the maximum HP near a dying player (set proc) | 3 | 0 | 7 | With the set procs |
 | `buff-215-monster` | `Confuse` on a monster: the entry lands, but a monster has no skill bar to shuffle | 2 | 0 | 4 | – |
 | `buff-220` | wider area damage (`Warrior's Surge`) | 2 | 0 | 4 | After RE |
 | `buff-238` | healing doubled (set proc) | 2 | 0 | 7 | With the set procs |
@@ -357,9 +356,9 @@ What the web shop sells comes first, then what the NPC shops sell, then the rest
 | Epic XP Boost | 30028686 | item 810411500 Epic XP Boost (chest; web shop 184) | tested |  | wrong | – | [items-professions](skills/items-professions.md) |
 | Legendary XP Boost | 30028684 | item 810411900 Legendary XP Boost (chest; quest; web shop 290) | tested |  | wrong | – | [items-professions](skills/items-professions.md) |
 | Unique XP Boost | 30028685 | item 810411800 Unique XP Boost (chest; web shop 275) | tested |  | wrong | – | [items-professions](skills/items-professions.md) |
-| Last Rage | 30028744 | 11 more sets; item 379068000 Golden Bar (NPC shop; chest; drop); set Nyra_25 (at 10% HP); set Nyra_26 (at 10% HP); set Nyra_27 (at 10% HP); set Nyra_28 (at 10% HP); set Nyra_29 (at 10% HP); set Nyra_30 (at 10% HP) | none | `direct-type-51` | missing | 7 | [items-restore](skills/items-restore.md) |
-| Monster Skill | 30028745 | item 379068000 Golden Bar (NPC shop; chest; drop) | none | `direct-type-51` | missing | 7 | [items-restore](skills/items-restore.md) |
-| Red Dragon Bonehook | 30028743 | 19 more sets; item 379068000 Golden Bar (NPC shop; chest; drop); set Red Dragon Bonehook (+10) (hitting a player); set Red Dragon Bonehook (+10)_Regenerated (hitting a player); set Red Dragon Bonehook (+7) (hitting a player); set Red Dragon Bonehook (+7.1)_Regenerated (hitting a player); set Red Dragon Bonehook (+7.2)_Regenerated (hitting a player); set Red Dragon Bonehook (+7.3)_Regenerated (hitting a player) | none | `direct-type-51` | missing | 7 | [items-restore](skills/items-restore.md) |
+| Last Rage | 30028744 | 11 more sets; item 379068000 Golden Bar (NPC shop; chest; drop); set Nyra_25 (at 10% HP); set Nyra_26 (at 10% HP); set Nyra_27 (at 10% HP); set Nyra_28 (at 10% HP); set Nyra_29 (at 10% HP); set Nyra_30 (at 10% HP) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
+| Monster Skill | 30028745 | item 379068000 Golden Bar (NPC shop; chest; drop) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
+| Red Dragon Bonehook | 30028743 | 19 more sets; item 379068000 Golden Bar (NPC shop; chest; drop); set Red Dragon Bonehook (+10) (hitting a player); set Red Dragon Bonehook (+10)_Regenerated (hitting a player); set Red Dragon Bonehook (+7) (hitting a player); set Red Dragon Bonehook (+7.1)_Regenerated (hitting a player); set Red Dragon Bonehook (+7.2)_Regenerated (hitting a player); set Red Dragon Bonehook (+7.3)_Regenerated (hitting a player) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
 | Accessory Passive Bonus | 30028709 | set Acc_PlusChaos (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
 | Accessory Passive Bonus | 30028710 | set Acc_PlusChaos (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
 | Accessory Passive Bonus | 30028711 | set Acc_PlusDivine (hit by a player) | none | `buff-238` | missing | 7 | [items-boosts](skills/items-boosts.md) |

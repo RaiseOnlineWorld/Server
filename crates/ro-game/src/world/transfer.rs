@@ -146,6 +146,11 @@ pub enum TransferRefusal {
     /// A channel change ([`TransferKind::strict_channel`]) broke one of its rules.
     #[error("channel change refused: {0}")]
     ChannelChange(ChannelChangeRefusal),
+    /// A database outage closed travel (Phase 8 Task 11, G-P8-29, [`super::TravelClosed`]): an
+    /// issued move would end the old zone with a final save the database cannot take, and the client
+    /// would wait at "Teleport Wait" until it can.
+    #[error("a database outage closed travel")]
+    DatabaseOutage,
 }
 
 impl TransferRefusal {
@@ -158,6 +163,7 @@ impl TransferRefusal {
             Self::NoAddress => "no_address",
             Self::CredentialCollision => "credential_collision",
             Self::ChannelChange(refusal) => refusal.as_str(),
+            Self::DatabaseOutage => "database_outage",
         }
     }
 }

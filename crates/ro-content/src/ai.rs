@@ -211,7 +211,8 @@ pub struct AiProfile {
     pub group: GroupSetting,
     /// `targets_consideration_radius`: bounds a target switch, cm.
     pub consideration_radius_cm: f32,
-    /// `attack_require_line_of_sight` (cannot be judged without collision data, D-5).
+    /// `attack_require_line_of_sight`: judged by the level's navmesh where there is one (Phase 8
+    /// Task 18, `ro_game::ai::AiView::sees`); without a navmesh always satisfied (D-5).
     pub attack_requires_line_of_sight: bool,
     /// The template's skill waits; `None` when the template row is missing.
     pub skill_wait: Option<SkillWait>,
@@ -498,6 +499,26 @@ impl AiProfileTable {
     /// `true` if no profile is loaded.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
+    }
+
+    /// The rows whose `idle_group_type` is a scope no row of builds 2026-12-04 and 2026-12-17 uses
+    /// (G-P4-81, `docs/phase-4/re-monster-aggro.md` §6): `AisID`, whose id the rows do not carry
+    /// (`idle_group_family` is 0 in all of them), so such a monster is alone, and `OtherFamily`, read
+    /// as "any other family". Neither rule is proven by a row, so the boot warns when a later build
+    /// brings one ([`crate::Content::gaps`]). Row names in order.
+    pub fn unproven_group_scopes(&self) -> Vec<&str> {
+        let mut rows: Vec<&str> = self
+            .iter()
+            .filter(|p| {
+                matches!(
+                    p.group.kind,
+                    TagTrigerGroup::AisId | TagTrigerGroup::OtherFamily
+                )
+            })
+            .map(|p| p.row_name.as_str())
+            .collect();
+        rows.sort_unstable();
+        rows
     }
 
     /// The counts over every profile.

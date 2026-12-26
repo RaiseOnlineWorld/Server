@@ -1,8 +1,9 @@
 //! `game.economy_log`: the append-only audit of item and gold exchanges
 //! (`docs/data/tables/economy_log.md`, K133, D-8).
 //!
-//! **Append-only.** This module is the only writer. It offers an insert, which runs only inside an
-//! item transaction ([`super::item`]), and a read. There is no update and no delete: the table has
+//! **Append-only.** This module is the only writer. It offers an insert, which runs only inside the
+//! transaction of the change it records (an item transaction, [`super::item`], or the creation of a
+//! character with its gift, [`super::character`]), and a read. There is no update and no delete: the table has
 //! no role or grant that enforces it yet (gap list), so the API is the guard.
 //!
 //! **Rows that cannot be written.** The table's payload check accepts rows that mean nothing
@@ -138,8 +139,9 @@ pub struct EconomyLogRow {
     pub counterpart_id: Option<i64>,
 }
 
-/// Writes one row on the caller's transaction. Only an item transaction calls it, so the row
-/// commits with the change it records or not at all (D-8).
+/// Writes one row on the caller's transaction. Only the transaction of the change it records calls
+/// it (an item transaction, or a character's creation for its gift), so the row commits with the
+/// change or not at all (D-8).
 pub(crate) async fn insert(
     tx: &mut sqlx::PgConnection,
     character: CharacterId,
@@ -248,7 +250,12 @@ pub(crate) async fn insert_order_given(
     Ok(())
 }
 
-/// Reads the audit. It has no way to change a row (module documentation).
+/// The most rows one purge statement removes: short statements, so no write of the game waits long
+/// for the table (ours).
+pub const PURGE_BATCH: u32 = 10_000;
+
+/// Reads the audit. It changes no row; the one exception is [`PgEconomyLog::purge`], which removes the
+/// rows past the log's period through `game.purge_economy_log` (K276 (3)).
 #[derive(Debug, Clone)]
 pub struct PgEconomyLog {
     pool: PgPool,
@@ -258,6 +265,37 @@ impl PgEconomyLog {
     /// A reader on `pool`.
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
+    }
+
+    /// Removes every row older than `keep_days` days, [`PURGE_BATCH`] rows per statement (K276 (3)),
+    /// and returns how many went. The server role may call the database function, not delete a row.
+    ///
+    /// # Errors
+    /// [`DbError`] when a statement fails (`keep_days` 0 is refused by the database); the batches
+    /// before it stay removed.
+    pub async fn purge(&self, keep_days: u16) -> Result<u64, DbError> {
+        self.purge_in_batches(keep_days, PURGE_BATCH).await
+    }
+
+    /// [`Self::purge`] with batches of `batch` rows.
+    ///
+    /// # Errors
+    /// As [`Self::purge`]; a batch of 0 or above 100,000 is refused by the database.
+    pub async fn purge_in_batches(&self, keep_days: u16, batch: u32) -> Result<u64, DbError> {
+        let batch_rows = i32::try_from(batch).unwrap_or(i32::MAX);
+        let mut removed: u64 = 0;
+        loop {
+            let gone: i64 = sqlx::query_scalar("SELECT game.purge_economy_log($1, $2)")
+                .bind(i32::from(keep_days))
+                .bind(batch_rows)
+                .fetch_one(&self.pool)
+                .await?;
+            let gone = u64::try_from(gone).unwrap_or(0);
+            removed = removed.saturating_add(gone);
+            if gone < u64::from(batch) {
+                return Ok(removed);
+            }
+        }
     }
 
     /// The rows of a character, oldest first (by row number).

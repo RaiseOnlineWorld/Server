@@ -381,6 +381,7 @@ impl AntiDupeSim {
             }
             Err(ItemRepoError::OutcomeUnknown(_)) => Err(ItemTxnFailure::OutcomeUnknown),
             Err(ItemRepoError::NameTaken) => Err(ItemTxnFailure::NameTaken),
+            Err(ItemRepoError::SoldOut) => Err(ItemTxnFailure::SoldOut),
             Err(ItemRepoError::AccountQuests) => Err(ItemTxnFailure::AccountQuests),
             Err(ItemRepoError::Db(_)) => Err(ItemTxnFailure::Database),
         };

@@ -3,18 +3,22 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[path = "hardening/hostile.rs"]
+mod hostile;
 mod support;
 
+use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
+use ro_util::source_limit::Sources;
 use serde_json::json;
 use support::{
     ALL_HOSTS, KNOWN_CHARACTER, KNOWN_SESSION, SioClient, WAIT, capture_subscriber, start,
     start_with, test_cert, test_config, text_of, wait_for_in, wait_for_log,
 };
 use tokio::io::AsyncReadExt;
-use tokio::net::TcpStream;
+use tokio::net::{TcpSocket, TcpStream};
 
 const CLAN: &str = "clan.riseonlineworld.com";
 const AUCTION: &str = "auction.riseonlineworld.com";
@@ -108,6 +112,70 @@ async fn connections_over_the_cap_are_closed_and_a_freed_slot_is_reused() {
     }
 }
 
+/// Whether the server closes the connection at once; a taken one waits for the TLS hello.
+async fn is_closed(stream: &mut TcpStream) -> bool {
+    let mut byte = [0_u8; 1];
+    let read = tokio::time::timeout(Duration::from_millis(200), stream.read(&mut byte)).await;
+    matches!(read, Ok(Ok(0) | Err(_)))
+}
+
+/// Review I8 (Phase 8 Task 4): connections of one address that only sit there leave the places of the
+/// others; the address of this test is loopback, counted here address by address.
+#[tokio::test]
+async fn one_source_cannot_fill_the_chat_places() {
+    let mut cfg = test_config();
+    cfg.max_connections = 16;
+    cfg.players_per_address = 1;
+    cfg.sources = Sources::counting_loopback();
+    let server = start_with(cfg).await;
+    let chat = server.chat_auction;
+    let connect = |ip: [u8; 4]| async move {
+        let socket = TcpSocket::new_v4().unwrap();
+        socket.bind(SocketAddr::from((ip, 0))).unwrap();
+        socket.connect(chat).await.unwrap()
+    };
+    let mut held = Vec::new();
+    for _ in 0..ro_social::CONNECTIONS_PER_PLAYER {
+        let mut stream = connect([127, 0, 0, 1]).await;
+        assert!(!is_closed(&mut stream).await);
+        held.push(stream);
+    }
+    assert!(is_closed(&mut connect([127, 0, 0, 1]).await).await);
+    wait_for_log(&["service=\"chat+auction\"", "address share reached"]).await;
+    let mut other = connect([127, 0, 0, 2]).await;
+    assert!(!is_closed(&mut other).await, "another address is served");
+    // The slot of a connection that ends is free again.
+    drop(held.pop());
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    let deadline = tokio::time::Instant::now() + WAIT;
+    while is_closed(&mut connect([127, 0, 0, 1]).await).await {
+        assert!(tokio::time::Instant::now() < deadline, "never freed");
+    }
+}
+
+/// Phase 8 Task 4: a client that leaves the clan namespace and enters it again without end has its session
+/// looked up eight times in ten seconds, not each time: the lookup goes through World's queue.
+#[tokio::test]
+async fn one_source_cannot_have_sessions_looked_up_without_end() {
+    let mut cfg = test_config();
+    cfg.players_per_address = 1;
+    cfg.sources = Sources::counting_loopback();
+    let server = start_with(cfg).await;
+    let query = clan_query(KNOWN_CHARACTER, KNOWN_SESSION);
+    let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), &query).await;
+    client.next_event().await;
+    let allowed = ro_social::CONNECTIONS_PER_PLAYER * 2;
+    for _ in 1..allowed {
+        client.send_raw("41").await;
+        client.send_raw("40").await;
+        client.next_event().await;
+    }
+    client.send_raw("41").await;
+    client.send_raw("40").await;
+    client.expect_quiet().await;
+    wait_for_log(&["service=\"clan\"", "too many session lookups"]).await;
+}
+
 #[tokio::test]
 async fn a_zero_connection_cap_is_refused() {
     let mut cfg = test_config();
@@ -128,6 +196,26 @@ async fn a_zero_connection_cap_is_refused() {
         ),
         "{error:?}"
     );
+}
+
+/// Phase 8 Task 34: the library's `error` lines a client can cause at will are off, also with the
+/// directives of a level at which the packet lines are not capped.
+#[test]
+fn a_client_cannot_write_error_lines_through_the_library() {
+    assert_eq!(ro_social::SILENCED_TARGETS, ["socketioxide::client"]);
+    let mut directives = ro_social::silenced_log_directives();
+    assert_eq!(directives, ["socketioxide::client=off"]);
+    directives.extend(ro_social::packet_log_directives());
+    for directives in [ro_social::silenced_log_directives(), directives] {
+        let (subscriber, buf) = capture_subscriber(&directives);
+        tracing::subscriber::with_default(subscriber, || {
+            tracing::error!(target: "socketioxide::client", "caused by a client");
+            tracing::error!(target: "socketioxide::ns", "another line");
+        });
+        let text = text_of(&buf);
+        assert!(!text.contains("caused by a client"), "{text}");
+        assert!(text.contains("another line"), "vacuum guard: {text}");
+    }
 }
 
 /// One pazarItems carrying `secret` through a fresh auction socket, logged by `subscriber`; returns

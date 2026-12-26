@@ -33,12 +33,13 @@ const TABLES: [(&str, i64); 5] = [
     ("cash_shop_product", 373),
     ("cash_shop_product_category", 470),
     ("cash_shop_product_image", 774),
-    ("cash_shop_product_item", 542),
+    ("cash_shop_product_item", 543),
     ("cash_shop_product_premium", 15),
 ];
 /// Products no page of the shop lists: Scroll of Valor (Rise Cash) and Watcher.
 const IN_NO_PAGE: [i32; 2] = [331, 548];
-const ON_SALE: usize = 370;
+/// The 370 of the data file and the Watcher of content/0292 (G-P8-71).
+const ON_SALE: usize = 371;
 /// The products K200 put on sale although a row of them stays `guessed` (content/0055).
 const K200: [i32; 21] = [
     54, 162, 165, 166, 169, 182, 183, 184, 275, 276, 277, 278, 279, 284, 290, 329, 331, 427, 478,
@@ -110,8 +111,31 @@ fn products() -> Vec<Product> {
         assert!(row.basis.starts_with(SCROLL_BASIS_K200), "{}", row.basis);
         row.basis = format!("{SCROLL_BASIS_K200}{SCROLL_BASIS_K272}{basis}");
     }
+    // G-P8-71 (content/0292): the Watcher goes on sale with ten pieces of its item of client build 2026-12-17.
+    let watcher = products
+        .iter_mut()
+        .find(|p| p.cash_shop_product_id == WATCHER)
+        .unwrap();
+    assert!(!watcher.is_on_sale && watcher.items.is_empty());
+    watcher.is_on_sale = true;
+    watcher.not_on_sale_reason = None;
+    watcher.items.push(Item {
+        item_id: WATCHER_ITEM,
+        item_count: WATCHER_PIECES,
+        use_count: None,
+        duration_hours: None,
+        status: "verified".to_owned(),
+        basis: WATCHER_BASIS.to_owned(),
+    });
     products
 }
+
+/// Product 548 "Watcher" (content/0054, off sale there) and what content/0292 gives it (G-P8-71, K258 (3)): item
+/// 508220001 of client build 2026-12-17, ten pieces, the row `verified`.
+const WATCHER: i32 = 548;
+const WATCHER_ITEM: i32 = 508_220_001;
+const WATCHER_PIECES: i32 = 10;
+const WATCHER_BASIS: &str = "client build 2026-12-17, dump_ram_ITEMEXT_22 row Num 508220001: name and text; 10x = 10 pieces (Countable 1)";
 
 /// The beginning of the item row's basis of the three XP Boost Scrolls (content/0054).
 const SCROLL_BASIS_K200: &str = "K200 (user): 1 use; ";
@@ -400,17 +424,30 @@ async fn every_item_and_premium_exists(group: &ImportedGroup) {
             "vacuum guard: {table}"
         );
     }
-    let counted: Vec<(&str, i64, Option<i64>)> = group
+    let counted: Vec<(&str, i64, Option<i64>, Vec<&str>)> = group
         .parity
         .references
         .iter()
-        .map(|r| (r.table.as_str(), r.violations, r.expected))
+        .map(|r| {
+            let values = r.values.iter().map(String::as_str).collect();
+            (r.table.as_str(), r.violations, r.expected, values)
+        })
         .collect();
+    // The one item row without its item is of this snapshot, not of the served build: the Watcher's
+    // (content/0292, G-P8-71) names item 508220001, which build 2026-12-04 does not have (no row of its
+    // dump_ram_ITEMEXT_*.jsonl); builds 2026-12-17 and 2026-12-23 (K360) have it in dump_ram_ITEMEXT_22,
+    // so the mapping's expected 0 stays the served build's.
+    let watcher_item = WATCHER_ITEM.to_string();
     assert_eq!(
         counted,
         [
-            ("content.cash_shop_product_item", 0, Some(0)),
-            ("content.cash_shop_product_premium", 0, Some(0))
+            (
+                "content.cash_shop_product_item",
+                1,
+                Some(0),
+                vec![watcher_item.as_str()]
+            ),
+            ("content.cash_shop_product_premium", 0, Some(0), vec![])
         ]
     );
     assert!(group.parity.pending_references.is_empty());
@@ -461,7 +498,7 @@ async fn an_item_lasts_as_long_as_its_product(group: &ImportedGroup) {
     // "- 720 5": the material bag and Tekir of the two Craft Premium products, whose own text names no
     // limit beside them, and the Quiver of Eternity (K257 (1))
     let limits: BTreeSet<&str> = limits.iter().map(String::as_str).collect();
-    assert_eq!(limits, BTreeSet::from(["- - 77", "- 720 5", "30 720 460"]));
+    assert_eq!(limits, BTreeSet::from(["- - 78", "- 720 5", "30 720 460"]));
     let premiums = texts(
         group.db.pool(),
         "SELECT cash_shop_product_id || ' ' || string_agg(premium_type || ':' || duration_hours, ' ' ORDER BY premium_type) \
@@ -882,5 +919,35 @@ async fn the_constraints_refuse_what_the_documents_exclude() {
         )
         .await,
         ["false"]
+    );
+}
+
+/// G-P8-71: since the switch to client build 2026-12-17 (content/0292) product 548 "Watcher" is on sale with ten
+/// pieces of its item (508220001 of that build, the scroll of `/playerinfo`), and with nothing else.
+#[tokio::test]
+async fn the_watcher_is_on_sale_since_the_build_switch() {
+    const PRODUCTS: &str = "SELECT cash_shop_product_id || ' ' || is_on_sale \
+                            FROM content.cash_shop_product ORDER BY cash_shop_product_id";
+    const ITEMS: &str = "SELECT cash_shop_product_id || ' ' || item_id || ' ' || item_count || ' ' \
+                         || coalesce(use_count::text, '-') || ' ' || coalesce(duration_hours::text, '-') || ' ' \
+                         || bound_hours || ' ' || is_tradable || ' ' || is_sellable || ' ' || is_bankable || ' ' \
+                         || row_status || ' ' || row_basis \
+                         FROM content.cash_shop_product_item ORDER BY cash_shop_product_id, item_id";
+    let db = TestDb::tx().await;
+    let pool = db.pool();
+    let products = texts(pool, PRODUCTS).await;
+    let items = texts(pool, ITEMS).await;
+    assert_eq!(products.len(), 373, "vacuum guard");
+    assert_eq!(items.len(), 543, "vacuum guard");
+    assert!(products.contains(&format!("{WATCHER} true")));
+    let watcher: Vec<&String> = items
+        .iter()
+        .filter(|row| row.starts_with(&format!("{WATCHER} ")))
+        .collect();
+    assert_eq!(
+        watcher,
+        [&format!(
+            "{WATCHER} {WATCHER_ITEM} {WATCHER_PIECES} - - 0 true true true verified {WATCHER_BASIS}"
+        )]
     );
 }

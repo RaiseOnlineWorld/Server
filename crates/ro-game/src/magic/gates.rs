@@ -6,7 +6,7 @@
 use std::time::Instant;
 
 use glam::Vec3;
-use ro_content::{MagicDef, MagicTable, SkillRuleList};
+use ro_content::{MagicDef, MagicId, MagicTable, SkillRuleList};
 use ro_protocol::enums::SkillMoral;
 
 use super::cast::{CastRefusal, CastTarget, Caster, Resolved, TYPE_ARROW, TYPE_MELEE, is_area};
@@ -23,6 +23,10 @@ use crate::unit::{Life, Unit, UnitRef};
 const WEAPON_GROUPS: [i32; 3] = [1, 7, 11];
 /// `Kind / 10` is the weapon group of a worn item (`EItemClass / 10`).
 const KIND_GROUP_DIVISOR: u8 = 10;
+/// `Blink` of the mount race: the default skill of `L_MountRace` (`content.event_default_skill`, key
+/// ('L_MountRace', 0); `docs/protocol/skills/items-other.md`), a 20 m forward warp. K329 exempts it from
+/// the mount rule ([`mounted`]).
+const MOUNT_RACE_BLINK: MagicId = MagicId(29_960_744);
 
 /// Gate 1 (K140 U-3; `content.map_region_skill_rule`, G-P3-34): inside a special skill area of the
 /// instance's level, a skill on the blocked list of the caster's class is refused, and a non-empty
@@ -121,6 +125,66 @@ pub(crate) fn debuffed(
     Ok(())
 }
 
+/// Gate 3 (K323, the user 2026-12-25: "Hiç skill yok"): a rider casts no skill. The client does not gate
+/// it (its skill-slot gate reads no `IsMount`, RE 4518cbf8e), so the server refuses. A mount or pet
+/// skill passes, so that the rider gets off, changes its mount and calls or dismisses its pet (K221's
+/// entries). The use of an item that is no attack passes too (a potion, a scroll), while a thrown or
+/// offensive item is an attack and is refused, and so is an emote (K329, the user 2026-12-25: "Şimdiki
+/// gibi"). The mount race's Blink ([`MOUNT_RACE_BLINK`]) passes, should the race ever be opened (K329):
+/// the race is ridden.
+pub(crate) fn mounted(owner: &Player, magic: &MagicDef) -> Result<(), CastRefusal> {
+    if crate::animal::ride::ridden(owner).is_none() {
+        return Ok(());
+    }
+    let race_blink = magic.base.magic_id == MOUNT_RACE_BLINK;
+    if is_animal(magic) || is_harmless_item(magic) || race_blink {
+        Ok(())
+    } else {
+        Err(CastRefusal::Mounted)
+    }
+}
+
+/// Whether `magic` calls or dismisses a mount or a pet (type 18, K221's entries).
+fn is_animal(magic: &MagicDef) -> bool {
+    use super::type18::{ACTION_MOUNT, ACTION_PET};
+    matches!(
+        &magic.first,
+        Some(ro_content::MagicEffect::Actor(row))
+            if [ACTION_MOUNT, ACTION_PET].contains(&row.action_type)
+    )
+}
+
+/// Whether `magic` is the use of an item that is no attack (a potion, a scroll; K329).
+fn is_harmless_item(magic: &MagicDef) -> bool {
+    is_item_use(magic) && !super::cast::is_offensive(magic.base.target)
+}
+
+/// Gate 3 (Phase 8 Task 19, [`crate::punished_action`]): the punishments of a player that stop a cast, asked
+/// in memory (K171). Kind 5 (`AttackAndSkillPunishment`) stops every skill but a mount's, a pet's and the use
+/// of an item that is no attack, as a rider's (K364 (1), the user 2026-12-26; which item use is harmless is
+/// `guessed`: one whose target is no enemy, [`is_harmless_item`]). Kind 9 (`TeleportPunishment`) stops a
+/// skill that teleports the caster ([`teleports_caster`]: a warp, a dash, a portal; as `TP Block`), a
+/// scroll's included. Kind 24 contains both.
+pub(crate) fn punished(
+    who: UnitRef,
+    magic: &MagicDef,
+    table: &MagicTable,
+    view: &InstanceView<'_>,
+) -> Result<(), CastRefusal> {
+    use crate::punished_action::PunishedAction;
+    let UnitRef::Player(id) = who else {
+        return Ok(());
+    };
+    let no_combat = is_animal(magic) || is_harmless_item(magic);
+    if !no_combat && view.forbids_action(id, PunishedAction::AttackOrSkill) {
+        return Err(CastRefusal::Punished(PunishedAction::AttackOrSkill));
+    }
+    if teleports_caster(magic, table) && view.forbids_action(id, PunishedAction::Teleport) {
+        return Err(CastRefusal::Punished(PunishedAction::Teleport));
+    }
+    Ok(())
+}
+
 /// Whether `magic` moves its caster through a server teleport (s2c 0x05, P9-308): a warp (type 8), a dash
 /// (type 18 action 5) or a portal (a gate actor, [`super::type18::Placement::Gate`]). `TP Block` stops each
 /// (guessed, registered: every server teleport of a player).
@@ -139,24 +203,30 @@ pub(crate) fn teleports_caster(magic: &MagicDef, table: &MagicTable) -> bool {
 
 /// Gate 10c (P9-308): a swap (`warp_type` 26) whose single target cannot teleport (`TP Block`) is
 /// refused before anything is charged, as the caster's own block is (gate 3); the landing's apply judges
-/// every unit it places again.
+/// every unit it places again. So is a warp that moves its single target player (a swap, a member's swap
+/// or summon) while a teleport punishment (kind 9) holds that player (Phase 8 Task 19); the caster is told
+/// nothing of another's punishment.
 pub(super) fn target_teleport(
     magic: &MagicDef,
     resolved: Resolved,
     view: &InstanceView<'_>,
     now: Instant,
 ) -> Result<(), CastRefusal> {
+    use super::type8::Warp;
     let (Some(ro_content::MagicEffect::Warp(row)), Resolved::Single(target)) =
         (&magic.first, resolved)
     else {
         return Ok(());
     };
-    let swap = super::type8::Warp::of(row, magic.base.target) == Ok(super::type8::Warp::Swap);
-    if swap
-        && view
-            .unit(target)
-            .is_some_and(|u| u.holds_buff(BuffType::NO_TELEPORT, now))
-    {
+    let warp = Warp::of(row, magic.base.target);
+    let swap = warp == Ok(Warp::Swap);
+    let moves_target = matches!(warp, Ok(Warp::Swap | Warp::SwapMember | Warp::BringMember));
+    let blocked = view
+        .unit(target)
+        .is_some_and(|u| u.holds_buff(BuffType::NO_TELEPORT, now));
+    let punished = matches!(target, UnitRef::Player(id)
+        if view.forbids_action(id, crate::punished_action::PunishedAction::Teleport));
+    if (swap && blocked) || (moves_target && punished) {
         Err(CastRefusal::NoTeleport)
     } else {
         Ok(())

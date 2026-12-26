@@ -1,0 +1,6 @@
+npc_id,skill_id,kind,call,trigger,hp_percent_low,hp_percent_high,timing_ms,timing_low_ms,timing_high_ms,times_seen,per_fight,chance_percent,first_damage,tick_damage,confidence,basis,capture_dates,builds
+62002,29951061,agree_mode,AIFlyAtack,"below full HP, instead of a swing",10,95,3828,1935,7281,29,2.2,,20 to 20,,good,the monster's UDP call names the skill; casts on every target in view; damage seen 2 times,2026-12-22,2026-12-17
+62002,,agree_mode,MultiCastAgreModePlayAnim,"below full HP, instead of a swing",10,85,4124,1427,6904,32,2.7,,,,good,the monster's UDP call of the animation before a throw; it names no skill,2026-12-22,2026-12-17
+62002,29951060,agree_mode,MultiCastAgreeAlanSkill,"below full HP, instead of a swing",5,95,4282,2745,13779,33,2.4,,23 to 23,,good,the monster's UDP call names the skill; casts on every target in view; damage seen 1 times,2026-12-22,2026-12-17
+70002,29979225,cast,,a swing brings the curse instead of its hit,4,100,5725,1076,15635,46,1.8,20.5,0,1 to 13,good,"the curse record comes when the swing's hit would land, and no hit does; 46 of 224 swings",2026-12-12,2026-12-04
+70003,29979224,cast,,a swing brings the curse instead of its hit,16,95,8388,4994,9390,4,4.0,16.0,0,23 to 25,only seen,"the curse record comes when the swing's hit would land, and no hit does; 4 of 25 swings",2026-12-12,2026-12-04

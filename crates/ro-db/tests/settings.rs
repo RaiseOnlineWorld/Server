@@ -23,6 +23,25 @@ async fn auto_register_seed_is_true() {
 }
 
 #[tokio::test]
+async fn a_setting_changes_and_none_is_made_up() {
+    let db = TestDb::tx().await;
+    let settings = PgServerSettings::new(db.pool().clone());
+    let was = settings.set("test_shop_open", "false").await.unwrap();
+    assert_eq!(was.as_deref(), Some("true"));
+    assert_eq!(
+        settings.get_bool("test_shop_open").await.unwrap(),
+        Some(false)
+    );
+    assert_eq!(
+        settings.get_bool("auto_register").await.unwrap(),
+        Some(true),
+        "the others stay"
+    );
+    assert_eq!(settings.set("no_such_key", "true").await.unwrap(), None);
+    assert_eq!(settings.get("no_such_key").await.unwrap(), None);
+}
+
+#[tokio::test]
 async fn missing_key_is_none() {
     let db = TestDb::tx().await;
     let settings = PgServerSettings::new(db.pool().clone());

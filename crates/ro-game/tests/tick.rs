@@ -70,6 +70,7 @@ fn session() -> TcpSessionDeps {
         wire: ro_protocol::wire_dump::WireDump::off(),
         transfers: std::sync::Arc::new(ro_game::world::NoTransfers),
         server_zone: ro_game::server_zone::ServerZone::default(),
+        server: ro_game::server_number::ServerNumber::DEVELOPMENT,
     }
 }
 
@@ -421,9 +422,16 @@ fn spawned_deps(systems: Vec<Box<dyn System>>) -> (InstanceDeps, mpsc::Receiver<
 
 #[tokio::test]
 async fn panicking_instance_is_closed_and_reported() {
+    let recorder = recorder();
+    let metrics = recorder.handle();
+    let _metrics = metrics::set_default_local_recorder(&recorder);
     let (deps, mut world_rx) = spawned_deps(vec![Box::new(PanicOnShutdown)]);
     let handle = spawn_instance(InstanceId(3), def(), deps);
     assert_eq!(handle.id, InstanceId(3));
+    let open = "ro_instance_open{instance_id=\"3\"}";
+    let panics = "ro_instances_ended_total{reason=\"panic\"}";
+    assert_eq!(sample(&metrics.render(), open), Some(1.0));
+    assert_eq!(sample(&metrics.render(), panics), Some(0.0));
     handle.tx.send(InstanceInput::Shutdown).await.unwrap();
 
     let closed = tokio::time::timeout(Duration::from_secs(10), world_rx.recv())
@@ -434,13 +442,17 @@ async fn panicking_instance_is_closed_and_reported() {
         closed,
         InstanceClosed {
             id: InstanceId(3),
-            panicked: true
+            panicked: true,
+            culprit: None,
         }
     );
     // The instance task is gone: its inbound queue is closed, the process lives on.
     tokio::time::timeout(Duration::from_secs(10), handle.tx.closed())
         .await
         .expect("the inbound queue closes");
+    // Its series are marked as ended (the exposition leaves them out) and the panic is counted.
+    assert_eq!(sample(&metrics.render(), open), Some(0.0));
+    assert_eq!(sample(&metrics.render(), panics), Some(1.0));
 }
 
 #[tokio::test]
@@ -457,7 +469,8 @@ async fn stopped_instance_is_reported_without_panic() {
         closed,
         InstanceClosed {
             id: InstanceId(4),
-            panicked: false
+            panicked: false,
+            culprit: None,
         }
     );
 }
@@ -475,7 +488,8 @@ async fn supervise_reports_a_panicking_task() {
         closed,
         InstanceClosed {
             id: InstanceId(5),
-            panicked: true
+            panicked: true,
+            culprit: None,
         }
     );
     supervisor.await.unwrap();

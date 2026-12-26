@@ -33,7 +33,8 @@ impl Instance {
         let content = std::sync::Arc::clone(&self.session.content);
         let level = self.player_level().map(str::to_owned);
         let ground = (&content.ground, level.as_deref());
-        let Some(effects) = gate::landing(unit, points, ground, at, &mut self.rng) else {
+        let nav = self.nav.as_ref();
+        let Some(effects) = gate::landing(unit, points, ground, nav, at, &mut self.rng) else {
             // K306: no arrival point with ground under it; never a landing in the air.
             self.refuse_gate(id);
             return;
@@ -131,8 +132,13 @@ impl Instance {
         let UnitRef::Player(id) = unit else {
             return;
         };
+        // A GM's order passes the holds and a teleport punishment (Phase 8 Task 19): it is no wish of the
+        // player's.
         if self.died_in_this_pass(id, "zone transfer")
-            || (!is_gm_order && self.is_held_back(id, at))
+            || (!is_gm_order
+                && (self.is_held_back(id, at)
+                    || self.is_held_in_jail(id)
+                    || self.refuses_punished_teleport(id)))
         {
             return;
         }

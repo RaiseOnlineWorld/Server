@@ -150,6 +150,9 @@ async fn check_answers_over_tls_and_on_the_development_listener() {
         servers: Vec::new(),
         session_ttl_s: 7_200,
         lan_public_ip: None,
+        limits: ro_login::LoginLimits::default(),
+        gm_networks: ro_util::source_limit::AllowedNetworks::EVERYWHERE,
+        pre_login_salt: None,
     };
     let state = LoginState::new(
         &cfg,

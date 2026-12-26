@@ -14,6 +14,7 @@ pub mod legacy;
 pub mod load;
 pub mod matrix;
 pub mod model;
+pub mod refusal;
 pub mod schema;
 pub mod validate;
 

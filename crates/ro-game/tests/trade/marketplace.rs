@@ -65,7 +65,11 @@ impl Fair {
         };
         let viewer = self.t.h.viewer;
         let player = self.t.h.instance.player_mut(viewer).unwrap();
-        player.premiums = Premiums::from_stored(&[premium], now);
+        player.premiums = Premiums::from_stored(
+            &[premium],
+            now,
+            ro_game::server_number::ServerNumber::DEVELOPMENT,
+        );
     }
 
     pub(super) fn sells(&mut self, wares: Vec<PazarSlotInfo>) {

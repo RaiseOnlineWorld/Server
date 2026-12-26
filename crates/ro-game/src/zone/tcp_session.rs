@@ -20,7 +20,7 @@
 //! | 0x03/0x05 actor list request | 0x03/0x05 actor spawn full list, compressed into the 0x04 envelope by its frame kind: one entry per requested level NPC or other player of the instance the requester can see, in request order, written by the NPC ([`actor_list`], Task 38a) or the player ([`Player::remote_full_entry`], Phase 2 Task 20); then 0x03/0x06 with the entries of the same players in the same order ([`Player::remote_spawn_entry`]). An id is answered while the requester's UDP connection holds the actor's channel: a player while it is in the requester's view (its pawn channel is open exactly then), a level NPC interest management opens from its first open on (its channel is never closed for relevancy, Phase 2 Task 19), a level NPC without interest management always (Task 38a). Any other player or interest-managed NPC gets no entry and one `UnexpectedMessage` violation (Low) per id; the own id and unknown ids get no entry and are counted in a `debug` line; nothing is sent when no entry is left |
 //! | 0x02 SmoothSync state | none to the mover for an accepted move: a state whose timestamps or position are not finite is refused as malformed, one whose owner timestamp is not newer than the mover's last accepted one as a whole (no move, no turn, no broadcast; one Low `UnexpectedMessage`, Task 21); a finite one passes the speed check over the move history ([`crate::movement::speed`], K96, K108, G-P2-11 b) and becomes an [`Effect::MoveTo`] with an [`Effect::RecordMove`], or an [`Effect::RejectMove`]; a refusal under the `correct` policy brings the s2c 0x05 correction to the last accepted position ([`Effect::CorrectPosition`], [`crate::movement::correction`]); a full GM's move (authority 0, GM mode on or off, K131) the check refuses is applied and logged instead ([`Effect::UnjudgedMove`]), and a speed buff or slow changes the limit through the unit's speed slot, a stun or freeze holds it at 0 (Phase 3 Task 28, [`crate::buff::speed`], K96); a rotation without a position is an [`Effect::Turn`]; a sitting player that moves stands up first and its move is judged at the standing speed (Phase 3 Task 29, [`crate::posture`]). Every accepted state, and every state without a position, is then broadcast to the players that see the mover ([`Effect::MovementBroadcast`], s2c 0x02/0x02, Phase 2 Task 21) |
 //! | 0x80/0x01..0x04 ping | 0x80 pong echoing the sub-opcode, the client's QPC ticks and its widget flag (catalog `pong`) |
-//! | 0x82 client clean status report | none: logged at `info` with its verdict, never verified, no kick (K91 item 12, G-P1-12) |
+//! | 0x82 client clean status report | none: counted, logged by its length and a hash, never acted on ([`crate::client_report`], Phase 8 Task 20) |
 //! | 0x05/0x01 town return request | the town return ([`crate::teleport::town`], Phase 2 Task 25): after the throttle, the HP check and a town point of the player's nation, a random spot within the point's RandomRadius, then [`crate::teleport::teleport_within_zone`]: s2c 0x05 with selector 3 to the player and to the players that see it; a refusal is s2c 0x38 with its reason |
 //! | 0x05/0x03 gate teleport request | the gate use ([`crate::teleport::gate`], Phase 2 Task 27): the gate by (level, GUID), the destination by its index in the gate's menu; nation (s2c 0x38 Err-10), served zone (s2c 0x38 Err-11), click distance and level range (a violation, no answer), gold (always passes in Phase 2, the cost logged); a destination in the zone: [`crate::teleport::teleport_within_zone`] with selector 1; in another zone: the zone transfer through World ([`crate::world::TransferPort`]), then `TeleportUserSucces` and the departure |
 //! | 0x05/0x04 channel change request | none to the client (no refusal message is known): the instance's checks ([`Instance::client_channel_change`], Phase 2 Task 28); an unknown channel or the player's own one is one Low `UnexpectedMessage`, an accepted change goes on to World's seat and cooldown checks and the zone transfer |
@@ -35,14 +35,16 @@
 //! | 0x37 `event_register`, `event_unregister` and 0x41 squad request | none at once: they go to the event service ([`crate::event::registration`], Phase 7 Task 14) |
 //! | 0x27 party request (0x01, 0x03 to 0x05, 0x07 to 0x09) | none at once: it goes to World ([`crate::party`], Phase 5 Task 7), whose answer brings the party records of [`crate::party::wire`], or s2c 0x27/0x15 with the refusal's text; more than ten in a second are a `FloodRate` violation |
 //! | 0x40/0x01 rune socket request | s2c 0x40: the changed socket after the commit, or the refusal's code ([`crate::item::rune`], Phase 5 Task 3) |
-//! | any other decoded c2s message | none in Phase 1; logged at `debug` |
+//! | any other decoded c2s message | none; logged at `debug` |
 //!
 //! The first answered self request (0x03/0x03 or 0x03/0x01) is the player's self spawn: it starts
 //! the clock of the spawn protection of a blinking player ([`Effect::StartSpawnProtection`],
 //! Task 38b; `player::abnormal`).
 //!
 //! A c2s opcode without a layout never reaches the instance: the endpoint's reader records the
-//! `UnknownOpcode` violation at `warn`, drops the frame and keeps the connection (K91 item 3).
+//! `UnknownOpcode` violation at `warn`, drops the frame and keeps the connection (K91 item 3). Nor does
+//! a request the server refuses on purpose without an answer ([`ro_protocol::refusal`], Phase 8
+//! Task 2, for example c2s 0x33): the connection counts and drops it.
 
 use crate::effect::Effect;
 use crate::event::registration::{RegistrationRpc, Squad};
@@ -50,22 +52,23 @@ use crate::instance::{InboundTcp, Instance, InstanceDef, dispatch_tcp};
 use crate::movement::{MovementConfig, SpeedCheckConfig};
 use crate::party::PartyRequest;
 use crate::player::points::PointCalendar;
-use crate::player::tcp_out::{
-    BurstContext, ServerEvents, SocialPorts, framing as player_framing, login_burst,
-};
+/// The frame kind of an s2c message (G-Q-37: one generated table, [`crate::player::tcp_out::framing`]);
+/// kept under this path for the tick's replicate step.
+pub use crate::player::tcp_out::framing;
+use crate::player::tcp_out::{BurstContext, ServerEvents, SocialPorts, login_burst};
 use crate::player::{Player, PlayerEntry, PlayerError, PlayerSession};
+use crate::server_number::ServerNumber;
 use crate::server_zone::ServerZone;
 use crate::unit::ActorId;
 use crate::world::{AdmissionId, TcpAdmission, TransferPort};
 use ro_content::Content;
 use ro_content::event::definition::EventModuleKind;
-use ro_net_tcp::Framing;
+use ro_protocol::TcpMessage;
 use ro_protocol::tcp::{
-    ActorStateFlag00, ActorStateFlag01, ClientCleanStatusReport, PingForegroundProcessWatchdog,
-    PingKeepalive, PingSessionInitSkillTokenSeed, PingWidget,
+    ActorStateFlag00, ActorStateFlag01, PingForegroundProcessWatchdog, PingKeepalive,
+    PingSessionInitSkillTokenSeed, PingWidget,
 };
 use ro_protocol::wire_dump::WireDump;
-use ro_protocol::{TcpMessage, constants};
 use ro_util::CharacterId;
 use ro_util::credential::SessionKey;
 use std::sync::Arc;
@@ -78,13 +81,6 @@ use movement::{SpeedCheck, movement};
 pub(crate) use replies::{
     actor_list, pong, self_compact, self_full, setup_complete, smoothsync_state,
 };
-
-/// Frame kind of s2c 0x80 (K94 P3).
-const FRAMING_PONG: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_PONG);
-
-/// Frame kind of s2c 0x03/0x05 (K94 P3).
-const FRAMING_FULL_LIST: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_SPAWN_FULL_LIST);
 
 /// The most 0x03/0x05 entries one player is answered per tick (guessed, our bound,
 /// `docs/phase-1/guessed-values.md`). The client asks for up to 10 actors per request (every captured
@@ -118,6 +114,9 @@ pub struct TcpSessionDeps {
     /// The server's local time, in which records name the end of a timed thing
     /// (`server_utc_offset_hours`, `docs/phase-4/wire-times.md`).
     pub server_zone: ServerZone,
+    /// The number of this game server (`server_id`, K116): the premiums that work here and the recipe
+    /// list a crafting window shows follow it ([`crate::server_number`], G-P4-55, N-4).
+    pub server: ServerNumber,
 }
 
 /// The values of one entry the instance allocates.
@@ -158,6 +157,8 @@ pub(crate) fn enter(
     deps: &TcpSessionDeps,
     def: &InstanceDef,
 ) -> Result<(Player, Vec<TcpMessage>), EnterError> {
+    // A stored row the code cannot take must not close the channel at every entry (Phase 8 Task 11).
+    let _handling = crate::instance::Handling::of(admission.character);
     let zone = deps
         .content
         .zones
@@ -168,7 +169,11 @@ pub(crate) fn enter(
         actor_id: ids.actor_id,
         bank_money: admission.bank_money,
         seal_password: admission.seal_password.clone(),
-        premiums: crate::premium::Premiums::from_stored(&admission.premiums, ids.now_unix_s),
+        premiums: crate::premium::Premiums::from_stored(
+            &admission.premiums,
+            ids.now_unix_s,
+            deps.server,
+        ),
         session: PlayerSession {
             session_key,
             session_idx: ids.session_idx,
@@ -234,23 +239,6 @@ pub(crate) fn enter(
         },
     )?;
     Ok((player, burst))
-}
-
-/// The catalog frame kind (K94 P3) of a message the session sends; `None` for a message it never
-/// sends.
-pub(crate) fn framing(msg: &TcpMessage) -> Option<Framing> {
-    match msg {
-        TcpMessage::Pong(_) => Some(FRAMING_PONG),
-        TcpMessage::ActorSpawnFullList(_) => Some(FRAMING_FULL_LIST),
-        other => crate::combat::records::framing(other)
-            .or_else(|| crate::magic::records::framing(other))
-            .or_else(|| crate::buff::records::framing(other))
-            .or_else(|| crate::npc::tcp_out::framing(other))
-            .or_else(|| crate::party::wire::framing(other))
-            .or_else(|| crate::event::notice::framing(other))
-            .or_else(|| crate::social::clan::wire::framing(other))
-            .or_else(|| player_framing(other)),
-    }
 }
 
 /// Turns one c2s message of `character`, read by the connection of `admission` and taken in the
@@ -355,7 +343,6 @@ pub fn inbound(msg: &TcpMessage) -> Option<InboundTcp<'_>> {
         TcpMessage::StatPairWeightReport(report) => InboundTcp::WeightReport(report),
         TcpMessage::SendEquipItem(request) => InboundTcp::Equip(request),
         TcpMessage::SendUnequipItem(request) => InboundTcp::Unequip(request),
-        TcpMessage::PlayerChangeMountRequest(request) => InboundTcp::ChangeMount(request),
         TcpMessage::RuneSocketRequest(request) => InboundTcp::RuneSocket(request),
         // The number decides; the name beside it is the client's own text and is not read.
         TcpMessage::EventRegister(r) => InboundTcp::Registration(RegistrationRpc::Register {
@@ -388,17 +375,7 @@ pub fn inbound(msg: &TcpMessage) -> Option<InboundTcp<'_>> {
     })
 }
 
-/// c2s 0x82: kept in the log, never verified and never a kick in Phase 1 (K91 item 12, G-P1-12;
-/// verification is a Phase 8 gap-list item). The verdict text is the client's: logged escaped.
-pub(crate) fn clean_status_report(character: CharacterId, report: &ClientCleanStatusReport) {
-    tracing::info!(
-        character_id = character.0,
-        verdict = ?String::from_utf8_lossy(report.clean_status_text.as_bytes()),
-        "client clean status report (not verified)"
-    );
-}
-
-/// A decoded c2s message no Phase 1 system serves: logged at `debug` with its opcode and dropped.
+/// A decoded c2s message no system serves: logged at `debug` with its opcode and dropped.
 fn not_served(character: CharacterId, msg: &TcpMessage) {
     if !tracing::enabled!(tracing::Level::DEBUG) {
         return;
@@ -413,6 +390,6 @@ fn not_served(character: CharacterId, msg: &TcpMessage) {
         character_id = character.0,
         opcode,
         sub_opcode,
-        "tcp message not served in phase 1 dropped"
+        "tcp message not served dropped"
     );
 }

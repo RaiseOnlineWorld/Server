@@ -520,12 +520,12 @@ note = "BankaGoldIslemServer_Impl 0x14577B930 (pawn vtable +0xC60): the same che
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "BankaToBankaMoveClinet"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.BankaToBankaMoveClinet, flags 0xD000040, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.BankaToBankaMoveClinet, flags 0xD000040, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -885,7 +885,8 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "ClientAckGoodMove"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "it confirms an engine move, and the server takes none; the client moves with TCP 0x02" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -901,7 +902,8 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "ClientAdjustPosition"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "the server puts a player back with s2c 0x05, the carrier chosen after the correction test" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -969,7 +971,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ClientAdjustRootMotionPosition"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "the server puts a player back with s2c 0x05, the carrier chosen after the correction test" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1031,7 +1034,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ClientAdjustRootMotionSourcePosition"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "the server puts a player back with s2c 0x05, the carrier chosen after the correction test" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1102,12 +1106,12 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientBankaToInventory"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.ClientBankaToInventory, flags 0x1020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8."
+source = "class-net-field-tables.json: MMO_Native_Player.ClientBankaToInventory, flags 0x1020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -1134,33 +1138,33 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "ClientCheatFly"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: Character.ClientCheatFly, flags 0x1020CC2, net NetReliable|NetClient"
+source = "class-net-field-tables.json: Character.ClientCheatFly, flags 0x1020CC2, net NetReliable|NetClient; built by Phase 8 Task 21 (2026-12-26): the engine's ACharacter cheat calls (UE 5.8 Character.cpp: ClientCheatFly sets the flying movement mode, ClientCheatGhost flying without collision, ClientCheatWalk walking with collision again); the admin command cheat_move sends one to the own pawn of a full GM (K240 (5), K131)"
 status = "verified"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientCheatGhost"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: Character.ClientCheatGhost, flags 0x1020CC2, net NetReliable|NetClient"
+source = "class-net-field-tables.json: Character.ClientCheatGhost, flags 0x1020CC2, net NetReliable|NetClient; built by Phase 8 Task 21 (2026-12-26): the engine's ACharacter cheat calls (UE 5.8 Character.cpp: ClientCheatFly sets the flying movement mode, ClientCheatGhost flying without collision, ClientCheatWalk walking with collision again); the admin command cheat_move sends one to the own pawn of a full GM (K240 (5), K131)"
 status = "verified"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientCheatWalk"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: Character.ClientCheatWalk, flags 0x1020CC2, net NetReliable|NetClient"
+source = "class-net-field-tables.json: Character.ClientCheatWalk, flags 0x1020CC2, net NetReliable|NetClient; built by Phase 8 Task 21 (2026-12-26): the engine's ACharacter cheat calls (UE 5.8 Character.cpp: ClientCheatFly sets the flying movement mode, ClientCheatGhost flying without collision, ClientCheatWalk walking with collision again); the admin command cheat_move sends one to the own pawn of a full GM (K240 (5), K131)"
 status = "verified"
 
 [[rpc]]
@@ -1218,12 +1222,12 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientGetTargetPlayer"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClientGetTargetPlayer, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClientGetTargetPlayer, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -1240,7 +1244,8 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "ClientMoveResponsePacked"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "it answers an engine move, and the server takes none; the server puts a player back with s2c 0x05, the carrier chosen after the correction test" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1341,12 +1346,12 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientRandomMacroCaptcha"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.ClientRandomMacroCaptcha, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.ClientRandomMacroCaptcha, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc]]
@@ -1448,12 +1453,12 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientSpyMod"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.ClientSpyMod, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.ClientSpyMod, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -1465,7 +1470,8 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "ClientVeryShortAdjustPosition"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "the server puts a player back with s2c 0x05, the carrier chosen after the correction test" }
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1511,12 +1517,12 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientZblock"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.ClientZblock, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.ClientZblock, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc]]
@@ -1803,12 +1809,12 @@ note = "RelicUpgradeUI_C UprageItemPreviewFail (ubergraph 0x56B9)"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_SetAreaMaxHPBonusResult"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.Client_SetAreaMaxHPBonusResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: an area's flat maximum-HP bonus, requested by the client and answered with the same value (read live, R3-10); which areas use it is not known, the RPC counts of the 15 sessions hold none (Dorion, Lunaskar Kingdom and Death Valley) and the plan lists it only as if kept; Task 29 found no new evidence; a capture in a served zone that shows it moves it to the phase then in progress (final review, K171 (5))."
+source = "class-net-field-tables.json: MMO_Native_Player.Client_SetAreaMaxHPBonusResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: an area's flat maximum-HP bonus, requested by the client and answered with the same value (read live, R3-10); which areas use it is not known, the RPC counts of the 15 sessions hold none (Dorion, Lunaskar Kingdom and Death Valley) and the plan lists it only as if kept; Task 29 found no new evidence; a capture in a served zone that shows it moves it to the phase then in progress (final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -1978,12 +1984,14 @@ status = "verified"
 name = "PunishmentType"
 type = "enum:EPunishmentTypes"
 bits = 6
-meaning = "what is forbidden; the client writes its own line for it"
+meaning = "what is forbidden; the client writes its own line for it (RE8-18)"
+value_source = "server: character_punishment.punishment_type"
 
 [[rpc.params]]
 name = "PunishmentDetails"
 type = "struct:PunishmentDetails"
 meaning = "the punishment; the line names its end"
+value_source = "server: character_punishment"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2144,12 +2152,12 @@ note = "captured: the official server answers every turn-in with it, after the i
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClinetDeatNotice"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.ClinetDeatNotice, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 2, 2026-12-14, gap row G-P3-97): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none; where its trigger was exercised, the 14 PvP death notices of D6A (Death Valley), the server sent every one through its native twin ClinetNativeDeatNotice, and the death by a monster of 2026-12-12 sent neither. What this reliable Blueprint twin serves is not observed: EDeathNoticeType has three kinds never seen (DeathNotice, DeathNoticeRival, DeathNoticeNone). Taken back by the task whose capture shows it sent (another notice kind, e.g. a rival kill)."
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.ClinetDeatNotice, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 2, 2026-12-14, gap row G-P3-97): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none; where its trigger was exercised, the 14 PvP death notices of D6A (Death Valley), the server sent every one through its native twin ClinetNativeDeatNotice, and the death by a monster of 2026-12-12 sent neither. What this reliable Blueprint twin serves is not observed: EDeathNoticeType has three kinds never seen (DeathNotice, DeathNoticeRival, DeathNoticeNone). Taken back by the task whose capture shows it sent (another notice kind, e.g. a rival kill). Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -2756,7 +2764,8 @@ note = "captured at the observation character's death (official session 2026-12-
 class = "ModularPlayerCharacter_C"
 name = "DebugDrawCinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K278", reason = "not a call of the 17.0.0 client: no reflected function of this name in the live reflection (docs/phase-4/re-live-batch-20261223.md)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3345,13 +3354,14 @@ note = "captured 21 times in the official session 2026-12-12, each answered by D
 class = "ModularPlayerCharacter_C"
 name = "LootItemSpecial"
 phase = 8
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 implemented_in_node = true
 source = "class-net-field-tables.json: MMOPlayerCharacter_C.LootItemSpecial, flags 0xC2000C0, net NetReliable|NetServer Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: no special box was ever captured (`IsSpecial` false in all 38 captured `OpenLootContainer`) and no call of it is in any capture (G-P3-122); decoded and logged, never served. Take-back: a capture of a special box or of a call of it moves it to the phase then in progress."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "taking an item out of a special box; no special box exists here, and none was ever captured" }
 
 [[rpc.params]]
 name = "slot"
@@ -3405,12 +3415,12 @@ note = "live read (R3-04); the name of a character (a player's name; logged as i
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "MoveInventoryStackClinet"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.MoveInventoryStackClinet, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): never sent by the official server: Task 17's walk-zone RPC counts of the official session 2026-12-12, whose zone streams hold the five c2s 0x30 moves (frames 206492..207059), show 0 calls of it; each move was answered by s2c 0x30/0x01 inventory_move_stack_result, whose client handler (0x14563D760) calls the native twin OnClientMoveInventoryStack. Only moves into empty slots were observed; a captured swap or merge that carries this RPC moves it to the phase then in progress (G-P3-44, controller ruling 2026-12-13; final review, K171 (5))."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.MoveInventoryStackClinet, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): never sent by the official server: Task 17's walk-zone RPC counts of the official session 2026-12-12, whose zone streams hold the five c2s 0x30 moves (frames 206492..207059), show 0 calls of it; each move was answered by s2c 0x30/0x01 inventory_move_stack_result, whose client handler (0x14563D760) calls the native twin OnClientMoveInventoryStack. Only moves into empty slots were observed; a captured swap or merge that carries this RPC moves it to the phase then in progress (G-P3-44, controller ruling 2026-12-13; final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -3609,12 +3619,12 @@ note = "the cooked ByteProperty names /Game/MMO/Struct/LocamatifEnum (export of 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Multi_PlayMontage"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use."
+source = "class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -3628,12 +3638,12 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Multi_PlaySound"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -3645,7 +3655,8 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "MulticastResetLocation"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "the server puts a player back with s2c 0x05, the carrier chosen after the correction test" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
@@ -3931,7 +3942,7 @@ note = "Phase 6 Task 2: bytecode of ModularPlayerCharacter_C: called with the ou
 class = "ModularPlayerCharacter_C"
 name = "PlayerMultiSetRotation"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "multicast"
 reliable = false
@@ -3953,7 +3964,8 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "PlayerServerSetRotation"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "the client sends its turn this way only when its character replicates movement, and in Rise it does not; the direction travels with TCP 0x02" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -4186,19 +4198,19 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "RobBagExpansionSlots"
 phase = 8
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.RobBagExpansionSlots, flags 0x4220CC0, net NetReliable|NetServer Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved to phase 4 first, on to phase 8 by the note below; pending evidence: the bag index mapping is open (R-PROTO-1, G-P3-41): the base of the tab formula, which worn bag opens which tab, where `InvToBag` and `BagtoToInv` take their target, an `Amount` below the whole stack, `BagItemInit`, `BagItemRemove` and `RobBagExpansionSlots`; stacks split and merge only at the bank, which is phase 4's (K132 Q2; register row of the c2s 0x30 merge). Take-back: the RE of G-P3-41 (the `GetTabBagIndex` cross-check and its open points) or an observation with two worn bags; the phase 4 owner of the bank and the items builds the bags with it. Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (5): a tool of the GM panel: the only caller found is WBP_RAP_SelfPage, which calls it in a loop over the bag index; the GM tools are phase 8 (K132 Q9). Until then it is logged and nothing changes. Take-back: the GM tools of phase 8."
+source = "class-net-field-tables.json: MMO_Native_Player.RobBagExpansionSlots, flags 0x4220CC0, net NetReliable|NetServer Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved to phase 4 first, on to phase 8 by the note below; pending evidence: the bag index mapping is open (R-PROTO-1, G-P3-41): the base of the tab formula, which worn bag opens which tab, where `InvToBag` and `BagtoToInv` take their target, an `Amount` below the whole stack, `BagItemInit`, `BagItemRemove` and `RobBagExpansionSlots`; stacks split and merge only at the bank, which is phase 4's (K132 Q2; register row of the c2s 0x30 merge). Take-back: the RE of G-P3-41 (the `GetTabBagIndex` cross-check and its open points) or an observation with two worn bags; the phase 4 owner of the bank and the items builds the bags with it. Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (5): a tool of the GM panel: the only caller found is WBP_RAP_SelfPage, which calls it in a loop over the bag index; the GM tools are phase 8 (K132 Q9). Until then it is logged and nothing changes. Take-back: the GM tools of phase 8.; gives the calling GM a bag expansion (RE8-26 (b)); full GMs only (Phase 8 Task 21)"
 status = "verified"
 
 [[rpc.params]]
 name = "iBagIndex"
 type = "i32"
-meaning = "the bag expansion slot the client asks to remove"
+meaning = "the bag expansion the GM asks for: 0 the first, 1 the second; the base is guessed"
 unit = "index"
-range = "i32; a bag expansion slot of the character"
+range = "0..=1; another index is refused"
 value_source = "client: the bag slot"
 status = "guessed"
 note = "meaning read from the parameter name and type only (dump); no body, capture or live read gives it"
@@ -4207,7 +4219,8 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "RootMotionDebugClientPrintOnScreen"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K278", reason = "the engine root-motion debug print (Character), compiled out of a Shipping client: a no-op (docs/phase-4/re-live-batch-20261223.md)" }
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -4547,12 +4560,12 @@ value_source = "server: the character's quest state"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendMyInfo"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOCharacter_C.SendMyInfo, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use."
+source = "class-net-field-tables.json: MMOCharacter_C.SendMyInfo, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -4735,12 +4748,12 @@ note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendSkillPoint"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOCharacter_C.SendSkillPoint, flags 0xD4000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use."
+source = "class-net-field-tables.json: MMOCharacter_C.SendSkillPoint, flags 0xD4000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -4903,6 +4916,7 @@ class = "ModularPlayerCharacter_C"
 name = "ServerChangeItem"
 phase = 4
 impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K218", reason = "no shipped Blueprint calls the first version of the item change" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5204,7 +5218,8 @@ value_source = "client:EX_ByteConst 1 (EquipmentType::Head)"
 class = "ModularPlayerCharacter_C"
 name = "ServerMove"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "medium", answer = "none", decision = "K219", reason = "the client moves its character with TCP 0x02 and never uses the engine's own movement; the position in this call is not taken" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -5263,7 +5278,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ServerMoveDual"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "medium", answer = "none", decision = "K219", reason = "the client moves its character with TCP 0x02 and never uses the engine's own movement; the position in this call is not taken" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -5343,7 +5359,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ServerMoveDualHybridRootMotion"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "medium", answer = "none", decision = "K219", reason = "the client moves its character with TCP 0x02 and never uses the engine's own movement; the position in this call is not taken" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -5423,7 +5440,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ServerMoveDualNoBase"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "medium", answer = "none", decision = "K219", reason = "the client moves its character with TCP 0x02 and never uses the engine's own movement; the position in this call is not taken" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -5493,7 +5511,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ServerMoveNoBase"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "medium", answer = "none", decision = "K219", reason = "the client moves its character with TCP 0x02 and never uses the engine's own movement; the position in this call is not taken" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -5542,7 +5561,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ServerMoveOld"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "medium", answer = "none", decision = "K219", reason = "the client moves its character with TCP 0x02 and never uses the engine's own movement; the position in this call is not taken" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -5569,7 +5589,8 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ServerMovePacked"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "medium", answer = "none", decision = "K219", reason = "the client moves its character with TCP 0x02 and never uses the engine's own movement; the position in this call is not taken" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -5736,7 +5757,8 @@ note = "Element type: peer RE .superpowers/sdd/phase-1/peer-re-movement-skillbar
 class = "ModularPlayerCharacter_C"
 name = "ServerSetRotation"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "nothing in the client calls the event that would send it; the direction travels with TCP 0x02" }
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -6287,12 +6309,13 @@ note = "0x1457BA9D0 returns without it; the server takes the recipe of the item 
 class = "ModularPlayerCharacter_C"
 name = "Server_SetAreaMaxHPBonus"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: MMO_Native_Player.Server_SetAreaMaxHPBonus, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: an area's flat maximum-HP bonus, requested by the client and answered with the same value (read live, R3-10); which areas use it is not known, the RPC counts of the 15 sessions hold none (Dorion, Lunaskar Kingdom and Death Valley) and the plan lists it only as if kept; Task 29 found no new evidence; a capture in a served zone that shows it moves it to the phase then in progress (final review, K171 (5))."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a client never sets its own maximum HP; no area that asks for it is known" }
 
 [[rpc.params]]
 name = "BonusValue"
@@ -6539,7 +6562,7 @@ note = "8 bits on the wire: a ByteProperty parameter without an Enum pointer (li
 class = "ModularPlayerCharacter_C"
 name = "SkillRangeDebugClient"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -6622,18 +6645,20 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "TeleportFinishServer"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: ModularPlayerCharacter_C.TeleportFinishServer, flags 0xC2000C0, net NetReliable|NetServer. Owning phase 8 (K121 U-1, Phase 2 Task 27, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no TeleportFinishServer (c2s; the walker decodes every client RPC since official-align) in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login."
 status = "verified"
+refusal = { level = "expected", answer = "none", decision = "K219", reason = "the client reports that it finished a teleport; it moves nobody, the server's own state decides" }
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "TeleportTest"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K219", reason = "a test teleport to any zone that the official server calls inside its own GM command; no client sends it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -6654,17 +6679,17 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "TestRandomizeQuestPool"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.TestRandomizeQuestPool, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.TestRandomizeQuestPool, flags 0xC2000C0, net NetReliable|NetServer; not offered: a full GM gets a system line that says why, anybody else is a violation (Phase 8 Task 21)"
 status = "verified"
 
 [[rpc.params]]
 name = "isAccept"
 type = "bool"
-meaning = ""
+meaning = "true accepts, false completes a random quest; read and dropped"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -6748,13 +6773,14 @@ note = "type DropBox_C* (dump); captured 38 times in the official session 2026-1
 class = "ModularPlayerCharacter_C"
 name = "TryToLootBoxSpecialbox"
 phase = 8
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 implemented_in_node = true
 source = "class-net-field-tables.json: MMOPlayerCharacter_C.TryToLootBoxSpecialbox, flags 0xC2000C0, net NetReliable|NetServer Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: no special box was ever captured (`IsSpecial` false in all 38 captured `OpenLootContainer`) and no call of it is in any capture (G-P3-122); decoded and logged, never served. Take-back: a capture of a special box or of a call of it moves it to the phase then in progress."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "opening a special box; no special box exists here, and none was ever captured" }
 
 [[rpc.params]]
 name = "TargetBox"
@@ -6825,6 +6851,7 @@ class = "ModularPlayerCharacter_C"
 name = "UcusDurum"
 phase = 4
 impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K218", reason = "no shipped client calls it; the server body would set the movement mode to flying" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -6921,12 +6948,12 @@ note = "element type verified (live read_class of the UFunction on our own clien
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "UpdateInventoryBanka"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.UpdateInventoryBanka, flags 0xD4000C0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handlers read (ServerBankaIslem_Impl 0x1457B6A70, BankaGoldIslemServer_Impl 0x14577B930) answer with SendClinetBankaIslem and BankaGoldIslemClinet and never send it; the client calls it on itself at login with the 0x31 bank list, and it writes filled slots only (docs/phase-4/re-bank.md); moved by Phase 4 Task 8."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.UpdateInventoryBanka, flags 0xD4000C0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handlers read (ServerBankaIslem_Impl 0x1457B6A70, BankaGoldIslemServer_Impl 0x14577B930) answer with SendClinetBankaIslem and BankaGoldIslemClinet and never send it; the client calls it on itself at login with the 0x31 bank list, and it writes filled slots only (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
 status = "verified"
 
 [[rpc.params]]
@@ -7061,7 +7088,7 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "ahmedtest"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -7080,7 +7107,7 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 class = "ModularPlayerCharacter_C"
 name = "bpf__MultiCast__pf"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "multicast"
 reliable = false
@@ -7091,7 +7118,8 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "bpf__RunOnServer__pf"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K219", reason = "a leftover test function without parameters; nothing in the client calls it" }
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -7102,7 +7130,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "bpf__runOnOwnerClinet__pf"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -7112,12 +7140,12 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "multiCastRunMontage"
-phase = 8
+phase = 9
 impl = "none"
 direction = "s2c"
 kind = "multicast"
 reliable = true
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.multiCastRunMontage, flags 0xC0040C0, net NetReliable|NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use."
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.multiCastRunMontage, flags 0xC0040C0, net NetReliable|NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K368: removed from the client in build 2026-12-17; not in this build)."
 status = "verified"
 
 [[rpc.params]]
@@ -7132,7 +7160,8 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "multiCastSetMovementMode"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K278", reason = "not a call of the 17.0.0 client: the live reflection has no such RPC, only the engine SetMovementMode, which is not networked (docs/phase-4/re-live-batch-20261223.md)" }
 direction = "s2c"
 kind = "multicast"
 reliable = true
@@ -7184,12 +7213,13 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "serverRunMontage"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
 source = "class-net-field-tables.json: ModularPlayerCharacter_C.serverRunMontage, flags 0xC2000C0, net NetReliable|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "an animation the client wants everybody to see; no session holds one" }
 
 [[rpc.params]]
 name = "AnimationMontage"
@@ -7203,7 +7233,8 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "serverSetMovementMode"
 phase = 8
-impl = "none"
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "nothing in the client calls the event that would send it; it would switch a character between walking and flying" }
 direction = "c2s"
 kind = "server"
 reliable = true

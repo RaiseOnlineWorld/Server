@@ -1,0 +1,8 @@
+# /etc/grafana/provisioning/dashboards/rizeonline.yml on the GAME machine (K275 (2)). The files are the truth: a
+# change made in the browser is not kept, it belongs into the file.
+apiVersion: 1
+providers:
+  - name: rizeonline
+    type: file
+    allowUiUpdates: false
+    options: { path: /etc/grafana/rizeonline-dashboards }

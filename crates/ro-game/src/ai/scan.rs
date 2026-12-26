@@ -12,7 +12,10 @@
 //!   takes by sight, the nearest candidate winning (a tie goes to the lower unit reference); a
 //!   `PawnAtack` trigger never scans, it answers attacks ([`answers_attacks`]). Both take only a
 //!   player the monster is hostile to ([`hostile_to_players`]). Line of sight (true in 13
-//!   triggers) cannot be judged without collision data and counts as satisfied (D-5, registered).
+//!   triggers) is the navmesh's answer (Phase 8 Task 18, [`AiView::sees`]): a player the mesh does
+//!   not let the monster walk straight to is not taken by such a trigger. The client's files give the
+//!   server no collision, so the mesh's walk test stands in for sight (stricter: a gap one can look
+//!   across blocks it too; registered). A level without a navmesh sees everything (D-5).
 //!   `npc_stat.search_range` and `act_type` are not read; HDKO's dwell before the pull is not taken.
 //! - **Distances are horizontal**, as HDKO's (`GroundDistSq`) and the interest grid's: without a
 //!   navmesh a monster's height is a blend (M-6), so a 3D distance would judge a guess (registered).
@@ -25,6 +28,7 @@ use ro_util::NpcId;
 use super::decide::is_target;
 use crate::combat::DamageLedger;
 use crate::instance::{InstancePlayer, InstanceView};
+use crate::npc::Npc;
 use crate::unit::{Life, PlayerId, UnitRef};
 
 /// The `actor_tag` of a trigger that takes players by sight: `Player` (671 aggro triggers).
@@ -212,9 +216,24 @@ impl<'a> AiView<'a> {
     /// The nearest player within `radius_cm` of `center` that passes [`is_target`] (a tie goes to
     /// the lower unit reference).
     pub fn nearest_target(&self, center: Vec3, radius_cm: f32) -> Option<UnitFacts> {
+        self.nearest_seen_target(center, radius_cm, None)
+    }
+
+    /// [`Self::nearest_target`] among the players a monster with its feet at `eyes` sees
+    /// ([`Self::sees`]); every one for `None` (a trigger that does not ask for sight).
+    pub fn nearest_seen_target(
+        &self,
+        center: Vec3,
+        radius_cm: f32,
+        eyes: Option<Vec3>,
+    ) -> Option<UnitFacts> {
         let mut best: Option<(f32, UnitFacts)> = None;
         self.any_player(center, radius_cm, |facts| {
-            if is_target(&facts) {
+            // Sight is asked last: it walks the mesh.
+            let seen = |facts: &UnitFacts| {
+                eyes.is_none_or(|eyes| self.sees(eyes, self.feet(facts.unit, facts.position)))
+            };
+            if is_target(&facts) && seen(&facts) {
                 let distance = horizontal_cm(center, facts.position);
                 let better = best
                     .is_none_or(|(d, b)| distance < d || (distance == d && facts.unit < b.unit));
@@ -244,6 +263,29 @@ impl<'a> AiView<'a> {
             .filter(|(distance, _)| *distance <= radius_cm)
             .min_by(|(da, a), (db, b)| da.total_cmp(db).then(a.unit.cmp(&b.unit)))
             .map(|(_, facts)| facts)
+    }
+
+    /// The feet of `unit` whose location is `location`: its half height below it.
+    pub fn feet(&self, unit: UnitRef, location: Vec3) -> Vec3 {
+        location - Vec3::new(0.0, 0.0, self.view.half_height_cm(unit))
+    }
+
+    /// The feet of the body `npc`, at its position.
+    pub fn npc_feet(&self, npc: &Npc) -> Vec3 {
+        let half = self
+            .view
+            .content()
+            .npcs
+            .template(npc.template)
+            .map_or(0.0, crate::npc::half_height_cm);
+        npc.unit.position - Vec3::new(0.0, 0.0, half)
+    }
+
+    /// Whether a monster with its feet at `eyes` sees the feet `at` (Phase 8 Task 18): whether the
+    /// level's navmesh lets a body walk that straight line ([`crate::nav::NavValidator::line_of_sight`],
+    /// stricter than sight, registered); always without a navmesh.
+    pub fn sees(&self, eyes: Vec3, at: Vec3) -> bool {
+        self.view.nav().line_of_sight(eyes, at)
     }
 
     /// The NPC family of `template` (`npc_stat.family_type`, else the template's), if known.

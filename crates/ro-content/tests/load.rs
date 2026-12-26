@@ -56,6 +56,13 @@ fn repository_root() -> PathBuf {
 
 /// A migrated database with [`MAPPINGS`] imported from the real snapshot.
 async fn imported() -> TestDb {
+    let (options, _mappings) = import_options();
+    // K130: a clone of the template that holds this import (imported once per binary build).
+    ro_import::test_support::imported(&options).await
+}
+
+/// The import of [`MAPPINGS`], and the folder it reads them from.
+fn import_options() -> (ImportOptions, tempfile::TempDir) {
     let mapping_dir = tempfile::tempdir().unwrap();
     for name in MAPPINGS {
         let file = format!("{name}.toml");
@@ -74,8 +81,7 @@ async fn imported() -> TestDb {
         registries: RegistrySteps::builtin(),
         repository_root: repository_root(),
     };
-    // K130: a clone of the template that holds this import (imported once per binary build).
-    ro_import::test_support::imported(&options).await
+    (options, mapping_dir)
 }
 
 async fn exec(pool: &PgPool, sql: &str) {
@@ -248,7 +254,9 @@ async fn snapshot_after_replace_sees_the_new_content_and_old_arcs_stay_valid() {
         "INSERT INTO content.level_exp VALUES (1, 30), (2, 90);",
     )
     .await;
-    handle.replace(load_content(db.pool()).await.unwrap());
+    handle
+        .replace(load_content(db.pool()).await.unwrap())
+        .unwrap();
 
     let new = handle.snapshot();
     assert_eq!(new.levels.exp_for(1), Some(Exp(30)));
@@ -258,6 +266,84 @@ async fn snapshot_after_replace_sees_the_new_content_and_old_arcs_stay_valid() {
     assert_eq!(old.levels.exp_for(1), None);
     assert_eq!(old.counts().levels, 0);
     assert!(!Arc::ptr_eq(&old, &new));
+}
+
+/// Phase 8 Task 22c: an edit is loaded inside its own transaction before it is committed. Everybody else
+/// still reads the old value, and a rollback leaves nothing.
+#[tokio::test]
+async fn an_uncommitted_edit_is_loaded_in_its_own_transaction_only() {
+    let db = TestDb::pooled().await;
+    exec(
+        db.pool(),
+        &format!(
+            "INSERT INTO content.build_info VALUES (1, '{BUILD}'); {}",
+            ro_content::test_support::NO_IMPORTED_NAMES
+        ),
+    )
+    .await;
+    exec(db.pool(), "INSERT INTO content.level_exp VALUES (1, 30);").await;
+    let mut tx = db.pool().begin().await.unwrap();
+    let refused = ro_content::load_content_in(&mut tx).await.unwrap_err();
+    assert!(
+        matches!(&refused, ContentError::Isolation(level) if level == "read committed"),
+        "{refused}"
+    );
+    tx.rollback().await.unwrap();
+
+    let mut tx = db.pool().begin().await.unwrap();
+    for sql in [
+        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ",
+        "UPDATE content.level_exp SET maximum_experience = 45",
+    ] {
+        sqlx::query(sql).execute(&mut *tx).await.unwrap();
+    }
+    let edited = ro_content::load_content_in(&mut tx).await.unwrap();
+    assert_eq!(edited.levels.exp_for(1), Some(Exp(45)));
+    let others = load_content(db.pool()).await.unwrap();
+    assert_eq!(others.levels.exp_for(1), Some(Exp(30)));
+    // The transaction is still the caller's: it can write on, and take everything back.
+    sqlx::query("UPDATE content.level_exp SET maximum_experience = 60")
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    tx.rollback().await.unwrap();
+    let after = load_content(db.pool()).await.unwrap();
+    assert_eq!(after.levels.exp_for(1), Some(Exp(30)));
+}
+
+/// Phase 8 Task 22c, K52: an import writes the tables and leaves the GMs' edits alone, so the edited value
+/// still lies over the imported one afterwards.
+#[tokio::test]
+async fn an_edit_survives_the_next_import() {
+    const KNIFE: i32 = 110_010_041;
+    let db = imported().await;
+    let damage = |c: &ro_content::Content| c.items.get(ItemId(KNIFE)).unwrap().damage;
+    let original = damage(&load_content(db.pool()).await.unwrap());
+    let edited = original + 7;
+    exec(
+        db.pool(),
+        &format!(
+            "INSERT INTO content.imported_value_override \
+             (table_name, row_key, column_name, value, is_enabled, changed_by_account_id, updated_at) \
+             VALUES ('item', '{{\"item_id\": {KNIFE}}}', 'damage', '{edited}', true, 1, now()); \
+             UPDATE content.item SET damage = {original} + 1 WHERE item_id = {KNIFE};"
+        ),
+    )
+    .await;
+    let (options, _mappings) = import_options();
+    ro_import::run_import(db.pool(), &options).await.unwrap();
+
+    let c = load_content(db.pool()).await.unwrap();
+    assert_eq!(damage(&c), edited);
+    assert_eq!(c.edits.set_aside, []);
+    let [applied] = c.edits.applied.as_slice() else {
+        panic!("{:?}", c.edits.applied);
+    };
+    assert_eq!(
+        applied.imported,
+        ro_content::overrides::CellValue::Integer(i64::from(original)),
+        "the import did write the row"
+    );
 }
 
 #[tokio::test]
@@ -572,6 +658,37 @@ async fn a_filled_maximum_mana_without_its_status_row_is_refused() {
         ),
         other => panic!("expected the missing status row to be refused, got {other:?}"),
     }
+}
+
+/// G-Q-49: the status row of a NULL `maximum_mana` describes no value of the seed, so it does not lower
+/// the seed's status: Adrian without his maximum MP, its row turned to guessed, stays observed.
+#[tokio::test]
+async fn the_status_of_a_null_maximum_mana_is_not_folded_into_the_seed() {
+    let db = imported().await;
+    // vacuum guard: Adrian holds an observed maximum MP with its row
+    let c = load_content(db.pool()).await.unwrap();
+    let adrian = c.npcs.init_seed(NpcId(7109)).unwrap();
+    assert_eq!(
+        (adrian.maximum_mana, adrian.status),
+        (Some(2000), ValueStatus::Observed)
+    );
+    exec(
+        db.pool(),
+        "UPDATE content.npc_stat SET maximum_mana = NULL WHERE npc_id = 7109",
+    )
+    .await;
+    exec(
+        db.pool(),
+        "UPDATE content.npc_stat_value_status SET value_status = 'guessed' \
+         WHERE npc_id = 7109 AND column_name = 'maximum_mana'",
+    )
+    .await;
+    let c = load_content(db.pool()).await.unwrap();
+    let adrian = c.npcs.init_seed(NpcId(7109)).unwrap();
+    assert_eq!(
+        (adrian.maximum_mana, adrian.status),
+        (None, ValueStatus::Observed)
+    );
 }
 
 /// K130: this binary's import as a clone of its snapshot template. The CI runs this test first, on

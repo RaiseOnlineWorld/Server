@@ -43,15 +43,19 @@ async fn a_running_helper_drops_nothing_after_ten_hours() {
                 .unwrap(),
             is_active: true,
         };
-        h.instance.player_mut(viewer).unwrap().premiums =
-            Premiums::from_stored(&[premium], now.as_second());
+        h.instance.player_mut(viewer).unwrap().premiums = Premiums::from_stored(
+            &[premium],
+            now.as_second(),
+            ro_game::server_number::ServerNumber::DEVELOPMENT,
+        );
         // The time of one Magic Puppet: there is none for free.
         let bought = &mut h.instance.player_mut(viewer).unwrap().helper.magic_puppet;
         bought.bought_s = 7 * 3_600;
         h.instance.helper_request(viewer, HelperRpc::Start(true));
         assert!(h.instance.helper_runs(viewer), "vacuum guard: it starts");
         if !runs {
-            super::later(&mut h, std::time::Duration::from_secs(1));
+            // The official 10 s between a start and a stop (P9-185).
+            super::later(&mut h, std::time::Duration::from_secs(10));
             h.instance.helper_request(viewer, HelperRpc::Start(false));
         }
         h.instance.player_mut(viewer).unwrap().helper.used_today_s = used_today_s;

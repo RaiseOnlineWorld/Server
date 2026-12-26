@@ -4,14 +4,16 @@
 use std::time::Duration;
 
 use ro_content::test_support::ContentBuilder;
-use ro_content::{ItemDef, SetBonus};
+use ro_content::{ItemDef, RuneBonusRow, RuneBonusTable, SetBonus};
 use ro_db::ItemRuneFlags;
 use ro_game::combat::stats::player_fields;
 use ro_game::item::ItemInstance;
 use ro_game::player::{Player, RuneSlot};
 use ro_game::regen::LowHpStamps;
 use ro_game::unit::PlayerId;
-use ro_protocol::enums::{ERuinFlagType, ERuinType, ESetUserAbilityPacketBonusType as Pair};
+use ro_protocol::enums::{
+    ERuinFlagType, ERuinLimitedSlotType, ERuinType, ESetUserAbilityPacketBonusType as Pair,
+};
 use ro_util::Clock;
 
 use crate::item_rows::{armour, def, equip_at, instance};
@@ -153,20 +155,49 @@ fn an_expiry_runs_the_recalc_in_its_tick() {
     assert!(!me.gear_expired(i64::MAX), "nothing is left to expire");
 }
 
-/// Phase 4 Task 27 (G-P4-25): a timed rune becomes `Reforgable` in memory within the sweep's second
+/// The bonus of the timed runes of [`timed_world`]: the one-hand table holds it, as the build's
+/// `DT_WeaponOneHandRuneValue_Expirated` holds its HP bonuses.
+const TIMED_HP: i32 = 400;
+
+/// [`world`] whose one-hand table of timed runes holds the record of a [`TIMED_HP`] bonus (P9-139). The
+/// key is the row of an Epic Arcstone of HP; the armour tables stay empty, as in the build.
+fn timed_world() -> (World, PlayerId) {
+    const EPIC_HP_ARCSTONE_ROW: i32 = 3_003_001;
+    let record = RuneBonusRow {
+        kind: ERuinType::Hpbonus,
+        minimum: TIMED_HP,
+        maximum: TIMED_HP,
+        weight: 5_000,
+        flag: ERuinFlagType::Expirated,
+        limited: ERuinLimitedSlotType::LeftHand,
+        lifetime_minutes: 43_200,
+    };
+    let builder = builder().rune_bonus(RuneBonusTable::OneHandTimed, EPIC_HP_ARCSTONE_ROW, record);
+    let mut w = World::new(builder, 7);
+    let p = w.add_player(ME, 300.0);
+    (w, p)
+}
+
+/// A timed rune of [`TIMED_HP`] that ends `seconds` from now.
+fn timed_rune(w: &World, seconds: i64) -> RuneSlot {
+    RuneSlot {
+        expiration_time: i32::try_from(unix_s(w) + seconds).unwrap(),
+        flag: ERuinFlagType::Expirated,
+        ..rune(ERuinType::Hpbonus, TIMED_HP)
+    }
+}
+
+/// Phase 4 Task 27 (G-P4-25), P9-139, K329: a timed rune whose place's `_Expirated` table holds its
+/// record (the club takes the one-hand table) becomes `Reforgable` in memory within the sweep's second
 /// after its time passed, and keeps everything else; the next save carries the item's four flags.
 /// Nothing else changes before.
 #[test]
 fn a_timed_rune_that_ends_becomes_reforgable_for_the_next_save() {
-    let (mut w, p) = world();
-    let at = unix_s(&w) + 3;
-    let timed = RuneSlot {
-        expiration_time: i32::try_from(at).unwrap(),
-        flag: ERuinFlagType::Expirated,
-        ..rune(ERuinType::Hpbonus, 400)
-    };
-    wear(&mut w, p, &[(1, socketed(&cap(), &[timed]))]);
-    let worn = |w: &World| player(w, p).inventory.get(equip_at(1)).copied().unwrap();
+    let (mut w, p) = timed_world();
+    let timed = timed_rune(&w, 3);
+    let at = i64::from(timed.expiration_time);
+    wear(&mut w, p, &[(6, socketed(&weapon(), &[timed]))]);
+    let worn = |w: &World| player(w, p).inventory.get(equip_at(6)).copied().unwrap();
     run_until(&mut w, at - 1);
     assert_eq!(worn(&w).runes[0], timed, "a second left");
     assert!(player(&w, p).snapshot().item_rune_flags.is_empty());
@@ -184,6 +215,41 @@ fn a_timed_rune_that_ends_becomes_reforgable_for_the_next_save() {
         [ItemRuneFlags {
             serial: after.serial.0,
             flags: [2, 0, 0, 0],
+        }]
+    );
+}
+
+/// P9-139, K329: on a piece of armour, whose `_Expirated` table holds no record (every armour table of
+/// the build is empty), an ended timed rune leaves an empty temporary socket; the next save carries its
+/// flag, 1.
+#[test]
+fn a_timed_rune_on_armour_that_ends_leaves_an_empty_socket() {
+    let (mut w, p) = timed_world();
+    let timed = timed_rune(&w, 3);
+    let at = i64::from(timed.expiration_time);
+    wear(&mut w, p, &[(1, socketed(&cap(), &[timed]))]);
+    let worn = |w: &World| player(w, p).inventory.get(equip_at(1)).copied().unwrap();
+    run_until(&mut w, at - 1);
+    assert_eq!(worn(&w).runes[0], timed, "a second left");
+    run_until(&mut w, at + 1);
+    let after = worn(&w);
+    assert_eq!(
+        after.runes[0],
+        RuneSlot {
+            is_empty: true,
+            is_open: true,
+            kind: ERuinType::Unlock,
+            value: 0,
+            limited: ERuinLimitedSlotType::None,
+            flag: ERuinFlagType::Expirated,
+            expiration_time: 0,
+        }
+    );
+    assert_eq!(
+        player(&w, p).snapshot().item_rune_flags,
+        [ItemRuneFlags {
+            serial: after.serial.0,
+            flags: [1, 0, 0, 0],
         }]
     );
 }

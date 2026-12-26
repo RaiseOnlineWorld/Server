@@ -1,12 +1,23 @@
 //! Navigation validation (spec 13, K18): the interface exists from the start; the real navmesh
 //! arrives in Phase 8. The ground height under a position ([`GroundHeight`], Phase 4 Task 4b) comes
-//! from the exported grids of every level (K178, K182, K185). [`NavMeshValidator`] and the path search
-//! ([`path`]) work on the exported navmesh of a level (Phase 8 Task 9); no instance uses them yet.
+//! from the exported grids of every level (K178, K182, K185). [`NavMeshValidator`] answers from the
+//! exported navmesh of a level (Phase 8 Task 9), the path search ([`path`]) finds the way around an
+//! obstacle and [`steer`] keeps the monsters' ways between ticks (Phase 8 Task 18).
+//!
+//! **What the instance does with it (Task 18).** A player's move off the mesh is only counted, never
+//! refused (`zone::tcp_session::movement`); a monster whose straight walk is blocked follows a way
+//! ([`steer`]); the aggro triggers and attack rows that ask for line of sight ask
+//! [`NavValidator::line_of_sight`]; a town return and a spawn draw are put on the mesh
+//! ([`NavValidator::project`]). A level without a navmesh accepts every position and every line.
 
 mod mesh;
 pub mod path;
+pub mod steer;
+
+use std::sync::Arc;
 
 use glam::Vec3;
+use ro_content::NavMesh;
 
 pub use mesh::NavMeshValidator;
 
@@ -16,6 +27,39 @@ pub trait NavValidator: Send + Sync {
     fn is_walkable(&self, pos: Vec3) -> bool;
     /// Whether nothing blocks the straight line from `a` to `b`.
     fn line_of_sight(&self, a: Vec3, b: Vec3) -> bool;
+
+    /// The level's navmesh, which the path search walks ([`steer`]); `None`: every way is straight.
+    fn mesh(&self) -> Option<&Arc<NavMesh>> {
+        None
+    }
+
+    /// The point of the mesh nearest to `feet` (a position at the height of the feet), at most
+    /// `radius_cm` away in space, with the mesh's height there. `feet` itself without a mesh (every
+    /// position is accepted); `None` when the mesh lies farther: the caller keeps its point.
+    fn project(&self, feet: Vec3, radius_cm: f64) -> Option<Vec3> {
+        match self.mesh() {
+            None => Some(feet),
+            Some(mesh) => mesh
+                .nearest(feet.as_dvec3(), radius_cm)
+                .map(|(_, point)| point.as_vec3()),
+        }
+    }
+}
+
+/// How far a server-chosen spot (a town return, a spawn draw) is moved to reach the mesh, cm
+/// (guessed, `docs/phase-8/guessed-values.md`): the path search's snap ([`path::SNAP_CM`]). A spot
+/// farther from the mesh keeps its place: the mesh cannot tell it (a roof, a rock).
+pub const PROJECT_CM: f64 = path::SNAP_CM;
+
+/// `spot` (a location, whatever its height) moved across onto the mesh of `nav`: its X and Y become
+/// those of the mesh point nearest to `(spot.x, spot.y, feet_z)` within [`PROJECT_CM`], its Z stays
+/// (the ground rules put it on the ground afterwards). `spot` itself without a mesh or when the
+/// mesh lies farther.
+pub fn onto_mesh(nav: &dyn NavValidator, spot: Vec3, feet_z: f32) -> Vec3 {
+    match nav.project(spot.with_z(feet_z), PROJECT_CM) {
+        Some(point) => Vec3::new(point.x, point.y, spot.z),
+        None => spot,
+    }
 }
 
 /// Accepts every position and every line (K18: no navmesh yet).

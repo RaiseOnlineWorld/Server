@@ -34,6 +34,9 @@ use crate::deadline::lock_until;
 
 const SECONDS_PER_MINUTE: u64 = 60;
 const MS_PER_S: u64 = 1_000;
+/// The longest a GM's pause (`/PauseEvent`) holds the fight before its countdown begins by itself (guessed: the
+/// official command has no limit that is known; ours, so that a forgotten pause does not keep a room open).
+pub const GM_PAUSE_LONGEST: Duration = Duration::from_secs(30 * 60);
 
 /// Which run it is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -306,6 +309,9 @@ pub enum PauseRefusal {
     /// The pauses of this run have used the time there is for them.
     #[error("the time for pauses is used up")]
     UsedUp,
+    /// A GM paused the fight: only a GM ends that pause (Phase 8 Task 21, guessed).
+    #[error("a GM paused the fight")]
+    HeldByGm,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -315,6 +321,8 @@ struct Pause {
     resume_at: Instant,
     /// The last second that was told.
     told: Option<u32>,
+    /// A GM's pause: it uses none of the time of the players' pauses.
+    by_gm: bool,
 }
 
 /// The change of a score.
@@ -799,6 +807,37 @@ impl EventRun {
                     since: now,
                     resume_at: lock_until(now, left),
                     told: None,
+                    by_gm: false,
+                });
+                Ok(PausePress::Paused)
+            }
+            Statement::Paused if self.pause.is_some_and(|pause| pause.by_gm) => {
+                Err(PauseRefusal::HeldByGm)
+            }
+            Statement::Paused => {
+                self.count_down(now);
+                Ok(PausePress::Resuming)
+            }
+            _ => Err(PauseRefusal::NotRunning),
+        }
+    }
+
+    /// A GM pauses the fight, or ends the pause (`/PauseEvent`, Phase 8 Task 21; guessed from the row's
+    /// description "pause an pvp, partyVs, clanVs or dungeon events"). The GM need not take part, the event
+    /// need not allow pauses, and the pause uses none of the players' time; it ends by the GM's next command, or
+    /// by itself after [`GM_PAUSE_LONGEST`]. A player's pause is ended the same way.
+    ///
+    /// # Errors
+    /// [`PauseRefusal::NotRunning`] before the fight and after it.
+    pub fn gm_pause(&mut self, now: Instant) -> Result<PausePress, PauseRefusal> {
+        match self.state.statement() {
+            Statement::Running => {
+                self.step_to(Statement::Paused);
+                self.pause = Some(Pause {
+                    since: now,
+                    resume_at: lock_until(now, GM_PAUSE_LONGEST),
+                    told: None,
+                    by_gm: true,
                 });
                 Ok(PausePress::Paused)
             }
@@ -833,8 +872,11 @@ impl EventRun {
             return;
         }
         let stood = now.saturating_duration_since(pause.since);
+        let by_gm = pause.by_gm;
         self.pause = None;
-        self.paused_for = self.paused_for.saturating_add(stood);
+        if !by_gm {
+            self.paused_for = self.paused_for.saturating_add(stood);
+        }
         for at in self
             .ends
             .iter_mut()

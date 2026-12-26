@@ -8,9 +8,16 @@ publish = false
 [features]
 # `stream`: the write timeout of the HTTP listeners (ro-admin, ro-login); it alone needs tokio.
 stream = ["dep:tokio"]
+# `tls`: the one TLS configuration of the login API, the panel and the side services (G-Q-41).
+tls = ["dep:rustls", "dep:rustls-webpki"]
 
 [dependencies]
 tokio = { workspace = true, optional = true }
+# The networks no limit per address counts (`source_limit`).
+ipnet = { workspace = true }
+# `tls`: the server configuration and the host check of the leaf certificate.
+rustls = { workspace = true, optional = true }
+rustls-webpki = { workspace = true, optional = true }
 serde = { workspace = true }
 # Fingerprint of a credential in Debug/Display (R-SEC-1).
 sha2 = { workspace = true }

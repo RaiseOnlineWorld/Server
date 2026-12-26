@@ -7,8 +7,9 @@
 
 mod support;
 
-use ro_social::{ChatIdentity, ChatLimits};
+use ro_social::{ChatIdentity, ChatLimits, SocialReport, SocialViolation};
 use serde_json::{Value, json};
+use std::time::Duration;
 use support::{
     KNOWN_CHARACTER, KNOWN_SESSION, Running, SioClient, TestChat, start_chat, wait_for_log,
 };
@@ -710,20 +711,26 @@ async fn say_lines_waiting_for_their_range_are_bounded() {
 #[tokio::test]
 async fn a_repeated_ambiguous_registration_logs_info_once() {
     // Review N-3: the ambiguous line is an `info` once per socket per minute, then `debug`.
+    // The log is process-wide (G-Q-68): three candidates make this test's lines its own, as no
+    // other test of the binary has three players behind one address.
     let chat = TestChat::default();
     chat.add("shared", identity(2501, "Ali", 1, DORION_1));
     chat.add("shared", identity(2502, "Bora", 1, DORION_1));
+    chat.add("shared", identity(2503, "Cem", 1, DORION_1));
     let server = start_chat(chat, ChatLimits::DEVELOPMENT).await;
     let mut socket = connect(&server, "shared").await;
+    let ours = |level: &'static str| {
+        move |l: &&str| {
+            l.contains(level) && l.contains("rule=\"ambiguous\"") && l.contains("candidates=3")
+        }
+    };
     register(&mut socket, "-1", DORION_1).await;
-    wait_for_log(&["INFO", "rule=\"ambiguous\""]).await;
+    wait_for_log(&["INFO", "rule=\"ambiguous\"", "candidates=3"]).await;
     register(&mut socket, "-1", DORION_1).await;
-    wait_for_log(&["DEBUG", "chat socket still ambiguous"]).await;
-    let infos = support::log_text()
-        .lines()
-        .filter(|l| l.contains("INFO") && l.contains("rule=\"ambiguous\""))
-        .count();
-    assert_eq!(infos, 1);
+    wait_for_log(&["DEBUG", "chat socket still ambiguous", "candidates=3"]).await;
+    let log = support::log_text();
+    assert_eq!(log.lines().filter(ours("DEBUG")).count(), 1, "vacuum guard");
+    assert_eq!(log.lines().filter(ours("INFO")).count(), 1);
 }
 
 /// Fix round 1 (item 3): a global notice (`NoticeScope::Everyone`) reaches every verified clan
@@ -785,6 +792,9 @@ async fn a_gm_notice_reaches_the_verified_clan_sockets_as_the_top_banner() {
         json!({"type": "notice", "message": "Sunucu bakimi", "event": "notice", "position": 1})
     );
     // The official key order is the order the server writes (the test client's map sorts keys).
+    // This holds for the emitted frame because socketioxide 0.19 encodes a payload with
+    // `serde_json::to_string`, which keeps the struct's field order; emitting a `serde_json::Value`
+    // instead (`emit_value`, a sorted map) would change the order without failing this check.
     assert_eq!(
         serde_json::to_string(&ro_protocol::socketio::NoticeMessage::new(
             "Sunucu bakimi".to_owned(),
@@ -814,8 +824,95 @@ async fn a_gm_notice_reaches_the_verified_clan_sockets_as_the_top_banner() {
     let (event, data) = clan.next_event().await;
     assert_eq!(event, "notice-message");
     assert_eq!(data["position"], json!(0));
+    // The wire tap is off in `start_chat`, so the text could only come from a log line.
     assert!(
         !support::log_text().contains("Sunucu bakimi"),
         "notice text in the log"
+    );
+}
+
+/// Every report of `server` until none came for a while (the test plays the server wiring).
+async fn reports(server: &mut Running) -> Vec<SocialReport> {
+    let mut got = Vec::new();
+    while let Ok(Some(report)) =
+        tokio::time::timeout(Duration::from_millis(300), server.reports.recv()).await
+    {
+        got.push(report);
+    }
+    got
+}
+
+/// P9-288: a violation of a bound socket reaches the server for its character, so the rules of the player's
+/// instance see it; one of an unbound socket never does, whatever character it would name.
+#[tokio::test]
+async fn a_bound_sockets_violation_is_reported_for_its_character_and_a_strangers_is_not() {
+    let limits = ChatLimits {
+        messages_per_s: 1,
+        burst: 2,
+        max_text_chars: 255,
+    };
+    let chat = TestChat::of(&[("a", identity(801, "Ali", 1, DORION_1))]);
+    let mut server = start_chat(chat, limits).await;
+    let mut stranger = connect(&server, "stranger").await;
+    register(&mut stranger, "-1", DORION_1).await;
+    for n in 0..3 {
+        stranger
+            .emit("chatMessage", line(8, &format!("s{n}"), &[], None))
+            .await;
+    }
+    stranger.expect_quiet().await;
+    let mut a = bound(&server, "a", 801, DORION_1).await;
+    for n in 0..3 {
+        a.emit("chatMessage", line(8, &format!("m{n}"), &[], None))
+            .await;
+    }
+    assert_eq!(received(&mut a).await.2, "m0");
+    assert_eq!(received(&mut a).await.2, "m1");
+    a.expect_quiet().await;
+    assert_eq!(
+        reports(&mut server).await,
+        [SocialReport {
+            character: 801,
+            violation: SocialViolation::Flood,
+            service: "chat",
+            detail: "over the rate",
+        }]
+    );
+}
+
+/// P9-288: a chat type the service does not take is reported with the bound character too.
+#[tokio::test]
+async fn a_bound_sockets_unexpected_type_is_reported() {
+    let chat = TestChat::of(&[("a", identity(802, "Ayse", 1, DORION_1))]);
+    let mut server = start_chat(chat, ChatLimits::DEVELOPMENT).await;
+    let mut a = bound(&server, "a", 802, DORION_1).await;
+    a.emit("chatMessage", line(3, "emote", &[], None)).await;
+    a.expect_quiet().await;
+    assert_eq!(
+        reports(&mut server).await,
+        [SocialReport {
+            character: 802,
+            violation: SocialViolation::UnexpectedType,
+            service: "chat",
+            detail: "message type not taken",
+        }]
+    );
+}
+
+/// P9-288: a clan socket whose claim disagrees with its session is reported for the character the session
+/// selected, never for the claimed one.
+#[tokio::test]
+async fn a_clan_claim_of_another_character_is_reported_for_the_sessions_own() {
+    let mut server = start_chat(TestChat::default(), ChatLimits::DEVELOPMENT).await;
+    let mut clan = verified_clan(&server, KNOWN_CHARACTER + 1).await;
+    clan.expect_quiet().await;
+    assert_eq!(
+        reports(&mut server).await,
+        [SocialReport {
+            character: KNOWN_CHARACTER,
+            violation: SocialViolation::BindingMismatch,
+            service: "clan",
+            detail: "character_id mismatch: the session selected another character, no handshake_login",
+        }]
     );
 }

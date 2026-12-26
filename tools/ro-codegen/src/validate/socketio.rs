@@ -52,23 +52,18 @@ impl Checker<'_> {
 
     fn event(&mut self, e: &SioEvent, services: &BTreeSet<crate::model::SioServiceName>) {
         let key = event_key(e.service.as_str(), e.direction.as_str(), &e.name);
-        let fields: Vec<FieldView<'_>> = e
-            .params
-            .iter()
-            .map(|p| FieldView {
-                path: p.name.clone(),
-                place: format!("params/{}", p.name),
-                name: &p.name,
-                meaning: &p.meaning,
-                status: p.status,
-                ty: match &p.ty {
-                    SioTy::Unresolved(_) => TyState::Unresolved(p.ty.to_string()),
-                    SioTy::Unknown(ty) => TyState::Unknown(ty.clone()),
-                    _ => TyState::Known,
-                },
-                quantity: None,
-            })
-            .collect();
+        let mut fields: Vec<FieldView<'_>> = Vec::new();
+        for p in &e.params {
+            fields.push(view(p.name.clone(), format!("params/{}", p.name), p));
+            // The keys of an object are checked like the event's own (R-PROTO-1).
+            for f in &p.fields {
+                fields.push(view(
+                    format!("{}.{}", p.name, f.name),
+                    format!("params/{}/fields/{}", p.name, f.name),
+                    f,
+                ));
+            }
+        }
         self.record("socketio_event", &key, &e.meta, false, &fields);
         let service = self
             .catalog
@@ -203,6 +198,79 @@ impl Checker<'_> {
         if let Some(name) = &p.enum_name {
             self.enum_link(key, p, name);
         }
+        self.object(e, key, p);
+    }
+
+    /// An `object` key: a server event, at least one key, each with a meaning and none of what the
+    /// generated struct cannot carry (a fixed text, named values, a secret, an object again). Only an
+    /// object has `fields`.
+    fn object(&mut self, e: &SioEvent, key: &str, p: &SioParam) {
+        if p.ty != SioTy::Object {
+            if !p.fields.is_empty() {
+                self.invalid(
+                    "socketio_event",
+                    key,
+                    &p.name,
+                    "`fields` are for an `object` key",
+                );
+            }
+            return;
+        }
+        if e.direction != Dir::S2C {
+            self.invalid(
+                "socketio_event",
+                key,
+                &p.name,
+                "an `object` key is for an s2c event",
+            );
+        }
+        if p.fields.is_empty() {
+            self.invalid(
+                "socketio_event",
+                key,
+                &p.name,
+                "an `object` key needs `fields`",
+            );
+        }
+        let mut json_names = BTreeSet::new();
+        for f in &p.fields {
+            let field = format!("{}.{}", p.name, f.name);
+            if !json_names.insert(f.json_name.as_str()) {
+                let reason = format!("`json_name` `{}` is used twice", f.json_name);
+                self.invalid("socketio_event", key, &field, reason);
+            }
+            if let Some(reason) = ignore_problem(&f.meaning, f.ignored, f.ignored_reason.as_deref())
+            {
+                self.invalid("socketio_event", key, &field, reason);
+            }
+            if f.ignored {
+                let reason =
+                    "an s2c key is written by the server, so its meaning must be known (R-PROTO-2)";
+                self.invalid("socketio_event", key, &field, reason);
+            }
+            if f.optional && f.nullable {
+                self.invalid(
+                    "socketio_event",
+                    key,
+                    &field,
+                    "`optional` and `nullable` exclude each other",
+                );
+            }
+            let unsupported = [
+                (f.fixed.is_some(), "a `fixed` text"),
+                (!f.values.is_empty(), "named `values`"),
+                (f.enum_name.is_some(), "an `enum`"),
+                (f.secret || f.sensitive, "a `secret` or `sensitive` mark"),
+                (
+                    f.ty == SioTy::Object || !f.fields.is_empty(),
+                    "another object",
+                ),
+            ];
+            for (_, what) in unsupported.iter().filter(|(found, _)| *found) {
+                let reason = format!("a key of an `object` cannot carry {what}");
+                self.invalid("socketio_event", key, &field, reason);
+            }
+        }
     }
 
     /// A key linked to a catalog enum: an integer type, an enum that exists, and every named value
@@ -282,5 +350,22 @@ fn ignore_problem(meaning: &str, ignored: bool, reason: Option<&str>) -> Option<
         (_, true) if !has_reason => Some("`ignored` needs an `ignored_reason`"),
         (_, false) if has_reason => Some("`ignored_reason` without `ignored`"),
         _ => None,
+    }
+}
+
+/// The view of a payload key for the checks every record shares.
+fn view(path: String, place: String, p: &SioParam) -> FieldView<'_> {
+    FieldView {
+        path,
+        place,
+        name: &p.name,
+        meaning: &p.meaning,
+        status: p.status,
+        ty: match &p.ty {
+            SioTy::Unresolved(_) => TyState::Unresolved(p.ty.to_string()),
+            SioTy::Unknown(ty) => TyState::Unknown(ty.clone()),
+            _ => TyState::Known,
+        },
+        quantity: None,
     }
 }

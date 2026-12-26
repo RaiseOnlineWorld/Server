@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.cash_shop_order_item\n             (cash_shop_order_id, line, item_id, premium_type, item_count, use_count, duration_hours,\n              bound_hours, is_tradable, is_sellable, is_bankable)\n         SELECT g.cash_shop_order_id,\n                row_number() OVER (PARTITION BY g.cash_shop_order_id\n                                   ORDER BY g.premium_type NULLS FIRST, g.item_id),\n                g.item_id, g.premium_type, g.item_count, g.use_count, g.duration_hours,\n                g.bound_hours, g.is_tradable, g.is_sellable, g.is_bankable\n         FROM (SELECT o.cash_shop_order_id, i.item_id, NULL::smallint AS premium_type, i.item_count,\n                      i.use_count, i.duration_hours, i.bound_hours, i.is_tradable, i.is_sellable,\n                      i.is_bankable\n               FROM game.cash_shop_order o\n               JOIN content.cash_shop_product_item i USING (cash_shop_product_id)\n               WHERE (o.cash_shop_order_id = $1 OR o.premium_order_id = $1)\n                 AND (i.item_id = o.reward_item_id\n                      OR (o.reward_item_id IS NULL\n                          AND NOT EXISTS (SELECT 1 FROM content.cash_shop_product_premium p\n                                          WHERE p.cash_shop_product_id = o.cash_shop_product_id)))\n               UNION ALL\n               SELECT o.cash_shop_order_id, NULL, p.premium_type, NULL, NULL, p.duration_hours,\n                      0, true, true, true\n               FROM game.cash_shop_order o\n               JOIN content.cash_shop_product_premium p USING (cash_shop_product_id)\n               WHERE (o.cash_shop_order_id = $1 OR o.premium_order_id = $1)\n                 AND o.reward_item_id IS NULL) g",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8e4e56fb91aaba69001590fb09bd0a2074aad2c1481171419efd874c571c2316"
+}

@@ -6,6 +6,7 @@
 
 use super::{Instance, InstanceDef, InstancePlayer};
 use crate::interest::InterestGrid;
+use crate::nav::NavValidator;
 use crate::npc::{Npc, NpcArena, NpcKey, SpawnManager};
 use crate::unit::{PlayerId, Unit, UnitRef};
 use crate::zone::world_actors::ZoneNet;
@@ -29,6 +30,11 @@ impl<'a> InstanceView<'a> {
     /// What the instance is a copy of (zone, channel).
     pub fn def(&self) -> &'a InstanceDef {
         &self.instance.def
+    }
+
+    /// The navigation of the instance's level (K18, Phase 8 Task 18).
+    pub fn nav(&self) -> &'a dyn NavValidator {
+        self.instance.nav.as_ref()
     }
 
     /// The static content.
@@ -91,6 +97,15 @@ impl<'a> InstanceView<'a> {
     /// The instance's clock as Unix seconds (Phase 4 Task 13: the end of a registered mount or pet).
     pub fn unix_s(&self) -> i64 {
         self.instance.unix_s()
+    }
+
+    /// Whether a punishment of the player `id` forbids `action` now (Phase 8 Task 19; in memory, K171).
+    pub fn forbids_action(
+        &self,
+        id: PlayerId,
+        action: crate::punished_action::PunishedAction,
+    ) -> bool {
+        self.instance.forbids_action(id, action)
     }
 
     /// Who may fight whom here now, by nation: the zone's rule with the running events on top (Phase 7

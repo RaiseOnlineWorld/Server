@@ -316,3 +316,46 @@ async fn a_later_ban_starts_by_itself() {
     t.h.ack();
     assert!(t.h.instance.player(partner).is_none());
 }
+
+/// Phase 8 Task 19: a basic attack under kind 5 (`/DisableAttack`) and a town return under kind 9 (the jail's)
+/// are refused, and the client is told the punishment's own line once; without it nothing is told.
+// covers: rpc:ModularPlayerCharacter_C.Client_UpdatePunishment
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn a_refused_attack_or_teleport_tells_the_punishments_line() {
+    use ro_protocol::TcpMessage;
+    use ro_protocol::enums::ReplicationType;
+    use ro_protocol::tcp::{BasicAttackRequest, TownReturnRequest};
+    type Request = (Kind, fn(u64) -> TcpMessage);
+    let requests: [Request; 2] = [
+        (Kind::AttackAndSkillPunishment, |target| {
+            TcpMessage::BasicAttackRequest(BasicAttackRequest {
+                request_flag: 1,
+                target_registry: ReplicationType::PlayerRep,
+                target_actor_id: target,
+            })
+        }),
+        (Kind::TeleportPunishment, |_| {
+            TcpMessage::TownReturnRequest(TownReturnRequest {})
+        }),
+    ];
+    for (kind, request) in requests {
+        let mut t = beside_a_partner().await;
+        let viewer = t.h.viewer;
+        let target =
+            t.h.instance
+                .player(t.partner)
+                .unwrap()
+                .player
+                .actor_id
+                .get();
+        let mark = t.mark();
+        t.h.send_tcp(request(target));
+        t.h.ack();
+        assert!(t.told_kinds(mark).is_empty(), "vacuum guard: {kind:?}");
+        t.punish(viewer, kind);
+        let mark = t.mark();
+        t.h.send_tcp(request(target));
+        t.h.ack();
+        assert_eq!(t.told_kinds(mark), [kind]);
+    }
+}

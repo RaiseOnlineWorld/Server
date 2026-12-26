@@ -19,6 +19,12 @@
 //!    carries that cookie, so the caller can move the existing connection to the new address.
 //!    Malformed packets get no reply.
 //!
+//! **No amplification (Phase 8 Task 4).** Until a client has echoed a cookie its address may be forged,
+//! so an answer must not be worth more than the request: a `Challenge` and a `VersionUpgrade` carry at
+//! most as much padding as the request, and a `RestartHandshake` the least there is. It is then
+//! [`RESTART_REPLY_BYTES`] long; a connection packet can be a few bytes shorter (the client's smallest is
+//! 13), and those are answered all the same, because a client with a new address sends little else.
+//!
 //! The secrets rotate every [`SECRET_UPDATE_TIME_S`] plus a random 0 to
 //! [`SECRET_UPDATE_TIME_VARIANCE_S`] seconds (`Tick`, cpp:1879-1894); a cookie stays valid
 //! across one rotation. Secrets, cookies and padding come from the injected CSPRNG and the time
@@ -63,6 +69,11 @@ const SEQ_MASK: u16 = (1u16 << SEQUENCE_BITS) - 1;
 const ACK_TIMESTAMP: f64 = HANDSHAKE_ACK_TIMESTAMP_S as f64;
 /// Timestamp of an `InitialPacket`; it marks an initial connect (catalog, the f64 0.0).
 const INITIAL_TIMESTAMP: f64 = HANDSHAKE_INITIAL_TIMESTAMP_S as f64;
+/// The least padding of a handshake packet (`CapHandshakePacket`).
+const MIN_PADDING: u32 = RANDOM_DATA_BASE_BYTES - RANDOM_DATA_VARIANCE_BYTES;
+/// Bytes of a RestartHandshake: the stateless header's 5 bits in front of the handshake bit, the 82
+/// bits from there to the network features, the least padding and the termination bit.
+pub const RESTART_REPLY_BYTES: usize = 19;
 /// Milliseconds per second.
 const MS_PER_S: u32 = 1000;
 
@@ -297,6 +308,7 @@ impl StatelessHandshake {
                     true,
                     None,
                     None,
+                    MIN_PADDING,
                 )
             }
             Datagram::Handshake { header, packet } => self.on_handshake(from, &header, &packet),
@@ -322,19 +334,21 @@ impl StatelessHandshake {
         let initial = packet.packet_type == EHandshakePacketType::InitialPacket
             && packet.timestamp == Some(INITIAL_TIMESTAMP);
 
+        // The request's own padding bounds the answer's: both have the same length without it.
+        let padding = u32::try_from(packet.random_padding.len()).unwrap_or(MIN_PADDING);
         let Some(version) = target_version.filter(|_| session_ok || initial) else {
             if target_version.is_none()
                 && initial
                 && packet.cur_version >= HANDSHAKE_NET_CL_UPGRADE_MESSAGE_VERSION
             {
-                return self.version_upgrade(header.client_id);
+                return self.version_upgrade(header.client_id, padding);
             }
             tracing::debug!(%from, session_ok, "handshake: packet with a wrong version or session dropped");
             return HandshakeOutcome::Ignore;
         };
 
         if initial {
-            return self.challenge(from, header.client_id, packet.sent_count, version);
+            return self.challenge(from, header.client_id, packet.sent_count, version, padding);
         }
         self.challenge_response(from, header.client_id, packet, version)
     }
@@ -346,6 +360,7 @@ impl StatelessHandshake {
         client_id: u8,
         client_sent_count: u8,
         version: u8,
+        max_padding: u32,
     ) -> HandshakeOutcome {
         let timestamp = self.elapsed_s();
         let Some(cookie) = self.generate_cookie(from, self.active_secret, timestamp) else {
@@ -359,6 +374,7 @@ impl StatelessHandshake {
             false,
             Some(client_sent_count),
             Some((self.active_secret, timestamp, cookie)),
+            max_padding,
         )
     }
 
@@ -414,6 +430,8 @@ impl StatelessHandshake {
             false,
             Some(packet.sent_count),
             Some((HANDSHAKE_ACK_SECRET_ID, ACK_TIMESTAMP, authorised)),
+            // The cookie proves the address: nothing to hold back.
+            RANDOM_DATA_BASE_BYTES,
         ) {
             HandshakeOutcome::Reply(bytes) => bytes,
             _ => return HandshakeOutcome::Ignore,
@@ -430,7 +448,7 @@ impl StatelessHandshake {
     }
 
     /// `SendVersionUpgradeMessage`, rate limited like the engine (cpp:1404-1426).
-    fn version_upgrade(&mut self, client_id: u8) -> HandshakeOutcome {
+    fn version_upgrade(&mut self, client_id: u8, max_padding: u32) -> HandshakeOutcome {
         if !self.upgrade_limit.allow(self.elapsed_s()) {
             return HandshakeOutcome::Ignore;
         }
@@ -441,13 +459,18 @@ impl StatelessHandshake {
             false,
             None,
             None,
+            max_padding,
         )
     }
 
     /// Writes one handshake packet to the client (`BeginHandshakePacket`, the body,
     /// `CapHandshakePacket`). `echo_count` is the client's packet count for Challenge and Ack;
     /// the other types carry the server's own count. `cookie_part` is secret id, timestamp and
-    /// cookie for the types that have them.
+    /// cookie for the types that have them. The padding is at most `max_padding` bytes.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the fields that differ between the server's five handshake packets"
+    )]
     fn reply(
         &mut self,
         client_id: u8,
@@ -456,6 +479,7 @@ impl StatelessHandshake {
         restart_handshake: bool,
         echo_count: Option<u8>,
         cookie_part: Option<(u8, f64, [u8; COOKIE_LEN])>,
+        max_padding: u32,
     ) -> HandshakeOutcome {
         let header = StatelessHeader {
             session_id: SERVER_SESSION_ID,
@@ -474,7 +498,7 @@ impl StatelessHandshake {
             timestamp: cookie_part.map(|(_, ts, _)| ts),
             cookie: cookie_part.map(|(_, _, cookie)| cookie),
             orig_cookie: None,
-            random_padding: self.random_padding(),
+            random_padding: self.random_padding(max_padding),
         };
         match write_handshake_datagram(&header, &packet) {
             Ok(bytes) => {
@@ -489,10 +513,13 @@ impl StatelessHandshake {
     }
 
     /// `CapHandshakePacket`'s random data: `RANDOM_DATA_BASE_BYTES - RandRange(0,
-    /// RANDOM_DATA_VARIANCE_BYTES)` bytes, each `Rand() % 255`.
-    fn random_padding(&mut self) -> Vec<u8> {
+    /// RANDOM_DATA_VARIANCE_BYTES)` bytes, each `Rand() % 255`; cut to `max` bytes, never below the
+    /// least the engine writes.
+    fn random_padding(&mut self, max: u32) -> Vec<u8> {
         let shorter = self.rng.random_range(0..=RANDOM_DATA_VARIANCE_BYTES);
-        let len = RANDOM_DATA_BASE_BYTES.saturating_sub(shorter);
+        let len = RANDOM_DATA_BASE_BYTES
+            .saturating_sub(shorter)
+            .min(max.max(MIN_PADDING));
         (0..len)
             .map(|_| {
                 let value = self.rng.next_u32() % u32::from(u8::MAX);

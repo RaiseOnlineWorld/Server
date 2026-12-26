@@ -26,7 +26,6 @@
 
 use glam::Vec3;
 use ro_content::MagicId;
-use ro_net_tcp::Framing;
 use ro_protocol::enums::{
     MagicOpcodeBluePrint, ReplicationType, SkillFailedType, UserStatus, UserStatusBehaviour,
 };
@@ -35,7 +34,7 @@ use ro_protocol::tcp::{
     MagicTriggerUpdateCharge, MagicType3StunActor, MagicType3TimeDamageSelf,
     PartyMemberStatusUpdate, SkillCastPhaseBroadcast, SkillLockRemovedBroadcast,
 };
-use ro_protocol::{TcpMessage, constants, facts};
+use ro_protocol::{TcpMessage, facts};
 
 use crate::unit::ActorId;
 
@@ -223,43 +222,4 @@ pub fn skill_effect(
         skill_or_item_instance_id: skill_number(magic),
         effect_flag,
     })
-}
-
-/// Frame kind of s2c 0x19 (`TCP_FRAME_TYPE_SKILL_CAST_PHASE_BROADCAST`, observed: plain).
-const FRAMING_CAST_PHASE: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_SKILL_CAST_PHASE_BROADCAST);
-/// Frame kind of s2c 0x20 (`TCP_FRAME_TYPE_MAGIC_ATTACK_RESULT`, observed: cipher).
-const FRAMING_RESULT: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_MAGIC_ATTACK_RESULT);
-/// Frame kind of s2c 0x25/0x01 (`TCP_FRAME_TYPE_MAGIC_TYPE3_TIME_DAMAGE_SELF`, guessed: cipher).
-const FRAMING_OVER_TIME: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_MAGIC_TYPE3_TIME_DAMAGE_SELF);
-/// Frame kind of s2c 0x25/0x02 (`TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_ACTOR`, guessed: plain).
-const FRAMING_STUN: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_ACTOR);
-/// Frame kind of s2c 0x81/0x03 (`TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_CHARGE`, guessed: cipher).
-const FRAMING_TRIGGER: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_CHARGE);
-
-/// Frame kind of s2c 0x16 (`TCP_FRAME_TYPE_SKILL_LOCK_REMOVED_BROADCAST`, guessed: plain).
-const FRAMING_LOCK_REMOVED: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_SKILL_LOCK_REMOVED_BROADCAST);
-/// Frame kind of s2c 0x21 (`TCP_FRAME_TYPE_MAGIC_ATTACK_ARROW_APPLY`, guessed: plain).
-const FRAMING_ARROW: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_MAGIC_ATTACK_ARROW_APPLY);
-/// Frame kind of s2c 0x14 (`TCP_FRAME_TYPE_ACTOR_SKILL_EFFECT`, observed: plain).
-const FRAMING_SKILL_EFFECT: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_SKILL_EFFECT);
-
-/// The catalog frame kind (K94 P3) of a magic record; `None` for any other message.
-pub fn framing(msg: &TcpMessage) -> Option<Framing> {
-    match msg {
-        TcpMessage::MagicAttackArrowApply(_) => Some(FRAMING_ARROW),
-        TcpMessage::ActorSkillEffect(_) => Some(FRAMING_SKILL_EFFECT),
-        TcpMessage::SkillCastPhaseBroadcast(_) => Some(FRAMING_CAST_PHASE),
-        TcpMessage::MagicAttackResult(_) => Some(FRAMING_RESULT),
-        TcpMessage::SkillLockRemovedBroadcast(_) => Some(FRAMING_LOCK_REMOVED),
-        TcpMessage::MagicType3TimeDamageSelf(_) => Some(FRAMING_OVER_TIME),
-        TcpMessage::MagicType3StunActor(_) => Some(FRAMING_STUN),
-        TcpMessage::MagicTriggerUpdateCharge(_) => Some(FRAMING_TRIGGER),
-        _ => None,
-    }
 }

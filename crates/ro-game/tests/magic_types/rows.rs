@@ -44,9 +44,6 @@ pub const AURA: i32 = 29_951_237;
 pub const ANIM_83: i32 = 30_040_832;
 /// The free page of the caster's class (Paladin), for a synthetic skill of its own.
 pub const PALADIN_PAGE: i32 = 1120;
-/// A page of class 108, a class that has `Mark the Weakling` (skill matrix: classes 108 and 208): a skill of page 0
-/// without an item is no player's.
-pub const MARK_WEAKLING_PAGE: i32 = 1080;
 /// The free page of the Warlord.
 pub const WARLORD_PAGE: i32 = 1060;
 /// `UseItem` of `Sigil of Monster Summon`.
@@ -56,6 +53,8 @@ pub const RAE_PET: i32 = 30_076_197;
 pub const MONSTER_SUMMON: i32 = 30_076_814;
 /// `Mark the Weakling` (MAGIC 30161359).
 pub const MARK_WEAKLING: i32 = 30_161_359;
+/// Its page, `Skill` 1088 of the MAGIC row (build 2026-12-23): the Rogue master's (class 108, category 8).
+pub const MARK_WEAKLING_PAGE: i32 = 1088;
 /// The one type-6 row (`Harpy Queen`), named by no skill.
 pub const TRANSFORM_ROW: i32 = 30_056_957;
 /// `Lightning Meteor` of page 1107: an enemy area of type 3 (fix round 1 I-3).
@@ -454,12 +453,15 @@ pub fn monster_summon() -> Skill {
     (b, vec![actor(MONSTER_SUMMON, 1, 10, 0.0)])
 }
 
-/// `Mark the Weakling` 30161359: type 18 action 255 (`skillID` 108816), self, no item for the test (K344).
+/// `Mark the Weakling` 30161359: type 18 action 255 (`skillID` 108816), self, no item (K344). Its page, points
+/// and success rate are the MAGIC row's (build 2026-12-23: `Skill` 1088, `SkillLevel` 15, `SuccessRate`
+/// 100): a skill of page 0 without an item is no player's skill (`magic::active::castable`), so a cast of
+/// the caster must name its class page. Cast time, cooldown and mana stay the test's (an instant cast).
 pub fn mark_the_weakling() -> Skill {
     let b = base(
         MARK_WEAKLING,
         MARK_WEAKLING_PAGE,
-        0,
+        15,
         0,
         0,
         0.0,
@@ -467,7 +469,7 @@ pub fn mark_the_weakling() -> Skill {
         0.0,
         SkillMoral::MoralSelf,
         (18, 0),
-        0,
+        100,
     );
     (b, vec![actor(MARK_WEAKLING, 108_816, 255, 0.0)])
 }

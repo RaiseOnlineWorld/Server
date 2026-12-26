@@ -40,6 +40,7 @@ pub(super) struct AwaitedSeal {
 impl Instance {
     /// An item service request of the player `id` between ticks, as if its client sent it. Test support
     /// only (a player without a connection): production takes requests from the UDP session.
+    #[cfg(feature = "test-hooks")]
     #[doc(hidden)]
     pub fn service_request(&mut self, id: PlayerId, rpc: ServiceRpc) {
         self.on_service_rpc(id, rpc);
@@ -49,6 +50,15 @@ impl Instance {
     pub(super) fn on_service_rpc(&mut self, id: PlayerId, rpc: ServiceRpc) {
         if let Some(detail) = rpc.slot_outside() {
             self.record_slot_outside(id, detail);
+        }
+        // Phase 8 Task 19: a punishment of the crafting exchange, the dismantling, fishing or gathering (kinds
+        // 13, 22, 11, 10, or 24) stops the request before anything is planned; the player reads the client's
+        // line of the punishment (no answer of the system follows, guessed).
+        if let Some(action) = rpc.punished_action()
+            && self.forbids_action(id, action)
+        {
+            self.tell_punished(id, action);
+            return;
         }
         match rpc {
             ServiceRpc::Protect(request) => self.on_protect(id, &request),

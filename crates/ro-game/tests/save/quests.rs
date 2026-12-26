@@ -524,6 +524,7 @@ async fn an_unlock_survives_a_relog() {
         counterpart: None,
         occurred_at: at(0),
         shop_order: None,
+        recovery: None,
         sign_in: None,
         bingo: None,
         reward: None,

@@ -10,7 +10,14 @@
 //!
 //! The desk knows no item and writes nothing: the hash of a new password goes back to the instance, which
 //! stores it in the transaction of the first protected item.
+//!
+//! **A password changed outside the game** (the account web panel, Phase 8 Task 12). The panel asks the
+//! same desk about the old password, so there is one count of wrong ones, and tells it the new hash once
+//! the database holds it ([`SealChanged`]). A player in the game still carries the hash it was loaded
+//! with; the desk judges by the new one from then on, for every instance and every later entry alike, so
+//! no message has to reach the player and none can come too late.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -60,11 +67,34 @@ pub enum SealVerdict {
 /// The address of the desk.
 pub type SealDesk = mpsc::Sender<SealCheck>;
 
+/// The database holds another protection password for an account than before.
+#[derive(Debug)]
+pub struct SealChanged {
+    /// The account.
+    pub account: AccountId,
+    /// The hash the database holds now.
+    pub stored: PasswordHash,
+    /// Answered once every later check is judged by it.
+    pub taken: oneshot::Sender<()>,
+}
+
+/// Where changed passwords are told ([`spawn_seal_desk_with_changes`]).
+pub type SealChanges = mpsc::Sender<SealChanged>;
+
 /// Starts the desk; it ends when every [`SealDesk`] is dropped.
 pub fn spawn_seal_desk(hasher: PasswordHasher, clock: Arc<dyn Clock>) -> SealDesk {
+    spawn_seal_desk_with_changes(hasher, clock).0
+}
+
+/// [`spawn_seal_desk`] with the address for passwords changed outside the game.
+pub fn spawn_seal_desk_with_changes(
+    hasher: PasswordHasher,
+    clock: Arc<dyn Clock>,
+) -> (SealDesk, SealChanges) {
     let (tx, rx) = mpsc::channel(QUEUE);
-    tokio::spawn(run(rx, hasher, clock));
-    tx
+    let (changes, changed) = mpsc::channel(QUEUE);
+    tokio::spawn(run(rx, changed, hasher, clock));
+    (tx, changes)
 }
 
 /// What a check came to, before the account's count is settled.
@@ -94,13 +124,29 @@ async fn judge(
     Ok(SealVerdict::Wrong(Duration::ZERO))
 }
 
-async fn run(mut checks: mpsc::Receiver<SealCheck>, hasher: PasswordHasher, clock: Arc<dyn Clock>) {
+async fn run(
+    mut checks: mpsc::Receiver<SealCheck>,
+    mut changes: mpsc::Receiver<SealChanged>,
+    hasher: PasswordHasher,
+    clock: Arc<dyn Clock>,
+) {
     let mut attempts = Attempts::default();
+    // The passwords changed since the start: one hash for each account that changed its own.
+    let mut current: HashMap<AccountId, PasswordHash> = HashMap::new();
     let mut running: JoinSet<Judged> = JoinSet::new();
     loop {
         tokio::select! {
+            // Without a panel the channel is closed: the branch is then off.
+            Some(SealChanged { account, stored, taken }) = changes.recv() => {
+                current.insert(account, stored);
+                attempts.correct(account);
+                let _ = taken.send(());
+            }
             check = checks.recv(), if running.len() < RUNNING => {
-                let Some(check) = check else { break };
+                let Some(mut check) = check else { break };
+                if check.stored.is_some() && let Some(newer) = current.get(&check.account) {
+                    check.stored = Some(newer.clone());
+                }
                 if let Err(left) = attempts.take(check.account, clock.now()) {
                     let _ = check.reply.send(SealVerdict::Wait(left));
                     continue;
@@ -235,6 +281,45 @@ mod tests {
         assert_eq!(right, SealVerdict::Correct);
         let again = ask(&desk, ACCOUNT, "9999", Some(&stored)).await;
         assert_eq!(again, SealVerdict::Wrong(Duration::ZERO), "counted from 0");
+    }
+
+    /// Phase 8 Task 12: the player in the game carries the hash it was loaded with; after a change in
+    /// the web panel only the new password passes, and the wait of the wrong ones is over.
+    #[tokio::test]
+    async fn a_password_changed_outside_the_game_counts_at_once() {
+        let clock = Arc::new(ManualClock::new(0));
+        let (desk, changes) =
+            spawn_seal_desk_with_changes(PasswordHasher::for_tests(2), Arc::clone(&clock) as _);
+        let hasher = PasswordHasher::for_tests(1);
+        let loaded = hasher.hash("1234").await.unwrap();
+        for _ in 0..6 {
+            let verdict = ask(&desk, ACCOUNT, "9999", Some(&loaded)).await;
+            assert!(matches!(verdict, SealVerdict::Wrong(_)), "{verdict:?}");
+        }
+        let waits = ask(&desk, ACCOUNT, "1234", Some(&loaded)).await;
+        assert!(
+            matches!(waits, SealVerdict::Wait(_)),
+            "vacuum guard: {waits:?}"
+        );
+        let (taken, done) = oneshot::channel();
+        let changed = SealChanged {
+            account: ACCOUNT,
+            stored: hasher.hash("5678").await.unwrap(),
+            taken,
+        };
+        changes.send(changed).await.unwrap();
+        done.await.unwrap();
+        let old = ask(&desk, ACCOUNT, "1234", Some(&loaded)).await;
+        assert_eq!(old, SealVerdict::Wrong(Duration::ZERO), "the old password");
+        let new = ask(&desk, ACCOUNT, "5678", Some(&loaded)).await;
+        assert_eq!(new, SealVerdict::Correct, "the new password");
+        // Another account is judged by what it brings.
+        let other = ask(&desk, AccountId(4), "1234", Some(&loaded)).await;
+        assert_eq!(other, SealVerdict::Correct);
+        // The desk goes on without a panel.
+        drop(changes);
+        let later = ask(&desk, ACCOUNT, "5678", Some(&loaded)).await;
+        assert_eq!(later, SealVerdict::Correct);
     }
 
     /// A desk whose checks never end: no hash may run.

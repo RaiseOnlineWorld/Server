@@ -1,6 +1,6 @@
 //! The limit on wrong protection passwords (Phase 4 Task 11c): per account, in memory, with a growing
 //! wait. It belongs to the one desk of the process ([`super::desk`]), not to a player, so a relog, another
-//! character of the account or another channel meets the same count.
+//! character of the account, another channel or the account web panel meets the same count.
 //!
 //! The password has few digits, so the numbers (decided, K198 (1)) stand against a search: the first [`FREE_ATTEMPTS`] wrong passwords cost nothing; from then on each
 //! one starts a wait of [`FIRST_WAIT`] that doubles up to [`LONGEST_WAIT`]; a correct password, or

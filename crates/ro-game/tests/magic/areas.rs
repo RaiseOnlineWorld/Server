@@ -210,3 +210,103 @@ fn a_target_based_area_at_a_ground_point_is_centred_on_it() {
         Some(Some(SkillFailedType::RangeFailed))
     );
 }
+
+/// A synthetic set-trigger area of direct type 51 on the caster's page (so that a client may cast it in
+/// the test): `FirstDamage` `percent` (negative: damage), `Radius` 500 as the build's two rows, an enemy
+/// area, no MP, no cooldown, never failing.
+fn percent_area(id: i32, percent: i32) -> (ro_content::MagicBase, Vec<ro_content::MagicEffect>) {
+    let base = rows::base(
+        id,
+        1125,
+        1,
+        0,
+        0,
+        0.0,
+        0.0,
+        25.0,
+        SkillMoral::MoralAreaEnemy,
+        (3, 0),
+        100,
+        9,
+    );
+    (base, vec![rows::vital(id, 51, percent, 0, 500, 0, 1)])
+}
+
+/// K323 (guessed): direct type 51 changes each target's HP by `FirstDamage` percent of that target's own
+/// maximum HP (`Red Dragon Bonehook` -10, `Last Rage` -5), never the caster's, whatever the caster's
+/// attack; the integer division truncates toward zero.
+#[test]
+fn direct_type_51_takes_its_percent_of_each_targets_own_maximum_hp() {
+    use ro_game::combat::CombatFields;
+    use ro_game::magic::MagicSettings;
+    use ro_game::magic::type3::{VitalChange, builds, plan};
+    use ro_game::random_stream::FRandomStream;
+    let settings = MagicSettings::from_mechanics(&crate::common::content().mechanics);
+    let fields = |max_hp: i32| CombatFields {
+        hp: max_hp,
+        max_hp,
+        total_hit: 5000,
+        ..CombatFields::default()
+    };
+    let caster = fields(1000);
+    let cases = [
+        (-10, 4154, -415),
+        (-10, 20_000, -2000),
+        (-5, 4154, -207),
+        (-5, 20_000, -1000),
+    ];
+    for (percent, max_hp, change) in cases {
+        let row = match rows::vital(30_900_051, 51, percent, 0, 500, 0, 1) {
+            ro_content::MagicEffect::Vital(row) => row,
+            _ => unreachable!(),
+        };
+        assert!(builds(&row), "built since K323");
+        let mut stream = FRandomStream::with_seed(1);
+        let changes = plan(&caster, &fields(max_hp), &row, &mut stream, &settings).unwrap();
+        assert_eq!(
+            changes,
+            vec![VitalChange::Hp(change)],
+            "{percent} % of {max_hp}"
+        );
+    }
+}
+
+/// K323 (guessed) through a cast: the area of direct type 51 at the monster hits the monster (20 000
+/// HP) and an enemy player 2 m from it (4154 HP) each by 10 % of its own maximum HP; the caster's friend
+/// beside it is no victim.
+// covers-skill: direct-type-51
+#[test]
+fn a_direct_type_51_area_hits_each_victim_by_its_own_maximum_hp() {
+    const ID: i32 = 30_900_051;
+    const MONSTER_HP: i32 = 20_000;
+    let mut c = Cast::new(vec![percent_area(ID, -10)], MONSTER_HP);
+    let enemy = add(&mut c, 8, Nation::Elmorad, 200.0);
+    let friend = add(&mut c, 10, Nation::Karus, 100.0);
+    for id in [enemy, friend] {
+        let unit = &mut c.w.instance.player_mut(id).unwrap().unit;
+        unit.max_health = 4154;
+        unit.health = 4154;
+    }
+    let at = c.w.monster().unit.position;
+    let request = at_point(CASTING, ID, at);
+    let mut expected = vec![UnitRef::Npc(c.w.npc), UnitRef::Player(enemy)];
+    expected.sort_unstable();
+    let damages: Vec<(UnitRef, i32)> = flatten(&c.judge(&request))
+        .into_iter()
+        .filter_map(|e| match e {
+            Effect::Damage { to, amount, .. } => Some((to, amount)),
+            _ => None,
+        })
+        .collect();
+    let mut hit: Vec<UnitRef> = damages.iter().map(|(to, _)| *to).collect();
+    hit.sort_unstable();
+    assert_eq!(hit, expected, "vacuum guard: two victims");
+    c.send(request);
+    assert_eq!(c.monster_hp(), MONSTER_HP - 2000, "10 % of 20 000");
+    assert_eq!(
+        c.w.unit(UnitRef::Player(enemy)).health,
+        4154 - 415,
+        "10 % of 4154"
+    );
+    assert_eq!(c.w.unit(UnitRef::Player(friend)).health, 4154, "no victim");
+}

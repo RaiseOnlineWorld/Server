@@ -32,7 +32,9 @@
 //!   player's pawn and its end `(false)` (`Instance::push_teleport_block`, P9-152). The client's buff path
 //!   clears the same flag (`m_bBlockTeleportSkillsUsage`) at the kind's end; the RPC is the server's direct
 //!   write of it (RE `docs/phase-9/re-p9-152-teleport-block.md`). That the official server sends it with the
-//!   buff is `guessed`: no capture holds a call.
+//!   buff is `guessed`: no capture holds a call. A teleport punishment (kind 9 or 24) pushes the same flag at
+//!   its start and end (K365 (4), `instance/punished.rs`); while one holds, the buff's landing and end push
+//!   nothing.
 
 use std::time::Instant;
 
@@ -299,7 +301,10 @@ impl Instance {
         self.announce_buff(to, &buff, now);
         if let UnitRef::Player(id) = to {
             self.party_icon_on(id, buff.magic);
-            if buff.kind == BuffType::NO_TELEPORT && replaced.is_none() {
+            if buff.kind == BuffType::NO_TELEPORT
+                && replaced.is_none()
+                && !self.is_teleport_punishment_told(id)
+            {
                 self.push_teleport_block(id, true);
             }
         }
@@ -385,7 +390,8 @@ impl Instance {
         if let Some(msg) = records::ended(ended.magic, kind) {
             self.queue_tcp(id, msg);
         }
-        if kind == BuffType::NO_TELEPORT {
+        // While a teleport punishment holds, the client's block stays (K365 (4)).
+        if kind == BuffType::NO_TELEPORT && !self.is_teleport_punishment_told(id) {
             self.push_teleport_block(id, false);
         }
         self.party_icon_off(id, ended.magic);
@@ -400,7 +406,7 @@ impl Instance {
     }
 
     /// `Client_TeleportBlockStatusRep(blocked)` on the pawn of the player `id` (module documentation, P9-152).
-    fn push_teleport_block(&mut self, id: PlayerId, blocked: bool) {
+    pub(super) fn push_teleport_block(&mut self, id: PlayerId, blocked: bool) {
         let params = pawn::ClientTeleportBlockStatusRepParams { b_status: blocked };
         self.queue_item_call(id, ItemCall::TeleportBlock(params));
     }
@@ -479,20 +485,33 @@ impl Instance {
         self.apply_effect(Effect::SetSpeedModifiers { unit, modifiers });
     }
 
-    /// A unit died (Task 26's funnel): every buff and debuff of a skill ends and the freeze goes; a player
-    /// keeps the buffs of consumed items (K352 (2), the user's official play: scrolls and potions go on after
-    /// the respawn; [`crate::buff::saved::item_buff`], the save's rule of K158). A player's saved buffs still
-    /// waiting for their replay end unless they are an item's, and the HP the entry's clamp took off goes
-    /// (review m-A). Premium and event bonuses are no buffs here: they stay as they are.
+    /// A unit died (Task 26's funnel): its buffs end, each with its s2c 0x11 ([`Self::remove_buff`]), and
+    /// the freeze goes; a player's saved buffs still waiting for their replay end unless they are an
+    /// item's, and the HP the entry's clamp took off goes (review m-A; decided by K329).
+    ///
+    /// **K323 (guessed):** a player's item and scroll buffs ([`crate::buff::saved::item_buff`], K158's
+    /// rule of what a save keeps) survive the death and run on with their time; only the skill buffs end.
+    /// Evidence: the official patch note of 17 Dec 2020 ("Fixed the problem that buffs in the H menu
+    /// are deleted when you die"), the death of 2026-12-22 (three scroll buffs, no 0x11) and the death
+    /// of 2026-12-12 (five skill buffs, each with 0x11). A run speed item buff the ride set aside is kept
+    /// too and comes back when the death ends the ride. A monster's buffs all end.
+    ///
+    /// **K352 (2)** (user, from official play) settles the behaviour: every buff and debuff that came from
+    /// a skill ends (a debuff is never an item buff: `item_buff` leaves out what is cast at an enemy, and a
+    /// buff entry marked `debuff` ends whatever its skill); a consumed item's buff runs on, and so does a
+    /// pending saved buff of an item. The premium and a server event's bonus run on as well: neither is an
+    /// entry of the buff set (`Player::premiums`; the event percents of the settings, e.g.
+    /// `crate::loot::settings`), and nothing here touches them. When
+    /// the end records are sent still follows a capture (P9-136, P9-193).
     pub(super) fn buffs_on_death(&mut self, unit: UnitRef) {
         let content = std::sync::Arc::clone(&self.session.content);
         let survives = |magic: MagicId| {
-            content
-                .magic
-                .get(magic)
-                .is_some_and(|def| crate::buff::saved::item_buff(&def.base))
+            matches!(unit, UnitRef::Player(_))
+                && content
+                    .magic
+                    .get(magic)
+                    .is_some_and(|def| crate::buff::saved::item_buff(&def.base))
         };
-        let is_player = matches!(unit, UnitRef::Player(_));
         if let UnitRef::Player(id) = unit
             && let Some(placed) = self.players.get_mut(id)
         {
@@ -501,14 +520,15 @@ impl Instance {
                 .restore
                 .retain(|pending| survives(pending.magic));
             placed.player.restore_health = 0;
-            placed.player.animals.speed_aside = None;
+            let aside = placed.player.animals.speed_aside;
+            placed.player.animals.speed_aside = aside.filter(|buff| survives(buff.magic));
         }
         let entries: Vec<(BuffType, MagicId)> = self
             .unit(unit)
             .map(|u| {
                 u.buffs
                     .iter()
-                    .filter(|b| !(is_player && !b.debuff && survives(b.magic)))
+                    .filter(|b| b.debuff || !survives(b.magic))
                     .map(|b| (b.kind, b.magic))
                     .collect()
             })

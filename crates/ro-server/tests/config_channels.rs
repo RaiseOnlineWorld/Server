@@ -69,6 +69,7 @@ fn rows(endpoints: Vec<ZoneEndpointRow>) -> GameServerNetwork {
             state: GameServerState::Open,
             sort_order: 0,
             lan_public_ip: None,
+            crafting_recipe_list: None,
         },
         listeners: vec![
             listener(ListenerService::ChatAuction, 8443, 0),
@@ -195,7 +196,9 @@ fn channel_capacity_overrides_the_default_and_must_name_a_channel_row() {
 
 /// Loads a config file without the secrets of the environment (as `tests/config.rs`).
 fn load(path: &std::path::Path) -> anyhow::Result<ro_server::config::Config> {
-    temp_env::with_vars_unset(["RO_DB_URL", "RO_ADMIN_TOKEN"], || load_config(path))
+    temp_env::with_vars_unset(["RO_DB_URL", "RO_ADMIN_TOKEN", "RO_METRICS_TOKEN"], || {
+        load_config(path)
+    })
 }
 
 fn repo_config(name: &str) -> PathBuf {

@@ -1,0 +1,215 @@
+npc_id,name,maps,boss,bodies,level_hp_mp,attack,attack_hits,defence,defence_hits,swing_interval,sight_needed,more_hits_taken,more_hits_dealt
+20002,Lizard Dragon,L_ProteanKingdom L_ProteanKingdomNew,False,1,missing,missing,0,missing,0,missing,yes,10,10
+20007,Wyvern,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20008,Razorclaw,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20101,Centaur Chieftain,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20102,Lizard Dragon,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20103,Cobra King,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20104,Overlord,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20105,Bloodspiller,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20106,Phoenix,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20109,Spider Queen,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20114,Undead Champion,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20115,Undead Skeleton,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20116,Ent,L_Dorion,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20117,Wraith,L_Dorion,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20208,Naiad,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+20209,Chupabat,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+21001,Thunderbreath,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,3,missing,missing,0,missing,0,missing,yes,10,10
+21005,Balrog,L_ClanBoss_5v5,True,1,missing,missing,0,missing,0,missing,yes,10,10
+30001,Cave Worm,L_NarunTower,False,20,missing,missing,0,missing,0,missing,yes,10,10
+30003,Cobra,L_NarunTower,False,15,missing,missing,0,missing,0,missing,yes,10,10
+30004,Bladesmen,L_NarunTower,False,19,missing,missing,0,missing,0,missing,yes,10,10
+30005,Red Tail,L_NarunTower,False,15,missing,missing,0,missing,0,missing,yes,10,10
+30006,Elder Skeleton,L_NarunTower,False,15,missing,missing,0,missing,0,missing,yes,10,10
+30008,Cerberus,L_NarunTower,False,15,missing,missing,0,missing,0,missing,yes,10,10
+30009,Frost Fist,L_NarunTower,False,15,missing,missing,0,missing,0,missing,yes,10,10
+30011,Giant Spider,L_NarunTower,False,15,missing,missing,0,missing,0,missing,yes,10,10
+30012,Draha,L_NarunTower,False,10,missing,missing,0,missing,0,missing,yes,10,10
+30013,Spiderwoman,L_NarunTower,False,8,missing,missing,0,missing,0,missing,yes,10,10
+30014,Fire Fist,L_NarunTower,False,15,missing,missing,0,missing,0,missing,yes,10,10
+30015,Gravebane,L_NarunTower,False,12,missing,missing,0,missing,0,missing,yes,10,10
+30016,Void Golem,L_NarunTower,False,15,missing,missing,0,missing,0,missing,yes,10,10
+30017,Chupabat,L_NarunTower,False,9,missing,missing,0,missing,0,missing,yes,10,10
+30018,Wild Shroom,L_NarunTower,False,15,missing,missing,0,missing,0,missing,yes,10,10
+30019,Archfiend Skull,L_NarunTower,False,14,missing,missing,0,missing,0,missing,yes,10,10
+30021,Lava Golem,L_NarunTower,False,12,missing,missing,0,missing,0,missing,yes,10,10
+30022,Devourer,L_NarunTower,False,12,missing,missing,0,missing,0,missing,yes,10,10
+40003,Croco,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40004,Troll Chieftain,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+40005,Poisonous Scorpion,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,8,missing,missing,0,missing,0,missing,yes,10,10
+40006,Pit Scorpion,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40007,Zombie Axeman,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40008,Zombie Hammerman,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,"good, before patch",missing,0,missing,0,missing,yes,10,10
+40009,Bloody Zombie,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40010,Red Scorpion,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40011,Ghoul,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40012,Mad Pig,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,20,missing,missing,0,missing,0,missing,yes,10,10
+40013,Megantereon,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+40014,Enraged Beast,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,20,missing,missing,0,missing,0,missing,yes,10,10
+40015,Goblin,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40016,Furious Goblin,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40017,Goblin Warrior,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40018,Awful Beast,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,16,"good, before patch",missing,0,missing,0,"rough, before patch",yes,10,10
+40019,Giant Hornet,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+40020,Shaman Goblin,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40021,Beast,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,"good, before patch",missing,0,missing,0,missing,yes,10,10
+40022,Angry Crab,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+40023,Stenchbeast,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40024,Orthrus,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40025,Beholder,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,20,missing,missing,0,missing,0,missing,yes,10,10
+40026,Mattas Ice Guard,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40027,Elemental Caster,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40028,Mattas Fire Guard,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40029,Barbarian,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,8,missing,missing,0,missing,0,missing,yes,10,10
+40030,Barbarian Orc,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,8,missing,missing,0,missing,0,missing,yes,10,10
+40031,Frost Soldier,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,"good, before patch",missing,0,missing,0,missing,yes,10,10
+40032,Poisonous Skeleton,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40033,Frost Warrior,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,14,missing,missing,0,missing,0,missing,yes,10,10
+40034,Frost Knight,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,8,missing,missing,0,missing,0,missing,yes,10,10
+40035,Frost Guard,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40036,Treant,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,18,"good, before patch","rough, before patch",6,"rough, before patch",6,"rough, before patch",yes,10,10
+40037,Fiery Skeleton,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40038,Stalker,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,"good, before patch","rough, before patch",15,"rough, before patch",10,"rough, before patch",yes,10,10
+40039,Bandit Mage,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,"good, before patch","rough, before patch",7,"rough, before patch",6,"rough, before patch",yes,10,10
+40040,Orlaith,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40041,Beastman Mage,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40042,Axe Brute,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,"good, before patch",missing,0,missing,0,missing,yes,10,10
+40043,Burning Treant,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,11,missing,missing,0,missing,0,missing,yes,10,10
+40044,Giant Troll,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40045,Gorgon,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,14,missing,missing,0,missing,0,missing,yes,10,10
+40046,Saboteur,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,"good, before patch",missing,0,missing,0,missing,yes,10,10
+40047,Oracle,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+40048,Cyclops,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40049,Dread Cyclops,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40050,Snake Queen,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,11,missing,missing,0,missing,0,missing,yes,10,10
+40051,Dire Troll,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40052,Manticore,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,8,missing,missing,0,missing,0,missing,yes,10,10
+40053,Fat Ogre,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,"good, before patch",missing,0,missing,0,missing,yes,10,10
+40054,Poisonous Rock,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,"good, before patch","rough, before patch",5,"rough, before patch",6,"only seen, before patch",yes,10,10
+40055,Charming Centaur,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,8,"good, before patch",missing,0,missing,0,missing,yes,10,10
+40056,Harpy,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+40057,Flame Rock,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,8,"good, before patch","rough, before patch",10,"rough, before patch",10,"rough, before patch",yes,10,10
+40058,Scavenging Harpy,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40059,Soothsayer,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+40060,Ravenous Harpy,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+40061,Harpy Queen,L_ProteanKingdom L_ProteanKingdomNew,False,9,missing,missing,0,missing,0,missing,yes,10,10
+40064,Cerberus,L_LunaskarKingdom L_LunaskarKingdomNew,False,9,missing,missing,0,missing,0,missing,yes,10,10
+50036,Spider,L_65LVLMap L_DeathValleyClassic,False,20,missing,missing,0,missing,0,missing,yes,10,10
+50050,Zombie Axeman,L_65LVLMap L_DeathValleyClassic,False,7,missing,missing,0,missing,0,missing,yes,10,10
+50051,Zombie Hammerman,L_65LVLMap L_DeathValleyClassic,False,7,missing,missing,0,missing,0,missing,yes,10,10
+52005,Shroom,L_Dorion,False,9,missing,missing,0,missing,0,missing,yes,10,10
+52007,Thornspore,L_Dorion,False,10,missing,missing,0,missing,0,missing,yes,10,10
+52016,Kobold Alchemist,L_Dorion,False,6,missing,missing,0,missing,0,missing,yes,10,10
+52017,Kobold Champion,L_Dorion,False,6,missing,missing,0,missing,0,missing,yes,10,10
+52019,Two-headed Ogre,L_Dorion,False,8,missing,missing,0,missing,0,missing,yes,10,10
+52020,Ogre Warrior,L_Dorion,False,7,missing,missing,0,missing,0,missing,yes,10,10
+55001,Wolf,L_65LVLMap L_DeathValleyClassic L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,4,missing,missing,0,missing,0,missing,yes,10,10
+55002,Zebra,L_65LVLMap L_DeathValleyClassic L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,5,missing,missing,0,missing,0,missing,yes,10,10
+55003,Bear,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+55004,Elephant,L_65LVLMap L_DeathValleyClassic L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,3,missing,missing,0,missing,0,missing,yes,10,10
+55005,Boar,L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,20,missing,missing,0,missing,0,missing,yes,10,10
+55007,Stag,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+55008,Leopard,L_65LVLMap L_DeathValleyClassic L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,3,missing,missing,0,missing,0,missing,yes,10,10
+55009,Tiger,L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+60001,Elite Guardfish,L_DeathValleyClassic,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60002,Brutal Frog,L_DeathValleyClassic,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60004,Treant,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60005,Burning Treant,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60006,Cyclops,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60007,Dread Cyclops,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60008,Poisonous Rock,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60009,Black Mummy,L_ArdenValley L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60010,Diviner,L_ArdenValley L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60011,Flame Rock,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60012,Scavenging Harpy,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,False,30,missing,missing,0,missing,0,missing,yes,10,10
+60013,Ravenous Harpy,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,False,40,missing,missing,0,missing,0,missing,yes,10,10
+60014,Necromancer,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60015,Polyarmed,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60016,Undead King,L_DeathValleyClassic L_IsleOfConquest_Revize,False,26,missing,missing,0,missing,0,missing,yes,10,10
+60017,Deathlord,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60018,Archdemon,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60019,Oracle,L_DeathValleyClassic,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60020,Soothsayer,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+60023,Draha,L_65LVLMap L_ArdenValley L_DeathValleyClassic L_IsleOfConquest_Revize,False,10,missing,missing,0,missing,0,missing,yes,10,10
+60025,Soul,L_ArdenValley L_IsleOfConquest_Revize,False,11,missing,missing,0,missing,0,missing,yes,10,10
+61001,Manticlaw,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,False,4,missing,missing,0,missing,0,missing,yes,10,10
+61002,Scared Rae,L_65LVLMap L_DeathValleyClassic,False,6,missing,missing,0,missing,0,missing,yes,10,10
+62001,Santa Claus,L_IsleOfConquest_Revize,False,1,missing,missing,0,missing,0,missing,yes,10,10
+62005,Santa Claus,L_Narungard,True,1,missing,missing,0,missing,0,missing,yes,10,10
+62007,Chestmunch,L_IsleOfConquest_Revize,False,17,missing,missing,0,missing,0,missing,yes,10,10
+62010,Lizardbane,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+62011,Lizardflame,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+62012,Lizardblade,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+62013,Wyrmcaster,L_65LVLMap L_DeathValleyClassic L_IsleOfConquest_Revize,True,1,missing,missing,0,missing,0,missing,yes,10,10
+62015,Ramadan Drummer,L_IsleOfConquest_Revize,False,1,missing,missing,0,missing,0,missing,yes,10,10
+70001,Tyrant,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,15,"good, before patch",missing,0,missing,0,missing,yes,10,10
+70002,Mountain Harpie,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,40,outdated,"rough, before patch",133,outdated,144,"rough, before patch",yes,10,10
+70003,Cunning Harpie,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,30,outdated,"rough, before patch",19,outdated,24,"rough, before patch",yes,10,10
+70004,Crimson Harpie,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,25,missing,missing,0,missing,0,missing,yes,10,10
+70005,Wingrend,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+70006,Black Mummy,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70007,Overseer,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,12,missing,missing,0,missing,0,missing,yes,10,10
+70008,Archdemon,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70009,Gloomgong,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,15,"good, before patch","rough, before patch",8,"rough, before patch",10,"rough, before patch",yes,10,10
+70010,Undead King,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,5,missing,missing,0,missing,0,missing,yes,10,10
+70011,Venom Golem,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,19,outdated,missing,0,missing,0,"only seen, before patch",yes,10,10
+70012,Gaze branch,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+70013,Iron Thorn,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70014,Vampiric Bat,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70015,Stinger,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70016,Gravecrawler,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,9,missing,missing,0,missing,0,missing,yes,10,10
+70017,Graveguard,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+70018,Dread Servant,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+70019,Runic Golem,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,15,missing,missing,0,missing,0,missing,yes,10,10
+70020,Lizardman,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,outdated,missing,0,missing,0,"only seen, before patch",yes,10,10
+70021,Ogre,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,9,"good, before patch","only seen, before patch",2,"only seen, before patch",2,"only seen, before patch",yes,10,10
+70022,Ogre Beast,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,9,missing,missing,0,missing,0,missing,yes,10,10
+70023,Hellfire,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,1,missing,missing,0,missing,0,missing,yes,10,10
+70024,Bloodspiller,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,1,missing,missing,0,missing,0,missing,yes,10,10
+70025,Lord of the Undead,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,1,missing,missing,0,missing,0,missing,yes,10,10
+70026,Bone Dragon,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,1,missing,missing,0,missing,0,missing,yes,10,10
+70027,Orc Commander,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,1,missing,missing,0,missing,0,missing,yes,10,10
+70029,Xayroth,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70030,Rhoc,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70031,Earth Golem,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70032,Paralyzed Dragonkin,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70033,Bael,L_DeathValleyClassic L_IsleOfConquest_Revize,False,20,missing,missing,0,missing,0,missing,yes,10,10
+70034,Soul,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+70035,Paralyzed Dragonkin,L_DeathValleyClassic,False,20,missing,missing,0,missing,0,missing,yes,10,10
+70036,Paralyzed Dragonkin,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,False,10,missing,missing,0,missing,0,missing,yes,10,10
+84001,Oakenna,L_SevenFold,False,6,missing,missing,0,missing,0,missing,yes,10,10
+84002,Slythera,L_SevenFold,False,7,missing,missing,0,missing,0,missing,yes,10,10
+84003,Aqualon,L_SevenFold,False,7,missing,missing,0,missing,0,missing,yes,10,10
+84004,Nightwatcher,L_SevenFold,False,10,missing,missing,0,missing,0,missing,yes,10,10
+84005,Nysira,L_SevenFold,False,5,missing,missing,0,missing,0,missing,yes,10,10
+84006,Kalemor,L_SevenFold,False,5,missing,missing,0,missing,0,missing,yes,10,10
+84007,Lightwarden,L_SevenFold,False,6,missing,missing,0,missing,0,missing,yes,10,10
+84008,DarKhan,L_SevenFold,False,1,missing,missing,0,missing,0,missing,yes,10,10
+90027,Scared Rae,L_ClanDungeon,True,8,missing,missing,0,missing,0,missing,yes,10,10
+90028,Scared Rae,L_ClanDungeon,True,2,missing,missing,0,missing,0,missing,yes,10,10
+505050,Small Training Dummy,L_Dorion,False,8,missing,missing,0,missing,0,missing,yes,10,10
+505051,Medium Training Dummy,L_Dorion,False,8,missing,missing,0,missing,0,missing,yes,10,10
+505052,Big Training Dummy,L_Dorion,False,8,missing,missing,0,missing,0,missing,yes,10,10
+40002,Elder Troll,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,15,good,missing,0,missing,0,rough,no,10,10
+52001,Turtle,L_Dorion,False,24,good,missing,0,missing,0,good,no,10,10
+52018,Ogre,L_Dorion,False,14,good,missing,0,missing,0,missing,no,10,10
+55006,Chicken,L_LunaskarKingdom L_ProteanKingdom L_ProteanKingdomNew,False,42,good,missing,0,missing,0,missing,no,10,10
+62002,Snowman,,False,0,good,missing,0,missing,0,rough,no,10,10
+62006,Chestmunch,,False,0,good,missing,0,missing,0,missing,no,10,10
+52004,Slythertooth,L_Dorion,False,21,good,good,6,missing,0,only seen,no,0,10
+52003,Rabbitus,L_Dorion,False,20,good,good,17,only seen,1,good,no,0,9
+52002,Ragabound,L_Dorion,False,22,good,good,10,only seen,3,rough,no,0,7
+52021,Azurak,L_Dorion,False,2,good,good,47,rough,28,rough,no,0,5
+40001,Troll,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,False,10,good,good,495,good,447,rough,no,0,0
+52006,Lepicorn,L_Dorion,False,18,good,good,6,good,39,only seen,no,0,0
+52008,Glimmerwing,L_Dorion,False,12,good,good,10,good,39,only seen,no,0,0
+52009,Manki,L_Dorion,False,39,good,good,34,good,86,rough,no,0,0
+52010,Monkster,L_Dorion,False,2,good,good,6,good,11,only seen,no,0,0
+52011,Gnoll Worker,L_Dorion,False,13,good,good,82,good,79,rough,no,0,0
+52012,Gnoll Archer,L_Dorion,False,10,good,good,69,good,41,good,no,0,0
+52013,Gnoll Warrior,L_Dorion,False,8,good,good,20,good,21,rough,no,0,0
+52014,Gnoll Shaman,L_Dorion,False,9,good,good,16,good,15,good,no,0,0
+52015,Kobold,L_Dorion,False,15,good,good,84,good,96,rough,no,0,0
+52022,Dire Boar,L_Dorion,False,12,good,good,23,good,62,rough,no,0,0
+52023,Ravenous Boar,L_Dorion,False,12,good,good,25,good,45,rough,no,0,0

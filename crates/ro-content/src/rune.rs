@@ -9,8 +9,9 @@
 //! **The bonuses** are the rows of `content.rune_stone_type` ([`RuneTable`]), by the table of the item's
 //! place and the stone:
 //! - a **permanent** rune (508150101 to 508150104) rolls among the bonuses of its stone. The weights add up
-//!   to 6,300 to 8,200, so a bonus is chosen by its share of their sum (K214 (7), `guessed`). The bonuses
-//!   of `content.rune_excluded_bonus` never come (patch 10.0.4);
+//!   to 6,300 to 8,200: they are relative (K324, the user's decision), so a bonus is chosen by its weight
+//!   over the sum of the weights of the bonuses the item may get, and a rune that takes always gets one.
+//!   The bonuses of `content.rune_excluded_bonus` never come (patch 10.0.4) and are not in that sum;
 //! - a **temporary** rune (508150113 to 508150118, an "Arcstone") carries its bonus in itself: its
 //!   duration is `bonus type × 1000 + level` ([`timed_rune_key`]), as the monster pools hand it out, and
 //!   with the quality of the stone in front that is the key of its row. What is rolled is the lifetime
@@ -18,6 +19,13 @@
 //! - a **shoulder** rune (508161000, 508163000) rolls in the table of its own socket.
 //!
 //! A bonus of weight 0 is never written.
+//!
+//! **Every place has a table of timed runes** (`DT_*RuneValue_Expirated`, P9-139,
+//! `docs/phase-9/re-r2-p9-139-expirated-runes.md`): the weapons, the shield and each armour piece. Only
+//! the three weapon tables hold bonuses in the build; the armour tables are copies of
+//! `DT_DefaultRuneValue_Expirated`, whose 5,280 records are empty. Which items get a temporary socket at
+//! all is the client's rule ([`RuneBonusTable::has_temporary_socket`]). When a timed rune ends, its
+//! socket is refreshed to the matching record of its place's table ([`RuneTable::has_record`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -299,6 +307,16 @@ pub enum RuneBonusTable {
     TwoHandTimed,
     /// Temporary runes of shields.
     ShieldTimed,
+    /// Temporary runes of boots.
+    BootTimed,
+    /// Temporary runes of gloves.
+    GloveTimed,
+    /// Temporary runes of helmets.
+    HelmetTimed,
+    /// Temporary runes of trousers.
+    PadTimed,
+    /// Temporary runes of body armour.
+    PauldronTimed,
     /// The first socket of a shoulder.
     Shoulder1,
     /// The second one.
@@ -311,7 +329,7 @@ pub enum RuneBonusTable {
 
 impl RuneBonusTable {
     /// Every table.
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 20] = [
         Self::Boot,
         Self::Glove,
         Self::Helmet,
@@ -323,6 +341,11 @@ impl RuneBonusTable {
         Self::OneHandTimed,
         Self::TwoHandTimed,
         Self::ShieldTimed,
+        Self::BootTimed,
+        Self::GloveTimed,
+        Self::HelmetTimed,
+        Self::PadTimed,
+        Self::PauldronTimed,
         Self::Shoulder1,
         Self::Shoulder2,
         Self::Shoulder3,
@@ -351,6 +374,11 @@ impl RuneBonusTable {
             Self::OneHandTimed => "DT_WeaponOneHandRuneValue_Expirated",
             Self::TwoHandTimed => "DT_WeaponTwoHandRuneValue_Expirated",
             Self::ShieldTimed => "DT_WeaponShieldRuneValue_Expirated",
+            Self::BootTimed => "DT_ArmorBootRuneValue_Expirated",
+            Self::GloveTimed => "DT_ArmorGloveRuneValue_Expirated",
+            Self::HelmetTimed => "DT_ArmorHelmetRuneValue_Expirated",
+            Self::PadTimed => "DT_ArmorPadRuneValue_Expirated",
+            Self::PauldronTimed => "DT_ArmorPauldronRuneValue_Expirated",
             Self::Shoulder1 => "DT_ReforgableRune_Slot1",
             Self::Shoulder2 => "DT_ReforgableRune_Slot2",
             Self::Shoulder3 => "DT_ReforgableRune_Slot3",
@@ -359,20 +387,32 @@ impl RuneBonusTable {
     }
 
     /// The table `name`; `None` for one no item uses: the default tables (weights of 0, or no bonus at
-    /// all), jewellery (K216 (1)), the gathering tools and the shoulder table without a socket.
+    /// all), jewellery (K216 (1), K324), the gathering tools and the shoulder table without a socket.
     pub fn of_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|table| table.name() == name)
     }
 
-    /// The table of the temporary runes of the same items; `None` for armour and shoulders, which get no
-    /// temporary socket.
+    /// The table of the temporary runes of the same items (`_Expirated`, one for every place, P9-139);
+    /// `None` for a table of temporary runes itself and for the shoulder's tables.
     pub fn timed(self) -> Option<Self> {
         match self {
             Self::OneHand => Some(Self::OneHandTimed),
             Self::TwoHand => Some(Self::TwoHandTimed),
             Self::Shield => Some(Self::ShieldTimed),
+            Self::Boot => Some(Self::BootTimed),
+            Self::Glove => Some(Self::GloveTimed),
+            Self::Helmet => Some(Self::HelmetTimed),
+            Self::Pad => Some(Self::PadTimed),
+            Self::Pauldron => Some(Self::PauldronTimed),
             _ => None,
         }
+    }
+
+    /// Whether the items of this permanent table get a temporary socket: weapons and shields, not the
+    /// four armour kinds (`getMaximumUseableRuneCount`, `docs/phase-4/re-sets-runes.md`). Their own
+    /// tables of timed runes exist all the same ([`Self::timed`]).
+    pub fn has_temporary_socket(self) -> bool {
+        matches!(self, Self::OneHand | Self::TwoHand | Self::Shield)
     }
 
     /// Whether the table holds permanent runes: the bonuses taken out of the pools count here only.
@@ -462,6 +502,16 @@ impl RuneTable {
         self.pools
             .get(&(table, stone))
             .map_or(&[], |pool| pool.as_slice())
+    }
+
+    /// Whether `table` holds a record whose bonus is `kind` with `value` in its range: the record an
+    /// ended timed rune of that place is refreshed to (P9-139). A socket does not keep the number of the
+    /// stone that wrote it, so any record of the table with that bonus and value counts.
+    pub fn has_record(&self, table: RuneBonusTable, kind: ERuinType, value: i32) -> bool {
+        self.pools
+            .range((table, i32::MIN)..=(table, i32::MAX))
+            .flat_map(|(_, pool)| pool.iter())
+            .any(|row| row.kind == kind && (row.minimum..=row.maximum).contains(&value))
     }
 
     /// How many bonuses can be written.
@@ -704,6 +754,83 @@ mod tests {
         };
         let twice = [heavy, good].map(|row| (RuneBonusTable::Boot, 1, row));
         assert!(RuneTable::new(twice, &[]).is_err(), "the sum passes an i32");
+    }
+
+    /// P9-139: every place has its table of timed runes; only weapons and shields get a temporary socket.
+    #[test]
+    fn every_place_has_its_timed_table() {
+        use RuneBonusTable as T;
+        let expected = [
+            (T::Boot, Some(T::BootTimed), false),
+            (T::Glove, Some(T::GloveTimed), false),
+            (T::Helmet, Some(T::HelmetTimed), false),
+            (T::Pad, Some(T::PadTimed), false),
+            (T::Pauldron, Some(T::PauldronTimed), false),
+            (T::OneHand, Some(T::OneHandTimed), true),
+            (T::TwoHand, Some(T::TwoHandTimed), true),
+            (T::Shield, Some(T::ShieldTimed), true),
+        ];
+        for (table, timed, socket) in expected {
+            assert_eq!(
+                (table.timed(), table.has_temporary_socket()),
+                (timed, socket),
+                "{table:?}"
+            );
+            let timed = timed.unwrap();
+            assert_eq!((timed.timed(), timed.has_temporary_socket()), (None, false));
+            assert!(timed.name().ends_with("_Expirated"), "{timed:?}");
+            assert_eq!(timed.name(), format!("{}_Expirated", table.name()));
+        }
+        let with_timed = T::ALL.iter().filter(|t| t.timed().is_some()).count();
+        assert_eq!(with_timed, expected.len(), "vacuum guard");
+        for shoulder in T::SHOULDER {
+            assert_eq!(shoulder.timed(), None);
+        }
+    }
+
+    /// The record of an ended timed rune: its bonus type, its value within the range, in its own table.
+    #[test]
+    fn a_record_is_found_by_bonus_and_value_in_its_table() {
+        let timed = |kind, value| RuneBonusRow {
+            minimum: value,
+            maximum: value + 1,
+            flag: ERuinFlagType::Expirated,
+            lifetime_minutes: 43_200,
+            ..row(kind, 5_000)
+        };
+        let rows = [
+            (
+                RuneBonusTable::OneHandTimed,
+                3_003_001,
+                timed(ERuinType::Hpbonus, 20),
+            ),
+            (
+                RuneBonusTable::OneHandTimed,
+                3_003_002,
+                timed(ERuinType::Hpbonus, 40),
+            ),
+            (
+                RuneBonusTable::ShieldTimed,
+                3_009_001,
+                timed(ERuinType::Mpbonus, 7),
+            ),
+        ];
+        let table = RuneTable::new(rows, &[]).unwrap();
+        let has = |of, kind, value| table.has_record(of, kind, value);
+        assert!(has(RuneBonusTable::OneHandTimed, ERuinType::Hpbonus, 20));
+        assert!(has(RuneBonusTable::OneHandTimed, ERuinType::Hpbonus, 21));
+        assert!(has(RuneBonusTable::OneHandTimed, ERuinType::Hpbonus, 40));
+        assert!(has(RuneBonusTable::ShieldTimed, ERuinType::Mpbonus, 8));
+        for (of, kind, value) in [
+            (RuneBonusTable::OneHandTimed, ERuinType::Hpbonus, 19),
+            (RuneBonusTable::OneHandTimed, ERuinType::Hpbonus, 22),
+            (RuneBonusTable::OneHandTimed, ERuinType::Mpbonus, 7),
+            (RuneBonusTable::TwoHandTimed, ERuinType::Hpbonus, 20),
+            (RuneBonusTable::BootTimed, ERuinType::Hpbonus, 20),
+            (RuneBonusTable::OneHand, ERuinType::Hpbonus, 20),
+        ] {
+            assert!(!has(of, kind, value), "{of:?} {kind:?} {value}");
+        }
     }
 
     #[test]

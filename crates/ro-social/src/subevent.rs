@@ -57,7 +57,7 @@ impl SubeventState {
     }
 }
 
-/// The subevent router: `GET /` (Node server/index.js:222, guessed) and the Socket.IO layer.
+/// The subevent router: `GET /` (Node server/index.js:230, guessed) and the Socket.IO layer.
 pub(crate) fn router(layer: SocketIoLayer) -> Router {
     Router::new()
         .route(

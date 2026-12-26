@@ -318,7 +318,9 @@ fn repo_config(name: &str) -> PathBuf {
 /// The committed development configuration, without the secrets of the environment.
 fn dev_config() -> Config {
     let load = |path: &Path| {
-        temp_env::with_vars_unset(["RO_DB_URL", "RO_ADMIN_TOKEN"], || load_config(path))
+        temp_env::with_vars_unset(["RO_DB_URL", "RO_ADMIN_TOKEN", "RO_METRICS_TOKEN"], || {
+            load_config(path)
+        })
     };
     load(&repo_config("development.toml")).unwrap()
 }
@@ -725,4 +727,300 @@ fn the_boot_names_the_events_that_can_open_no_room() {
             (-2, ClosedEvent::NoEndpoint)
         ]
     );
+}
+
+// ------------------------------------------------------------------ channels by load (Phase 8 Task 25)
+
+/// The monster of the reopened channel's level.
+const MONSTER: ro_util::NpcId = ro_util::NpcId(52_021);
+
+/// Dorion of the common content with one field slot of [`MONSTER`] on its default level (the level groups
+/// spawn on every channel without a channel rule), and the Snowball War's room event.
+fn content_with_monster() -> Content {
+    use ro_content::{
+        NpcStat, NpcTemplate, Placement, RawBoxLife, Rotation, SpawnEntryDef, SpawnGroupRef,
+        SpawnPointDef, SpawnPointId, SpawnerClass, Stat,
+    };
+    let guessed = |value| {
+        Some(Stat {
+            value,
+            status: ValueStatus::Guessed,
+        })
+    };
+    // The Snowball War's room event, as in [`content_with`]: the development rows serve its zone at channel 6
+    // alone, which `check_lone_channels` lets pass for a zone of rooms only (K349).
+    common::content_builder()
+        .events(EventRows {
+            definitions: vec![room_event(-12, SNOW_WAR)],
+            ..EventRows::default()
+        })
+        .npc_stat(NpcStat {
+            level: guessed(10),
+            maximum_health: guessed(1500),
+            maximum_mana: guessed(0),
+            damage: guessed(60),
+            defense: guessed(15),
+            ..NpcStat::empty(MONSTER)
+        })
+        .npc(NpcTemplate {
+            npc_id: MONSTER,
+            name: "Testmonster".to_owned(),
+            actor_class_path: "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/BP_NPC_Base.BP_NPC_Base_C"
+                .to_owned(),
+            skeletal_mesh_path: String::new(),
+            animation_instance_path: String::new(),
+            capsule_height_cm: 90.0,
+            capsule_radius_cm: 40.0,
+            pawn_capsule_height_cm: 90.0,
+            pawn_capsule_radius_cm: 40.0,
+            scale_x: 1.0,
+            scale_y: 1.0,
+            scale_z: 1.0,
+            family_type: 0,
+            npc_title: 0,
+            is_target_select_disabled: false,
+            box_life: RawBoxLife(0.0),
+        })
+        .spawn_point(SpawnPointDef {
+            id: SpawnPointId {
+                level_path: common::LEVEL_PATH.to_owned(),
+                slot_object_name: "Field".to_owned(),
+            },
+            class: SpawnerClass::FieldSlot,
+            group: SpawnGroupRef {
+                code: "L_Dorion/level".to_owned(),
+                is_enabled: true,
+                is_level_group: true,
+            },
+            placement: Placement {
+                location_cm: glam::Vec3::new(-100_000.0, -40_000.0, -1300.0),
+                rotation: Rotation {
+                    pitch_deg: 0.0,
+                    yaw_deg: 0.0,
+                    roll_deg: 0.0,
+                },
+            },
+            radius_cm: 0.0,
+            is_enabled: true,
+            is_map_npc: true,
+            is_dungeon: false,
+            entries: vec![SpawnEntryDef {
+                npc: MONSTER,
+                count: 1,
+                respawn_min_ms: 20_000,
+                respawn_max_ms: 20_000,
+                corpse_ms: 5_000,
+            }],
+            untimed_entries: Vec::new(),
+            locations: Vec::new(),
+        })
+        .build()
+        .unwrap()
+}
+
+/// What a fake instance start was given, and its queue.
+type Started = (
+    ro_game::instance::InstanceId,
+    ro_game::instance::InstanceDef,
+    ro_game::zone::world_actors::ZoneSetup,
+    tokio::sync::mpsc::Receiver<ro_game::instance::InstanceInput>,
+);
+
+/// Records every start instead of running the instance.
+#[derive(Default)]
+struct RecordedStarts(std::sync::Mutex<Vec<Started>>);
+
+impl ro_server::channel_starter::InstanceStart for RecordedStarts {
+    fn start_instance(
+        &self,
+        id: ro_game::instance::InstanceId,
+        def: ro_game::instance::InstanceDef,
+        setup: ro_game::zone::world_actors::ZoneSetup,
+    ) -> Result<ro_game::instance::InstanceHandle, BootError> {
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        self.0.lock().unwrap().push((id, def, setup, rx));
+        Ok(ro_game::instance::InstanceHandle { id, tx })
+    }
+}
+
+/// The monsters channel `channel` of Dorion schedules at its start in the world `setup`, as the instance's
+/// spawn manager does before its first tick (`Instance::populate_zone_npcs`).
+fn monsters(
+    content: &Content,
+    channel: u16,
+    setup: &ro_game::zone::world_actors::ZoneSetup,
+) -> usize {
+    use rand::SeedableRng;
+    let config = ro_game::npc::NpcConfig {
+        max_per_instance: std::num::NonZeroU32::new(100).unwrap(),
+    };
+    let mut spawns =
+        ro_game::npc::SpawnManager::new(channel, false, setup.spawned_actor_ids, config);
+    let mut rng = rand::rngs::StdRng::seed_from_u64(7);
+    let at_once = spawns.populate(
+        common::DORION,
+        &setup.level_path,
+        content,
+        &mut rng,
+        std::time::Instant::now(),
+    );
+    assert!(at_once.is_empty(), "a field slot waits its first delay");
+    spawns.pending()
+}
+
+/// The development rows make Dorion (channels 1 and 2) the one pooled zone; the boot opens its first
+/// channel and every channel of the other zones, and leaves Dorion 2 to the load.
+#[test]
+fn the_boot_opens_only_the_first_channel_of_a_pooled_zone() {
+    use ro_game::world::ChannelNo;
+    use ro_server::channel_starter::boot_channels;
+    use ro_server::wiring::ChannelRows;
+    let content = content();
+    let rows = ChannelRows::new(
+        &dev_config(),
+        &network_of(&development_game_server()),
+        &content,
+    )
+    .unwrap();
+    let pools = rows.pools();
+    let dorion = |channels: &[u16]| -> Vec<ChannelNo> {
+        channels
+            .iter()
+            .map(|n| ChannelNo::new(*n).unwrap())
+            .collect()
+    };
+    assert_eq!(
+        pools.into_iter().collect::<Vec<_>>(),
+        [(common::DORION, dorion(&[1, 2]))]
+    );
+    let all = plans();
+    let opened: Vec<(i32, u16)> = boot_channels(all, &rows.pools())
+        .iter()
+        .map(|plan| (plan.def.zone.0, plan.def.channel))
+        .collect();
+    assert_eq!(
+        opened.len(),
+        25,
+        "every planned channel but one: {opened:?}"
+    );
+    assert!(opened.contains(&(common::DORION.0, 1)), "{opened:?}");
+    assert!(!opened.contains(&(common::DORION.0, 2)), "{opened:?}");
+    assert!(opened.contains(&(LUNASKAR.0, 1)), "{opened:?}");
+}
+
+/// A channel closed by load and needed again (`ro-game::channels` `load`
+/// `a_reopened_channel_is_started_anew`) is planned from its row as at the boot and started as a new
+/// instance with a new number, whose level has its monsters: the same as when it opened first.
+#[test]
+fn a_reopened_channel_has_its_monsters() {
+    use ro_game::instance::{ChannelStartError, ChannelStarter, InstanceId};
+    use ro_game::world::{ChannelKey, ChannelNo};
+    use ro_server::channel_starter::ServerChannels;
+    use ro_server::rooms::InstanceNumbers;
+    use ro_server::wiring::ChannelRows;
+    let content = Arc::new(content_with_monster());
+    let network = network_of(&development_game_server());
+    let cfg = dev_config();
+    let rows = ChannelRows::new(&cfg, &network, &content).unwrap();
+    let row = *network
+        .channels
+        .iter()
+        .find(|row| row.zone == common::DORION && row.channel == 2)
+        .unwrap();
+    let announced: std::net::SocketAddr = "192.0.2.7:7001".parse().unwrap();
+    let last = plans().iter().map(|plan| plan.id).max().unwrap();
+    assert_eq!(last, InstanceId(26));
+    let recorded = Arc::new(RecordedStarts::default());
+    let starter = ServerChannels::new(
+        Arc::clone(&recorded) as Arc<dyn ro_server::channel_starter::InstanceStart>,
+        Arc::clone(&content),
+        rows,
+        std::collections::HashMap::from([(row.endpoint, announced)]),
+        Arc::new(InstanceNumbers::after(last)),
+        Arc::new(std::sync::OnceLock::new()),
+    );
+    let second = ChannelKey::new(common::DORION, ChannelNo::new(2).unwrap());
+    // Opened, closed by load (its instance stopped by World), and opened again.
+    let first = starter.start(second).unwrap();
+    let again = starter.start(second).unwrap();
+    for (open, id) in [(&first, 27), (&again, 28)] {
+        assert_eq!(open.handle.id, InstanceId(id));
+        assert_eq!(open.entry.key, second);
+        assert_eq!(open.entry.wire_zone, ZoneId(7001));
+        assert_eq!(open.entry.name, "Dorion 2");
+        assert_eq!(open.endpoint, row.endpoint);
+        assert_eq!(open.address, Some(announced));
+        // The development `[[channel_capacity]]` of Dorion 2, not `world.instance_capacity` (500).
+        assert_eq!(open.capacity, Some(2));
+    }
+    let started = recorded.0.lock().unwrap();
+    assert_eq!(started.len(), 2);
+    for (id, def, setup, _) in started.iter() {
+        assert!([InstanceId(27), InstanceId(28)].contains(id));
+        assert_eq!(
+            (def.zone, def.channel, def.name.as_str()),
+            (common::DORION, 2, "Dorion 2")
+        );
+        assert_eq!(setup.channel, 2);
+        assert_eq!(setup.level_path, common::LEVEL_PATH);
+        assert_eq!(setup.spawned_actor_ids, cfg.instance.spawned_actor_ids);
+        // The level's one field slot: its monster is scheduled in the new instance as in the first.
+        assert_eq!(monsters(&content, def.channel, setup), 1);
+    }
+    // Vacuum guard: a level without a spawn point schedules none.
+    let bare = common::content();
+    let (_, def, setup, _) = &started[1];
+    assert_eq!(monsters(&bare, def.channel, setup), 0);
+    drop(started);
+    // A channel no row serves is never started: no port is made up (K116).
+    let third = ChannelKey::new(common::DORION, ChannelNo::new(3).unwrap());
+    assert_eq!(
+        starter.start(third).unwrap_err(),
+        ChannelStartError::NoRow(third)
+    );
+    assert_eq!(recorded.0.lock().unwrap().len(), 2);
+}
+
+/// K274 (3), G-P8-24: World opens a crashed channel again through the same starter, also in a zone with one
+/// row, which never opens or closes by load: the starter plans it from its row as the boot did, as a new
+/// instance with a new number.
+#[test]
+fn a_crashed_channel_of_a_single_channel_zone_is_started_as_at_the_boot() {
+    use ro_game::instance::{ChannelStarter, InstanceId};
+    use ro_game::world::{ChannelKey, ChannelNo};
+    use ro_server::channel_starter::ServerChannels;
+    use ro_server::rooms::InstanceNumbers;
+    use ro_server::wiring::ChannelRows;
+    let content = Arc::new(content());
+    let network = network_of(&development_game_server());
+    let rows = ChannelRows::new(&dev_config(), &network, &content).unwrap();
+    // Vacuum guard: Lunaskar is no pooled zone, the boot opened its one channel.
+    assert!(!rows.pools().contains_key(&LUNASKAR));
+    let boot = plans()
+        .into_iter()
+        .find(|plan| plan.def.zone == LUNASKAR && plan.def.channel == 1)
+        .unwrap();
+    let last = plans().iter().map(|plan| plan.id).max().unwrap();
+    let recorded = Arc::new(RecordedStarts::default());
+    let starter = ServerChannels::new(
+        Arc::clone(&recorded) as Arc<dyn ro_server::channel_starter::InstanceStart>,
+        Arc::clone(&content),
+        rows,
+        std::collections::HashMap::new(),
+        Arc::new(InstanceNumbers::after(last)),
+        Arc::new(std::sync::OnceLock::new()),
+    );
+    let key = ChannelKey::new(LUNASKAR, ChannelNo::FIRST);
+    let again = starter.start(key).unwrap();
+    assert_eq!(again.handle.id, InstanceId(last.0 + 1));
+    assert_ne!(again.handle.id, boot.id, "a new instance");
+    assert_eq!(
+        (again.entry.key, again.endpoint, again.capacity),
+        (key, boot.endpoint, Some(boot.capacity))
+    );
+    let started = recorded.0.lock().unwrap();
+    assert_eq!(started.len(), 1);
+    let (_, def, setup, _) = &started[0];
+    assert_eq!((def.zone, def.channel), (LUNASKAR, 1));
+    assert_eq!(setup.level_path, boot.setup.level_path);
 }

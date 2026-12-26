@@ -248,6 +248,7 @@ impl Harness {
         self.input(InstanceInput::Udp {
             character: self.character,
             link: LINK,
+            client_id: CLIENT_ID,
             datagram: Bytes::from(datagram),
         });
     }
@@ -646,8 +647,16 @@ async fn a_request_for_anything_but_a_level_npc_is_a_violation_without_answer() 
     h.request(&bad);
     assert!(h.inits_since(mark).is_empty(), "nothing is answered");
     // Every one is a violation: the first is logged, the others become one line with their number once the
-    // second is over (`ro_game::violation::ViolationRecorder`).
+    // period is over (`ro_game::violation::ViolationRecorder`, G-P8-34).
     h.clock.advance(std::time::Duration::from_secs(1));
+    h.tick();
+    let in_period = logs
+        .text()
+        .lines()
+        .filter(|line| line.contains("ServerGetNpcClinet names no NPC of the level"))
+        .count();
+    assert_eq!(in_period, 1, "a second later the period goes on");
+    h.clock.advance(ro_game::violation::REPEAT_INTERVAL);
     h.tick();
     let text = logs.text();
     let lines: Vec<&str> = text
@@ -806,6 +815,39 @@ async fn no_reference_to_an_unexported_guid() {
         );
     }
     assert!(h.inits_since(0).len() == 2);
+
+    // G-Q-47: the answer side on its own. Each `InitNpcClinet` names its NPC, whose path the client
+    // learned before the answer; and the same check against what the client knew at its first
+    // delivery, before any NPC was exported, is red, so it can catch an answer sent too early.
+    let pc_channel = h.pc_channel();
+    let mut answered = Vec::new();
+    for (i, d) in h.client.delivered.iter().enumerate() {
+        if d.channel != pc_channel {
+            continue;
+        }
+        for item in items(d, &udp::MMO_PLAYER_CONTROLLER_C) {
+            let Item::Rpc("InitNpcClinet", params) = item else {
+                continue;
+            };
+            let npc = decode::<pc::InitNpcClinetParams>(&params)
+                .npc
+                .expect("the answer names its NPC")
+                .net_guid;
+            assert!(
+                h.client.learned[..h.client.known_at[i]].contains(&npc),
+                "the answer names NetGUID {npc} before its export"
+            );
+            assert!(
+                !h.client.learned[..h.client.known_at[0]].contains(&npc),
+                "NetGUID {npc} was known before any NPC was exported"
+            );
+            answered.push(npc);
+        }
+    }
+    answered.sort_unstable();
+    let mut asked = vec![agatha.0, althea.0];
+    asked.sort_unstable();
+    assert_eq!(answered, asked);
 }
 
 // ------------------------------------------------------------------------------------------------

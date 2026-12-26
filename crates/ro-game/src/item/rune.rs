@@ -10,7 +10,8 @@
 //!
 //! **The rules** ([`plan_rune`]), in the order of the checks:
 //! - the item is a weapon, a shield, a piece of armour or a shoulder with reforgeable runes, of a class
-//!   that has a fee. Jewellery takes no rune (K216 (1)), nor does a tool or a costume;
+//!   that has a fee. Jewellery takes no rune (K216 (1), K324: refused by its kind, whatever its class),
+//!   nor does a tool or a costume;
 //! - neither is protected (K193 (1)), sealed or locked, the item is not `NOT_RUNEABLE`, the stone is not
 //!   rented and its time is not over. A stone of the test shop works on an item of the test shop only
 //!   (K59). The item gets the strictest binding of the two (K197 (2), [`super::binding`]);
@@ -18,10 +19,18 @@
 //!   upgrade step on ([`ro_content::rune::temporary_socket_step`]). A shoulder has four, locked at first;
 //! - a permanent rune is not of a higher quality than the item (K216 (2)), a temporary one of exactly the
 //!   same. A socket that holds a rune is cleared first, one whose rune has ended too (`guessed`).
+//! - C-11 (`docs/phase-9/re-c11-runeslot-socket-types.md`): a rune goes into an open socket only, of its
+//!   own nature (`RuinFlag`: permanent 0, temporary 1, reforgeable 2), and only when its `LimitedSlot` is
+//!   a hand the item is worn in (`Asked::accepts`, `guessed` beyond the RE answer). The one-hand and
+//!   shield Arcstones of the build are limited to the left hand, the two-hand ones to the right (K329).
 //!
 //! **The attempt** ([`RuneAttempt`]) is certain or rolled once ([`RuneAttempt::roll`]). A failed one uses up
-//! the stone and the fee and leaves the item as it was. Both outcomes are planned before the roll, so a
+//! the stone and the fee and leaves the item as it was. One that works always writes a bonus: the weights
+//! are relative (K324, [`pick_bonus`]). Both outcomes are planned before the roll, so a
 //! refusal never tells how it fell, and both hold the item's slot until the commit.
+//!
+//! **A timed rune that ends** ([`ended_rune`], P9-139) is refreshed to the matching `(Expirated)` record
+//! of its place's table (`docs/phase-9/re-r2-p9-139-expirated-runes.md`).
 //!
 //! **The transaction** is one Exchange: the fee, one piece of the stone and, when it worked, the item
 //! replaced by itself with the changed socket. The item gets a new serial as every item a service changes
@@ -41,7 +50,7 @@ use ro_protocol::enums::{
     RuneErrorCode,
 };
 use ro_protocol::tcp::{RuneSocketRequest, RuneSocketResultFailure, RuneSocketResultSuccess};
-use ro_util::Gold;
+use ro_util::{Gold, ItemId};
 
 use super::binding::{may_be_used_up, strictest};
 use super::planner::{Draft, check_gold, take_pieces};
@@ -196,12 +205,33 @@ fn state_of(rune: &RuneSlot) -> SocketState {
 /// What kind of item takes runes, and the table its permanent runes are rolled in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Shape {
-    /// Weapons, shields and armour with this many permanent sockets.
+    /// Weapons, shields and armour with this many permanent sockets, worn in `hands`.
     Gear {
         table: RuneBonusTable,
         sockets: usize,
+        hands: &'static [ERuinLimitedSlotType],
     },
     Shoulder,
+}
+
+/// The `LimitedSlot` values of the hands an item of `slot` is worn in (C-11,
+/// `docs/phase-9/re-c11-runeslot-socket-types.md`): a one-handed weapon for either hand both, a weapon
+/// of one hand only and a two-handed weapon its own hand (`docs/data/tables/item.md` §4), and no hand
+/// for an unpaired shape (armour). Jewellery, the other paired shape, takes no rune (K324).
+fn hands_of(slot: SlotKind) -> &'static [ERuinLimitedSlotType] {
+    match slot {
+        SlotKind::Weapon => &[
+            ERuinLimitedSlotType::LeftHand,
+            ERuinLimitedSlotType::RightHand,
+        ],
+        SlotKind::Slot(EquipmentType::WeaponRight) | SlotKind::RightTwoHanded => {
+            &[ERuinLimitedSlotType::RightHand]
+        }
+        SlotKind::Slot(EquipmentType::WeaponLeft) | SlotKind::LeftTwoHanded => {
+            &[ERuinLimitedSlotType::LeftHand]
+        }
+        _ => &[],
+    }
 }
 
 impl Shape {
@@ -210,6 +240,9 @@ impl Shape {
         let class = u8::try_from(def.item.kind)
             .ok()
             .and_then(|kind| EItemClass::try_from(kind).ok())?;
+        if is_jewellery(class) {
+            return None;
+        }
         if class == EItemClass::ItemClassReforgableItem {
             return Some(Self::Shoulder);
         }
@@ -237,7 +270,18 @@ impl Shape {
             SlotKind::RightTwoHanded | SlotKind::LeftTwoHanded => (RuneBonusTable::TwoHand, 2),
             _ => return None,
         };
-        Some(Self::Gear { table, sockets })
+        Some(Self::Gear {
+            table,
+            sockets,
+            hands: hands_of(slot),
+        })
+    }
+
+    /// Whether a rune limited to `limited` may be written on the item (C-11): an unlimited one on any
+    /// item, a limited one only on an item worn in that hand.
+    fn takes(self, limited: ERuinLimitedSlotType) -> bool {
+        limited == ERuinLimitedSlotType::None
+            || matches!(self, Self::Gear { hands, .. } if hands.contains(&limited))
     }
 
     /// The kind of the socket `rune`. The flag 2 is a shoulder's own, and on any other item a temporary
@@ -251,6 +295,18 @@ impl Shape {
             }
         }
     }
+}
+
+/// K324 (K216 (1)): a rune on jewellery is refused. The rings, earrings, necklaces and belts of the
+/// classes 1 to 3 stand in the client's fee table, so the kind decides, not the class.
+fn is_jewellery(class: EItemClass) -> bool {
+    matches!(
+        class,
+        EItemClass::ItemClassEarring
+            | EItemClass::ItemClassAmulet
+            | EItemClass::ItemClassRing
+            | EItemClass::ItemClassBelt
+    )
 }
 
 /// An empty socket of `kind`, as an opening, an unlocking and a clearing leave it: type `UNLOCK`, value 0
@@ -485,7 +541,8 @@ impl<'c> Asked<'_, 'c> {
                 let Shape::Gear { table, .. } = self.shape else {
                     return Err(Refusal::ItemNotSuitable);
                 };
-                self.pool(table, stone.item.0).map(Change::Write)
+                let pool = self.pool(table, stone.item.0)?;
+                self.accepts(&self.socket(), pool).map(Change::Write)
             }
             RuneStoneUse::WriteTemporary(tier) => {
                 self.fits(SocketKind::Temporary)?;
@@ -494,14 +551,15 @@ impl<'c> Asked<'_, 'c> {
                 }
                 self.may_write(SocketKind::Temporary)?;
                 let key = timed_rune_key(tier, stone.duration).ok_or(Refusal::NotAStone)?;
-                self.pool(self.timed_table()?, key).map(Change::Write)
+                let pool = self.pool(self.timed_table()?, key)?;
+                self.accepts(&self.socket(), pool).map(Change::Write)
             }
             RuneStoneUse::WriteShoulder => {
                 self.fits(SocketKind::Shoulder)?;
                 self.may_write(SocketKind::Shoulder)?;
                 let table = RuneBonusTable::SHOULDER.get(self.index).copied();
-                self.pool(table.ok_or(Refusal::NoSuchSocket)?, stone.item.0)
-                    .map(Change::Write)
+                let pool = self.pool(table.ok_or(Refusal::NoSuchSocket)?, stone.item.0)?;
+                self.accepts(&self.socket(), pool).map(Change::Write)
             }
             RuneStoneUse::RenewShoulder => {
                 self.fits(SocketKind::Shoulder)?;
@@ -514,9 +572,35 @@ impl<'c> Asked<'_, 'c> {
                 }
                 let [a, b, c, d] =
                     RuneBonusTable::SHOULDER.map(|table| self.pool(table, stone.item.0));
-                Ok(Change::Renew([a?, b?, c?, d?]))
+                let [a, b, c, d] = [a?, b?, c?, d?];
+                let [ra, rb, rc, rd] = *self.runes;
+                Ok(Change::Renew([
+                    self.accepts(&ra, a)?,
+                    self.accepts(&rb, b)?,
+                    self.accepts(&rc, c)?,
+                    self.accepts(&rd, d)?,
+                ]))
             }
         }
+    }
+
+    /// C-11 (`docs/phase-9/re-c11-runeslot-socket-types.md`): a rune is written into an open socket (the
+    /// caller's check) only when every bonus `pool` can write has the socket's nature, its `RuinFlag`
+    /// (permanent `None`, temporary `Expirated`, reforgeable `Reforgable`), and a `LimitedSlot` of a hand
+    /// the item is worn in ([`Shape::takes`]). Every pool of the build is of one flag and one
+    /// `LimitedSlot`, so the whole pool is checked before the roll and a refusal never tells how it fell.
+    fn accepts(
+        &self,
+        socket: &RuneSlot,
+        pool: &'c [RuneBonusRow],
+    ) -> Result<&'c [RuneBonusRow], RuneRefusal> {
+        if pool.iter().any(|row| row.flag != socket.flag) {
+            return Err(RuneRefusal::WrongStone);
+        }
+        if pool.iter().any(|row| !self.shape.takes(row.limited)) {
+            return Err(RuneRefusal::ItemNotSuitable);
+        }
+        Ok(pool)
     }
 
     /// A shoulder takes the shoulder's stones only, and nothing else takes them.
@@ -549,7 +633,7 @@ impl<'c> Asked<'_, 'c> {
                 let quality = self.def.gear.quality;
                 let (step, _) = upgrade_level(&self.def.item.name, quality);
                 let reached = temporary_socket_step(quality).is_some_and(|needed| step >= needed);
-                usize::from(table.timed().is_some() && reached)
+                usize::from(table.has_temporary_socket() && reached)
             }
             _ => 0,
         };
@@ -602,15 +686,26 @@ impl<'c> Asked<'_, 'c> {
     }
 }
 
+/// The bonus one draw of `stream` picks in `pool` (K324): the weights are relative, so a bonus comes with
+/// the chance of its weight over the sum of the pool's weights, drawn from 1 to that sum. The pool holds
+/// the bonuses the item may get, without those of `content.rune_excluded_bonus` and those of weight 0
+/// ([`RuneTable`]), so there is no draw without a bonus. `None` only for a pool without weight (no pool
+/// [`plan_rune`] accepts is one).
+pub fn pick_bonus<'p>(
+    pool: &'p [RuneBonusRow],
+    stream: &mut FRandomStream,
+) -> Option<&'p RuneBonusRow> {
+    let sum = weight_sum(pool).filter(|sum| *sum > 0)?;
+    row_of_draw(pool, stream.rand_range(1, sum))
+}
+
 /// The rune a draw of `pool` gives at `now`: a bonus by its share of the weights, then its value.
 fn rolled(
     pool: &[RuneBonusRow],
     stream: &mut FRandomStream,
     now: Timestamp,
 ) -> Result<RuneSlot, RuneRefusal> {
-    let sum = weight_sum(pool).filter(|sum| *sum > 0);
-    let drawn = stream.rand_range(1, sum.ok_or(RuneRefusal::Failed)?);
-    let row = row_of_draw(pool, drawn).ok_or(RuneRefusal::Failed)?;
+    let row = pick_bonus(pool, stream).ok_or(RuneRefusal::Failed)?;
     let expiration_time = match row.lifetime_minutes {
         0 => 0,
         minutes => i64::from(minutes)
@@ -628,6 +723,32 @@ fn rolled(
         flag: row.flag,
         expiration_time,
     })
+}
+
+/// The socket an ended timed rune of `item` is refreshed to (P9-139, decided by K329):
+/// the matching `(Expirated)` record of the table of the item's place ([`RuneBonusTable::timed`], every
+/// place has one). When that table holds the rune's bonus with its value (the weapons and the shield),
+/// the rune stays, marked ended: `Reforgable`, its type, value, limited slot and stamp kept, as Phase 4
+/// Task 27 has it ([`super::rune_expiry`]). When it does not (the armour tables of the build are empty
+/// records, and jewellery and tools take no rune), the record carries no bonus and the socket is left an
+/// empty temporary one (`UNLOCK`, 0), as an Arcstone Removal leaves it.
+pub fn ended_rune(content: &Content, item: ItemId, rune: &RuneSlot) -> RuneSlot {
+    let table = content
+        .items
+        .get(item)
+        .and_then(Shape::of)
+        .and_then(|shape| match shape {
+            Shape::Gear { table, .. } => table.timed(),
+            Shape::Shoulder => None,
+        });
+    if table.is_some_and(|table| content.runes.has_record(table, rune.kind, rune.value)) {
+        RuneSlot {
+            flag: ERuinFlagType::Reforgable,
+            ..*rune
+        }
+    } else {
+        empty_socket(SocketKind::Temporary)
+    }
 }
 
 impl RuneAttempt<'_> {

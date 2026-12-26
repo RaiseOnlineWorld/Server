@@ -190,7 +190,7 @@ function shopOrdersDraw() {
   if (shopTab === 'gifts') {
     head = ['#', T.title, T.recipient, T.note, T.date];
     rows = shopList.filter(function (o) { return o.gift && o.gift.sent; }).map(function (o) {
-      return '<tr><td><div class="product-name">' + shopImage(o) + '</div></td><td>' + o.name + '</td><td>' + o.gift.character + '</td><td><div class="gift-message">' + (o.gift.message || '') + '</div></td><td>' + shopTime(o.gift.given_at === null ? o.ordered_at : o.gift.given_at) + '</td></tr>';
+      return '<tr><td><div class="product-name">' + shopImage(o) + '</div></td><td>' + o.name + '</td><td>' + o.gift.character + '</td><td><div class="gift-message">' + (o.gift.message || '') + '</div>' + (o.refused ? '<div class="gift-note">' + T.refused + '</div>' : '') + '</td><td>' + shopTime(o.gift.given_at === null ? o.ordered_at : o.gift.given_at) + '</td></tr>';
     });
   } else if (shopTab === 'history') {
     head = [T.product, T.price, T.withdrawn, T.gift, T.date];
@@ -201,7 +201,7 @@ function shopOrdersDraw() {
     var all = '<div class="checkbox-item"><input type="checkbox" id="orders-all" data-list="orders" onchange="shopTickAll(this)"><label class="lbl" for="orders-all"></label></div>';
     head = [all, T.product, T.price, T.withdrawn, T.gift, T.date];
     rows = waiting.map(function (o) {
-      var give = o.giftable ? '<a href="javascript:;" class="btn-gift" title="' + T.give + '" onclick="shopOrderGift(' + o.order + ')">' + shopIcon('gift') + '</a>' : '-';
+      var give = o.giftable ? '<a href="javascript:;" class="btn-gift" title="' + T.give + '" onclick="shopOrderGift(' + o.order + ')">' + shopIcon('gift') + '</a>' : (o.refusable ? '<a href="javascript:;" class="btn-gift" title="' + T.refuse + '" onclick="shopRefuse(' + o.order + ')">' + T.refuse + '</a>' : '-');
       return '<tr><td>' + shopTickBox('orders', o.order) + '</td>' + shopOrderName(o) + '<td>' + shopPrice(o.price, o.icon) + '</td><td>-</td><td>' + give + '</td><td>' + shopTime(o.ordered_at) + '</td></tr>';
     });
   }
@@ -224,6 +224,10 @@ function shopOrderGift(order) {
   shown.innerHTML = o.name;
   shopGiftShow({action: 'orders/gift', body: {order: order}}, shown.textContent);
   if (shopWaiting().some(function (w) { return w.premium === order; })) { shopSay(T.gift_premium); }
+}
+function shopRefuse(order) {
+  if (shopSending) { return; }
+  shopPrompt(T.refuse, T.refuse_question, function () { shopAsk('gift/refuse', {order: order}, function () { shopOrders('waiting'); }); });
 }
 function shopGiftSend() {
   var name = document.getElementById('gift_name'), message = document.getElementById('gift_message'), gift = shopGift;

@@ -69,6 +69,9 @@ ro-uexport <command> --build <name> [--out <dir>] [--native-defaults <file>] [--
 | `all` | every file above |
 | `heightmap` | `<repo>/data/zones/<build>/<level>.rozh` and `manifest.json` (section 10); not part of `all` or `selftest` |
 | `navmesh` | `<repo>/data/navmesh/<build>/<level>.ronm` and `manifest.json` (section 11); not part of `all` or `selftest` |
+| `kismet` | `<out>/kismet.jsonl` and `kismet-report.json`: the Blueprint bytecode of the packages `--match` selects (section 12); not part of `all` or `selftest` |
+| `list` | `<out>/filelist.txt`: every path `--match` selects (section 12) |
+| `export` | `<out>/export.jsonl`: `{path, exports}` of the packages `--match` selects (section 12) |
 | `selftest` | two complete exports (`<out>/run-1`, `<out>/run-2`, each with its own mount); both must hold exactly the 11 files of `all` (section 4) with equal SHA-256; exit code 1 otherwise |
 
 Every command also writes `ro-uexport-report.json` (section 5). `--build` is the client build name (`2026-12-04`), `--out` defaults to `<repo>/tmp/uexport/<build>/` (`<build>-selftest/` for `selftest`; `tmp/` is git-ignored), `--native-defaults` to `tools/ro-uexport/native-defaults.json`, `--enum-names` to `tools/ro-uexport/enum-names.json` (section 9). Run from inside the repository (the default paths are found from the working directory). A complete export writes about 270 MB (`level-actors.jsonl` alone about 160 MB) and takes about 18 minutes on the development machine (pinning about 1 minute, the 65 levels most of the rest); `selftest` needs twice the space and time. Exit code 0 = success; 1 = export error (the message names the path, export or property), I/O error (for example a full disk) or any other failure; 2 = usage (unknown command or option, missing option value, missing or invalid `--build`), checked before the configuration is read. The report is deleted when a run starts and written last (to a temporary file, then renamed), so a report exists only for a run that finished; a failed run leaves no report. Packages are restored from nuget.org only (`tools/ro-uexport/NuGet.config`).
@@ -360,3 +363,43 @@ Checked with a second reader written for it: checksums, every polygon convex, ev
 the official recording of 2026-12-22 stand on a polygon (481 in Dorion, 74 in Protean Kingdom New).
 
 All 34 files are in git (user, 2026-12-23), the largest 8.4 MB. The four nation maps that are no longer played make up 14.3 MB of them.
+
+## 12. Research exports: `kismet`, `list`, `export` (Phase 8, the end-to-end pipeline port)
+
+Ports of the prototype's `cue4parse-export` modes (`riseonlinepoc/docs/END-TO-END-PIPELINE-HANDOFF.md` stages 1 and 4), for reverse engineering. They read through the pinned provider (section 6), so every path gives one record, read from the copy of its highest patch tier: no "keep the last record per path" step for the reader, unlike the prototype's output. Nothing of these files enters a snapshot.
+
+```
+ro-uexport kismet --build <name> --match <regex> [--out <dir>] [--enum-names <file>] [--on-error stop|record]
+ro-uexport list   --build <name> --match <regex> [--out <dir>] [--enum-names <file>]
+ro-uexport export --build <name> --match <regex> [--out <dir>] [--enum-names <file>]
+```
+
+- `--match` is a .NET regular expression over the virtual path (`RiseOnline/Content/MMO/...`), case-insensitive as the prototype's; an invalid or empty one is a usage error (exit code 2). `kismet` and `export` take the `.uasset` and `.umap` paths it matches, `list` every path.
+- `--out` defaults to `<repo>/tmp/match/<build>/` (git-ignored). The configuration is that of section 2.
+
+### 12a. `kismet`: Blueprint bytecode
+
+CUE4Parse reads a function's Kismet bytecode only when the provider's `ReadScriptData` is on (off by default); the command switches it on. For every export of a selected package that is a `UStruct` with a non-empty `ScriptBytecode` (a Blueprint function, the event graph `ExecuteUbergraph_<Class>` included), one line:
+
+```
+{"path": "RiseOnline/Content/.../ClanSubSystem.uasset", "func": "NewFunction", "outer": "ClanSubSystem_C",
+ "offsets": [0, 13, ...], "bytecode": [{"Token": "EX_Let", ...}, ...]}
+```
+
+- `bytecode`: the top-level statements as CUE4Parse's own `KismetExpressionConverter` writes them: `Token` is the `EX_*` name, then the members of the expression (`Function` and `Parameters` of a call, `ObjectExpression` and `ContextExpression` of an `EX_Context`, `Variable`, `Value` of a constant, `CodeOffset` of a jump ...).
+- `offsets`: the `StatementIndex` of each top-level statement (its byte offset in the script), parallel to `bytecode`. A jump's `CodeOffset` is such an offset, so a `JumpIfNot` or a switch case maps to the statement it reaches. (The prototype looked `StatementIndex` up as a property; it is a field, so its `offsets` were all `null`.)
+- `outer` is left out when the function has none. Unlike the prototype, no `$type` names are written: `Token` names the expression, and the `$type` strings carry assembly versions.
+- A package that fails to load stops the run (exit code 1), as everywhere in this tool. With `--on-error record` it is listed in the report under `failures` (`path`, `func` when a single function failed, the message with the key removed) and the run goes on; the exit code is then 1 when anything failed, so a script cannot take an incomplete file for a complete one.
+- `kismet-report.json` (written last, deterministic): `tool`, `command`, `build`, `cue4parse`, `usmapSha256`, `match`, `packagesMatched`, `packagesWithBytecode`, `functions`, `file` (rows, bytes, sha256) and `failures`.
+
+What the bytecode answers and what it does not: Blueprint logic (UMG widgets, event graphs, the Socket.IO emits of the clan and party sockets, switch tables of result codes) is there; the native C++ (`MMO_Native_Player`, the combat formulas) is not. Read a `SwitchValue` or `JumpIfNot` case through its offset, not its position in the list. The Socket.IO events are read out of this file by `tools/ro-uexport/socketio_emits.py` (`docs/tools/socketio-emits.md`).
+
+Example: `ro-uexport kismet --build 2026-12-17 --match "Blueprints/(Clan|UserInterface/Emre/ItemRecoverModule)/"`.
+
+### 12b. `list` and `export`
+
+`list` writes the matched paths, one per line (LF, ordinal order): the full pak index, where a local unpacked copy is partial. `tools/ro-uexport/zendecode.py` takes it to name the packages retoc did not give (`docs/tools/zendecode.md`). `export` writes `{path, exports}` per matched package as in section 4a; a failing package stops the run.
+
+### 12c. Tests
+
+`tests/RoUexport.Tests/KismetTests.cs` (scope `uexport`, no client): the selection and its order, invalid patterns and `--on-error` values, the key order of a bytecode line, the report keys, the file list text. The bytecode itself is CUE4Parse's: it is checked by running the command on the client (the clan socket events of `docs/phase-9/re-u8-u12-u14-clan-party-socketio.md` must come out of `ClanSubSystem`).

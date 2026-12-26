@@ -50,6 +50,7 @@ pub fn validate(c: &Catalog) -> Vec<ValidationError> {
         checker.record("fact", &f.key, &f.meta, false, &[]);
     }
     checker.findings.extend(crate::matrix::findings(c));
+    checker.findings.extend(crate::refusal::findings(c));
     checker.findings
 }
 
@@ -101,9 +102,11 @@ enum TyState {
     Unknown(String),
 }
 
-/// The user decisions that may lift the Phase 1 open points of a record (`decision` key). K85:
-/// the 18 structs of G-P1-03, `CharacterAnimals.ItemFlag`, `Client_ReceiveSystemMessage`, the
-/// `NMT_Login` options. Add a decision here only after the decision log says it lifts items.
+/// The user decisions that may lift the Phase 1 open points of a record (`decision` key). K85
+/// annotates the 18 structs of G-P1-03 (`CharacterAnimals.ItemFlag`, G-P1-05, is one of them) and
+/// `Client_ReceiveSystemMessage` (G-P1-07); its fourth item, the `NMT_Login` URL options (G-P1-09),
+/// needs none: the options are inside the one `URL` parameter of `NMT_Login`, which has its
+/// meaning. Add a decision here only after the decision log says it lifts items.
 pub const LIFTING_DECISIONS: [&str; 1] = ["K85"];
 
 /// What is wrong with the `decision` of a record, if anything: it must look like `K85` and come

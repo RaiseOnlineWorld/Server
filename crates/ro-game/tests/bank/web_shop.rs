@@ -462,6 +462,24 @@ fn send_piece(
     }
 }
 
+/// The send of `order` with the text `hash` the page wrote, signed for the player's account and session.
+fn signed(b: &Bank, order: i64, hash: &str) -> pc::ServerSendWebShopParams {
+    let player = b.player();
+    let secret = key()
+        .secret_of(
+            order,
+            hash,
+            player.account,
+            player.session.session_key.as_str(),
+        )
+        .unwrap();
+    pc::ServerSendWebShopParams {
+        id: Some(i32::try_from(order).unwrap()),
+        web_shop: Some(FString::new(hash)),
+        crc_web_shop: Some(FString::new(&secret)),
+    }
+}
+
 fn controller_rpc<R: Rpc>(b: &mut Bank, rpc: &R) {
     let channel = b.h.pc_channel();
     let bunch =
@@ -520,6 +538,154 @@ async fn a_sent_order_is_delivered_after_its_commit_and_marks_the_order() {
         potions.expires_at,
         Some(b.now() + jiff::SignedDuration::from_hours(720))
     );
+}
+
+/// Phase 8 Task 12 (G-P4-182): the send gives what the order was sold with, not what the product gives
+/// now, and the client cannot change that text.
+#[tokio::test]
+async fn an_order_gives_what_was_sold() {
+    let mut b = at_the_bank().await;
+    let player = b.player();
+    let sold = format!("{POTIONS};i{},2,-,-,0,111", POTION.0);
+    let secret = key()
+        .secret_of(
+            ORDER,
+            &sold,
+            player.account,
+            player.session.session_key.as_str(),
+        )
+        .unwrap();
+    let rpc = |hash: &str| pc::ServerSendWebShopParams {
+        id: Some(i32::try_from(ORDER).unwrap()),
+        web_shop: Some(FString::new(hash)),
+        crc_web_shop: Some(FString::new(&secret)),
+    };
+    for forged in [
+        format!("{POTIONS};i{},200,-,-,0,111", POTION.0),
+        format!("{POTIONS};i{},2,-,-,168,011", POTION.0),
+        POTIONS.to_string(),
+    ] {
+        controller_rpc(&mut b, &rpc(&forged));
+        b.no_job();
+    }
+    assert_eq!(b.violations("unexpected_message"), 3.0);
+    controller_rpc(&mut b, &rpc(&sold));
+    b.answer(Ok(()));
+    let state = b.state();
+    assert_eq!(state.len(), 1);
+    assert_eq!(
+        (state[0].3, state[0].4),
+        (POTION.0, 2),
+        "the product gives 5"
+    );
+    let potions = b.player().inventory.get(inv(0)).unwrap();
+    assert_eq!(potions.expires_at, None, "the product's would end");
+}
+
+/// Phase 8 Task 12 (G-P4-182, Phase 4 review m-4): a free piece whose item has left the premium since the purchase
+/// is delivered from the line its order keeps, with the binding and limits that line was sold with (K374 (2)), and
+/// gives no premium. The same order without lines is looked up in the product as it is now, finds no such piece and
+/// waits; it is no forgery.
+#[tokio::test]
+async fn a_waiting_free_piece_is_delivered_after_its_item_left_the_premium() {
+    let mut b = at_the_bank().await;
+    // Vacuum guard: the premium still has free pieces, and arrows are not among them any more.
+    let premium = b
+        .content
+        .cash_shop
+        .get(CashShopProductId(XP_PREMIUM))
+        .unwrap();
+    assert!(!premium.items.is_empty());
+    assert!(
+        premium.items.iter().all(|row| row.item != ARROW),
+        "{premium:?}"
+    );
+    let plain = signed(&b, ORDER, &format!("{XP_PREMIUM}/{}", ARROW.0));
+    controller_rpc(&mut b, &plain);
+    b.no_job();
+    assert!(b.state().is_empty());
+    assert_eq!(b.violations("unexpected_message"), 0.0);
+    // Sold bound for a week and never traded: flag 10 until the week has passed.
+    let end = i32::try_from(b.now().as_second() + i64::from(PIECE_BOUND_HOURS) * 3600).unwrap();
+    let kept = signed(
+        &b,
+        ORDER,
+        &format!(
+            "{XP_PREMIUM}/{0};i{0},3,-,-,{PIECE_BOUND_HOURS},011",
+            ARROW.0
+        ),
+    );
+    controller_rpc(&mut b, &kept);
+    let record = b.answer(Ok(()));
+    let delivery = delivery_of(&record);
+    assert_eq!((delivery.order, delivery.reward), (ORDER, Some(ARROW.0)));
+    assert!(delivery.premiums.is_none());
+    let state = b.state();
+    assert_eq!(state.len(), 1, "{state:?}");
+    assert_eq!((state[0].3, state[0].4), (ARROW.0, 3));
+    assert_eq!(
+        binding(&b),
+        bound_form(ItemFlag::ItemFlagNotTrademerchant, end)
+    );
+    assert!(b.player().premiums.entries().is_empty());
+    assert_eq!(b.violations("unexpected_message"), 0.0);
+}
+
+/// K374 (2): an order is delivered with the binding and limits it was sold with, not with what its product's row
+/// says at the delivery. Potions sold open from a product that binds them now are delivered free; potions sold
+/// bound and never traded from a product that is open now are delivered so.
+#[tokio::test]
+async fn a_changed_product_still_delivers_by_the_orders_own_rules() {
+    let end =
+        |b: &Bank| i32::try_from(b.now().as_second() + i64::from(BOUND_HOURS) * 3600).unwrap();
+    for (product, rules, sold_bound) in [
+        (BOUND_POTIONS, "0,111".to_owned(), false),
+        (POTIONS, format!("{BOUND_HOURS},011"), true),
+    ] {
+        let mut b = at_the_bank().await;
+        // Vacuum guard: the product's row now differs from what the order was sold with.
+        let row = b
+            .content
+            .cash_shop
+            .get(CashShopProductId(product))
+            .unwrap()
+            .items[0];
+        assert_eq!(
+            (row.bound_hours, row.is_tradable),
+            if sold_bound {
+                (0, true)
+            } else {
+                (BOUND_HOURS, true)
+            },
+            "{product}"
+        );
+        let hash = format!("{product};i{},5,-,-,{rules}", POTION.0);
+        let rpc = signed(&b, ORDER, &hash);
+        controller_rpc(&mut b, &rpc);
+        let record = b.answer(Ok(()));
+        let [ro_db::ItemOpRecord::Create { item, .. }] = record.ops.as_slice() else {
+            panic!("{:?}", record.ops);
+        };
+        let expected = if sold_bound {
+            bound_form(ItemFlag::ItemFlagNotTrademerchant, end(&b))
+        } else {
+            [(0, 0); 2]
+        };
+        assert_eq!(
+            (i32::from(item.item_flag), item.remaining_rental_time),
+            (i32::from(expected[0].0), expected[0].1),
+            "{product}"
+        );
+        assert_eq!(binding(&b), expected, "{product}");
+        let held = b.player().inventory.get(inv(0)).unwrap();
+        assert_eq!(
+            ro_game::trade::may_not_be_traded(held),
+            sold_bound.then_some(ro_game::trade::Refusal::Flag(
+                ItemFlag::ItemFlagNotTrademerchant
+            )),
+            "{product}"
+        );
+    }
 }
 
 #[tokio::test]
@@ -640,6 +806,9 @@ const ELITE_PREMIUM: i32 = 285;
 const AP_PREMIUM: i32 = 506;
 const AP_POTIONS: i32 = 510;
 const COIN_POTION: i32 = 511;
+/// The same two products, of a limited stock (P9-324).
+const AP_STOCK: i32 = 512;
+const COIN_STOCK: i32 = 513;
 /// `EPremiumType`: 1 Elite, 4 XP.
 const ELITE: u8 = 1;
 const XP: u8 = 4;
@@ -703,6 +872,22 @@ pub fn coin_product() -> CashShopProduct {
     let mut p = product(COIN_POTION, POTION, 1, CashShopLimits::default());
     p.currency = CashShopCurrency::Coin;
     p.price = COIN_PRICE;
+    p
+}
+
+/// [`ap_product`] with one piece left in memory's copy of the stock (P9-324).
+pub fn ap_stock_product() -> CashShopProduct {
+    let mut p = ap_product();
+    p.id = CashShopProductId(AP_STOCK);
+    p.stock = Some(1);
+    p
+}
+
+/// [`coin_product`] with one piece left in memory's copy of the stock (P9-324).
+pub fn coin_stock_product() -> CashShopProduct {
+    let mut p = coin_product();
+    p.id = CashShopProductId(COIN_STOCK);
+    p.stock = Some(1);
     p
 }
 
@@ -987,6 +1172,57 @@ async fn gold_pays_a_coin_product_and_a_refused_commit_pays_nothing() {
         third.try_recv().unwrap(),
         ShopPurchaseReply::Refused(PurchaseRefusal::Gold)
     );
+}
+
+/// P9-324 (audit A-12): memory holds the stock as it was loaded, so only the database sees the last
+/// piece go. Its refusal of the commit is answered "sold out", not "not written", for Action Points
+/// and gold alike, and nothing is paid.
+#[tokio::test]
+async fn a_purchase_the_database_finds_sold_out_is_answered_sold_out_and_pays_nothing() {
+    use ro_game::cash_shop::{PurchaseRefusal, ShopPurchaseReply};
+    let mut b = at_the_bank().await;
+    b.player_mut().action_points = 400;
+    let mark = b.mark();
+    let mut points = buy(&mut b, AP_STOCK);
+    let record = b.answer(Err(ItemTxnFailure::SoldOut));
+    // Vacuum guard: the purchase reached the database as one of a limited stock, paid in points.
+    let asked = purchase_of(&record);
+    assert_eq!(
+        (
+            asked.product,
+            asked.limited_stock,
+            asked.action_points.map(|d| d.get())
+        ),
+        (AP_STOCK, true, Some(-AP_PRICE))
+    );
+    assert_eq!(
+        points.try_recv().unwrap(),
+        ShopPurchaseReply::Refused(PurchaseRefusal::SoldOut)
+    );
+    assert_eq!(b.player().action_points, 400, "no point paid");
+    assert!(
+        b.calls::<pawn::SendClientActionPointsChangeParams>(mark)
+            .is_empty(),
+        "no new points told"
+    );
+    // 100 gold in the hands (`set_items`).
+    let mut gold = buy(&mut b, COIN_STOCK);
+    let record = b.answer(Err(ItemTxnFailure::SoldOut));
+    let asked = purchase_of(&record);
+    assert_eq!(
+        (
+            asked.product,
+            asked.limited_stock,
+            record.gold.map(|g| g.delta.get())
+        ),
+        (COIN_STOCK, true, Some(-COIN_PRICE))
+    );
+    assert_eq!(
+        gold.try_recv().unwrap(),
+        ShopPurchaseReply::Refused(PurchaseRefusal::SoldOut)
+    );
+    assert_eq!(b.player().gold, Gold(100), "no gold paid");
+    b.no_job();
 }
 
 #[tokio::test]

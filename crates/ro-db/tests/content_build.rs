@@ -25,6 +25,8 @@ async fn content_build_fails_on_an_unmigrated_database() {
 }
 
 const BUILD: &str = "2026-12-04";
+/// The stamp of the snapshot and mapping the server was built with.
+const SOURCE: &str = "stamp-a";
 
 /// Records an import of every table from `BUILD`.
 async fn import_everything(pool: &PgPool) {
@@ -34,12 +36,18 @@ async fn import_everything(pool: &PgPool) {
 }
 
 async fn record(pool: &PgPool, table: &str, build: &str) {
+    record_from(pool, table, build, SOURCE).await;
+}
+
+async fn record_from(pool: &PgPool, table: &str, build: &str, source: &str) {
     sqlx::query(
-        "INSERT INTO content.import_meta VALUES ($1, $2, 1, 'x', now()) \
-         ON CONFLICT (table_name) DO UPDATE SET client_build = EXCLUDED.client_build",
+        "INSERT INTO content.import_meta VALUES ($1, $2, 1, $3, now()) \
+         ON CONFLICT (table_name) DO UPDATE SET client_build = EXCLUDED.client_build, \
+             source_sha256 = EXCLUDED.source_sha256",
     )
     .bind(table)
     .bind(build)
+    .bind(source)
     .execute(pool)
     .await
     .unwrap();
@@ -50,19 +58,81 @@ async fn a_table_without_an_import_of_the_build_is_stale() {
     let db = TestDb::tx().await;
     assert!(IMPORTED_TABLES.len() > 100, "vacuum guard");
     assert_eq!(
-        stale_imports(db.pool(), BUILD).await.unwrap(),
+        stale_imports(db.pool(), BUILD, SOURCE).await.unwrap(),
         IMPORTED_TABLES,
         "nothing was imported"
     );
     import_everything(db.pool()).await;
-    assert!(stale_imports(db.pool(), BUILD).await.unwrap().is_empty());
+    assert!(
+        stale_imports(db.pool(), BUILD, SOURCE)
+            .await
+            .unwrap()
+            .is_empty()
+    );
     record(db.pool(), "content.map_anvil", "2026-01-01").await;
     record(db.pool(), "content.unknown", BUILD).await;
     assert_eq!(
-        stale_imports(db.pool(), BUILD).await.unwrap(),
+        stale_imports(db.pool(), BUILD, SOURCE).await.unwrap(),
         ["content.map_anvil"],
         "an import of another build does not count"
     );
+}
+
+/// Data review N-2: a corrected snapshot or mapping of the SAME client build asks for a new import of
+/// exactly the tables that were not imported from it yet (`ro-import import --only` does one).
+#[tokio::test]
+async fn a_corrected_snapshot_of_the_same_build_is_refused() {
+    let db = TestDb::tx().await;
+    import_everything(db.pool()).await;
+    assert_eq!(
+        stale_imports(db.pool(), BUILD, "stamp-b").await.unwrap(),
+        IMPORTED_TABLES,
+        "nothing was imported from the corrected files"
+    );
+    record_from(db.pool(), "content.map_anvil", BUILD, "stamp-b").await;
+    assert_eq!(
+        stale_imports(db.pool(), BUILD, SOURCE).await.unwrap(),
+        ["content.map_anvil"]
+    );
+    let left = stale_imports(db.pool(), BUILD, "stamp-b").await.unwrap();
+    assert_eq!(left.len(), IMPORTED_TABLES.len() - 1);
+    assert!(!left.contains(&"content.map_anvil"));
+}
+
+/// The stamp changes with every byte of the manifest and of a mapping, with a mapping's name and with
+/// a new mapping, and not with files the import does not read.
+#[test]
+fn the_stamp_covers_the_manifest_and_every_mapping() {
+    use ro_db::content_stamp::content_stamp;
+    let dir = std::env::temp_dir().join(format!("ro-content-stamp-{}", std::process::id()));
+    let mapping = dir.join("mapping");
+    std::fs::create_dir_all(&mapping).unwrap();
+    let manifest = dir.join("manifest.toml");
+    let write = |path: &std::path::Path, text: &str| std::fs::write(path, text).unwrap();
+    write(&manifest, "a = 1\n");
+    write(&mapping.join("item.toml"), "x");
+    let stamp = || content_stamp(&manifest, &mapping).unwrap();
+    let first = stamp();
+    assert_eq!(first.len(), 64);
+    assert_eq!(stamp(), first, "the same files, the same stamp");
+    write(&mapping.join("_format.md"), "text");
+    write(&mapping.join("_draft.toml"), "text");
+    assert_eq!(stamp(), first, "not a mapping");
+    let mut seen = vec![first];
+    let mut changed = |what: &str| {
+        let now = stamp();
+        assert!(!seen.contains(&now), "{what}");
+        seen.push(now);
+    };
+    write(&manifest, "a = 2\n");
+    changed("the manifest");
+    write(&mapping.join("item.toml"), "y");
+    changed("a mapping");
+    write(&mapping.join("magic.toml"), "");
+    changed("a new mapping");
+    std::fs::rename(mapping.join("magic.toml"), mapping.join("map.toml")).unwrap();
+    changed("a renamed mapping");
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// content/0101 on a server that was imported before Phase 4's tables came: exactly the tables whose
@@ -78,7 +148,7 @@ async fn the_phase_4_tables_ask_for_a_new_import() {
     .await
     .unwrap();
     assert_eq!(
-        stale_imports(db.pool(), BUILD).await.unwrap(),
+        stale_imports(db.pool(), BUILD, SOURCE).await.unwrap(),
         [
             "content.costume_rune",
             "content.crafting_recipe_reward",
@@ -94,5 +164,10 @@ async fn the_phase_4_tables_ask_for_a_new_import() {
         ]
     );
     import_everything(db.pool()).await;
-    assert!(stale_imports(db.pool(), BUILD).await.unwrap().is_empty());
+    assert!(
+        stale_imports(db.pool(), BUILD, SOURCE)
+            .await
+            .unwrap()
+            .is_empty()
+    );
 }

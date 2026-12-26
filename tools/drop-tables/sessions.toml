@@ -1,0 +1,11 @@
+# Hand-kept facts of recordings whose traffic does not show them (drop_stats.py). The traffic wins:
+# a row is used only for a session whose login record was not recorded.
+#
+# start         local start of the zone session as sessions.csv prints it
+# premium_type  content.premium_type: 0 none, 3 Farm, 4 XP (+500 % exp to level 30, +80 % gold, +20 % items)
+# source        who said it
+#
+# [[session]]
+# start = "2026-12-22 20:11"
+# premium_type = 4
+# source = "user; also in the login record of that session"

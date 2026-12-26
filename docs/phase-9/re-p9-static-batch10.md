@@ -35,7 +35,10 @@ timer logic is the server's (K6 verified earlier; K1–K5 = server-spawned).
 - **`TicketSystemGame`** (`UserInterface/WebShop/TicketSystemGame`) is a **different feature: the
   clan-tickets socket** — it emits the clan websocket **`clan-tickets`** event (`open`/detail/reply via
   `FuncEmit_TicketDetail`, `RefleshTicketInfo`, `TicketInitList`, `InitClanTicket`), i.e. the guild
-  ticket system (7-26 `re-daily.md`), not general player support.
+  ticket system (7-26 `re-daily.md`), not general player support. **Corrected 2026-12-26
+  (`docs/phase-8/re-clan-tickets.md`):** its bytecode lists the account's tickets, shows one and replies to
+  it (hint text "add precise and accurate informations about players and incidents"); it opens none. It is
+  the game's own window of the support tickets, served from the same store as the web window.
 - **`Client_UpdateClientTicketCount(NewTicketCount)`** is a server→client count push on the social
   component; neither ticket widget's graph reads it directly (it drives a ticket-count badge, a
   player-facing unread/available-ticket counter — not GM-only, since the player owns the web ticket +

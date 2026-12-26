@@ -99,6 +99,25 @@ pub(super) fn socketio(m: &Model<'_>) -> String {
                 cell(p.ignored_reason.as_deref()),
                 status,
             ]));
+            // The keys of an object, named under it.
+            for f in &p.fields {
+                let place = format!("params/{}/fields/{}", p.name, f.name);
+                let (status, _) = field_status(&e.meta, f.status.or(p.status), &place);
+                let presence = match (f.optional, f.nullable) {
+                    (true, _) => "optional",
+                    (_, true) => "nullable",
+                    _ => "required",
+                };
+                out.push_str(&row(&[
+                    escape(&format!("{}.{}", p.name, f.name)),
+                    escape(&format!("{}.{}", p.json_name, f.json_name)),
+                    escape(&f.ty.to_string()),
+                    presence.to_owned(),
+                    escape(&f.meaning),
+                    cell(f.ignored_reason.as_deref()),
+                    status,
+                ]));
+            }
             for v in &p.values {
                 let _ = writeln!(
                     out,

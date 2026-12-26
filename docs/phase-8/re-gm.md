@@ -66,7 +66,7 @@ Enumerated by scanning the `WBP_RAP_*` GameRAP page name tables for the `Server_
 | `Server_SetItemDataOnServer` | `NewItemTable:struct ITEMTABLE` | write an item row (live item-DB edit) |
 | `Server_GetSetItemDataOnServer` / `Server_SetSetItemDataOnServer` | (set-item row) | read/write a set-item row |
 | `Server_GetItemDropInfoOnServer` | `sIndex:i32` | read a monster's drop table |
-| `Server_SetItemDropInfoOnServer` | `sIndex:i32, iItem:[]i32, sPercent:[]…, RuinType:[]…` | write a drop table (item ids + percents + rune types) |
+| `Server_SetItemDropInfoOnServer` | `sIndex:i32, iItem:[]i32, sPercent:[]i32, RuinType:[]i32` (element types: `docs/phase-4/re-live-batch2-20261223.md` B11) | write a drop table (item ids + percents + rune types) |
 | `Server_UpdateMagicTrigger` | `pMagicTrigger:struct MAGIC_TRIGGER` | edit a magic trigger row |
 | `Server_UpdateSkillMain` | `pSkillInfo:struct MAGIC_TABLE` | edit the main skill/magic row |
 | `Server_UpdateSkillType1`…`Type9`, `Type18` | (per-type skill struct) | the per-magic-type skill editors (type 1–9 + 18 summon); same RPCs the live client uses for type-6 transform etc. |

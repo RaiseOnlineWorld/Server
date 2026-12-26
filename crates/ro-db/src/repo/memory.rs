@@ -208,6 +208,19 @@ impl MemAccountRepo {
     }
 }
 
+impl MemAccountRepo {
+    /// Closes an account (an operator does this by SQL). `false` for an unknown account.
+    pub fn close(&self, id: AccountId) -> bool {
+        match locked(&self.state).rows.iter_mut().find(|r| r.id == id) {
+            Some(row) => {
+                row.status = "closed".to_owned();
+                true
+            }
+            None => false,
+        }
+    }
+}
+
 impl crate::repo::AccountAuthority for MemAccountRepo {
     fn set_authority(
         &self,
@@ -223,6 +236,24 @@ impl crate::repo::AccountAuthority for MemAccountRepo {
                 row.id
             });
         async move { Ok(found) }
+    }
+}
+
+impl crate::repo::GmAuthority for MemAccountRepo {
+    fn change_authority(
+        &self,
+        change: crate::repo::AuthorityChange,
+    ) -> impl Future<Output = Result<Result<i32, crate::repo::AuthorityRefusal>, DbError>> + Send
+    {
+        let mut state = locked(&self.state);
+        let of = |id: AccountId| state.rows.iter().find(|r| r.id == id).map(|r| r.authority);
+        let judged = crate::repo::authority::judge(&change, of(change.actor), of(change.target));
+        if judged.is_ok()
+            && let Some(row) = state.rows.iter_mut().find(|r| r.id == change.target)
+        {
+            row.authority = change.authority;
+        }
+        async move { Ok(judged) }
     }
 }
 
@@ -360,7 +391,8 @@ struct Characters {
     >,
     /// The earliest next spin of the quest wheel of each character that spun it (Phase 5 Task 14).
     wheel_spins: HashMap<CharacterId, jiff::Timestamp>,
-    /// The economy log rows the item transactions wrote, oldest first.
+    /// The economy log rows the item transactions and the creations (a gift, P9-306) wrote, oldest
+    /// first.
     economy_log: Vec<EconomyLogRow>,
     /// The stored world route of a character and the zone it was drawn for (K123).
     routes: Vec<(CharacterId, String, i32)>,
@@ -368,6 +400,9 @@ struct Characters {
     faults: VecDeque<TxnFault>,
     /// The web shop orders the tests placed (Phase 4 Task 28).
     shop_orders: Vec<MemShopOrder>,
+    /// The kept items of every character, in the order they were kept (K319): the row's id is its place
+    /// in the list, from 1.
+    pub(super) recoverable: Vec<(CharacterId, super::recoverable_item::RecoverableItem)>,
     /// The claims and the waiting lines of rewards (Phase 7 Task 7, `rewards.rs`).
     rewards: rewards::MemRewards,
 }
@@ -833,6 +868,10 @@ impl CharacterRepo for MemCharacterRepo {
                 .map(|item| stored_item(item, row.created_at))
                 .collect::<Result<Vec<_>, DbError>>()?;
             state.rows.push((row.clone(), false));
+            // The gift's log rows (P9-306), as the Postgres repository writes them.
+            for entry in &new.start.gift_log() {
+                items::push_log_row(&mut state.economy_log, row.id, row.created_at, None, entry);
+            }
             state
                 .grants
                 .push((row.id, new.start.items.clone(), new.start.shortcuts.clone()));
@@ -963,6 +1002,8 @@ impl CharacterRepo for MemCharacterRepo {
             Some((row, _)) => {
                 row.zone_id = s.zone_id;
                 row.channel = s.channel;
+                row.hides_equipment_info =
+                    s.hides_equipment_info.unwrap_or(row.hides_equipment_info);
                 row.position = s.position.as_ivec3();
                 row.rotation_yaw = s.rotation_yaw;
                 row.level = s.level;
@@ -1251,5 +1292,6 @@ fn row_from_new(
         game_total_seconds: 0,
         logged_out_at: None,
         created_at,
+        hides_equipment_info: false,
     }
 }

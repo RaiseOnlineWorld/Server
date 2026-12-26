@@ -9,11 +9,11 @@
 //! - Whisper (6): the player whose `PlayerId` (the character id of its s2c `chatMessage` lines) is
 //!   `RMP` (peer verdict 2026-12-11: `RMP` is the recipient's numeric player id,
 //!   not a name), and nobody else: the sender gets no echo (official session 3 S3.1: no whisper
-//!   came back to the sender), and a whisper to oneself delivers nothing. A non-numeric `RMP` is
-//!   malformed. When the id is not bound the sender reads that the player is not online
-//!   (official server body, `Player is not online`). The
-//!   whisper block is the client's own (`pmBlock` is notify-only, official session S3.8): the server
-//!   does not filter, and the sender is not told.
+//!   came back to the sender), and a whisper to oneself delivers nothing. An `RMP` that is not
+//!   an id as the server writes it (decimal digits, no leading zero, within `i64`) is malformed.
+//!   When the id is not bound the sender reads that the player is not online (official server body,
+//!   `Player is not online`). The whisper block is the client's own (`pmBlock` is notify-only, official
+//!   session S3.8): the server does not filter, and the sender is not told.
 //! - Party (4), Guild (5), Alliance (12): the members of the sender's group wherever they play, asked per
 //!   line ([`super::hearers`]), the sender included (guessed: as with Say, Yell and Global). A sender that
 //!   is in no such group reaches nobody.
@@ -123,12 +123,10 @@ fn whisper(sender: &Online, message: &ChatMessage, online: &[Online]) -> Route {
         return Route::Malformed("whisper without RMP");
     };
     // The recipient's player id, the `PlayerId` this server writes into its chat lines: the
-    // character id, in decimal digits only.
-    let id = raw
-        .bytes()
-        .all(|b| b.is_ascii_digit())
-        .then(|| raw.parse::<i64>().ok())
-        .flatten();
+    // character id, in decimal digits only, as the server writes it (no leading zero, G-Q-68).
+    let canonical =
+        raw.bytes().all(|b| b.is_ascii_digit()) && (raw == "0" || !raw.starts_with('0'));
+    let id = canonical.then(|| raw.parse::<i64>().ok()).flatten();
     let Some(id) = id else {
         return Route::Malformed("RMP is not a player id");
     };
@@ -149,7 +147,7 @@ mod tests {
     use super::*;
     use ro_protocol::sio::IntegralNumber;
 
-    fn online(character: i64, instance: u32, _name: &str) -> Online {
+    fn online(character: i64, instance: u32) -> Online {
         Online {
             character,
             instance,
@@ -166,17 +164,13 @@ mod tests {
     }
 
     fn world() -> Vec<Online> {
-        vec![
-            online(1, 10, "Ali"),
-            online(2, 10, "Kaan"),
-            online(3, 11, "Ayse"),
-        ]
+        vec![online(1, 10), online(2, 10), online(3, 11)]
     }
 
     #[test]
     fn say_takes_the_listed_players_that_see_the_sender_and_the_sender() {
         let mut w = world();
-        w.push(online(4, 10, "Deniz"));
+        w.push(online(4, 10));
         // 2 sees the sender; 4 is bound in the instance but out of range; 3 plays in another
         // instance; 9 is not bound; "x" is not an id; 2 is listed twice.
         let in_range = [2, 3];
@@ -227,8 +221,25 @@ mod tests {
             route(&w[0], &line(6, &[], Some("9")), &w, None),
             Route::NotOnline
         );
-        // A name, a signed or spaced number: not a player id.
-        for rmp in ["Ayse", "+3", "-3", " 3", "3x"] {
+        // The largest id is a player id (not bound here, so the sender is told that it is not
+        // online); one more overflows.
+        assert_eq!(
+            route(&w[0], &line(6, &[], Some("9223372036854775807")), &w, None),
+            Route::NotOnline
+        );
+        // A name, a signed or spaced number, a leading zero (not as the server writes an id), 30
+        // digits and one past the largest id: not a player id.
+        for rmp in [
+            "Ayse",
+            "+3",
+            "-3",
+            " 3",
+            "3x",
+            "03",
+            "00",
+            "123456789012345678901234567890",
+            "9223372036854775808",
+        ] {
             assert_eq!(
                 route(&w[0], &line(6, &[], Some(rmp)), &w, None),
                 Route::Malformed("RMP is not a player id"),

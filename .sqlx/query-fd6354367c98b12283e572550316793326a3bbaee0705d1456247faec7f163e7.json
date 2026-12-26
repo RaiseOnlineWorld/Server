@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.content_edit\n             (occurred_at, account_id, table_name, row_key, column_name, old_value, new_value,\n              reverts_edit_id, reason)\n         VALUES (TIMESTAMPTZ 'epoch' + $1::bigint * INTERVAL '1 microsecond', $2, $3,\n                 $4::text::jsonb, $5, $6::text::jsonb, $7::text::jsonb, $8, $9)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fd6354367c98b12283e572550316793326a3bbaee0705d1456247faec7f163e7"
+}

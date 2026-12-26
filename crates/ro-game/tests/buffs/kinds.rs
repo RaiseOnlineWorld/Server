@@ -1,7 +1,9 @@
 //! The buff kinds that feed the stat calculation (Phase 4 Task 38c), each with the columns of its rows of
 //! build 2026-12-04: the amounts, the inputs they reach, and what the ported bodies make of them.
 
-use ro_content::MagicType4;
+use ro_content::{
+    BonusLimitTable, ItemDef, MagicType4, PlayerClass, Race, RuneScoreTable, SetBonusTable,
+};
 use ro_game::buff::fields::{field_inputs, write_monster_fields, write_player_fields};
 use ro_game::buff::{
     AppliedAmounts, BuffType, CombatInputs, Unbuffed, amounts, columns, erase, has_effect,
@@ -10,11 +12,14 @@ use ro_game::buff::{
 use ro_game::combat::CombatFields;
 use ro_game::combat::damage::{Terms, terms};
 use ro_game::combat::stats::ClassCategory;
+use ro_game::combat::stats::ExternalBonuses;
+use ro_game::item::ItemInstance;
 use ro_game::magic::MagicSettings;
 use ro_game::magic::type3::magic_damage;
-use ro_game::player::RecalcTerms;
+use ro_game::player::stats::{DerivedStats, RecalcInput, WornItem, recalc};
+use ro_game::player::{RecalcTerms, RuneSlot, Stats};
 use ro_game::random_stream::FRandomStream;
-use ro_protocol::enums::UnitType;
+use ro_protocol::enums::{ERuinLimitedSlotType, ERuinType, PlayerResHpType, UnitType};
 
 use crate::skills::row;
 
@@ -510,4 +515,109 @@ fn the_magic_barrier_stops_magic_damage() {
     assert!(hit(&target) < 0, "vacuum guard");
     write_player_fields(&field_inputs(&barrier), &mut target);
     assert_eq!(hit(&target), 0);
+}
+
+/// The recalc of a level-82 Paladin wearing `cap` as `instance` in slot 1, with `terms`; every bonus limit at its
+/// highest, so a rune line is not cut.
+fn derive_wearing(cap: &ItemDef, instance: &ItemInstance, terms: &RecalcTerms) -> DerivedStats {
+    let coefficient = crate::common::coefficient(PlayerClass::Paladin, 0.0015, 0.0015, 0.0);
+    let limits = BonusLimitTable::new((38..=56).map(|id| (id, i32::MAX)));
+    let worn = [WornItem {
+        slot: 1,
+        instance,
+        def: cap,
+    }];
+    recalc(&RecalcInput {
+        class: PlayerClass::Paladin,
+        coefficient: &coefficient,
+        shield_defense_rate: 100,
+        bonus_limits: &limits,
+        set_bonuses: &SetBonusTable::default(),
+        rune_scores: &RuneScoreTable::default(),
+        external: &ExternalBonuses::default(),
+        now_unix_s: 1_765_000_000,
+        level: 82,
+        race: Race::OrcPriestMale,
+        stats: Stats {
+            strength: 255,
+            stamina: 152,
+            dexterity: 55,
+            intelligence: 75,
+            charisma: 50,
+        },
+        posture: PlayerResHpType::PlayerUserStanding,
+        worn: &worn,
+        terms,
+        awake: None,
+    })
+    .unwrap()
+}
+
+/// RE8-13 as corrected: the number 10 names two different things. A rune of type 10 is
+/// `ERuinType::Flameresistance` (`AddItemBonusByType` `0x1457BD490` takes a rune type, `fad` 1.3): fire
+/// resistance. A buff of type 10 is magic attack (`docs/data/tables/magic_type_4.md` 4.2, `Magic Boost`).
+/// Neither takes the other's way, whatever other columns its row holds.
+// covers-skill: buff-10
+#[test]
+fn a_fire_rune_and_a_magic_attack_buff_are_not_mixed_up() {
+    assert_eq!(ERuinType::try_from(10_u8), Ok(ERuinType::Flameresistance));
+    // The buff: a type-10 row that also holds a fire-resistance column gives magic power alone.
+    let boost = applied(&row(30_154_765, 10, 30, |r| {
+        r.magic_attack = 110;
+        r.resistances.fire = 40;
+    }));
+    assert_eq!(
+        boost,
+        AppliedAmounts {
+            magic_power: 10,
+            ..AppliedAmounts::default()
+        }
+    );
+    let mut mage = player(MAGE);
+    mage.resistances = [60, 50, 0, 80, 0, 0];
+    let before = mage.clone();
+    write_player_fields(&field_inputs(&boost), &mut mage);
+    assert_eq!(
+        mage.resistances, before.resistances,
+        "a magic attack buff adds no fire resistance"
+    );
+    assert_ne!(
+        mage.magic_power, before.magic_power,
+        "vacuum guard: the buff did something"
+    );
+
+    // The rune: fire resistance in the recalc, and the buff's inputs leave it as it is.
+    let cap = crate::item_rows::armour(1, 7, 0);
+    let bare = crate::item_rows::instance(1, &cap, 100);
+    let mut fire = bare;
+    fire.runes[0] = RuneSlot {
+        is_open: true,
+        kind: ERuinType::Flameresistance,
+        value: 11,
+        limited: ERuinLimitedSlotType::None,
+        ..RuneSlot::default()
+    };
+    let mut inputs = CombatInputs::new(RecalcTerms::neutral(true, 85));
+    let neutral = inputs.recalc;
+    write(&boost, &mut inputs);
+    let without = derive_wearing(&cap, &bare, &neutral);
+    let with_rune = derive_wearing(&cap, &fire, &neutral);
+    assert_eq!(
+        with_rune.resistances.fire,
+        without.resistances.fire + 11,
+        "a rune of type 10 is fire resistance"
+    );
+    // It changes nothing but the fire resistance: no magic, no other resistance.
+    assert_eq!(
+        DerivedStats {
+            resistances: without.resistances,
+            ..with_rune
+        },
+        without
+    );
+    let with_both = derive_wearing(&cap, &fire, &inputs.recalc);
+    assert_eq!(
+        with_both.resistances, with_rune.resistances,
+        "the buff of type 10 adds no resistance in the recalc"
+    );
 }

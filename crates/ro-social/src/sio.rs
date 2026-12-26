@@ -18,15 +18,27 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 use socketioxide::extract::SocketRef;
 use socketioxide::layer::SocketIoLayer;
-use socketioxide::{ParserError, SocketIo, TransportType};
+use socketioxide::{ParserConfig, ParserError, SocketIo, TransportType};
 
 use crate::shape;
 
+/// The largest WebSocket message, and frame, a client may send, in bytes; a larger one closes its
+/// connection. Guessed: twice the largest known client event, a Say line (255 characters written as
+/// JSON escapes and 200 character ids, under 8 KiB). The library's own bounds are 64 MiB a message and
+/// 16 MiB a frame, and a frame's memory is reserved from the length its header claims, so a few hundred
+/// strangers could take all memory of the server (Phase 8 Task 34).
+pub const MAX_MESSAGE_BYTES: usize = 16 * 1024;
+
 /// The Socket.IO instance of one service: WebSocket transport only (the client never polls, spike),
-/// socketioxide defaults for ping (25 s / 20 s, as the spike served) and payload size.
+/// socketioxide defaults for ping (25 s / 20 s, as the spike served), messages of at most
+/// [`MAX_MESSAGE_BYTES`], and no binary attachments: no cataloged event has any, and the library would
+/// keep 10 MB of them for each connection.
 pub(crate) fn socket_io() -> (SocketIoLayer, SocketIo) {
     SocketIo::builder()
         .transports([TransportType::Websocket])
+        .ws_max_message_size(MAX_MESSAGE_BYTES)
+        .ws_max_frame_size(MAX_MESSAGE_BYTES)
+        .with_parser(ParserConfig::common().max_incoming_binaries(0))
         .build_layer()
 }
 
@@ -173,8 +185,8 @@ pub(crate) fn payload(
 /// error class only (a serde message can quote the value, R-SEC-1) and dropped (R-PROTO-7). The
 /// wire log gets the event either way (`handled` or `refused`).
 ///
-/// No modeled client payload is an array; an array is refused before serde, whose derived structs
-/// would read it as positional fields.
+/// No modeled client payload is an array; an array is refused here with its own log line, and the
+/// generated client payload types refuse every value that is not a JSON object as well (G-Q-31).
 pub(crate) fn decode<T: DeserializeOwned + fmt::Debug + 'static>(
     tap: &SioTap,
     service: &'static str,

@@ -215,7 +215,11 @@ fn next_think_after(npc: &Npc, interval: Duration, now: Instant) -> Instant {
     phase_point(scheduled_think(npc, interval), now, interval, true)
 }
 
-/// The goal and the speed of this tick's step in `state`, if the state moves the body.
+/// The goal and the speed of this tick's step in `state`, if the state moves the body. A chase goes
+/// to the stand-off point; to the target itself while the level's navmesh blocks the straight walk to
+/// that point, or the profile asks for sight of its target and the monster does not see it (Phase 8
+/// Task 18): the way around the obstacle ([`crate::nav::steer`]) leads toward the target, and the
+/// next think stops the chase as soon as the target is in reach and in sight.
 fn movement(
     state: &AiState,
     npc: &Npc,
@@ -229,7 +233,13 @@ fn movement(
             let target = view.unit(target)?;
             let speed = chase::chase_speed(profile, ranged)?;
             let reach = chase::reach_cm(profile, ranged);
-            Some((stand_off(npc.unit.position, target.position, reach), speed))
+            let goal = stand_off(npc.unit.position, target.position, reach);
+            let eyes = view.npc_feet(npc);
+            let target_feet = view.feet(target.unit, target.position);
+            let goal_feet = goal.with_z(target_feet.z);
+            let blocked = !view.sees(eyes, goal_feet)
+                || (profile.attack_requires_line_of_sight && !view.sees(eyes, target_feet));
+            Some((if blocked { target.position } else { goal }, speed))
         }
         AiState::Flee { to, .. } => speed_cm_s(profile.speeds.flee).map(|speed| (to, speed)),
         // The return walks at the chase speed (`idle_maximum_slot_speed`'s unit is open, M-7).

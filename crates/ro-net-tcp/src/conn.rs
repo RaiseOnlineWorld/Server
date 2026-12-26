@@ -354,6 +354,17 @@ impl TcpSender {
         }
     }
 
+    /// A sender whose queue the caller reads in place of a [`TcpWriter`]: no stream, no handshake and
+    /// no cipher. A full queue closes the connection as it does for a client. Measurement and test
+    /// support (`tools/ro-bench`); a real connection's sender comes from [`TcpConn::accept`].
+    #[doc(hidden)]
+    #[must_use]
+    pub fn unattached(capacity: NonZeroUsize) -> (Self, mpsc::Receiver<OutboundTcp>) {
+        let (tx, rx) = mpsc::channel(capacity.get());
+        let closed = CancellationToken::new();
+        (Self { tx, closed }, rx)
+    }
+
     /// Items waiting in the outbound queue (for the queue-depth metric, spec §10).
     #[must_use]
     pub fn queued(&self) -> usize {
@@ -599,7 +610,8 @@ impl TcpReader {
             opcode: Some(ZLIB_OPCODE),
             source,
         })?;
-        tracing::info!(
+        // A client can send fifty a second.
+        tracing::debug!(
             inner_opcode = inner.first().copied(),
             compressed_len = payload.len(),
             uncompressed_len = inner.len(),

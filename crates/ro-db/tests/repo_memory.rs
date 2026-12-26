@@ -7,6 +7,7 @@
 
 mod bingo_card;
 mod helper_time;
+mod recoverable_item;
 mod sign_in_place;
 
 use std::sync::Arc;
@@ -15,7 +16,7 @@ use glam::Vec3;
 use ro_db::{
     AccountRepo, Appearance, CharacterRepo, CharacterSnapshot, CreateAccountError,
     CreateCharacterError, DbError, MORPH_ARRAY_LEN, MemAccountRepo, MemCharacterRepo, NewCharacter,
-    PasswordHash, StartGrant, StartItem, StartShortcut,
+    PasswordHash, ReasonCode, StartGrant, StartItem, StartShortcut,
 };
 use ro_util::{AccountId, ManualClock};
 
@@ -241,6 +242,7 @@ async fn memory_snapshot_roundtrips_and_unknown_character_is_an_error() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -263,12 +265,76 @@ async fn memory_snapshot_roundtrips_and_unknown_character_is_an_error() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         ..snap
     };
     assert!(matches!(
         characters.save_snapshot(&missing).await,
         Err(DbError::NoSuchRow(_))
     ));
+}
+
+/// `hides_equipment_info` (Phase 8 Task 35, K258 (3)) in the memory repository, the twin of the Postgres
+/// `the_equipment_setting_survives_a_new_login`: shown at first; a save with the setting writes it, one without
+/// leaves it; the entry and the character list read it.
+#[tokio::test]
+async fn memory_equipment_setting_survives_a_new_login() {
+    let (accounts, characters) = repos();
+    let acc = accounts.create("Ali", &hash()).await.unwrap();
+    let row = characters
+        .create(&new_character(acc.id, "Dabrin", 1))
+        .await
+        .unwrap();
+    assert!(!row.hides_equipment_info, "shown at first");
+    let snap = CharacterSnapshot {
+        id: row.id,
+        zone_id: row.zone_id,
+        channel: None,
+        position: Vec3::ZERO,
+        rotation_yaw: row.rotation_yaw,
+        level: row.level,
+        experience: row.experience,
+        health: row.health,
+        mana: row.mana,
+        appearance: row.appearance.clone(),
+        game_total_seconds: row.game_total_seconds,
+        logged_out_at: None,
+        shortcuts: None,
+        progress: None,
+        saved_skills: None,
+        professions: None,
+        item_durations: Vec::new(),
+        item_rune_flags: Vec::new(),
+        item_decrements: Vec::new(),
+        premiums: None,
+        helper: None,
+        auto_loot: None,
+        hides_equipment_info: None,
+        points: None,
+        quests: ro_db::QuestSave::default(),
+        settled_rewards: Vec::new(),
+    };
+    for (saved, expected) in [
+        (Some(true), true),
+        (None, true),
+        (Some(false), false),
+        (None, false),
+    ] {
+        characters
+            .save_snapshot(&CharacterSnapshot {
+                hides_equipment_info: saved,
+                ..snap.clone()
+            })
+            .await
+            .unwrap();
+        let entry = characters.load_entry(row.id).await.unwrap().unwrap();
+        assert_eq!(entry.row.hides_equipment_info, expected, "after {saved:?}");
+        let listed = characters.list(acc.id).await.unwrap();
+        assert_eq!(
+            listed[0].hides_equipment_info, expected,
+            "listed after {saved:?}"
+        );
+    }
 }
 
 /// A change that makes a start grant invalid.
@@ -309,7 +375,88 @@ fn grant(first_serial: i64) -> StartGrant {
             slot: 9,
             magic_id: 101_001,
         }],
+        // Not logged here; `memory_create_logs_the_start_gift` tests the log (P9-306).
+        gift_reason: None,
     }
+}
+
+#[tokio::test]
+async fn memory_create_logs_the_start_gift() {
+    // P9-306 (K284): as the Postgres repository, one gold row and one row per item, with the
+    // grant's reason (`ServerEconomyReason::NewCharacterGift` 1009), at the creation time.
+    let (accounts, characters) = repos();
+    let ali = accounts.create("Ali", &hash()).await.unwrap();
+    // Vacuum guard: nothing logged before.
+    assert!(characters.all_economy_log().is_empty());
+    let mut quiet = new_character(ali.id, "Quiet", 1);
+    quiet.start = grant(10);
+    let quiet_row = characters.create(&quiet).await.unwrap();
+    assert_eq!(quiet_row.gold, 1000);
+    assert!(
+        characters.all_economy_log().is_empty(),
+        "a grant without a reason is not logged"
+    );
+    let mut new = new_character(ali.id, "Dabrin", 1);
+    new.start = grant(20);
+    new.start.gift_reason = Some(ReasonCode::new(1009).unwrap());
+    let row = characters.create(&new).await.unwrap();
+    let rows = characters.economy_log(row.id);
+    let logged: Vec<_> = rows
+        .iter()
+        .map(|r| {
+            (
+                r.kind,
+                r.reason,
+                r.item_serial,
+                r.item_id,
+                r.amount,
+                r.gold_delta,
+                r.currency_delta,
+                r.counterpart_kind,
+                r.counterpart_id,
+            )
+        })
+        .collect();
+    assert_eq!(
+        logged,
+        [
+            (2, 1009, None, None, None, Some(1000), None, None, None),
+            (
+                1,
+                1009,
+                Some(20),
+                Some(389_020_000),
+                Some(30),
+                None,
+                None,
+                None,
+                None
+            ),
+            (
+                1,
+                1009,
+                Some(21),
+                Some(120_050_001),
+                Some(1),
+                None,
+                None,
+                None,
+                None
+            ),
+        ]
+    );
+    assert!(rows.iter().all(|r| r.occurred_at == row.created_at));
+    assert_eq!(characters.all_economy_log().len(), 3);
+
+    // A refused creation (a serial in use) logs nothing.
+    let mut taken = new_character(ali.id, "Taken", 1);
+    taken.start = grant(21);
+    taken.start.gift_reason = Some(ReasonCode::new(1009).unwrap());
+    assert!(matches!(
+        characters.create(&taken).await,
+        Err(CreateCharacterError::InvalidValue("item_serial"))
+    ));
+    assert_eq!(characters.all_economy_log().len(), 3);
 }
 
 #[tokio::test]
@@ -557,6 +704,7 @@ async fn memory_item_transactions_follow_the_rules_of_the_postgres_repository() 
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     let conflict = |result: Result<(), ItemRepoError>| {
         assert!(
@@ -763,6 +911,7 @@ async fn memory_deletes_name_their_amount_and_only_a_gain_is_held_to_the_cap() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     characters
         .apply_txn(&txn(
@@ -907,6 +1056,7 @@ async fn memory_injected_faults_refuse_or_lose_the_answer_of_one_transaction() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
 
     characters.inject_txn_fault(TxnFault::Refuse);
@@ -1008,6 +1158,7 @@ async fn memory_carried_and_saved_decrements_follow_the_postgres_repository() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     let take = |serial, slot, by| ItemDecrement {
         at: at(slot),
@@ -1090,6 +1241,7 @@ async fn memory_carried_and_saved_decrements_follow_the_postgres_repository() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         settled_rewards: Vec::new(),
         item_rune_flags: Vec::new(),
         item_decrements: vec![
@@ -1164,6 +1316,7 @@ async fn memory_become_follows_the_postgres_repository() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     let mut runes = [ItemRune::default(); 4];
     runes[1].value = 7;
@@ -1264,6 +1417,7 @@ async fn memory_awakening_and_rune_flags_follow_the_postgres_repository() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     let awakening = |from, action_points| {
         Some(AwakeChange {
@@ -1350,6 +1504,7 @@ async fn memory_awakening_and_rune_flags_follow_the_postgres_repository() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -1409,6 +1564,7 @@ async fn memory_save_built_before_an_awakening_leaves_its_level_and_experience()
         premiums: None,
         helper: None,
         auto_loot: None,
+        hides_equipment_info: None,
         points: None,
         quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
@@ -1445,6 +1601,7 @@ async fn memory_save_built_before_an_awakening_leaves_its_level_and_experience()
             bingo: None,
             reward: None,
             quest: None,
+            recovery: None,
         })
         .await
         .unwrap();
@@ -1501,6 +1658,7 @@ async fn memory_services_follow_the_postgres_repository() {
         bingo: None,
         reward: None,
         quest: None,
+        recovery: None,
     };
     let name = |from: &str, to: &str| ServiceChange::Name {
         from: from.to_owned(),
@@ -1661,6 +1819,7 @@ async fn memory_nation_change_waits_for_the_quests_of_the_other_characters() {
         shop_order: None,
         skill_unlock: None,
         quest: None,
+        recovery: None,
         reward: None,
         sign_in: None,
         bingo: None,
@@ -1794,6 +1953,7 @@ async fn memory_helper_time_is_bought_by_the_item_transaction_and_used_by_the_sa
         item_decrements: Vec::new(),
         premiums: None,
         auto_loot: None,
+        hides_equipment_info: None,
         settled_rewards: Vec::new(),
         professions: None,
         helper: None,
@@ -1820,8 +1980,55 @@ async fn memory_helper_time_is_bought_by_the_item_transaction_and_used_by_the_sa
         occurred_at: jiff::Timestamp::UNIX_EPOCH,
         skill_unlock: None,
         quest: None,
+        recovery: None,
     };
     helper_time::steps(&characters, &characters, save, txn).await;
+}
+
+/// K319: the items kept for a buy-back ([`recoverable_item::steps`]) in memory, as on Postgres.
+#[tokio::test]
+async fn memory_kept_item_is_listed_by_its_source_and_claimed_once() {
+    use ro_db::ItemTxnRecord;
+    let (accounts, characters) = repos();
+    let account = accounts.create("Ali", &hash()).await.unwrap();
+    let me = characters
+        .create(&new_character(account.id, "Dabrin", 1))
+        .await
+        .unwrap();
+    let other = characters
+        .create(&new_character(account.id, "Velkar", 1))
+        .await
+        .unwrap();
+    let txn = |character| ItemTxnRecord {
+        service: None,
+        bank_gold: None,
+        seal_password: None,
+        awake: None,
+        animal: None,
+        helper: None,
+        character,
+        carried: Vec::new(),
+        ops: Vec::new(),
+        gold: None,
+        log: Vec::new(),
+        counterpart: None,
+        shop_order: None,
+        recovery: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
+        skill_unlock: None,
+        quest: None,
+        occurred_at: jiff::Timestamp::UNIX_EPOCH,
+    };
+    recoverable_item::steps(
+        &characters,
+        txn(me.id),
+        txn(other.id),
+        120_010_041,
+        389_010_000,
+    )
+    .await;
 }
 
 /// Phase 7 Task 29 (K309 (1)), as `tests/item_repo.rs`: the bingo card in the memory repository too.
@@ -1858,6 +2065,7 @@ async fn memory_a_bingo_step_and_its_items_are_one_transaction() {
         skill_unlock: None,
         quest: None,
         reward: None,
+        recovery: None,
     };
     bingo_card::steps(&characters, &characters, txn(row.id), txn(other.id)).await;
 }
@@ -1892,6 +2100,7 @@ async fn memory_a_sign_in_gift_and_its_place_are_one_transaction() {
         skill_unlock: None,
         quest: None,
         reward: None,
+        recovery: None,
     };
     sign_in_place::steps(&characters, &characters, txn(row.id), 7).await;
     let other = characters

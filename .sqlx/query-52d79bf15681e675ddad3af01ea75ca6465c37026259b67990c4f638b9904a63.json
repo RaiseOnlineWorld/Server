@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM game.cash_shop_order\n               WHERE recipient_character_id = $1 AND delivered_at IS NULL AND refused_at IS NULL)\n               AS \"waits!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "waits!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "52d79bf15681e675ddad3af01ea75ca6465c37026259b67990c4f638b9904a63"
+}

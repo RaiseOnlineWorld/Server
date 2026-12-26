@@ -400,13 +400,15 @@ async fn every_magic_type_loads() {
     let craft = c.cash_shop.get(ro_content::CashShopProductId(329)).unwrap();
     assert_eq!(craft.premiums.len(), 1);
     assert_eq!(craft.premiums[0].hours, 720);
+    // The 370 of content 0054 and 0055 and 548 Watcher, which content/0292 (G-P8-71) puts on sale; that row is a
+    // migration's, so this snapshot of 2026-12-04, which lacks the Watcher's item, counts it too.
     assert_eq!(
         c.cash_shop
             .in_list_order()
             .iter()
             .filter(|p| p.is_on_sale)
             .count(),
-        370
+        371
     );
 }
 

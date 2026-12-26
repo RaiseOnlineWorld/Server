@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.account_hardware\n             WHERE account_id = $1 AND hardware_hash <> $2 AND hardware_hash NOT IN (\n                 SELECT hardware_hash FROM game.account_hardware\n                 WHERE account_id = $1 AND hardware_hash <> $2\n                 ORDER BY last_seen_at DESC, hardware_hash\n                 LIMIT $3\n             )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Bytea",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "69d1ce2f5e39b1484e7f9d7c6a55278b6a416a6582cacc0f2105f898abd5cd20"
+}

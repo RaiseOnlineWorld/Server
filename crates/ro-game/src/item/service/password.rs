@@ -36,6 +36,16 @@ impl SealPassword {
         if digits.pop() != Some(0) {
             return None;
         }
+        Self::of_digits(digits)
+    }
+
+    /// The password as typed into the account web panel (Phase 8 Task 12); `None` unless it is 4 to 10
+    /// decimal digits. The caller wipes its own copy.
+    pub fn from_text(typed: &str) -> Option<Self> {
+        Self::of_digits(Zeroizing::new(typed.as_bytes().to_vec()))
+    }
+
+    fn of_digits(digits: Zeroizing<Vec<u8>>) -> Option<Self> {
         let fits = (*PASSWORD_DIGITS.start()..=TYPED_DIGITS_MAX).contains(&digits.len());
         (fits && digits.iter().all(u8::is_ascii_digit)).then_some(Self(digits))
     }
@@ -85,6 +95,8 @@ mod tests {
         for bad in ["", "123", "12345678901", "12a4", "12 34", "-1234", "١٢٣٤"] {
             assert_eq!(typed(bad), None, "{bad}");
         }
+        assert_eq!(SealPassword::from_text("1234"), typed("1234"));
+        assert_eq!(SealPassword::from_text("12a4"), None);
         assert_eq!(SealPassword::from_wire(None), None);
         // A string without its terminator, and one with a terminator inside.
         for units in [&b"1234"[..], b"12\x0034\0"] {

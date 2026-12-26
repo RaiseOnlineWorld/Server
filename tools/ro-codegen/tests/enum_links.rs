@@ -378,10 +378,11 @@ fn the_gm_reply_structs_are_catalogued() {
         ["ZoneID", "UserName", "PlayerID", "SessionId", "ClanID"]
     );
     // The portal beacon's replies have no index: their class is not in the client's net tables.
+    // K363 carried them to phase 9 (K366 (5)).
     for name in ["ClientGetUserInfo", "ClientGetUserInfoFailed"] {
         let r = rpc(&c, "MMOOnlineBeaconClientServer", name);
         assert_eq!(r.index, None, "{name}");
-        assert_eq!(r.phase, Some(8), "{name}");
+        assert_eq!(r.phase, Some(9), "{name}");
     }
 }
 

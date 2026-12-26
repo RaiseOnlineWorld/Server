@@ -108,7 +108,12 @@ pub async fn migrate_all(pool: &PgPool) -> Result<(), DbError> {
 }
 
 async fn run_all(conn: &mut PgConnection) -> Result<(), DbError> {
-    // runtime: a lock statement, DDL and a session setting (K81)
+    // runtime: a lock statement, DDL and session settings (K81)
+    // A migration takes as long as it takes, whatever limit the pool gives its statements
+    // (`PoolSettings::for_server`); the connection is closed afterwards.
+    sqlx::query("SET statement_timeout = 0")
+        .execute(&mut *conn)
+        .await?;
     sqlx::query("SELECT pg_advisory_lock($1)")
         .bind(MIGRATE_LOCK_KEY)
         .execute(&mut *conn)

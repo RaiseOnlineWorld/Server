@@ -385,6 +385,13 @@ basis = "new (K231, game migration 0235, Phase 6 Task 3): the game day the store
 note = "NULL = never written with a day: the first write of the points sets it and takes nothing"
 
 [[column]]
+target = "hides_equipment_info"
+ty = "boolean"
+status = "guessed"
+basis = "new: the client's setting 'Hide My Equipment Information' of 17.0.0, told with Server_StatusChangePlayerEquipmentEnabled (K258 (3), Phase 8 Task 35)"
+note = "default false: shown until the player says otherwise"
+
+[[column]]
 target = "loyalty_period_id"
 ty = "bigint"
 nullable = true

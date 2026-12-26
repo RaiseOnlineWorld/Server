@@ -34,9 +34,28 @@ fn every_phase_three_rpc_parameter_block_round_trips() {
     assert_eq!(checked, 77);
 }
 
+/// The moved RPCs that K363 carried on from phase 8 to phase 9 (K366 (5)): the official server sends
+/// them; Phase 9 researches and builds them (`docs/superpowers/plans/2026-12-22-phase-8-hardening.md`,
+/// "Carried to Phase 9"). `multiCastRunMontage` stays in phase 9 by K368 (4): it is not in this build
+/// (removed from the client in build 2026-12-17), and the matrix closes no row for that. K371 moved
+/// three more GM rows to phase 9: the class-to-class damage override (an RE row) and the two
+/// `/ReLoadMagic` calls (Phase 9 builds the reload of the skill tables).
+const CARRIED_TO_PHASE_NINE: [&str; 9] = [
+    "rpc:ModularPlayerCharacter_C.ClinetDeatNotice",
+    "rpc:ModularPlayerCharacter_C.ClientGetTargetPlayer",
+    "rpc:ModularPlayerCharacter_C.Multi_PlayMontage",
+    "rpc:ModularPlayerCharacter_C.multiCastRunMontage",
+    "rpc:ModularPlayerCharacter_C.SendMyInfo",
+    "rpc:ModularPlayerCharacter_C.SendSkillPoint",
+    "rpc:SocialSystemComponent_C.Server_ChangeDamageOverrideByClassToClass",
+    "rpc:SocialSystemComponent_C.ReloadMagicClinet",
+    "rpc:SocialSystemComponent_C.Server_SocialCommand_ReloadMagic",
+];
+
 /// The RPCs Tasks 24 (G-P3-72), 26, 27 (G-P3-100, 101) and 32 and the final review (K171 (5))
 /// moved to phase 8 keep their codec: each round trips, every shorter prefix is refused, and each
-/// is a phase 8 row.
+/// is a phase 8 row, or a phase 9 row when K363 carried it on or K371 moved it
+/// ([`CARRIED_TO_PHASE_NINE`]).
 // covers: rpc:SocialSystemComponent_C.Client_GMAddAttackDamageEvent rpc:SocialSystemComponent_C.Server_ChangeDamageOverrideByClassToClass
 // covers: rpc:SocialSystemComponent_C.Server_GmGiveRewardEx rpc:SocialSystemComponent_C.Server_UpdateForceAttackDamageGMEvent
 // covers: rpc:SocialSystemComponent_C.SetTargetAttackRateDeffence rpc:SocialSystemComponent_C.SetTargetResistances
@@ -57,6 +76,7 @@ fn every_phase_three_rpc_parameter_block_round_trips() {
 #[test]
 fn the_rpcs_moved_to_phase_eight_keep_their_codec() {
     let mut checked = 0;
+    let mut carried = 0;
     for case in moved_cases() {
         let (bytes, n) = write(&case.spec);
         let mut r = BitReader::new(&bytes, n);
@@ -69,14 +89,22 @@ fn the_rpcs_moved_to_phase_eight_keep_their_codec() {
             assert!((case.roundtrip)(&mut BitReader::new(&bytes, k)).is_err());
         }
         let id = format!("rpc:{}.{}", case.class, case.name);
-        assert_eq!(matrix::record(&id).map(|r| r.phase), Some(8), "{id}");
+        let want = if CARRIED_TO_PHASE_NINE.contains(&id.as_str()) {
+            carried += 1;
+            9
+        } else {
+            8
+        };
+        assert_eq!(matrix::record(&id).map(|r| r.phase), Some(want), "{id}");
         checked += 1;
     }
     // Vacuum guard: the nine rows of Task 24, the four of Task 26, the three of Task 27, the six
     // of Task 32 and the fourteen of the final review (K171 (5)), less `AIFlyAtack` (Phase 4 Task 38c), `TyLooatMagic` (Phase 4
     // Task 31 took it back to phase 4), `Client_ExchangeItemRunResult` (the play-test fix of 2026-12-23 took it back)
-    // and `Client_TeleportBlockStatusRep` (Phase 6 took it back with `TP Block`, P9-152).
+    // and `Client_TeleportBlockStatusRep` (Phase 6 took it back with `TP Block`, P9-152). K363
+    // carried six of them on to phase 9 and K371 moved three more there.
     assert_eq!(checked, 32);
+    assert_eq!(carried, CARRIED_TO_PHASE_NINE.len());
 }
 
 /// The bag rows the final review moved to their owning phase 4 keep their codec (K171 (5),

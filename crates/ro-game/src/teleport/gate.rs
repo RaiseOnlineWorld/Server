@@ -13,6 +13,9 @@
 //! 0. Stunned, frozen or in combat (K183): the town return's checks and answers
 //!    ([`crate::teleport::town::held_back`]; `guessed`, registered). Apply checks it again, for a stun or a
 //!    hit that landed earlier in the same pass. A GM's move is not this check's.
+//! 0b. A teleport punishment (kind 9, or 24; Phase 8 Task 19): s2c 0x38 [`RejectReason::Blocked`] and the
+//!    client's line of the punishment ([`crate::teleport::town::punished`]); apply asks again. A GM's move
+//!    passes.
 //! 1. Nation (G3): a gate of the other nation is refused with s2c 0x38
 //!    [`RejectReason::GateOtherNation`] ("[Err-10]", K126); a gate of `Nation::All` serves every
 //!    nation (review M-1; the export's `L_ClanBoss_5v5` gates).
@@ -122,6 +125,9 @@ pub(crate) fn request(
             "gate request refused: the player is stunned or in combat"
         );
         out.push(Effect::SendTcp { unit, msg });
+        return;
+    }
+    if town::punished(instance, player, unit, out) {
         return;
     }
     let Some(gate) = request
@@ -294,10 +300,11 @@ pub(crate) fn landing(
     unit: UnitRef,
     points: &[TownPoint],
     (ground, level): (&GroundGrids, Option<&str>),
+    nav: &dyn crate::nav::NavValidator,
     at: Instant,
     rng: &mut impl rand::Rng,
 ) -> Option<Vec<Effect>> {
-    let spot = TownPoint::draw(points, ground, level, rng)?;
+    let spot = TownPoint::draw(points, ground, level, nav, rng)?;
     Some(teleport_within_zone(
         unit,
         Placement::at(spot),
@@ -308,13 +315,14 @@ pub(crate) fn landing(
 
 /// Apply: the arrival spot of a gate into another zone, drawn with the instance's RNG on the
 /// ground of the destination's level `level`; written into the player's final save when the
-/// transfer is issued.
+/// transfer is issued. The destination's navmesh is not this instance's: the spot is not moved onto
+/// a mesh (Phase 8 Task 18, open).
 pub(crate) fn arrival(
     points: &[TownPoint],
     (ground, level): (&GroundGrids, Option<&str>),
     rng: &mut impl rand::Rng,
 ) -> Option<glam::Vec3> {
-    TownPoint::draw(points, ground, level, rng)
+    TownPoint::draw(points, ground, level, &crate::nav::AlwaysWalkable, rng)
 }
 
 /// s2c 0x38 to the player, with a `debug` line.

@@ -155,7 +155,7 @@ fn open_with_sword() -> AntiDupeSim {
     sim
 }
 
-fn decide(sim: &mut AntiDupeSim, who: usize) {
+pub(super) fn decide(sim: &mut AntiDupeSim, who: usize) {
     sim.trade(
         who,
         TradeRpc::Decide {

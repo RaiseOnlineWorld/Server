@@ -285,7 +285,17 @@ async fn the_decided_premium_values_survive_another_import() {
 #[tokio::test]
 async fn the_real_content_has_no_useless_row_and_is_counted() {
     let (_db, c) = content().await;
-    assert_eq!(c.gaps(), []);
+    // The one gap is of this snapshot, not of the served build: content/0292 (G-P8-71) puts product 548
+    // "Watcher" on sale with item 508220001, which build 2026-12-04 does not have (no row of its
+    // dump_ram_ITEMEXT_*.jsonl); builds 2026-12-17 and 2026-12-23 (K360) have it in dump_ram_ITEMEXT_22.
+    assert_eq!(
+        c.gaps(),
+        [ro_content::ContentGap {
+            table: "cash_shop_product",
+            problem: "on sale, but it gives nothing, or an item or a premium the content does not have",
+            rows: vec!["548".to_owned()],
+        }]
+    );
     let n = c.counts();
     assert_eq!(
         (n.upgrade_rates, n.upgrade_costs, n.rewindable_recipes),

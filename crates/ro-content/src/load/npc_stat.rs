@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use ro_util::NpcId;
 use sqlx::PgConnection;
 
+use super::edits::lay;
 use super::{enum_value, status};
 use crate::drop::BoxMode;
 use crate::magic::MagicId;
@@ -12,6 +13,7 @@ use crate::npc_stat::{
     DropLevelLimit, NpcResistances, NpcStat, NpcStatTable, NpcWeaponResistances, RawAttackDelay,
     RawNpcSpeed, Stat,
 };
+use crate::overrides::{OverrideLayer, RowKey};
 use crate::{ContentError, InvalidValue, ValueStatus};
 
 const TABLE: &str = "npc_stat";
@@ -64,7 +66,10 @@ fn byte(column: &'static str) -> impl FnOnce(i16) -> Result<u8, ContentError> {
 }
 
 /// Every `content.npc_stat` row with the status of each value it loads (npc_stat.md).
-pub(super) async fn read_npc_stats(conn: &mut PgConnection) -> Result<NpcStatTable, ContentError> {
+pub(super) async fn read_npc_stats(
+    conn: &mut PgConnection,
+    layer: &mut OverrideLayer<'_>,
+) -> Result<NpcStatTable, ContentError> {
     let rows = sqlx::query!(
         "SELECT npc_id, column_name, value_status FROM content.npc_stat_value_status \
          ORDER BY npc_id, column_name"
@@ -94,8 +99,21 @@ pub(super) async fn read_npc_stats(conn: &mut PgConnection) -> Result<NpcStatTab
     .fetch_all(&mut *conn)
     .await?;
     let mut stats = Vec::with_capacity(rows.len());
-    for r in rows {
+    for mut r in rows {
         let n = r.npc_id;
+        lay!(
+            layer,
+            NpcStat RowKey::one(n),
+            r {
+                optional_i32: level maximum_health maximum_mana defense hit_rate evade_rate damage
+                    fire_resistance cold_resistance lightning_resistance magic_resistance
+                    disease_resistance poison_resistance dagger_resistance sword_resistance
+                    axe_resistance mace_resistance spear_resistance bow_resistance
+                    jamadar_resistance mage_magic_resistance maximum_gold_drop_level
+                    maximum_experience_drop_level action_point;
+                optional_f32: experience loyalty attack_range money;
+            }
+        );
         // `(f32) m_sHitRate`: the client's own conversion of the integer rate (fpl §9.2).
         let rate = |v: i32| -> Result<f32, ContentError> { Ok(v as f32) };
         stats.push(NpcStat {

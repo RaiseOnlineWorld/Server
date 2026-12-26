@@ -134,6 +134,11 @@ pub enum EconomyReason {
     /// pays (gold, Rise Cash, Action Points) `ServerEconomyReason::CashShopPurchase` (no member of
     /// `EGoldLossType` names the shop).
     CashShop,
+    /// A kept item bought back (K319, [`crate::item_recovery`]): the item is received
+    /// (`EGiveItemType::ItemRecoveryModule`), its price paid (`EGoldLossType::ItemRecoveryModule`); nothing is
+    /// removed. Both codes are client enums that name the item recovery; that the official window writes them
+    /// is guessed.
+    ItemRecovery,
     /// A reward of an event or a daily system (Phase 7 Task 7, [`crate::reward`]): items and gold received,
     /// nothing given. Its action points are logged under the gold's reason.
     Reward {
@@ -233,6 +238,7 @@ impl EconomyReason {
             Self::Awakening => Some(EGoldLossType::AwakeningLevelChange),
             Self::Quest => Some(EGoldLossType::Guest),
             Self::SkillQuest => Some(EGoldLossType::Skill),
+            Self::ItemRecovery => Some(EGoldLossType::ItemRecoveryModule),
             Self::LuckyTicket => Some(EGoldLossType::LuckyDraw),
             Self::MarketPurchase | Self::MarketSold { .. } => Some(EGoldLossType::Pazar),
             _ => None,
@@ -272,11 +278,15 @@ impl EconomyReason {
             Self::Server(
                 ServerEconomyReason::CashShopPurchase | ServerEconomyReason::CashShopGift,
             ) => false,
+            // Only the creation of a character writes it (`ro-db` character `create`, P9-306), never
+            // an item transaction.
+            Self::Server(ServerEconomyReason::NewCharacterGift) => false,
             Self::Upgrade => removed && gold_delta <= 0,
             Self::Profession { .. } => gained && gold_delta <= 0,
             Self::Awakening | Self::SkillQuest | Self::LuckyTicket => {
                 !gained && gold_delta <= 0 && (removed || gold_delta < 0)
             }
+            Self::ItemRecovery => gained && !removed && gold_delta <= 0,
             Self::Reward { .. } => !removed && gold_delta >= 0 && (gained || gold_delta > 0),
             Self::Server(ServerEconomyReason::BankDeposit) => removed && !gained && gold_delta == 0,
             Self::Server(
@@ -358,6 +368,7 @@ impl EconomyReason {
             Self::SkillQuest => Some(u16::from(u8::from(
                 EItemDeleteOperationType::DeleteOperationQuest,
             ))),
+            Self::ItemRecovery => Some(u16::from(u8::from(EGiveItemType::ItemRecoveryModule))),
             Self::LuckyTicket => Some(u16::from(u8::from(
                 EItemDeleteOperationType::DeleteOperationLuckyDraw,
             ))),
@@ -445,6 +456,33 @@ mod tests {
             (false, false, 0, false),
             (true, true, -5, false),
             (false, true, 5, false),
+        ] {
+            assert_eq!(
+                reason.fits(gained, removed, gold),
+                fits,
+                "{gained} {removed} {gold}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_buy_back_receives_its_item_and_pays_under_the_item_recovery_codes() {
+        use ro_protocol::enums::EGoldLossType;
+        let reason = EconomyReason::ItemRecovery;
+        let gain = Some(u16::from(u8::from(EGiveItemType::ItemRecoveryModule)));
+        assert_eq!(gain, Some(24));
+        assert_eq!(reason.item_code(3), gain);
+        assert_eq!(
+            reason.gold_code(),
+            Some(u16::from(u8::from(EGoldLossType::ItemRecoveryModule)))
+        );
+        assert_eq!(reason.gold_code(), Some(24));
+        for (gained, removed, gold, fits) in [
+            (true, false, -5, true),
+            (true, false, 0, true),
+            (true, false, 5, false),
+            (false, false, -5, false),
+            (true, true, -5, false),
         ] {
             assert_eq!(
                 reason.fits(gained, removed, gold),

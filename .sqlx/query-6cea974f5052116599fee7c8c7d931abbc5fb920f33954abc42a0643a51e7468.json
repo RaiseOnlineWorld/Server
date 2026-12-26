@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n               SELECT 1 FROM game.character_punishment\n               WHERE (character_id = $1 OR account_id = $2)\n                 AND (ends_at IS NULL\n                      OR ends_at > TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'))\n           OR EXISTS (SELECT 1 FROM game.character_punishment\n                      WHERE character_id = $1 AND parameters = $5)\n           OR EXISTS (SELECT 1 FROM game.character WHERE character_id = $1 AND zone_id = $4)\n           AS \"punished!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "punished!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6cea974f5052116599fee7c8c7d931abbc5fb920f33954abc42a0643a51e7468"
+}

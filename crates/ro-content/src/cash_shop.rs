@@ -133,7 +133,7 @@ impl CashShopProduct {
 }
 
 /// Every product by number.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CashShopTable {
     products: BTreeMap<CashShopProductId, CashShopProduct>,
 }

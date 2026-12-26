@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use jiff::Timestamp;
-use ro_content::{ChannelRule, CountKey};
+use ro_content::ChannelRule;
 use ro_protocol::enums::CraftSytemType;
 use ro_protocol::facts;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
@@ -93,20 +93,22 @@ impl Instance {
         let content = Arc::clone(&self.session.content);
         let now = Timestamp::from_second(self.unix_s()).unwrap_or(Timestamp::UNIX_EPOCH);
         let is_disabled = self.channel_rule().is_crafting_disabled;
+        // The list this server's crafting windows show (G-P8-63, N-4).
+        let list = self.session.server.recipe_list();
         let Some(placed) = self.players.get(id) else {
             return;
         };
         let character_id = placed.player.character.0;
         let planned = recipe
             .and_then(asset_path)
-            .and_then(|asset| {
-                let server = content.mechanics.count(CountKey::CraftingRecipeListServer);
-                content.professions.offered(&asset, server)
-            })
+            .and_then(|asset| content.professions.offered(&asset, list))
             .ok_or(CraftRefusal::UnknownRecipe)
             .and_then(|recipe| {
                 if is_disabled {
                     return Err(CraftRefusal::Disabled);
+                }
+                if placed.helper_run.is_some() {
+                    return Err(CraftRefusal::AssistantRuns);
                 }
                 if !may_act(placed, self.tick_at) {
                     return Err(CraftRefusal::Busy);

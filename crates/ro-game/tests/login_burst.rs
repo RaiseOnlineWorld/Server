@@ -365,9 +365,20 @@ fn skill_bar_rows_outside_the_client_ranges_are_dropped_not_fatal() {
 }
 
 #[test]
+fn the_skill_bar_max_is_every_place_of_the_bars() {
+    // skill_bar_from_rows keeps one row per place and has no cap of its own: this equality is
+    // what keeps the bar within the client's 80 entries (G-Q-42).
+    assert_eq!(SKILL_BAR_MAX, 80);
+    assert_eq!(
+        usize::try_from(ro_db::SKILLBAR_BARS * ro_db::SKILLBAR_SLOTS).unwrap(),
+        SKILL_BAR_MAX
+    );
+}
+
+#[test]
 fn the_skill_bar_never_exceeds_the_80_entries_of_the_client() {
-    // Every place of 8 bars x 10 slots is 80 entries; extra rows (only possible from a bad store)
-    // are dropped.
+    // Every place of 8 bars x 10 slots is 80 entries; an 81st row (only possible from a bad
+    // store) can only repeat a place, and is dropped as such.
     let mut rows: Vec<CharacterShortcut> = (0..8)
         .flat_map(|b| (0..10).map(move |s| shortcut(b, s, 1000 + i32::from(b) * 10 + i32::from(s))))
         .collect();

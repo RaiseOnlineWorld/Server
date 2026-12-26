@@ -4,13 +4,17 @@
 //! every fault. The invariant is the suite's (`AntiDupeSim::check`): the old and the new item never exist
 //! together, the gold and the used pieces leave exactly with the outcome, and nothing changes in memory
 //! before the commit. A protected costume in the bag is offered to every path and outlives them all.
+//! Phase 8 Task 11 adds the premium coupon, the nation, race and job changes and the registration of a
+//! mount, a pet and an emote (`identities_coupons_and_registrations_never_duplicate_under_faults`).
 
 use std::cell::RefCell;
 use std::time::Duration;
 
 use proptest::collection::vec;
 use proptest::prelude::*;
+use ro_content::{Nation, Race};
 use ro_db::CharacterRepo;
+use ro_game::character_service::CharacterRequest;
 use ro_game::instance::LeaveReason;
 use ro_game::item::TxnAction;
 use ro_game::item::service::ServiceRpc;
@@ -18,11 +22,13 @@ use ro_protocol::enums::ItemFlag;
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
+use ro_util::Clock as _;
 use ro_util::ItemId;
 
 use super::sim::{
-    AntiDupeSim, At, BOUND_SWORD, CAPE, FREE_SWORD, Fault, GEM, KEEPING_RECIPE, Marks, ORB,
-    OTHER_CAPE, PENDING_DEADLINE, PURE_GEM, RECIPE, SERVICE_PRICE, Start, Stats, inv, ready,
+    ANIMALS, AntiDupeSim, At, BOUND_SWORD, CAPE, COUPON, COUPON_HOURS, EMOTE, FREE_SWORD, Fault,
+    GEM, KEEPING_RECIPE, MOUNT, Marks, NATION_SCROLL, ORB, OTHER_CAPE, PENDING_DEADLINE, PET,
+    POTION, PURE_GEM, RACE_SCROLL, RECIPE, SERVICE_PRICE, Start, Stats, inv, ready,
 };
 use super::{Op, add, fault, faults_fired, leave, run, runner};
 
@@ -461,4 +467,284 @@ fn a_combination_uses_its_pieces_once() {
         outcomes[usize::from(combined)] += 1;
     }
     assert!(outcomes.iter().all(|n| *n > 0), "{outcomes:?}");
+}
+
+// ---------------------------------------------------------------- character services and registrations
+
+/// Cases of `identities_coupons_and_registrations_never_duplicate_under_faults`.
+const IDENTITY_CASES: u32 = 192;
+/// The emote's slot: an emote needs an end of its own (`animal::register`).
+const EMOTE_SLOT: u16 = 8;
+/// `EPremiumType::ElitePremium`, the coupon's premium.
+const ELITE_KIND: i16 = 1;
+/// More than `JobChangeCooldownMs` (60 s).
+const JOB_WAIT: Duration = Duration::from_secs(61);
+
+const IDENTITY_MARKS: Marks<'static> = Marks {
+    timed: &[(EMOTE_SLOT, 24 * 30)],
+    flagged: &[],
+    worn: &[],
+};
+
+fn identity_start() -> Start {
+    Start {
+        gold: 1_000,
+        items: vec![
+            (0, COUPON, 1),
+            (1, COUPON, 1),
+            (2, NATION_SCROLL, 1),
+            (3, NATION_SCROLL, 1),
+            (4, RACE_SCROLL, 1),
+            (5, RACE_SCROLL, 1),
+            (6, MOUNT, 1),
+            (7, PET, 1),
+            (EMOTE_SLOT, EMOTE, 1),
+            (9, POTION, 10),
+        ],
+    }
+}
+
+#[derive(Debug, Clone)]
+enum Turn {
+    /// The first coupon at or after `from` (`Server_ExchangePremiumCoupon`).
+    Coupon {
+        from: u16,
+    },
+    /// To the other nation, for the whole account (K163).
+    Nation,
+    /// To the other race of the same nation and job.
+    Race,
+    /// The job button `button` (1 warrior, 3 mage), its wait passed.
+    Job {
+        button: i32,
+    },
+    /// The mount, the pet or the emote at or after `from`.
+    Register {
+        from: u16,
+    },
+    /// The same registration twice in one tick.
+    RegisterTwice,
+    Crash,
+    Core(Op),
+}
+
+fn turn() -> impl Strategy<Value = Turn> {
+    prop_oneof![
+        4 => (0..SLOTS).prop_map(|from| Turn::Coupon { from }),
+        4 => Just(Turn::Nation),
+        4 => Just(Turn::Race),
+        3 => prop_oneof![Just(1), Just(3)].prop_map(|button| Turn::Job { button }),
+        5 => (0..SLOTS).prop_map(|from| Turn::Register { from }),
+        2 => Just(Turn::RegisterTwice),
+        1 => Just(Turn::Crash),
+        2 => (0..SLOTS, 0..SLOTS)
+            .prop_map(|(from, to)| Turn::Core(Op::Move { who: 0, from, to })),
+        1 => (0..SLOTS, 1i32..3)
+            .prop_map(|(slot, count)| Turn::Core(Op::Sell { who: 0, slot, count })),
+        1 => Just(Turn::Core(Op::Save { who: 0 })),
+        2 => (1u32..4).prop_map(|ticks| Turn::Core(Op::Wait { ticks })),
+        1 => leave(1, 2).prop_map(Turn::Core),
+    ]
+}
+
+fn character(request: CharacterRequest) -> Option<ServiceRpc> {
+    Some(ServiceRpc::Character(request))
+}
+
+fn run_turn(sim: &mut AntiDupeSim, turn: Turn) {
+    let identity = sim.player(0).map(|p| (p.nation, p.race));
+    let request = match turn {
+        Turn::Coupon { from } => slot_of(sim, from, &[COUPON]).and_then(|(slot, _)| {
+            character(CharacterRequest::Coupon(
+                pc::ServerExchangePremiumCouponParams {
+                    item_id: Some(COUPON.0),
+                    itemslot: Some(i32::from(slot)),
+                },
+            ))
+        }),
+        Turn::Nation => identity.and_then(|(nation, _)| {
+            let to = if nation == Nation::Karus {
+                Nation::Elmorad
+            } else {
+                Nation::Karus
+            };
+            character(CharacterRequest::Nation(
+                social::ServerCharacterNationChangeRequestParams {
+                    new_character_nation: Some(to),
+                },
+            ))
+        }),
+        Turn::Race => identity.and_then(|(_, race)| {
+            let to = match race {
+                Race::OrcWarriorMale => Race::OrcWarriorFemale,
+                Race::OrcWarriorFemale => Race::OrcWarriorMale,
+                Race::HumanWarriorBarbar => Race::HumanWarriorFemale,
+                _ => Race::HumanWarriorBarbar,
+            };
+            character(CharacterRequest::Race(
+                social::ServerCharacterRaceChangeRequestParams {
+                    new_character_race: Some(to),
+                },
+            ))
+        }),
+        Turn::Job { button } => {
+            sim.advance(JOB_WAIT);
+            character(CharacterRequest::JobIndex(button))
+        }
+        Turn::Register { from } => {
+            if let Some((slot, _)) = slot_of(sim, from, &ANIMALS) {
+                sim.register_animal(0, slot);
+            }
+            None
+        }
+        Turn::RegisterTwice => {
+            if let Some((slot, _)) = slot_of(sim, 0, &ANIMALS) {
+                let first = sim.register_animal(0, slot);
+                let second = sim.register_animal(0, slot);
+                assert!(!second, "a second registration beside the first ({first})");
+            }
+            None
+        }
+        Turn::Crash => {
+            sim.restart();
+            None
+        }
+        Turn::Core(op) => return run(sim, op),
+    };
+    if let Some(request) = request {
+        sim.service(0, request);
+    }
+    // The least time between two services passes.
+    sim.advance(Duration::from_millis(700));
+}
+
+fn add_identities(total: &RefCell<Stats>, run: &Stats) {
+    add(total, run);
+    let mut t = total.borrow_mut();
+    t.coupons += run.coupons;
+    t.nations += run.nations;
+    t.races += run.races;
+    t.job_changes += run.job_changes;
+    t.animals += run.animals;
+    // The requests read beside a pending exchange (`AntiDupeSim::service`, `register_animal`): the
+    // vacuum guard of the identities test reads this total.
+    t.service_while_pending += run.service_while_pending;
+}
+
+/// Once nothing waits: memory and the database hold the same identity, premium and registrations; every
+/// coupon the database committed gave its hours once, counted from a moment of the run; a registered item
+/// exists no more, and no item is registered twice.
+fn check_identities(sim: &AntiDupeSim, started_s: i64) {
+    let id = sim.chars[0].id;
+    let row = ready(sim.repo.load(id)).unwrap().unwrap();
+    let player = sim
+        .player(0)
+        .expect("the character plays once nothing waits");
+    let byte = |value: u8| i32::from(value);
+    assert_eq!(
+        (
+            byte(u8::from(player.nation)),
+            byte(u8::from(player.race)),
+            byte(u8::from(player.class))
+        ),
+        (row.nation, row.race, row.class),
+        "the identity"
+    );
+
+    let entry = ready(sim.repo.load_entry(id)).unwrap().unwrap();
+    let stored: Vec<i64> = entry
+        .premiums
+        .iter()
+        .filter(|p| p.premium_type == ELITE_KIND)
+        .map(|p| p.expires_at.as_second())
+        .collect();
+    let held: Vec<i64> = player
+        .premiums
+        .entries()
+        .iter()
+        .filter(|e| i16::from(e.kind.0) == ELITE_KIND)
+        .map(|e| i64::from(e.ends_at_s()))
+        .collect();
+    assert_eq!(held, stored, "the premium");
+    let coupons = i64::try_from(sim.stub.stats.coupons).unwrap();
+    let hours = coupons * i64::from(COUPON_HOURS) * 3600;
+    let now_s = sim.clock.unix_millis() / 1000;
+    match stored[..] {
+        [] => assert_eq!(coupons, 0, "a coupon without its hours"),
+        [end] => assert!(
+            (started_s + hours..=now_s + hours).contains(&end),
+            "{coupons} coupons, end {end}, run {started_s}..{now_s}"
+        ),
+        _ => panic!("two rows of one premium: {stored:?}"),
+    }
+
+    let mut registered: Vec<(i64, i32)> = sim
+        .repo
+        .animals(id)
+        .iter()
+        .map(|a| (a.serial, a.item_id))
+        .collect();
+    registered.sort_unstable();
+    let mut in_memory: Vec<(i64, i32)> = player
+        .animals
+        .entries
+        .iter()
+        .map(|e| (e.serial.0, e.item.0))
+        .collect();
+    in_memory.sort_unstable();
+    assert_eq!(in_memory, registered, "the registrations");
+    assert_eq!(
+        registered.len(),
+        sim.stub.stats.animals,
+        "one entry a commit"
+    );
+    let mut items: Vec<i32> = registered.iter().map(|(_, item)| *item).collect();
+    items.sort_unstable();
+    items.dedup();
+    assert_eq!(items.len(), registered.len(), "an item registered twice");
+    let held_items = sim.repo.held_items(id);
+    for (serial, _) in &registered {
+        assert!(
+            held_items.iter().all(|item| item.serial != *serial),
+            "registered and still held: {serial}"
+        );
+    }
+}
+
+// covers: rpc:MMOPlayerController_C.Server_ExchangePremiumCoupon rpc:MMOPlayerController_C.ServerPlayerAnimalExchange
+// covers: rpc:SocialSystemComponent_C.Server_CharacterNationChangeRequest rpc:SocialSystemComponent_C.Server_CharacterRaceChangeRequest
+// covers: rpc:SocialSystemComponent_C.JobChangeRequest
+/// Phase 8 Task 11: the premium coupon, the nation, race and job changes and the registration of a mount,
+/// a pet and an emote, mixed with moves, sales, saves, handovers and server crashes, under every fault.
+/// Beside the suite's invariant (`AntiDupeSim::check`), [`check_identities`] once nothing waits.
+#[test]
+fn identities_coupons_and_registrations_never_duplicate_under_faults() {
+    let total = RefCell::new(Stats::default());
+    runner(IDENTITY_CASES)
+        .run(
+            &(vec(turn(), 10..40), vec(fault(), 64)),
+            |(turns, faults)| {
+                let mut sim = AntiDupeSim::marked(2, &[identity_start()], IDENTITY_MARKS);
+                let started_s = sim.clock.unix_millis() / 1000;
+                sim.faults(faults);
+                for turn in turns {
+                    run_turn(&mut sim, turn);
+                }
+                sim.settle();
+                check_identities(&sim, started_s);
+                add_identities(&total, &sim.stub.stats);
+                Ok(())
+            },
+        )
+        .unwrap();
+    let stats = total.into_inner();
+    faults_fired(&stats);
+    // Vacuum guards (R-TEST-3): every service and every kind of registration committed.
+    assert!(stats.coupons >= 50, "{stats:?}");
+    assert!(stats.nations >= 30, "{stats:?}");
+    assert!(stats.races >= 30, "{stats:?}");
+    assert!(stats.job_changes >= 30, "{stats:?}");
+    assert!(stats.animals >= 50, "{stats:?}");
+    assert!(stats.service_while_pending > 0, "{stats:?}");
+    assert!(stats.handovers > 0, "{stats:?}");
 }

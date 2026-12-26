@@ -57,6 +57,7 @@ async fn return_lands_at_the_old_position() {
         .send(InstanceClosed {
             id: InstanceId(100 + room.key.room.unsigned_abs()),
             panicked: false,
+            culprit: None,
         })
         .await
         .unwrap();
@@ -193,6 +194,7 @@ async fn a_room_closed_twice_ends_once() {
         .send(InstanceClosed {
             id: ali.held.instance.id,
             panicked: true,
+            culprit: None,
         })
         .await
         .unwrap();
@@ -296,6 +298,7 @@ async fn a_hundred_rooms_open_and_close_without_a_leak() {
             .send(InstanceClosed {
                 id,
                 panicked: false,
+                culprit: None,
             })
             .await
             .unwrap();

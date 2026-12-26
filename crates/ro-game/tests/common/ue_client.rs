@@ -478,6 +478,44 @@ pub fn component_calls<R: Rpc>(d: &Delivered, component: &'static ClassInfo) -> 
     out
 }
 
+/// The names of every RPC called on the actor's sub-objects in a whole server bunch that opens
+/// nothing, read as `component`'s, each with the sub-object's NetGUID. A block that is not a sequence
+/// of `component`'s RPC fields ends at its first field that does not read; the caller keeps the calls
+/// of the component's own NetGUID.
+#[allow(
+    dead_code,
+    reason = "each test binary compiles this module; not all use it"
+)]
+pub fn component_rpc_names(
+    d: &Delivered,
+    component: &'static ClassInfo,
+) -> Vec<(u64, &'static str)> {
+    let mut out = Vec::new();
+    let mut r = d.data.reader();
+    while r.remaining() > 0 {
+        let h = read_content_block_header(&mut r, true, &mut AnyRefs).unwrap();
+        let payload = take(&mut r, h.payload_bits);
+        let ContentObject::StablyNamed(guid) = h.object else {
+            continue;
+        };
+        let mut p = payload.reader();
+        while p.remaining() > 0 {
+            let Ok(f) = read_field_header(&mut p, component) else {
+                break;
+            };
+            if f.payload_bits > p.remaining() {
+                break;
+            }
+            take(&mut p, f.payload_bits);
+            let Some(info) = rpc_info(component.name, f.index) else {
+                break;
+            };
+            out.push((guid.0, info.name));
+        }
+    }
+    out
+}
+
 /// Reads the content of a whole server bunch of an actor of `class`.
 pub fn items(d: &Delivered, class: &'static ClassInfo) -> Vec<Item> {
     let mut out = Vec::new();

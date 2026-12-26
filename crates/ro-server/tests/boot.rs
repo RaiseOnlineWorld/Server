@@ -12,7 +12,7 @@ mod common;
 use ro_content::ContentError;
 use ro_db::test_support::TestDb;
 use ro_protocol::CLIENT_BUILD;
-use ro_server::boot::{BootError, Running, boot};
+use ro_server::boot::{BootError, Running, boot, content_source};
 use ro_server::config::{Config, Mode};
 use ro_server::shutdown::StopCause;
 
@@ -70,9 +70,11 @@ async fn health_status(r: &Running) -> u16 {
 
 #[tokio::test]
 async fn build_mismatch_refuses_boot() {
-    let db = TestDb::pooled_empty().await;
+    let mut db = TestDb::pooled_empty().await;
     let s = setup(&db, Mode::Development, "2099-01-01");
     let e = s.boot_given().await.err().unwrap();
+    // The development boot's migration is over: the heavy slot goes back (G-Q-52).
+    db.release_heavy_slot().await;
     assert_eq!(CLIENT_BUILD, "2026-12-23", "vacuum guard: catalog build");
     assert!(
         matches!(e, BootError::BuildMismatch { ref config, ref catalog, .. }
@@ -97,9 +99,11 @@ async fn db_build_differing_from_config_refuses_boot() {
 async fn dev_boot_migrates_then_needs_the_game_server_row() {
     // K116: an empty database is migrated, then the boot stops before any listener binds because
     // the configured server_id has no game.game_server row; the message says what to do.
-    let db = TestDb::pooled_empty().await;
+    let mut db = TestDb::pooled_empty().await;
     let s = setup(&db, Mode::Development, CLIENT_BUILD);
     let e = s.boot_given().await.err().unwrap();
+    // The boot's migration is over: the heavy slot goes back (G-Q-52).
+    db.release_heavy_slot().await;
     let text = e.to_string();
     assert!(matches!(e, BootError::GameServer(_)), "{e:?}");
     assert!(text.contains("server_id 1"), "{text}");
@@ -175,7 +179,9 @@ async fn dev_boot_without_imported_content_fails() {
 
 #[tokio::test]
 async fn prod_boot_with_behind_schema_fails() {
-    let db = TestDb::pooled_empty().await;
+    let mut db = TestDb::pooled_empty().await;
+    // A production boot only reads the schema: this test builds none and needs no heavy slot.
+    db.release_heavy_slot().await;
     let s = setup(&db, Mode::Production, CLIENT_BUILD);
     let e = s.boot_given().await.err().unwrap();
     assert!(matches!(e, BootError::SchemaBehind(_)), "{e:?}");
@@ -211,9 +217,10 @@ async fn insert_imports(db: &TestDb, without: &[&str]) {
         .filter(|table| !without.contains(table))
         .collect();
     assert!(tables.len() > 100, "vacuum guard");
-    sqlx::query("INSERT INTO content.import_meta SELECT unnest($1::text[]), $2, 1, 'x', now()")
+    sqlx::query("INSERT INTO content.import_meta SELECT unnest($1::text[]), $2, 1, $3, now()")
         .bind(tables)
         .bind(CLIENT_BUILD)
+        .bind(content_source())
         .execute(db.pool())
         .await
         .unwrap();

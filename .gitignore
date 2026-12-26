@@ -7,6 +7,9 @@ data/builds/*/*
 # Partial directories of a running or interrupted `ro-import snapshot`
 data/builds/.*/
 target/
+# Built releases (scripts/release.sh) hold the client data snapshot: never committed
+/release/*
+!/release/.gitkeep
 .claude/settings.local.json
 .env
 *.env
@@ -58,3 +61,6 @@ __pycache__/
 *.pcapng
 *.pcap.gz
 *.pcapng.gz
+
+# Legacy copies of the client packages (tools/ro-uexport/zendecode.py, docs/tools/zendecode.md): regenerable, never committed
+/zendecoded/

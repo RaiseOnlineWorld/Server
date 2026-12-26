@@ -3,6 +3,7 @@
 //! the tests use a fake.
 
 use std::future::Future;
+use std::net::IpAddr;
 use std::pin::Pin;
 
 use jiff::Timestamp;
@@ -62,6 +63,8 @@ pub struct ShopOrder {
     /// When it was sent into the game; `None` while it waits, and for a gift the account sent (it is not
     /// told whether the gift was taken).
     pub delivered_at: Option<Timestamp>,
+    /// A gift its recipient refused: the buyer has the Cash again (K223 (2)).
+    pub refused: bool,
     /// The order token the page hands the game (`SECRET`), for a waiting order of this session.
     pub secret: Option<String>,
     /// `None` for an order the account bought for itself.
@@ -120,6 +123,19 @@ pub trait ShopGateway: Send + Sync + 'static {
         user_id: i64,
     ) -> ShopFuture<'a, Result<ShopSession, ShopFailure>>;
 
+    /// [`Self::open`] of a request from `from` (K309 (6)): World answers the session of a GM only at the
+    /// address of the GM's login, and a request from elsewhere is refused (`SessionRejected`) and ends the
+    /// GM's session. A gateway without the binding checks the session alone.
+    fn open_from<'a>(
+        &'a self,
+        session: &'a SessionKey,
+        user_id: i64,
+        from: IpAddr,
+    ) -> ShopFuture<'a, Result<ShopSession, ShopFailure>> {
+        let _ = from;
+        self.open(session, user_id)
+    }
+
     /// The account's Cash.
     fn balance<'a>(&'a self, session: &'a ShopSession) -> ShopFuture<'a, Result<i64, ShopFailure>>;
 
@@ -172,6 +188,13 @@ pub trait ShopGateway: Send + Sync + 'static {
         product: CashShopProductId,
         recipient: &'a str,
         message: Option<&'a str>,
+    ) -> ShopFuture<'a, Result<(), ShopFailure>>;
+
+    /// Refuses the gift `order` that waits in the session's orders box: its buyer gets the Cash back.
+    fn refuse_gift<'a>(
+        &'a self,
+        session: &'a ShopSession,
+        order: i64,
     ) -> ShopFuture<'a, Result<(), ShopFailure>>;
 
     /// Gives `order`, which waits in the session's own orders box, to the character `recipient`: the

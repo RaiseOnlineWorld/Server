@@ -5,6 +5,7 @@
 //! then moves it, as it is, to the instance in [`UdpAttach`](crate::instance::UdpAttach), which
 //! drives it every tick (Task 33).
 
+use crate::instance::InstanceId;
 use ro_net_ue::{InitialSequences, UeConnection};
 use std::time::Instant;
 
@@ -36,6 +37,14 @@ pub enum OutboundDatagram {
     ShortTimeout {
         /// The link.
         link: UdpLinkId,
+    },
+    /// Nothing to send: the mark of a measurement ([`super::LatencyProbe`]) behind the datagrams of
+    /// its tick.
+    LatencyMark {
+        /// The instance measured.
+        instance: InstanceId,
+        /// When the marked datagram arrived.
+        arrived: Instant,
     },
 }
 

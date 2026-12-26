@@ -408,6 +408,7 @@ fn a_premium_with_the_free_flag_resets_for_nothing() {
                 row(BATTLE, 0, now + 60, false),
             ],
             now,
+            ro_game::server_number::ServerNumber::DEVELOPMENT,
         );
         assert_eq!(reset(stats, complete), (None, true));
     }
@@ -417,8 +418,11 @@ fn a_premium_with_the_free_flag_resets_for_nothing() {
 fn the_end_of_a_premium_ends_its_changes_in_the_same_tick() {
     let (mut w, p) = world_at(82);
     // Ends 2 s after the spawn tick; nothing else is owned.
-    w.instance.player_mut(p).unwrap().premiums =
-        Premiums::from_stored(&[row(FARM, 0, NOW_S + 2, true)], NOW_S);
+    w.instance.player_mut(p).unwrap().premiums = Premiums::from_stored(
+        &[row(FARM, 0, NOW_S + 2, true)],
+        NOW_S,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
     w.tick_at(std::time::Duration::from_millis(16_950));
     assert!(player(&w, p).premiums.active().is_some(), "16.95 s: active");
     w.tick_at(std::time::Duration::from_millis(17_000));

@@ -378,6 +378,7 @@ async fn run_join() -> Run {
         InstanceInput::Udp {
             character,
             link: LINK,
+            client_id: CLIENT_ID,
             datagram: Bytes::from(datagram),
         },
     );

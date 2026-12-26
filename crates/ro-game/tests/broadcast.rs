@@ -15,7 +15,9 @@ use glam::Vec3;
 use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
 use ro_game::instance::{ActorIdRange, InstanceInput, OpenBudget};
 use ro_game::interest::InterestConfig;
-use ro_game::movement::broadcast::{velocity_bytes, velocity_of, yaw_byte, yaw_from_byte};
+use ro_game::movement::broadcast::{
+    SyncParts, velocity_bytes, velocity_of, yaw_byte, yaw_from_byte,
+};
 use ro_game::player::AbnormalType;
 use ro_game::unit::PlayerId;
 use ro_game::zone::remote_actors::InterestTuning;
@@ -391,7 +393,16 @@ async fn broadcast_uses_server_state_not_client_blob() {
 }
 
 fn velocity_of_bytes(bytes: [u8; 3]) -> Option<Vec3> {
-    velocity_of(&PositionSmoothsyncStateSmoothSyncState {
+    velocity_of(&velocity_state([
+        Some(bytes[0]),
+        Some(bytes[1]),
+        Some(bytes[2]),
+    ]))
+}
+
+/// A state that carries only the velocity bytes `bytes`.
+fn velocity_state(bytes: [Option<u8>; 3]) -> PositionSmoothsyncStateSmoothSyncState {
+    PositionSmoothsyncStateSmoothSyncState {
         sync_flags: 0x08,
         owner_timestamp: 0.0,
         world_time_seconds: 0.0,
@@ -400,13 +411,31 @@ fn velocity_of_bytes(bytes: [u8; 3]) -> Option<Vec3> {
         position_y: None,
         position_z: None,
         yaw_byte: None,
-        velocity_x_byte: Some(bytes[0]),
-        velocity_y_byte: Some(bytes[1]),
-        velocity_z_byte: Some(bytes[2]),
+        velocity_x_byte: bytes[0],
+        velocity_y_byte: bytes[1],
+        velocity_z_byte: bytes[2],
         angular_velocity_x: None,
         angular_velocity_y: None,
         angular_velocity_z: None,
-    })
+    }
+}
+
+/// G-Q-70 (Task 21 review M-3): the velocity is a part of a state only with all three bytes, the
+/// same rule `velocity_of` reads it by, so a broadcast never announces a velocity the unit lacks.
+#[test]
+fn the_velocity_is_a_part_only_with_all_three_bytes() {
+    let whole = velocity_state([Some(140), Some(128), Some(128)]);
+    assert!(SyncParts::of(&whole).velocity, "vacuum guard");
+    assert!(velocity_of(&whole).is_some());
+    for bytes in [
+        [Some(140), None, None],
+        [Some(140), Some(128), None],
+        [None, Some(128), Some(128)],
+    ] {
+        let state = velocity_state(bytes);
+        assert!(!SyncParts::of(&state).velocity, "{bytes:?}");
+        assert_eq!(velocity_of(&state), None, "{bytes:?}");
+    }
 }
 
 /// Plan addition T21-2: one broadcast per accepted state, no throttle, in order, each with its own
@@ -493,8 +522,9 @@ async fn a_stale_timestamp_state_moves_nothing_and_is_not_broadcast() {
 
 /// Controller ruling on Task 21 concern 1: after one huge owner timestamp every later normal state
 /// is refused (the client freezes only itself, consistently for everybody) until a server-side
-/// position set starts a new baseline. Task 22's `server_set_position` calls `Unit::reset_motion`;
-/// until it lands the test calls the hook itself.
+/// position set starts a new baseline. Every server-side position set resets it: its `Placement`
+/// anchor calls `Unit::reset_motion` (`Instance::speed_anchor`, G-Q-70 M-5); the test calls the
+/// hook itself to stay on Task 21's part.
 #[tokio::test]
 async fn a_huge_timestamp_freezes_the_mover_until_a_server_position_set() {
     let mut w = world().await;

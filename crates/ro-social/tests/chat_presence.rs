@@ -430,6 +430,43 @@ async fn a_lookup_in_flight_at_a_leave_does_not_rebind() {
     );
 }
 
+/// G-Q-74 (Task 30 review m-1): an admission from another address leaves a lookup in flight as
+/// it is (it cannot change who is behind the socket's address); one from the socket's address
+/// makes it stale, and the socket is looked up again. The answer is judged when it comes, against
+/// the updates since its lookup started (P9-293, `News`).
+#[tokio::test]
+async fn an_admission_from_another_address_leaves_a_lookup_in_flight() {
+    let chat = TestChat::of(&[("s", identity(4301, "Selin", 1, DORION_1))]);
+    let server = start_chat(chat.clone(), ChatLimits::DEVELOPMENT).await;
+    let mut socket = connect(&server, "s").await;
+    chat.hold();
+    register(&mut socket, DORION_1).await;
+    wait_for_log(&["chat binding lookup started"]).await;
+    let stale = "stale chat binding answer dropped";
+    let elsewhere = Some(IpAddr::V4(Ipv4Addr::new(10, 0, 0, 9)));
+    server
+        .presence
+        .update(online_from(4302, LUNASKAR, 3, elsewhere))
+        .await;
+    // The chat task takes its commands in order: the update is applied before the answer that
+    // the release lets through.
+    chat.release();
+    wait_for_log(&["chat socket bound", "character_id=4301"]).await;
+    assert_eq!(count(&[stale]), 0, "not made stale");
+    assert_eq!(count(&["chat binding lookup started"]), 1, "asked once");
+
+    // Control: from the socket's own address the lookup in flight is made stale: its answer is
+    // dropped and the registration is asked for again.
+    chat.hold();
+    register(&mut socket, DORION_1).await;
+    wait_for_n_logs(&["chat binding lookup started"], 2).await;
+    server.presence.update(online(4304, LUNASKAR, 3)).await;
+    chat.release();
+    wait_for_log(&[stale]).await;
+    wait_for_n_logs(&["chat binding lookup started"], 3).await;
+    assert_eq!(count(&[stale]), 1, "the one answer in flight at the update");
+}
+
 /// Review I-2: a socket a newer one took over is not looked up again by an admission into its
 /// zone: the newer socket keeps the binding, also after the old one goes.
 #[tokio::test]
@@ -525,6 +562,24 @@ async fn resync_looks_every_registered_socket_up_again() {
     wait_for_n_logs(&["no character found for the chat socket"], 2).await;
     socket.emit("chatMessage", line(8, "kimse yok", None)).await;
     wait_for_log(&["kind=\"unbound\"", "chat line of an unbound socket"]).await;
+
+    // G-Q-74 (Task 30 review m-2): a lookup in flight at a resync is not trusted: its answer is
+    // dropped as stale and the socket is looked up again, once.
+    let started = count(&["chat binding lookup started"]);
+    chat.hold();
+    register(&mut socket, DORION_1).await;
+    wait_for_n_logs(&["chat binding lookup started"], started + 1).await;
+    chat.set("r", identity(4001, "Rana", 1, DORION_1));
+    server.presence.resync().await;
+    wait_for_n_logs(&["presence updates lost: chat bindings checked again"], 3).await;
+    chat.release();
+    wait_for_log(&["stale chat binding answer dropped"]).await;
+    wait_for_n_logs(&["chat socket bound", "character_id=4001"], 2).await;
+    assert_eq!(
+        count(&["chat binding lookup started"]),
+        started + 2,
+        "the held one and one again"
+    );
 }
 
 /// P9-293 (4): a lookup that gets no whole answer decides nothing, so a bound socket keeps its binding.

@@ -363,7 +363,11 @@ impl AntiDupeSim {
         if let Some((channel, player)) = self.placed(who)
             && let Some(player) = self.channels[channel].instance.player_mut(player)
         {
-            player.premiums = Premiums::from_stored(&[premium()], now_s);
+            player.premiums = Premiums::from_stored(
+                &[premium()],
+                now_s,
+                ro_game::server_number::ServerNumber::DEVELOPMENT,
+            );
         }
     }
 

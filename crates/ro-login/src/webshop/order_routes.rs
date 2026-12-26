@@ -16,7 +16,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::cart_routes::{GIFT_SENT_TEXT, NO_NAME_TEXT, gift_message, shaped};
-use super::handlers::{call_session, failure_json, refusal_json};
+use super::handlers::{Peer, address, call_session, failure_json, refusal_json};
 use super::page::{currency_icon, escape};
 use super::texts::Lang;
 use super::{ShopFailure, ShopOrder, ShopState};
@@ -81,13 +81,17 @@ fn order_json(state: &ShopState, order: &ShopOrder) -> Value {
         "delivered": order.delivered_at.is_some(),
         "secret": order.secret,
         "giftable": giftable,
+        "refused": order.refused,
+        // K223 (2): the recipient may refuse a gift that waits; a premium goes back with its pieces, so a
+        // piece alone has no button.
+        "refusable": received && order.premium.is_none() && order.delivered_at.is_none() && !order.refused,
         "gift": gift,
     })
 }
 
-async fn orders(State(state): State<Shared>, headers: HeaderMap) -> Response {
+async fn orders(State(state): State<Shared>, headers: HeaderMap, peer: Peer) -> Response {
     let lang = Lang::of_call(&headers);
-    let session = match call_session(&state, &headers).await {
+    let session = match call_session(&state, &headers, address(peer)).await {
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };
@@ -120,10 +124,11 @@ struct OrderGiftBody {
 async fn gift(
     State(state): State<Shared>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Json<OrderGiftBody>, JsonRejection>,
 ) -> Response {
     let lang = Lang::of_call(&headers);
-    let session = match call_session(&state, &headers).await {
+    let session = match call_session(&state, &headers, address(peer)).await {
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };

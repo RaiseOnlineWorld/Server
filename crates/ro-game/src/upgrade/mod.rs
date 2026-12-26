@@ -50,11 +50,13 @@ use crate::item::{
 use crate::player::Player;
 
 pub mod accessory;
+pub mod announce;
 pub mod anvil;
 pub mod chance;
 mod refusal;
 pub mod required;
 pub mod rewindable;
+pub mod tally;
 pub mod wire;
 
 pub use chance::{Bonuses, CERTAIN, Chance};
@@ -189,7 +191,16 @@ impl Attempt {
         content: &Content,
         succeeded: bool,
     ) -> Result<ItemTxn, TxnError> {
-        plan(
+        let outcome = self.outcome(succeeded);
+        // K319: the item a failure destroys is kept for the Gift of Reclamation.
+        let lost = (outcome == UpgradeOutcome::Destroyed)
+            .then(|| player.inventory.get(self.at))
+            .flatten()
+            .and_then(|held| {
+                let def = content.items.get(held.item)?;
+                crate::item_recovery::lost(held, def, content.mechanics.gold_carry_cap())
+            });
+        let txn = plan(
             &player.inventory,
             player.gold,
             &content.items,
@@ -199,12 +210,16 @@ impl Attempt {
                 character: player.character,
                 action: TxnAction::Upgrade(Upgrade {
                     at: self.at,
-                    outcome: self.outcome(succeeded),
+                    outcome,
                     take: self.take.clone(),
                     gold: self.gold,
                 }),
             },
-        )
+        )?;
+        Ok(match lost {
+            Some(kept) => txn.with_recovery(ro_db::RecoveryWrite::Keep(vec![kept])),
+            None => txn,
+        })
     }
 
     /// What the attempt does to the item.

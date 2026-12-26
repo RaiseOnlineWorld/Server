@@ -233,6 +233,7 @@ pub fn network_json(network: &GameServerNetwork) -> Value {
         "state": server.state.as_str(),
         "sort_order": server.sort_order,
         "lan_public_ip": server.lan_public_ip.map(|ip| ip.to_string()),
+        "crafting_recipe_list": server.crafting_recipe_list,
         "listeners": network.listeners.iter().map(listener_json).collect::<Vec<_>>(),
         "zone_endpoints": network.zone_endpoints.iter().map(zone_endpoint_json).collect::<Vec<_>>(),
     })

@@ -62,6 +62,7 @@ fn server(id: i32, name: &str) -> NewGameServer {
             state: GameServerState::Open,
             sort_order: 0,
             lan_public_ip: None,
+            crafting_recipe_list: None,
         },
         listeners: vec![
             // inserted out of order: the load orders by service, sort order, port
@@ -430,4 +431,62 @@ async fn the_table_checks_refuse_what_no_client_can_use() {
         );
     }
     assert_eq!(repo.servers().await.unwrap()[0].name, "One");
+}
+
+/// K374 (4), P8-N4-1 (game 0561): `crafting_recipe_list` is stored and loaded with the server's row; NULL
+/// stays NULL (the server's own number), a replace writes the file's value, and a number the client's
+/// crafting window has no list for (above 7, below 0) is refused by the table.
+#[tokio::test]
+async fn the_crafting_recipe_list_round_trips_with_the_server_row() {
+    /// Galantis, a list of another number than the server's.
+    const GALANTIS: i16 = 4;
+    let db = TestDb::pooled().await;
+    let repo = PgGameServerRepo::new(db.pool().clone());
+    let mut set = server(1, "One");
+    set.server.crafting_recipe_list = Some(GALANTIS);
+    assert!(repo.insert_if_empty(&set).await.unwrap());
+    let loaded = repo.network(1).await.unwrap().unwrap();
+    assert_eq!(loaded.server.crafting_recipe_list, Some(GALANTIS));
+    assert_eq!(loaded.server, set.server);
+    assert_eq!(
+        repo.servers().await.unwrap()[0].crafting_recipe_list,
+        Some(GALANTIS)
+    );
+    // NULL: the server's own number.
+    repo.replace(&server(1, "One")).await.unwrap();
+    assert_eq!(
+        repo.network(1)
+            .await
+            .unwrap()
+            .unwrap()
+            .server
+            .crafting_recipe_list,
+        None
+    );
+    // The bounds 0 and 7 are stored; 8 and -1 are refused and leave the row as it was.
+    for kept in [0, 7] {
+        let mut row = server(1, "One");
+        row.server.crafting_recipe_list = Some(kept);
+        repo.replace(&row).await.unwrap();
+        assert_eq!(
+            repo.servers().await.unwrap()[0].crafting_recipe_list,
+            Some(kept)
+        );
+    }
+    for bad in [8, -1] {
+        let mut row = server(1, "One");
+        row.server.crafting_recipe_list = Some(bad);
+        let error = repo.replace(&row).await.unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("game_server_crafting_recipe_list_check"),
+            "{bad}: {error}"
+        );
+        assert_eq!(
+            repo.servers().await.unwrap()[0].crafting_recipe_list,
+            Some(7),
+            "{bad}"
+        );
+    }
 }

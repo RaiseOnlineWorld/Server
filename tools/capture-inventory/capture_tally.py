@@ -1,6 +1,6 @@
 """Counts every message of an official recording: no value of a message is kept, only its kind.
 
-    python capture_tally.py <recording> <tally.json> [--readers <tools/drop-tables>] [--catalog <catalog>] [--build <build>]
+    python capture_tally.py <recording> [<recording> ...] <tally.json> [--readers <tools/drop-tables>] [--catalog <catalog>] [--build <build>]
 
 Zone TCP by opcode and sub-opcode, other TCP by server port, UDP control messages, actor classes
 and engine calls by class, direction and field index. The readers are those of tools/drop-tables
@@ -314,7 +314,7 @@ def udp(path, zone_udp, layouts_module, catalog, build, enums):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("recording", type=Path)
+    p.add_argument("recording", type=Path, nargs="+", help="one recording; several files of it in their order")
     p.add_argument("tally", type=Path)
     p.add_argument("--readers", type=Path, default=HERE.parent / "drop-tables")
     p.add_argument("--catalog", type=Path, default=HERE.parents[1] / "catalog")
@@ -325,16 +325,19 @@ def main():
     need(a.recording, "the recording")
     sys.path.insert(0, str(a.readers.resolve()))
     import layouts
+    import recordings
     import zone_tcp
     import zone_udp
 
+    recordings.quiet()
     catalog = a.catalog.resolve()
     layouts.ROOT = zone_tcp.ROOT = catalog.parent
     enums = enum_values(catalog)
-    out = {"recording": a.recording.name, "build": a.build}
+    out = {"recording": a.recording[0].name, "build": a.build}
     out["tcp"], out["tcp_odd_enums"], ports = tcp(a.recording, zone_tcp, catalog, enums)
     out["other_tcp"] = other_tcp(a.recording, zone_udp, ports)
     out.update(udp(a.recording, zone_udp, layouts, catalog, a.build, enums))
+    out["peak_mb"] = recordings.peak_mb()
     a.tally.write_text(json.dumps(out, indent=1), "utf8", newline="\n")
 
 

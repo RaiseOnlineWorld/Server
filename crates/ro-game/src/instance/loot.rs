@@ -39,6 +39,7 @@ use crate::random_stream::FRandomStream;
 use crate::unit::{PlayerId, UnitRef};
 use crate::zone::dynamic_actors::DynamicKind;
 
+mod announce;
 mod magic;
 mod requests;
 
@@ -86,9 +87,6 @@ pub enum LootRpc {
     /// `TyLooatMagic(TargetBox)`: the Magical Looter picks up the whole box (Phase 4 Task 31,
     /// `instance::loot::magic`).
     MagicLoot(ObjectRef),
-    /// A request whose behaviour has no evidence (`TryToLootBoxSpecialbox`, `LootItemSpecial`,
-    /// `ItemBoxRec`: never captured, no special box seen): logged, not served.
-    Unserved(&'static str),
 }
 
 /// The loot state of an instance.

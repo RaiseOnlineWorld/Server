@@ -93,6 +93,42 @@ impl AntiDupeSim {
         self.settle_requests();
         started
     }
+    /// `ServerPlayerAnimalExchange(slot, ItemNum)` of `who` for the item in `slot` through the inbound
+    /// seam (Phase 4 Task 13, `Instance::item_request`): its gate (`item::service::may_act`: a pending
+    /// exchange keeps the player busy), the read-only planning, then the apply phase. Whether the
+    /// registration's Exchange started: never while another exchange of the player waits for its commit.
+    pub fn register_animal(&mut self, who: usize, slot: u16) -> bool {
+        let Some((channel, player)) = self.placed(who) else {
+            return false;
+        };
+        let Ok(byte) = u8::try_from(slot) else {
+            return false;
+        };
+        let instance = &mut self.channels[channel].instance;
+        let Some(placed) = instance.player(player) else {
+            return false;
+        };
+        let item = placed
+            .player
+            .inventory
+            .get(inv(slot))
+            .map_or(0, |held| held.item.0);
+        let before = placed.player.pending_txns().len();
+        instance.item_request(
+            player,
+            ro_game::item::ItemRpc::AnimalExchange { slot: byte, item },
+        );
+        let after = instance
+            .player(player)
+            .map_or(0, |p| p.player.pending_txns().len());
+        let started = after > before;
+        if before > 0 {
+            self.stub.stats.service_while_pending += 1;
+            assert!(!started, "a registration beside a pending exchange");
+        }
+        self.settle_requests();
+        started
+    }
     /// An upgrade request of `who` as the inbound seam hands it on (Phase 4 Task 11b). Whether an
     /// attempt started: never while an exchange of the player waits for its commit.
     pub fn upgrade(&mut self, who: usize, request: &ro_game::upgrade::UpgradeRpc) -> bool {

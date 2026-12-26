@@ -1,0 +1,8 @@
+[Unit]
+Description=RiseOnline: every hour
+[Timer]
+OnBootSec=10min
+OnUnitInactiveSec=1h
+AccuracySec=1min
+[Install]
+WantedBy=timers.target

@@ -1,6 +1,6 @@
 # Phase 7 acceptance report, draft
 
-Written on 2026-12-26 by hand; the rows marked "to fill" wait for the closing run p7-close. It draws on the plan, the git history, the test queue's job records, `.superpowers/sdd/ahead/p7-status-2026-12-26.md` and the [closing scan](closing-scan.md). The numbers come from the test queue.
+Written on 2026-12-26 by hand, completed with the closing run p7-close. It draws on the plan, the git history, the test queue's job records, `.superpowers/sdd/ahead/p7-status-2026-12-26.md` and the [closing scan](closing-scan.md). The numbers come from the test queue.
 
 **Basis.**
 - The commit: `phase-7-ahead` a0e7b6af5, batches 22 to 25 and the fix round p7-fix26 on the tree of p7-batch21. It holds:
@@ -12,11 +12,9 @@ Written on 2026-12-26 by hand; the rows marked "to fill" wait for the closing ru
 - The criteria: Tasks 33 and 34 of [the plan](../superpowers/plans/2026-12-22-phase-7-event.md).
 - The decisions: [the decision log](../brainstorm/2026-12-06-decision-log.md), K205 to K362.
 
-**Result: closes by K317 once its closing run is green.** The close also needs:
-- the 46 `none` rows and 14 stubs named with what they wait for (closing scan, section 2);
-- the privacy scan and the guide-rows check both showing nothing.
+**Result: closed (K317, K378).** Phase 7 with the 17.0.1 package is pushed to GitHub `main` as 9a6e12a65 (K360, K378). The closing run p7-close is green but for five `full` tests (below): two are real (the import reruns no longer reproduce the catalog, P9-534 and P9-535), three are build drift (captures of 2026-12-04 read with the layer of the served 17.0.1 build, P9-536 to P9-538); none is a fault of the server. The 46 `none` rows and 14 stubs are named with what they wait for (closing scan, section 2).
 
-The close does not wait for the play test of Task 32, as Phase 5's and Phase 6's did not. After the close, the controller merges the phase with the 17.0.1 package into `main` (K360), pushes without asking (K296), and merges it into `phase-8-ahead` and `phase-9-ahead`.
+The close did not wait for the play test of Task 32, as Phase 5's and Phase 6's did not. This record reaches `main` with Phase 8's push.
 
 ## Runs
 
@@ -30,18 +28,19 @@ The close does not wait for the play test of Task 32, as Phase 5's and Phase 6's
 | p7-batch23, 20261226124515037 | 4fc4f396c | the same | affected 7093 of 7095, heavy 263 of 265: the codegen snapshot (`Default`), Sevenfold's attack and defence (K355), quest 489 once; folded into batch 24 |
 | p7-batch24, 20261226152248756 | 54fffce5c | the same | stopped: every snapshot template refused `teleport_gate`'s drop text (a `;` inside a reason, Phase 8's b246ef8ae fixes it) |
 | p7-batch25, 20261226160639798 | 652abb96a | the same | affected 7094 of 7095, heavy 265 of 265 (all_quests and the templates included); the one red, the basis of K362's decided values in `official_values` |
-| p7-fix26, 20261226191735239 | a0e7b6af5 | the red by name, affected -NoDependents against 652abb96a | to fill |
-| p7-close | to fill | codegen, keep-going check, `all,full` (deny, uexport and the codegen checks included), the Python tools (quest-scripts, drop-list-chances, capture-content, monster-family) | to fill |
+| p7-fix26, 20261226191735239 | a0e7b6af5 | the red by name, affected -NoDependents against 652abb96a | did not compile: the new basis pattern's `{2}` inside `format!` |
+| p7-fix27, 20261226192330006 | 2d0994097 | the same | green |
+| p7-close, 20261226193956284 | 2d0994097 | codegen, keep-going check, `all,full` (deny, uexport and the codegen checks included), the Python tools (quest-scripts, drop-list-chances, capture-content, monster-family) | **green but for five `full` tests.** Green: generate (current for 2026-12-23), check, fmt, sqlx offline data, clippy, the category guard (7221 tests each in one category), `all` 7095 of 7095 (heavy and the snapshot templates included), deny, `ro-codegen validate` (0 errors) and `check` (K112 matrix: phase 7 has 60 of 138 rows not implemented and tested, the 46 `none` and 14 stubs), `ro-import check-mappings` (246 valid), gathering-stats, capture-content, uexport (188 of 188), the CI script tests and the four Python tools. `full` 10 of 15: red are `ro-codegen::legacy_tcp` and `legacy_udp` (P9-534, P9-535), `ro-pcap::zone_walk_phase3` (two tests, P9-536, P9-537) and `ro-protocol::rep_roundtrip` (P9-538) |
 
 ## Acceptance lines of Task 33
 
 | # | Line | Result | Key numbers |
 |---|---|---|---|
 | 1 | K112: every phase 7 row implemented and tested, or named with what it waits for | **partly** | 138 rows: 78 implemented, 14 stub, 46 `none`. With batch 22, every implemented row and every stub carries a marker. Each `none` row waits for RE, a recording, the asset export or a user answer (scan, section 2) |
-| 2 | Every reward path single-use against the database | to fill | the event run, the pending store, the entry, the sign-in, the spin, the bingo, the lucky draw, the rank period and the king's election have their tests. The stakes (14b), the collection race and the castle tax are not built |
+| 2 | Every reward path single-use against the database | ✅ in part | the event run, the pending store, the entry, the sign-in, the spin, the bingo, the lucky draw, the rank period and the king's election have their tests. The stakes (14b), the collection race and the castle tax are not built |
 | 3 | Restart test with open runs; 100 rooms without a leak | ✅ | the restart of the director and the desk (Tasks 4c and 5); `rooms/end.rs` `a_hundred_rooms_open_and_close_without_a_leak` (one open room allowed, each stopped once, gone from World, its record ended), green in p7-batch25 |
 | 4 | Tick time with 50 rooms and with 500 players in the castle war | ✅ in part | `combat/load.rs`: 500 players in one instance and 50 rooms of 10 keep a tick's p99 below the 50 ms period (spec §1, measured in the test build), green in p7-batch25; the castle war itself is not built (Task 23a), so its crowd is 500 players hitting each other |
-| 5 | `-Scope all,full` green on the joined tree | to fill | p7-close |
+| 5 | `-Scope all,full` green on the joined tree | ✅ but for five `full` tests | p7-close: `all` 7095 of 7095; `full` 10 of 15 (two import reruns, P9-534 and P9-535; three build-drift reds, P9-536 to P9-538) |
 | 6 | The in-game list | open | not played; K317 closes without it |
 | 7 | The guessed register approved | ✅ | the 47 rows (scan, section 5) approved as a whole by K362 (P7-C14) |
 | 8 | The close audit (K337) | ✅ | 23 findings (12 medium, 11 low, none high) of three graph-based auditors, all carried as P9-480 to P9-502; two security rows to fix before players: P9-499 (the subevent socket) and P9-500 (the lucky draw news on unverified clan sockets); the audit moved Tasks 7, 25 and 30b from done to part |

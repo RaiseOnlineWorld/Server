@@ -12,8 +12,9 @@
 //! then the experience records of the loss ([`exp_loss`], `Effect::LoseExp`, applied by Task 27).
 //! At this death by a monster the official server sent the dying player no s2c 0x84, no
 //! `ClinetDeatNotice` and no `ClinetNativeDeatNotice`, so a death by a monster sends neither notice
-//! (a death by a player does: see below). What a death removes (the buffs, observed: one
-//! 0x13/0x02 + 0x11 pair per buff) is Task 28's rule. A dead player does not move, attack, cast,
+//! (a death by a player does: see below). What a death removes (the skill buffs, observed: one
+//! 0x13/0x02 + 0x11 pair per buff; the item and scroll buffs run on, K323, guessed) is Task 28's
+//! rule. A dead player does not move, attack, cast,
 //! use an item, take a town return, a gate or a channel change ([`Player::is_dead`]).
 //!
 //! **A monster's death** (Tasks 18, 20, 24): the corpse, the kill records (s2c 0x15/0x02 HP 0 and

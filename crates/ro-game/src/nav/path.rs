@@ -127,6 +127,8 @@ pub struct PathFinder {
     by_polygon: HashMap<PolyRef, usize>,
     open: BinaryHeap<Open>,
     portals: Vec<Portal>,
+    /// Whether the last search stopped at its limit before it reached the goal.
+    limited: bool,
 }
 
 impl PathFinder {
@@ -138,7 +140,15 @@ impl PathFinder {
             by_polygon: HashMap::with_capacity(nodes),
             open: BinaryHeap::with_capacity(nodes),
             portals: Vec::with_capacity(usize::from(max_polygons) + 1),
+            limited: false,
         }
+    }
+
+    /// Whether the last search opened all the polygons it was allowed without reaching the goal: a
+    /// [`PathOutcome::Partial`] that a longer search might turn into a way (`steer`'s searches off
+    /// the tick). `false` after a search that found its goal, had none or was not begun.
+    pub fn hit_limit(&self) -> bool {
+        self.limited
     }
 
     /// The way from `from` to `to` (feet) over `mesh`: `way` is emptied and gets the corners to walk
@@ -155,6 +165,7 @@ impl PathFinder {
         way: &mut Vec<Vec3>,
     ) -> PathOutcome {
         way.clear();
+        self.limited = false;
         if budget.left < u32::from(max_polygons.max(1)) {
             return PathOutcome::Postponed;
         }
@@ -166,6 +177,7 @@ impl PathFinder {
             return PathOutcome::None;
         };
         let (reached, opened) = self.search(mesh, (first, start), (last, goal), max_polygons);
+        self.limited = matches!(reached, Reached::Nearest(_)) && opened >= u32::from(max_polygons);
         // The first polygon was taken above.
         budget.left = budget.left.saturating_sub(opened.saturating_sub(1));
         let (outcome, end) = match reached {

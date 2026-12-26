@@ -11,11 +11,10 @@
 //!   and id, `is_random`, `is_unlock_value` 1.
 //! - **s2c 0x18 `actor_state_flag_broadcast`**: the echo of a client's state flag with its actor id.
 
-use ro_net_tcp::Framing;
 use ro_protocol::enums::ReplicationType;
 use ro_protocol::tcp::{ActorStateFlagBroadcast, NameMessageHp2, PlayerAttackEvent};
 use ro_protocol::text::AnsiString;
-use ro_protocol::{TcpMessage, constants, facts};
+use ro_protocol::{TcpMessage, facts};
 
 use super::hit_roll::HitBand;
 use crate::unit::ActorId;
@@ -115,23 +114,4 @@ pub fn state_flag(actor: ActorId, flag: u8) -> TcpMessage {
         state_flag: flag,
         actor_id: actor.get(),
     })
-}
-
-/// Frame kind of s2c 0x15/0x02 (`TCP_FRAME_TYPE_NAME_MESSAGE_HP_2`, observed: cipher).
-const FRAMING_HP_RECORD: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_NAME_MESSAGE_HP_2);
-/// Frame kind of s2c 0x06 (`TCP_FRAME_TYPE_PLAYER_ATTACK_EVENT`, guessed).
-const FRAMING_ATTACK_EVENT: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_PLAYER_ATTACK_EVENT);
-/// Frame kind of s2c 0x18 (`TCP_FRAME_TYPE_ACTOR_STATE_FLAG_BROADCAST`, observed).
-const FRAMING_STATE_FLAG: Framing =
-    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_STATE_FLAG_BROADCAST);
-
-/// The catalog frame kind (K94 P3) of a combat record; `None` for any other message.
-pub fn framing(msg: &TcpMessage) -> Option<Framing> {
-    match msg {
-        TcpMessage::NameMessageHp2(_) => Some(FRAMING_HP_RECORD),
-        TcpMessage::PlayerAttackEvent(_) => Some(FRAMING_ATTACK_EVENT),
-        TcpMessage::ActorStateFlagBroadcast(_) => Some(FRAMING_STATE_FLAG),
-        _ => None,
-    }
 }

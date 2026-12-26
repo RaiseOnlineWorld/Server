@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE content.imported_value_override\n             SET is_enabled = false, changed_by_account_id = $4,\n                 updated_at = TIMESTAMPTZ 'epoch' + $5::bigint * INTERVAL '1 microsecond'\n             WHERE table_name = $1 AND row_key = $2::text::jsonb AND column_name = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "36709c7d8317ad077ddc857304f9258b753dd08436c23789b7293e4e7e3aef52"
+}

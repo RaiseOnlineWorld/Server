@@ -15,6 +15,16 @@
 //!   World. The connection then moves to the instance as [`InstanceInput::UdpAttach`].
 //! - A datagram of an attached link goes to its instance with `try_submit`: UDP input may be dropped
 //!   when the queue is full (spec 10), the connection's reliability layer recovers it.
+//! - **A flood hurts only its sender (Phase 8 Task 4).** Every datagram of a link first passes the link's
+//!   own limit (`flood.rs`), so one client cannot fill the queue all players of its instance share.
+//!   A client address has a share of the links in their login, of the new links and of the
+//!   RestartHandshakes (`source_gate.rs`). Only the handshake proves an address, so the limits on links
+//!   count after it: nobody can use up another address's share with forged packets, except that of the
+//!   RestartHandshakes, which the address then misses for at most ten seconds.
+//! - **A panic costs one datagram (Phase 8 Task 4).** Strangers' bytes are read in this task, and its end
+//!   would stop the whole server. So a panic while a datagram is worked on is caught: the datagram is
+//!   dropped, and the link in its login that it belonged to is closed.
+//! - A player whose link has ended leaves the game after `udp_idle_timeout_ms` (`links.rs`).
 //! - On Windows a datagram sent to a client that has gone answers with ICMP port unreachable, and
 //!   the next `recv_from` of the shared socket fails with `WSAECONNRESET`. That error concerns one
 //!   client only: it is counted and the loop goes on (Review Focus 2). Turning the report off with
@@ -22,24 +32,35 @@
 
 mod attach;
 mod flood;
+mod handshake;
+mod links;
 
 use self::attach::Event;
+use self::links::{Closed, Link, LinkState, LostPlayer};
+use super::latency::Latency;
 use super::metrics::{UdpMetrics, as_f64};
+use super::source_gate::{SourceRate, SourceShares};
 use super::udp_conn::{OutboundDatagram, UdpConnector, UdpLinkId};
-use super::udp_login::{LinkViolation, LoginLink, LoginStep};
+use super::udp_login::{LinkViolation, LoginStep};
 use super::{EndpointError, EndpointLimits, ZoneEndpointConfig};
-use crate::instance::{Delivery, InstanceHandle, InstanceInput};
+use crate::instance::{Delivery, InstanceInput};
 use crate::violation::{Violation, ViolationContext, ViolationCounters, ViolationRecorder};
-use crate::world::{EndpointId, WorldHandle};
+use crate::violation_log::{VIOLATION_LOG_INTERVAL, ViolationLog};
+use crate::world::{AdmissionId, EndpointId, WorldHandle};
 use bytes::Bytes;
+use futures::FutureExt as _;
 use rand::CryptoRng;
-use ro_net_ue::{Datagram, HandshakeOutcome, StatelessHandshake, read_datagram};
+use ro_net_ue::{Datagram, StatelessHandshake, read_datagram};
 use ro_protocol::Dir;
 use ro_protocol::packet::MAX_PACKET_BYTES;
-use ro_util::{CharacterId, Clock, TrafficBucket};
+use ro_protocol::wire_dump::WireDump;
+use ro_util::Clock;
+use ro_util::source_limit::Sources;
+use ro_util::source_places::{RepeatedLines, SourcePlaces};
 use std::collections::HashMap;
 use std::io;
 use std::net::SocketAddr;
+use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::net::UdpSocket;
@@ -51,6 +72,10 @@ use tracing::Instrument;
 const RECV_BUF_LEN: usize = MAX_PACKET_BYTES as usize + 1;
 /// A receive error other than a connection reset is logged at most once per this interval.
 const RECV_ERROR_LOG_INTERVAL: Duration = Duration::from_secs(1);
+/// Most addresses of closed links remembered (`udp_recently_closed_ms`); one client can open and lose
+/// links from many ports. Beyond it a late datagram is answered with a RestartHandshake instead of
+/// being dropped, which harms nobody. Guessed.
+const MAX_RECENTLY_CLOSED: usize = 16_384;
 
 /// What the UDP endpoint needs from outside (R-ARCH-8).
 pub struct UdpEndpointDeps<C> {
@@ -63,6 +88,9 @@ pub struct UdpEndpointDeps<C> {
     pub rng: Box<dyn CryptoRng + Send>,
     /// The clock of the handshake and of the link timeouts.
     pub clock: Arc<dyn Clock>,
+    /// The development wire log of the links in their login (Task 41, G-Q-64; off in
+    /// production). An attached link writes through its instance's.
+    pub wire: WireDump,
 }
 
 /// A bound zone UDP socket.
@@ -71,6 +99,7 @@ pub struct UdpEndpoint {
     socket: UdpSocket,
     endpoint: EndpointId,
     limits: EndpointLimits,
+    sources: Sources,
     metrics: UdpMetrics,
     violations: ViolationCounters,
 }
@@ -91,6 +120,7 @@ impl UdpEndpoint {
             socket,
             endpoint: cfg.endpoint,
             limits: cfg.limits,
+            sources: cfg.sources.clone(),
             metrics: UdpMetrics::register(cfg.endpoint),
             violations: ViolationCounters::register(),
         })
@@ -109,7 +139,29 @@ impl UdpEndpoint {
         let span = tracing::info_span!("zone_udp", endpoint_id = self.endpoint.0);
         let (out_tx, out_rx) = mpsc::channel(self.limits.udp_outbound_queue.get());
         let (events_tx, events_rx) = mpsc::channel(self.limits.udp_max_pending.get());
+        let shares = SourceShares::for_players(self.limits.players_per_address);
+        let started = deps.clock.now();
         let state = Endpoint {
+            logins: SourcePlaces::new(
+                shares.udp_logins(self.limits.udp_max_pending.get()),
+                self.sources.clone(),
+                VIOLATION_LOG_INTERVAL,
+            ),
+            new_links: SourceRate::new(
+                shares.new_connections(),
+                self.sources.clone(),
+                started,
+                self.metrics.source_new.clone(),
+            ),
+            restarts: SourceRate::new(
+                shares.restarts(),
+                self.sources,
+                started,
+                self.metrics.source_restarts.clone(),
+            ),
+            strangers: ViolationLog::default(),
+            lines: RepeatedLines::new(VIOLATION_LOG_INTERVAL),
+            lost: HashMap::new(),
             handshake: StatelessHandshake::new(deps.handshake_rng, Arc::clone(&deps.clock)),
             socket: self.socket,
             endpoint: self.endpoint,
@@ -120,6 +172,7 @@ impl UdpEndpoint {
             connector: deps.connector,
             rng: deps.rng,
             clock: deps.clock,
+            wire: deps.wire,
             world,
             links: HashMap::new(),
             by_addr: HashMap::new(),
@@ -128,6 +181,7 @@ impl UdpEndpoint {
             out_tx,
             events_tx,
             last_recv_error_log: None,
+            latency: Latency::default(),
         };
         state.run(out_rx, events_rx).instrument(span).await;
     }
@@ -146,39 +200,6 @@ pub async fn run_udp_endpoint<C: UdpConnector>(
     Ok(())
 }
 
-/// Where a link stands.
-#[derive(Debug)]
-enum LinkState {
-    /// The NMT login runs at the endpoint.
-    Login(LoginLink),
-    /// The attach waits for room in a full instance queue; datagrams are dropped meanwhile.
-    Attaching {
-        instance: InstanceHandle,
-        character: CharacterId,
-    },
-    /// The connection belongs to the instance; datagrams go there.
-    Attached {
-        instance: InstanceHandle,
-        character: CharacterId,
-    },
-}
-
-/// One accepted handshake.
-#[derive(Debug)]
-struct Link {
-    addr: SocketAddr,
-    /// The authorised cookie; a restarted handshake names it to move the link.
-    cookie: [u8; 20],
-    last_seen: Instant,
-    /// The client's PlayerController asked for the short connect timeout (`ServerShortTimeout`):
-    /// the link idles out after `udp_idle_timeout_ms` (ConnectionTimeout) instead of
-    /// `udp_login_timeout_ms` (InitialConnectTimeout), as `UNetConnection::GetTimeoutValue` does.
-    short_timeout: bool,
-    /// What the client may still send ([`EndpointLimits::udp_inbound`]).
-    inbound: TrafficBucket,
-    state: LinkState,
-}
-
 /// The state of the socket task.
 struct Endpoint<C> {
     socket: UdpSocket,
@@ -193,15 +214,30 @@ struct Endpoint<C> {
     connector: C,
     rng: Box<dyn CryptoRng + Send>,
     clock: Arc<dyn Clock>,
+    /// The development wire log; each link in its login gets a tap of it.
+    wire: WireDump,
     world: WorldHandle,
     links: HashMap<UdpLinkId, Link>,
     by_addr: HashMap<SocketAddr, UdpLinkId>,
     next_link: u64,
     /// Addresses of links closed recently, with the time they closed.
     recently_closed: HashMap<SocketAddr, Instant>,
+    /// The places of the links in their login.
+    logins: Arc<SourcePlaces>,
+    /// The new links of each client address.
+    new_links: SourceRate,
+    /// The RestartHandshakes of each client address.
+    restarts: SourceRate,
+    /// The violations of links that have not logged in, together.
+    strangers: ViolationLog,
+    /// The lines about refusals a stranger can repeat.
+    lines: RepeatedLines,
+    /// The players whose link has ended ([`LostPlayer`]).
+    lost: HashMap<AdmissionId, LostPlayer>,
     out_tx: mpsc::Sender<OutboundDatagram>,
     events_tx: mpsc::Sender<Event>,
     last_recv_error_log: Option<Instant>,
+    latency: Latency,
 }
 
 /// Sends one datagram; a failure concerns that client only and is logged at debug. Takes the
@@ -235,8 +271,12 @@ impl<C: UdpConnector> Endpoint<C> {
             tokio::select! {
                 received = self.socket.recv_from(&mut buf) => match received {
                     Ok((len, from)) => {
+                        self.metrics.net.received(len);
                         let bytes = buf.get(..len).unwrap_or_default();
-                        self.on_datagram(from, bytes).await;
+                        let handled = AssertUnwindSafe(self.on_datagram(from, bytes));
+                        if handled.catch_unwind().await.is_err() {
+                            self.on_panic(from);
+                        }
                     }
                     Err(error) => self.on_recv_error(&error),
                 },
@@ -269,10 +309,36 @@ impl<C: UdpConnector> Endpoint<C> {
         }
     }
 
+    /// A panic while a datagram of `from` was worked on. What the endpoint holds is whole: a login's own
+    /// connection may not be, so its link ends. An attached connection is the instance's, untouched.
+    fn on_panic(&mut self, from: SocketAddr) {
+        let now = self.clock.now();
+        self.metrics.panics.increment(1);
+        if let Some(repeats) = self.lines.due("panic", now) {
+            tracing::error!(repeats, "a udp datagram caused a panic; it was dropped");
+        }
+        let link = self.by_addr.get(&from).copied();
+        let is_login = link
+            .and_then(|id| self.links.get(&id))
+            .is_some_and(|link| matches!(link.state, LinkState::Login(_)));
+        if let Some(id) = link
+            && is_login
+        {
+            self.close_link(id, now, Closed::ByEndpoint("panic"));
+        }
+    }
+
     async fn on_datagram(&mut self, from: SocketAddr, bytes: &[u8]) {
         let now = self.clock.now();
+        let link = self.by_addr.get(&from).copied();
+        // Before anything is read: what is over the limit costs next to nothing.
+        if let Some(id) = link
+            && !self.within_limit(id, bytes.len(), now)
+        {
+            return;
+        }
         let handshake = is_handshake(bytes);
-        match self.by_addr.get(&from).copied() {
+        match link {
             Some(link) if !handshake => self.on_link_datagram(link, bytes, now).await,
             Some(_) => self.on_handshake(from, bytes, now).await,
             None => {
@@ -283,98 +349,12 @@ impl<C: UdpConnector> Endpoint<C> {
                     self.metrics.dropped_recently_closed.increment(1);
                     return;
                 }
+                if !handshake && !self.restarts.admit(from.ip(), now) {
+                    return;
+                }
                 self.on_handshake(from, bytes, now).await;
             }
         }
-    }
-
-    /// A handshake datagram, or a connection datagram of an address without link (K107).
-    async fn on_handshake(&mut self, from: SocketAddr, bytes: &[u8], now: Instant) {
-        match self.handshake.on_packet(from, bytes) {
-            HandshakeOutcome::Reply(reply) => send(&self.socket, from, &reply).await,
-            HandshakeOutcome::Ignore => self.metrics.dropped_unknown.increment(1),
-            HandshakeOutcome::Accepted {
-                client_id,
-                sequences,
-                cookie,
-                restarted,
-                ack,
-            } => {
-                if restarted {
-                    if !self.on_restart(from, cookie, now) {
-                        // No connection to move: no Ack, the client starts over.
-                        return;
-                    }
-                } else {
-                    if let Some(id) = self.by_addr.get(&from).copied() {
-                        if self.links.get(&id).is_some_and(|l| l.cookie == cookie) {
-                            // The client repeated its Response: our Ack was lost.
-                            send(&self.socket, from, &ack).await;
-                            return;
-                        }
-                        // A new connection from the same address replaces the old one.
-                        self.close_link(id, now, Closed::ByEndpoint("replaced by a new handshake"));
-                    }
-                    let Some(sequences) = sequences else {
-                        return;
-                    };
-                    let logging_in = self
-                        .links
-                        .values()
-                        .filter(|l| matches!(l.state, LinkState::Login(_)))
-                        .count();
-                    if logging_in >= self.limits.udp_max_pending.get() {
-                        self.metrics.dropped_pending_full.increment(1);
-                        tracing::debug!(%from, "too many links in their login; handshake dropped");
-                        return;
-                    }
-                    let conn = self.connector.open(client_id, sequences, now);
-                    let id = UdpLinkId(self.next_link);
-                    self.next_link = self.next_link.wrapping_add(1);
-                    self.links.insert(
-                        id,
-                        Link {
-                            addr: from,
-                            cookie,
-                            last_seen: now,
-                            short_timeout: false,
-                            inbound: self.limits.udp_inbound.bucket(),
-                            state: LinkState::Login(LoginLink::new(Box::new(conn), now)),
-                        },
-                    );
-                    self.by_addr.insert(from, id);
-                    self.recently_closed.remove(&from);
-                    tracing::debug!(%from, link = id.0, "udp link opened");
-                }
-                send(&self.socket, from, &ack).await;
-            }
-        }
-    }
-
-    /// A restarted handshake: the client's address changed; its link moves to `from`. `false` when
-    /// no link has the cookie.
-    fn on_restart(&mut self, from: SocketAddr, cookie: [u8; 20], now: Instant) -> bool {
-        let Some(id) = self
-            .links
-            .iter()
-            .find(|(_, l)| l.cookie == cookie)
-            .map(|(id, _)| *id)
-        else {
-            tracing::debug!(%from, "restart for a connection that no longer exists");
-            return false;
-        };
-        if let Some(other) = self.by_addr.get(&from).copied().filter(|o| *o != id) {
-            self.close_link(other, now, Closed::ByEndpoint("replaced by a moved link"));
-        }
-        if let Some(link) = self.links.get_mut(&id) {
-            let old = link.addr;
-            self.by_addr.remove(&old);
-            link.addr = from;
-            link.last_seen = now;
-            self.by_addr.insert(from, id);
-            tracing::info!(link = id.0, %old, new = %from, "udp link moved to a new address");
-        }
-        true
     }
 
     async fn on_link_datagram(&mut self, id: UdpLinkId, bytes: &[u8], now: Instant) {
@@ -382,10 +362,6 @@ impl<C: UdpConnector> Endpoint<C> {
             return;
         };
         link.last_seen = now;
-        if !link.inbound.admit(now, bytes.len()) {
-            self.on_flood(id, now);
-            return;
-        }
         let addr = link.addr;
         let (step, transmit) = match &mut link.state {
             LinkState::Login(login) => {
@@ -399,15 +375,21 @@ impl<C: UdpConnector> Endpoint<C> {
             LinkState::Attached {
                 instance,
                 character,
+                ..
             } => {
                 let input = InstanceInput::Udp {
                     character: *character,
                     link: id,
+                    client_id: link.client_id,
                     datagram: Bytes::copy_from_slice(bytes),
                 };
                 // A full queue drops the datagram and counts it (try_submit).
-                if instance.try_submit(input) == Delivery::Closed {
-                    self.close_link(id, now, Closed::ByInstance("instance has ended"));
+                match instance.try_submit(input) {
+                    Delivery::Sent => self.latency.follow(instance, now, &self.out_tx),
+                    Delivery::Full => {}
+                    Delivery::Closed => {
+                        self.close_link(id, now, Closed::ByInstance("instance has ended"));
+                    }
                 }
                 return;
             }
@@ -419,25 +401,49 @@ impl<C: UdpConnector> Endpoint<C> {
             LoginStep::Continue => {}
             LoginStep::Close(violation) => {
                 if let Some(violation) = violation {
-                    self.record(violation);
+                    self.record(id, violation, now);
                 }
                 self.close_link(id, now, Closed::ByEndpoint("login refused"));
             }
-            LoginStep::Resolve(guid_hash) => self.resolve(id, guid_hash),
+            LoginStep::WrongVersion { version, features } => {
+                if let Some(repeats) = self.lines.due("version", now) {
+                    tracing::info!(
+                        client_version = version,
+                        client_features = features,
+                        repeats,
+                        "client of another network version; NMT_Upgrade sent"
+                    );
+                }
+                self.close_link(id, now, Closed::ByEndpoint("another network version"));
+            }
+            LoginStep::Resolve(credential) => self.resolve(id, credential),
         }
     }
 
-    fn record(&self, (kind, severity, detail): LinkViolation) {
-        Violation {
+    /// Records a violation of a link: in its own log once a player owns it, else in that of all
+    /// strangers.
+    fn record(&mut self, id: UdpLinkId, (kind, severity, detail): LinkViolation, now: Instant) {
+        let link = self.links.get_mut(&id);
+        let character = link.as_ref().and_then(|link| link.state.character());
+        let violation = Violation {
             kind,
             severity,
             context: ViolationContext {
-                character: None,
+                character,
                 opcode: None,
                 detail,
             },
-        }
-        .record(&self.violations);
+        };
+        let log = match link {
+            Some(link) if character.is_some() => {
+                if let Some((instance, who)) = link.state.owner() {
+                    link.reports.send(&instance.tx, who, &violation, now);
+                }
+                &mut link.violations
+            }
+            _ => &mut self.strangers,
+        };
+        log.record(&violation, now, &self.violations);
     }
 
     async fn on_outbound(&mut self, out: OutboundDatagram) {
@@ -445,6 +451,7 @@ impl<C: UdpConnector> Endpoint<C> {
             OutboundDatagram::Send { link, bytes } => match self.links.get(&link) {
                 Some(entry) => {
                     let addr = entry.addr;
+                    self.metrics.net.sent(bytes.len());
                     send(&self.socket, addr, &bytes).await;
                 }
                 None => self.metrics.dropped_unknown_link.increment(1),
@@ -458,113 +465,11 @@ impl<C: UdpConnector> Endpoint<C> {
                     entry.short_timeout = true;
                 }
             }
-        }
-    }
-
-    /// Polls the connections of links in their login, ends links that timed out, forgets old
-    /// closed addresses and publishes the link gauges.
-    async fn on_poll(&mut self) {
-        let now = self.clock.now();
-        self.floods.flush(now);
-        let login_timeout = self.limits.udp_login_timeout();
-        let idle_timeout = self.limits.udp_idle_timeout();
-        let mut expired = Vec::new();
-        let mut transmit = Vec::new();
-        let (mut logging_in, mut attached) = (0usize, 0usize);
-        for (id, link) in &mut self.links {
-            let idle_limit = if link.short_timeout {
-                idle_timeout
-            } else {
-                login_timeout
-            };
-            if now.saturating_duration_since(link.last_seen) >= idle_limit {
-                expired.push((*id, "idle"));
-                continue;
-            }
-            match &mut link.state {
-                LinkState::Login(login) => {
-                    if now.saturating_duration_since(login.since) >= login_timeout {
-                        expired.push((*id, "login timed out"));
-                        continue;
-                    }
-                    logging_in = logging_in.saturating_add(1);
-                    for datagram in login.conn.poll_transmit(now) {
-                        transmit.push((link.addr, datagram));
-                    }
-                }
-                LinkState::Attaching { .. } | LinkState::Attached { .. } => {
-                    attached = attached.saturating_add(1);
-                }
+            OutboundDatagram::LatencyMark { instance, arrived } => {
+                self.latency.record(instance, arrived, self.clock.now());
             }
         }
-        for (addr, datagram) in &transmit {
-            send(&self.socket, *addr, datagram).await;
-        }
-        for (id, why) in expired {
-            self.close_link(id, now, Closed::ByEndpoint(why));
-        }
-        let window = self.limits.udp_recently_closed();
-        self.recently_closed
-            .retain(|_, at| now.saturating_duration_since(*at) < window);
-        self.metrics.login_links.set(as_f64(logging_in));
-        self.metrics.attached_links.set(as_f64(attached));
     }
-
-    /// Forgets a link; late datagrams from its address are dropped for a while. A link the
-    /// endpoint closes while an instance owns (or is about to own) its connection is reported to
-    /// that instance as [`InstanceInput::UdpDetached`].
-    fn close_link(&mut self, id: UdpLinkId, now: Instant, closed: Closed) {
-        let Some(link) = self.links.remove(&id) else {
-            return;
-        };
-        if self.by_addr.get(&link.addr) == Some(&id) {
-            self.by_addr.remove(&link.addr);
-        }
-        self.recently_closed.insert(link.addr, now);
-        let why = match closed {
-            Closed::ByEndpoint(why) | Closed::ByInstance(why) => why,
-        };
-        tracing::debug!(link = id.0, addr = %link.addr, why, "udp link closed");
-        if let (
-            Closed::ByEndpoint(_),
-            LinkState::Attaching {
-                instance,
-                character,
-            }
-            | LinkState::Attached {
-                instance,
-                character,
-            },
-        ) = (closed, link.state)
-        {
-            detach(instance, character, id);
-        }
-    }
-}
-
-/// Who ended a link.
-#[derive(Debug, Clone, Copy)]
-enum Closed {
-    /// The endpoint (timeout, replacement, refused login): the owning instance is told.
-    ByEndpoint(&'static str),
-    /// The instance itself (outbound `Close`) or its end (closed queue): nobody to tell.
-    ByInstance(&'static str),
-}
-
-/// Tells `instance` that the link of `character` is gone. A lifecycle message: it is sent with
-/// `send().await` in its own task, so a full queue delays it but never drops it, and the socket
-/// task never waits for it.
-fn detach(instance: InstanceHandle, character: CharacterId, link: UdpLinkId) {
-    tokio::spawn(
-        async move {
-            // A closed queue means the instance has ended: nobody owns the connection any more.
-            let _ = instance
-                .tx
-                .send(InstanceInput::UdpDetached { character, link })
-                .await;
-        }
-        .in_current_span(),
-    );
 }
 
 /// What a receive error means for the shared socket.

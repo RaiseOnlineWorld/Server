@@ -6,7 +6,7 @@
 //!
 //! - **TCP** ([`run_tcp_endpoint`]): the 0x79/0x78 cipher handshake (`ro-net-tcp`), then the
 //!   first message must be c2s 0x01 with `LoginType=1`. Its `SessionKey` and `MyCharacterId`
-//!   are resolved with [`WorldHandle::resolve_tcp_login`]; `MyUserId` and `MyAccountName` must
+//!   are resolved with [`WorldHandle::resolve_tcp_login_as`]; `MyUserId` and `MyAccountName` must
 //!   name the account the session key was issued to (K94 P6). The admission goes to the
 //!   instance as [`InstanceInput::PlayerJoin`]; a reader task then decodes the connection's
 //!   messages into [`InstanceInput::Tcp`] (spec 10: I/O tasks decode, the tick only drains).
@@ -14,7 +14,7 @@
 //!   stateless handshake (`ro-net-ue`), including non-handshake ones, which get a rate-limited
 //!   RestartHandshake (K107). An accepted handshake opens a link whose connection runs the NMT
 //!   login (Hello → Challenge → Login) at the endpoint; the NMT_Login's `GuidHash` is resolved with
-//!   [`WorldHandle::resolve_udp_login`] and the connection moves to the instance as
+//!   [`WorldHandle::resolve_udp_login_as`] and the connection moves to the instance as
 //!   [`InstanceInput::UdpAttach`]. Later datagrams of the link go to the instance's inbound queue;
 //!   its outbound datagrams come back through one bounded queue to the socket task.
 //!
@@ -32,15 +32,17 @@
 //! - *Task 32 (done, `tcp_session`):* a `PlayerJoin` and its `PlayerLeave { Disconnected }` can
 //!   arrive in the same tick (the client left while World resolved the login); the instance applies
 //!   joins and leaves in queue order.
-//! - *K94 P6:* the `MyUserId`/`MyAccountName` check runs at the endpoint after World admitted the
-//!   login, so World has used the ticket up and replaced an in-game player of the account by then.
-//!   The identity values travel in the same c2s 0x01 as the session key, so only a holder of the
-//!   key can trigger this, and the refused admission ends with `NotLoaded`. Moving the check into
-//!   World (before any replacement) is a later hardening.
+//! - *K94 P6:* `MyUserId` and `MyAccountName` travel to World with the credential, and World compares
+//!   them before it uses the ticket up or touches an in-game player of the account (Phase 8 Task 4,
+//!   G-P8-15 (b)); the UDP login's `MyUserId` likewise (G-P8-11 (a)).
+//!
+//! **Limits (Phase 8 Task 4).** A flood hurts only whoever sends it: each UDP link has its own rate in
+//! front of the instance's shared queue (`endpoint_udp/flood.rs`), and each client address its share of the
+//! places and of the answers (`source_gate.rs`).
 //!
 //! [`EndpointId`]: crate::world::EndpointId
-//! [`WorldHandle::resolve_tcp_login`]: crate::world::WorldHandle::resolve_tcp_login
-//! [`WorldHandle::resolve_udp_login`]: crate::world::WorldHandle::resolve_udp_login
+//! [`WorldHandle::resolve_tcp_login_as`]: crate::world::WorldHandle::resolve_tcp_login_as
+//! [`WorldHandle::resolve_udp_login_as`]: crate::world::WorldHandle::resolve_udp_login_as
 //! [`InstanceInput::PlayerJoin`]: crate::instance::InstanceInput::PlayerJoin
 //! [`InstanceInput::Tcp`]: crate::instance::InstanceInput::Tcp
 //! [`InstanceInput::UdpAttach`]: crate::instance::InstanceInput::UdpAttach
@@ -48,28 +50,35 @@
 
 mod anvils;
 pub mod channel_info;
+mod counted_stream;
 pub mod dynamic_actors;
 mod endpoint_tcp;
 mod endpoint_udp;
+mod latency;
 pub mod level_actors;
 mod metrics;
 mod options;
 pub mod remote_actors;
+mod source_gate;
 mod streaming;
 pub(crate) mod tcp_session;
 mod udp_conn;
 pub mod udp_join;
 mod udp_login;
+mod violation_report;
 pub mod world_actors;
 
 pub(crate) use endpoint_tcp::login_refused;
 pub use endpoint_tcp::{TcpEndpoint, TcpEndpointDeps, run_tcp_endpoint};
 pub use endpoint_udp::{UdpEndpoint, UdpEndpointDeps, run_udp_endpoint};
+pub use latency::LatencyProbe;
 pub use tcp_session::{TcpSessionDeps, inbound as inbound_tcp};
 pub use udp_conn::{OutboundDatagram, UdpConnector, UdpLinkId, UeConnector};
+pub(crate) use udp_login::conn_violation;
 
 use crate::world::EndpointId;
 use ro_protocol::facts;
+use ro_util::source_limit::Sources;
 use ro_util::{TrafficBucket, ZoneId};
 use serde::Deserialize;
 use std::io;
@@ -97,6 +106,10 @@ pub struct ZoneEndpointConfig {
     /// Timeouts and queue sizes.
     #[serde(default)]
     pub limits: EndpointLimits,
+    /// Which client addresses are limited (Phase 8 Task 4): every one but loopback and those of a load
+    /// test (the configuration section `[limits]`).
+    #[serde(skip)]
+    pub sources: Sources,
 }
 
 impl ZoneEndpointConfig {
@@ -140,17 +153,32 @@ pub struct EndpointLimits {
     /// TCP: most open connections of the endpoint; a connection over the limit is closed at once
     /// and counted (`ro_zone_tcp_refused_total`).
     pub tcp_max_connections: NonZeroUsize,
-    /// UDP: the most a link may take from its accepted handshake to the attach at its instance
-    /// (NMT Hello, Challenge, Login and World's answer), and the idle limit of a link until its
-    /// PlayerController asks for the short timeout: the engine's `InitialConnectTimeout`.
+    /// UDP: the idle limit of a link until its PlayerController asks for the short timeout, as
+    /// `UNetConnection::GetTimeoutValue` uses `InitialConnectTimeout`. Our own cap: the official
+    /// server's value is not observable, so the default is the client build's `InitialConnectTimeout`
+    /// (360 s, catalog `udp.net_driver.initial_connect_timeout_ms`; guessed,
+    /// docs/phase-1/guessed-values.md).
     pub udp_login_timeout_ms: NonZeroU64,
+    /// UDP: the most a link may take from its accepted handshake until World has answered its NMT_Login.
+    /// Ours: `udp_login_timeout_ms` is 360 s, and a stranger could keep a place that long without a
+    /// word.
+    pub udp_login_deadline_ms: NonZeroU64,
     /// UDP: a link whose PlayerController asked for the short timeout (`ServerShortTimeout`) is
     /// forgotten after this long without any datagram: the engine's `ConnectionTimeout`.
     pub udp_idle_timeout_ms: NonZeroU64,
+    /// UDP: how long a player whose link was lost stays in the world (K275): a reconnect within it
+    /// continues where it was, after it the player leaves with its final save (`links.rs`).
+    pub udp_lost_player_ms: NonZeroU64,
     /// UDP: late datagrams from the address of a closed link are dropped for this long instead of
     /// being answered with a RestartHandshake: the engine's `RecentlyDisconnectedTrackingTime`
     /// (`StatelessHandshake::on_packet`).
     pub udp_recently_closed_ms: NonZeroU64,
+    /// The players that may share one client address; every limit per address of the endpoint follows
+    /// from it (`source_gate.rs`). The server sets `limits.players_per_address` here.
+    pub players_per_address: NonZeroU32,
+    /// UDP: the memory the received bunches of one connection may take while they wait for a missing
+    /// one or for their last piece (`UeConnection::receive_bytes`); above it the connection closes.
+    pub udp_receive_bytes_per_connection: NonZeroUsize,
     /// UDP: most links in their NMT login at the same time; further accepted handshakes are
     /// dropped until one finishes.
     pub udp_max_pending: NonZeroUsize,
@@ -234,6 +262,9 @@ const fn non_zero_usize(value: usize) -> NonZeroUsize {
     }
 }
 
+/// How long a player without a UDP link stays in the world, in ms: the user's decision K275.
+pub const LOST_PLAYER_MS: u64 = 30_000;
+
 impl Default for EndpointLimits {
     fn default() -> Self {
         Self {
@@ -242,14 +273,26 @@ impl Default for EndpointLimits {
             tcp_handshake_timeout_ms: non_zero_u64(3_000),
             // Guessed: far above the players of the instances one endpoint serves (K34).
             tcp_max_connections: non_zero_usize(4_096),
-            // The engine's defaults (catalog udp.net_driver.*, observed).
+            // The client build's net driver values (catalog udp.net_driver.*, verified on the
+            // client); the server's own are not observable, so this one is our cap (guessed).
             udp_login_timeout_ms: fact_ms(facts::UDP_NET_DRIVER_INITIAL_CONNECT_TIMEOUT_MS),
+            // Guessed: the captured clients need under a second (`udp.token.wire`).
+            udp_login_deadline_ms: non_zero_u64(30_000),
             udp_idle_timeout_ms: fact_ms(facts::UDP_NET_DRIVER_CONNECTION_TIMEOUT_MS),
+            // The user's decision K275 (2026-12-23): 30 s, not the engine's 180 s.
+            udp_lost_player_ms: non_zero_u64(LOST_PLAYER_MS),
             udp_recently_closed_ms: fact_ms(
                 facts::UDP_NET_DRIVER_RECENTLY_DISCONNECTED_TRACKING_MS,
             ),
-            // Guessed: far above the logins of one endpoint at the same moment.
-            udp_max_pending: non_zero_usize(1_024),
+            // Guessed (docs/phase-8/guessed-values.md): an internet cafe, a carrier's shared address.
+            players_per_address: match NonZeroU32::new(100) {
+                Some(players) => players,
+                None => NonZeroU32::MIN,
+            },
+            udp_receive_bytes_per_connection: non_zero_usize(ro_net_ue::DEFAULT_RECEIVE_LIMIT),
+            // Guessed: every player of a full server at once, so that one address (100 of them) holds
+            // a fortieth.
+            udp_max_pending: non_zero_usize(4_096),
             // Guessed: a quarter of udp.packet.keep_alive_ms (200 ms).
             udp_poll_interval_ms: non_zero_u64(50),
             // Guessed: several ticks of datagrams for a full instance.
@@ -268,8 +311,16 @@ impl EndpointLimits {
         Duration::from_millis(self.udp_login_timeout_ms.get())
     }
 
+    fn udp_login_deadline(&self) -> Duration {
+        Duration::from_millis(self.udp_login_deadline_ms.get())
+    }
+
     fn udp_idle_timeout(&self) -> Duration {
         Duration::from_millis(self.udp_idle_timeout_ms.get())
+    }
+
+    fn udp_lost_player(&self) -> Duration {
+        Duration::from_millis(self.udp_lost_player_ms.get())
     }
 
     fn udp_recently_closed(&self) -> Duration {

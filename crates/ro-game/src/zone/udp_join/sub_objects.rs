@@ -4,7 +4,6 @@ use std::time::Instant;
 
 use super::events::is_social_event_rpc;
 use super::helper::HELPER_CLASS;
-use super::options::unsent;
 use super::{
     ActorKey, Call, Received, Reply, Stage, UdpSession, decode_call, sub_object_class, violation,
 };
@@ -16,18 +15,73 @@ use crate::item::inbound::rpc_name as item_rpc_name;
 use crate::progression::rpc_name as progression_rpc_name;
 use crate::shop::rpc_name as shop_rpc_name;
 use crate::upgrade::rpc_name as upgrade_rpc_name;
-use crate::violation::{Severity, ViolationKind};
+use crate::violation::{Severity, ViolationCounters, ViolationKind};
 use crate::zone::OutboundDatagram;
 use crate::zone::world_actors::ZoneNet;
 use ro_net_ue::Bits;
 use ro_net_ue::replication::ContentObject;
 use ro_net_ue::rpc::rpc_info;
+use ro_protocol::refusal::{Refusal, refused_rpc};
 use ro_protocol::rpcs::social_system_component_c as social;
-use ro_protocol::tables::ClassInfo;
+use ro_protocol::tables::{ClassInfo, RpcInfo};
 use ro_protocol::ue::ObjectRef;
 use ro_protocol::wire_dump::{Flow, Outcome, RpcObject};
 
+/// The answer to a question without parameters on the social component (Phase 8 Task 24).
+fn asked(class: &str, name: &str) -> Option<Reply> {
+    if class != social::ServerPingParams::CLASS {
+        return None;
+    }
+    match name {
+        social::ServerPingParams::NAME => Some(Reply::Ping),
+        social::ServerGetServerTimesParams::NAME => Some(Reply::ServerTimes),
+        _ => None,
+    }
+}
+
 impl UdpSession {
+    /// The dispatch point of the RPCs asks the table of decided refusals first (Phase 8 Task 2,
+    /// [`ro_protocol::refusal`]): whether the call ends here. Its parameters are not read. A refusal
+    /// with an answer is counted too, but goes on to its handler, which writes the answer.
+    fn is_refused(
+        &self,
+        object: RpcObject,
+        info: &RpcInfo,
+        params: &Bits,
+        received: &mut Received,
+    ) -> bool {
+        let Some(refusal) = refused_rpc(info.class, info.name) else {
+            return false;
+        };
+        received.refusals.push(refusal);
+        if refusal.is_silent() {
+            self.wire.rpc(
+                Flow::In,
+                info.class,
+                info.name,
+                info.index.map(u32::from),
+                object,
+                Outcome::Refused,
+                params.as_bytes(),
+                params.len(),
+            );
+        }
+        refusal.is_silent()
+    }
+
+    /// Apply phase: counts the refused calls of a datagram and logs what is due
+    /// ([`crate::refusal_log`]).
+    pub(crate) fn record_refusals(
+        &mut self,
+        refusals: &[&'static Refusal],
+        now: Instant,
+        counters: &ViolationCounters,
+    ) {
+        for &refusal in refusals {
+            self.refusals.record(refusal, self.character, now, counters);
+        }
+    }
+
     /// A client content block on a sub-object: the GM panel's calls on `SocialSystemComponent_C`
     /// go to `received.gm_calls` (Phase 2 Task 29; malformed parameters are a client violation), its
     /// clan calls to the clan (Phase 6: the notice, the name, the member list), every other call is not
@@ -94,6 +148,9 @@ impl UdpSession {
                 continue;
             };
             if !self.admits_call(class.name, info.name, now, received) {
+                continue;
+            }
+            if self.is_refused(RpcObject::SubObject, info, &params, received) {
                 continue;
             }
             if actor != ActorKey::Controller {
@@ -192,6 +249,28 @@ impl UdpSession {
                 );
                 continue;
             }
+            if let Some(answer) = asked(class.name, info.name) {
+                // The questions have no parameters. Repeats within a tick get one answer.
+                let served = self.stage == Stage::Joined && params.is_empty();
+                if served && !self.replies.contains(&answer) {
+                    self.replies.push(answer);
+                }
+                self.wire.rpc(
+                    Flow::In,
+                    class.name,
+                    info.name,
+                    Some(field.index),
+                    RpcObject::SubObject,
+                    if served {
+                        Outcome::Handled
+                    } else {
+                        Outcome::Refused
+                    },
+                    params.as_bytes(),
+                    params.len(),
+                );
+                continue;
+            }
             let outcome = match decode_gm_call(class.name, info.name, &params) {
                 Ok(Some(call)) => {
                     // An unserved GM panel call still goes to the authority gate (review M-3).
@@ -203,7 +282,7 @@ impl UdpSession {
                         tracing::debug!(
                             character_id = self.character.0,
                             rpc = info.name,
-                            "GM panel call not served in Phase 2"
+                            "GM panel call not served"
                         );
                         Outcome::NotServed
                     }
@@ -283,8 +362,11 @@ impl UdpSession {
             if !self.admits_call(class.name, info.name, now, received) {
                 continue;
             }
+            if self.is_refused(RpcObject::Actor, info, &params, received) {
+                continue;
+            }
             // The requests no shipped client sends are refused as such wherever they come (K207, K218).
-            if !actor.is_own() && unsent(class.name, info.name).is_none() {
+            if !actor.is_own() && refused_rpc(class.name, info.name).is_none() {
                 self.refuse_foreign_call(
                     (class, info.name, field.index),
                     RpcObject::Actor,
@@ -295,8 +377,7 @@ impl UdpSession {
             }
             let decoded = decode_call(class.name, info.name, &params);
             let outcome = match &decoded {
-                Ok(Some(Call::Item(request))) => super::items::outcome(request),
-                Ok(Some(Call::Unsent(_))) | Err(_) => Outcome::Refused,
+                Err(_) => Outcome::Refused,
                 Ok(Some(_)) => Outcome::Handled,
                 Ok(None) => Outcome::NotServed,
             };
@@ -315,7 +396,7 @@ impl UdpSession {
                 Ok(None) => tracing::debug!(
                     character_id = self.character.0,
                     rpc = info.name,
-                    "client call not served in Phase 1"
+                    "client call not served"
                 ),
                 Err(error) => {
                     tracing::debug!(rpc = info.name, %error, "client call parameters refused");
@@ -337,7 +418,7 @@ impl UdpSession {
     }
 
     fn on_call(&mut self, call: Call, zone: &ZoneNet, received: &mut Received) {
-        if self.stage != Stage::Joined && call != Call::SpectatorLocation {
+        if self.stage != Stage::Joined {
             received.violations.push(violation(
                 self.character,
                 ViolationKind::UnexpectedMessage,
@@ -348,9 +429,10 @@ impl UdpSession {
         }
         match call {
             Call::CheckPossession => {
-                // APlayerController::ServerCheckClientPossessionReliable: retry while the client
-                // has not acknowledged the pawn.
-                if !self.possession_acknowledged {
+                // APlayerController::ServerCheckClientPossession and its reliable twin (which calls
+                // it): retry at once while the client has not acknowledged the pawn; the client
+                // paces its own checks. Several checks of one tick get one answer.
+                if !self.possession_acknowledged && !self.replies.contains(&Reply::RetryRestart) {
                     self.replies.push(Reply::RetryRestart);
                 }
             }
@@ -383,33 +465,52 @@ impl UdpSession {
                 let pawn = self.actors.as_ref().map(|a| a.ids.pawn);
                 self.possession_acknowledged = pawn.is_some_and(|g| g.0 == p.net_guid);
             }
-            Call::HardwareReport { mac, hardware_id } => {
-                // Spec 13 signal: the report arrived; its values are never logged.
-                tracing::info!(
-                    character_id = self.character.0,
-                    mac_present = mac,
-                    hardware_id_present = hardware_id,
-                    "client hardware report"
-                );
-            }
-            // Stub (K112 matrix, Phase 2): whether the engine answers a spectator update is not
-            // verified (gap list G-P2-27); nothing is sent.
-            Call::SpectatorLocation => {}
+            Call::Hardware(claim) => received.rpcs.push(InboundRpc::Hardware(claim)),
             Call::ShortTimeout if !self.short_timeout => {
                 // APlayerController::ServerShortTimeout: the connection now times out after
                 // ConnectionTimeout instead of InitialConnectTimeout. The endpoint owns the idle
-                // sweep; a full queue leaves the link on the longer timeout.
-                self.short_timeout = true;
-                let _ = self
+                // sweep. The request counts as asked only once the queue took it (G-Q-55): a
+                // dropped one leaves the link on the longer timeout until the client asks again.
+                match self
                     .out
-                    .try_push(OutboundDatagram::ShortTimeout { link: self.link });
+                    .try_push(OutboundDatagram::ShortTimeout { link: self.link })
+                {
+                    crate::instance::Delivery::Sent => self.short_timeout = true,
+                    delivery @ (crate::instance::Delivery::Full
+                    | crate::instance::Delivery::Closed) => {
+                        tracing::debug!(
+                            link = self.link.0,
+                            ?delivery,
+                            "short timeout request not queued"
+                        );
+                    }
+                }
             }
             Call::ShortTimeout => {}
-            Call::GmHeartbeat(client_is_gm) => tracing::debug!(
-                character_id = self.character.0,
-                client_is_gm,
-                "GM client keepalive (no reply, R-14 #2)"
-            ),
+            // Every 15 s from the client of a GM; one false claim in a datagram is enough.
+            Call::GmHeartbeat(client_is_gm) => {
+                received.gm_claim = Some(client_is_gm || received.gm_claim == Some(true));
+            }
+            Call::ClientReport(report) => received.rpcs.push(InboundRpc::ClientReport(report)),
+            Call::CaptchaAnswer(kind) => received.rpcs.push(InboundRpc::CaptchaAnswer(kind)),
+            Call::Report(claim) => received.rpcs.push(InboundRpc::Report(claim)),
+            // One click is enough for a datagram.
+            Call::JailEscape => {
+                let is_first = !received
+                    .rpcs
+                    .iter()
+                    .any(|rpc| matches!(rpc, InboundRpc::JailEscape));
+                if is_first {
+                    received.rpcs.push(InboundRpc::JailEscape);
+                }
+            }
+            Call::MintNft => {
+                // One window waits for one answer, so repeats within a tick get one.
+                if !self.replies.contains(&Reply::NftMintRefused) {
+                    self.replies.push(Reply::NftMintRefused);
+                    received.rpcs.push(InboundRpc::TransferAsked);
+                }
+            }
             Call::GetEventStatusMap => self.replies.push(Reply::EventStatusMap),
             // The client asks for the card three times in a row (dev server, 2026-12-24): one answer per tick.
             Call::Bingo(BingoRpc::Fetch)
@@ -439,19 +540,6 @@ impl UdpSession {
             Call::Helper(request) => received.rpcs.push(InboundRpc::Helper(request)),
             Call::Options(request) => received.rpcs.push(InboundRpc::Options(request)),
             Call::LevelVisibility(entries) => self.on_level_visibility(&entries, zone, received),
-            Call::Unsent(rpc) => {
-                tracing::debug!(
-                    character_id = self.character.0,
-                    rpc,
-                    "client call refused: no shipped client sends it"
-                );
-                received.violations.push(violation(
-                    self.character,
-                    ViolationKind::UnexpectedMessage,
-                    Severity::Low,
-                    "client call no shipped client sends",
-                ));
-            }
             Call::Gm(call) => received.rpcs.push(InboundRpc::Gm(call)),
             Call::Appearance(request) => received.rpcs.push(InboundRpc::Appearance(request)),
             Call::Companion(request) => received.rpcs.push(InboundRpc::Companion(request)),

@@ -136,6 +136,16 @@ pub enum GateProblem {
         "destination {0:?} lies in the gate's zone, but no content.zone_map row loads the level"
     )]
     LevelWithoutZone(String),
+    /// A destination inside the gate's zone, but several zones load the gate's level, so the
+    /// gate's zone is not one (G-Q-66; one zone per level in build 2026-12-04).
+    #[error(
+        "destination {0:?} lies in the gate's zone, but several content.zone_map rows load the level"
+    )]
+    LevelOfSeveralZones(String),
+    /// A `content.map_gate_destination` row names no `content.map_gate` actor (the foreign key
+    /// forbids it; G-Q-66: refused, not skipped).
+    #[error("destination {0:?} belongs to no gate actor of the level")]
+    DestinationWithoutGate(String),
     /// Two gates of one level carry the same GUID (`map_gate_level_path_gate_guid_key`).
     #[error("GateGUID {0} occurs twice in the level")]
     DuplicateGuid(String),
@@ -190,10 +200,16 @@ impl GateTable {
                     return Err(problem(GateProblem::NegativeCost(row.name.clone())));
                 }
                 let (zone, arrival) = if row.level_number == SAME_ZONE_LEVEL_NUMBER {
-                    let zone = zones
-                        .zones_of_level(&actor.level_path)
-                        .next()
-                        .ok_or_else(|| problem(GateProblem::LevelWithoutZone(name.clone())))?;
+                    let mut of_level = zones.zones_of_level(&actor.level_path);
+                    let zone = match (of_level.next(), of_level.next()) {
+                        (Some(zone), None) => zone,
+                        (None, _) => {
+                            return Err(problem(GateProblem::LevelWithoutZone(name.clone())));
+                        }
+                        (Some(_), Some(_)) => {
+                            return Err(problem(GateProblem::LevelOfSeveralZones(name.clone())));
+                        }
+                    };
                     let arrival = Arrival::InLevel {
                         level_path: actor.level_path.clone(),
                     };
@@ -223,6 +239,31 @@ impl GateTable {
             table.gates.insert(key, gate);
         }
         Ok(table)
+    }
+
+    /// Appends the destination `name` of a `content.map_gate_destination` row to the gate actor
+    /// `actor_name` of `level_path`; rows come in `list_index` order. A row of no actor is refused
+    /// (G-Q-66).
+    pub(crate) fn add_destination(
+        actors: &mut [GateActor],
+        level_path: &str,
+        actor_name: &str,
+        name: String,
+    ) -> Result<(), ContentError> {
+        match actors
+            .iter_mut()
+            .find(|a| a.level_path == level_path && a.actor_name == actor_name)
+        {
+            Some(actor) => {
+                actor.destination_names.push(name);
+                Ok(())
+            }
+            None => Err(ContentError::Gate {
+                level_path: level_path.to_owned(),
+                actor_name: actor_name.to_owned(),
+                problem: GateProblem::DestinationWithoutGate(name),
+            }),
+        }
     }
 
     /// The gate of the level whose `GateGUID` is `gate_guid` (exact text, as the client sends it).
@@ -479,5 +520,70 @@ mod tests {
             GateProblem::NegativeCost("Dorion".to_owned())
         );
         assert!(same_name("Dark Valley2", "darkvalley2"));
+    }
+
+    /// G-Q-66: a same-zone destination of a level that several zones load has no one zone; it is
+    /// refused instead of taking the first.
+    #[test]
+    fn a_same_zone_destination_of_a_level_of_several_zones_is_refused() {
+        let rows = [row("OrcCamp", 0, 0)];
+        let shared = ZoneTable::new(
+            vec![],
+            vec![level(7000, DORION), level(7001, DORION)],
+            vec![],
+        );
+        assert_eq!(shared.zones_of_level(DORION).count(), 2, "vacuum guard");
+        match GateTable::new(vec![actor(DORION, "G", &["OrcCamp"])], &rows, &shared) {
+            Err(ContentError::Gate {
+                level_path,
+                actor_name,
+                problem,
+            }) => {
+                assert_eq!(
+                    (level_path.as_str(), actor_name.as_str(), problem),
+                    (
+                        DORION,
+                        "Gate_G",
+                        GateProblem::LevelOfSeveralZones("OrcCamp".to_owned())
+                    )
+                );
+            }
+            other => panic!("{other:?}"),
+        }
+        // Another zone's destination does not need the gate's zone.
+        let rows = [row("Dorion", 7000, 0)];
+        let table = GateTable::new(vec![actor(DORION, "G", &["Dorion"])], &rows, &shared).unwrap();
+        assert_eq!(table.destination_count(), 1);
+    }
+
+    /// G-Q-66: destination rows attach to their actor in order; a row of no actor is refused, not
+    /// skipped.
+    #[test]
+    fn a_destination_row_without_its_gate_actor_is_refused() {
+        let mut actors = vec![actor(DORION, "G1", &[]), actor(LUNASKAR, "G1", &[])];
+        GateTable::add_destination(&mut actors, LUNASKAR, "Gate_G1", "Dorion".to_owned()).unwrap();
+        GateTable::add_destination(&mut actors, LUNASKAR, "Gate_G1", "OrcCamp".to_owned()).unwrap();
+        assert!(actors[0].destination_names.is_empty());
+        assert_eq!(actors[1].destination_names, ["Dorion", "OrcCamp"]);
+        match GateTable::add_destination(&mut actors, DORION, "Gate_G2", "Dorion".to_owned()) {
+            Err(ContentError::Gate {
+                level_path,
+                actor_name,
+                problem,
+            }) => assert_eq!(
+                (level_path.as_str(), actor_name.as_str(), problem),
+                (
+                    DORION,
+                    "Gate_G2",
+                    GateProblem::DestinationWithoutGate("Dorion".to_owned())
+                )
+            ),
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(
+            actors[1].destination_names.len(),
+            2,
+            "nothing more attached"
+        );
     }
 }

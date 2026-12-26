@@ -59,6 +59,8 @@ mod packs;
 mod planner;
 #[path = "item_txn/planner_records.rs"]
 mod planner_records;
+#[path = "item_txn/recovery.rs"]
+mod recovery;
 #[path = "item_txn/registry.rs"]
 mod registry;
 #[path = "item_txn/sequences.rs"]
@@ -269,6 +271,7 @@ fn session(content: Content) -> TcpSessionDeps {
         wire: ro_protocol::wire_dump::WireDump::off(),
         transfers: Arc::new(ro_game::world::NoTransfers),
         server_zone: ro_game::server_zone::ServerZone::default(),
+        server: ro_game::server_number::ServerNumber::DEVELOPMENT,
     }
 }
 

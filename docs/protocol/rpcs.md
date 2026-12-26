@@ -62,7 +62,7 @@ A parameter that is not a `bool` is preceded by one bit that says whether it is 
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::character_helper_component_c::StartHelperClinetParams`
-- Source: class-net-field-tables.json: CharacterHelperSystem.StartHelperClinet, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official server answers StartHelperServer with s2c 0x83 (4 of 4 captured calls) and the client body of this RPC is an empty stub (vtable 0x149E9C690, slot +0x508, 0x1412B41B0), so it would do nothing (docs/phase-4/re-player-helper.md); moved by Phase 4 Task 33. (status `verified`)
+- Source: class-net-field-tables.json: CharacterHelperSystem.StartHelperClinet, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official server answers StartHelperServer with s2c 0x83 (4 of 4 captured calls) and the client body of this RPC is an empty stub (vtable 0x149E9C690, slot +0x508, 0x1412B41B0), so it would do nothing (docs/phase-4/re-player-helper.md); moved by Phase 4 Task 33. Owning phase 8 (K368: never\_sent; the official recording of 2026-12-22 holds a running assistant, s2c 0x83 50 times and ChangePlayerHelper 56 times, and no StartHelperClinet). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -141,9 +141,9 @@ No parameters.
 - Reliable: true
 - Index: -
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::mmo_online_beacon_client_server::ClientGetUserInfoParams`
-- Source: dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfo (flags 0x1020CC0: NetReliable\|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, UserInfo StructProperty BeaconRegisterUser); peer UE5CEDumper read of the parameter structs and Ghidra (the reply of Server\_GmGetUserInfo through the portal), docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 \#5 (C-5: a server-to-portal beacon call, not the GM client's reply); Phase 2 Task 16b (status `verified`)
+- Source: dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfo (flags 0x1020CC0: NetReliable\|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, UserInfo StructProperty BeaconRegisterUser); peer UE5CEDumper read of the parameter structs and Ghidra (the reply of Server\_GmGetUserInfo through the portal), docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 \#5 (C-5: a server-to-portal beacon call, not the GM client's reply); Phase 2 Task 16b. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -158,9 +158,9 @@ No parameters.
 - Reliable: true
 - Index: -
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::mmo_online_beacon_client_server::ClientGetUserInfoFailedParams`
-- Source: dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfoFailed (flags 0x1020CC0: NetReliable\|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, Name StrProperty); docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 \#5 (C-5); Phase 2 Task 16b (status `verified`)
+- Source: dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfoFailed (flags 0x1020CC0: NetReliable\|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, Name StrProperty); docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 \#5 (C-5); Phase 2 Task 16b. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -175,9 +175,9 @@ No parameters.
 - Reliable: true
 - Index: 94
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::AntiCheatMessageToClientParams`
-- Source: class-net-field-tables.json: PlayerControllerNative.AntiCheatMessageToClient, flags 0x1020CC0, net NetReliable\|NetClient; rpc-value-matrix.json: UE AntiCheat relay (PlayerControllerNative): carries one EOS Anti-Cheat server→client protocol message. Client handler: exec thunk 0x14550A4F0 → vtable+0x1238 = 0x1456731E0, which calls IOnlineSubsystem::Get("EOS") (string at 0x149CFD960) and, if non-null, its anti-cheat interface (vtable+0x210) → ReceiveMessage (vtable+0x50) with the TArray. OnlineSubsystemEOS is not linked into this client (memory eac-gate-structural), so the subsystem is null and the bytes are dropped unread. Owning phase 8 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 does not send it (G-P1-29); anti-cheat messages are hardening (Phase 8).; recorded on 2026-12-22 (official, build 2026-12-17): 611 times, 209..4113 bits, first at 20:11:32 (status `verified`)
+- Source: class-net-field-tables.json: PlayerControllerNative.AntiCheatMessageToClient, flags 0x1020CC0, net NetReliable\|NetClient; rpc-value-matrix.json: UE AntiCheat relay (PlayerControllerNative): carries one EOS Anti-Cheat server→client protocol message. Client handler: exec thunk 0x14550A4F0 → vtable+0x1238 = 0x1456731E0, which calls IOnlineSubsystem::Get("EOS") (string at 0x149CFD960) and, if non-null, its anti-cheat interface (vtable+0x210) → ReceiveMessage (vtable+0x50) with the TArray. OnlineSubsystemEOS is not linked into this client (memory eac-gate-structural), so the subsystem is null and the bytes are dropped unread. Owning phase 8 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 does not send it (G-P1-29); anti-cheat messages are hardening (Phase 8).; recorded on 2026-12-22 (official, build 2026-12-17): 611 times, 209..4113 bits, first at 20:11:32. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -223,7 +223,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::B9C2B9EParams`
-- Source: class-net-field-tables.json: MMOPlayerController\_C.B9C2B9E, flags 0xD0000C0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMOPlayerController\_C.B9C2B9E, flags 0xD0000C0, net NetReliable\|NetClient; the client closes its game (QuitGame, client bytecode). Sent to a client that claims to be a GM and is none (Phase 8 Task 19, \[violation\] gm\_claim\_disconnect) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -395,7 +395,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClientFlushLevelStreamingParams`
-- Source: class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never\_sent when that key of phase-8/t3-login-limits is merged Owning phase 8 (K320, 2026-12-25): never sent on purpose; it waits for the never\_sent key of Phase 8 Task 2, and the three ClientFlushLevelStreaming calls of the official recording of 2026-12-22 are a Phase 9 recording row. (status `verified`)
+- Source: class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never\_sent key lives, and marked never\_sent; the recording half is the Phase 9 row P9-345 (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -645,9 +645,9 @@ No parameters.
 - Reliable: true
 - Index: 190
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClientReceiveMacroReportingParams`
-- Source: class-net-field-tables.json: MMOPlayerController\_C.ClientReceiveMacroReporting, flags 0xD0000C0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMOPlayerController\_C.ClientReceiveMacroReporting, flags 0xD0000C0, net NetReliable\|NetClient. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -1115,7 +1115,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClientUpdateLevelStreamingStatusParams`
-- Source: class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never\_sent when that key of phase-8/t3-login-limits is merged Owning phase 8 (K320, 2026-12-25): never sent on purpose; it waits for the never\_sent key of Phase 8 Task 2, and the three ClientFlushLevelStreaming calls of the official recording of 2026-12-22 are a Phase 9 recording row. (status `verified`)
+- Source: class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never\_sent key lives, and marked never\_sent; the recording half is the Phase 9 row P9-345 (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -1137,7 +1137,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClientUpdateMultipleLevelsStreamingStatusParams`
-- Source: class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never\_sent when that key of phase-8/t3-login-limits is merged Owning phase 8 (K320, 2026-12-25): never sent on purpose; it waits for the never\_sent key of Phase 8 Task 2, and the three ClientFlushLevelStreaming calls of the official recording of 2026-12-22 are a Phase 9 recording row. (status `verified`)
+- Source: class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never\_sent key lives, and marked never\_sent; the recording half is the Phase 9 row P9-345 (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -1270,8 +1270,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DataType |  | enum:ECaptchaType | 3 |  |  |  |  | verified | base |
-| TerminationInterval |  | i32 |  |  |  |  |  | verified | base |
+| DataType |  | enum:ECaptchaType | 3 |  |  | which captcha the window asks for; Server\_ResponseCpt names it again | server: the kind the GM chose | verified | base |
+| TerminationInterval |  | i32 |  | seconds |  | how long the player has to answer; the client keeps it and reads it nowhere (its window counts 80 to 95 s of its own) | server: 90 | guessed | base |
 
 ## MMOPlayerController\_C.Client\_GetPlayerEquipmentInformation
 
@@ -1636,9 +1636,9 @@ No parameters.
 - Reliable: true
 - Index: 126
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClinetOpenServerRemovePlayerParams`
-- Source: class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerRemovePlayer, flags 0x1020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (status `verified`)
+- Source: class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerRemovePlayer, flags 0x1020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -1653,9 +1653,9 @@ No parameters.
 - Reliable: true
 - Index: 127
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClinetOpenServerStateParams`
-- Source: class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerState, flags 0x1020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (status `verified`)
+- Source: class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerState, flags 0x1020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -1770,9 +1770,9 @@ No parameters.
 - Reliable: true
 - Index: 134
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClinetTravelZoneParams`
-- Source: class-net-field-tables.json: PlayerControllerNative.ClinetTravelZone, flags 0x5020CC0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 2 Task 27 review R1-I-2, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 \#4/\#5) shows no ClinetTravelZone in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. (status `verified`)
+- Source: class-net-field-tables.json: PlayerControllerNative.ClinetTravelZone, flags 0x5020CC0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 2 Task 27 review R1-I-2, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 \#4/\#5) shows no ClinetTravelZone in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -1798,9 +1798,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PlayerID |  | i32 |  |  |  |  |  | verified | base |
-| WalletAddress |  | fstring |  |  |  |  |  | verified | base |
-| ProtectionPassword |  | fstring |  |  |  |  |  | verified | base |
+| PlayerID |  | i32 |  |  |  | the sender's own player id (the client's GetPlayerId), filled by the Export Character Scroll's export window (P9-002, the thunk 0x145634800 of build 2026-12-17) |  | verified | base |
+| WalletAddress |  | fstring |  |  |  | the wallet address of the export window, from the player's NFT data (GameNftInfo) (P9-002) |  | verified | base |
+| ProtectionPassword |  | fstring |  |  |  | the protection password the player types into the export window (P9-002) |  | verified | base |
 
 ## MMOPlayerController\_C.E106F975E
 
@@ -1811,12 +1811,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::E106F975EParams`
-- Source: class-net-field-tables.json: MMOPlayerController\_C.E106F975E, flags 0xC2000C0, net NetReliable\|NetServer Owning phase 8 (K112 implementation matrix, matrix sweep 2026-12-24): stub: the GM client's keepalive (every 15 s, docs/phase-2/blockers.md R-14 \#2) is decoded and logged, never answered (\`ro\_game::zone::udp\_join::calls\`, \`Call::GmHeartbeat\`). (status `verified`)
+- Source: class-net-field-tables.json: MMOPlayerController\_C.E106F975E, flags 0xC2000C0, net NetReliable\|NetServer; sent every 15 s by the client of a GM (Phase 8 Task 19) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ClientIsGM? |  | bool |  |  |  |  |  | verified | base |
+| ClientIsGM? |  | bool |  |  |  | The client takes itself for a GM; compared with the account |  | verified | base |
 
 ## MMOPlayerController\_C.InitNpcClinet
 
@@ -1871,7 +1871,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| EscapeObje |  | object |  |  |  |  |  | verified | base |
+| EscapeObje |  | object |  |  |  | the gate of Exile Island, BP\_JailEscape\_C (docs/phase-8/re-world-item-residues.md RE8-18); the server looks at the position of the player instead | client: the clicked gate | verified | base |
 
 ## MMOPlayerController\_C.NativeServerNftEquip
 
@@ -2437,8 +2437,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetPlayerCharacter |  | object |  |  |  |  |  | verified | base |
-| ReporterId |  | i32 |  |  |  |  |  | verified | base |
+| TargetPlayerCharacter |  | object |  |  |  | the pawn of the reported player | client: the player its menu was opened on | verified | base |
+| ReporterId |  | i32 |  |  |  | who reports; the server goes by the connection and only refuses another player's number | client: a number of its own player | guessed | base |
 
 ## MMOPlayerController\_C.ServerRestartPlayer
 
@@ -2511,7 +2511,7 @@ No parameters.
 - Implemented in Node: true
 - Phase: 8
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ServerSetSpectatorLocationParams`
-- Source: class-net-field-tables.json: PlayerController.ServerSetSpectatorLocation, flags 0x80A20C42, net NetServer\|NetValidate; c2s-rpc-registry.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime); rpc-value-matrix.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b fix round 1): Phase 1 decodes it and sends nothing; whether the engine answers (ClientGotoState, ClientSetViewTarget or SafeRetryClientRestart while the client is not spectating) is not verifiable from the local sources (no UE source on this machine, the prototype only ignores it), see G-P2-27. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; the client sends it once at join (prototype live session 2026-12-06), the engine applies it only to a spectating controller and a Rise player never spectates; Phase 1 and 2 log it. (status `verified`)
+- Source: class-net-field-tables.json: PlayerController.ServerSetSpectatorLocation, flags 0x80A20C42, net NetServer\|NetValidate; c2s-rpc-registry.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime); rpc-value-matrix.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b fix round 1): Phase 1 decodes it and sends nothing; whether the engine answers (ClientGotoState, ClientSetViewTarget or SafeRetryClientRestart while the client is not spectating) is not verifiable from the local sources (no UE source on this machine, the prototype only ignores it), see G-P2-27. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; the client sends it once at join (prototype live session 2026-12-06), the engine applies it only to a spectating controller and a Rise player never spectates; Phase 1 and 2 log it. Phase 8 Task 15 (K363, P8-MGATE-2): the official server answers nothing; the s2c messages near the call in the recordings answer the other calls of the same datagram (docs/phase-8/refusals.md, Task 15). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -2945,7 +2945,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 4
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ServerRecoverItemParams`
-- Source: class-net-field-tables.json: PlayerControllerNative.Server\_RecoverItem, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 4 (Phase 4 Task 11c): turns a bound item into its free version for gold (content.item\_recovery); the only sender is a button of the GM page WBP\_RAP\_SelfPage, the server body is a stub in the client (docs/phase-4/RE-queue.md Q-UP-3, docs/phase-4/re-item-services.md). (status `verified`)
+- Source: class-net-field-tables.json: PlayerControllerNative.Server\_RecoverItem, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 4 (Phase 4 Task 11c): turns a bound item into its free version for gold (content.item\_recovery); the only sender is a button of the GM page WBP\_RAP\_SelfPage, the server body is a stub in the client (docs/phase-4/RE-queue.md Q-UP-3, docs/phase-4/re-item-services.md). R-K319 client-emitter clarification (2026-12-25, docs/phase-9/re-k319-item-recovery-reclamation.md): no player recovery widget (Item-recovery, WBP\_GiftofReclamation, Item-RecoveryInfo) emits this request; it is the GM/RAP or a server-internal path, where the fee is the asset row's RecovedCostPrice in gold. The player's reclaim of a lost item is the clan socket's item-recovery buy (K319, K341 (3), ro\_server::item\_recovery). The server serves a full GM's alone, the authority read at every call (K240 (5)); anyone else's is an unauthorized GM call. (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -2985,7 +2985,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CaptchaType | Type | enum:ECaptchaType | 3 |  |  |  |  | verified | base |
+| CaptchaType | Type | enum:ECaptchaType | 3 |  |  | the captcha the player solved, by the client's own word | client: the kind its window was opened with | verified | base |
 
 ## MMOPlayerController\_C.Server\_SetAutoLootingOptions
 
@@ -3553,7 +3553,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::mmo_player_state_c::ClinetSendSeekingPartyStatusUpdateParams`
-- Source: class-net-field-tables.json: NativePlayerState.ClinetSendSeekingPartyStatusUpdate, flags 0x1020CC0, net NetReliable\|NetClient Phase 6 (Phase 6 Tasks 8 and 14, not sent on purpose, pending the user's word): the clan socket carries it (events friends and party-seek; docs/phase-6/re-friends.md, docs/phase-6/re-party.md). (status `verified`)
+- Source: class-net-field-tables.json: NativePlayerState.ClinetSendSeekingPartyStatusUpdate, flags 0x1020CC0, net NetReliable\|NetClient Phase 6 (Phase 6 Tasks 8 and 14, not sent on purpose (K308 (4): socket-only until a recording shows it)): the clan socket carries it (events friends and party-seek; docs/phase-6/re-friends.md, docs/phase-6/re-party.md). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -4213,9 +4213,9 @@ No parameters.
 - Reliable: false
 - Index: 191
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::BankaToBankaMoveClinetParams`
-- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.BankaToBankaMoveClinet, flags 0xD000040, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem\_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. (status `verified`)
+- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.BankaToBankaMoveClinet, flags 0xD000040, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem\_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -4524,9 +4524,9 @@ No parameters.
 - Reliable: true
 - Index: 104
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientBankaToInventoryParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.ClientBankaToInventory, flags 0x1020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem\_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.ClientBankaToInventory, flags 0x1020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem\_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -4545,7 +4545,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientCheatFlyParams`
-- Source: class-net-field-tables.json: Character.ClientCheatFly, flags 0x1020CC2, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: Character.ClientCheatFly, flags 0x1020CC2, net NetReliable\|NetClient; built by Phase 8 Task 21 (2026-12-26): the engine's ACharacter cheat calls (UE 5.8 Character.cpp: ClientCheatFly sets the flying movement mode, ClientCheatGhost flying without collision, ClientCheatWalk walking with collision again); the admin command cheat\_move sends one to the own pawn of a full GM (K240 (5), K131) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -4559,7 +4559,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientCheatGhostParams`
-- Source: class-net-field-tables.json: Character.ClientCheatGhost, flags 0x1020CC2, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: Character.ClientCheatGhost, flags 0x1020CC2, net NetReliable\|NetClient; built by Phase 8 Task 21 (2026-12-26): the engine's ACharacter cheat calls (UE 5.8 Character.cpp: ClientCheatFly sets the flying movement mode, ClientCheatGhost flying without collision, ClientCheatWalk walking with collision again); the admin command cheat\_move sends one to the own pawn of a full GM (K240 (5), K131) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -4573,7 +4573,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientCheatWalkParams`
-- Source: class-net-field-tables.json: Character.ClientCheatWalk, flags 0x1020CC2, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: Character.ClientCheatWalk, flags 0x1020CC2, net NetReliable\|NetClient; built by Phase 8 Task 21 (2026-12-26): the engine's ACharacter cheat calls (UE 5.8 Character.cpp: ClientCheatFly sets the flying movement mode, ClientCheatGhost flying without collision, ClientCheatWalk walking with collision again); the admin command cheat\_move sends one to the own pawn of a full GM (K240 (5), K131) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -4619,9 +4619,9 @@ No parameters.
 - Reliable: false
 - Index: 199
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientGetTargetPlayerParams`
-- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.ClientGetTargetPlayer, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.ClientGetTargetPlayer, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -4717,9 +4717,9 @@ No parameters.
 - Reliable: true
 - Index: 273
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientRandomMacroCaptchaParams`
-- Source: class-net-field-tables.json: ModularPlayerCharacter\_C.ClientRandomMacroCaptcha, flags 0xD0000C0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: ModularPlayerCharacter\_C.ClientRandomMacroCaptcha, flags 0xD0000C0, net NetReliable\|NetClient. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -4811,9 +4811,9 @@ No parameters.
 - Reliable: true
 - Index: 110
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientSpyModParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.ClientSpyMod, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.ClientSpyMod, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -4849,9 +4849,9 @@ No parameters.
 - Reliable: true
 - Index: 111
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientZblockParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.ClientZblock, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.ClientZblock, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -5159,9 +5159,9 @@ No parameters.
 - Reliable: true
 - Index: 98
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientSetAreaMaxHpBonusResultParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.Client\_SetAreaMaxHPBonusResult, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: an area's flat maximum-HP bonus, requested by the client and answered with the same value (read live, R3-10); which areas use it is not known, the RPC counts of the 15 sessions hold none (Dorion, Lunaskar Kingdom and Death Valley) and the plan lists it only as if kept; Task 29 found no new evidence; a capture in a served zone that shows it moves it to the phase then in progress (final review, K171 (5)). (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.Client\_SetAreaMaxHPBonusResult, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: an area's flat maximum-HP bonus, requested by the client and answered with the same value (read live, R3-10); which areas use it is not known, the RPC counts of the 15 sessions hold none (Dorion, Lunaskar Kingdom and Death Valley) and the plan lists it only as if kept; Task 29 found no new evidence; a capture in a served zone that shows it moves it to the phase then in progress (final review, K171 (5)). Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -5255,8 +5255,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PunishmentType |  | enum:EPunishmentTypes | 6 |  |  | what is forbidden; the client writes its own line for it |  | verified | base |
-| PunishmentDetails |  | struct:PunishmentDetails |  |  |  | the punishment; the line names its end |  | verified | base |
+| PunishmentType |  | enum:EPunishmentTypes | 6 |  |  | what is forbidden; the client writes its own line for it (RE8-18) | server: character\_punishment.punishment\_type | verified | base |
+| PunishmentDetails |  | struct:PunishmentDetails |  |  |  | the punishment; the line names its end | server: character\_punishment | verified | base |
 
 ## ModularPlayerCharacter\_C.Client\_UpdateSkillCooldownReduceOrAdd
 
@@ -5337,9 +5337,9 @@ No parameters.
 - Reliable: true
 - Index: 274
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClinetDeatNoticeParams`
-- Source: class-net-field-tables.json: ModularPlayerCharacter\_C.ClinetDeatNotice, flags 0xD0000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 2, 2026-12-14, gap row G-P3-97): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none; where its trigger was exercised, the 14 PvP death notices of D6A (Death Valley), the server sent every one through its native twin ClinetNativeDeatNotice, and the death by a monster of 2026-12-12 sent neither. What this reliable Blueprint twin serves is not observed: EDeathNoticeType has three kinds never seen (DeathNotice, DeathNoticeRival, DeathNoticeNone). Taken back by the task whose capture shows it sent (another notice kind, e.g. a rival kill). (status `verified`)
+- Source: class-net-field-tables.json: ModularPlayerCharacter\_C.ClinetDeatNotice, flags 0xD0000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 2, 2026-12-14, gap row G-P3-97): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none; where its trigger was exercised, the 14 PvP death notices of D6A (Death Valley), the server sent every one through its native twin ClinetNativeDeatNotice, and the death by a monster of 2026-12-12 sent neither. What this reliable Blueprint twin serves is not observed: EDeathNoticeType has three kinds never seen (DeathNotice, DeathNoticeRival, DeathNoticeNone). Taken back by the task whose capture shows it sent (another notice kind, e.g. a rival kill). Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6126,9 +6126,9 @@ No parameters.
 - Reliable: true
 - Index: 224
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::MoveInventoryStackClinetParams`
-- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.MoveInventoryStackClinet, flags 0xD0000C0, net NetReliable\|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): never sent by the official server: Task 17's walk-zone RPC counts of the official session 2026-12-12, whose zone streams hold the five c2s 0x30 moves (frames 206492..207059), show 0 calls of it; each move was answered by s2c 0x30/0x01 inventory\_move\_stack\_result, whose client handler (0x14563D760) calls the native twin OnClientMoveInventoryStack. Only moves into empty slots were observed; a captured swap or merge that carries this RPC moves it to the phase then in progress (G-P3-44, controller ruling 2026-12-13; final review, K171 (5)). (status `verified`)
+- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.MoveInventoryStackClinet, flags 0xD0000C0, net NetReliable\|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): never sent by the official server: Task 17's walk-zone RPC counts of the official session 2026-12-12, whose zone streams hold the five c2s 0x30 moves (frames 206492..207059), show 0 calls of it; each move was answered by s2c 0x30/0x01 inventory\_move\_stack\_result, whose client handler (0x14563D760) calls the native twin OnClientMoveInventoryStack. Only moves into empty slots were observed; a captured swap or merge that carries this RPC moves it to the phase then in progress (G-P3-44, controller ruling 2026-12-13; final review, K171 (5)). Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6273,9 +6273,9 @@ No parameters.
 - Reliable: false
 - Index: 178
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::MultiPlayMontageParams`
-- Source: class-net-field-tables.json: MyCharacter\_C.Multi\_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: MyCharacter\_C.Multi\_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6289,9 +6289,9 @@ No parameters.
 - Reliable: false
 - Index: 179
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::MultiPlaySoundParams`
-- Source: class-net-field-tables.json: MyCharacter\_C.Multi\_PlaySound, flags 0xC004040, net NetMulticast Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (status `verified`)
+- Source: class-net-field-tables.json: MyCharacter\_C.Multi\_PlaySound, flags 0xC004040, net NetMulticast Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6727,12 +6727,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::modular_player_character_c::RobBagExpansionSlotsParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.RobBagExpansionSlots, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved to phase 4 first, on to phase 8 by the note below; pending evidence: the bag index mapping is open (R-PROTO-1, G-P3-41): the base of the tab formula, which worn bag opens which tab, where \`InvToBag\` and \`BagtoToInv\` take their target, an \`Amount\` below the whole stack, \`BagItemInit\`, \`BagItemRemove\` and \`RobBagExpansionSlots\`; stacks split and merge only at the bank, which is phase 4's (K132 Q2; register row of the c2s 0x30 merge). Take-back: the RE of G-P3-41 (the \`GetTabBagIndex\` cross-check and its open points) or an observation with two worn bags; the phase 4 owner of the bank and the items builds the bags with it. Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (5): a tool of the GM panel: the only caller found is WBP\_RAP\_SelfPage, which calls it in a loop over the bag index; the GM tools are phase 8 (K132 Q9). Until then it is logged and nothing changes. Take-back: the GM tools of phase 8. (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.RobBagExpansionSlots, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved to phase 4 first, on to phase 8 by the note below; pending evidence: the bag index mapping is open (R-PROTO-1, G-P3-41): the base of the tab formula, which worn bag opens which tab, where \`InvToBag\` and \`BagtoToInv\` take their target, an \`Amount\` below the whole stack, \`BagItemInit\`, \`BagItemRemove\` and \`RobBagExpansionSlots\`; stacks split and merge only at the bank, which is phase 4's (K132 Q2; register row of the c2s 0x30 merge). Take-back: the RE of G-P3-41 (the \`GetTabBagIndex\` cross-check and its open points) or an observation with two worn bags; the phase 4 owner of the bank and the items builds the bags with it. Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (5): a tool of the GM panel: the only caller found is WBP\_RAP\_SelfPage, which calls it in a loop over the bag index; the GM tools are phase 8 (K132 Q9). Until then it is logged and nothing changes. Take-back: the GM tools of phase 8.; gives the calling GM a bag expansion (RE8-26 (b)); full GMs only (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iBagIndex |  | i32 |  | index | i32; a bag expansion slot of the character | the bag expansion slot the client asks to remove | client: the bag slot | guessed | base |
+| iBagIndex |  | i32 |  | index | 0..=1; another index is refused | the bag expansion the GM asks for: 0 the first, 1 the second; the base is guessed | client: the bag slot | guessed | base |
 
 ## ModularPlayerCharacter\_C.RootMotionDebugClientPrintOnScreen
 
@@ -6964,9 +6964,9 @@ No parameters.
 - Reliable: true
 - Index: 186
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::SendMyInfoParams`
-- Source: class-net-field-tables.json: MMOCharacter\_C.SendMyInfo, flags 0xD0000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: MMOCharacter\_C.SendMyInfo, flags 0xD0000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -7054,9 +7054,9 @@ No parameters.
 - Reliable: true
 - Index: 187
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::SendSkillPointParams`
-- Source: class-net-field-tables.json: MMOCharacter\_C.SendSkillPoint, flags 0xD4000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: MMOCharacter\_C.SendSkillPoint, flags 0xD4000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -8263,12 +8263,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::modular_player_character_c::TestRandomizeQuestPoolParams`
-- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.TestRandomizeQuestPool, flags 0xC2000C0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.TestRandomizeQuestPool, flags 0xC2000C0, net NetReliable\|NetServer; not offered: a full GM gets a system line that says why, anybody else is a violation (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| isAccept |  | bool |  |  |  |  |  | verified | base |
+| isAccept |  | bool |  |  |  | true accepts, false completes a random quest; read and dropped |  | verified | base |
 
 ## ModularPlayerCharacter\_C.TradeKabulPencere
 
@@ -8459,9 +8459,9 @@ No parameters.
 - Reliable: true
 - Index: 267
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.UpdateInventoryBanka, flags 0xD4000C0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handlers read (ServerBankaIslem\_Impl 0x1457B6A70, BankaGoldIslemServer\_Impl 0x14577B930) answer with SendClinetBankaIslem and BankaGoldIslemClinet and never send it; the client calls it on itself at login with the 0x31 bank list, and it writes filled slots only (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. (status `verified`)
+- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.UpdateInventoryBanka, flags 0xD4000C0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handlers read (ServerBankaIslem\_Impl 0x1457B6A70, BankaGoldIslemServer\_Impl 0x14577B930) answer with SendClinetBankaIslem and BankaGoldIslemClinet and never send it; the client calls it on itself at login with the 0x31 bank list, and it writes filled slots only (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -8602,9 +8602,9 @@ No parameters.
 - Reliable: true
 - Index: -
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::MultiCastRunMontageParams`
-- Source: class-net-field-tables.json: ModularPlayerCharacter\_C.multiCastRunMontage, flags 0xC0040C0, net NetReliable\|NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: ModularPlayerCharacter\_C.multiCastRunMontage, flags 0xC0040C0, net NetReliable\|NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K368: removed from the client in build 2026-12-17; not in this build). (status `verified`)
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -11169,7 +11169,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientUpdatePlayerAuthorityBpParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.ClientUpdatePlayerAuthority, flags 0xD0000C0, net NetReliable\|NetClient; renamed (udp-fixes.toml): declared by the blueprint SocialSystemComponent\_C; Client\_UpdatePlayerAuthority of SocialSystemNativeComponet has the same identifier Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): live authority push after Server\_GmUpdatePlayerAuthority; plan Task 29, controller addition (1) (T29-1): the admin API POST /cmd/authority sets an account's authority, applied at the next login; changing it from the GM panel and pushing it live are not built in Phase 2 (K113 Q11 only gates the GM RPCs by authority). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.ClientUpdatePlayerAuthority, flags 0xD0000C0, net NetReliable\|NetClient; renamed (udp-fixes.toml): declared by the blueprint SocialSystemComponent\_C; Client\_UpdatePlayerAuthority of SocialSystemNativeComponet has the same identifier Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): live authority push after Server\_GmUpdatePlayerAuthority; plan Task 29, controller addition (1) (T29-1): the admin API POST /cmd/authority sets an account's authority, applied at the next login; changing it from the GM panel and pushing it live are not built in Phase 2 (K113 Q11 only gates the GM RPCs by authority).; sent with Client\_UpdatePlayerAuthority (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11361,7 +11361,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientClientGetActiveZoneListParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_Client\_GetActiveZoneList, flags 0x5020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 (docs/phase-2/re/R-14-gm-rpcs.md): the reply's field layout is open, so Phase 2 does not answer it (plan T29-2: never a guessed reply); Phase 2 Task 16b: the ZoneList element type is ZoneNetWorkOnlineServer (peer UE5CEDumper read of the UFunction parameters, docs/phase-2/official-session.md S3.9; dump-20261204-193545-Ingame.jsonl struct //Script/RiseOnline/ZoneNetWorkOnlineServer, 80 bytes) (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_Client\_GetActiveZoneList, flags 0x5020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 (docs/phase-2/re/R-14-gm-rpcs.md): the reply's field layout is open, so Phase 2 does not answer it (plan T29-2: never a guessed reply); Phase 2 Task 16b: the ZoneList element type is ZoneNetWorkOnlineServer (peer UE5CEDumper read of the UFunction parameters, docs/phase-2/official-session.md S3.9; dump-20261204-193545-Ingame.jsonl struct //Script/RiseOnline/ZoneNetWorkOnlineServer, 80 bytes); the answer to Server\_GmGetActiveZoneList (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11383,7 +11383,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CharacterName |  | fstring |  |  |  |  |  | verified | base |
+| CharacterName |  | fstring |  |  |  | the name of the character banned; the client prints the chat log line "NOTICE : /// \<CharacterName\> has been banned" (\`ChatWindowDisableBan\` of \`BI\_UIEventsInterface\`, then \`ChatWindow\_C.DisableBan\`: two \`Concat\_StrStr\`, \`Conv\_StringToText\`, \`AddCommandLog\`), nothing else; the server sends it to every player in the game after \`/Banned\` (K377 (2); BP dumps of SocialSystemComponent\_C and ChatWindow\_C, docs/phase-9/re-g-p8-56a-commandban-chatwindow.md) | character: name, as stored | verified | base |
 
 ## SocialSystemComponent\_C.Client\_CommandNpcKill
 
@@ -11435,7 +11435,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CharacterName |  | fstring |  |  |  |  |  | verified | base |
+| CharacterName |  | fstring |  |  |  | the name of the character freed of its ban; the client prints the matching unban notice line in its chat log (\`ChatWindowUnDisableBan\` of \`BI\_UIEventsInterface\`, then \`ChatWindow\_C.UnDisableBan\`, the mirror of \`DisableBan\`), nothing else; the server sends it to every player in the game after \`/UnBanned\` (K377 (2); BP dumps of SocialSystemComponent\_C and ChatWindow\_C, docs/phase-9/re-g-p8-56a-commandban-chatwindow.md) | character: name, as stored | verified | base |
 
 ## SocialSystemComponent\_C.Client\_CraftExchangeResult
 
@@ -11568,7 +11568,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientDropTestRequestParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_DropTestRequest, flags 0x5020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_DropTestRequest, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 8 (K372: never\_sent; its request Server\_DropTestRequest is not offered and its parameters are not resolved; RE reopens it). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11604,7 +11604,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientFriendAddRequestParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendAddRequest, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendAddRequest, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose (K308 (4): socket-only until a recording shows it); the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11620,7 +11620,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientFriendAddRequestCallParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendAddRequestCall, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendAddRequestCall, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose (K308 (4): socket-only until a recording shows it); the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11636,7 +11636,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientFriendRequestSendStatusParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendRequestSendStatus, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendRequestSendStatus, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose (K308 (4): socket-only until a recording shows it); the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11653,7 +11653,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientGmAddAttackDamageEventParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_GMAddAttackDamageEvent, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence with its request Server\_UpdateForceAttackDamageGMEvent (the effect of the added attack damage is open, R-PROTO-1). Taken back with it. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_GMAddAttackDamageEvent, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence with its request Server\_UpdateForceAttackDamageGMEvent (the effect of the added attack damage is open, R-PROTO-1). Taken back with it.; built by Phase 8 Task 22c (2026-12-26): RE P9-024 reads (FString, int32) in the thunk, as this record has it; the added attack lies on the named player in memory until it leaves and is never saved, an addition to m\_sTotalHit (guessed from the name, R-PROTO-10; crates/ro-game/src/gm/target.rs) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11740,8 +11740,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IsFounded |  | bool |  |  |  |  |  | verified | base |
-| NewItemTable |  | struct:ITEMTABLE |  |  |  |  |  | verified | base |
+| IsFounded |  | bool |  |  |  | whether the row exists | server: content | verified | base |
+| NewItemTable |  | struct:ITEMTABLE |  |  |  | the row of the item in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_GetItemDropInfoOnServer
 
@@ -11757,8 +11757,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IsFounded |  | bool |  |  |  |  |  | verified | base |
-| MonsterItemTable |  | struct:KMONSTERITEMTABLE |  |  |  |  |  | verified | base |
+| IsFounded |  | bool |  |  |  | whether the monster has a drop table | server: content | verified | base |
+| MonsterItemTable |  | struct:KMONSTERITEMTABLE |  |  |  | the row of the drop table in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_GetItemInfoShoutMsg
 
@@ -11826,9 +11826,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GameGlobalDate |  | date\_time |  |  |  |  |  | verified | base |
-| GameGlobalDateUTC |  | date\_time |  |  |  |  |  | verified | base |
-| GameGlobalUnixTime |  | i32 |  |  |  |  |  | verified | base |
+| GameGlobalDate |  | date\_time |  | ticks\_100ns (FDateTime) |  | the server's clock in the time zone its windows name (UTC+3) | server: the injected clock plus three hours | guessed | base |
+| GameGlobalDateUTC |  | date\_time |  | ticks\_100ns (FDateTime) |  | the server's clock in UTC | server: the injected clock | guessed | base |
+| GameGlobalUnixTime |  | i32 |  | unix\_s | 0..=i32::MAX | the server's clock as Unix time | server: the injected clock | guessed | base |
 
 ## SocialSystemComponent\_C.Client\_GetSetItemDataOnServer
 
@@ -11844,9 +11844,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IsFounded |  | bool |  |  |  |  |  | verified | base |
-| NewSetItemTable |  | struct:SET\_ITEMS |  |  |  |  |  | verified | base |
-| IsSetExtra |  | bool |  |  |  |  |  | verified | base |
+| IsFounded |  | bool |  |  |  | whether the row exists | server: content | verified | base |
+| NewSetItemTable |  | struct:SET\_ITEMS |  |  |  | the row of the set in force | server: content with the edits over it | verified | base |
+| IsSetExtra |  | bool |  |  |  | whether the row is one of content.item\_set\_extra | server: the request | verified | base |
 
 ## SocialSystemComponent\_C.Client\_GetSpecificCommandStatus
 
@@ -11894,7 +11894,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientGetTargetAttackRateDeffenceParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_GetTargetAttackRateDeffence, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_GetTargetAttackRateDeffence, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use.; built by Phase 8 Task 22c (2026-12-26): RE P9-024 (docs/phase-9/re-p9-live-2026-12-24-batch1.md, re-p9-static-batch8.md) reads the thunk's parameters, the object and then the 32-bit values, which agrees with this record; the meanings stay guessed from the names (R-PROTO-10). A GM's values lie on one monster in memory until its body dies and are never saved (crates/ro-game/src/gm/target.rs) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11917,7 +11917,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientGetTargetResistancesParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_GetTargetResistances, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_GetTargetResistances, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use.; built by Phase 8 Task 22c (2026-12-26): RE P9-024 (docs/phase-9/re-p9-live-2026-12-24-batch1.md, re-p9-static-batch8.md) reads the thunk's parameters, the object and then the 32-bit values, which agrees with this record; the meanings stay guessed from the names (R-PROTO-10). A GM's values lie on one monster in memory until its body dies and are never saved (crates/ro-game/src/gm/target.rs) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -12041,15 +12041,15 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientOutputUserInfoDetailsParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_OutputUserInfoDetails, flags 0x5020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 names ClientGetUserInfo / ClientGetUserInfoFailed as the user-info reply; this RPC is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_OutputUserInfoDetails, flags 0x5020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 names ClientGetUserInfo / ClientGetUserInfoFailed as the user-info reply; this RPC is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log.; the answer to Server\_GmGetUserInfo; guessed, never captured (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UserName |  | fstring |  |  |  |  |  | verified | base |
-| PlayerClass |  | enum:EPlayerClass | 8 |  |  |  |  | verified | base |
-| PlayerRace |  | enum:ClassRace | 8 |  |  |  |  | verified | base |
-| PlayerNation |  | enum:Nation | 3 |  |  |  |  | verified | base |
+| UserName |  | fstring |  |  |  | the name of the asked character |  | verified | base |
+| PlayerClass |  | enum:EPlayerClass | 8 |  |  | its class |  | verified | base |
+| PlayerRace |  | enum:ClassRace | 8 |  |  | its race |  | verified | base |
+| PlayerNation |  | enum:Nation | 3 |  |  | its nation |  | verified | base |
 
 ## SocialSystemComponent\_C.Client\_PossesFishMessage
 
@@ -12315,7 +12315,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientUpdateFriendListParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_UpdateFriendList, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_UpdateFriendList, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose (K308 (4): socket-only until a recording shows it); the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -12336,7 +12336,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pMagicTrigger |  | struct:MAGIC\_TRIGGER |  |  |  |  |  | verified | base |
+| pMagicTrigger |  | struct:MAGIC\_TRIGGER |  |  |  | the row of the trigger in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdatePlayerAuthority
 
@@ -12347,12 +12347,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientUpdatePlayerAuthorityParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_UpdatePlayerAuthority, flags 0x5020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): live authority push after Server\_GmUpdatePlayerAuthority; plan Task 29, controller addition (1) (T29-1): the admin API POST /cmd/authority sets an account's authority, applied at the next login; changing it from the GM panel and pushing it live are not built in Phase 2 (K113 Q11 only gates the GM RPCs by authority). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_UpdatePlayerAuthority, flags 0x5020CC0, net NetReliable\|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): live authority push after Server\_GmUpdatePlayerAuthority; plan Task 29, controller addition (1) (T29-1): the admin API POST /cmd/authority sets an account's authority, applied at the next login; changing it from the GM panel and pushing it live are not built in Phase 2 (K113 Q11 only gates the GM RPCs by authority).; sent before the session of the changed account ends (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewAuthority |  | enum:AuthorityTypes | 8 |  |  |  |  | verified | base |
+| NewAuthority |  | enum:AuthorityTypes | 8 |  |  | the authority the account has from now on |  | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSequentialDetails
 
@@ -12384,7 +12384,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pSkillInfo |  | struct:MAGIC\_TABLE |  |  |  |  |  | verified | base |
+| pSkillInfo |  | struct:MAGIC\_TABLE |  |  |  | the row of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSkillType1
 
@@ -12400,7 +12400,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType1Info |  | struct:MAGIC\_TYPE1 |  |  |  |  |  | verified | base |
+| pType1Info |  | struct:MAGIC\_TYPE1 |  |  |  | the row of the effect of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSkillType18
 
@@ -12416,7 +12416,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType18Info |  | struct:MAGIC\_TYPE18 |  |  |  |  |  | verified | base |
+| pType18Info |  | struct:MAGIC\_TYPE18 |  |  |  | the row of the effect of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSkillType2
 
@@ -12432,7 +12432,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType2Info |  | struct:MAGIC\_TYPE2 |  |  |  |  |  | verified | base |
+| pType2Info |  | struct:MAGIC\_TYPE2 |  |  |  | the row of the effect of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSkillType3
 
@@ -12448,7 +12448,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType3Info |  | struct:MAGIC\_TYPE3 |  |  |  |  |  | verified | base |
+| pType3Info |  | struct:MAGIC\_TYPE3 |  |  |  | the row of the effect of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSkillType4
 
@@ -12464,7 +12464,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType4Info |  | struct:MAGIC\_TYPE4 |  |  |  |  |  | verified | base |
+| pType4Info |  | struct:MAGIC\_TYPE4 |  |  |  | the row of the effect of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSkillType5
 
@@ -12480,7 +12480,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType5Info |  | struct:MAGIC\_TYPE5 |  |  |  |  |  | verified | base |
+| pType5Info |  | struct:MAGIC\_TYPE5 |  |  |  | the row of the effect of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSkillType6
 
@@ -12489,9 +12489,9 @@ No parameters.
 - Reliable: true
 - Index: 68
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientUpdateSkillType6Params`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_UpdateSkillType6, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_UpdateSkillType6, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: the answer of Server\_UpdateSkillType6, which is not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -12512,7 +12512,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType7Info |  | struct:MAGIC\_TYPE7 |  |  |  |  |  | verified | base |
+| pType7Info |  | struct:MAGIC\_TYPE7 |  |  |  | the row of the effect of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSkillType8
 
@@ -12528,7 +12528,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType8Info |  | struct:MAGIC\_TYPE8 |  |  |  |  |  | verified | base |
+| pType8Info |  | struct:MAGIC\_TYPE8 |  |  |  | the row of the effect of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateSkillType9
 
@@ -12544,7 +12544,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType9Info |  | struct:MAGIC\_TYPE9 |  |  |  |  |  | verified | base |
+| pType9Info |  | struct:MAGIC\_TYPE9 |  |  |  | the row of the effect of the skill in force | server: content with the edits over it | verified | base |
 
 ## SocialSystemComponent\_C.Client\_WacthFish
 
@@ -12657,7 +12657,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::DumpAiKillArrParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.DumpAIKillArr, flags 0xC2000C0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.DumpAIKillArr, flags 0xC2000C0, net NetReliable\|NetServer; not offered: a full GM gets a system line that says why, anybody else is a violation (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -12671,12 +12671,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::DumpCheckExistsAiKillArrParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.DumpCheckExistsAIKillArr, flags 0xC2000C0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.DumpCheckExistsAIKillArr, flags 0xC2000C0, net NetReliable\|NetServer; not offered: a full GM gets a system line that says why, anybody else is a violation (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| MonsterId |  | i32 |  |  |  |  |  | verified | base |
+| MonsterId |  | i32 |  |  |  | the monster asked about; read and dropped |  | verified | base |
 
 ## SocialSystemComponent\_C.GetLuckyDrawDetails
 
@@ -12703,7 +12703,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::GetTargetAttackRateDeffenceParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.GetTargetAttackRateDeffence, flags 0x4220CC0, net NetReliable\|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.GetTargetAttackRateDeffence, flags 0x4220CC0, net NetReliable\|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use.; built by Phase 8 Task 22c (2026-12-26): RE P9-024 (docs/phase-9/re-p9-live-2026-12-24-batch1.md, re-p9-static-batch8.md) reads the thunk's parameters, the object and then the 32-bit values, which agrees with this record; the meanings stay guessed from the names (R-PROTO-10). A GM's values lie on one monster in memory until its body dies and are never saved (crates/ro-game/src/gm/target.rs) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -12719,7 +12719,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::GetTargetResistancesParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.GetTargetResistances, flags 0x4220CC0, net NetReliable\|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.GetTargetResistances, flags 0x4220CC0, net NetReliable\|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use.; built by Phase 8 Task 22c (2026-12-26): RE P9-024 (docs/phase-9/re-p9-live-2026-12-24-batch1.md, re-p9-static-batch8.md) reads the thunk's parameters, the object and then the 32-bit values, which agrees with this record; the meanings stay guessed from the names (R-PROTO-10). A GM's values lie on one monster in memory until its body dies and are never saved (crates/ro-game/src/gm/target.rs) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -12767,9 +12767,9 @@ No parameters.
 - Reliable: false
 - Index: 194
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::social_system_component_c::ReloadMagicClinetParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.ReloadMagicClinet, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and whether the official server sends or answers the saved-magic calls is open (G-P3-110); K158 replays the saved item buffs on the server, each with its time left in s2c 0x23. Take-back: a capture of a logout with a skill buff and a scroll buff and the login after a pause that holds a call of it moves it to the phase then in progress. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.ReloadMagicClinet, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and whether the official server sends or answers the saved-magic calls is open (G-P3-110); K158 replays the saved item buffs on the server, each with its time left in s2c 0x23. Take-back: a capture of a logout with a skill buff and a scroll buff and the login after a pause that holds a call of it moves it to the phase then in progress. Owning phase 9 (K371: not never\_sent; Phase 9 builds /ReLoadMagic, which reloads the skill tables from the content database and then sends this call to the clients; what the client reloads on it is an RE question; Phase 9 rows P9-462..465). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -12872,9 +12872,9 @@ No parameters.
 - Reliable: true
 - Index: 79
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerChangeDamageOverrideByClassToClassParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_ChangeDamageOverrideByClassToClass, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): GM content editor: a call of the GM panel's skill editor page (WBP\_RAP SkillEditor, poc/docs/gm-features.md §5), the class-to-class damage override switch whose effect on the damage is read from the name only and has no term in the ported GetDamage body (fad, K141) (K132 Q9: the GM content editors are Phase 8). Taken back by the task whose capture or handler read shows its effect. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_ChangeDamageOverrideByClassToClass, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): GM content editor: a call of the GM panel's skill editor page (WBP\_RAP SkillEditor, poc/docs/gm-features.md §5), the class-to-class damage override switch whose effect on the damage is read from the name only and has no term in the ported GetDamage body (fad, K141) (K132 Q9: the GM content editors are Phase 8). Taken back by the task whose capture or handler read shows its effect. Owning phase 9 (K371: not offered; a Phase 9 RE row for the official class-to-class damage rule; Phase 9 rows P9-462..465). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -13098,15 +13098,15 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerDropTestRequestParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_DropTestRequest, flags 0x4220CC0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_DropTestRequest, flags 0x4220CC0, net NetReliable\|NetServer; not offered: a full GM gets a system line that says why, anybody else is a violation (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pTarget |  | object |  |  |  |  |  | verified | base |
-| DamegeHigger |  | object |  |  |  |  |  | verified | base |
-| TestCount |  | i32 |  |  |  |  |  | verified | base |
-| bClearInventoryBefore |  | bool |  |  |  |  |  | verified | base |
+| pTarget |  | object |  |  |  | the monster whose drops are tested; read and dropped |  | verified | base |
+| DamegeHigger |  | object |  |  |  | who counts as its killer, by the name; read and dropped |  | verified | base |
+| TestCount |  | i32 |  |  |  | how many times; read and dropped |  | verified | base |
+| bClearInventoryBefore |  | bool |  |  |  | whether the inventory is emptied first; read and dropped |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_ExchangeItemRun
 
@@ -13152,13 +13152,13 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerExecuteServerCommandParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_ExecuteServerCommand, flags 0xC2000C0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): chat command path (commands, ban results); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); Phase 2 GM commands use the GM RPCs and the admin API (Task 29); to be confirmed by Task 36's wire log. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_ExecuteServerCommand, flags 0xC2000C0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): chat command path (commands, ban results); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); Phase 2 GM commands use the GM RPCs and the admin API (Task 29); to be confirmed by Task 36's wire log.; full GMs only, checked again by the server (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Command |  | fname |  |  |  |  |  | verified | base |
-| Message |  | fstring |  |  |  |  |  | verified | base |
+| Command |  | fname |  |  |  | one of the 37 command names of the client |  | verified | base |
+| Message |  | fstring |  |  |  | the arguments, in the order of DT\_ChatCommands.Usage |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_FriendAddRequest
 
@@ -13234,7 +13234,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ItemId |  | i32 |  |  |  |  |  | verified | base |
+| ItemId |  | i32 |  |  |  | content.item.item\_id of the row the item page asks for | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_GetItemDropInfoOnServer
 
@@ -13250,7 +13250,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sIndex |  | i32 |  |  |  |  |  | verified | base |
+| sIndex |  | i32 |  |  |  | the monster's number (content.monster\_drop\_table.drop\_table\_id) | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_GetServerList
 
@@ -13294,8 +13294,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SetIndex |  | i32 |  |  |  |  |  | verified | base |
-| IsSetExtra |  | bool |  |  |  |  |  | verified | base |
+| SetIndex |  | i32 |  |  |  | content.item\_set.item\_set\_id, or item\_set\_extra\_id with IsSetExtra | client: the GM panel | verified | base |
+| IsSetExtra |  | bool |  |  |  | whether the row is one of content.item\_set\_extra | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_GetSpecificCommandStatus
 
@@ -13306,7 +13306,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerGetSpecificCommandStatusParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GetSpecificCommandStatus, flags 0x4220CC0, net NetReliable\|NetServer; Phase 2 (taken back by Phase 2 Task 41, K124; it had been moved to phase 8 by Task 35 as a chat command): the parameterless request of Client\_GetSpecificCommandStatus, whose parameters are the rules of ChannelSpesificRulesData; owner Task 17 (channels). Whether the client sends it is not captured (Task 36). Owning phase 8 (K136, K121 U-1, Phase 2 Task 34, docs/phase-2/row-triage.md): never sent by the client, neither to the official server (official sessions) nor to our server (E2E-A wire logs). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GetSpecificCommandStatus, flags 0x4220CC0, net NetReliable\|NetServer; Phase 2 (taken back by Phase 2 Task 41, K124; it had been moved to phase 8 by Task 35 as a chat command): the parameterless request of Client\_GetSpecificCommandStatus, whose parameters are the rules of ChannelSpesificRulesData; owner Task 17 (channels). Whether the client sends it is not captured (Task 36). Owning phase 8 (K136, K121 U-1, Phase 2 Task 34, docs/phase-2/row-triage.md): never sent by the client, neither to the official server (official sessions) nor to our server (E2E-A wire logs).; never sent by a client, officially or to us (K136) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -13453,7 +13453,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerGmGetActiveZoneListParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmGetActiveZoneList, flags 0x4220CC0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 (docs/phase-2/re/R-14-gm-rpcs.md): the reply's field layout is open, so Phase 2 does not answer it (plan T29-2: never a guessed reply); Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1) (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmGetActiveZoneList, flags 0x4220CC0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 (docs/phase-2/re/R-14-gm-rpcs.md): the reply's field layout is open, so Phase 2 does not answer it (plan T29-2: never a guessed reply); Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1); full GMs only, checked again by the server (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -13469,7 +13469,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerGmGetGameTimeParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmGetGameTime, flags 0x4220CC0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 (docs/phase-2/re/R-14-gm-rpcs.md): the reply's field layout is open, so Phase 2 does not answer it (plan T29-2: never a guessed reply); Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1) (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmGetGameTime, flags 0x4220CC0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 (docs/phase-2/re/R-14-gm-rpcs.md): the reply's field layout is open, so Phase 2 does not answer it (plan T29-2: never a guessed reply); Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1); full GMs only, checked again by the server (Phase 8 Task 21); a system line answers, no reply record is known (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -13483,7 +13483,7 @@ No parameters.
 - Implemented in Node: true
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerGmGetUserInfoParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmGetUserInfo, flags 0x4220CC0, net NetReliable\|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1) Phase 8 (K121 U-1, Phase 2 Task 29, docs/phase-2/row-triage.md): plan T29-2, the client-facing reply is not decoded (ClientGetUserInfo is the beacon's, docs/phase-2/blockers.md R-14 \#5; the candidate Client\_OutputUserInfoDetails is open), so Phase 2 decodes and logs the call and never sends a guessed reply. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmGetUserInfo, flags 0x4220CC0, net NetReliable\|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1) Phase 8 (K121 U-1, Phase 2 Task 29, docs/phase-2/row-triage.md): plan T29-2, the client-facing reply is not decoded (ClientGetUserInfo is the beacon's, docs/phase-2/blockers.md R-14 \#5; the candidate Client\_OutputUserInfoDetails is open), so Phase 2 decodes and logs the call and never sends a guessed reply.; full GMs only, checked again by the server (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -13515,7 +13515,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerGmGiveRewardExParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmGiveRewardEx, flags 0x4220CC0, net NetReliable\|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1) Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence: the values of iRewardType are not resolved (a raw ByteProperty without an Enum pointer, docs/phase-3/blockers.md Live-read batch; enum-review 1b: open), so what kind of reward iRewardCount counts is unknown (R-PROTO-1); a GM's gold is served by the admin API's gold command through the item core. Taken back by the task whose live read or capture resolves iRewardType. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmGiveRewardEx, flags 0x4220CC0, net NetReliable\|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1) Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence: the values of iRewardType are not resolved (a raw ByteProperty without an Enum pointer, docs/phase-3/blockers.md Live-read batch; enum-review 1b: open), so what kind of reward iRewardCount counts is unknown (R-PROTO-1); a GM's gold is served by the admin API's gold command through the item core. Taken back by the task whose live read or capture resolves iRewardType.; not offered: a full GM gets a system line that says why, anybody else is a violation (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -13732,7 +13732,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerGmUpdatePlayerAuthorityParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmUpdatePlayerAuthority, flags 0x4220CC0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): plan Task 29, controller addition (1) (T29-1): the admin API POST /cmd/authority sets an account's authority, applied at the next login; changing it from the GM panel and pushing it live are not built in Phase 2 (K113 Q11 only gates the GM RPCs by authority); Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1) (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GmUpdatePlayerAuthority, flags 0x4220CC0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): plan Task 29, controller addition (1) (T29-1): the admin API POST /cmd/authority sets an account's authority, applied at the next login; changing it from the GM panel and pushing it live are not built in Phase 2 (K113 Q11 only gates the GM RPCs by authority); Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1); full GMs only, checked again by the server (Phase 8 Task 21) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -14139,7 +14139,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewItemTable |  | struct:ITEMTABLE |  |  |  |  |  | verified | base |
+| NewItemTable |  | struct:ITEMTABLE |  |  |  | the row of the item, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_SetItemDropInfoOnServer
 
@@ -14149,16 +14149,16 @@ No parameters.
 - Index: 148
 - Implemented in Node: false
 - Phase: 8
-- Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_SetItemDropInfoOnServer, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game drop-info editor, the write of the items and chances of a drop index (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables); it was a phase 4 row. (status `verified`)
+- Codec: `ro_protocol::rpcs::social_system_component_c::ServerSetItemDropInfoOnServerParams`
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_SetItemDropInfoOnServer, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game drop-info editor, the write of the items and chances of a drop index (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables); it was a phase 4 row. Element types of the three lists: \`TArray\<IntProperty\>\` (int32) each, read\_class of the parameters on 17.0.0 (docs/phase-4/re-live-batch2-20261223.md B11; docs/phase-9/re-p9-static-batch1.md P9-021; G-P8-64). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sIndex |  | i32 |  |  |  |  |  | verified | base |
-| iItem |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
-| sPercent |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
-| RuinType |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| sIndex |  | i32 |  |  |  | the monster's number (content.monster\_drop\_table.drop\_table\_id) | client: the GM panel | verified | base |
+| iItem |  | array:i32 |  | id | 0..=i32::MAX | content.monster\_drop\_slot.item\_id or drop\_group\_id of the slots 1 to 12, 0 for an empty one, as the page showed them (docs/data/tables/monster\_drop\_slot.md); the window does not change them | client: the GM panel; written to nothing (compared with the page shown) | verified | base |
+| sPercent |  | array:i32 |  | parts of 10,000 | 0..=10000 | content.monster\_drop\_slot.drop\_rate of the slots 1 to 12, of 10,000; 0 for a slot without a chance (docs/data/tables/monster\_drop\_slot.md) | client: the GM panel; written to content.monster\_drop\_slot.drop\_rate | verified | base |
+| RuinType |  | array:i32 |  | code | the rune layout codes of content 0022 | content.monster\_drop\_slot.rune\_type of the slots 1 to 12 (docs/data/tables/monster\_drop\_slot.md) | client: the GM panel; written to content.monster\_drop\_slot.rune\_type | verified | base |
 
 ## SocialSystemComponent\_C.Server\_SetSetItemDataOnServer
 
@@ -14174,8 +14174,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewSetItemTable |  | struct:SET\_ITEMS |  |  |  |  |  | verified | base |
-| IsSetExtra |  | bool |  |  |  |  |  | verified | base |
+| NewSetItemTable |  | struct:SET\_ITEMS |  |  |  | the row of the set, as the page holds it | client: the GM panel | verified | base |
+| IsSetExtra |  | bool |  |  |  | whether the row is one of content.item\_set\_extra | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_SetStatus
 
@@ -14202,7 +14202,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerSocialCommandGetMapCountParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_SocialCommand\_GetMapCount, flags 0xC2000C0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 (docs/phase-2/re/R-14-gm-rpcs.md): the reply's field layout is open, so Phase 2 does not answer it (plan T29-2: never a guessed reply). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_SocialCommand\_GetMapCount, flags 0xC2000C0, net NetReliable\|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14 (docs/phase-2/re/R-14-gm-rpcs.md): the reply's field layout is open, so Phase 2 does not answer it (plan T29-2: never a guessed reply).; full GMs only, checked again by the server (Phase 8 Task 21); a system line answers, no reply record is known (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 No parameters.
@@ -14214,9 +14214,9 @@ No parameters.
 - Reliable: true
 - Index: 208
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerSocialCommandReloadMagicParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_SocialCommand\_ReloadMagic, flags 0xC2000C0, net NetReliable\|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and whether the official server sends or answers the saved-magic calls is open (G-P3-110); K158 replays the saved item buffs on the server, each with its time left in s2c 0x23. Take-back: a capture of a logout with a skill buff and a scroll buff and the login after a pause that holds a call of it moves it to the phase then in progress. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_SocialCommand\_ReloadMagic, flags 0xC2000C0, net NetReliable\|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and whether the official server sends or answers the saved-magic calls is open (G-P3-110); K158 replays the saved item buffs on the server, each with its time left in s2c 0x23. Take-back: a capture of a logout with a skill buff and a scroll buff and the login after a pause that holds a call of it moves it to the phase then in progress.; not offered: a full GM gets a system line that says why, anybody else is a violation (Phase 8 Task 21) Owning phase 9 (K371: not never\_sent; Phase 9 builds /ReLoadMagic, the reload of the skill tables from the content database to adjust skill values at run time; Phase 9 rows P9-462..465). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -14300,7 +14300,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerUpdateForceAttackDamageGmEventParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_UpdateForceAttackDamageGMEvent, flags 0x4220CC0, net NetReliable\|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1) Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence: what the server does with nAddAttackDamage is read from the name only (a damage added to the named player's attacks, for how long, against whom), and the ported GetDamage body (fad, K141) has no term for it; no capture, body or live read gives it, so the GM event is not served (R-PROTO-1). Taken back by the task whose capture or handler read shows its effect. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_UpdateForceAttackDamageGMEvent, flags 0x4220CC0, net NetReliable\|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent\_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 \#3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 \#1) Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence: what the server does with nAddAttackDamage is read from the name only (a damage added to the named player's attacks, for how long, against whom), and the ported GetDamage body (fad, K141) has no term for it; no capture, body or live read gives it, so the GM event is not served (R-PROTO-1). Taken back by the task whose capture or handler read shows its effect.; built by Phase 8 Task 22c (2026-12-26): RE P9-024 reads (FString, int32) in the thunk, as this record has it; the added attack lies on the named player in memory until it leaves and is never saved, an addition to m\_sTotalHit (guessed from the name, R-PROTO-10; crates/ro-game/src/gm/target.rs) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -14339,7 +14339,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pMagicTrigger |  | struct:MAGIC\_TRIGGER |  |  |  |  |  | verified | base |
+| pMagicTrigger |  | struct:MAGIC\_TRIGGER |  |  |  | the row of the trigger, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillMain
 
@@ -14355,7 +14355,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pSkillInfo |  | struct:MAGIC\_TABLE |  |  |  |  |  | verified | base |
+| pSkillInfo |  | struct:MAGIC\_TABLE |  |  |  | the row of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillType1
 
@@ -14371,7 +14371,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType1Info |  | struct:MAGIC\_TYPE1 |  |  |  |  |  | verified | base |
+| pType1Info |  | struct:MAGIC\_TYPE1 |  |  |  | the row of the effect of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillType18
 
@@ -14387,7 +14387,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType18Info |  | struct:MAGIC\_TYPE18 |  |  |  |  |  | verified | base |
+| pType18Info |  | struct:MAGIC\_TYPE18 |  |  |  | the row of the effect of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillType2
 
@@ -14403,7 +14403,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType2Info |  | struct:MAGIC\_TYPE2 |  |  |  |  |  | verified | base |
+| pType2Info |  | struct:MAGIC\_TYPE2 |  |  |  | the row of the effect of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillType3
 
@@ -14419,7 +14419,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType3Info |  | struct:MAGIC\_TYPE3 |  |  |  |  |  | verified | base |
+| pType3Info |  | struct:MAGIC\_TYPE3 |  |  |  | the row of the effect of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillType4
 
@@ -14435,7 +14435,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType4Info |  | struct:MAGIC\_TYPE4 |  |  |  |  |  | verified | base |
+| pType4Info |  | struct:MAGIC\_TYPE4 |  |  |  | the row of the effect of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillType5
 
@@ -14451,7 +14451,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType5Info |  | struct:MAGIC\_TYPE5 |  |  |  |  |  | verified | base |
+| pType5Info |  | struct:MAGIC\_TYPE5 |  |  |  | the row of the effect of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillType6
 
@@ -14460,9 +14460,9 @@ No parameters.
 - Reliable: true
 - Index: 164
 - Implemented in Node: false
-- Phase: 8
+- Phase: 9
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerUpdateSkillType6Params`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_UpdateSkillType6, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_UpdateSkillType6, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -14483,7 +14483,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType7Info |  | struct:MAGIC\_TYPE7 |  |  |  |  |  | verified | base |
+| pType7Info |  | struct:MAGIC\_TYPE7 |  |  |  | the row of the effect of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillType8
 
@@ -14499,7 +14499,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType8Info |  | struct:MAGIC\_TYPE8 |  |  |  |  |  | verified | base |
+| pType8Info |  | struct:MAGIC\_TYPE8 |  |  |  | the row of the effect of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateSkillType9
 
@@ -14515,7 +14515,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pType9Info |  | struct:MAGIC\_TYPE9 |  |  |  |  |  | verified | base |
+| pType9Info |  | struct:MAGIC\_TYPE9 |  |  |  | the row of the effect of the skill, as the page holds it | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UserItemShowWithRegion
 
@@ -14569,7 +14569,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::SetTargetAttackRateDeffenceParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.SetTargetAttackRateDeffence, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence with its reader GetTargetAttackRateDeffence and its answer Client\_GetTargetAttackRateDeffence (phase 8 since Task 24, G-P3-72): which unit values fHitRate, fEvadeRate, sDamage, sAC, iHPPoint, byFamily and byRank overwrite, in which unit, and for how long, is read from the names only; no capture, body or live read gives it (R-PROTO-1). Taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.SetTargetAttackRateDeffence, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence with its reader GetTargetAttackRateDeffence and its answer Client\_GetTargetAttackRateDeffence (phase 8 since Task 24, G-P3-72): which unit values fHitRate, fEvadeRate, sDamage, sAC, iHPPoint, byFamily and byRank overwrite, in which unit, and for how long, is read from the names only; no capture, body or live read gives it (R-PROTO-1). Taken back by the task whose capture or handler read shows it in use.; built by Phase 8 Task 22c (2026-12-26): RE P9-024 (docs/phase-9/re-p9-live-2026-12-24-batch1.md, re-p9-static-batch8.md) reads the thunk's parameters, the object and then the 32-bit values, which agrees with this record; the meanings stay guessed from the names (R-PROTO-10). A GM's values lie on one monster in memory until its body dies and are never saved (crates/ro-game/src/gm/target.rs) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -14592,7 +14592,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::social_system_component_c::SetTargetResistancesParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.SetTargetResistances, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence with its reader GetTargetResistances and its answer Client\_GetTargetResistances (phase 8 since Task 24, G-P3-72): which resistances the six f32 values overwrite, in which unit, and for how long, is read from the names only; no capture, body or live read gives it (R-PROTO-1). Taken back by the task whose capture or handler read shows it in use. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.SetTargetResistances, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): moved pending evidence with its reader GetTargetResistances and its answer Client\_GetTargetResistances (phase 8 since Task 24, G-P3-72): which resistances the six f32 values overwrite, in which unit, and for how long, is read from the names only; no capture, body or live read gives it (R-PROTO-1). Taken back by the task whose capture or handler read shows it in use.; built by Phase 8 Task 22c (2026-12-26): RE P9-024 (docs/phase-9/re-p9-live-2026-12-24-batch1.md, re-p9-static-batch8.md) reads the thunk's parameters, the object and then the 32-bit values, which agrees with this record; the meanings stay guessed from the names (R-PROTO-10). A GM's values lie on one monster in memory until its body dies and are never saved (crates/ro-game/src/gm/target.rs) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |

@@ -27,6 +27,7 @@
 //! `box_life`; the pick-up is [`pickup`]'s (an Exchange, D-1); a chest's lots are [`chest`]'s; the
 //! Magical Looter's gate and range are [`magic`]'s (Phase 4 Task 31).
 
+pub mod announce;
 pub mod box_type;
 pub mod chest;
 pub mod container;

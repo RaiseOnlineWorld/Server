@@ -20,10 +20,14 @@
 mod common;
 #[path = "bank/deposit.rs"]
 mod deposit;
+#[path = "bank/equipment_info.rs"]
+mod equipment_info;
 #[path = "bank/gates.rs"]
 mod gates;
 #[path = "bank/gold.rs"]
 mod gold;
+#[path = "bank/jail.rs"]
+mod jail;
 #[path = "bank/lifecycle.rs"]
 mod lifecycle;
 #[path = "common/log_lines.rs"]
@@ -69,6 +73,10 @@ use ue_client::call;
 const POTION: ItemId = ItemId(389_010_000);
 const ARROW: ItemId = ItemId(391_010_000);
 const SWORD: ItemId = ItemId(120_010_041);
+/// The scroll a look at another player's equipment uses up (`/playerinfo`): the real item of client 17.0.0,
+/// with its kind (100) and weight (1) of that build's row.
+const WATCHER: ItemId = ro_game::instance::EQUIPMENT_VIEW_COUPON;
+const WATCHER_KIND: i32 = 100;
 /// A costume: the one item kind (252) the bank takes with a time limit.
 const CAPE: ItemId = ItemId(810_431_000);
 const COSTUME_KIND: i32 = 252;
@@ -112,12 +120,22 @@ fn item(id: ItemId, countable: i32, weight: i32, duration: i32, kind: i32) -> It
 }
 
 fn content() -> Content {
-    let mut builder = common::content_builder(common::dorion());
+    // Exile Island as a zone of its own (`jail.rs`: the jail's rules go by its zone); its instance in these
+    // tests runs Dorion's level (`at_the_bank_in`). The island gets no level row: a level loaded by two
+    // zones makes a same-zone gate destination of it ambiguous, which the content refuses (G-Q-66), and
+    // the gate's place falls back to `jail::GATE_CM`.
+    let island = ro_content::ZoneDefinition {
+        zone_id: ro_game::jail::JAIL_ZONE,
+        zone_name: "Exile Island".to_owned(),
+        ..common::dorion()
+    };
+    let mut builder = common::content_builder(common::dorion()).zone(island);
     for (id, countable, weight, duration, kind) in [
         (POTION, 1, POTION_WEIGHT, 0, 97),
         (ARROW, 1, 0, 0, 0),
         (SWORD, 0, SWORD_WEIGHT, 100, 21),
         (CAPE, 0, 0, 0, COSTUME_KIND),
+        (WATCHER, 1, 1, 0, WATCHER_KIND),
     ] {
         builder = builder
             .item(item(id, countable, weight, duration, kind))
@@ -166,6 +184,8 @@ fn content() -> Content {
         .cash_shop_product(web_shop::elite_product())
         .cash_shop_product(web_shop::ap_product())
         .cash_shop_product(web_shop::coin_product())
+        .cash_shop_product(web_shop::ap_stock_product())
+        .cash_shop_product(web_shop::coin_stock_product())
         .with_premiums()
         .build()
         .unwrap()
@@ -239,10 +259,17 @@ pub async fn at_the_bank() -> Bank {
 
 /// [`at_the_bank`] with the development wire log `wire`.
 pub async fn at_the_bank_logged(wire: WireDump) -> Bank {
+    at_the_bank_in(ZoneId(common::DORION), wire).await
+}
+
+/// [`at_the_bank`] in an instance of `zone` with the same level.
+pub async fn at_the_bank_in(zone: ZoneId, wire: WireDump) -> Bank {
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
     let (persist, jobs) = PersistHandle::unattached(NonZeroUsize::new(64).unwrap());
-    let h = Harness::new_using(setup(), &tuning(128, 0), Some(&recorder), move |deps| {
+    let mut setup = setup();
+    setup.zone = zone;
+    let h = Harness::new_using(setup, &tuning(128, 0), Some(&recorder), move |deps| {
         deps.session.content = Arc::new(content());
         deps.persist = persist;
         deps.items.serials = Some(Box::new(CountingSerials::starting_at(5_000)));

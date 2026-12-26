@@ -6,7 +6,7 @@
 //! box of an empty list and the box life's bound (`boxes.rs`), the picked-up item's duration and
 //! more anti-dupe cases (`pickups.rs`), the chest's room before its roll (`chests.rs`), the drop
 //! caps' round trip with World (`caps.rs`); the loot range of K159 (`range.rs`); the Magical Looter's whole-box pick-up (`magic.rs`, Phase 4
-//! Task 31); the pet's loot run (`pet.rs`, Phase 4 Task 13). The instance runs hand-ticked with an
+//! Task 31); the pet's loot run (`pet.rs`, Phase 4 Task 13); the rare-drop announcement (`announce.rs`, K308 (5)). The instance runs hand-ticked with an
 //! injected clock and a seeded RNG (R-ARCH-8); the wire records go through the simulated engine
 //! client (`common/remote.rs`). Builder data only: the real snapshot has no drop chances yet (Task
 //! 36). No database, no fixture.
@@ -43,6 +43,7 @@ mod world;
 #[path = "../common/zone_join.rs"]
 mod zone_join;
 
+mod announce;
 mod boxes;
 mod caps;
 mod chests;

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.cash_shop_order\n             SET refused_at = TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'\n             WHERE premium_order_id = $1 AND recipient_account_id = $2\n               AND delivered_at IS NULL AND refused_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13e7fd83589e2a364d6ea37c82f3bae7d8957f902913dbf9fccd038be040d582"
+}

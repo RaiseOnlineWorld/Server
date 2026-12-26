@@ -232,8 +232,6 @@ pub enum CountKey {
     HelperFreeDailyMinutes,
     /// [`MechanicKey::JobChangeMinimumLevel`].
     JobChangeMinimumLevel,
-    /// [`MechanicKey::CraftingRecipeListServer`].
-    CraftingRecipeListServer,
 }
 
 impl From<CountKey> for MechanicKey {
@@ -297,7 +295,6 @@ impl From<CountKey> for MechanicKey {
             CountKey::RewindablePassCouponOn => Self::RewindablePassCouponOn,
             CountKey::HelperFreeDailyMinutes => Self::HelperFreeDailyMinutes,
             CountKey::JobChangeMinimumLevel => Self::JobChangeMinimumLevel,
-            CountKey::CraftingRecipeListServer => Self::CraftingRecipeListServer,
         }
     }
 }

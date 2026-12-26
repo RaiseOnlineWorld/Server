@@ -288,6 +288,7 @@ fn server(pool: &PgPool, n: u32, content: &Arc<Content>, clock: &Arc<ManualClock
                 wire: ro_protocol::wire_dump::WireDump::off(),
                 transfers: Arc::new(ro_game::world::NoTransfers),
                 server_zone: ro_game::server_zone::ServerZone::default(),
+                server: ro_game::server_number::ServerNumber::DEVELOPMENT,
             },
             persist,
             save_interval: Duration::from_secs(3600),

@@ -7,7 +7,7 @@ use super::*;
 // Channel change (Phase 2 Task 28): the strict-channel transfer
 // ------------------------------------------------------------------------------------------------
 
-const DORION_2: EndpointId = EndpointId(4);
+pub(super) const DORION_2: EndpointId = EndpointId(4);
 const DORION_3: EndpointId = EndpointId(5);
 
 /// Dorion channel `n`'s advertised address (RFC 5737; UDP port 7000 + n - 1, as K113 Q2's wire
@@ -18,7 +18,7 @@ fn dorion_address(n: u16) -> SocketAddrV4 {
 
 /// Dorion with three channels (instances 1, 4 and 5) of the given capacities; the players enter at
 /// channel 1. Returns the channels' instance queues.
-async fn dorion_channels(
+pub(super) async fn dorion_channels(
     f: &Fixture,
     capacities: [Option<u32>; 3],
 ) -> [mpsc::Receiver<InstanceInput>; 3] {
@@ -372,6 +372,8 @@ async fn a_summon_across_channels_lands_at_the_gms_position_on_the_gms_channel()
         transfer: Arc::new(NoZoneTransfer),
         development: true,
         notices: None,
+        clock: f.clock.clone(),
+        audit: None,
         events: None,
     };
     let gm_at = Vec3::new(5_000.0, 6_000.0, 700.0);

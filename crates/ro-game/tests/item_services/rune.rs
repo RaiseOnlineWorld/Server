@@ -18,6 +18,8 @@ use crate::{Services, flagged, held, inv, item, rows, services};
 
 const BLADE: ItemId = ItemId(121_900_001);
 const SHOULDER: ItemId = ItemId(172_900_001);
+/// A ring of class 1, which has a fee (K324: jewellery takes no rune all the same).
+const RING: ItemId = ItemId(93_900_001);
 const COMMON_RUNE: ItemId = ItemId(508_150_101);
 const DESTRUCTION: ItemId = ItemId(508_150_105);
 const GENESIS: ItemId = ItemId(508_150_107);
@@ -69,6 +71,7 @@ pub fn rune_rows(mut builder: ContentBuilder) -> ContentBuilder {
     for row in [
         gear(BLADE, 21, 0, 1),
         gear(SHOULDER, 172, 125, 33),
+        gear(RING, 93, 12, 1),
         stone(COMMON_RUNE, 1),
         stone(DESTRUCTION, 0),
         stone(GENESIS, 0),
@@ -461,4 +464,29 @@ async fn a_busy_player_is_refused() {
     s.h.tick();
     assert_eq!(told(&mut s).await.1, [RuneErrorCode::TryAgain]);
     assert_eq!(s.items(), before);
+}
+
+/// K324: a rune stone on jewellery is answered with "item not suitable" and changes nothing: no Exchange
+/// starts, the ring, the stone and the gold stay. Every kind of stone of these tests is tried.
+// covers: tcp:0x40:rune_socket_result_failure
+#[tokio::test]
+async fn k324_a_rune_on_jewellery_is_refused_and_changes_nothing() {
+    let mut refused = 0;
+    for stone in [COMMON_RUNE, DESTRUCTION, GENESIS, RENEWAL] {
+        let before = [(inv(0), held(1, RING, 1)), (inv(1), held(2, stone, 1))];
+        let mut s = with(&before).await;
+        ask(&mut s);
+        s.no_job();
+        s.h.tick();
+        assert_eq!(s.items(), before, "{stone:?}");
+        assert_eq!(s.player().gold, GOLD, "{stone:?}");
+        let (changed, codes) = told(&mut s).await;
+        assert_eq!(
+            (changed.len(), codes),
+            (0, vec![RuneErrorCode::ItemNotSuitable]),
+            "{stone:?}"
+        );
+        refused += 1;
+    }
+    assert_eq!(refused, 4, "vacuum guard");
 }

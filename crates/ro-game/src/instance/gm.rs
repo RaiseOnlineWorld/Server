@@ -171,8 +171,9 @@ impl Instance {
 
     /// Apply phase: keeps the reply of the GM order of input `input` with `player`'s pending
     /// channel change or move, answered when World answers it. A player without such a pending
-    /// transfer (it left, or a transfer was under way before the order's effect applied) is
-    /// answered at once; a player who died earlier in this pass, whose change was dropped, with
+    /// transfer of a GM's order (it left, or a transfer was under way before the order's effect
+    /// applied, the player's own channel change of the same tick included, G-Q-73) is answered at
+    /// once; a player who died earlier in this pass, whose change was dropped, with
     /// [`ChannelChangeRefusal::Dead`] (final re-review N-1).
     pub(super) fn gm_reply_on_transfer(&mut self, input: InputIndex, player: PlayerId) {
         let Some(slot) = self.inputs.get_mut(input.get()) else {
@@ -195,9 +196,11 @@ impl Instance {
                 .send(GmReply::ChannelChangeRefused(ChannelChangeRefusal::Dead));
             return;
         }
+        // Only a GM order's own change waits for World: the player's own change that applied first
+        // in this tick is not the order's (Task 28 review N-1).
         let waiting = placed
             .transfer
-            .is_some_and(|t| t.kind.strict_channel() && t.issued.is_none());
+            .is_some_and(|t| t.kind.strict_channel() && t.issued.is_none() && t.is_gm_order);
         if waiting && placed.transfer_reply.is_none() {
             placed.transfer_reply = Some(order.reply);
         } else {
@@ -207,6 +210,24 @@ impl Instance {
 
     /// Apply phase: hands a GM notice to the side services ([`Instance::set_gm_notices`]) without
     /// waiting; a full queue drops it with a `warn` line.
+    /// Apply phase: a full GM's ban or its end (K377 (2)) for every player of the instance; a player whose UDP
+    /// session has not joined yet gets nothing (the session's `queue_gm_call`).
+    pub(super) fn ban_notice(&mut self, notice: &crate::gm::BanNotice) {
+        let players: Vec<PlayerId> = self.players.keys().collect();
+        let mut told = 0_usize;
+        for id in players {
+            if let Some(session) = self.udp_session_mut(id) {
+                session.queue_gm_call(notice.call());
+                told = told.saturating_add(1);
+            }
+        }
+        tracing::info!(
+            is_banned = notice.is_banned,
+            told,
+            "GM: the ban notice goes to the players of the instance"
+        );
+    }
+
     pub(super) fn gm_notice_out(&self, notice: crate::gm::GmNotice) {
         let Some(tx) = &self.gm_notices else {
             return;
@@ -523,6 +544,7 @@ impl Instance {
         for call in calls {
             if let GmCall::Unserved(rpc) = call {
                 tracing::debug!(character_id = character.0, rpc, "GM: panel call not served");
+                self.note_gm_call(gm, &call, None, "not served");
                 continue;
             }
             if let Err(why) = call.check() {
@@ -533,6 +555,10 @@ impl Instance {
                     %why,
                     "GM: panel call refused"
                 );
+                self.note_gm_call(gm, &call, None, why.kind());
+                if matches!(call, GmCall::BagExpansion { .. }) {
+                    self.service_line(gm, &why.to_string(), false);
+                }
                 continue;
             }
             tracing::info!(
@@ -544,17 +570,14 @@ impl Instance {
             let mut effects = Vec::new();
             match &call {
                 GmCall::Unserved(_) => continue,
-                GmCall::ChangeGmMode(mode) => {
-                    self.change_gm_mode(gm, *mode);
+                GmCall::NotOffered(which) => {
+                    self.service_line(gm, which.text(), false);
+                    self.note_gm_call(gm, &call, None, "not offered");
                     continue;
                 }
-                GmCall::GetUserInfo { name } => {
-                    // The client-facing reply is not decoded (R-14 #5, plan T29-2): no reply.
-                    tracing::info!(
-                        character_id = character.0,
-                        name_chars = name.chars().count(),
-                        "GM: user info asked; no reply (the reply is not decoded)"
-                    );
+                GmCall::ChangeGmMode(mode) => {
+                    self.change_gm_mode(gm, *mode);
+                    self.note_gm_call(gm, &call, None, "done");
                     continue;
                 }
                 GmCall::Notice {
@@ -563,6 +586,7 @@ impl Instance {
                     top,
                 } => {
                     self.notice(text, *top, true, &mut effects);
+                    self.note_gm_call(gm, &call, None, "done");
                 }
                 // The event director starts and closes them (Phase 7 Task 24).
                 GmCall::Notice { global: true, .. } | GmCall::BonusEvent { .. } => {
@@ -584,14 +608,18 @@ impl Instance {
                         (gm, there.player.unit.position)
                     };
                     // The panel's call has no answer: a refusal is its `info` line.
-                    let _ = self.place(None, moved, to, now, &mut effects);
+                    let refused = self.place(None, moved, to, now, &mut effects).is_some();
+                    self.note_gm_call(gm, &call, Some(target), placed_result(refused));
                 }
                 GmCall::UpdatePosition { name, position } => {
                     let Some(target) = self.player_named(name) else {
                         self.forward(character, call.clone());
                         continue;
                     };
-                    let _ = self.place(None, target, *position, now, &mut effects);
+                    let refused = self
+                        .place(None, target, *position, now, &mut effects)
+                        .is_some();
+                    self.note_gm_call(gm, &call, Some(target), placed_result(refused));
                 }
                 GmCall::Disconnect { name } => {
                     let Some(target) = self.player_named(name) else {
@@ -605,6 +633,7 @@ impl Instance {
                             reason: LeaveReason::Kicked,
                         });
                     }
+                    self.note_gm_call(gm, &call, Some(target), "done");
                 }
                 // Phase 3 (Task 32): served here or forwarded to World.
                 _ => {
@@ -617,4 +646,9 @@ impl Instance {
             }
         }
     }
+}
+
+/// How a move of the panel ended, for the audit.
+const fn placed_result(refused: bool) -> &'static str {
+    if refused { "refused" } else { "done" }
 }

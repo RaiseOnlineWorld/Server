@@ -155,6 +155,31 @@ fn an_attached_root_is_composed_with_its_parent_and_every_rotation_is_normalised
 }
 
 #[test]
+fn a_plain_attachment_written_out_in_full_is_composed() {
+    // G-Q-36: the export may write the plain attachment's defaults out: no socket ("None") and no
+    // absolute location, rotation or scale (false). They are accepted, and the child is composed
+    // exactly as when they are absent.
+    let mut exports = Vec::new();
+    exports.extend(npc(
+        10,
+        "Parent",
+        Some(7111),
+        component([100.0, 200.0, 300.0], 90.0, 2.0),
+    ));
+    let mut child = attached([10.0, 0.0, 0.0], 100.0, 11);
+    child["AttachSocketName"] = json!("None");
+    child["bAbsoluteLocation"] = json!(false);
+    child["bAbsoluteRotation"] = json!(false);
+    child["bAbsoluteScale"] = json!(false);
+    exports.extend(npc(20, "Child", Some(7112), child));
+    let rows = rows(&level(exports)).unwrap();
+    assert_eq!(rows.len(), 2, "{rows:?}");
+    let mut expected = vec![text("NPC_C"), Cell::Integer(7112)];
+    expected.extend(doubles([100.0, 220.0, 300.0, 0.0, -170.0, 0.0]));
+    assert_eq!(row(&rows, "Child"), expected.as_slice());
+}
+
+#[test]
 fn rotations_are_normalised_to_the_half_open_range() {
     let mut exports = Vec::new();
     for (i, yaw) in [180.0, -180.0, 540.0, -179.5, 360.0]
@@ -300,10 +325,12 @@ fn an_attachment_the_composition_does_not_cover_is_refused() {
     ));
     assert!(error(&level(exports)).contains("different X and Y scale"));
 
-    // a socket, or an absolute location
+    // a socket, or an absolute location, rotation or scale
     for (key, value) in [
         ("AttachSocketName", json!("hand_r")),
         ("bAbsoluteLocation", json!(true)),
+        ("bAbsoluteRotation", json!(true)),
+        ("bAbsoluteScale", json!(true)),
     ] {
         let mut child = attached([1.0, 0.0, 0.0], 0.0, 11);
         child[key] = value;

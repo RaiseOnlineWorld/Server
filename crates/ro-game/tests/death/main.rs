@@ -21,6 +21,8 @@ mod item_rows;
 mod remote;
 #[path = "../common/ue_client.rs"]
 mod ue_client;
+#[path = "../common/never_sent.rs"]
+mod unsent;
 #[allow(
     dead_code,
     reason = "the combat tests' world; these tests use its content only"
@@ -33,6 +35,7 @@ mod zone_join;
 mod checks;
 mod loss;
 mod monster;
+mod never_sent;
 mod player;
 mod pvp;
 mod revive;

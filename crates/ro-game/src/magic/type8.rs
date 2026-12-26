@@ -7,7 +7,7 @@
 //!
 //! | `warp_type` | Rise meaning | built as |
 //! |---|---|---|
-//! | 1 | to the chosen resurrection point, else the town (`Escape`, K242 (4)) | Task 26's town return: its reasons 2 and 3 refuse, then the Phase 2 town landing ([`Effect::TownReturn`]) |
+//! | 1 | to the chosen resurrection point, else the town (`Escape`, K242 (4)) | Task 26's town return: its reason 2 refuses (damage taken; damage dealt does not, P9-150), then the Phase 2 town landing ([`Effect::TownReturn`]) |
 //! | 20 | 20 m forward (`Blink` of the mount race) | the row's distance (metres) along the caster's facing, or toward the request's point; never farther |
 //! | 25 | the caster jumps to a friend (`Friend Teleport Scroll`) | to the target's position |
 //! | 26 | swap places with the target (`Swap`; KO's 26 is a blink) | each to the other's position |
@@ -286,7 +286,7 @@ pub(super) fn distance_cm(row: &MagicType8) -> Option<f32> {
 /// The effects of the type-8 row `row` of the cast `plan` (module documentation).
 ///
 /// # Errors
-/// [`EffectRefusal`]: a dead or missing target, a town return inside its reason 2 or 3 window, no
+/// [`EffectRefusal`]: a dead or missing target, a town return inside its reason 2 window, no
 /// destination, or a row this server does not execute.
 pub fn effects(
     inputs: &LandingInputs<'_, '_>,
@@ -368,7 +368,7 @@ pub fn effects(
     }
 }
 
-/// Warp 1: Task 26's town return for the caster (its reasons 2 and 3 refuse the skill; the landing
+/// Warp 1: Task 26's town return for the caster (its reason 2 refuses the skill; the landing
 /// is drawn at apply among the nation's town points, `Effect::TownReturn`).
 fn resurrection_point(inputs: &LandingInputs<'_, '_>) -> Result<Vec<Effect>, EffectRefusal> {
     Ok(vec![Effect::TownReturn {
@@ -378,7 +378,7 @@ fn resurrection_point(inputs: &LandingInputs<'_, '_>) -> Result<Vec<Effect>, Eff
     }])
 }
 
-/// The town points `caster` may be warped to at `now`, or why not: the town return's reasons 2 and 3,
+/// The town points `caster` may be warped to at `now`, or why not: the town return's reason 2,
 /// or no point of its nation in this level. The point it chose goes before the town; one in another
 /// zone is not reached yet and gives the town (open until the request that sets it is known). The cast's gate 9c asks it before anything is charged.
 pub(super) fn town_points(
@@ -394,9 +394,8 @@ pub(super) fn town_points(
     let window = std::time::Duration::from_millis(u64::from(
         content.mechanics.ms(MsKey::CombatRecentDamageWindowMs),
     ));
-    if town::reason_two_left(placed, window, now).is_some()
-        || town::recent_left(caster.unit.combat.last_damage_dealt_at, window, now).is_some()
-    {
+    // Damage the caster dealt refuses nothing (P9-150): only damage taken or a return starts the window.
+    if town::reason_two_left(placed, window, now).is_some() {
         return Err(EffectRefusal::TownWindow);
     }
     // The level the instance runs, an event or rotation level too (Phase 4 audit C-7).

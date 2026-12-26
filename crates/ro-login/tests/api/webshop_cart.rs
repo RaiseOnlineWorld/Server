@@ -305,11 +305,13 @@ async fn a_received_gift_shows_its_giver_escaped_and_not_its_price() {
         product: CashShopProductId(KITTY),
         reward: None,
         premium: None,
-        hash: KITTY.to_string(),
+        // What the order gives rides along, as the page hands it over (Phase 8 Task 12).
+        hash: "54;i7,1,-,-".to_owned(),
         price: 500,
         currency: CashShopCurrency::RiseCash,
         ordered_at: jiff::Timestamp::UNIX_EPOCH,
         delivered_at: None,
+        refused: false,
         secret: secret.map(str::to_owned),
         gift: Some(OrderGift {
             sent,
@@ -325,6 +327,7 @@ async fn a_received_gift_shows_its_giver_escaped_and_not_its_price() {
     };
     assert_eq!(received["price"], Value::Null);
     assert_eq!(received["secret"], "ab");
+    assert_eq!(received["hash"], "54;i7,1,-,-");
     assert_eq!(
         received["gift"],
         json!({"sent": false, "character": "Kaan", "message": "&lt;script&gt;x&lt;/script&gt;", "given_at": 0})
@@ -332,4 +335,23 @@ async fn a_received_gift_shows_its_giver_escaped_and_not_its_price() {
     assert_eq!(sent["price"], 500);
     assert_eq!(sent["gift"]["sent"], true);
     assert_eq!(sent["secret"], Value::Null);
+    // Only the recipient may refuse a waiting gift (K223 (2)).
+    assert_eq!(
+        (&received["refusable"], &sent["refusable"]),
+        (&json!(true), &json!(false))
+    );
+}
+
+/// Phase 8 Task 12 (K223 (2)): the box of the recipient carries the refusal; a call names the order only.
+#[tokio::test]
+async fn a_waiting_gift_can_be_refused_from_the_orders_box() {
+    let s = open().await;
+    assert!(s.page.contains("shopRefuse("));
+    let refused = s.ask("gift/refuse", json!({"order": 7})).await;
+    assert_eq!(refused["type"], "success", "{refused}");
+    let gone = s.ask("gift/refuse", json!({"order": 8})).await;
+    assert_eq!(gone["type"], "error");
+    let shapeless = s.ask("gift/refuse", json!({"id": 7})).await;
+    assert_eq!(shapeless["type"], "error");
+    assert_eq!(*s.fake.refused.lock().unwrap(), [7]);
 }

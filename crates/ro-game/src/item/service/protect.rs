@@ -4,7 +4,7 @@
 //!
 //! **The password** belongs to the account. The first protection creates it: its hash is stored in the
 //! transaction that locks that item, so both exist or neither does. Then it stays; nothing in the game
-//! changes it. A protected item of an account without a password (nothing makes one today) is not
+//! changes it (the account web panel does, Phase 8 Task 12). A protected item of an account without a password (nothing makes one today) is not
 //! unlocked by a new password.
 //!
 //! **Two steps.** The request is checked here ([`ProtectRequest::check`]) and the password by the desk off

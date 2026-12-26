@@ -15,6 +15,7 @@ fn cfg(dir: std::path::PathBuf, level: &str) -> LogConfig {
         wire_dump: false,
         wire_dump_lines_per_minute: 20,
         max_files: 0,
+        max_mib_per_day: 1024,
     }
 }
 

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id FROM game.character_export\n             WHERE code_hash = $1 AND imported_at IS NULL AND cancelled_at IS NULL\n               AND expires_at > TIMESTAMPTZ 'epoch' + $2::bigint * INTERVAL '1 microsecond'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_export",
+            "name": "character_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "65f7949b7077548e2c0c1d5454ec91997976cc71889d85c0e133b4b2af5d069f"
+}

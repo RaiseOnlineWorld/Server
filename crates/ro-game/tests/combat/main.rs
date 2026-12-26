@@ -25,6 +25,7 @@ mod ue_client;
 mod zone_join;
 
 mod branches;
+mod content_change;
 mod drains;
 mod flow;
 mod gates;

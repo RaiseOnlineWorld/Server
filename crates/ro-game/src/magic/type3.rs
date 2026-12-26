@@ -30,9 +30,12 @@
 //! HP and heals the selected party member with the half of it") takes
 //! `FirstDamage` percent of the caster's maximum HP from the caster and heals the target by
 //! `EndDamage` percent of it. 35 (Phase 4 Task 37: `Repair Hammer` and seven foods) repairs what the
-//! target wears by `FirstDamage` percent ([`crate::equipment::repair_worn`]). Every other direct
-//! type is not built and refuses the effect (registered: 26, 51; 201 is
-//! built as an arrow's second effect only, [`super::type2`]).
+//! target wears by `FirstDamage` percent ([`crate::equipment::repair_worn`]). 51 (the set triggers'
+//! area damage, `Red Dragon Bonehook` and `Last Rage`) changes each target's HP by `FirstDamage`
+//! percent of that target's own maximum HP, without F9 (K323, the user 2026-12-25: "Hedefin maks.
+//! HP'si"; guessed, registered: the texts name only the percent). Every other direct type is not
+//! built and refuses the effect (registered: 26; 201 is built as an arrow's second effect only,
+//! [`super::type2`]).
 
 use std::time::Duration;
 
@@ -77,6 +80,10 @@ const SACRIFICE_MANA: i32 = 113;
 const SACRIFICE_HEALTH: i32 = 115;
 /// `direct_type` 35: a repair of the worn items by `FirstDamage` percent (Phase 4 Task 37).
 const DIRECT_REPAIR: i32 = 35;
+/// `direct_type` 51: the set triggers' area damage (`Red Dragon Bonehook` "10% damage to all nearby
+/// enemies", `Last Rage` "5% damage"), `FirstDamage` percent of each target's maximum HP (K323,
+/// guessed).
+pub const DIRECT_PERCENT_OF_MAXIMUM_HP: i32 = 51;
 /// The percent base.
 const PERCENT: i64 = 100;
 /// The first step of a damage over time after its hit: 0.3 to 0.7 s in the 4 hits of the official
@@ -153,11 +160,20 @@ pub fn restores_over_time(row: &MagicType3) -> bool {
 /// Whether [`plan`] builds `row` (module documentation): a row it does not build refuses every
 /// target, so a skill whose first effect it is is refused before anything is charged (the cast's
 /// gate 0, Task 25 re-review n-2). Not built: the direct types without a model (26 outside the six
-/// arrow-area skills, 51, 201, …), a repair of nothing and a direct type 2 row that changes nothing.
+/// arrow-area skills, 201, …), a repair of nothing and a direct type 2 row that changes nothing.
 pub fn builds(row: &MagicType3) -> bool {
     match row.direct_type {
-        POTION_HP | POTION_MP | POTION_BOTH | DIRECT_HP | DIRECT_HP_OVER_TIME | DIRECT_CURSE
-        | DIRECT_DRAIN | DIRECT_DRAIN_PERCENT | SACRIFICE_MANA | SACRIFICE_HEALTH => true,
+        POTION_HP
+        | POTION_MP
+        | POTION_BOTH
+        | DIRECT_HP
+        | DIRECT_HP_OVER_TIME
+        | DIRECT_CURSE
+        | DIRECT_DRAIN
+        | DIRECT_DRAIN_PERCENT
+        | SACRIFICE_MANA
+        | SACRIFICE_HEALTH
+        | DIRECT_PERCENT_OF_MAXIMUM_HP => true,
         DIRECT_MP => {
             row.first_damage != 0 || (row.damage_over_time != 0 && row.duration_seconds > 0)
         }
@@ -260,6 +276,13 @@ pub fn plan(
             }
         }
         DIRECT_REPAIR => out.push(VitalChange::RepairWorn(amount)),
+        DIRECT_PERCENT_OF_MAXIMUM_HP => {
+            let part =
+                percent_of_maximum_hp(target.max_hp, amount).ok_or(VitalRefusal::Overflow)?;
+            if part != 0 {
+                out.push(VitalChange::Hp(part));
+            }
+        }
         DIRECT_DRAIN => {
             let change = magic_damage(
                 caster,
@@ -299,6 +322,14 @@ pub fn plan(
         other => return Err(VitalRefusal::NotBuilt(other)),
     }
     Ok(out)
+}
+
+/// The HP change of direct type 51 on a target of maximum HP `max_hp`: `max_hp × FirstDamage / 100` in
+/// `i64`, the integer division truncating toward zero (K323, guessed; a negative `FirstDamage` is a
+/// damage); `None` for a value outside `i32`. A maximum below 0 counts as 0.
+pub fn percent_of_maximum_hp(max_hp: i32, first_damage: i32) -> Option<i32> {
+    let part = i64::from(max_hp.max(0)).checked_mul(i64::from(first_damage))? / PERCENT;
+    i32::try_from(part).ok()
 }
 
 /// Whether `row` is paid with the caster's HP (direct type 115, `Blood Sacrifice`).

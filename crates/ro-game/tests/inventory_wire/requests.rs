@@ -5,12 +5,11 @@ use super::*;
 
 // ---------------------------------------------------------------- bags, logs, clear
 
-/// `RobBagExpansionSlots` stops on R-PROTO-1 (its `iBagIndex` is read from its name only): it is
-/// decoded, logged and not served. A `ServerBagProcess` into a tab whose bag is not worn is served
+/// A `ServerBagProcess` into a tab whose bag is not worn is served
 /// (Phase 4 Task 7, `tests/bags.rs`) and refused without an answer, as officially; nothing changes
 /// and nothing is sent.
 #[tokio::test]
-async fn bag_expansion_removal_is_not_served_and_an_unworn_tab_takes_nothing() {
+async fn an_unworn_tab_takes_nothing() {
     let mut w = wire().await;
     let (logs, _guard) = capture_logs();
     let before = w.state();
@@ -22,9 +21,6 @@ async fn bag_expansion_removal_is_not_served_and_an_unworn_tab_takes_nothing() {
         target_slot_index: Some(30),
         amount: Some(40),
     });
-    w.pawn_rpc(&pawn::RobBagExpansionSlotsParams {
-        i_bag_index: Some(2),
-    });
     assert_eq!(w.state(), before);
     assert!(w.calls::<pawn::ClinetBagProcessParams>(mark).is_empty());
     assert_eq!(
@@ -33,7 +29,6 @@ async fn bag_expansion_removal_is_not_served_and_an_unworn_tab_takes_nothing() {
         "{}",
         logs.text()
     );
-    assert_eq!(logs.lines("bag expansion removal not served").len(), 1);
     w.no_job();
     // Nothing is answered: no RPC on the pawn or the controller, no TCP record.
     let pc_channel = w.h.pc_channel();

@@ -119,7 +119,7 @@ impl Bits {
     }
 
     /// Reads `len` bits from `r`.
-    fn read(r: &mut BitReader<'_>, len: usize) -> Result<Self, BitError> {
+    pub(crate) fn read(r: &mut BitReader<'_>, len: usize) -> Result<Self, BitError> {
         if len > r.remaining() {
             return Err(BitError::Overrun {
                 wanted: len,

@@ -11,7 +11,7 @@
 use std::time::{Duration, Instant};
 
 use metrics_exporter_prometheus::PrometheusBuilder;
-use ro_server::monitor::Monitor;
+use ro_server::monitor::Upkeep;
 
 #[global_allocator]
 static ALLOC: dhat::Alloc = dhat::Alloc;
@@ -53,7 +53,7 @@ fn samples_nobody_reads_are_emptied_until_the_monitor_is_dropped() {
     );
 
     // With it, round after round, the memory comes back.
-    let monitor = Monitor::start(&handle, Duration::from_millis(5));
+    let monitor = Upkeep::start(&handle, Duration::from_millis(5));
     for number in 0..5 {
         round();
         let started = Instant::now();

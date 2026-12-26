@@ -59,6 +59,18 @@ impl Content {
                 rows: numbers(self.upgrades.unknown_enchant_scrolls().iter().copied()),
             },
             ContentGap {
+                table: "npc_ai_setting",
+                problem: "idle_group_type AisID or OtherFamily, which no row of builds 2026-12-04 and \
+                          2026-12-17 uses: an AisID monster stays alone, OtherFamily takes every other \
+                          family, neither rule is proven (G-P4-81)",
+                rows: self
+                    .ai
+                    .unproven_group_scopes()
+                    .into_iter()
+                    .map(str::to_owned)
+                    .collect(),
+            },
+            ContentGap {
                 table: "sign_in_event",
                 problem: "it does not run: its list holds an item that cannot be given",
                 rows: self

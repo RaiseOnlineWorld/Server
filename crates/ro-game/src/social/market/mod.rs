@@ -45,7 +45,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 use jiff::{SignedDuration, Timestamp};
-use ro_content::Content;
+use ro_content::{Content, ContentHandle};
 use ro_db::market::{ClaimId, Goods, ListingId, ListingRow, MarketChange, MarketRows};
 use ro_db::{CharacterItem, DbError, MarketRepo};
 use ro_util::{CharacterId, ItemId};
@@ -186,7 +186,10 @@ pub struct MarketNote {
 /// The market in memory.
 pub struct Market<R> {
     repo: Arc<R>,
+    /// The items it judges with: those of the last reload it took.
     content: Arc<Content>,
+    /// Where a reload puts new content ([`Self::following`]); `None`: the content of the start stays.
+    content_source: Option<ContentHandle>,
     rules: MarketRules,
     /// Numbers of listings and of the parts of stacks. Only this task draws; judging borrows the state.
     serials: RefCell<Box<dyn SerialSource>>,
@@ -226,6 +229,7 @@ impl<R: MarketRepo + 'static> Market<R> {
         let mut market = Self {
             repo,
             content,
+            content_source: None,
             rules,
             serials: RefCell::new(serials),
             shelves: BTreeMap::new(),
@@ -255,6 +259,17 @@ impl<R> Market<R> {
     pub fn refusing_orders_for(mut self, items: impl IntoIterator<Item = ItemId>) -> Self {
         self.not_ordered = items.into_iter().collect();
         self
+    }
+
+    /// The same following `source`: from its next message on, the owner judges with the items of the last
+    /// reload ([`Owner::take_content`], Phase 8 Task 22): their stack limits, and so the room in a box.
+    #[must_use]
+    pub fn following(self, source: ContentHandle) -> Self {
+        Self {
+            content: source.snapshot(),
+            content_source: Some(source),
+            ..self
+        }
     }
 
     /// `shelf` takes the place of everything `character` had.
@@ -440,6 +455,19 @@ impl<R: MarketRepo + 'static> Owner for Market<R> {
             Topic::Other | Topic::Bank(_) | Topic::Members => None,
         };
         SocialInput::MarketRefused(reason, ask)
+    }
+
+    fn take_content(&mut self) -> Vec<CharacterId> {
+        if let Some(new) = self
+            .content_source
+            .as_ref()
+            .and_then(|source| source.newer_than(&self.content))
+        {
+            // No projection of the market is counted from the content.
+            self.content = new;
+            tracing::info!("the market works with new content");
+        }
+        Vec::new()
     }
 
     fn project(&self, character: CharacterId) -> SocialUpdate {

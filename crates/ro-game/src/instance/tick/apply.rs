@@ -30,6 +30,9 @@ impl Instance {
     /// (R-ARCH-2).
     pub fn apply(&mut self, effects: &mut Vec<Effect>) {
         self.spawns.begin_apply();
+        self.recount_after_content();
+        self.policy_pass();
+        self.take_test_shop();
         // The answers of the password desk first (Phase 4 Task 11c): they belong to earlier ticks.
         self.settle_seal_checks();
         // The same for the quest jobs (Phase 5 Task 8).
@@ -42,6 +45,10 @@ impl Instance {
         self.leaves_in_tick = LeavesInTick::default();
         self.duel_pass();
         for effect in effects.drain(..) {
+            // A panic while the effect is applied names the character it is about (G-P8-30).
+            let _handling = self
+                .concerned_character(&effect)
+                .map(crate::instance::Handling::of);
             self.apply_effect(effect);
         }
         // The anglers' clocks after the tick's effects: the answers and requests the input phase took
@@ -108,6 +115,7 @@ impl Instance {
                         to_z = to.z,
                         "server placement"
                     );
+                    self.excuse_placed(id, kind);
                 }
             }
             Effect::MoveTo {
@@ -175,6 +183,14 @@ impl Instance {
                 why,
                 at,
             } => self.log_unjudged_move(unit, &measure, why, at),
+            Effect::OffNavMesh { unit, position, at } => {
+                if let UnitRef::Player(id) = unit
+                    && let Some(player) = self.players.get(id)
+                {
+                    let character = player.player.character;
+                    self.violations.observe_off_mesh(character, position, at);
+                }
+            }
             Effect::Teleported { unit, kind } => self.teleported(unit, kind),
             Effect::RequestChannelChange {
                 player,
@@ -240,11 +256,13 @@ impl Instance {
                 at,
             } => {
                 if let UnitRef::Player(_) = unit {
+                    self.policy.note(&violation, at);
                     self.violations
                         .record_move(&violation, measure.as_ref(), at);
                 }
             }
             Effect::Violation(violation) => self.record_violation(&violation),
+            Effect::PunishedNotice { player, action } => self.tell_punished(player, action),
             Effect::Admit {
                 input,
                 start_time_s,
@@ -358,12 +376,14 @@ impl Instance {
             Effect::DevReply { input } => self.dev_reply(input),
             Effect::ObserversReply { input } => self.observers_reply(input),
             Effect::ShopPurchase { input } => self.shop_purchase(input),
+            Effect::ItemRecoveryClaim { input } => self.item_recovery_claim(input),
             Effect::GmReply { input, reply } => self.gm_reply(input, reply),
             Effect::GmOrder { input, action } => {
                 let reply = self.apply_gm_order(&action);
                 self.gm_reply(input, reply);
             }
             Effect::GmNotice(notice) => self.gm_notice_out(notice),
+            Effect::BanNotice(notice) => self.ban_notice(&notice),
             Effect::GmReplyOnTransfer { input, player } => self.gm_reply_on_transfer(input, player),
             Effect::GmReplyOnStart {
                 input,
@@ -425,9 +445,14 @@ impl Instance {
             } => {
                 // Phase 4 Task 28: a web shop purchase that waited for it is answered after the settle.
                 let purchase = self.take_shop_purchase(character, txn);
+                // K319: so is a claim of a kept item.
+                let claim = self.take_recovery_claim(character, txn);
                 self.settle_item_txn(character, txn, result);
                 if let Some(purchase) = purchase {
                     purchase.answer(result);
+                }
+                if let Some(claim) = claim {
+                    claim.answer(result);
                 }
             }
             Effect::InventoryChanged {

@@ -12,10 +12,12 @@
 //! - Level 1, experience 0, skill points 0 (§3c).
 //! - The start template of the nation and class: gold, loyalty, action points, bank money (the
 //!   repository gives it only to the account's first character ever), items and shortcuts. Item
-//!   serials are drawn from the injected CSPRNG (K58, R-ARCH-8).
+//!   serials are drawn from the injected CSPRNG (K58, R-ARCH-8). The repository logs the gold and the
+//!   items in `game.economy_log` as `ServerEconomyReason::NewCharacterGift` (P9-306, K284).
 
 use rand::{CryptoRng, RngExt};
-use ro_db::{NewCharacter, SKILL_POINT_COLUMNS, StartGrant, StartItem, StartShortcut};
+use ro_db::{NewCharacter, ReasonCode, SKILL_POINT_COLUMNS, StartGrant, StartItem, StartShortcut};
+use ro_protocol::enums::ServerEconomyReason;
 use ro_util::AccountId;
 
 use super::{CreateRejection, CreateRequest, class_start, validate};
@@ -217,5 +219,7 @@ fn grant<R: CryptoRng>(
                 magic_id: s.magic_id,
             })
             .collect(),
+        // P9-306: the gift is logged; no client enum names it (catalog/enums/server/economy.toml).
+        gift_reason: ReasonCode::new(u16::from(ServerEconomyReason::NewCharacterGift)),
     })
 }

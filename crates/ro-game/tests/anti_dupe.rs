@@ -57,6 +57,8 @@ mod bank;
 #[path = "anti_dupe/chests.rs"]
 mod chests;
 mod common;
+#[path = "anti_dupe/crash.rs"]
+mod crash;
 #[path = "anti_dupe/market.rs"]
 mod market;
 #[path = "anti_dupe/mixed.rs"]
@@ -65,6 +67,12 @@ mod mixed;
 mod professions;
 #[path = "anti_dupe/quests.rs"]
 mod quests;
+#[allow(
+    dead_code,
+    reason = "the magic tests' rows; this suite uses the mount, the pet and the emote"
+)]
+#[path = "magic_types/rows.rs"]
+mod rows;
 #[path = "anti_dupe/services.rs"]
 mod services;
 #[path = "anti_dupe/sim.rs"]

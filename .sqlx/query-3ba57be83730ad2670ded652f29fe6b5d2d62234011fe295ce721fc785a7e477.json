@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) FILTER (WHERE i.item_flag IN ($2, $3, $4)) AS \"locked!\",\n                  count(*) FILTER (WHERE i.item_flag = $5) AS \"soulbound!\"\n           FROM game.inventory_slot s JOIN game.item_instance i ON i.item_serial = s.item_serial\n           WHERE s.character_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "locked!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "soulbound!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int2",
+        "Int2",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "3ba57be83730ad2670ded652f29fe6b5d2d62234011fe295ce721fc785a7e477"
+}

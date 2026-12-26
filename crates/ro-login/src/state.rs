@@ -2,8 +2,9 @@
 //! gateway are generic traits with `impl Future` methods; the state erases their types once, so the
 //! router is not generic.
 //!
-//! Shared mutable state is limited to the RNG (token2/token3, new characters) and the per-account
-//! selection limiter, each behind its own short lock that is never held across an `await`.
+//! Shared mutable state is limited to the RNG (token2/token3, new characters), the per-account
+//! selection limiter, the login's limits ([`Throttle`]) and the times of its refusals' log lines
+//! ([`RepeatedLines`]), each behind its own short lock that is never held across an `await`.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -20,12 +21,18 @@ use ro_db::{
 };
 use ro_protocol::facts;
 use ro_util::credential::SessionKey;
+use ro_util::source_limit::AllowedNetworks;
+use ro_util::source_places::RepeatedLines;
 use ro_util::{AccountId, CharacterId, Clock, ZoneId};
 
-use crate::config::{ListedServer, LoginConfig, SELECT_MIN_INTERVAL, SELECT_TRACKED_ACCOUNTS};
+use crate::config::{
+    ListedServer, LoginConfig, REFUSED_LOG_INTERVAL, SELECT_MIN_INTERVAL, SELECT_TRACKED_ACCOUNTS,
+};
 use crate::error::LoginError;
 use crate::gateway::{GatewayError, WorldGateway, ZoneTicket};
 use crate::jwt::{TOKEN_SECRET_BYTES, TokenKeys};
+use crate::password_changes::PasswordChanges;
+use crate::throttle::Throttle;
 
 type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
@@ -119,13 +126,19 @@ impl<T: ServerSettingsRepo + Send> Settings for T {
 }
 
 pub(crate) trait Gateway: Send + Sync {
-    fn open_session<'a>(
-        &'a self,
-        account: &'a AccountRow,
-    ) -> BoxFuture<'a, Result<SessionKey, GatewayError>>;
     fn session<'a>(
         &'a self,
         session: &'a SessionKey,
+    ) -> BoxFuture<'a, Result<AccountId, GatewayError>>;
+    fn open_session_from<'a>(
+        &'a self,
+        account: &'a AccountRow,
+        from: std::net::IpAddr,
+    ) -> BoxFuture<'a, Result<SessionKey, GatewayError>>;
+    fn session_from<'a>(
+        &'a self,
+        session: &'a SessionKey,
+        from: std::net::IpAddr,
     ) -> BoxFuture<'a, Result<AccountId, GatewayError>>;
     fn select<'a>(
         &'a self,
@@ -135,20 +148,32 @@ pub(crate) trait Gateway: Send + Sync {
     ) -> BoxFuture<'a, Result<ZoneTicket, GatewayError>>;
     fn open_channels(&self) -> BoxFuture<'_, Result<Vec<(ZoneId, u16)>, GatewayError>>;
     fn logout<'a>(&'a self, session: &'a SessionKey) -> BoxFuture<'a, Result<(), GatewayError>>;
+    fn logged_in(&self, account: AccountId, from: std::net::IpAddr) -> BoxFuture<'_, ()>;
 }
 
 impl<T: WorldGateway> Gateway for T {
-    fn open_session<'a>(
-        &'a self,
-        account: &'a AccountRow,
-    ) -> BoxFuture<'a, Result<SessionKey, GatewayError>> {
-        Box::pin(WorldGateway::open_session(self, account))
+    fn logged_in(&self, account: AccountId, from: std::net::IpAddr) -> BoxFuture<'_, ()> {
+        Box::pin(WorldGateway::logged_in(self, account, from))
     }
     fn session<'a>(
         &'a self,
         session: &'a SessionKey,
     ) -> BoxFuture<'a, Result<AccountId, GatewayError>> {
         Box::pin(WorldGateway::session(self, session))
+    }
+    fn open_session_from<'a>(
+        &'a self,
+        account: &'a AccountRow,
+        from: std::net::IpAddr,
+    ) -> BoxFuture<'a, Result<SessionKey, GatewayError>> {
+        Box::pin(WorldGateway::open_session_from(self, account, from))
+    }
+    fn session_from<'a>(
+        &'a self,
+        session: &'a SessionKey,
+        from: std::net::IpAddr,
+    ) -> BoxFuture<'a, Result<AccountId, GatewayError>> {
+        Box::pin(WorldGateway::session_from(self, session, from))
     }
     fn select<'a>(
         &'a self,
@@ -204,6 +229,15 @@ pub(crate) struct Inner {
     /// `game.game_server.lan_public_ip`: the `ip` claim of a token asked from inside the LAN.
     pub lan_public_ip: Option<IpAddr>,
     selects: Mutex<SelectLimiter>,
+    /// The limits of `/login`.
+    pub throttle: Arc<Throttle>,
+    refusal_lines: RepeatedLines,
+    /// The passwords the account web panel changed a moment ago.
+    pub password_changes: PasswordChanges,
+    /// From where a GM may log in.
+    pub gm_networks: AllowedNetworks,
+    /// What checks the `secret` of `/pre-login`.
+    pub pre_login_salt: Option<crate::PreLoginSalt>,
 }
 
 /// The shared state of the login API's handlers. Cheap to clone.
@@ -242,6 +276,8 @@ impl LoginState {
         S: ServerSettingsRepo + Send + Sync + 'static,
         G: WorldGateway,
     {
+        crate::gm_networks::register();
+        crate::pre_login_secret::register();
         let mut rng = deps.rng;
         let mut secret = [0u8; TOKEN_SECRET_BYTES];
         rng.fill_bytes(&mut secret);
@@ -256,11 +292,16 @@ impl LoginState {
             gateway: deps.gateway,
             passwords: deps.passwords,
             content: deps.content,
+            throttle: Arc::new(Throttle::new(&cfg.limits, deps.clock.now())),
             clock: deps.clock,
             rng: Mutex::new(rng),
             keys,
             lan_public_ip: cfg.lan_public_ip,
             selects: Mutex::new(SelectLimiter::default()),
+            refusal_lines: RepeatedLines::new(REFUSED_LOG_INTERVAL),
+            password_changes: PasswordChanges::default(),
+            gm_networks: cfg.gm_networks.clone(),
+            pre_login_salt: cfg.pre_login_salt.clone(),
         })))
     }
 
@@ -306,6 +347,13 @@ impl SelectLimiter {
 }
 
 impl Inner {
+    /// Whether a refusal for `reason` that a stranger can repeat gets its log line now: the number of
+    /// the same refusals since the last line, `None` when this one is only counted
+    /// ([`RepeatedLines`]).
+    pub fn refusal_line(&self, reason: &'static str) -> Option<u64> {
+        self.refusal_lines.due(reason, self.clock.now())
+    }
+
     /// The current Unix time in seconds, from the injected clock.
     pub fn now_s(&self) -> i64 {
         self.clock.unix_millis().div_euclid(1000)

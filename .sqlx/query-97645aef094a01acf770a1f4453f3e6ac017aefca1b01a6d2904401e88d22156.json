@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character_punishment\n         SET parameters = $3,\n             ends_at = greatest(starts_at, least(ends_at,\n                 TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond'))\n         WHERE character_id = $1 AND parameters = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "97645aef094a01acf770a1f4453f3e6ac017aefca1b01a6d2904401e88d22156"
+}

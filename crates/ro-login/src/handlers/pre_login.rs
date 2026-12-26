@@ -1,5 +1,5 @@
 //! `POST /pre-login`: answers with a login ticket the client sends back with `/login`. The `secret`
-//! is not verified in Phase 1 (K91 item 12, G-P1-19; a Phase 8 gap-list item).
+//! is compared when the operator set its text, and only counted ([`crate::pre_login_secret`]).
 //!
 //! The ticket has exactly the official ticket's header and claims (`username`, `ip`, `exp`, `iat`,
 //! Task 42; [`PreLoginTicketClaims`]): the client may decode it, and a client on a second LAN
@@ -29,7 +29,7 @@ pub(crate) async fn handle(
     peer: Option<Extension<ConnectInfo<SocketAddr>>>,
     body: Result<Bytes, BytesRejection>,
 ) -> Response {
-    let request = match request_body(Endpoint::PreLogin, body) {
+    let request = match request_body(state.inner(), Endpoint::PreLogin, body) {
         Ok(Some(HttpBody::PreLoginRequest(request))) => request,
         Ok(_) => return Refusal::BAD_REQUEST.into_response(),
         Err(refusal) => return refusal.into_response(),
@@ -39,6 +39,12 @@ pub(crate) async fn handle(
         return Refusal::SERVER_ERROR.into_response();
     };
     let inner = state.inner();
+    // A wrong one changes nothing for the client.
+    let _counted = crate::pre_login_secret::check(
+        inner.pre_login_salt.as_ref(),
+        &request.user_name,
+        &request.secret,
+    );
     let iat = inner.now_s();
     let ttl = i64::try_from(PRE_LOGIN_TICKET_TTL_S).unwrap_or(i64::MAX);
     let claims = PreLoginTicketClaims {

@@ -144,11 +144,20 @@ impl<C: CharacterRepo + 'static> World<C> {
         if !is_banned {
             return;
         }
+        let character = self.character_of_account(account);
         if let Some(key) = self.sessions.key_of(account).cloned() {
             self.sessions.close(&key);
             self.tickets.remove(&key);
             tracing::info!(account_id = account.0, session = %key, "session ended: the account is banned");
         }
         self.teleport_hashes.remove_account(account);
+        // Its side-service sockets close with it (Phase 8 Task 19).
+        if let Some(character) = character {
+            self.announce_session_end(super::SessionEnded {
+                account,
+                character,
+                cause: "the account is banned",
+            });
+        }
     }
 }

@@ -36,11 +36,8 @@ pub(super) enum Call {
     VerifyViewTarget,
     AuthorizeEnterGame,
     AcknowledgePossession(ObjectRef),
-    HardwareReport {
-        mac: bool,
-        hardware_id: bool,
-    },
-    SpectatorLocation,
+    /// The machine the client names, served by the instance (Phase 8 Task 20).
+    Hardware(crate::hardware_id::HardwareClaim),
     ShortTimeout,
     GetEventStatusMap,
     /// A bingo request (Phase 7 Task 29), served by the instance.
@@ -50,8 +47,20 @@ pub(super) enum Call {
     GetNpc(ObjectRef),
     /// `ServerSaveShortCut` (RPC 304): the edited skill bar, checked by the instance.
     SaveShortcuts(pawn::ServerSaveShortCutParams),
-    /// The GM client's keepalive `E106F975E(ClientIsGM?)` every 15 s (R-14 #2): logged, no reply.
+    /// `E106F975E(ClientIsGM?)`, every 15 s from the client of a GM (R-14 #2): compared with the account
+    /// (Phase 8 Task 19); a true claim gets no reply.
     GmHeartbeat(bool),
+    /// `AntiCheatMessageToServer` (Phase 8 Task 20): its bytes are not read.
+    ClientReport(crate::client_report::ClientReport),
+    /// `Server_ResponseCpt` (Phase 8 Task 20).
+    CaptchaAnswer(ro_protocol::enums::ECaptchaType),
+    /// `ServerReportingPlayer` (Phase 8 Task 20).
+    Report(crate::instance::ReportClaim),
+    /// `CreateNftCharter`, sent by the Export Character Scroll's window (P9-002): NFT is not offered (Phase 8
+    /// Task 17, K206). Its wallet address and protection password are read to check the call and dropped here.
+    MintNft,
+    /// `JailEscape(EscapeObje)` (Phase 8 Task 19): the object is read to check the call, not used.
+    JailEscape,
     /// A progression request on the pawn (Phase 3 Task 27), served by the instance.
     Progression(ProgressionRpc),
     /// An inventory request (Phase 3 Task 19), served by the instance.
@@ -79,8 +88,6 @@ pub(super) enum Call {
     Options(crate::options::OptionRpc),
     /// What the client says about the level's sublevels (Phase 5 Task 5c).
     LevelVisibility(Vec<ro_protocol::ue::LevelVisibilityInfo>),
-    /// A request no shipped client sends ([`super::options::unsent`]), refused: its name.
-    Unsent(&'static str),
     /// A GM call on the pawn (`GMMonsterSpawn`, Phase 3 Task 32), gated and served by the instance.
     Gm(crate::gm::GmCall),
     /// The client's word about its entry on the party board (Phase 6 Task 8), served by the instance.
@@ -250,12 +257,14 @@ pub(super) fn decode_call(
     if let Some(entries) = super::streaming::decode_level_visibility(class, name, payload)? {
         return Ok(Some(Call::LevelVisibility(entries)));
     }
-    if let Some(name) = super::options::unsent(class, name) {
-        return Ok(Some(Call::Unsent(name)));
-    }
     let call = match (class, name) {
         ("MMOPlayerController_C", "ServerCheckClientPossessionReliable") => {
             params::<pc::ServerCheckClientPossessionReliableParams>(payload)?;
+            Call::CheckPossession
+        }
+        // The engine's unreliable twin, sent on every slow join until the client has its pawn.
+        ("MMOPlayerController_C", "ServerCheckClientPossession") => {
+            params::<pc::ServerCheckClientPossessionParams>(payload)?;
             Call::CheckPossession
         }
         ("MMOPlayerController_C", "ServerVerifyViewTarget") => {
@@ -272,14 +281,15 @@ pub(super) fn decode_call(
         }
         ("MMOPlayerController_C", "Server_SetMyMacAddressAndHardwareID") => {
             let p = params::<pc::ServerSetMyMacAddressAndHardwareIdParams>(payload)?;
-            Call::HardwareReport {
-                mac: p.mac_addr_str.is_some_and(|s| !s.is_empty()),
-                hardware_id: p.hardware_id_str.is_some_and(|s| !s.is_empty()),
-            }
-        }
-        ("MMOPlayerController_C", "ServerSetSpectatorLocation") => {
-            params::<pc::ServerSetSpectatorLocationParams>(payload)?;
-            Call::SpectatorLocation
+            let text = |value: Option<ro_protocol::FString>| {
+                value
+                    .and_then(|value| value.to_text().ok())
+                    .unwrap_or_default()
+            };
+            Call::Hardware(crate::hardware_id::HardwareClaim {
+                mac: text(p.mac_addr_str),
+                hardware_id: text(p.hardware_id_str),
+            })
         }
         ("MMOPlayerController_C", "ServerShortTimeout") => {
             params::<pc::ServerShortTimeoutParams>(payload)?;
@@ -288,6 +298,34 @@ pub(super) fn decode_call(
         ("MMOPlayerController_C", "E106F975E") => {
             let p = params::<pc::E106F975EParams>(payload)?;
             Call::GmHeartbeat(p.client_is_gm)
+        }
+        (pc::AntiCheatMessageToServerParams::CLASS, pc::AntiCheatMessageToServerParams::NAME) => {
+            Call::ClientReport(crate::client_report::ClientReport::message(
+                payload.as_bytes(),
+            ))
+        }
+        (pc::ServerResponseCptParams::CLASS, pc::ServerResponseCptParams::NAME) => {
+            let p = params::<pc::ServerResponseCptParams>(payload)?;
+            // The engine leaves out a zero, which is no kind of a captcha.
+            let kind = p.captcha_type;
+            Call::CaptchaAnswer(kind.unwrap_or(ro_protocol::enums::ECaptchaType::None))
+        }
+        (pc::ServerReportingPlayerParams::CLASS, pc::ServerReportingPlayerParams::NAME) => {
+            let p = params::<pc::ServerReportingPlayerParams>(payload)?;
+            Call::Report(crate::instance::ReportClaim {
+                target: p
+                    .target_player_character
+                    .unwrap_or_else(|| ObjectRef::new(NetGuid::NULL.0)),
+                reporter: p.reporter_id.unwrap_or(0),
+            })
+        }
+        (pc::JailEscapeParams::CLASS, pc::JailEscapeParams::NAME) => {
+            params::<pc::JailEscapeParams>(payload)?;
+            Call::JailEscape
+        }
+        (pc::CreateNftCharterParams::CLASS, pc::CreateNftCharterParams::NAME) => {
+            params::<pc::CreateNftCharterParams>(payload)?;
+            Call::MintNft
         }
         ("MMOPlayerState_C", "ServerGetEventStatusMap") => {
             params::<ps::ServerGetEventStatusMapParams>(payload)?;
@@ -324,12 +362,15 @@ pub(super) fn decode_call(
         ("ModularPlayerCharacter_C", "ServerSaveShortCut") => {
             Call::SaveShortcuts(params::<pawn::ServerSaveShortCutParams>(payload)?)
         }
-        (pawn::GmMonsterSpawnParams::CLASS, pawn::GmMonsterSpawnParams::NAME) => {
-            match crate::gm::decode_pawn_gm_call(name, payload)? {
-                Some(call) => Call::Gm(call),
-                None => return Ok(None),
-            }
-        }
+        (
+            pawn::GmMonsterSpawnParams::CLASS,
+            pawn::GmMonsterSpawnParams::NAME
+            | pawn::TestRandomizeQuestPoolParams::NAME
+            | pawn::RobBagExpansionSlotsParams::NAME,
+        ) => match crate::gm::decode_pawn_gm_call(name, payload)? {
+            Some(call) => Call::Gm(call),
+            None => return Ok(None),
+        },
         (pc::ServerSwitchPremiumTypeParams::CLASS, pc::ServerSwitchPremiumTypeParams::NAME) => {
             Call::SwitchPremium(super::premium::decode_switch(payload)?)
         }

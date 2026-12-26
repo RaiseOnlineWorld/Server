@@ -580,6 +580,31 @@ async fn an_unknown_outcome_leaves_one_sword() {
     }
 }
 
+/// Phase 8 Task 22: a reload of the content reaches the owner of the clans. The first level is paid at the
+/// price of the start, 100 gold; the second, after a reload that makes it 700, at 700 and not at 200.
+#[tokio::test(start_paused = true)]
+async fn an_upgrade_after_a_reload_costs_what_the_new_content_says() {
+    let mut w = Whole::led(|rules| rules, &[(0, planks(90, 9))]).await;
+    w.fund(9).await;
+    w.build(HALL).await;
+    let clan = w.clan().await;
+    assert_eq!(
+        (clan.buildings[0].level, clan.clan.balances.gold),
+        (1, 1_900)
+    );
+    let mut rows = buildings();
+    for (_, building, level, price) in &mut rows.prices {
+        if (*building, *level) == (HALL, 2) {
+            price.gold = 700;
+        }
+    }
+    let edited = content_of(super::alliance::capes(), rows);
+    w.f.content.replace(edited).unwrap();
+    w.done(ClanCommand::Upgrade(HALL)).await;
+    let balances = w.clan().await.clan.balances;
+    assert_eq!((balances.gold, balances.battle_points), (1_200, 370));
+}
+
 /// The setting picks the other list; what was started before keeps its price.
 #[tokio::test(start_paused = true)]
 async fn galantis_asks_for_twenty_times_the_gold() {

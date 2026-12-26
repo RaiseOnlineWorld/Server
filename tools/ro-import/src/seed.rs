@@ -325,6 +325,8 @@ pub fn development_game_server() -> NewGameServer {
             state: GameServerState::Open,
             sort_order: 0,
             lan_public_ip: None,
+            // K374: the development server offers the list of its own number.
+            crafting_recipe_list: None,
         },
         listeners: LISTENERS
             .iter()

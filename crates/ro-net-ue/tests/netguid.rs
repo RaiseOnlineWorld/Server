@@ -586,11 +586,77 @@ fn removed_actors_take_their_sub_objects_and_connections_forget_them() {
     map.commit(PacketId(1), &[component]);
     map.on_delivered(PacketId(1));
     assert!(map.is_acked(component));
-    cache.remove_dynamic(actor);
+    let removed = cache.remove_dynamic(actor);
+    assert_eq!(removed, [actor, component]);
     assert!(cache.lookup(actor).is_none());
     assert!(cache.lookup(component).is_none());
-    map.forget(component);
+    for guid in removed {
+        map.forget(guid);
+    }
     assert!(!map.is_acked(component));
+}
+
+/// G-Q-40: sub-objects are found by the outer of their path; a dynamic object without a path is
+/// linked to no actor and stays until it is removed by its own NetGUID. Static objects never go.
+#[test]
+fn only_stably_named_sub_objects_go_with_their_actor() {
+    let mut cache = NetGuidCache::new();
+    let level = cache.assign_static(&persistent_level()).unwrap();
+    let actor = cache.assign_dynamic().unwrap();
+    let component = cache
+        .assign_dynamic_subobject(
+            actor,
+            "SocialSystemComponent",
+            NetworkChecksum::Class(&udp::SOCIAL_SYSTEM_COMPONENT_C),
+        )
+        .unwrap();
+    let unnamed = cache.assign_dynamic().unwrap();
+    assert_eq!(cache.remove_dynamic(actor), [actor, component]);
+    assert!(cache.lookup(unnamed).is_some());
+    assert_eq!(cache.remove_dynamic(unnamed), [unnamed]);
+    assert!(cache.lookup(unnamed).is_none());
+    // A static object, or one already gone, removes nothing.
+    assert!(cache.remove_dynamic(level).is_empty());
+    assert!(cache.lookup(level).is_some());
+    assert!(cache.remove_dynamic(actor).is_empty());
+}
+
+/// G-Q-40: the second `TooLarge` of `write_exports`. An object that fits the open section only
+/// because its outers are already in it closes that section; in the fresh one its outers carry
+/// their paths again, and if it does not fit an empty section then, it is refused.
+#[test]
+fn an_object_that_fits_only_beside_its_outers_is_too_large_for_a_fresh_section() {
+    let mut cache = NetGuidCache::new();
+    let short = cache.assign_static(&npc("A")).unwrap();
+    let long = cache
+        .assign_static(&npc("AnNpcWhoseNameIsLongerThanTheFirst"))
+        .unwrap();
+    let map = ConnectionPackageMap::new();
+    let alone = |guid: NetGuid| {
+        let sections = map.write_exports(&[guid], &cache, ONE_BUNCH).unwrap();
+        assert_eq!(sections.len(), 1);
+        sections[0].bits.num_bits()
+    };
+    // The budget is exactly the short NPC's section with the level chain.
+    let budget = alone(short);
+    let long_alone = alone(long);
+    assert!(long_alone > budget, "{long_alone} <= {budget}");
+    assert_eq!(
+        map.write_exports(&[short], &cache, budget).unwrap().len(),
+        1
+    );
+    match map.write_exports(&[short, long], &cache, budget) {
+        Err(ExportError::TooLarge {
+            guid,
+            bits,
+            budget: refused_budget,
+        }) => {
+            assert_eq!(guid, long.0, "the second object, not the first");
+            assert_eq!(bits, long_alone);
+            assert_eq!(refused_budget, budget);
+        }
+        other => panic!("expected TooLarge, got {other:?}"),
+    }
 }
 
 #[test]

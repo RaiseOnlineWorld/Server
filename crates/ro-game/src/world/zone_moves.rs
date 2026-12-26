@@ -5,6 +5,8 @@ use super::credential::CredentialKind;
 use super::credential::{Ticket, new_teleport_hash};
 use super::routing::EndpointId;
 use super::routing::Registered;
+use super::session::ClaimedIdentity;
+use super::session_home::SessionDoor;
 use super::transfer::{
     TransferAnswer, TransferIssued, TransferKind, TransferRefusal, TransferRequest,
 };
@@ -33,21 +35,34 @@ impl<C: CharacterRepo + 'static> World<C> {
         key: &SessionKey,
         hash: &TeleportHash,
         character: CharacterId,
+        claimed: Option<&ClaimedIdentity>,
         peer: Option<IpAddr>,
         reply: oneshot::Sender<Result<TcpAdmission, WorldError>>,
         now: Instant,
     ) {
-        let account = self
-            .teleport_hashes
-            .peek(hash, now)
-            .filter(|t| {
-                t.character == character
-                    && self.registry.admits(t.instance, endpoint)
-                    && self.session_of(key, t.account.id, now)
-            })
-            .map(|t| t.account.id);
+        // The key of a GM from another address than its login (P9-288): the GM's session ends with the
+        // hash (K309 (6)).
+        if self.refuses_elsewhere(key, peer, SessionDoor::Zone) {
+            let _ = reply.send(Err(WorldError::CredentialRejected {
+                kind: CredentialKind::SessionKey,
+            }));
+            return;
+        }
+        let ticket = self.teleport_hashes.peek(hash, now).filter(|t| {
+            t.character == character
+                && self.registry.admits(t.instance, endpoint)
+                && self.session_of(key, t.account.id, now)
+        });
+        let is_foreign =
+            ticket.is_some_and(|t| claimed.is_some_and(|claimed| !claimed.names(&t.account)));
+        let account = ticket.map(|t| t.account.id);
+        if is_foreign {
+            tracing::debug!(teleport_hash = %hash, "zone TCP teleport login refused: it names another account");
+            let _ = reply.send(Err(WorldError::IdentityMismatch));
+            return;
+        }
         let Some(account) = account else {
-            tracing::info!(teleport_hash = %hash, character_id = character.0, "zone TCP teleport login refused");
+            tracing::debug!(teleport_hash = %hash, character_id = character.0, "zone TCP teleport login refused");
             let _ = reply.send(Err(WorldError::CredentialRejected {
                 kind: CredentialKind::TeleportHash,
             }));
@@ -72,6 +87,7 @@ impl<C: CharacterRepo + 'static> World<C> {
         let joining = Joining {
             admission: AdmissionId(self.next_admission),
             ticket,
+            session: key.clone(),
             peer,
             stage: Stage::Barrier,
             reply,
@@ -122,16 +138,23 @@ impl<C: CharacterRepo + 'static> World<C> {
             );
             return;
         };
-        self.moved_elsewhere(character, origin);
-        let outcome = match kind {
-            TransferKind::Zone => self.issue_transfer(account, character, zone, channel, now),
-            TransferKind::ChannelChange | TransferKind::GmChannelMove => {
-                let cooldown = kind == TransferKind::ChannelChange;
-                self.issue_channel_change(account, character, origin, zone, channel, cooldown, now)
-            }
-            // World starts these itself ([`super::room`]); no instance asks for them.
-            TransferKind::RoomEntry | TransferKind::RoomReturn => {
-                Err(TransferRefusal::ZoneNotServed)
+        let outcome = if self.travel_refused(character) {
+            // G-P8-29: before any seat, hash or cooldown (`travel.rs`).
+            Err(TransferRefusal::DatabaseOutage)
+        } else {
+            self.moved_elsewhere(character, origin);
+            match kind {
+                TransferKind::Zone => self.issue_transfer(account, character, zone, channel, now),
+                TransferKind::ChannelChange | TransferKind::GmChannelMove => {
+                    let cooldown = kind == TransferKind::ChannelChange;
+                    self.issue_channel_change(
+                        account, character, origin, zone, channel, cooldown, now,
+                    )
+                }
+                // World starts these itself ([`super::room`]); no instance asks for them.
+                TransferKind::RoomEntry | TransferKind::RoomReturn => {
+                    Err(TransferRefusal::ZoneNotServed)
+                }
             }
         };
         match &outcome {

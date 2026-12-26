@@ -4,7 +4,7 @@
 
 use super::UNSENT_FINAL_SAVE_LOG_INTERVAL;
 use crate::instance::player_record::SaveWord;
-use crate::instance::{Departure, Instance, InstancePlayer, UnsentFinalSave};
+use crate::instance::{Departure, Instance, InstancePlayer, TickPart, UnsentFinalSave};
 use crate::persist::{PersistFull, PersistJob};
 use crate::world::{LeaveReporter, SaveCommitted};
 use jiff::Timestamp;
@@ -15,6 +15,7 @@ impl Instance {
     /// Persist phase: hands the saves to the persistence queue without waiting (module
     /// documentation).
     pub(super) fn persist(&mut self, now: Instant) {
+        self.mark(TickPart::Persist);
         self.confirm_saves();
         self.offer_unsent_final_saves(now);
         self.queue_final_saves(now);

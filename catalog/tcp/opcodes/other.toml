@@ -303,9 +303,10 @@ status = "verified"
 direction = "c2s"
 name = "actor_flag_update"
 phase = 8
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: ACTOR_FLAG_UPDATE (data/tcp-field-layouts/op10-op19-stats-skills.json), handler 0x14576ED50. Status: never captured (D1); client disassembly at the handler address, 1/4 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (5): pending evidence: the client's sender 0x14576ED50 is read, but not what it reports or what a server does with it. Until then it is logged and nothing changes. Take-back: a capture of the frame, or a read of the sender's callers that gives its fields a meaning."
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "the client's twin of the message that a buff ended; the server ends a buff by its own clock, and a buff the player takes off is c2s 0x22" }
 
 [[opcode.sub_opcodes.fields]]
 name = "slot_flag"
@@ -530,9 +531,10 @@ sub_id = 0x10
 direction = "c2s"
 name = "chat_say_send"
 phase = 8
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CHAT_SAY (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456645A0, UFunction NativePlayerState.ServerChatMessage. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "chat travels over the chat service, where the mute, the length and the rate limits are; a line on this way would go around them" }
 
 [[opcode.sub_opcodes.fields]]
 name = "message"
@@ -548,9 +550,10 @@ sub_id = 0x11
 direction = "c2s"
 name = "chat_yell_send"
 phase = 8
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CHAT_YELL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456645A0, UFunction NativePlayerState.ServerChatMessage. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "chat travels over the chat service, where the mute, the length and the rate limits are; a line on this way would go around them" }
 
 [[opcode.sub_opcodes.fields]]
 name = "message"
@@ -566,9 +569,10 @@ sub_id = 0x12
 direction = "c2s"
 name = "chat_general_send"
 phase = 8
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CHAT_GENERAL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456642F0, UFunction NativePlayerState.ServerChatGeneralMessage. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): NativePlayerState.ServerChatGeneralMessage: exec thunk -> wrapper 0x1456698E0 (Role != Authority, PlayerState+0x478 owner -> +0x240 socket) -> tail jump 0x1456698FF to sender 0x1456642F0 (writes 0x27, 0x12, message). Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "chat travels over the chat service, where the mute, the length and the rate limits are; a line on this way would go around them" }
 
 [[opcode.sub_opcodes.fields]]
 name = "message"
@@ -584,9 +588,10 @@ sub_id = 0x13
 direction = "c2s"
 name = "chat_clan_send"
 phase = 8
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CHAT_CLAN (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145664040, UFunction NativePlayerState.ServerChatClanMessage. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): NativePlayerState.ServerChatClanMessage: exec thunk -> wrapper 0x1456698B0 -> tail jump 0x1456698CF to sender 0x145664040 (writes 0x27, 0x13, message). Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "chat travels over the chat service, where the mute, the length and the rate limits are; a line on this way would go around them" }
 
 [[opcode.sub_opcodes.fields]]
 name = "message"
@@ -602,9 +607,10 @@ sub_id = 0x14
 direction = "c2s"
 name = "chat_private_send"
 phase = 8
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CHAT_PRIVATE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145665070, UFunction NativePlayerState.ServerChatPrivateMessage. Status: never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "chat travels over the chat service, where the mute, the length and the rate limits are; a line on this way would go around them" }
 
 [[opcode.sub_opcodes.fields]]
 name = "message"
@@ -809,9 +815,10 @@ sub_id = 0x28
 direction = "c2s"
 name = "chat_gm_notice"
 phase = 8
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CHAT_GM_NOTICE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456645A0, UFunction NativePlayerState.ServerChatMessage. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-14: the GM panel sends Server_GmNotice (UDP); this TCP form (NativePlayerState.ServerChatMessage) is never captured; to be confirmed by Task 36's wire log."
 status = "guessed"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "a notice of a game master goes out as the banner of the clan socket; no client sends this record" }
 
 [[opcode.sub_opcodes.fields]]
 name = "message"
@@ -843,7 +850,8 @@ sub_id = 0x02
 direction = "s2c"
 name = "chat_party_message"
 phase = 6
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K308", reason = "K308 (4): the party chat runs over the chat socket (chatMessage, type 4); the zone message stays unsent until a recording shows it on official (recording item 27), as a second copy would show the line twice" }
 source = "tcp-field-matrix.json: CHAT_PARTY_MESSAGE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 6 (Phase 6 Task 5, not sent on purpose): the party chat of the client runs over the chat socket (chatMessage, type 4; docs/phase-6/re-clan.md P6-R1); a second copy over the zone connection would show the line twice."
 status = "guessed"
 
@@ -1298,7 +1306,8 @@ sub_id = 0x27
 direction = "s2c"
 name = "chat_gm_message_27"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "K136, Phase 8 Task 21 (the three GM lines of TCP 0x27): the GM notice goes out as the banner of the clan socket (notice-message); this line was never seen officially" }
 source = "tcp-field-matrix.json: CHAT_GM_MESSAGE_27 (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, chat E2E fixes fix round 1, docs/phase-2/row-triage.md): the GM notice banner is the clan-socket notice-message (official session 3 S3.2); this chat line was never seen officially and is no longer sent."
 status = "guessed"
 
@@ -1348,7 +1357,8 @@ sub_id = 0x28
 direction = "s2c"
 name = "chat_gm_message_28"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K136", reason = "K136: the GM notice goes out as the banner of the clan socket (notice-message); the official server was never seen sending this line" }
 source = "tcp-field-matrix.json: CHAT_GM_MESSAGE_28 (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K136, K121 U-1, Phase 2 Task 34, docs/phase-2/row-triage.md): never sent by the official server in the captures and sessions; the GM notice is the clan-socket notice-message banner (Task 29, chat E2E fixes fix round 1)."
 status = "guessed"
 

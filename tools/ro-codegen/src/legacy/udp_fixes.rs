@@ -160,7 +160,12 @@ pub(crate) struct NmtMeaning {
 
 /// The committed table.
 pub(crate) fn load() -> Result<UdpFixes, LegacyError> {
-    toml::from_str(UDP_FIXES).map_err(|e| LegacyError::Fixes {
+    parse(UDP_FIXES)
+}
+
+/// A table from its text.
+pub(crate) fn parse(text: &str) -> Result<UdpFixes, LegacyError> {
+    toml::from_str(text).map_err(|e| LegacyError::Fixes {
         table: UDP_FIXES_NAME,
         message: e.to_string(),
     })

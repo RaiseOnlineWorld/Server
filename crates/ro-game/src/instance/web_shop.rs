@@ -21,8 +21,8 @@ use tokio::sync::oneshot;
 
 use super::{InputIndex, Instance, InstanceInput, LeaveReason};
 use crate::cash_shop::{
-    PurchaseRefusal, SendResult, ShopPurchaseReply, ShopSend, ShopWrite, WaitingOrder,
-    give_premiums, plan_delivery, plan_purchase,
+    OrderContents, PurchaseRefusal, SendResult, ShopPurchaseReply, ShopSend, ShopWrite,
+    WaitingOrder, give_premiums, plan_purchase, plan_sold,
 };
 use crate::item::{ItemCall, ItemTxn, ItemTxnFailure, TxnId, TxnNotice};
 use crate::unit::PlayerId;
@@ -65,13 +65,35 @@ fn is_empty_send(request: &pc::ServerSendWebShopParams) -> bool {
     request.id.is_none_or(|id| id <= 0) && blank(&request.web_shop) && blank(&request.crc_web_shop)
 }
 
-/// The order, the product and the token of a send, if their shapes fit (the token is checked by
-/// the caller).
-fn parse(request: &pc::ServerSendWebShopParams) -> Option<(WaitingOrder, String)> {
+/// A send whose shape fits; its token is checked by the caller.
+struct SendFields {
+    order: WaitingOrder,
+    /// What the order gives; `None`: it has no stored lines.
+    sold: Option<OrderContents>,
+    /// The text the token covers: `HASH` as the page writes it, whatever spelling of its numbers came.
+    hash: String,
+    secret: String,
+}
+
+fn parse(request: &pc::ServerSendWebShopParams) -> Option<SendFields> {
     let order = i64::from(request.id.filter(|id| *id > 0)?);
-    let hash = request.web_shop.as_ref()?.to_text().ok()?;
+    let text = request.web_shop.as_ref()?.to_text().ok()?;
+    let (product, reward, sold) = OrderContents::read(&text)?;
+    let hash = sold.as_ref().map_or_else(
+        || crate::cash_shop::plain_hash(product, reward),
+        |sold| sold.hash(product, reward),
+    );
     let secret = request.crc_web_shop.as_ref()?.to_text().ok()?;
-    Some((WaitingOrder::parse(order, &hash)?, secret))
+    Some(SendFields {
+        order: WaitingOrder {
+            order,
+            product,
+            reward,
+        },
+        sold,
+        hash,
+        secret,
+    })
 }
 
 impl WaitingPurchase {
@@ -80,6 +102,8 @@ impl WaitingPurchase {
         let reply = match result {
             Ok(()) => ShopPurchaseReply::Committed,
             Err(failure) if failure.is_outcome_unknown() => ShopPurchaseReply::Unknown,
+            // Memory's stock is the one loaded: only the database sees the last piece go (P9-324).
+            Err(ItemTxnFailure::SoldOut) => ShopPurchaseReply::Refused(PurchaseRefusal::SoldOut),
             Err(_) => ShopPurchaseReply::Refused(PurchaseRefusal::NotCommitted),
         };
         let _ = self.reply.send(reply);
@@ -109,20 +133,30 @@ impl Instance {
         };
         let player = &placed.player;
         let checked = match (&self.item_deps.shop_key, parse(request)) {
-            (Some(key), Some((order, secret)))
-                if key.verify(
-                    &secret,
-                    &order,
+            (Some(key), Some(send))
+                if key.verify_of(
+                    &send.secret,
+                    send.order.order,
+                    &send.hash,
                     player.account,
                     player.session.session_key.as_str(),
                 ) =>
             {
-                Ok(order)
+                // An order from before its lines were stored gives what the product gives now, the
+                // order of a free piece that piece alone.
+                let sold = send.sold.or_else(|| {
+                    content
+                        .cash_shop
+                        .get(send.order.product)
+                        .and_then(|product| OrderContents::of_order(product, send.order.reward))
+                });
+                sold.map(|sold| (send.order, sold))
+                    .ok_or(PurchaseRefusal::UnknownProduct)
             }
             _ => Err(PurchaseRefusal::BadOrder),
         };
         let character = player.character;
-        if checked.is_err() {
+        if checked == Err(PurchaseRefusal::BadOrder) {
             // A page of ours never sends this: a token of another session or a forged one.
             self.apply_effect(crate::effect::Effect::Violation(Violation {
                 kind: ViolationKind::UnexpectedMessage,
@@ -135,15 +169,12 @@ impl Instance {
             }));
         }
         // A mount or pet needs an identity of its own in the P list: a serial drawn here (K58).
-        let gives_animal = checked.is_ok_and(|order| {
-            content.cash_shop.get(order.product).is_some_and(|product| {
-                let items = product.delivered_items(order.reward).unwrap_or_default();
-                items.iter().any(|given| {
-                    content
-                        .items
-                        .get(given.item)
-                        .is_some_and(|def| crate::animal::summon_of(def, &content.magic).is_some())
-                })
+        let gives_animal = checked.as_ref().is_ok_and(|(_, sold)| {
+            sold.items.iter().any(|given| {
+                content
+                    .items
+                    .get(given.item)
+                    .is_some_and(|def| crate::animal::summon_of(def, &content.magic).is_some())
             })
         });
         let serial = if gives_animal {
@@ -155,8 +186,8 @@ impl Instance {
             return;
         };
         let player = &placed.player;
-        let planned =
-            checked.and_then(|order| plan_delivery(player, order, &content, cap, now, serial));
+        let planned = checked
+            .and_then(|(order, sold)| plan_sold(player, order, &sold, &content, cap, now, serial));
         match planned {
             Ok(txn) => {
                 let send = ShopSend::of(request);
@@ -185,10 +216,8 @@ impl Instance {
     pub(super) fn shop_txn_applied(&mut self, id: PlayerId, txn: &ItemTxn) {
         match txn.shop_order() {
             Some(ShopWrite::Deliver(delivery)) => {
-                let product = delivery.product;
-                // A free piece names its premium's product, whose premium its own order gives.
-                let followed = delivery.reward.is_some()
-                    || self.mirror_premiums(id, product, delivery.premiums.is_some());
+                let followed =
+                    self.mirror_premiums(id, &delivery.given, delivery.premiums.is_some());
                 if let Some(entry) = txn.animal() {
                     self.animal_added(id, &entry);
                 }
@@ -217,21 +246,21 @@ impl Instance {
         }
     }
 
-    /// The premiums of `product` given in memory as the database wrote them; `false` when memory
-    /// cannot follow: they do not fit, or the delivery `wrote` premiums the content does not name.
+    /// The premiums `given` in memory as the database wrote them; `false` when memory cannot follow:
+    /// they do not fit, or the delivery `wrote` premiums and names none.
     fn mirror_premiums(
         &mut self,
         id: PlayerId,
-        product: ro_content::CashShopProductId,
+        given: &[ro_content::CashShopPremium],
         wrote: bool,
     ) -> bool {
         let content = Arc::clone(&self.session.content);
         let now_s = self.unix_s();
-        let gave = match (content.cash_shop.get(product), self.players.get_mut(id)) {
-            (Some(product), Some(placed)) if !product.premiums.is_empty() => {
+        let gave = match self.players.get_mut(id) {
+            Some(placed) if !given.is_empty() => {
                 let mut premiums = placed.player.premiums.clone();
                 premiums.refresh(now_s);
-                match give_premiums(&mut premiums, product, &content, now_s) {
+                match give_premiums(&mut premiums, given, &content, now_s) {
                     Ok(()) => {
                         placed.player.premiums = premiums;
                         placed.player.trust_premiums();

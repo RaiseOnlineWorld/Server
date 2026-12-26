@@ -1,16 +1,23 @@
 //! The player helper through the instance (plan Phase 4 Task 33, K211): the start and its refusals, the
-//! time it spends, the items that add time, and what the other players see.
+//! time it spends, the items that add time, what the other players see, and the official rules the
+//! server enforces (P9-185: the 10 s cooldown, the stop below half the health on a PvP map, no craft
+//! while it runs; the Death Valley rule is judged in `ro_game::helper::rules`).
 
 use std::time::Duration;
 
-use ro_content::Item;
+use ro_content::{Item, ZoneDefinition};
 use ro_db::{AccountPremium, CharacterRepo, CharacterSnapshot, HelperCharge, ItemRepo};
+use ro_game::combat::DamageKind;
+use ro_game::effect::Effect;
 use ro_game::helper::{HelperRpc, HelperTime};
 use ro_game::item::{ItemInstance, ItemTxnFailure};
 use ro_game::persist::PersistJob;
+use ro_game::player::AbnormalType;
 use ro_game::premium::Premiums;
+use ro_game::unit::{PlayerId, UnitRef};
 use ro_net_ue::replication::ContentObject;
 use ro_protocol::enums::{FmmoPlayerHelperStartMode as Mode, PlayerResHpType};
+use ro_protocol::refusal::never_sent;
 use ro_protocol::rep::Rpc;
 use ro_protocol::rpcs::character_helper_component_c as component;
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
@@ -22,7 +29,7 @@ use ro_util::ItemId;
 
 use crate::remote::VIEWER;
 use crate::ue_client::{self, call};
-use crate::{FREE_MINUTES, POTION, Services, held, inv, item, rows, serve, services};
+use crate::{FREE_MINUTES, POTION, Services, held, inv, item, rows, serve, serve_in, services};
 
 pub const MAGIC_PUPPET: ItemId = ItemId(810_413_000);
 pub const POWER_UP: ItemId = ItemId(810_411_000);
@@ -32,6 +39,8 @@ const NO_PREMIUM: &str = "ROWA is unavailable for non-Premium and Elite Premium 
 const FARM: i16 = 3;
 const ELITE: i16 = 1;
 const DAY_MS: i64 = 86_400_000;
+/// The answer to a start or stop within the official cooldown (our text, P9-185).
+const COOLDOWN: &str = "Please wait 10 seconds between starting and stopping ROWA.";
 
 /// The two items as the client build has them: 7 and 3 hours.
 pub fn helper_items() -> [Item; 2] {
@@ -52,7 +61,11 @@ pub fn premium(s: &Services, kind: i16) -> Premiums {
             .unwrap(),
         is_active: true,
     };
-    Premiums::from_stored(&[row], s.now().as_second())
+    Premiums::from_stored(
+        &[row],
+        s.now().as_second(),
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    )
 }
 
 /// A player with a Farm premium.
@@ -189,7 +202,8 @@ async fn a_start_runs_on_the_free_time_and_a_stop_ends_it() {
     s.start(true);
     assert!(text(&s.results().await[0]).0);
     assert_eq!(s.flags(mark), [true]);
-    s.run_for(1);
+    // The stop comes 10 s after the start (the official cooldown, P9-185).
+    s.run_for(9);
     let mark = s.mark();
     s.start(false);
     assert_eq!(
@@ -223,10 +237,10 @@ async fn every_refusal_is_told_in_the_order_of_the_checks() {
     assert!(s.flags(0).is_empty(), "nobody was told of a start");
     let mut s = ready().await;
     s.start(true);
-    s.run_for(1);
+    s.run_for(10);
     s.start(false);
     s.results().await;
-    s.run_for(1);
+    s.run_for(10);
     s.player_mut().helper.spend(u32::MAX);
     s.start(true);
     assert_eq!(text(&s.results().await[0]).2, "Auto Attack Wait Minutes");
@@ -322,11 +336,87 @@ async fn another_player_sees_the_helper_start_and_stop() {
     };
     assert_eq!(seen(&s, mark), [true]);
     let mark = s.mark();
-    s.run_for(1);
+    s.run_for(10);
     s.h.instance.helper_request(other, HelperRpc::Start(false));
     s.h.tick();
     assert_eq!(seen(&s, mark), [false]);
     assert!(s.flags(0).is_empty(), "the viewer's own pawn is not named");
+}
+
+/// K368 (4): `StartHelperClinet` is never sent. The official recording of 2026-12-22 holds a running
+/// assistant (s2c 0x83 50 times, `ChangePlayerHelper` 56 times) and no call of it; a start is answered
+/// with s2c 0x83. A status, a start, a minute of running and a stop: no `never_sent` row of the
+/// helper component reaches the client on the component. The session reader of the other never-sent
+/// tests (`common/never_sent.rs`) reads a sub-object's calls as the social component's, so this test
+/// reads the helper component's calls by its own NetGUID.
+// covers: rpc:CharacterHelperComponent_C.StartHelperClinet
+#[tokio::test]
+async fn a_running_assistant_gets_no_start_call_on_its_component() {
+    let prefix = format!("rpc:{}.", udp::CHARACTER_HELPER_COMPONENT_C.name);
+    // The group this test proves, read from the generated table (vacuum guard: the one K368 row, the
+    // one row of the component).
+    let k368: Vec<&str> = never_sent()
+        .iter()
+        .filter(|row| row.decision == "K368")
+        .map(|row| row.record)
+        .collect();
+    assert_eq!(k368, ["rpc:CharacterHelperComponent_C.StartHelperClinet"]);
+    let component_rows: Vec<&str> = never_sent()
+        .iter()
+        .map(|row| row.record)
+        .filter(|id| id.starts_with(&prefix))
+        .collect();
+    assert_eq!(component_rows, k368);
+
+    let mut s = ready().await;
+    let mark = s.mark();
+    s.helper_rpc(&component::ServerGetStatusParams { is_show: true }, None);
+    s.start(true);
+    let started = s.results().await;
+    assert_eq!(started.len(), 1);
+    assert_eq!(text(&started[0]), (true, Mode::FreeMode, String::new()));
+    s.run_for(60);
+    assert!(s.h.instance.helper_runs(s.h.viewer));
+    s.start(false);
+    assert_eq!(
+        text(&s.results().await[0]),
+        (false, Mode::StopMode, String::new())
+    );
+    s.run_for(1);
+
+    // Vacuum guards: the component answered (its NetGUID from the status), and the pawn showed the
+    // assistant running and stopping.
+    let statuses = s.statuses(mark);
+    assert!(!statuses.is_empty());
+    let guid = statuses[0].0;
+    assert_eq!(s.flags(mark), [true, false]);
+    let channel = s.h.pc_channel();
+    let called: Vec<&str> = s.h.client.delivered[mark..]
+        .iter()
+        .filter(|d| d.channel == channel && !d.open)
+        .flat_map(|d| ue_client::component_rpc_names(d, &udp::CHARACTER_HELPER_COMPONENT_C))
+        .filter(|(on, _)| *on == guid)
+        .map(|(_, name)| name)
+        .collect();
+    assert_eq!(
+        called
+            .iter()
+            .filter(|name| **name == component::ClinetGetStatusParams::NAME)
+            .count(),
+        statuses.iter().filter(|(on, _)| *on == guid).count(),
+        "{called:?}"
+    );
+    for row in never_sent() {
+        if let Some(name) = row.record.strip_prefix(prefix.as_str()) {
+            assert!(
+                !called.contains(&name),
+                "{} was sent ({}: {})",
+                row.record,
+                row.decision,
+                row.reason
+            );
+        }
+    }
 }
 
 // covers: rpc:CharacterHelperComponent_C.SetParytTargetServer
@@ -476,6 +566,7 @@ async fn an_unknown_outcome_and_the_final_save_neither_lose_nor_double_the_time(
                 occurred_at: s.now(),
                 skill_unlock: None,
                 quest: None,
+                recovery: None,
             };
             repo.apply_txn(&record).await.unwrap();
         }
@@ -512,8 +603,10 @@ fn alternating(first: bool, n: usize) -> Vec<component::StartHelperServerParams>
         .collect()
 }
 
+/// A hundred starts and stops in one tick: the first start runs the helper, every other request of the
+/// tick is a flood, and the stops wait for the official cooldown.
 #[tokio::test]
-async fn a_flood_of_starts_and_stops_is_one_start_and_one_stop() {
+async fn a_flood_of_starts_and_stops_is_one_start() {
     let mut s = ready().await;
     let mark = s.mark();
     s.helper_rpcs(&alternating(true, 100), None);
@@ -523,20 +616,20 @@ async fn a_flood_of_starts_and_stops_is_one_start_and_one_stop() {
         1,
         "one answer in the tick, with the state at its end"
     );
-    assert_eq!(text(&r[0]), (false, Mode::StopMode, String::new()));
-    assert!(s.flags(mark).is_empty(), "as before the tick");
-    assert_eq!(s.violations("flood_rate"), 98.0);
-    // In a later tick, still too soon after the last start.
+    assert_eq!(text(&r[0]), (true, Mode::FreeMode, String::new()));
+    assert_eq!(s.flags(mark), [true]);
+    assert_eq!(s.violations("flood_rate"), 99.0);
+    // In a later tick, still within the cooldown: refused, and no violation.
     s.run_ms(100);
-    s.start(true);
+    s.start(false);
     let r = s.results().await;
     assert_eq!(r.len(), 1);
-    assert_eq!(text(&r[0]), (false, Mode::StopMode, String::new()));
+    assert_eq!(text(&r[0]), (true, Mode::FreeMode, COOLDOWN.into()));
     assert_eq!(s.violations("flood_rate"), 99.0);
-    // Vacuum guard: the same start works after the interval.
-    s.run_for(1);
-    s.start(true);
-    assert_eq!(s.flags(mark), [true]);
+    // Vacuum guard: the same stop works 10 s after the start.
+    s.run_ms(9_900);
+    s.start(false);
+    assert_eq!(s.flags(mark), [true, false]);
     assert_eq!(s.violations("flood_rate"), 99.0);
 }
 
@@ -558,52 +651,69 @@ async fn a_flood_reaches_an_observer_as_one_record() {
     s.h.instance.helper_request(other, HelperRpc::Start(true));
     s.h.tick();
     assert_eq!(seen(&s), [true]);
-    // Stops and starts while it runs: the first stop counts.
-    s.run_for(1);
+    // Stops and starts while it runs, after the cooldown: the first stop counts.
+    s.run_for(10);
     for request in alternating(false, 101) {
         s.h.instance
             .helper_request(other, HelperRpc::Start(request.new_is_start));
     }
     s.h.tick();
-    // The first stop, a start after the interval, and the last stop: one record, the state at the end.
+    // The first stop; the rest of the tick is a flood: one record, the state at the end.
     assert_eq!(seen(&s), [true, false]);
     assert!(!s.h.instance.helper_runs(other));
 }
 
-/// A stop is never refused and never counted, however soon it comes.
+/// P9-185 (PN 5.0.4): 10 s between two starts or stops the client asks for. One within it is refused with
+/// the state as it is and our text; it is no violation, as the client has no cooldown of its own. One at
+/// 10 s goes through.
 #[tokio::test]
-async fn an_honest_stop_always_works() {
+async fn a_start_or_stop_within_ten_seconds_is_refused_and_one_after_goes_through() {
     let mut s = ready().await;
-    // A start and its stop arrive in one tick.
     let mark = s.mark();
-    s.helper_rpcs(&alternating(true, 2), None);
+    s.start(true);
+    assert_eq!(
+        text(&s.results().await[0]),
+        (true, Mode::FreeMode, String::new())
+    );
+    // A stop 9.999 s after the start: the helper runs on, and the client reads why.
+    s.run_ms(9_999);
+    s.start(false);
     let r = s.results().await;
     assert_eq!(r.len(), 1);
-    assert_eq!(text(&r[0]), (false, Mode::StopMode, String::new()));
-    assert!(!s.h.instance.helper_runs(s.h.viewer));
-    // A double click on start, then a stop, all within the interval.
-    s.run_for(1);
-    s.start(true);
-    s.run_ms(100);
-    s.start(true);
-    let r = s.results().await;
-    assert_eq!(r.len(), 2);
-    assert!(
-        r.iter()
-            .all(|r| text(r) == (true, Mode::FreeMode, String::new()))
+    assert_eq!(text(&r[0]), (true, Mode::FreeMode, COOLDOWN.into()));
+    assert!(s.h.instance.helper_runs(s.h.viewer));
+    // At 10 s it stops.
+    s.run_ms(1);
+    s.start(false);
+    assert_eq!(
+        text(&s.results().await[0]),
+        (false, Mode::StopMode, String::new())
     );
-    s.run_ms(100);
-    s.start(false);
-    s.run_ms(100);
-    s.start(false);
-    let r = s.results().await;
-    assert_eq!(r.len(), 2);
-    assert!(r.iter().all(|r| !text(r).0));
-    assert_eq!(s.flags(mark), [true, false]);
-    assert_eq!(s.violations("flood_rate"), 0.0);
+    assert!(!s.h.instance.helper_runs(s.h.viewer));
+    // A start 9.999 s after the stop is refused; at 10 s it goes through.
+    s.run_ms(9_999);
+    s.start(true);
+    assert_eq!(
+        text(&s.results().await[0]),
+        (false, Mode::StopMode, COOLDOWN.into())
+    );
+    assert!(!s.h.instance.helper_runs(s.h.viewer));
+    s.run_ms(1);
+    s.start(true);
+    assert_eq!(
+        text(&s.results().await[0]),
+        (true, Mode::FreeMode, String::new())
+    );
+    assert_eq!(s.flags(mark), [true, false, true]);
+    assert_eq!(
+        s.violations("flood_rate"),
+        0.0,
+        "a click within the cooldown is honest"
+    );
 }
 
-/// The server's own stop does not hold the next start back, so the player reads why it is refused.
+/// The server's own stop does not start the cooldown again, so the player reads why it is refused: the
+/// start comes 10 s after the client's own start and 8 s after the server's stop.
 #[tokio::test]
 async fn a_start_after_a_forced_stop_reads_its_reason() {
     let mut s = ready().await;
@@ -611,7 +721,9 @@ async fn a_start_after_a_forced_stop_reads_its_reason() {
     s.run_for(1);
     s.player_mut().premiums = Premiums::default();
     s.run_for(1);
+    assert!(!s.h.instance.helper_runs(s.h.viewer), "vacuum guard");
     s.results().await;
+    s.run_for(8);
     s.start(true);
     assert_eq!(text(&s.results().await[0]).2, NO_PREMIUM);
     assert_eq!(s.violations("flood_rate"), 0.0);
@@ -719,17 +831,18 @@ async fn a_helper_on_its_last_free_second_goes_on_at_the_reset() {
     assert!(s.results().await.is_empty(), "no stop was told");
 }
 
+/// Every run lasts 10.7 s (a stop waits for the cooldown), and every pause 10 s.
 #[tokio::test]
 async fn the_parts_of_a_second_count_over_stops() {
     let mut s = ready().await;
     for _ in 0..4 {
         s.start(true);
-        s.run_ms(700);
+        s.run_ms(10_700);
         s.start(false);
         assert!(!s.h.instance.helper_runs(s.h.viewer), "vacuum guard");
-        s.run_ms(700);
+        s.run_ms(10_000);
     }
-    assert_eq!(s.player().helper.used_today_s, 2, "4 x 0.7 s");
+    assert_eq!(s.player().helper.used_today_s, 42, "4 x 10.7 s");
 }
 
 /// A refused start changes nothing, so the interval does not hold the next one back: the answers are
@@ -807,11 +920,147 @@ async fn a_status_tells_the_state_at_the_end_of_its_tick() {
     // `FreeMode` is 0, and the engine does not send a zero parameter.
     let started = tick(&mut s, [HelperRpc::Status, HelperRpc::Start(true)]);
     assert_eq!(started, [None]);
+    // The stop waits for the official cooldown; 10 s change nothing the client is shown.
+    s.run_for(10);
     let stopped = tick(&mut s, [HelperRpc::Status, HelperRpc::Start(false)]);
     assert_eq!(stopped, [Some(Mode::StopMode)]);
     // A refusal for want of time tells the minutes too: still one status.
     s.player_mut().helper.spend(u32::MAX);
-    s.run_for(1);
+    s.run_for(10);
     let refused = tick(&mut s, [HelperRpc::Status, HelperRpc::Start(true)]);
     assert_eq!(refused, [Some(Mode::StopMode)]);
+}
+
+/// Phase 8 Task 20: the player may be away from the machine while the assistant plays, so a GM's captcha waits
+/// until it is off.
+#[tokio::test]
+async fn no_captcha_starts_while_the_assistant_runs() {
+    use ro_game::gm::{GmCommand, GmError, GmRefusal, execute};
+    let mut s = ready().await;
+    let ask = |s: &Services| {
+        let ctx = s.h.gm_context();
+        let command = GmCommand::Captcha {
+            character: s.h.character,
+            kind: ro_protocol::enums::ECaptchaType::MacroReporting,
+        };
+        tokio::spawn(async move { execute(&ctx, command).await })
+    };
+    s.start(true);
+    assert!(s.h.instance.helper_runs(s.h.viewer), "vacuum guard");
+    let task = ask(&s);
+    let refused = s.h.run_until(task).await;
+    assert!(
+        matches!(refused, Err(GmError::Refused(GmRefusal::AssistantRuns))),
+        "{refused:?}"
+    );
+    s.run_for(10);
+    s.start(false);
+    let task = ask(&s);
+    s.h.run_until(task).await.unwrap();
+}
+
+/// The answer when a hit on a PvP map left less than half the health (our text, P9-185).
+const LOW_HEALTH: &str = "ROWA stopped: health below 50% on a PvP map.";
+
+/// The viewer at full health and out of its spawn protection; the least health that is not below half.
+fn at_full_health(s: &mut Services) -> i32 {
+    let player = s.player_mut();
+    player.abnormal_type = AbnormalType::Normal;
+    player.unit.health = player.unit.max_health;
+    let max = player.unit.max_health;
+    assert!(max > 2, "vacuum guard: {max}");
+    (max + 1) / 2
+}
+
+/// A hit of `from` on the viewer that takes `amount` health, between ticks; the tick after it tells
+/// the client.
+fn hit(s: &mut Services, from: PlayerId, amount: i32) {
+    let to = UnitRef::Player(s.h.viewer);
+    s.h.instance.apply(&mut vec![Effect::Damage {
+        from: UnitRef::Player(from),
+        to,
+        amount,
+        kind: DamageKind::Basic,
+        magic: None,
+    }]);
+    s.h.tick();
+}
+
+/// P9-185 (PN 11.0.0): on a PvP map (the test Dorion lets the nations fight) a hit that leaves less than
+/// half the health stops the assistant with s2c 0x83, start false and our text; exactly half does not.
+#[tokio::test]
+async fn assistant_stops_below_half_health_on_a_pvp_map() {
+    let mut s = ready().await;
+    let half = at_full_health(&mut s);
+    let max = s.player().unit.max_health;
+    let (other, _) = s.h.subject(VIEWER + glam::Vec3::X * 200.0);
+    s.start(true);
+    s.results().await;
+    let mark = s.mark();
+    hit(&mut s, other, max - half);
+    assert_eq!(s.player().unit.health, half, "exactly half is left");
+    assert!(s.h.instance.helper_runs(s.h.viewer));
+    assert!(s.results().await.is_empty());
+    hit(&mut s, other, 1);
+    assert_eq!(s.player().unit.health, half - 1);
+    assert!(!s.h.instance.helper_runs(s.h.viewer));
+    let r = s.results().await;
+    assert_eq!(r.len(), 1);
+    assert_eq!(text(&r[0]), (false, Mode::StopMode, LOW_HEALTH.into()));
+    assert_eq!(s.flags(mark), [false]);
+    // The server's stop does not hold the next start back beyond the client's own cooldown.
+    s.run_for(10);
+    s.start(true);
+    assert_eq!(
+        text(&s.results().await[0]),
+        (true, Mode::FreeMode, String::new())
+    );
+}
+
+/// Off a PvP map the same hits change nothing: the assistant runs on down to the last point of health.
+#[tokio::test]
+async fn below_half_health_off_a_pvp_map_the_assistant_runs_on() {
+    let peaceful = ZoneDefinition {
+        is_attack_other_nation: false,
+        is_attack_same_nation: false,
+        ..crate::common::dorion()
+    };
+    let mut s = serve_in(peaceful, None, true, None, FREE_MINUTES).await;
+    let own = premium(&s, FARM);
+    s.player_mut().premiums = own;
+    let half = at_full_health(&mut s);
+    let max = s.player().unit.max_health;
+    let (other, _) = s.h.subject(VIEWER + glam::Vec3::X * 200.0);
+    s.start(true);
+    s.results().await;
+    assert!(s.h.instance.helper_runs(s.h.viewer), "vacuum guard");
+    hit(&mut s, other, max - half);
+    hit(&mut s, other, half - 1);
+    assert_eq!(s.player().unit.health, 1);
+    assert!(s.h.instance.helper_runs(s.h.viewer));
+    assert!(s.results().await.is_empty());
+}
+
+/// P9-185 (PN 5.0.4): no crafting while the assistant runs. The refusal carries the busy code 1
+/// (`guessed`); the same craft goes through once the assistant is off.
+#[tokio::test]
+async fn no_craft_while_the_assistant_runs() {
+    use crate::craft::{craft, ready as crafting, results};
+    use crate::profession_rows::{BLADE, PLAIN};
+    let mut s = crafting().await;
+    let own = premium(&s, FARM);
+    s.player_mut().premiums = own;
+    s.start(true);
+    assert!(s.h.instance.helper_runs(s.h.viewer), "vacuum guard");
+    let mark = s.mark();
+    s.social_rpc(&craft(PLAIN));
+    assert_eq!(results(&s, mark), [(1, vec![])]);
+    s.no_item_job();
+    s.run_for(10);
+    s.start(false);
+    assert!(!s.h.instance.helper_runs(s.h.viewer));
+    let mark = s.mark();
+    s.social_rpc(&craft(PLAIN));
+    s.answer(Ok(()));
+    assert_eq!(results(&s, mark), [(0, vec![BLADE.0])]);
 }

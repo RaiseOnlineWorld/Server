@@ -286,7 +286,7 @@ impl Harness {
                     }
                 }
                 OutboundDatagram::Close { link } => self.closed.push(link),
-                OutboundDatagram::ShortTimeout { .. } => {}
+                OutboundDatagram::ShortTimeout { .. } | OutboundDatagram::LatencyMark { .. } => {}
             }
         }
     }
@@ -296,6 +296,7 @@ impl Harness {
         self.input(InstanceInput::Udp {
             character: self.character,
             link: LINK,
+            client_id: CLIENT_ID,
             datagram: Bytes::from(datagram),
         });
     }

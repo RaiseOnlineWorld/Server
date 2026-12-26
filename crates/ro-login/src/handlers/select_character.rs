@@ -25,24 +25,25 @@ use ro_protocol::facts;
 use ro_protocol::http::{Endpoint, HttpBody, SelectCharacterResponse};
 use ro_util::{AccountId, CharacterId};
 
-use super::{authenticate, request_body, success};
+use super::{Peer, authenticate, peer_ip, request_body, success};
 use crate::error::Refusal;
 use crate::gateway::{GatewayError, ZoneTicket};
 use crate::jwt::CharacterTicketClaims;
-use crate::state::LoginState;
+use crate::state::{Inner, LoginState};
 
 pub(crate) async fn handle(
     State(state): State<LoginState>,
     headers: HeaderMap,
+    peer: Peer,
     body: Result<Bytes, BytesRejection>,
 ) -> Response {
     let inner = state.inner();
-    let request = match request_body(Endpoint::SelectCharacter, body) {
+    let request = match request_body(inner, Endpoint::SelectCharacter, body) {
         Ok(Some(HttpBody::SelectCharacterRequest(request))) => request,
         Ok(_) => return Refusal::BAD_REQUEST.into_response(),
         Err(refusal) => return refusal.into_response(),
     };
-    let auth = match authenticate(inner, &headers).await {
+    let auth = match authenticate(inner, &headers, peer_ip(&peer)).await {
         Ok(auth) => auth,
         Err(refusal) => return refusal.into_response(),
     };
@@ -72,7 +73,7 @@ pub(crate) async fn handle(
         .await
     {
         Ok(zone) => zone,
-        Err(error) => return refused(auth.account, character, &error).into_response(),
+        Err(error) => return refused(inner, auth.account, character, &error).into_response(),
     };
     let content = inner.content.snapshot();
     match select_character_response(&content, character, &zone) {
@@ -91,7 +92,12 @@ pub(crate) async fn handle(
 }
 
 /// The refusal of a selection World did not admit.
-fn refused(account: AccountId, character: CharacterId, error: &GatewayError) -> Refusal {
+fn refused(
+    inner: &Inner,
+    account: AccountId,
+    character: CharacterId,
+    error: &GatewayError,
+) -> Refusal {
     let (account_id, character_id) = (account.0, character.0);
     match error {
         GatewayError::SessionRejected => {
@@ -117,11 +123,14 @@ fn refused(account: AccountId, character: CharacterId, error: &GatewayError) -> 
             Refusal::ZONE_FULL
         }
         GatewayError::Unavailable => {
-            tracing::error!(
-                account_id,
-                character_id,
-                "selection refused: world unavailable"
-            );
+            if let Some(repeats) = inner.refusal_line("select_unavailable") {
+                tracing::error!(
+                    account_id,
+                    character_id,
+                    repeats,
+                    "selection refused: world unavailable"
+                );
+            }
             Refusal::SERVER_ERROR
         }
     }
