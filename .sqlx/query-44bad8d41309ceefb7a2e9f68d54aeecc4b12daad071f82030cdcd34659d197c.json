@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"same!\" FROM game.item_instance a\n           JOIN game.item_instance b\n             ON b.item_id = a.item_id AND b.item_flag = a.item_flag\n            AND b.is_test_shop_item = a.is_test_shop_item\n            AND b.expires_at IS NOT DISTINCT FROM a.expires_at\n            AND (a.is_rune1_slot_empty, a.is_rune1_slot_open, a.rune1_type, a.rune1_value,\n                  a.rune1_limited_slot, a.rune1_flag, a.rune1_expires_at, a.is_rune2_slot_empty,\n                  a.is_rune2_slot_open, a.rune2_type, a.rune2_value, a.rune2_limited_slot,\n                  a.rune2_flag, a.rune2_expires_at, a.is_rune3_slot_empty, a.is_rune3_slot_open,\n                  a.rune3_type, a.rune3_value, a.rune3_limited_slot, a.rune3_flag,\n                  a.rune3_expires_at, a.is_rune4_slot_empty, a.is_rune4_slot_open, a.rune4_type,\n                  a.rune4_value, a.rune4_limited_slot, a.rune4_flag, a.rune4_expires_at)\n                IS NOT DISTINCT FROM\n                (b.is_rune1_slot_empty, b.is_rune1_slot_open, b.rune1_type, b.rune1_value,\n                  b.rune1_limited_slot, b.rune1_flag, b.rune1_expires_at, b.is_rune2_slot_empty,\n                  b.is_rune2_slot_open, b.rune2_type, b.rune2_value, b.rune2_limited_slot,\n                  b.rune2_flag, b.rune2_expires_at, b.is_rune3_slot_empty, b.is_rune3_slot_open,\n                  b.rune3_type, b.rune3_value, b.rune3_limited_slot, b.rune3_flag,\n                  b.rune3_expires_at, b.is_rune4_slot_empty, b.is_rune4_slot_open, b.rune4_type,\n                  b.rune4_value, b.rune4_limited_slot, b.rune4_flag, b.rune4_expires_at)\n           WHERE a.item_serial = $1 AND b.item_serial = $2 AND a.amount = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "same!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "44bad8d41309ceefb7a2e9f68d54aeecc4b12daad071f82030cdcd34659d197c"
+}

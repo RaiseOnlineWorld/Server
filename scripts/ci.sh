@@ -583,7 +583,7 @@ plan_affected() {
         [ -n "$path" ] || continue
         any=1; add=""; wide=""; all=0; note=""
         case "$path" in
-            tools/gathering-stats/* | tools/capture-content/*) wide="codegen" ;; # Python generators (audit C-4)
+            tools/gathering-stats/* | tools/capture-content/* | tools/monster-calibration/*) wide="codegen" ;; # Python generators (audit C-4, K400)
             crates/*/* | tools/*/*)
                 dir="$(printf '%s' "$path" | cut -d/ -f1-2)"
                 name="$(printf '%s\n' "$graph" | awk -v d="$dir" '$2 == d { print $1 }')"
@@ -702,6 +702,9 @@ codegen_checks() {
     run_step "gathering-stats check" "$py" tools/gathering-stats/generate.py --check
     run_step "capture-content tests" "$py" -m unittest discover -s tools/capture-content
     run_step "capture-content check" "$py" tools/capture-content/generate.py --check
+    # K400: the monster calibration's tests, and that its tracked outputs are what a run would write.
+    run_step "monster-calibration tests" "$py" -m unittest discover -s tools/monster-calibration
+    run_step "monster-calibration check" "$py" tools/monster-calibration/calibrate.py --check
 }
 
 # The goldens of the recordings of client build 2026-12-04 (K272 (2), docs/tools/switch-build.md section 5): the

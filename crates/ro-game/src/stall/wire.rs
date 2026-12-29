@@ -4,7 +4,6 @@
 use ro_db::market::ListingId;
 use ro_protocol::enums::{
     EAuctionHouseErrorCode, ELogWindowTypeGroup, ENativeSystemMessageType, EPlayerStateMessageType,
-    ReplicationType,
 };
 use ro_protocol::rpcs::merchant_proxy_c as hired;
 use ro_protocol::rpcs::merchant_proxy_lite_c as lite;
@@ -286,15 +285,6 @@ impl Player {
             system_message_type: u8::from(ENativeSystemMessageType::Status),
             reset_pvp: false,
             log_window_type_group: u8::from(ELogWindowTypeGroup::None),
-        }
-    }
-
-    /// s2c 0x84/0x06: whether this player runs a stall.
-    pub fn merchant_state_update(&self) -> tcp::ActorMerchantStateUpdate {
-        tcp::ActorMerchantStateUpdate {
-            actor_id: self.actor_id.get(),
-            replication_type: ReplicationType::PlayerRep,
-            merchant_state: self.activity.merchant,
         }
     }
 }

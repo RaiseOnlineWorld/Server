@@ -2,7 +2,8 @@
 //! migrations 0110 and 0171), the monsters of every served zone (Task 6, K219 (1); content 0111, module
 //! `monsters`), Narun Tower (Task 5c; content 0280, module `narun_tower`), the packages 0 to 2 of Task 5b
 //! (content 0300 to 0304, module `maps`: the landing rule, Narungard, Arden Valley, Exile Island, Sevenfold) and
-//! the closed dungeons, arenas and provisional zones (Task 5b; content 0310 to 0319, module `closed_zones`), on
+//! the closed dungeons, arenas and provisional zones (Task 5b; content 0310 to 0319, module `closed_zones`), the K400
+//! calibration of the monsters every served zone spawns (module `calibration`), on
 //! the real snapshot of client build 2026-12-17, which the server serves since the switch (K248), with the spawn
 //! seed: default level and rules, ground (`data/zones/2026-12-17`), spawns, placed NPCs, gates, and a landing on
 //! the ground at every town point. Since content 0171 the nation zones load the renewed levels
@@ -15,6 +16,8 @@
     reason = "test code"
 )]
 
+#[path = "phase5_zones/calibration.rs"]
+mod calibration;
 #[path = "phase5_zones/closed_zones.rs"]
 mod closed_zones;
 #[path = "phase5_zones/maps.rs"]
@@ -37,7 +40,7 @@ use ro_import::{ImportOptions, run_import};
 use ro_util::{ClientBuild, Gold, ZoneId};
 use sqlx::AssertSqlSafe;
 
-const BUILD: &str = "2026-12-17";
+const BUILD: &str = "2026-12-23";
 const HADDAR: ZoneId = ZoneId(3000);
 const HAGARD: ZoneId = ZoneId(4000);
 /// The levels the zones load (content 0171).
@@ -51,7 +54,7 @@ const HADDAR_OLD_LEVEL: &str = "/Game/Maps/HaddarLighlands/L_HaddarLighlands";
 const HAGARD_OLD_LEVEL: &str = "/Game/Maps/HagardCastle/L_HagardCastle";
 
 /// The tables of the loader these tests read, the quests, and those the spawn seed needs.
-const MAPPINGS: [&str; 30] = [
+const MAPPINGS: [&str; 34] = [
     "premium_type",
     "premium_exp",
     "level_exp",
@@ -85,6 +88,12 @@ const MAPPINGS: [&str; 30] = [
     "quest_bring_task_slot",
     "quest_registration",
     "event_calendar",
+    // The display lists `ro-import copy-drops` copies into the drop tables (K400: every spawnable monster drops,
+    // module `calibration`).
+    "monster_drop_info",
+    "monster_drop_pool_item",
+    "exchange_reward_info",
+    "exchange_pool_item",
 ];
 
 fn repository_root() -> PathBuf {
@@ -436,14 +445,16 @@ async fn the_dorion_gates_arrive_in_the_renewed_kingdoms() {
     let (_db, c) = content().await;
     for (guid, nation, zone, level, town) in [
         (
-            "DE68BC06-40C742F3-5E549FAF-1FFC2776",
+            // GateActor_Child5_1; build 2026-12-23 gave the four Dorion gates new GateGUIDs (DE68BC06-... before)
+            "7C6008E0-414266AE-58FF2B89-E8DBA077",
             Nation::Karus,
             ZoneId(2000),
             LUNASKAR_LEVEL,
             "LunaskarTown",
         ),
         (
-            "92F5E533-4C1DD0FF-AF3C7B93-7D33277B",
+            // GateActor_Child4 (92F5E533-... before build 2026-12-23)
+            "99739987-4D73B558-6CDD359D-184118BE",
             Nation::Elmorad,
             ZoneId(1000),
             PROTEAN_LEVEL,

@@ -10,7 +10,7 @@ Mapping: [`../mapping/map_fishing_area.toml`](../mapping/map_fishing_area.toml).
 | Table status | guessed |
 | Approval | approved 2026-12-07 (K70; `_approvals.md`) |
 | Extractor | `level_actor` (part = fishing_area); contract: [profession-sources.md](../profession-sources.md) |
-| Rows | 148 -> 148 |
+| Rows | 148 -> 148 (build 2026-12-04, `group_14i`); 197 -> 197 in 12 levels (build 2026-12-23, 17.0.1, `fishing_17_0_1`, P9-471) |
 
 ## 1. Sources
 
@@ -78,6 +78,7 @@ None.
 | # | Decision | Reason | Source |
 |---|---|---|---|
 | 1 | Area shape as root transform + spline points (map_fishing_area_spline_point) | the server needs it to check that a player stands in the area | design |
+| 2 | The area is the mesh `FishAreaSplineBox` (a box of half extent 50) swept along the spline and placed by the root transform (`ro_content::swept_area::SweptArea`); a player takes a slot when its middle is inside or at most 50 cm out (`BODY_MARGIN_CM`, guessed: the body overlaps first). No migration: every placed area comes from the level export through this import (`docs/phase-9/p9-area-placements.csv` is the same data) | P9-087, G-P4-110 | `docs/phase-9/re-p9-078-087-fish-area-bounds.md`, `docs/phase-9/re-p9-078-087-008-area-placements.md` |
 
 ## 5. Open questions
 

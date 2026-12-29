@@ -56,6 +56,7 @@ impl UdpSession {
             DuelCall::Asked(p) => self.write_controller_call(&p, zone),
             DuelCall::Window(p) => self.write_controller_call(&p, zone),
             DuelCall::State(p) => self.write_controller_call(&p, zone),
+            DuelCall::PartnerStake(p) => self.write_controller_call(&p, zone),
             DuelCall::WindowClosed => {
                 self.write_controller_call(&pc::ClinetCommandModeCancelParams {}, zone)
             }

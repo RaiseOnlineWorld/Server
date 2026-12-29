@@ -125,11 +125,13 @@ enum Refusal {
 /// leads into a closed zone.
 const REFUSED: [(&str, &str, &str, Nation, Refusal); 0] = [];
 
-/// The zones whose default level holds a gate: eight open zones with `GateActor_*` actors, Narun Tower with its
-/// 20 floor gates only (`AbysActor_C`, content 0280), and three closed zones (-4, 2500, 7500: their gates lead
-/// out).
-const GATED_ZONES: [i32; 12] = [
-    -4, 1000, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 7500, 19_000,
+/// The zones whose default level holds a gate: eight open zones with `GateActor_*` actors (Death Valley also with
+/// two floor gates of 17.0.1, content 0914, P9-539), Narun Tower with its 20 floor gates only (`AbysActor_C`,
+/// content 0280), and two closed zones (2500, 7500: their gates lead out). Zone -4 has no level since K399 (1)
+/// (content 0921: the castle war's level is an event level of 5000). Blood Valley's two floor gates wait for the Five
+/// Clan event (K397 (7)).
+const GATED_ZONES: [i32; 11] = [
+    1000, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 7500, 19_000,
 ];
 
 fn repository_root() -> PathBuf {
@@ -397,10 +399,11 @@ async fn every_gate_leads_to_an_open_zone_or_is_refused() {
     let mut led = 0;
     let mut refused = Vec::new();
     for &zone in &zones {
-        let Some(level) = c.zones.default_level(ZoneId(zone)) else {
-            continue;
-        };
-        for gate in c.gates.gates_of_level(&level.level_path) {
+        // The default level, and the event levels a room loads (K399 (1): the castle war's level of zone 5000).
+        let levels = c.zones.levels(ZoneId(zone)).filter(|level| {
+            level.is_default || level.level_selection == ro_content::LevelSelection::Event
+        });
+        for gate in levels.flat_map(|level| c.gates.gates_of_level(&level.level_path)) {
             gates += 1;
             gated.insert(zone);
             let nations = if gate.nation == Nation::All {
@@ -418,13 +421,16 @@ async fn every_gate_leads_to_an_open_zone_or_is_refused() {
                         Arrival::Floor { .. } => to_floor += 1,
                     }
                     let arrival = c.gates.arrival_points(&c.zones, id, nation);
-                    let why = if c.zones.is_entry_closed(to) {
+                    // A closed entry stops only a way into another zone: the gate's own zone is the one the
+                    // player is in (`ro-game` `teleport::gate`, check 2).
+                    let same_zone = to.0 == zone;
+                    let why = if !same_zone && c.zones.is_entry_closed(to) {
                         Refusal::Closed
                     } else if arrival.is_empty() {
                         Refusal::NoLanding
                     } else {
                         assert!(
-                            open.contains(&to.0),
+                            same_zone || open.contains(&to.0),
                             "{} {} -> {} ({nation:?}): zone {} is neither open nor closed",
                             gate.level_path,
                             gate.actor_name,
@@ -447,9 +453,257 @@ async fn every_gate_leads_to_an_open_zone_or_is_refused() {
     }
     assert_eq!(refused, REFUSED);
     assert_eq!(gated, BTreeSet::from(GATED_ZONES));
-    // vacuum guard: 39 gate actors and 20 floor gates; 109 destinations per nation of the gate actors, 78 of the
-    // floor gates (two of them to Dorion's landing)
-    assert_eq!(gates, 59);
-    assert_eq!((to_zone, in_level, to_floor), (68, 43, 76));
-    assert_eq!(led, 187);
+    // vacuum guard: 39 gate actors and 22 floor gates (Narun Tower's 20, content 0280; Death Valley's two, content
+    // 0914); 109 destinations per nation of the gate actors, 80 of the floor gates (two of them to Dorion's landing;
+    // Death Valley's 4 to points of its own level)
+    assert_eq!(gates, 61);
+    assert_eq!((to_zone, in_level, to_floor), (68, 43, 80));
+    assert_eq!(led, 191);
+}
+
+/// P9-539 (K387, K397 (7)): the floor gates (`AbysActor_C`) to which client 17.0.1 gives a `GateGUID` for the first
+/// time and that content 0914 seeds from the level export v9 of build 2026-12-23: Death Valley's two (Blood Valley's two
+/// wait for the Five Clan event). (level, actor, GUID, location of its root, the start points of its menu in order).
+type FloorGateRow = (
+    &'static str,
+    &'static str,
+    &'static str,
+    [f32; 3],
+    &'static [&'static str],
+);
+const FLOOR_GATES_OF_17_0_1: [FloorGateRow; 2] = [
+    (
+        DEATH_VALLEY,
+        "Gate3_0",
+        "9CFA2518-48C23EE2-B75B0A9D-F4CD7B8E",
+        [99_790.0, 46_740.0, -14_801.539],
+        &["TarronCamp_0"],
+    ),
+    (
+        DEATH_VALLEY,
+        "Gate3_1",
+        "BA399ABD-46FEB891-CA40D9B4-66DB772E",
+        [107_840.0, 126_350.0, -14_721.539],
+        &["TarronCamp_1"],
+    ),
+];
+
+/// P9-539: each floor gate of 17.0.1 is found by the GUID a 17.0.1 client sends, at its place, for every nation, with
+/// the class's click distance, and leads to the start points of its menu in its own zone, free; Death Valley does not
+/// become a level of floors (K397 (7)), Narun Tower stays one.
+#[tokio::test]
+async fn the_floor_gates_17_0_1_named_resolve_on_the_served_build() {
+    let (_db, c) = content().await;
+    let mut destinations = 0;
+    for (level, actor, guid, at, menu) in FLOOR_GATES_OF_17_0_1 {
+        let gate = c
+            .gates
+            .gate(level, guid)
+            .unwrap_or_else(|| panic!("{level} {actor}: GUID {guid} does not resolve"));
+        assert_eq!(gate.actor_name, actor, "{level} {guid}");
+        assert_eq!(
+            gate.position_cm.to_array().map(f32::to_bits),
+            at.map(f32::to_bits),
+            "{actor}"
+        );
+        assert_eq!(gate.nation, Nation::All, "{actor}");
+        assert_eq!(
+            gate.click_distance_cm.to_bits(),
+            2000.0_f32.to_bits(),
+            "{actor}"
+        );
+        let own_zone = c.zones.zones_of_level(level).next().unwrap();
+        let names: Vec<&str> = gate
+            .destinations
+            .iter()
+            .map(|&id| {
+                let destination = c.gates.destination(id).unwrap();
+                assert_eq!(destination.zone, own_zone, "{actor}");
+                assert_eq!(destination.cost, ro_util::Gold(0), "{actor}");
+                let Arrival::Floor {
+                    level_path,
+                    actor_name,
+                } = &destination.arrival
+                else {
+                    panic!("{actor}: {destination:?}");
+                };
+                assert_eq!(
+                    (level_path.as_str(), actor_name),
+                    (level, &destination.name)
+                );
+                for nation in [Nation::Karus, Nation::Elmorad] {
+                    assert_eq!(
+                        c.gates.arrival_points(&c.zones, id, nation).len(),
+                        1,
+                        "{actor} -> {} ({nation:?})",
+                        destination.name
+                    );
+                }
+                destinations += 1;
+                destination.name.as_str()
+            })
+            .collect();
+        assert_eq!(names, menu, "{actor}");
+    }
+    assert!(
+        !c.gates.has_floors(DEATH_VALLEY),
+        "no floor rules in Death Valley"
+    );
+    assert!(c.gates.has_floors("/Game/Maps/NarunTower/L_NarunTower"));
+    assert!(
+        c.gates
+            .gate(
+                "/Game/Maps/BloodValley/L_BloodValley",
+                "42F47A26-4C9264AC-DB0BB7BB-804012F5"
+            )
+            .is_none(),
+        "Blood Valley's gates wait for the Five Clan event"
+    );
+    // Vacuum guard (R-TEST-3): one menu entry each.
+    assert_eq!(destinations, 2);
+}
+
+/// The 20 gates whose `GateGUID` client 17.0.1 changed (`docs/research/web/2026-12-23-patch-17.0.1-check.md`, row
+/// "Gate GUIDs"; P9-401): 4 of Dorion, 2 of Death Valley, 6 of the remade Protean and Lunaskar levels each (the
+/// Lunaskar ones also moved under `REMAKE/`), 1 each of the remade Haddar and Hagard levels. (level, actor, GUID
+/// of the 2026-12-23 level export).
+const GUIDS_OF_17_0_1: [(&str, &str, &str); 20] = [
+    (
+        "/Game/Maps/DeathValley/L_IsleOfConquest_Revize",
+        "GateActor_Child2",
+        "E2EEB0B3-4C50E87F-2659BA8C-1316BDA1",
+    ),
+    (
+        "/Game/Maps/DeathValley/L_IsleOfConquest_Revize",
+        "GateActor_Child3",
+        "39C151DD-4FCA01E9-31B4ED91-C3640D3F",
+    ),
+    (
+        "/Game/Maps/Dorion/L_Dorion",
+        "GateActor_Child2_2",
+        "96D4E6F9-412EC46D-05D4C5AC-E36CB80C",
+    ),
+    (
+        "/Game/Maps/Dorion/L_Dorion",
+        "GateActor_Child3_2",
+        "6953E109-48C11DB5-E9CB829A-F3955255",
+    ),
+    (
+        "/Game/Maps/Dorion/L_Dorion",
+        "GateActor_Child4",
+        "99739987-4D73B558-6CDD359D-184118BE",
+    ),
+    (
+        "/Game/Maps/Dorion/L_Dorion",
+        "GateActor_Child5_1",
+        "7C6008E0-414266AE-58FF2B89-E8DBA077",
+    ),
+    (
+        "/Game/Maps/REMAKE/HaddarHagard/L_HaddarLighlandsNew",
+        "GateActor_Child4_UAID_3CFDFEBAFF63A91E03_1552196255",
+        "DE55510E-4765A7D3-52F5C681-E5DD6FEA",
+    ),
+    (
+        "/Game/Maps/REMAKE/HaddarHagard/L_HagardCastleNew",
+        "GateActor_Child4_2",
+        "3FFD68ED-44EEFFE2-C579B78D-88335F76",
+    ),
+    (
+        "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew",
+        "GateActor_Child3_2",
+        "7D24B4A2-40AB2EBF-540A4795-F6153243",
+    ),
+    (
+        "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew",
+        "GateActor_Child4_0",
+        "07320157-456F49BE-94852690-BD12EB88",
+    ),
+    (
+        "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew",
+        "GateActor_Child5_8",
+        "E081BB8C-48A9B99E-1AEA7DA1-AE815357",
+    ),
+    (
+        "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew",
+        "GateActor_Child6_0",
+        "17D66A41-409240BF-E85A35B6-6FF699D4",
+    ),
+    (
+        "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew",
+        "GateActor_Child7_0",
+        "EF0ED157-4F9F3E3D-12520191-9928E975",
+    ),
+    (
+        "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew",
+        "GateActor_Child8_17",
+        "7038E4A7-42D38686-3B10769E-FF758D5B",
+    ),
+    (
+        "/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew",
+        "GateActor_Child2_C_1",
+        "F2FED080-41655632-FB08B393-A38C4B90",
+    ),
+    (
+        "/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew",
+        "GateActor_Child2_C_11",
+        "D21E186A-47DA7B88-96DFA0B8-544405CC",
+    ),
+    (
+        "/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew",
+        "GateActor_Child2_C_3",
+        "E410FF33-4B07E4C4-C38088B3-4710E5F0",
+    ),
+    (
+        "/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew",
+        "GateActor_Child2_C_5",
+        "8518F0B2-444D5F7D-F1DB06A6-6D9DDB09",
+    ),
+    (
+        "/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew",
+        "GateActor_Child2_C_7",
+        "949F39CE-47A7EEBA-2B1FC8B0-F46FD0E6",
+    ),
+    (
+        "/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew",
+        "GateActor_Child2_C_9",
+        "0FBD5BEE-45876CAF-6A1C1582-F5BAE65E",
+    ),
+];
+
+/// P9-401: each gate whose GUID 17.0.1 changed is found by the GUID a 17.0.1 client sends, in its level, with
+/// at least one destination; the GUIDs of build 2026-12-04 are gone from the served content.
+#[tokio::test]
+async fn the_gate_guids_17_0_1_changed_resolve_on_the_served_build() {
+    let (_db, c) = content().await;
+    let mut resolved = 0;
+    for (level, actor, guid) in GUIDS_OF_17_0_1 {
+        let gate = c
+            .gates
+            .gate(level, guid)
+            .unwrap_or_else(|| panic!("{level} {actor}: GUID {guid} does not resolve"));
+        assert_eq!(gate.actor_name, actor, "{level} {guid}");
+        assert!(
+            !gate.destinations.is_empty(),
+            "{level} {actor}: no destination"
+        );
+        resolved += 1;
+    }
+    // Two GUIDs of 2026-12-04 (Dorion's GateActor_Child4 and Death Valley's GateActor_Child2) answer nothing now.
+    for (level, guid) in [
+        (
+            "/Game/Maps/Dorion/L_Dorion",
+            "92F5E533-4C1DD0FF-AF3C7B93-7D33277B",
+        ),
+        (
+            "/Game/Maps/DeathValley/L_IsleOfConquest_Revize",
+            "21358AC8-4B5C5C80-1AF6D29B-F93D23CD",
+        ),
+    ] {
+        assert!(
+            c.gates.gate(level, guid).is_none(),
+            "{level}: old GUID {guid}"
+        );
+    }
+    // Vacuum guard (R-TEST-3).
+    assert_eq!(resolved, 20);
 }

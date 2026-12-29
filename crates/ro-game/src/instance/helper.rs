@@ -61,9 +61,31 @@ impl Instance {
                     self.helper_flood(id);
                 }
             }
-            // The official body sends it to the leader's party; there is none yet (Phase 6).
-            HelperRpc::PartyTarget => {}
+            HelperRpc::PartyTarget { net_guid } => self.helper_party_target(id, net_guid),
             HelperRpc::UseItem(slot) => self.use_helper_item(id, slot),
+            HelperRpc::TownForce => self.helper_town_force(id),
+        }
+    }
+
+    /// `TownForce` of the client's assistant (K385 section F): the town return of c2s 0x05/0x01, through the
+    /// same dispatch (`inbound::dispatch_tcp` with `InboundTcp::TownReturn`): the dead player's drop, the
+    /// freeze, the punishment, the health and the re-use and damage windows refuse it as they refuse the town
+    /// button, so it gives nothing the button does not (controller ruling of 2026-12-27, `guessed`).
+    fn helper_town_force(&mut self, id: PlayerId) {
+        let now = self.tick_at;
+        let mut out = Vec::new();
+        if let Some(placed) = self.players.get(id) {
+            super::inbound::dispatch_tcp(
+                self,
+                id,
+                placed,
+                super::inbound::InboundTcp::TownReturn,
+                now,
+                &mut out,
+            );
+        }
+        for effect in out {
+            self.apply_effect(effect);
         }
     }
 

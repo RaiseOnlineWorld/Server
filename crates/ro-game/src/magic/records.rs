@@ -16,7 +16,13 @@
 //! - **s2c 0x08/0x03 `party_member_status_update`** and **s2c 0x11 `bp_u8_u32_u8_update`** (Phase 4 Task
 //!   38c): the receiver's status (poison or damage over time) when a damage over time begins and when the last
 //!   of its kind ends, and the skill that ended when its last slot ends.
+//! - **s2c 0x25/0x03 `magic_type3_stun_time_damage_actor`** (Phase 9, G-P3-87): one landing that gives a
+//!   player both a damage over time and a stun of the same skill; the client raises the event of 0x01 and of
+//!   0x02 at once (`docs/phase-4/re-combat.md`, the client's stun; never captured, guessed).
 //! - **s2c 0x81 `magic_trigger_update_charge`**: a trigger's charge count (never captured).
+//! - **s2c 0x81 `magic_trigger_update_base`** (Phase 9, G-P3-85): a trigger's charges are back to none;
+//!   the client calls `OnUpdateMagicTrigger(TriggerBaseNum, 0)` (`docs/phase-8/re-combat-records.md` RE8-12;
+//!   never captured, guessed).
 //! - **s2c 0x21 `magic_attack_arrow_apply`** (Task 25b): the release of an arrow skill to the caster
 //!   and its observers, one per cast (`official-session-mining.md` §13: 42 of 42), with the aimed
 //!   target; the client spawns the projectile from it (`blk3` R3-06, handler `0x145640510`).
@@ -31,8 +37,9 @@ use ro_protocol::enums::{
 };
 use ro_protocol::tcp::{
     ActorSkillEffect, BpU8U32U8Update, MagicAttackArrowApply, MagicAttackResult,
-    MagicTriggerUpdateCharge, MagicType3StunActor, MagicType3TimeDamageSelf,
-    PartyMemberStatusUpdate, SkillCastPhaseBroadcast, SkillLockRemovedBroadcast,
+    MagicTriggerUpdateBase, MagicTriggerUpdateCharge, MagicType3StunActor,
+    MagicType3StunTimeDamageActor, MagicType3TimeDamageSelf, PartyMemberStatusUpdate,
+    SkillCastPhaseBroadcast, SkillLockRemovedBroadcast,
 };
 use ro_protocol::{TcpMessage, facts};
 
@@ -144,6 +151,17 @@ pub fn stunned(actor: (ActorId, ReplicationType), magic: MagicId) -> TcpMessage 
     })
 }
 
+/// s2c 0x25/0x03 `magic_type3_stun_time_damage_actor`: one landing of `magic` gave the player `actor` a damage
+/// over time and a stun. The client raises `MagicType3DamageEvent(SkillID, Stun = true, TimeDamage = true)`:
+/// what 0x25/0x01 and 0x25/0x02 do one after the other (`docs/phase-4/re-combat.md`, the client's stun).
+pub fn stunned_over_time(actor: (ActorId, ReplicationType), magic: MagicId) -> TcpMessage {
+    TcpMessage::MagicType3StunTimeDamageActor(MagicType3StunTimeDamageActor {
+        actor_id: actor.0.get(),
+        actor_realm: actor.1,
+        skill_id: magic.0,
+    })
+}
+
 /// s2c 0x11 `bp_u8_u32_u8_update` of the end of the over-time damage `magic` (Phase 4 Task 38c; observed 7
 /// of 7 with `kind` 0).
 pub fn over_time_ended(magic: MagicId) -> TcpMessage {
@@ -186,6 +204,14 @@ pub fn trigger_charge(base: i32, charges: i32) -> TcpMessage {
     TcpMessage::MagicTriggerUpdateCharge(MagicTriggerUpdateCharge {
         trigger_base_num: base,
         trigger_charge_status: charges,
+    })
+}
+
+/// s2c 0x81 `magic_trigger_update_base`: the trigger `base` holds no charge any more. The client's handler
+/// calls `OnUpdateMagicTrigger(base, 0)` (RE8-12): the record of a trigger's reset.
+pub fn trigger_reset(base: i32) -> TcpMessage {
+    TcpMessage::MagicTriggerUpdateBase(MagicTriggerUpdateBase {
+        trigger_base_num: base,
     })
 }
 

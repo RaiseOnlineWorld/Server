@@ -617,6 +617,8 @@ fn points(ctx: &mut ExtractContext<'_>, level: &Level<'_>) -> Result<(), ImportE
             "SphereRadius",
             &Scalar::Number(POINT_SPHERE_RADIUS.into()),
         )?;
+        // the key holds the package: build 2026-12-23 has two points of one name in two cells (P9-460)
+        fields.push(("Package", Scalar::Text(export.package(&level.path))));
         actor.finish(POINT_DROPS, COMPONENT_SETTINGS);
         ctx.emit(export.node.place(), fields)?;
     }
@@ -758,6 +760,10 @@ const AREA_DROPS: &[(&str, &str)] = &[
         "engine overlap flag",
     ),
     ("UberGraphFrame", UBERGRAPH),
+    // Build 2026-12-23 (P9-460): the class of the area's info widget (WBP_FishAreaInfo) and the
+    // local player it shows to (null in every level line).
+    ("InfoWidgetClass", PRESENTATION),
+    ("InfoLocalPlayer", RUNTIME),
 ];
 
 const AREA_ITSELF: &str =

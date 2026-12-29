@@ -152,6 +152,9 @@ internal sealed class PinnedProvider : IDisposable
 
     public bool TryFile(string path, out GameFile file) => _pinned.TryGetValue(path, out file!);
 
+    /// <summary>Every pinned path.</summary>
+    public IEnumerable<string> PinnedPaths => _pinned.Keys;
+
     public IPackage LoadPackage(string path) => Provider.LoadPackage(File(path));
 
     public byte[] ReadBytes(string path) => File(path).Read();

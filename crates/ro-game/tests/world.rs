@@ -253,6 +253,7 @@ async fn final_save(f: &Fixture, character: CharacterId, experience: i64) {
             rotation_yaw: saved.rotation_yaw,
             level: saved.level,
             experience,
+            writes_level_and_experience: true,
             health: saved.health,
             mana: saved.mana,
             appearance: saved.appearance.clone(),

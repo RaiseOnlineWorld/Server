@@ -412,6 +412,8 @@ async fn a_player_under_a_party_ban_asks_no_leader() {
         party_leader_id: Some(i32::try_from(w.character(bea).0).unwrap()),
     };
     let ban = PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner: PunishmentOwner::Character(w.h.character),
         kind: i16::from(u8::from(Kind::JoinOrCreatePartyPunishment)),
@@ -629,4 +631,22 @@ async fn what_the_sockets_carry_is_never_sent_on_the_zone() {
     );
     let checked = seen.assert_none_never_sent();
     assert!(checked >= socket_only.len(), "{checked}");
+}
+
+/// Built and never sent (Phase 6 Task 18): no Blueprint shows `Client_GetServerList`, and its request is refused
+/// ([`a_call_no_client_sends_is_a_violation`]). The list of a server that shares no PvP zones is empty, writes no
+/// address, and reads back as the client reads it.
+// covers: rpc:SocialSystemComponent_C.Client_GetServerList
+#[test]
+fn the_server_list_record_is_empty_and_reads_back() {
+    let record = ro_game::social::companions::server_list();
+    // The empty list: an empty array is written as an absent parameter, which reads back as `None`.
+    assert_eq!(record.server_list, None);
+    let mut w = ro_bitstream::BitWriter::new();
+    record
+        .write_params(&mut w, &mut ue_client::AnyRefs)
+        .unwrap();
+    let bits = ro_net_ue::Bits::from_writer(w);
+    let read: social::ClientGetServerListParams = ue_client::decode(&bits);
+    assert_eq!(read, record);
 }

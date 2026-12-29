@@ -87,6 +87,9 @@ pub enum Offer {
         /// What is left of their duration in the server's memory. A save writes it later than a sale, so
         /// the row may still hold the uses and the durability of before.
         duration: i32,
+        /// The flag the game judged the goods by (P9-604): the stored item must carry it, be unexpired and
+        /// not of the test shop, as a buy order's delivery must (P9-437).
+        flag: i16,
     },
     /// Gold for goods; the deposit is price times amount.
     BuyOrder,
@@ -189,6 +192,8 @@ pub enum MarketChange {
         tax: i64,
         /// Where the goods go.
         to: Destination,
+        /// How the seller's log names the sale (P9-430).
+        reasons: SaleReasons,
     },
     /// The acting side gives goods to a buy order (one op).
     Fill {
@@ -202,6 +207,11 @@ pub enum MarketChange {
         tax: i64,
         /// Where the goods go in the box of the order's owner.
         to: BoxEntry,
+        /// How the seller's log names the sale (P9-430).
+        reasons: SaleReasons,
+        /// The flag of the given stack as the game judged it fit for a sale (`ItemFlag`); a stored stack with
+        /// another flag is refused (P9-437).
+        flag: i16,
     },
     /// A listing ends: what it holds goes to its owner's box. No acting side.
     Close {
@@ -238,6 +248,17 @@ pub enum MarketChange {
         /// (`EItemDeleteOperationType::DeleteOperationExpirationItemTimeOut`).
         ended: crate::repo::economy_log::ReasonCode,
     },
+}
+
+/// The economy reasons of a sale's gold in the seller's log (P9-430). A collected entry logs the price under
+/// `sold` and the tax under `tax`; a sale whose tax takes the whole price leaves no entry, so the commit of the
+/// sale writes the same two rows at once.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SaleReasons {
+    /// The price (`EGoldLossType::Pazar`, as the entry's collection logs it).
+    pub sold: crate::repo::economy_log::ReasonCode,
+    /// The tax (`ServerEconomyReason::MarketTax`).
+    pub tax: crate::repo::economy_log::ReasonCode,
 }
 
 /// A step with the side of the character that acts.

@@ -6,7 +6,7 @@ use super::*;
 use ro_db::RewardBasis;
 use ro_game::reward::choice::Payments;
 use ro_game::world::RoomRoll;
-use ro_game::world::event::RoomResult;
+use ro_game::world::event::{RoomPayment, RoomResult};
 
 fn payments(now: &[CharacterId], late: &[CharacterId]) -> Payments {
     let of = |characters: &[CharacterId]| {
@@ -22,6 +22,7 @@ fn payments(now: &[CharacterId], late: &[CharacterId]) -> Payments {
     Payments {
         now: of(now),
         late: of(late),
+        drawn: Vec::new(),
     }
 }
 
@@ -93,7 +94,7 @@ async fn the_end_pays_who_is_inside_and_who_comes_back_in_time() {
                 payments(&roll.inside, &roll.late),
             )
             .await;
-    assert_eq!(paid, [inside]);
+    assert_eq!(paid, RoomPayment::Paid(vec![inside]));
     s.f.settle().await;
     // At the door: the entry is back. Away for too long: nothing. Both have no record any more.
     let coming = s.coming.character;
@@ -119,14 +120,16 @@ async fn who_comes_back_too_late_is_not_paid() {
     let run = s.room.run;
     let (account, key, late) = s.late;
     let roll = s.f.keeper.settle(run).await.unwrap();
-    s.f.keeper
-        .pay(
-            run,
-            &roll,
-            RoomResult::default(),
-            payments(&roll.inside, &roll.late),
-        )
-        .await;
+    let payment =
+        s.f.keeper
+            .pay(
+                run,
+                &roll,
+                RoomResult::default(),
+                payments(&roll.inside, &roll.late),
+            )
+            .await;
+    assert!(matches!(payment, RoomPayment::Paid(_)));
     s.f.clock.advance(Duration::from_secs(60));
     assert_eq!(s.f.select(&account, &key, late).await.zone, DORION);
     s.f.settle().await;
@@ -146,14 +149,16 @@ async fn who_comes_back_while_the_end_is_written_is_paid_after_it() {
     s.f.settle().await;
     assert!(s.f.ledger.record(late).is_some());
     assert!(s.f.ledger.record(inside).is_some());
-    s.f.keeper
-        .pay(
-            run,
-            &roll,
-            RoomResult::default(),
-            payments(&roll.inside, &roll.late),
-        )
-        .await;
+    let payment =
+        s.f.keeper
+            .pay(
+                run,
+                &roll,
+                RoomResult::default(),
+                payments(&roll.inside, &roll.late),
+            )
+            .await;
+    assert!(matches!(payment, RoomPayment::Paid(_)));
     assert_eq!(s.f.ledger.paid(run), [inside, late]);
 }
 
@@ -167,14 +172,16 @@ async fn who_gives_its_place_up_while_the_end_is_written_gets_nothing() {
     s.f.clock.advance(Duration::from_secs(60));
     assert_eq!(s.f.select(&account, &key, late).await.zone, DORION);
     s.f.settle().await;
-    s.f.keeper
-        .pay(
-            run,
-            &roll,
-            RoomResult::default(),
-            payments(&roll.inside, &roll.late),
-        )
-        .await;
+    let payment =
+        s.f.keeper
+            .pay(
+                run,
+                &roll,
+                RoomResult::default(),
+                payments(&roll.inside, &roll.late),
+            )
+            .await;
+    assert!(matches!(payment, RoomPayment::Paid(_)));
     assert_eq!(s.f.ledger.record(late), None);
     s.f.keeper.pay_the_late().await;
     assert_eq!(s.f.ledger.paid(run), [s.inside.character]);
@@ -219,4 +226,71 @@ async fn a_key_entry_that_world_refuses_is_released() {
     );
     assert_eq!(f.ledger.record(character), None);
     assert_eq!(f.ledger.purse(character), 1);
+}
+
+/// P9-484: a paid end the database refuses for good pays nobody, ends the record as `unpaid` (not as a failed
+/// instance), and says so, so that the room does not show its result as paid.
+#[tokio::test]
+async fn a_refused_paid_end_is_not_reported_as_paid() {
+    let s = scene().await;
+    let run = s.room.run;
+    let (_, _, late) = s.late;
+    let roll = s.f.keeper.settle(run).await.unwrap();
+    s.f.ledger.refuse_finish();
+    let payment =
+        s.f.keeper
+            .pay(
+                run,
+                &roll,
+                RoomResult::default(),
+                payments(&roll.inside, &roll.late),
+            )
+            .await;
+    assert_eq!(payment, RoomPayment::Unpaid);
+    assert!(payment.paid().is_empty());
+    assert_eq!(s.f.ledger.end_of(run), Some(Some(EndReason::Unpaid)));
+    // The end took every record with it: nothing waits for the late one, not even at the stop.
+    assert_eq!(s.f.ledger.record(late), None);
+    s.f.keeper.pay_the_late().await;
+    assert_eq!(s.f.ledger.paid(run), Vec::<CharacterId>::new());
+}
+
+/// P9-483: the instance of a paid room ends before the room is closed. The late member's place is given up
+/// with a `Left` notice, so its record and held reward go; it is not paid from the gone room when it comes
+/// back within its 60 seconds, nor at the stop.
+#[tokio::test]
+async fn an_instance_that_ends_after_the_paid_end_leaves_no_late_member_behind() {
+    let mut s = scene().await;
+    let run = s.room.run;
+    let (account, key, late) = s.late;
+    let inside = s.inside.character;
+    let roll = s.f.keeper.settle(run).await.unwrap();
+    let payment =
+        s.f.keeper
+            .pay(
+                run,
+                &roll,
+                RoomResult::default(),
+                payments(&roll.inside, &roll.late),
+            )
+            .await;
+    assert_eq!(payment, RoomPayment::Paid(vec![inside]));
+    assert!(s.f.ledger.record(late).is_some(), "held for the late one");
+    s.f.closed
+        .send(InstanceClosed {
+            id: s.inside.held.instance.id,
+            panicked: true,
+            culprit: None,
+        })
+        .await
+        .unwrap();
+    s.f.settle().await;
+    assert_eq!(s.f.open_rooms().await, 0);
+    assert_eq!(s.f.ledger.record(late), None, "its place is given up");
+    // Back within its 60 seconds: in its old zone, and nothing is paid from the gone room.
+    s.f.clock.advance(Duration::from_secs(30));
+    assert_eq!(s.f.select(&account, &key, late).await.zone, DORION);
+    s.f.settle().await;
+    s.f.keeper.pay_the_late().await;
+    assert_eq!(s.f.ledger.paid(run), [inside]);
 }

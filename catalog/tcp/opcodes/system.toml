@@ -68,9 +68,10 @@ status = "guessed"
 [[opcode.sub_opcodes]]
 direction = "s2c"
 name = "client_mode_flag_toggle"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: CLIENT_MODE_FLAG_TOGGLE (data/tcp-field-layouts/op10-op19-stats-skills.json), handler 0x145780740. Status: never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): moved pending the R-05 completion order, which is open (docs/phase-2/re/R-05-12-zone-change.md: the captures show the gate request and the reconnect, not the server messages between); never captured, the flag's meaning is unresolved; the wire log or a capture that shows it moves it to the phase then in progress (Phase 2 closed, K136; final review, K171 (5)); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
+source = "tcp-field-matrix.json: CLIENT_MODE_FLAG_TOGGLE (data/tcp-field-layouts/op10-op19-stats-skills.json), handler 0x145780740. Status: never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): moved pending the R-05 completion order, which is open (docs/phase-2/re/R-05-12-zone-change.md: the captures show the gate request and the reconnect, not the server messages between); never captured, the flag's meaning is unresolved; the wire log or a capture that shows it moves it to the phase then in progress (Phase 2 closed, K136; final review, K171 (5)); to be confirmed by Task 36's wire log. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -90,9 +91,10 @@ status = "guessed"
 [[opcode.sub_opcodes]]
 direction = "s2c"
 name = "game_loading_screen"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: GAME_LOADING_SCREEN (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x145642D40. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): moved pending the R-05 completion order, which is open (docs/phase-2/re/R-05-12-zone-change.md: the captures show the gate request and the reconnect, not the server messages between); never captured; the wire log or a capture that shows it moves it to the phase then in progress (Phase 2 closed, K136; final review, K171 (5)); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
+source = "tcp-field-matrix.json: GAME_LOADING_SCREEN (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x145642D40. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): moved pending the R-05 completion order, which is open (docs/phase-2/re/R-05-12-zone-change.md: the captures show the gate request and the reconnect, not the server messages between); never captured; the wire log or a capture that shows it moves it to the phase then in progress (Phase 2 closed, K136; final review, K171 (5)); to be confirmed by Task 36's wire log. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]

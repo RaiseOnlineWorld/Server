@@ -23,6 +23,8 @@ tokio-rustls = { workspace = true }
 hmac = { workspace = true }
 # The `secret` of /pre-login (Phase 8 Task 20).
 md-5 = { workspace = true }
+# Its comparison in constant time (P9-609).
+subtle = { workspace = true }
 sha2 = { workspace = true }
 # One signing key per token kind, derived from the secret drawn at start (K123).
 hkdf = { workspace = true }

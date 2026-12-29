@@ -390,6 +390,9 @@ pub enum CalendarList {
 }
 
 impl CalendarList {
+    /// Every list of a calendar row.
+    pub const ALL: [Self; 3] = [Self::Winner, Self::Loser, Self::Draw];
+
     fn parse(text: &str) -> Option<Self> {
         match text {
             "RewardWinner.GiftInfo" => Some(Self::Winner),

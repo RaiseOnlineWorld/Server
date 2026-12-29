@@ -4,7 +4,7 @@ Checks a recording of the official server for messages that the catalog and the 
 
 ```
 python tools/capture-inventory/capture_tally.py <recording> <tally.json> [--build 2026-12-17]
-python tools/capture-inventory/compare_catalog.py <tally.json> [--strict]
+python tools/capture-inventory/compare_catalog.py <tally.json> [--strict] [--reopen]
 python -m unittest discover -s tools/capture-inventory
 ```
 
@@ -17,8 +17,9 @@ The first command makes the one pass over the recording; the second one compares
 | C | The source text says "never captured" | Add `recorded on <date>` with count and size to `source` |
 | D | The layout does not read every message, or the type is not resolved | Work for the build layer or the catalog |
 | E | Actor classes without a record, blocks that were not read, other TCP connections | Look for new classes |
+| F | Marked `never_sent` or listed as a `refusal`, yet in the recording in the record's own direction (a call seen only the other way stays a D row); each row names the mark with its decision, the count and the recording | A recording reopens the row (K370 (1), K398 (1)): `--reopen` does it in the catalog by itself: the mark goes, `impl` becomes `none`, a row of a closed phase moves to the phase after `closed_phase`, and `source` names the recording; then `ro-codegen generate` |
 
-Limits: only the first message of a control bunch is counted; lists replicated as properties are not read; TLS connections (chat 8444, clan 2097) show their size only. The tally holds counts, sizes, times and small numbers, no text, id or address (R-SEC-1).
+Limits: only the first message of a control bunch is counted; lists replicated as properties are not read; TLS connections (chat 8444, clan 2097) show their size only. A build layer entry without a handle (`absent = true`, as in the 2026-12-04 layer) is left out of the handle table and counted in `udp_layer_fields_without_handle`; a tape that sends it is listed in E as not read. The tally holds counts, sizes, times and small numbers, no text, id or address (R-SEC-1).
 
 ## What the scripts need
 
@@ -60,7 +61,7 @@ A message that reads does not prove a guessed meaning. When a trial shows the me
 
    ```
    python tools/capture-inventory/capture_tally.py <recording> <tally.json> --build <build>
-   python tools/capture-inventory/compare_catalog.py <tally.json> --strict
+   python tools/capture-inventory/compare_catalog.py <tally.json> --strict --reopen
    python tools/capture-inventory/mark_verified.py --tally <tally.json> --exports <classes.jsonl>
    cargo run -p ro-codegen -- generate --build <served build>
    ```

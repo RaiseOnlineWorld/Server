@@ -85,3 +85,75 @@ async fn a_party_target_on_a_monster_in_view_is_echoed() {
         "a player pawn is no AIRep"
     );
 }
+
+/// P9-412: party targets go through the party requests' counter, and a flood is one violation per window, as
+/// for the other party requests.
+#[tokio::test]
+async fn a_flood_of_party_targets_is_one_violation() {
+    let mut w = Wire::new(1, 0).await;
+    let (_, npc) = w.only();
+    let target = low_bits(npc.actor_id.irep());
+    let (mate, _) = w.h.subject(VIEWER + Vec3::new(200.0, 0.0, 0.0));
+    let member = |w: &Wire, id| PartyMember::of(&w.h.instance.player(id).unwrap().player).unwrap();
+    let (me, other) = (member(&w, w.h.viewer), member(&w, mate));
+    let view = PartyView {
+        id: PartyId(78),
+        leader: me.character,
+        members: vec![me.clone(), other],
+        version: 1,
+    };
+    w.h.input(InstanceInput::Party(PartyInput::Update(
+        PartyUpdate::Changed {
+            view,
+            cause: PartyCause::Joined,
+            who: me.character,
+        },
+    )));
+    w.h.tcp.drain().await;
+    let log = crate::log_lines::LogLines::default();
+    let guard = log.install();
+    for _ in 0..12 {
+        w.h.send_tcp(TcpMessage::PartySetTarget(PartySetTarget {
+            target_id: target,
+        }));
+    }
+    drop(guard);
+    let echoes = echoed(&mut w).await;
+    assert_eq!(echoes.len(), 10, "the window serves ten");
+    assert_eq!(log.count(&["party targets too fast"]), 1);
+}
+
+/// P9-408: a member that is leaving (its exchanges still wait) or whose zone transfer is under way is not a
+/// member here: the party's heals, buffs, warps and records leave it out (K223 (3), plan T7b).
+#[tokio::test]
+async fn a_member_on_its_way_out_is_not_here() {
+    let mut w = Wire::new(1, 0).await;
+    let (mate, _) = w.h.subject(VIEWER + Vec3::new(200.0, 0.0, 0.0));
+    let (third, _) = w.h.subject(VIEWER + Vec3::new(-200.0, 0.0, 0.0));
+    let member = |w: &Wire, id| PartyMember::of(&w.h.instance.player(id).unwrap().player).unwrap();
+    let (me, other, last) = (member(&w, w.h.viewer), member(&w, mate), member(&w, third));
+    let view = PartyView {
+        id: PartyId(79),
+        leader: me.character,
+        members: vec![me.clone(), other, last],
+        version: 1,
+    };
+    w.h.input(InstanceInput::Party(PartyInput::Update(
+        PartyUpdate::Changed {
+            view,
+            cause: PartyCause::Joined,
+            who: me.character,
+        },
+    )));
+    let here = |w: &Wire| {
+        let mut ids = w.h.instance.party_members_here(me.character);
+        ids.sort();
+        ids
+    };
+    let mut all = vec![w.h.viewer, mate, third];
+    all.sort();
+    assert_eq!(here(&w), all, "vacuum guard: all three are here");
+    w.h.instance.hold_leaving(mate);
+    w.h.instance.hold_in_transfer(third, ro_util::ZoneId(2000));
+    assert_eq!(here(&w), [w.h.viewer]);
+}

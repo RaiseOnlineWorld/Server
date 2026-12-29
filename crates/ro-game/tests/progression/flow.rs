@@ -6,7 +6,7 @@ use std::sync::Arc;
 use glam::Vec3;
 use jiff::Timestamp;
 use ro_content::test_support::ContentBuilder;
-use ro_content::{MechanicKey, NpcStat, PlayerClass};
+use ro_content::{MechanicKey, NpcStat, PlayerClass, Stat, ValueStatus};
 use ro_db::moderation::{PunishmentOwner, PunishmentRow};
 use ro_game::ai::AiState;
 use ro_game::combat::DamageKind;
@@ -109,6 +109,29 @@ fn kill_grants_the_observed_experience() {
     assert_eq!(exp_of(&w, p), 4_133_242_321);
 }
 
+/// K402 (2) (P9-161, G-P3-106): a monster kill gives no loyalty, not even from a row with a
+/// `loyalty` value; only a player kill does (`death::pvp`). The row's loyalty is an input of the
+/// experience gate only (`exp::eligible`).
+#[test]
+fn a_monster_kill_gives_experience_but_no_loyalty() {
+    let loyal = NpcStat {
+        loyalty: Some(Stat {
+            value: 3.0,
+            status: ValueStatus::Guessed,
+        }),
+        ..monster(4692.0, None)
+    };
+    let (mut w, p) = world_with(content_with(loyal), 82, 0);
+    let before = &w.instance.player(p).unwrap().player;
+    let (loyalty, monthly) = (before.loyalty, before.loyalty_monthly);
+    kill(&mut w, p);
+    // Vacuum guard: the kill went through the reward funnel.
+    assert_eq!(exp_of(&w, p), 4692);
+    let after = &w.instance.player(p).unwrap().player;
+    assert_eq!(after.loyalty, loyalty, "no loyalty from a monster");
+    assert_eq!(after.loyalty_monthly, monthly, "no monthly loyalty either");
+}
+
 /// The kill counts for the hunting race, but not for a player whose gifts are forbidden; it keeps its experience.
 #[test]
 fn a_player_whose_gifts_are_forbidden_hunts_for_no_place() {
@@ -126,6 +149,8 @@ fn a_player_whose_gifts_are_forbidden_hunts_for_no_place() {
         w.step();
         if is_punished {
             let row = PunishmentRow {
+                affect_ip: false,
+                affect_hardware: false,
                 id: 1,
                 owner: PunishmentOwner::Character(CharacterId(1)),
                 kind: i16::from(u8::from(Kind::EarnEventGiftPunishment)),

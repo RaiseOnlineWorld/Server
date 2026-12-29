@@ -172,7 +172,8 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
 
     let rows = sqlx::query!(
         "SELECT level_path, slot_object_name, spawn_group_code, spawner_class, slot_name, position_x, \
-         position_y, position_z, yaw, radius, is_enabled, is_map_npc, is_dungeon \
+         position_y, position_z, yaw, radius, is_enabled, is_map_npc, is_dungeon, \
+         parameters->>'base_actor' AS base_actor \
          FROM content.spawn_point \
          ORDER BY level_path COLLATE \"C\", slot_object_name COLLATE \"C\""
     )
@@ -180,10 +181,19 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
     .await?;
     let mut points = Vec::with_capacity(rows.len());
     let mut named = Vec::new();
+    let mut bases = Vec::new();
     for r in rows {
         let class = SpawnerClass::parse(&r.spawner_class)
             .ok_or_else(|| invalid_text(POINT, "spawner_class", &r.spawner_class))?;
         let key = (r.level_path, r.slot_object_name);
+        // Export v10: a Five Clan crystal names the base it stands for (`PlayerTown_C.FiveClanCrystal`).
+        if let Some(base) = r.base_actor.filter(|base| !base.is_empty()) {
+            let id = SpawnPointId {
+                level_path: key.0.clone(),
+                slot_object_name: key.1.clone(),
+            };
+            bases.push((id, base));
+        }
         if class == SpawnerClass::FieldSlot
             && let Some(name) = r.slot_name.filter(|name| !name.is_empty())
         {
@@ -228,5 +238,6 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
     // The foreign keys guarantee that every entry and location has its point.
     Ok(SpawnTable::new(points)
         .with_rules(rules)
-        .with_named_slots(named))
+        .with_named_slots(named)
+        .with_base_actors(bases))
 }

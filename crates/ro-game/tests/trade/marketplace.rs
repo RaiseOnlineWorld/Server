@@ -18,7 +18,7 @@ use ro_protocol::structs::{InventorySlotInfo, PazarSlotInfo};
 use ro_util::CharacterId;
 
 use super::merchant::{
-    Fair, HIRED, ORDERS, OWNER, POTION_LINE, SWORD_LINE, at, fair, merchant, row,
+    Fair, HIRED, ORDERS, OWNER, POTION_LINE, SWORD_LINE, at, fair, fair_with, merchant, row,
 };
 use super::stall::goods;
 use super::*;
@@ -275,6 +275,7 @@ async fn a_purchase_in_the_marketplace_is_told() {
             slot: 0,
             serial: 6_001,
         },
+        reasons: ro_game::item::EconomyReason::sale_reasons().unwrap(),
     };
     f.pays(side.unwrap(), SocialChange::Market(change));
     f.commits();
@@ -340,6 +341,8 @@ async fn goods_for_a_buy_order_leave_the_smallest_stack() {
             serial: 6_001,
             duration: potions(12, 6).duration,
         },
+        reasons: ro_game::item::EconomyReason::sale_reasons().unwrap(),
+        flag: i16::from(u8::from(potions(12, 6).flag)),
     };
     f.pays(side, SocialChange::Market(change));
     f.commits();
@@ -574,4 +577,95 @@ async fn an_offer_is_judged_by_the_markets_own_rules() {
     // 10 at 7 are 70: asked.
     f.sells(vec![goods(POTION, 0, 0, 10, "7")]);
     assert_eq!(f.asked().len(), 1);
+}
+
+/// P9-434 (`purchase_outside_dorion_is_refused`, `purchase_on_channel_10_is_refused`, `channel_9_may_buy`):
+/// outside the market's zone, or on its closed channel, a deal never reaches the market and no gold moves.
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn the_marketplace_deals_only_in_its_zone_and_off_its_closed_channel() {
+    let here = fair().await.t.h.instance.def().clone();
+    let elsewhere = ro_game::social::market::MarketRules {
+        zone: ro_util::ZoneId(here.zone.0.wrapping_add(1)),
+        ..ro_game::social::market::MarketRules::default()
+    };
+    let closed = ro_game::social::market::MarketRules {
+        zone: here.zone,
+        closed_channel: here.channel,
+        ..ro_game::social::market::MarketRules::default()
+    };
+    let open = ro_game::social::market::MarketRules {
+        zone: here.zone,
+        closed_channel: here.channel.wrapping_add(1),
+        ..ro_game::social::market::MarketRules::default()
+    };
+    for (rules, is_open) in [(elsewhere, false), (closed, false), (open, true)] {
+        let mut f = fair_with(rules).await;
+        f.t.h
+            .move_to(f.t.partner, VIEWER + Vec3::new(900.0, 0.0, 0.0));
+        let viewer = f.t.h.viewer;
+        f.t.h.instance.player_mut(viewer).unwrap().level = 40;
+        f.publish(&[orders(false)]);
+        let gold = f.t.h.instance.player(viewer).unwrap().player.gold;
+        let mark = f.t.mark();
+        f.buys(POTION_LINE, 4, "3");
+        f.gives(1, "3");
+        if is_open {
+            assert_eq!(f.asked().len(), 1, "{rules:?}");
+        } else {
+            assert!(f.asked().is_empty(), "{rules:?}");
+            let refused = Some(u8::from(Code::UpdatePazar));
+            assert_eq!(f.failures(mark), [refused, refused], "{rules:?}");
+        }
+        assert_eq!(f.t.h.instance.player(viewer).unwrap().player.gold, gold);
+    }
+}
+
+/// P9-434 (`transfer_waits_for_the_market_job`): a player who leaves for another zone while its payment to
+/// the market is being written stays until the writer answers, then leaves.
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn a_transfer_waits_for_the_market_job() {
+    let mut f = at_the_market().await;
+    f.publish(&[orders(false)]);
+    f.buys(POTION_LINE, 4, "3");
+    assert_eq!(f.asked().len(), 1);
+    let side = CharacterSide::pays(
+        12,
+        EconomyReason::Gold(EGoldLossType::Pazar),
+        Counterpart::Market(Some(POTION_LINE.0)),
+    );
+    let change = MarketChange::Buy {
+        listing: POTION_LINE,
+        unit_price: 3,
+        amount: 4,
+        tax: 0,
+        to: Destination::Box {
+            slot: 0,
+            serial: 6_001,
+        },
+        reasons: ro_game::item::EconomyReason::sale_reasons().unwrap(),
+    };
+    f.pays(side.unwrap(), SocialChange::Market(change));
+    let viewer = f.t.h.viewer;
+    assert!(
+        f.t.h
+            .instance
+            .player(viewer)
+            .unwrap()
+            .player
+            .has_pending_txn(),
+        "vacuum guard: the payment waits for its commit"
+    );
+    let leave = InstanceInput::PlayerLeave {
+        character: f.t.h.character,
+        admission: f.t.h.admission,
+        reason: ro_game::instance::LeaveReason::Transfer,
+    };
+    f.t.h.input(leave);
+    assert!(
+        f.t.h.instance.player(viewer).is_some(),
+        "the leave waits for the market's job"
+    );
+    f.commits();
+    f.t.h.tick();
+    assert!(f.t.h.instance.player(viewer).is_none(), "then it leaves");
 }

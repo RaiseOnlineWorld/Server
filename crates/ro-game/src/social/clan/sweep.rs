@@ -1,5 +1,6 @@
-//! The end of a clan's constructions (Phase 6 Task 12b) and of the sessions at its bank (Task 12c): once a second on the injected clock of the clans'
-//! owner, and at the start for what was finished while the server was down. As the market's sweep
+//! The end of a clan's constructions (Phase 6 Task 12b), of the sessions at its bank (Task 12c) and of the wait of a
+//! bought name (K392): once a second on the injected clock of the clans' owner, and at the start for what was
+//! finished while the server was down. As the market's sweep
 //! ([`crate::social::market`]), it asks what is due and ends each by a command, which waits its turn.
 
 use std::time::Duration;
@@ -28,6 +29,10 @@ pub fn spawn_clan_sweep(clans: ClanHandle, every: Duration) -> JoinHandle<()> {
             if clans.ask(SERVER, ends).await == Err(SocialRefusal::Closing) {
                 return;
             }
+            // The members hear of a Clan Premium that ended (P9-417).
+            if clans.ask(SERVER, ClanCommand::EndPremiums).await == Err(SocialRefusal::Closing) {
+                return;
+            }
             let due = match clans.ask(SERVER, ClanCommand::Due).await {
                 Ok(ClanAnswer::Due(due)) => due,
                 Err(SocialRefusal::Closing) => return,
@@ -45,6 +50,22 @@ pub fn spawn_clan_sweep(clans: ClanHandle, every: Duration) -> JoinHandle<()> {
                     Err(reason) => {
                         tracing::debug!(clan_id = clan.0, building, %reason, "not finished yet");
                     }
+                }
+            }
+            // K392: the bought names whose delay is over show now.
+            let names = match clans.ask(SERVER, ClanCommand::NamesDue).await {
+                Ok(ClanAnswer::NamesDue(due)) => due,
+                Err(SocialRefusal::Closing) => return,
+                other => {
+                    tracing::error!(?other, "the clans did not say which names are due");
+                    continue;
+                }
+            };
+            for clan in names {
+                match clans.ask(SERVER, ClanCommand::ShowName(clan)).await {
+                    Ok(_) => tracing::info!(clan_id = clan.0, "a clan's new name shows"),
+                    Err(SocialRefusal::Closing) => return,
+                    Err(reason) => tracing::debug!(clan_id = clan.0, %reason, "name not shown yet"),
                 }
             }
         }

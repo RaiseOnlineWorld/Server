@@ -6,7 +6,7 @@ use ro_util::AccountId;
 const KNIFE: i32 = 110_010_041;
 
 /// The tables that have a page.
-const PAGES: [EditTable; 14] = [
+const PAGES: [EditTable; 15] = [
     EditTable::Item,
     EditTable::ItemSet,
     EditTable::ItemSetExtra,
@@ -17,6 +17,7 @@ const PAGES: [EditTable; 14] = [
     EditTable::MagicType3,
     EditTable::MagicType4,
     EditTable::MagicType5,
+    EditTable::MagicType6,
     EditTable::MagicType7,
     EditTable::MagicType8,
     EditTable::MagicType9,

@@ -377,6 +377,7 @@ impl Instance {
             cap: self.item_deps.gold_carry_cap,
             actions,
             is_experience_off: has_experience && !terms.gains_experience,
+            npc: None,
         };
         Ok((txn, notice))
     }
@@ -463,7 +464,7 @@ impl Instance {
                     row.expires_at,
                 );
                 match taken {
-                    Ok(_) => self.quest_taken(id, quest, &notice.actions),
+                    Ok(_) => self.quest_taken(id, quest, notice.npc, &notice.actions),
                     Err(refusal) => tracing::error!(
                         character_id,
                         quest_id = quest.id.0,

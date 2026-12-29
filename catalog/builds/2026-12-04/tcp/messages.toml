@@ -53,4 +53,4 @@ direction = "s2c"
 name = "zone_info"
 source = "every capture of this build reads to the last byte with is_snow_war_mode_active at the end"
 status = "verified"
-fields = [{ name = "trailing_zeros", removed = true }]
+fields = [{ name = "trailing_zeros", removed = true }, { name = "trailing_one", removed = true }]

@@ -35,11 +35,28 @@ impl Instance {
             return;
         };
         let PlayerJoin {
-            admission,
+            mut admission,
             session_key,
             tcp_out,
         } = *join;
         let character = admission.character;
+        // P9-466 (K372 (4)): an arrival from another zone or channel stands on this level's navmesh. A
+        // login from the character list stands where it logged out; a room's start place is the room's.
+        if !admission.is_fresh_entry && admission.room.is_none() {
+            let stored = admission.row.position.as_vec3();
+            let arrived = self.player_arrival(stored);
+            if arrived != stored {
+                tracing::debug!(
+                    character_id = character.0,
+                    from_x = stored.x,
+                    from_y = stored.y,
+                    to_x = arrived.x,
+                    to_y = arrived.y,
+                    "arrival moved onto the navmesh"
+                );
+                admission.row.position = arrived.round().as_ivec3();
+            }
+        }
         // A panic while the join is applied names the character (G-P8-30).
         let _handling = crate::instance::Handling::of(character);
         if self.stopping {
@@ -84,16 +101,33 @@ impl Instance {
             start_time_s,
             now_unix_s: self.unix_s(),
         };
-        let (player, burst) =
-            match tcp_session::enter(&admission, session_key, ids, &self.session, &self.def) {
-                Ok(entered) => entered,
-                Err(error) => {
-                    tracing::error!(character_id = character.0, %error, "join refused");
-                    self.session_slots.release(session_slot);
-                    self.refuse_join(character, tcp_out);
-                    return;
-                }
-            };
+        // The running events as the director last told them: a castle war shows in 0x35 (P9-492).
+        let running = self
+            .zone
+            .as_ref()
+            .map_or(&[][..], |zone| zone.event_status.as_slice());
+        // A death match or Snowball War room announces its mode and set (C8 sweep).
+        let events = self
+            .session
+            .events
+            .with_running(running)
+            .with_room(self.room_mode());
+        let (player, burst) = match tcp_session::enter(
+            &admission,
+            session_key,
+            ids,
+            events,
+            &self.session,
+            &self.def,
+        ) {
+            Ok(entered) => entered,
+            Err(error) => {
+                tracing::error!(character_id = character.0, %error, "join refused");
+                self.session_slots.release(session_slot);
+                self.refuse_join(character, tcp_out);
+                return;
+            }
+        };
         // Phase 4 Task 9: before World's admission passes on, so a refusal reports `NotLoaded`.
         if !self.may_hold(character, &player.inventory) {
             self.session_slots.release(session_slot);
@@ -123,6 +157,8 @@ impl Instance {
         // An upgrade captcha owed in an earlier stay is still owed (K324).
         placed.upgrade_tally =
             crate::upgrade::tally::UpgradeTally::counted(handed.upgrades_counted);
+        // So is a captcha it left open, asked again once the client has joined (G-P8-60).
+        placed.captcha_owed = handed.captcha_owed;
         if handed.is_fresh_entry {
             placed.sign_in_pace.entered_fresh();
         }
@@ -385,12 +421,23 @@ impl Instance {
                     && let SessionError::Conn(refused) = &error
                 {
                     let (kind, detail) = conn_violation(refused);
-                    let violation = client_violation(character, detail);
-                    self.violations
-                        .record(&Violation { kind, ..violation }, now);
+                    let violation = Violation {
+                        kind,
+                        ..client_violation(character, detail)
+                    };
+                    // The ladder sees it like every other violation (P9-449).
+                    self.policy.note(&violation, now);
+                    self.violations.record(&violation, now);
                 }
                 tracing::info!(character_id = character.0, link = link.0, %error, "udp session closed");
-                conn.udp.take()
+                let mut ended = conn.udp.take();
+                // K403 (3): a link closed for the client's own fault hears why first.
+                if error.is_client_fault()
+                    && let Some(session) = ended.as_deref_mut()
+                {
+                    session.say_security_violation(now);
+                }
+                ended
             }
         };
         if !rpcs.is_empty() {

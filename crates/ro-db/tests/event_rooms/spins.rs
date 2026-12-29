@@ -4,8 +4,8 @@
 use std::num::{NonZeroI32, NonZeroI64};
 
 use ro_db::{
-    EconomyLogEntry, ItemRepo, ItemRepoError, ItemTxnRecord, PastSpin, PgItemRepo, ReasonCode,
-    RewardWrite, SpinCount, SpinRepo,
+    EconomyLogEntry, ItemRepo, ItemRepoError, ItemTxnRecord, PastSpin, PgItemRepo, PointDelta,
+    PointPeriod, PricePoints, ReasonCode, RewardWrite, SpinCount, SpinRepo,
 };
 
 use super::rewards::txn;
@@ -129,4 +129,102 @@ async fn the_past_is_what_the_log_says_the_newest_first() {
     let past = spins.past(hero, reason, 50).await.unwrap();
     assert_eq!(past, [of(CHEST + 4_000), of(CHEST)]);
     assert_eq!(spins.past(hero, reason, 1).await.unwrap().len(), 1);
+}
+
+/// Sets the stored battle points and experience of `character` (the test plays an earlier writer).
+async fn store_points(w: &World, character: CharacterId, loyalty: i64, experience: i64) {
+    sqlx::query("UPDATE game.character SET loyalty = $2, experience = $3 WHERE character_id = $1")
+        .bind(character.0)
+        .bind(loyalty)
+        .bind(experience)
+        .execute(w.db.pool())
+        .await
+        .unwrap();
+}
+
+/// The stored battle points and experience of `character`.
+async fn stored_points(w: &World, character: CharacterId) -> (i64, i64) {
+    sqlx::query_as("SELECT loyalty, experience FROM game.character WHERE character_id = $1")
+        .bind(character.0)
+        .fetch_one(w.db.pool())
+        .await
+        .unwrap()
+}
+
+fn priced_spin(
+    character: CharacterId,
+    battle_points: i64,
+    experience: i64,
+    carried: Option<PointDelta>,
+) -> ItemTxnRecord {
+    let spin = SpinCount {
+        group_type: WHEEL,
+        day: DAY,
+        spins: 1,
+        limit: None,
+    };
+    let price = PricePoints {
+        carried,
+        battle_points,
+        experience,
+    };
+    txn(
+        character,
+        0,
+        RewardWrite::Points {
+            price,
+            spin: Some(spin),
+        },
+    )
+}
+
+/// P9-481 (plan Phase 7 Task 7): a price in battle points or experience is taken with the spin, relative to the
+/// stored values; the battle points earned since the last write travel with it and are added first.
+#[tokio::test]
+async fn price_in_points_is_taken_with_the_item() {
+    let w = world().await;
+    let hero = w.character("Hero", 1_000).await;
+    store_points(&w, hero, 500, 9_000).await;
+    let spins = SpinRepo::new(w.db.pool().clone());
+    assert!(is_done(&w, &priced_spin(hero, 200, 0, None)).await);
+    assert_eq!(stored_points(&w, hero).await, (300, 9_000));
+    assert!(is_done(&w, &priced_spin(hero, 0, 4_000, None)).await);
+    assert_eq!(stored_points(&w, hero).await, (300, 5_000));
+    assert_eq!(spins.last_day(hero, WHEEL).await.unwrap(), Some((DAY, 2)));
+    // 50 earned since the last write come first: 300 + 50 - 350.
+    let period = PointPeriod::new(
+        jiff::civil::date(2026, 12, 27),
+        jiff::civil::date(2026, 12, 1),
+        jiff::civil::date(2027, 1, 1),
+    )
+    .unwrap();
+    let carried = PointDelta {
+        battle_points: 50,
+        ..PointDelta::none(period)
+    };
+    assert!(is_done(&w, &priced_spin(hero, 350, 0, Some(carried))).await);
+    assert_eq!(stored_points(&w, hero).await, (0, 5_000));
+    assert_eq!(w.gold(hero).await, 1_000, "no gold was taken");
+}
+
+/// P9-481: points below the price refuse the whole transaction: no point, no spin.
+#[tokio::test]
+async fn points_below_the_price_are_refused() {
+    let w = world().await;
+    let hero = w.character("Hero", 1_000).await;
+    store_points(&w, hero, 100, 1_000).await;
+    let spins = SpinRepo::new(w.db.pool().clone());
+    for (battle_points, experience) in [(101, 0), (0, 1_001), (100, 1_001), (-1, 0)] {
+        assert!(
+            !is_done(&w, &priced_spin(hero, battle_points, experience, None)).await,
+            "{battle_points} {experience}"
+        );
+    }
+    assert_eq!(stored_points(&w, hero).await, (100, 1_000));
+    assert_eq!(spins.last_day(hero, WHEEL).await.unwrap(), None);
+    assert!(
+        is_done(&w, &priced_spin(hero, 100, 1_000, None)).await,
+        "exactly what it has"
+    );
+    assert_eq!(stored_points(&w, hero).await, (0, 0));
 }

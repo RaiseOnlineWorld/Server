@@ -24,6 +24,35 @@ The rules themselves are official (PN 5.0.4, 9.5.0, 11.0.0); what the player rea
 | a "PvP map" is a zone whose row has `is_attack_other_nation` or `is_attack_same_nation` | `ro_game::helper::rules::is_pvp_map` | the patch note names no list of maps; these are the zones where players can fight |
 | a start below half the health on a PvP map is not refused | `ro_game::helper::rules` | the note says it stops when the health falls below 50 %; it says nothing of a start |
 
+## Event records: votes, Collection Race Plus, death match (Phase 9 group G2, K383)
+
+The catalog marks each of these `guessed` (P9-496 and the moved Phase 7 rows); the RE notes are `docs/phase-7/re-events.md` 7-12, 7-25, 7-33 and `docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md` Q4, Q7.
+
+| Value | Where | Why this value |
+|---|---|---|
+| `Client_StartSurrenderVote.bIsStart`: 1 opens the window, 0 only counts anew | `ro_game::event::notice::EventCall::surrender_vote` | the name; what the window does with a 0 is not read |
+| `Client_StartSurrenderVote.DurationTime` = the seconds left of the vote | `EventCall::surrender_vote` | RE 7-12 gives seconds, server-supplied; whole time or rest is not read |
+| `Client_ChangeStateSurrenderVoteEnable.bState` = "not chosen yet", `SelectedChoice` -1 = none | `EventCall::surrender_choice` | RE 7-12 reads neither; the polarity and the -1 are ours |
+| `Client_SurrenderVoteComplete.SurrenderedTeamId` 1 or 2 | `EventCall::surrender_ended` | the room seat's team numbers |
+| `Server_ApplySurrenderVote.Choice` 1 = Yes, anything else No | `ro_game::zone::udp_join::events` | the button value is cast to an int; 1 for Yes is our reading |
+| `Team_AFK_Vote.targetPlayerID` = the character id | `EventCall::inactive_vote` | the client only echoes it; the official id is not read |
+| Collection Race Plus while no race runs: scenario 0 and `NotRunning` for an acceptance and a completion; no answer to the status request | `ro_game::event::collection_race::plus` | an empty status would draw an empty race (K387 (3) keeps it) |
+| `CollectionRacePlusRewardItem`: `Rate` scale, `Duration` in hours, `Expiration` in Unix seconds, `Flag` as the item flag | catalog `structs.toml` | RE Q4 gives the names only; the answers send no item while no race runs |
+| `sendDeathMatchReset.gender` / `sendPlayerDeathMatchInitPacket.gender`: 0 = male, 1 = female | `ro_game::event::free_for_all::character_swap::Sex::from_wire` | RE Q7: an int; the 0/1 convention is the RE reading |
+| `sendPlayerDeathMatchInitPacket(JobID, gender)` is all the server sends after a choice | `ro_game::instance` (`deathmatch.rs`) | the client seats the character from its own `DeathMatchCharacterData`; the rest of the official sequence is recording-gated |
+| `Update_DM_LeaderBoard`: `IsEventFinished` = the last board, the order first place first, `BattlePoints` = the match points, `PlayerID` = the character id | `deathmatch.rs`, catalog `LeaderBoard` | the SDK gives the names only |
+| Collection Race Plus (K391 (1)): a completion clears the counters and the acceptance, so a player under its per-user limit accepts again | `ro_game::event::collection_race::race` | the client shows the accept button after a completion |
+| Collection Race Plus: an item reward line comes true by its chance out of 10 000; one line of each pool is drawn, weighted by the lines' chances | `race::draw` | K391 (1) gives the scale; the draw is ours |
+| Collection Race Plus: used-up items count with the needed number of a player alone | `race::targets_of` | the client's party columns of a consume target are not explained |
+| Collection Race Plus: a use taken off a multi-use item counts as one used-up piece; every carried-out Consume transaction counts (a potion, food, a scroll, an arrow, a gate's or a repair's item, a revive stone, a reset item), an Exchange's payment does not | `instance::event::collection_race::race_consumed` | `ConsumeRules` names the item only, not how it is used up |
+| `CollectionRacePlusClientStatus.KillId` = the first kill rule of the scenario (0 without one) | `ro_game::event::collection_race::wire::status` | the name only; each counter carries its own rule |
+| a pool reward is written as one `CollectionRacePlusReward` of type Pool with chance 10 000, an empty `Item` and its lines in `Items` | `wire::reward_rules` | RE Q4 gives the struct, not how a pool fills it |
+| `SendClinetCollectionRacePlusPartyCountChange` is sent with the first counted kill after the party size changed | `ro_game::world::event::service` (`collection_race.rs`) | the client's trigger is not read; the service hears the party size with each counted deed |
+| a kill counts for every player the kill gives experience to, in the bucket of its party size here | `ro_game::instance` (`event/collection_race.rs`) | plan Task 31: that members in range share a kill is our reading |
+| a gathering counts the node's `ObjectDropID` as the scenario's `gathering_object_id` | `instance/gathering.rs` | the two numbers are taken as one |
+| the counters of a race that changed are written together once a minute and at its end, and read back when it goes on after a restart (K393 (6)); a crash costs the last minute | `service/collection_race.rs` | K171: never per kill; the minute is ours, as the hunting race's |
+| a reward's rental hours become the pending reward's `expiration_time` in minutes after the receipt | `service/collection_race.rs` | K391 (1) gives hours; the pending reward counts minutes below 10 000 000 |
+
 ## Login limits (Task 3)
 
 One assumption makes every limit per address; `ro_login::LoginLimits::for_players` holds the factors, the configuration section `[limits]` the first four values.
@@ -138,6 +167,10 @@ Why each kind stops where it does: [violation-policy.md](violation-policy.md). N
 |---|---|---|
 | 10 minutes in which a form without "Load" may not put another GM's old value back | `overrides::STALE_FORM_MS` | nobody works longer on one skill |
 | the game's GM window: 16 calls may wait, five changes are named in a line | `gm_window.rs`, `QUEUE`, `NAMED_CHANGES` | a person clicks; the history has them all |
+| 4,096 GM audit rows wait in one instance while the audit queue (1,024) is full; beyond them a row is only in the log (P9-590) | `ro_game::instance` `GM_AUDIT_WAITING` (`gm_panel.rs`) | a person clicks: this many waiting rows means the writer has stopped for long |
+| a GM's session is compared with the stored authority every 30 s; a change written straight into the database ends it within that time (P9-620) | `ro_server::gm_authority` `GM_AUTHORITY_REFRESH` | one small query while a GM is online, none per call (K171) |
+| auto-register (off by default) makes at most 100 accounts an hour over every address (P9-610) | `ro_login::throttle` `AUTO_REGISTERED_PER_HOUR` | rotating addresses cannot claim names without end; the per-address hour stays |
+| a slowed name (tried from more than 20 addresses) has 30 tries in 10 minutes over every address, one login at a time (the one at a time is K397 (3)); the owner from an address it logged in from is not counted (P9-606) | `ro_login::throttle` `SLOWED_NAME_TRIES`, `SLOWED_NAME_WINDOW_MS` | K397 (3)'s example; a botnet gets 30 guesses in ten minutes instead of thousands |
 | a client is told of one edited skill row in a tick | `udp_join/gm.rs`, `write_client_row` | a long list must not fill the reliable buffer |
 | a client uses a skill row it is sent for its own display and checks | `Client_UpdateSkill…` | the reading of the peer (RE8-8); never seen in a capture |
 | Exile Island: the time runs there only; the scroll stays; the way out is Lunaskar; a question at the gate every 2 s; a look after those who have not arrived every 5 s | `jail.rs` | [jail.md](jail.md) |
@@ -164,13 +197,25 @@ Why each kind stops where it does: [violation-policy.md](violation-policy.md). N
 | no report for 5 minutes is noted | `client_report::REPORT_DEADLINE` | an honest client sends one about every 60 s |
 | 5 machines for each account; one id on more than 5 accounts is doubtful | `ro_db::MACHINES_PER_ACCOUNT`, `ro-server/src/hardware_log.rs` | the plan |
 | an id of one repeated character names no machine | `hardware_id.rs` | what boards without a serial report |
-| a captcha is open for 120 s; an answer before 2 s does not count | `captcha::DEADLINE`, `FASTEST_ANSWER` | the client closes its window after 80 to 95 s; four digits are typed |
+| a captcha is open for 120 s; an answer before 2 s does not count | `captcha::DEADLINE`, `FASTEST_ANSWER` | the client closes its window after 80 to 95 s; four digits are typed. The macro-report captcha is not guessed: 40 s, official (closed beta 1.6 patch notes, `captcha::MACRO_REPORT_DEADLINE`, P9-450) |
 | the client is told 90, in seconds | `captcha::TOLD_INTERVAL_S` | it reads the number nowhere |
 | one report about the same player in 10 minutes, 10 reports in that time | `policy/player_report.rs` | the plan; ours |
 | the upgrade captcha comes after every 50 upgrade attempts, a setting (`[items] upgrade_captcha_every`, 0 = off) | `upgrade::tally::DEFAULT_EVERY`, `config/*.toml` | official: patch note 2.0.8 "after every 50 upgrades", 3.0.0 "reduced to 50" from 100 (K324) |
 | an attempt that drew its roll counts, in every window (anvil, accessories, relics and Nyra), success or failure; a preview, a refused request and the list of needs do not | `upgrade/tally.rs`, `instance/upgrade.rs` (`try_upgrade`) | decided by K328 (2026-12-25): the notes say "upgrades" and name no outcome or window |
 | the attempt that reaches the number goes ahead and then opens the captcha; while it waits every upgrade request (the preview too) is refused with `UpgradeMacro` and takes nothing; solving it starts the count from 0 | `instance/upgrade.rs`, `instance/policy/captcha.rs` | guessed order; the refusal is Phase 8 Task 20's |
 | an owed captcha that is not open (the player left with it open, or its time ran out) is opened again by the next upgrade request, which is refused | `instance/upgrade.rs` (`on_upgrade_rpc`) | ours: a relog must not skip it |
+| an unsolved captcha is a detected macro: the player stays, its client is told `ClientZblock` once a stay, and its upgrades are refused with `UpgradeMacro` until it leaves (before: the session ended) | `instance/policy/captcha.rs` (`detect_macro`), `instance/upgrade.rs` | K363 (P9-450): the client's own lines "Macro has been detected. Item upgrade disabled." and the Z shortcut blocked (`docs/phase-9/re-k363-macro-captcha-anticheat-spymod-userinfo-spectator.md` 1); how long the official block lasts is ours |
+| the server's list of a player's reporters (the copy of the client's own list, `captcha::ReportedBy`) starts again at each entry into an instance, while the client keeps its list for the whole game session; a report the client heard of before the entry is not counted, so the server may miss a captcha the client opens and count its answer as unasked | `captcha::ReportedBy`, `policy/player_report.rs` (`pass_report_on`) | P9-450: each report taken goes on to the reported client as `ClientReceiveMacroReporting`; the threshold of 5 different reporters (at once for a GM) is the client's own (`docs/phase-9/re-matrix86-mmoplayercontroller.md` #18), not guessed; `ReporterId` is the reporting character's id (K404 (1)); which of its two numbers a reporting client sends stays open (G-P8-62) |
+| a clan PvP roster removal (`Server_ClanMemberRemoved`, R20: it expels nobody) by a player in a trade window (question or window, any kind) sends the partner `Client_UpdateAcceptedListTarget('', 101, 0, id, true)` | `instance/trade/mod.rs` (`tell_partner_member_removed`), `trade/wire.rs` (`member_removed`) | K403 (1), R15 (`docs/phase-9/re-m1-r8-r12-r15.md`): officially the body sends it to the caller's trade target; that our trade partner is that target is ours; the add path (`IsRemoved` false) of the trade-target flow is not built |
+| every GM notice also goes to each player of the instance as `GlobalMessageClinet`, the text a source text with key `ServerAnnouncement`, the colour linear RGBA (1.0, 0.8, 0.0, 1.0) | `gm::global_message`, `instance/gm.rs` (`notice`) | K403 (4): announcements also go as the client's global message; no recording shows it, so moment, key and colour are ours; event announcements do not use it yet |
+| the server's own check of the keys (kind 5) opens its window through the pawn's `ClientRandomMacroCaptcha()`; a GM's captcha of kind 5 keeps the controller's `OnClientRandomMacroCaptcha` | `instance/policy/captcha.rs` (`random_check`) | K403 (1): both twins open the same MacroProtection window of kind 5 (`docs/phase-9/re-matrix86-modularplayer-31-45.md` #36); which one the official server sends is not known |
+| a carried-out bank move also sends its own record (`BankaToBankaMoveClinet` for a swap in the bank, `ClientBankaToInventory` for pieces between bank and inventory) with the same two slots as `SendClinetBankaIslem` | `item/bank/mod.rs` (`bank_move_record`), `item/notice/mod.rs` | K403 (1): the official bank handler sends `SendClinetBankaIslem` alone (`docs/phase-4/re-bank.md`); the client writes the same two slots again (`docs/phase-9/re-matrix86-modularplayer-31-45.md` #31, #33) |
+| a shutting-down instance sends each client `ClientReturnToMainMenuWithTextReason` with "The server is shutting down." (key `ServerShuttingDown`), then the close reason | `zone/udp_join/close.rs` (`say_shutting_down`), `instance/api.rs` | K403 (1): no recording shows the official server sending it; the stock engine body returns the client to its main menu and does not read the text |
+| the server's own macro captchas do not come while the player fishes (the fishing stance), a craft of its runs (`Server_CraftingStart` without its end) or its stall is open, nor anywhere in Death Valley (zone 6000), nor when a development server turned them off (K401 (3)): the check of the keys is not asked, and a report is not passed on as `ClientReceiveMacroReporting` (the client opens its macro-report captcha itself once five different players reported it, so the report is the only point the server decides); a GM's captcha and the upgrade captcha still come | `captcha::server_may_ask`, `instance/policy/captcha.rs` (`server_may_ask_now`), `policy/player_report.rs` (`pass_report_on`) | official (P9-450): patch notes 1.3.0 "Captcha will not come if you are in fishing, crafting or merchant mode.", 6.0.0 "Captcha sending has been disabled on the Death Valley Map." and "Only authorized GMs will be able to operate on this map"; the five reporters are official too (closed beta 1.6) and the client's own count (matrix-86 #18). Ours: reading fishing, crafting and merchant mode as the stance, the running craft and an open stall, and holding the report back as the way to keep the captcha away |
+| a solved captcha lifts only what its own wait stopped; it never lifts the block of a detected macro, and it clears no suspicion | `instance/policy/captcha.rs` | K363: the client makes and checks the captcha itself (`MacroProtection_C`), so a pass is a weak signal |
+| `/spy <name>` arms the watch with `ClientSpyMod(GMID)` = the GM's character id and a second `/spy` ends it with `ClientSpyMod(0)`; the watching GM, when it is in the instance, reads our line "A player you watch did not solve the macro check." when the watched player's captcha goes unsolved | `instance/policy/captcha.rs` (`gm_spy`, `detect_macro`), `gm/server_command.rs` | K368 (P9-452, `docs/phase-9/re-k368-spymod-body-and-build-identity.md`): the client's handler toggles a flag and stores the id; which id it expects and how the official server tells the GM are not known |
+| `/ReLoadMagic` with either argument (1 server, 2 client) and the panel's `Server_SocialCommand_ReloadMagic` (its `ReloadType` not read) read the whole content again, not only the skill tables, and every instance tells its clients `ReloadMagicClinet` after every reload of the content (the admin `reload_content` and a GM edit included) | `ro-server` `gm_panel.rs` (`reload_magic`), `content_reload::reload`, `instance/content.rs` (`tell_reload_magic`) | K371: the user knows the command reads the skill tables again; what each argument picks and what the client reloads on `ReloadMagicClinet` are not known (RE) |
+| the check of the keys (`KeyPressDetection`, `OnClientRandomMacroCaptcha`) comes after 2 hours of play, counted from the entry and from the last check; not while another captcha waits or the assistant plays | `captcha::RANDOM_EVERY`, `policy/captcha.rs` (`check_keys`), server wiring | K363 (P9-450): when the official server asks is not measured |
 | the count is kept in memory: by the instance during the stay, by World per character after it (like the job change); a zone change and a new login keep it, a server restart clears it | `world/session.rs` (`upgrades`), `world/admission.rs` (`LeaveReporter::upgrades_counted`) | decided by K328 (2026-12-25); in memory by K171 (no database for it) |
 
 ## Session (Task 24)
@@ -223,6 +268,7 @@ Why each kind stops where it does: [violation-policy.md](violation-policy.md). N
 | late arrivals moved out again every 10 s; 256 leaves at once; 5 s for each answer | `ro-server/src/outage.rs` | ours |
 | the three notices of an outage | `outage::NOTICE_*` | our texts, in English |
 | the banner of a zone or channel change refused in an outage (G-P8-29), Turkish then English (K300 (1)); a gate's refusal is s2c 0x38 reason 11 (`[Err-11]`), as World's other refusals | `outage::NOTICE_NO_TRAVEL` | our text; no official one is known |
+| the busy notice of a zone or channel change issued before an outage began, which waits at "Teleport Wait" until its final save is written (K387, G-P8-29, P9-526), Turkish then English (K300 (1)); sent once, when travel closes; s2c 0x38 keeps reason 11 | `outage::NOTICE_MOVE_WAITS` | our text; no official one is known |
 | 2 panics in 30 minutes, then a character is held back | `world::HELD_AFTER_PANICS`, `PANIC_WINDOW` | one may be chance |
 | a leaving player waits 5 s at most for its exchanges | `shutdown::leave_wait` | half of what its instance gets at a shutdown |
 | 60 s for one statement of everything but the saves | `PoolSettings::for_server` | far above any; a bound, not a target |
@@ -256,6 +302,8 @@ Why each kind stops where it does: [violation-policy.md](violation-policy.md). N
 | without any way a body walks straight; at the end of a partial way a chase stands, a wander, flight or walk home goes on straight | `steer.rs` | ours: no body may be stuck; the chase's give-up rule ends it. Kept by K372 (3) (P8-NAV-1) |
 | a chase whose straight walk to its stand-off point is blocked (or whose row asks for sight it does not have) walks toward the target itself | `ro-game/src/ai/mod.rs` `movement` | ours: the stand-off point lies on the far side of the obstacle |
 | the spot of a town return, a town revive, a same-zone gate and a spawn draw within 300 cm of the mesh is moved onto it (X and Y), its feet a player's half height (95 cm) below the point or at the slot's own ground | `ro-game/src/nav.rs` (`PROJECT_CM`, `onto_mesh`) | the path search's snap; a farther spot keeps its place (a roof, a rock) |
+| a player that arrives from another zone or channel (a gate's arrival point, a GM's move) at a location more than the agent's radius (35 cm) beside the mesh enters on it: moved within 300 cm (X and Y), then put on the layer under the new spot at the stored height; a login from the character list and a room's start place keep theirs | `ro-game/src/instance/ground.rs` (`player_arrival`), `instance/tick/players.rs` (`admit`) | K372 (4) (P9-466); the instance that drew the spot has not the destination's mesh; a location the mesh accepts stands as a player's own move there would, so a channel change moves nobody who stood on the mesh |
+| a wander point drawn around the home is moved onto the mesh (X and Y) when the monster thinks, within 300 cm, its feet the body's half height below the home's height; its Z stays | `ro-game/src/ai/scan.rs` (`AiView::onto_mesh`), `ai/think.rs` (`rest`) | K372 (4) (P9-467); a farther point keeps its place, as a spawn draw does |
 | a player's move to a position more than the agent's radius (35 cm) beside the mesh is counted, never refused; the first of a minute is an `info` line | `zone/tcp_session/movement.rs`, `violation/recorder.rs` | the plan (observation first, until T32); the minute is G-P8-34's |
 
 ## Typed GM commands (K291)
@@ -277,7 +325,7 @@ The item data has no announcement flag, so the unique items are announced (K308 
 
 | Value | Where | Why this value |
 |---|---|---|
-| the announcement is the clan socket's `notice-message` banner to every verified clan socket, not the official `shout-iteminfo` card | `ro-game/src/loot/announce.rs` | `shout-iteminfo` was never captured with values and some of its keys have no resolved meaning (R-PROTO-1); the banner is the carrier of the GM's global notice |
+| the announcement is the clan socket's `shout-iteminfo` card to every verified clan socket (K384 (6), RE K384.1), no longer the `notice-message` banner; a drop's card has `shout_type` 2 (`ItemDropGood`) and `target_name` `Drop`, an upgrade's 5 (`ItemUpgradeSuccess`) and `BlackSmith`; `room_type` 5 and `proc_idx` 1 as recorded | `ro-game/src/loot/announce.rs`, `instance/loot/announce.rs` (`item_shout`), `ro-social` `chat/notice.rs` | the stations' cards (Exchange, Crafting, BlackSmith) were recorded with values; a monster drop's card never was, so its kind and target text are guessed; the banner's text stays the notice's text for the logs |
 | the top banner (position 1) | `loot::announce::AT_TOP` | the placement of a notice the user saw; an announcement was never seen |
 | the text "`<name>` nadir bir eşya buldu: `<item>` / `<name>` found a rare item: `<item>`" | `loot::announce::drop_text` | ours; Turkish and English in one line because the game tells the server no language (K300 (1)) |
 | it goes out after the commit of a box pick-up (the Magical Looter's included), once per pick-up; a chest's lot, a craft or a GM's item is not announced | `instance/loot/announce.rs` | a "drop" is a monster's box; the official moment is not known |
@@ -387,3 +435,409 @@ The user's rules of 2026-12-25; the client gates none of them (RE 4518cbf8e), so
 | at a death the skill buffs end, each with s2c 0x11; the item and scroll buffs (K158's rule, `buff::saved::item_buff`) run on with their end, without 0x11; a run speed item buff the ride set aside comes back when the death ends the ride | `ro_game::instance` `buffs_on_death` | K323, guessed: the official note of 17 Dec 2020 ("buffs in the H menu are deleted when you die" fixed), the death of 2026-12-22 (three scroll buffs, no 0x11) and of 2026-12-12 (five skill buffs, each with 0x11) |
 | the saved buffs still waiting for their replay at a death still end | `ro_game::instance` `buffs_on_death` | decided by K329 (2026-12-25); unchanged since review m-A: they do not run yet |
 | direct type 51 (`Red Dragon Bonehook` -10, `Last Rage` -5, `Monster Skill` -5) changes each target's HP by `FirstDamage` percent of that target's own maximum HP, integer division toward zero, without the magic damage formula F9 or resistances | `ro_game::magic::type3::percent_of_maximum_hp` | K323 ("Hedefin maks. HP'si"), guessed: the texts name only the percent; the set triggers that cast these skills stay unwired (G-P3-130) |
+
+## Held dungeon boss slots (P9-015)
+
+The slots, their monsters and the `ForceSpawn` on the prior boss's death are read from the client (`docs/phase-9/re-p9-015-dungeon-2ndboss-slots.md`); which stage comes before a held slot is not traced.
+
+| Value | Where | Why this value |
+|---|---|---|
+| a held slot comes when every point before it is gone (the regular slots, then each held slot before it) | `ro_game::event::dungeon::run` (`DungeonRun::next_stage`) | the RE shows the room counting its slots and force-spawning on a slot's clear; the exact array it counts is not traced |
+| the order `2ndBoss`, then `2ndBoss2`; the final boss after the last held slot | `ro_content::event::dungeon::HELD_BOSS_SLOTS` | the names count up; the branch that picks the `bossReference` is not traced |
+| a held slot whose monster cannot be spawned passes on at once | `DungeonRun::held_came` | as for a regular slot: a body that never came must not keep the final boss away |
+
+## Fishing area volume (P9-087)
+
+| Value | Where | Why this value |
+|---|---|---|
+| `BODY_MARGIN_CM` = 50: the middle of a player may stand 50 cm outside a fishing area's volume and still take a slot | `ro_game::craft::fishing` | the client's overlap is with the player's body, which touches the mesh before its middle is inside; the player's capsule is not read |
+| `REACH_CM` = 1,000 kept for an area without a volume (a spline of fewer than two points) | `ro_game::craft::fishing` | no area of build 2026-12-23 has one; the old rule stays for such a row |
+
+## The duel partner's stake record (K383, group G11)
+
+| Value | Where | Why this value |
+|---|---|---|
+| `ClinetCommandModePvpTradeOkey` goes to the partner right after the confirming player's own window step and before the partner's `PartnerStake` step | `ro_game::instance::duel` (`duel_stake`) | the client shows the stake in `DuelTargetPlayerInfo` and the step in `Trade Decide UI`; neither reads the other, and no recording holds a duel |
+
+## Fishing catch tiers 5 and 6 (P9-472)
+
+| Value | Where | Why this value |
+|---|---|---|
+| a rod of `ItemLevel` 40 or more draws from tier 5 (`Level5Drop`), 50 or more from tier 6 (`Level6Drop`), each with every tier below | `ro_content::fishing::TIER_FLOORS` (`FishingArea::catchable`) | the tiers 2 to 4 (10, 20, 30) are read from the official tick; the 17.x client holds no draw (`docs/phase-9/re-p9-472-fishing-tier-draw.md`), so the steps of 10 go on. Tiers 5 and 6 are empty in every area of builds 2026-12-23 and 17.0.1 (`docs/phase-9/p9-fish-area-content.csv`), so no catch changes until content fills them |
+
+## Alliances during a castle war (P9-415)
+
+| Value | Where | Why this value |
+|---|---|---|
+| "Alliances cannot change while the castle war runs." | `ro_game::social::SocialRefusal::CastleWarRuns` (Phase 7's text, kept at the merge of phase-7/push) | our text (K353 (2)) until an official one is found |
+| a no to an alliance question is still heard during a war; a question asked before the war can be accepted after it | `ro_game::social::clan::alliance` | only forming and ending change an alliance (Phase 6 Task 13) |
+
+## Clan boss window (P9-342, P9-502, K383)
+
+| Value | Where | Why this value |
+|---|---|---|
+| `guild_boss` = 1 in the dungeon window's `get-clan` answer: every clan has its entry | fact `socketio.clan.dungeon.guild_boss`, `ro_social::clan::boss` | no source; 0 would make the leader's window ask the store for the price of an entry, which is not known, so this server gives every clan its free entry of the day and sells none (P9-502) |
+| `guild_status` -1 (being opened) and 1 (members may enter) | catalog `guild_boss_state` values `starting` and `open` | the window reads only the sign of the number; what the official server writes was never recorded |
+
+## Clan nation change (K384 (5), K391 (2), K392; built by best guess from K384.2 and the official forum guide)
+
+| Value | Where | Why this value |
+|---|---|---|
+| the price answer `{event: "nation-change", price, balance}`: the cost and the clan's donated Rise Cash | catalog `nation_change_price`, `ro_social::clan::nation` | K384.2 (`docs/phase-9/re-k384-2-clan-nation-name-change.md`): "the current Rise Cash cost + the clan's current donation balance"; the answer was never recorded |
+| the cost: 24,000 Rise Cash of the clan's donation | fact `socketio.clan.nation_change.price` | the official forum names no number and the client data holds none; ten character Faction Change Scrolls (2,400 Rise Cash each) |
+| the change itself is asked by any `action` but `price` (`confirm` by the research's guess) | `ro_social::clan::nation` (`ClanAct::ChangeNation`) | the client's literal for the confirmation was never recorded |
+| only the leader changes the nation (the rank that may end the clan, `ClanRight::Disband`) | `ro_game::social::clan::nation` | the forum guide names the leader's window; no rank list names the right |
+| refused while the clan has an ally (`HasAlly`), and while a castle war runs (`CastleWarRuns`) | `ro_game::social::clan::nation`, `ro_db::clan` nation | an alliance holds one nation (both clans' nations are checked when it forms); the castle war as for alliances |
+| refused while a character of a member account has an unfinished quest (`NATION_QUESTS`) | `ro_db::clan` nation (Postgres and memory) | as the character's own nation change (`NationCode::Quests`): an accepted quest belongs to the old nation; the forum guide does not name it |
+| the counterpart of each race and the skill bars (translated when the counterpart class has the same skill tree, else emptied) | `character_service::plan::nation_counterparts` (K163, K208) | the character nation change's own rule, used for every member account (K391 (2)) |
+| the lock order: the member accounts, their characters, then the clan; the members are read again after the clan's lock | `ro_db::clan` nation | the clan repository's order (account, character, clan), not the plan's "clan first", so that a donation and the change cannot wait for each other |
+| the online members are disconnected after the commit by the end of their account's session (`WorldHandle::end_account_because`) | `ro-server` `clans.rs` | the official character change disconnects the character; the forum guide blocks the logins |
+| a refusal is told in the game's chat window with our texts (`SocialRefusal::Nation*`) | `ro_game::social::refusal` | no official text was recorded |
+| the members' line "Your clan has moved to the other nation. You will be disconnected; log in again in 10 minutes." and the login refusal `http.refusal.login_paused` | `ro_game::social::clan::follow`, catalog `catalog/http/facts.toml` | our words |
+
+Observed (official forum guide, read for K391 (3); K392), not guessed: the requirements that no character of a member account wears anything (every equipment slot, cosmetics and gathering tools included), that an alt in another clan refuses the change until it leaves, that the skills unlocked in the current race must be unlocked again while those unlocked earlier in the other race stay (the unlocks are kept by skill, so nothing is moved), and the 10-minute stop of the logins (`game.account.login_paused_until`, `ClanRules::nation_pause`). Also observed (PN 17.0.0, "one free race change" of Clan Premium; the user confirmed on 2026-12-27 that it is this change, G10N-Q1): while its Clan Premium runs a clan makes one nation change free and later ones are paid; the used change is the existing column `game.clan.is_premium_nation_change_used` (K231), which a Clan Premium bought after the last one ended gives back (P9-420 (5), guessed).
+
+## Clan name change (K384 (5), K391 (3), K392)
+
+| Value | Where | Why this value |
+|---|---|---|
+| the delay before a bought name shows: 15 minutes | setting `social.clan_rename_delay_s` (900), `ClanRules::rename_delay` | the official forum guide says 15 to 20 minutes; the exact delay is not known |
+| `clan-name-change-item {name}` (the scroll) and the zone's `Server_ClanNameChangeRequest` use up the scroll and wait the same delay | `ro_social::clan::rename`, `ClanCommand::RenameWithItem`, `instance::clan` | the forum guide names only the change for Rise Cash; the zone's request names no payment |
+| one bought name waits at a time (`NameWaits`), and a waiting name is taken for every other clan and founder | `ro_game::social::clan::member`, `ro_db::clan` commit (index `clan_pending_name_key`, advisory lock on the folded name) | ours, so that a name is never shown twice |
+| the price answer `{event: "clan-name-change", self: "clanname", price: 2750, currency: "cash"}`: the keys and the text `cash` | catalog `clan_name_change_price` | no recording or RE read of the answer: the keys of the clan window's other price answer (the clan boss store's `price` and `currency`), with the request's `self` echoed |
+| the members' line "Your clan has a new name. It will show in a few minutes." at the purchase; the name itself is told when it shows | `ro_game::social::clan::follow` | our words |
+
+Observed (official forum guide, K391 (3), K392), not guessed: a new name for Rise Cash costs 2,750 of the clan's donations and needs no scroll (fact `socketio.clan.name_change.price`, `ClanRules::rename_cash`), and it shows 15 to 20 minutes later (`game.clan.pending_name`, `pending_name_at`).
+| who may rename: the ranks with the right to change the clan's look (`ClanRight::Look`) | `ro_game::social::clan::member` | `ClanManage` lists "Change Clan Name / Symbol / Cloak" as one right |
+| a refused rename is told in the game's chat window, not on the socket | `ro-server` `clans.rs` | as every other clan socket refusal: no recorded socket message carries one |
+
+K392 (2026-12-27, official forum guide): a clan rename through the clan tab costs 2,750 Rise Cash of the clan's donations
+and shows after 15 to 20 minutes; the clan nation change's price stays guessed. The clan nation-change agent replaces the
+scroll of the clan socket's rename with that price (in progress, P9-470); the in-game request stays on the scroll (G10N-Q2).
+
+## Collection Race Plus: the first scenario (K391 (1), content 0910)
+
+The seven scenario tables are approved (K391 (1)); every row of the first scenario is ours, to be edited in the content
+editor.
+
+| Value | Where | Why this value |
+|---|---|---|
+| scenario 1 "Dorion Hunt": one week (604,800 s), 500 completions in all, one per player, levels 60 to 85, a notice at each completion | `content.collection_race_scenario` (content 0910) | K391 (1): a guessed first scenario, so the event can run before an operator writes one |
+| its kill rule: 100 of monster 50001 and 50 of monster 55001 alone; a party needs 1.5, 2, 2.5 ... 4.5 times as many for 2 to 8 members | `content.collection_race_scenario_kill_target` | the client's party columns carry one count per party size; the steps are ours |
+| its gathering rule: 20 of the lowest-level gathering object; its fishing rule: 10 catches | `collection_race_scenario_gather_target`, `collection_race_scenario_fish_rule` | ours |
+| its reward: one item 385054000 at 10,000 out of 10,000 | `content.collection_race_scenario_reward` | ours |
+| the event that runs it: `dorion_collection_race` (-104), a week from Monday 00:00 Turkish time, as the weekly hunting race (content 0544) | `content.event_definition` | ours, like the hunting race |
+
+## Mount race (K390 (3), group G1)
+
+Round c3 is in progress (P9-543); it adds its values here. Decided since: the rewards follow the placed room
+`EventRoom_Mount_2` of `L_MountRace` (K393 (5)); the race gives no mount and its finish box has a half extent of 32 (RE g1-mr).
+
+| Value | Where | Why this value |
+|---|---|---|
+| `ClientUpdateRaceRank` lists the riders by character id | `ro_game::event` (mount race) | the rank HUD compares the list with `PlayerState.GetPlayerId()`, which our PlayerState does not replicate; RE G1-MR-Q1 open |
+
+## Rank rewards of a season (P9-480)
+
+| Value | Where | Why this value |
+|---|---|---|
+| the season of the battle points pays the client's `RANK_REWARDS` rows of zone 6000 (Death Valley) | `ro_game::world::ranking::prize::SEASON_REWARD_ZONE` | every client row names zone 6000, whose window shows the zone's own ranking; the Phase 7 plan (Task 25) gives them to the season end, and the user confirmed it (K385 (1)): the rows are paid at the end of the battle-point season |
+| `drop_rate` 10000 = always; a row with another chance, a `player_job` or a `rune_type` other than 0 is not paid | `ro_content::rank_reward` | the scale and the two enums are not resolved (`docs/data/tables/rank_reward.md` 2a); all 10 client rows carry 10000, 0 and 0 |
+
+## Combat records (Phase 9, K383 group G7)
+
+| Value | Where | Why this value |
+|---|---|---|
+| a trigger whose charges go back to none (it fired, a clearing trigger took them, its owner died) is told with s2c 0x81/0x01 `magic_trigger_update_base`, not with 0x81/0x03 and 0 charges; a death now tells it too | `ro_game::instance::triggers` (`clear_charges`), `instance::magic::magic_on_death` | the client's handler calls `OnUpdateMagicTrigger(base, 0)` for 0x81/0x01 (RE8-12, `docs/phase-8/re-combat-records.md`); no trigger skill was captured (G-P3-85) |
+| one landing that gives a player a damage over time and a stun of the same skill is told to that player with s2c 0x25/0x03 in place of 0x25/0x01 and 0x25/0x02; its observers still get the 0x02 | `ro_game::instance::buffs` (`stun_landed`), `Instance::unqueue_tcp` | 0x25/0x03 raises `MagicType3DamageEvent` with both flags, what 0x01 and 0x02 do one after the other (`docs/phase-4/re-combat.md`, the client's stun); never captured (G-P3-87) |
+| the frame kind of both records is cipher (`TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_TIME_DAMAGE_ACTOR`, `TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_BASE`) | catalog `builds/*/tcp/frame_types.toml` | the client accepts either kind for any opcode (0x1456C6920); cipher like 0x25/0x01 and 0x81/0x03, the other records of their opcodes |
+| the GM window's transformation page (P9-464) edits only `size` (at least 1 percent, so that a form never shrinks to nothing), `duration` (seconds, 0 or more) and `skill_success_rate` (0 to 100 percent); its other columns stay as imported | `ro_content::overrides::table` (`MAGIC_TYPE_6`) | the RE resolved the units of these three only (`docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md`); the lower bound of the scale is ours |
+
+## Dungeons the server runs, and the clan boss's top level (P9-494)
+
+The two code values of the dungeon desk the Phase 7 close audit named (D-8). Both stay in the code: neither is a number an operator tunes.
+
+| Value | Where | Why this value |
+|---|---|---|
+| the server runs the clan boss (8000), Svaland (8500), the lava dungeon (16500), the swamp dungeon (17000) and Abandoner's Cave (17500) on their own levels, Land of Despair (15000) and Dragon's Lair (15500) on guessed levels (K316); every other dungeon, Kaleb's (9000) among them, is refused as closed | `ro_game::event::dungeon::desk` (`DungeonRules::of`; `CLAN_BOSS`, `ON_THEIR_OWN_LEVEL`, `ON_A_GUESSED_LEVEL`) | what the server's code can carry, not a value of the data: `event_definition.is_enabled` opens no dungeon by itself; Kaleb's door and crystal are not known (Task 11b) |
+| a clan boss of the highest of its six levels needs 10,000 clan action points; a clan without them meets the level below (guessed) | mechanic setting `ClanBossTopLevelActionPoints` (migration `content/0902`, K386), read by `ro_game::event::dungeon::desk::clan::boss_difficulty` | official: PN 11.0.3, moved from the fifth level to the sixth by PN 14.0.0 (`docs/research/web/2026-12-22-open-rules.md`); the level below is ours |
+
+## Marks on the ground of a monster's area (P9-457 A3)
+
+| Value | Where | Why this value |
+|---|---|---|
+| an area whose turn row names `trigger_effect_path` is followed by `NPC_C.MultiCastAlanEmiter`, one that names `trigger_niagara_path` by `NPC_C.MultiCastAlanNiagra`, right after `MultiCastAgreeAlanSkill`, with the asset and the area's one place; a throw shows no mark | `ro_game::npc::skill_calls`, `instance/monster_skills.rs` (`show_npc_skill`) | never captured: the meaning is the parameters' and the columns' names; the area's own call carries one place (observed on the Snowman) |
+
+## Phase 9 group G1: event rooms (K383)
+
+| Value | Where | Why this value |
+|---|---|---|
+| the server sends `removeAllPartyTournement` with every start notice of a room and with its paid result | `ro_game::event::notice::EventCall::registrations_cleared` (`instance/event.rs` `show_state`, `show_result`) | RE p9-051 found the call in the event-room graphs at `ClientEventStartNotify` and at the finish; no recording shows the server sending it |
+| a late member of a paid room whose instance ends before the close loses its held reward | `ro_game::world::room_moves::end` `room_ended` (P9-483) | the row's fix: nobody comes back to a gone room; an orderly stop still pays the late ones |
+| a price in battle points takes `loyalty` only, not the month's `loyalty_monthly` | `ro_db::PricePoints`, `instance/items.rs` (P9-481) | the season's ranking counts what was earned; no source says a purchase lowers it |
+| the anvil answers missing battle points or experience for its paid chance with `UpgradeBoosterNotUseable` | `ro_game::upgrade::UpgradeRefusal::NoPoints` (P9-481) | `EGameUpgradeErrorCodes` has no code for points; the paid chance's other refusals use this one |
+| the experience of the anvil's paid chance is logged with `EExpChangeProcessTye::None`, a wheel's with `SpinBoardEvent` | `instance/items.rs` `experience_reason` (P9-481) | the enum has no upgrade reason |
+| an experience price that commits after a level-up of the same stay takes the experience of the new level, at most down to 0 | `Player::settle_experience`, `Instance::lose_exp` (P9-481) | the stored level is not written while the price waits; the price never lowers a level |
+
+## GM, moderation and engine messages (Phase 9 group G12, K383)
+
+| Value | Where | Why this value |
+|---|---|---|
+| the `NMT_CloseReason` of a logout, a zone or channel change and a kick says `HostClosedConnection` | `ro_game::zone::udp_join::CLOSE_REASON` (P9-509) | the engine's name of a close the server chose (`ENetCloseResult::HostClosedConnection`); the recorded close reasons (3 of 200 bits, s2c, 2026-12-22, `docs/phase-9/re-nmt-closereason.md`) are masked, but 20 characters and the end mark fill exactly 200 bits |
+| 4,096 quest events may wait for the database; a fuller queue loses the line, which is logged | `ro_server::quest_log` `QUEUE` (K388) | an accept is rare beside a move; four times the queue of the play events |
+| `ClientReceiveLocalizedMessage` (Switch 4, class `ModularPlayerCharacter_C`) is sent once after each loot pick-up (`DropItemSucces`) and each experience change (`ChangeExpClinet`) of the player, after no other event | `ro_game::zone::udp_join` `localized.rs` (P9-509, G12) | the two gameplay events that most often came right before the official calls and that this server sends (79 and 43 of 728, `docs/phase-9/re-clientreceivelocalizedmessage-switch.md`); the anti-cheat messages before others are not sent here; the recording does not show whether every such event has one |
+| its player states and context object are empty; the `EngineMessage` variant (18 official calls) is not sent | the same | the recorded names are masked; the events before the `EngineMessage` calls all come before the other class too, so none pairs with it alone (`MultiCastHideWing` came before it once among six, too few to pair) |
+
+## Lucky draw (P9-490, K247 (1))
+
+The rows of content/0543 carry `row_status` / `row_basis` since content/0564. Only the 21:00 draw was recorded (clan socket, December 2026): its title, its 1 to 10,000 players, its price and its 70 prizes. K362's approval of the Phase 7 values did not name these.
+
+| Value | Where | Why this value |
+|---|---|---|
+| 10 tickets a player, all four draws | `content.lucky_draw.maximum_tickets_per_player` | the record's `max_unique_user` read as tickets a player (K247 (1)); the SDK's `PerPlayerMaxTicket` is the field, its official value is not seen |
+| 60 minutes of sale, all four draws | `content.lucky_draw.duration_minutes` | K247 (1); no record shows when a sale opens |
+| 10 s between two tickets | `content.lucky_draw.ticket_cooldown_seconds` | official forum F14797; not measured |
+| 1 to 10,000 players at 01:00, 14:30 and 19:00 | `content.lucky_draw.minimum_participants`, `maximum_participants` | copied from the recorded 21:00 draw |
+| 10,000 gold at 01:00 and 14:30, 100,000 gold at 19:00 | `content.lucky_draw_cost` | the user's prices (K247 (1)); no record of these hours |
+| 10 prizes at 01:00 and 14:30, 30 prizes at 19:00, one Nyra Container each | `content.lucky_draw_reward` | K247 (1): the 10 and the 30 are guessed |
+| `EventStartTime` of `Client_SetLuckyDrawDetails` = the end of the sale less the draw's length | `ro_game::world::event::lucky_draw::details` | the round keeps its end only; no recording holds the call (K359 sweep, K363); kept by K387 (6) |
+| no participant in `LuckyDrawSettings.Participants` | same | other players' identities do not leave the server (Phase 7 Task 30a); kept by K387 (6) |
+| without a running round, `Client_SetLuckyDrawDetails` carries 0 and empty lists | same | the struct must be sent; what the official server sends then is not known; kept by K387 (6) |
+| the meanings of `LuckyDrawParticipantInfo`, `LuckyDrawParticipateItemGroupInfo.RewardID` (0 = the price) and the item flags of `LuckyDrawParticipateItemInfo` | `catalog/udp/structs.toml` | read from the 17.0.1 SDK names and the clan socket's keys |
+| a details request within 500 ms of the last one is not answered | `ro_game::instance::event::lucky` (`REQUEST_INTERVAL`) | the pace of the ticket requests, counted apart |
+| a `Server_GetSpinboardGroups` within 500 ms of the last one is not answered | `ro_game::instance::event::spin_groups` | the pace of the lucky draw's requests; each answer is a packet |
+
+## Spin board (P9-271, K247 (2))
+
+The publisher's twelve rewards of the 5,000,000 gold wheel (PN 11.0.4) came without chances; the shares are the user's guess (K247 (2)). Only this wheel is on (P9-256).
+
+| Value | Where | Why this value |
+|---|---|---|
+| scrolls 60 % together (four rows of 15 %), Nyra items and the enhancer 25 % (the enhancer's three strengths share one chance), Royal and Celestial Chest 10 %, cloak, crystal and charm 5 % (weights out of 10,000) | `content.spin_board_item.drop_weight` (content 0543) | K247 (2); no official chance is published and no spin was recorded |
+| level 80, 50 spins a day and character, one piece of each reward | `content.spin_board_group`, `content.spin_board_item.item_count` (content 0543) | K247 (2) (decided); kept here so that a recording checks them with the chances |
+
+## Gift window of a room's result (G4, `GiftWidget`)
+
+The record and when it is sent are known (`docs/phase-9/re-g4-giftwidget-when-sent.md`); its texts and values are masked in the one recording.
+
+| Value | Where | Why this value |
+|---|---|---|
+| `WinnerText` = the winning team's name, or the winning player's; empty for a draw or no winner | `ro_game::event::gifts::winner_text` | read from the name; the recorded text is masked |
+| `Description` = the event's name | `ro_game::event::gifts`, `ro_game::instance::event::gifts` | the recorded text is masked |
+| `RoomType` = the room's zone `RoomType`, as `ClientEventStartNotify.RoomType` | same | the recorded value is not decoded |
+| the list holds the item lines paid with the result; gold, experience and points are left out | `ro_game::event::gifts::gifts_of` | `EventGift` holds items only |
+| a member paid no item gets no window; the window follows the paid result (`ClientGameEnded`) | `ro_game::world::event::service::rooms` | one recording, before the teleport out; the order beside the result is not decoded |
+| `EventGift.ExpirationTime` is the reward line's own value (0, minutes after delivery, or Unix seconds) | `ro_game::event::gifts` | read from the name |
+
+## Castle war, Sevenfold and king's title records (K383, G5)
+
+| Value | Where | Why this value |
+|---|---|---|
+| `Client_SevenFoldStatusUpdate.OwnerNation` 0 without an owner | `ro_game::event::status_wire` | no source gives the value the official server sends then |
+
+## The engine's streaming status at the join (K385 section F, P9-345)
+
+K385 section F (`docs/phase-9/re-k385-section-f-reopens.md`) corrects K320: the official server sends `ClientUpdateMultipleLevelsStreamingStatus` (1 bit) and `ClientFlushLevelStreaming` (0 bits) in every recorded session of 2026-12-22 to -26, 1 to 5 times a session, at the moment of `ClientEnableNetworkVoice`.
+
+| Value | Where | Why this value |
+|---|---|---|
+| both are sent at every join (a login, a zone or channel change), right after `ClientEnableNetworkVoice` and before `ClientCapBandwidth`, in that bunch: the status first, then the flush | `ro_game::zone::udp_join` (`join_write.rs`), `player::rpc_out` | the engine's `GenericPlayerInitialization` calls `ReplicateStreamingStatus` after the voice; the recordings show the same moment and as many sends as joins |
+| the status carries an empty list (the parameter not sent) | `rpc_out::levels_streaming_status` | every official send is 1 bit, the parameter at its default |
+| they are sent on every level, Narun Tower included, and never on a floor change inside the tower | the same | the engine skips a level with `bUseClientSideLevelStreamingVolumes` (the tower sets it), but no recording enters the tower; `ClientUpdateLevelStreamingStatus` stays never sent (K320) |
+
+
+## World events run by the director (K390 (3), `docs/phase-9/world-events-plan.md`)
+
+| Value | Where | Why this value |
+|---|---|---|
+| a Sevenfold that goes on after a restart begins again with its monument standing | `ro_game::world::event::service::world_events` | nothing can make the monument fall yet (RE open), so nothing is lost; the stored fall comes with the monument |
+| the clients hear the Sevenfold status at each change and with their request for the event map (`ServerGetEventStatusMap`) | `ro_game::instance::event::world`, `zone::udp_join::join_write` | no recording shows when the official server sends `Client_SevenFoldStatusUpdate` |
+| the Sevenfold monument stands all the time in its level (it is a level pawn); a kill counts only while an occurrence waits for it, else it comes back by its respawn time | `ro_game::instance::event::world::monument_died`, `npc::attach::spawnable` | the official server's behaviour outside the occurrence is not known; the level places one monument |
+| the castle war's crystal and doors and the Sevenfold monument spawn like a field slot of one body at their placement | `ro_game::npc::spawn::schedule_first` | RE G5E-Q1 names them AI pawns placed in their levels; how the official server brings them in is not recorded |
+| the Five Clan crystals spawn at their five placed points like a field slot of one body, all the time, as spawned actors | `ro_game::npc::spawn`, `npc::attach` (`SpawnerClass::is_event_pawn`) | RE-TA-6 reads them as spawned by the game mode; when, and whether the client keeps the placed ones, is not recorded |
+| the clan that holds the crystal (the attacker at it, else the owner) comes back at one of the two points inside the castle (`IsZoneOwnerArea`), drawn at random; the town return takes it there too | `ro_game::teleport::town::points_of` | RE G5E-Q2 names the points; which of the two the official server picks, and whether the owner's side uses them, is not recorded |
+| a placed pawn respawns after its `ActorRespawnTime` (the doors' 3600 s), else after the character's `RespawnTime` (20 s: the crystal and the monument), with `OnDeathDisappearTime` (60 s) as its corpse time | `ro-import level-spawner` (`Spawns::Pawn`), `content.spawn_point_entry` rows marked guessed | how the official server respawns them is not recorded (export v9 values) |
+| a player the castle war puts out goes home from its room, as one that leaves it, to where it came from; the leave does not count as its own (K399 (1)) | `ro_game::instance::event::world` (`put_out`) | the official destination is not recorded |
+| a player put out of a fight outside a room (the Five Clan arena's channels) goes to its nation's town in Narungard (5000) | `ro_game::instance::event::world::PUT_OUT_ZONE` | the official destination is not recorded |
+| the castle gate's class checksum 0x035597b1: AICharacter_C's 0x5347882e (BP_NPC_Base_C's 0x3d06ca97 unfolded by [SpawnSSid int32, IsNpcSleep bool]) with DoorStatus bool folded on | `catalog/builds/*/udp/classes.toml` `BP_CastleDefenseWarInteractableDoor_C`, `tools/build-layer/class_checksum.py --unfold` | no recording of the castle war; the type spellings of BP_NPC_Base_C's two properties decide it |
+| the castle gate's relevancy (cull distance 80 m, 5 updates a second, not always relevant) | `catalog/udp/facts.toml` `udp.relevancy.bp_castle_defense_war_interactable_door_c.*` | the values of BP_NPC_Base_C, its sibling under AICharacter_C, until a live read of the door's class default |
+| when the crystal falls, every castle gate closes for the new holder (destroyed ones come back closed) | `ro_game::instance::event::world` (`crystal_died`), `event::castle_war::gates` | PN 10.0.0 item 19 names the respawn of destroyed gates, not the open state |
+| the castle war's zone is 5000, the number the level `L_CastleDefenceWar` itself says, an event level of Narungard's zone fought in a room of its own (K399 (1)) | content 0921, `level_spawner/settings.rs` `CASTLE_WAR_LEVEL` | the wire number is not recorded; the level's ChatArea Zone Info names 5000 |
+| one registered player is enough for the castle war's room, which takes every registered player up to the war's seats | `ro_game::world::event::service::registration` (`CASTLE_WAR_LEAST_PLAYERS`) | the official texts name no least number; the war's machine keeps out who may not fight |
+| a clan's place for the first 15 is the clan place the ranking service last gave the player (`ranks.knights`) | `ro_game::instance::event::world::seat_in_the_war` | the official "common" clan ranking is race-agnostic (PN 10.0.0); ours is the ranking service's clan board |
+| a player takes its seat when its clan is known in the war's zone, and a clanless player is put out at each change of the war's status | `ro_game::instance::event::world` | the clan reaches the instance after the entry; the official moment is not recorded |
+| the new owner of the castle has no alliance until the clans tell it | `ro_game::world::event::service::world_war::write_owner` | the service does not know the clans' alliances |
+| the castle's preparation and fight are the definition's 10 and 60 minutes, one after the other | `ro_game::world::event::service::world_events::war::begin_war` | official (forum 20959, PN 10.0.0), `observed-old` |
+
+## Live-reflection parameters of build 3794 (Phase 9 live rows)
+
+The peer read the parameter types of these RPCs from the running 17.0.1 client (`docs/phase-9/re-live-reflection-rpc-params-20261227.md`, `docs/phase-9/re-g1-2-competematchreward-eventgift.md`, `docs/phase-9/re-reb2-collectionrace-luckystatus.md`). The types are verified; the meanings below rest on the parameter names and are `guessed` in the catalog.
+
+| Value | Where | Why this value |
+|---|---|---|
+| `Server_LuckyDrawClose.IsRollAndClose`: true = roll, then close; false = only close | catalog `SocialSystemComponent_C.Server_LuckyDrawClose`; `ro_game::gm::NotOffered::LuckyDrawClose` | the name and the peer's reading; the server decodes it and does not use it (the lucky draw buttons are not offered) |
+| `Server_LuckyDrawSession.LuckySessionID` (int64 ids) names draw sessions, `LuckyDrawID` the draw | catalog `Server_LuckyDrawSession`; `NotOffered::LuckyDrawSession` | the names; decoded and not used |
+| the GM's line for both: "Lucky draw: the draws open and close by their schedule; this button does nothing here. Nothing was changed." | `ro_game::gm::NotOffered::text` | the line Open and Clean already give; the official server has no such line |
+| `UpdateZoneBonusByZoneID.iBonusRate` is a percentage, `eBonusType` the bonus kind | catalog `UpdateZoneBonusByZoneID` | as its two siblings `Server_GmActiveGameBonusEvent` and `…Global…`; a c2s call with no client caller, logged only |
+| `Server_PartyLeaderGetRoll.MinValue` and `MaxValue` bound the leader's roll | catalog | the names; the answer record is open, so the call is not served |
+| `ClientPartyListTarget.Level` and `GlobalMessageClinet.MessageLog`, `ClientWasKicked.KickReason`, `ClientReturnToMainMenuWithTextReason.ReturnReason`, `Client_PossesRiverMessage.MessageRiver`, `EventCompleteMatchReward.PlayerName` are source texts (`ftext_source`, history Base) | catalog | in a record the server sends, the server chooses the FText form; Base is the form the official server is recorded sending (fish messages, `AddInfoLogWindow`); none of these records is sent yet |
+| `Client_UpdateAcceptedListTarget.IsRemoved?` true = leaves the list; `PlayerID`, `PlayerLvl`, `PlayerName` the player | catalog | the names and the clan removal call `('', 101, 0, id, true)`; not sent |
+| `PartyLootNotification.ItemId`, `Count`, `Name` (the member who got it) | catalog | the names; `slot` stays without a meaning (box or inventory slot is open) |
+| `ClinetMonsterLocation.ID` the monster, `MonsterLocation` its location in uu | catalog | the names; the request it answers is open |
+| `ChatWhoResponse.NumberOfPlayers` the online count | catalog | the name; its trigger is open |
+| `ServerPlayerRocoItem.itemslot` the inventory slot of the coin item | catalog | the dialog that sends it (kind 114, K210 (5)); `ItemNum` stays without a meaning |
+| `Server_PossesRiverSlot.PossesObject` the river area taken | catalog | an `MMORiverArea` reference; the flow is open |
+| `EventCompleteMatchReward`: one entry per player, the name and the reward items | catalog struct `EventCompleteMatchReward` | the member names; whether the list holds winners or every player is open |
+| `LuckyDrawRollResult.Status` is a `LuckyDrawResultType` value | catalog struct `LuckyDrawRollResult` | the SDK names the backing enum; its values are open |
+| a GM's (`Server_GmDisconnectPlayer`) or the admin API's kick sends `ClientWasKicked` just before the close reason, with "You were removed from the game by an administrator." (key `KickedByAdministrator`, no namespace, history Base); other kicks (the violation policy, a closing room, a duplicate login) send none | `ro_game::zone::udp_join::KickNotice`, `UdpSession::say_kicked` | K393: the user asked for our own short text; no recording shows the official server sending it; one kind, since the panel's and World's kicks both come from an administrator (World's order also carries the maintenance move-out of `ro-server/src/outage.rs`) |
+
+
+## Mount race (K390 (3), docs/phase-9/mount-race-plan.md)
+
+| Value | Where | Why this value |
+|---|---|---|
+| "an active mount" of the race is a registered mount whose time has not passed | `ro_game::animal::has_living_mount` | the guide names no more; whether a mount must be out or only owned is not said |
+| the line for a rider without a mount: "You need a mount for this event." | `ro_game::event::registration::RegistrationLine::text` | our text |
+| a check point gives each rider one gift per race, and every box is back for the next race | `event::mount_race::racing` | `canTakePuzzleActorReward` is native and was not read (RE c1cc5c485) |
+| a check point gift that does not fit into the bag is not given | `instance/event/race.rs` `race_gift` | as a spin of the wheel is refused; the official handling is not known |
+| known gap: a taken check point stays visible on the client | `instance/event/race.rs` | this server replicates no `GiftBox_C`, so it cannot destroy the box there |
+| `ClientUpdateRaceRank` goes out at most once a second, when the order changes | `event::mount_race::racing::RANK_INTERVAL` | no recording of a race |
+
+## Titan's Arena, the Five Clan crystal (K394, the official rules of PN 10.0.0 and 10.0.4; docs/phase-9/world-events-plan.md)
+
+| Value | Where | Why this value |
+|---|---|---|
+| a clan takes part by a member that enters and takes the lowest free base; a run without any clan at the end of the preparation is cancelled | `event::five_clan::FiveClan::enter`, `advance` | as the castle war; the official text names no start rule |
+| when the time is up before the boss dies, nobody wins | `FiveClan::advance` | the official text names only the boss's death |
+| at the 20 % stage a tie in players goes to the clan of the lowest base | `FiveClan::boss_health` | the official text names no tie |
+| a clan or character back after its 5 hours has no losses or deaths | `FiveClan::enter` | the official text says only that it is out for 5 hours |
+| a crystal whose point names no base belongs to the base nearest to it (every crystal of export v10 names its `PlayerTown_C`, `spawn_point.parameters.base_actor`) | `instance::event::five_clan::five_clan_crystal_died` | a fallback only |
+| 60 minutes of fight, 10 of preparation | content 0912 | as the castle war; no official length |
+| the two-weekly Saturdays are the Castle Defence War's (anchored at 2026-01-03 21:30+03) | content 0913 | the official events page gives every two weeks, Saturday 21:30, for both, not which weeks |
+| the Titan War punishment (`PunishmentTitanWar`) keeps a player out | `moderation::punishment::Forbidden::TitanWar` | Titan's Arena is the mode's zone |
+| a player put out goes to Narungard; the clan rank is the one the ranking service last told the player; a crystal's fall kills its clan's players in the zone without a killer | `instance::event::five_clan` | as the castle war |
+| `SetFiveClanCrystalClass` goes once per fight, as soon as the player's clan has its base | `instance::event::five_clan` | RE FC-CLASS: the official trigger (BeginPlay or the match start) is not read |
+| the boss's share is read once a tick in the instance and sent when it is lower than the last one sent | `instance::event::five_clan::five_clan_pass` | the official text names the shares, not how they are read |
+| a base's timer starts again from nothing once the base is empty; a base counts every living player standing in it | `event::titan_base::Bases::look` | the official text names the start and that it runs on, not its reset nor whose players count |
+| the class network checksum of `FiveClansTownArena_C` is 0x7ee03db2, computed from the AActor checksum and `CurrentGateState` (no recording) | `catalog/builds/*/udp/classes.toml` | the checksum is not in the cooked asset |
+| a dead fighter revives at the base point of its clan's base (bases by the actor names of the level's start points) | `instance::event::five_clan::five_clan_revive_points` | until G5's `PlayerTown_C.FiveClanCrystal` link names each base |
+
+## Panel mails (K395)
+
+| Value | Where | Why this value |
+|---|---|---|
+| the warning mail of a begun protection password reset: its subject and text in English and Turkish, plain, without a link | `ro_login::panel::recovery::seal_reset_warning` | K395 asks for a plain warning; the words are ours |
+
+## The zone ranking's line, `USER_RANKING` (P9-497, Phase 9 group G6)
+
+The meanings are RE 3daca1a05 (`docs/phase-9/re-p9-497-user-ranking-struct.md`); the ranking window reads none of these three fields (RE 7-20), so no player sees them.
+
+| Value | Where | Why this value |
+|---|---|---|
+| `m_socketID` = the player's session slot (`session_idx`) | `ro_game::zone_ranking::RankedPlayer::of` | the RE names the field the connection (socket) id, not the character id; our connection id is the session slot an instance gives the player, as `NativePlayerState.SessionIdx` carries it; that the official number is the same is ours |
+| `m_bEventRoom` = the room number of the player's event-room seat, 0 outside a room | `ro_game::zone_ranking::NO_EVENT_ROOM` | the RE reads 0 as none (the open world); the 0x31 block's `RoomID` says none with -1, so the none value rests on the RE's reading alone |
+| `m_iLoyaltyPremiumBonus` = 0 | `ro_game::zone_ranking` (`Line::row`) | the SDK names it the premium's loyalty bonus; our line's points (`m_iLoyaltyDaily`) already hold the premium's part of each kill (`gain::kill_battle_points`), and whether the official sends that part again or the premium's per-kill bonus is not read |
+
+## Security review fixes (P9-517 part B, 2026-12-28)
+
+The engine closes a UDP connection only when bad packets keep coming faster than a quota (RE `docs/phase-9/re-p9-593-malformed-datagram-handling.md`); its values sit in a server config the client does not ship. The side services' rates follow the clan requests' guessed rate.
+
+| Value | Where | Why this value |
+|---|---|---|
+| 16 bad packets a period (`EscalateQuotaBadPacketsPerSec`) | `ro_net_ue::fault::BAD_PACKETS_PER_PERIOD` | a correct client sends none; a burst of a few lost or mangled datagrams stays far below it (P9-593) |
+| a period of 1 s | `ro_net_ue::fault::BAD_PACKET_PERIOD` | the engine's quota is per second (P9-593) |
+| 3 periods over the quota close the link (`EscalationCountTolerance`) | `ro_net_ue::fault::BAD_PERIOD_TOLERANCE` | one bad second does not cost a player the game (P9-593) |
+| 10 s without a period over the quota start the count again (`CooloffTime`) | `ro_net_ue::fault::BAD_PACKET_COOLOFF` | far-apart bursts never add up to a close (P9-593) |
+| 2 item-recovery or ticket requests a second and socket, bursts of 12 | `ro_social::recovery` and `ro_social::tickets` `RATE` | the clan requests' rate (`clan::seat::RATE`); each request reads the database (P9-595) |
+| 8 handshake datagrams per assumed player of an address in 10 s, for addresses without a link | `ro_game::zone::source_gate::SourceShares::handshakes` | a handshake takes two, a restarted one two more, a lost answer is sent again; the RestartHandshakes' share (P9-596) |
+
+## Matrix-86, SocialSystemComponent_C results (RE 978889eb7 and 110952233, group G6)
+
+| Value | Where | Why this value |
+|---|---|---|
+| a ticket's answer goes as `Client_LuckyDrawInterplayResult` when its code is one of the Interplay handler's cases (Unknown, InvalidItem, InvalidItemAmount, InvalidCharacterStatus, Success, PlayerWalletNotRegistered, LuckyProcessError, RegistrationError), else as `Client_LuckyDrawResult` | `ro_game::instance::event::lucky` (`is_interplay`) | the RE names Interplay the acknowledgement of a participation and Result the outcome, and lists the Interplay handler's cases; which cases the Result handler has is not read, so the split by the Interplay cases is ours |
+| `Client_ClanNameChangeResult` comes after the payment's inventory records | `ro_game::item::notice` (`TxnNotice::ClanRenamed`) | the RE gives the code, the receiver and the trigger, not the order beside the inventory records; the item's slot is already empty or smaller when the window reads it |
+
+## Phase 9 matrix audit M2, K403 (2026-12-28)
+
+| Value | Where | Why this value |
+| --- | --- | --- |
+| `SendMyInfo` and `SendSkillPoint` go after the answer of a stat or skill point change (a spent point, a preset, a reset) | `ro_game::instance::points` (`tell_points`) | K403 (2); no recording shows when the official server sends them |
+| `SendMyInfo.exp` and `MaxExp` are the decimal numbers as text | `ro_game::progression::records` (`my_info`) | the client passes them to `SetExpValue` / `SetMaxExpValue`; the form is not read |
+| `SendSkillPoint.SkillPoint` holds every `skill_point` column in order (free points first) | `ro_game::progression::records` (`skill_point_info`) | the client calls `SetSkillPoint(index, value)` per element; that its index is the column's is not read |
+| the reason "The connection broke the game's rules." of the `NMT_SecurityViolation` before a violation close | `ro_game::zone::udp_join::SECURITY_VIOLATION_TEXT` | K403 (3); the engine's text is the server's own, none is recorded |
+| the `LootError` texts of a refused pick-up ("There is no room for this item.", "This item was taken already." and the rest) | `ro_game::loot::pickup::LootRefusal::text` | K404 (2); no recording holds an official text |
+| `Client_LuckyDrawRollingResult` carries `Status` Success and empty winner and reward lists, to every ticket holder of a drawn round | `ro_game::instance::event::lucky` (`rolled`) | K403 (1); the client reads none of the struct, the winners stay on the server (Phase 7 Task 30a) |
+| a refused clan rename with the item is answered `Client_ClanNameChangeResult` 1 (a wrong length), 2 (no clan), 3 (a taken name), 4 (any other reason) | `ro_game::social::clan::wire::rename_error_code` | the client's switch and its four texts are read (matrix-86 #65), but which case logs which text is inferred from the jump order |
+| a refused rename names no clan (empty `NewClanName`) and no item slot (`UsedCouponSlot` -1) | `ro_game::social::clan::wire::rename_refused` | the client logs only the code's text for 1 to 4; no rename item was used |
+
+## Event rewards, the death match class and the New Year monsters (Phase 9 sweep, agent C8)
+
+| Value | Where | Why this value |
+|---|---|---|
+| `Client_GiveResultEventCompeteMatchReward` lists the winners of the room's pool (0 to 3 random players inside at the end, PN 11.0.0), one entry each with the line it won | `ro_game::event::gifts::pool_winners`, `Instance::show_pool_winners` (P9-556) | the RE gives one `EventCompleteMatchReward {PlayerName, rewardList}` per winner and `ExchangeRewardItemInfo` carries a pool row's `Droprate`; which winners it names is not recorded |
+| every member of the room in the instance gets that record; a room whose pool paid nobody sends none; it goes after the result is paid | the same (P9-556) | the window (`WBP_Event_Reward`) lists the winners, so everybody can read it; nobody saw the end of such a room |
+| the winner's name as a source text with an empty key; the four rune slots of a won item locked | `ro_game::event::gifts::pool_winners` | a player's name is no text of a table; a created item has four locked slots (the pool rows hold exactly that, `pool_rows_hold_locked_rune_slots_only`) |
+| `playerAt` refused at level `high` | catalog key `refusal` (P9-561, K398 (1)) | no Blueprint caller and no name in the 2026-12-23 binary: only a changed client sends it |
+| `IsResetPosition` is loaded and used by nothing; its meaning is open | `ro_content::LevelRuleTable::resets_position` (P9-532) | K406 (official play) replaces K404 (3) for it: a player who logs out and back in continues where it left on every map |
+| `IsAlwaysSpawnTown` true: a landed revive skill offers nothing, so the dead revive in town only | `ro_content::LevelRuleTable::revives_in_town_only`, `Instance::offer_revive` (P9-532) | K404 (3): by its name; the only such row is L_RiseOfChampions, a level the client does not ship |
+
+**The New Year monsters (P9-272).** The Phase 7 guesses for Snowman 62002 and Chestmunch 62006 (attack 21, defence 388, evasion 1, attack interval 1.4 s, base experience 6) are superseded by the content: level 70, health 200 and mana 25 observed in the official recording of 2026-12-22, experience 69 by the K161 rule r9 (content 0177, guessed), attack 1701 and defence 513 by the rule of K244 (3) (content 9005, guessed), the Snowman's attack interval 2255 ms (content 9009, measured 2026-12-25, rough, 8 observations, guessed), and the fixed 20 per basic hit (content 0542). Of the K357 data the Snowman's attack of about 107 (2 hits) is not in a migration. Santa's facing is the server's (RE `re-c5-p9-272`) and stays guessed.
+
+## Security review part A, web shop and panel (P9-613, P9-614, P9-618, group C4)
+
+| Value | Where | Why this value |
+|---|---|---|
+| a gift to a character that cannot use the product is told "This character cannot receive a gift.", the text of a name that does not exist | `ro_server::web_shop::gifts` (`recipient`) | a free refusal must not tell that a name exists or narrow its nation, class or level (P9-613); the official shop's own answers are not known |
+| a purchase's or gift's request key is kept one hour after its request began; 16,384 keys at most, the oldest finished one goes beyond it; a key has 16 to 64 letters and digits | `ro_login::webshop::requests` (`KEY_LIFETIME`, `MAX_KEYS`, `MIN_KEY_CHARS`) | far beyond a retry after a lost answer; the page draws 32 hex characters (P9-614) |
+| a request whose key still runs is told "This purchase is still running. Look in your orders box in a moment." (Turkish: "Bu satın alma hâlâ sürüyor. Biraz sonra siparişlerinize bakın."); a key no page of ours draws is told "The purchase was refused." | `ro_login::webshop::requests` | our texts (P9-614) |
+| only a proxy on this machine (loopback) may be trusted; only the last entry of its one configured header is read | `[panel.trusted_proxy]`, `ro_login::forwarded` | a proxy elsewhere would still be one address for the connection places, and any host whose header is believed names whatever address it likes (P9-618) |
+
+
+
+## Death match and Snowball War rooms in the zone information (C8 sweep, group G2)
+
+| Value | Where | Why this value |
+|---|---|---|
+| a death match room announces `is_death_match_mode_active` with `death_match_preset_event_id` = the set of its characters (1 at level 85, 2 in the 17:00 round at level 65) | `ServerEvents::with_room`, `RoomMode::of` | no recording has a death match room (RE P9-143: zone 18000 has no frame); the Snowball War's own values are observed (snow war flag, death match flag off, set 3 in zone 18501, recording of 2026-12-25) |
+| the points reset gates follow the room's mode as the player was told it | `Instance::special_mode` | the client's point bodies read the same flags |
+
+## Skill matrix sweep S1 (2026-12-28)
+
+| Value | Where | Why this value |
+|---|---|---|
+| a use of an item outside its `ReqLevel`..`ReqLevelMax` is answered by the line "Your level= N must be Minimum =A  Maximum= B !!" (s2c 0x27/0x15, `ErrorMsg`, `Error`, the `Status` group) before the failed s2c 0x20 | catalog `tcp.write_log.item_level_text`; `Player::item_level_line`, `magic::flow` | the text is the client's own (`CheckSkillPrerequisites_Log01`, 17.0.1 locres); that the official server sends it at this refusal, and in the form of the recorded refusal lines, is not recorded. The refusal itself follows the item's columns and the reference server's item use (HDKO `Upc::CanUseItem`, the level window) |
+
+
+## K398 event trade (the event trade windows, K398 (4); docs/phase-9/event-trade-windows.md)
+
+| Value | Where | Why this value |
+|---|---|---|
+| a Clan window needs two clan leaders of two clans, a Party window two party leaders of two parties | `ro_game::trade::event::leaders_fit` | the server half of `SendServerTradeTarget` checks no leadership; the clan window has a `ClanLeaderOkey` button and the party window lists both parties; the native `ExchangeAgree`'s type switch is unread |
+| `ReadyActivateClinetSend(kind)` goes to both sides once both gave their OK | `ro_game::instance::trade::offers` (`trade_decide`) | the window keeps the Ready boxes hidden until it (RE-C7-2, RE-C7-3); that it waits for both OKs follows `TradeStatus` (OKEY 4 before PVPREADY 5), the native body is not in the client |
+| the party window's OK checks no party size | `ro_game::instance::trade::offers` (`trade_decide`) | the official server half of `ServerTradeDecide` for Party compares `PlayersCount` with the party-versus count; the count's source is unread |
+| `RESTART_QUIET` = 2 s: a restarted handshake moves a link only when the link's address has been quiet that long | `crates/ro-game/src/zone/endpoint_udp/handshake.rs` | P9-598: a real change of address silences the old one; the client repeats its RestartResponse until it is answered (the row proposed 1 to 2 s) |
+| a RestartHandshake budget of its own, of the same size, for the client ids of attached links quiet for `RESTART_QUIET` | `ro_net_ue::StatelessHandshake::on_packet_awaiting` | P9-597: spoofed packets that use up the common budget never starve a client whose address changed |
+| a walkable floor rises at most as far as it goes forward (45°): the slope part of the vertical bound is the horizontal allowance | `crates/ro-game/src/movement/rise.rs` | P9-521: the engine's default walkable angle is 44.765°; this client's value was not read (the step and the jump are measured, RE8-9) |
+| the king's cape bonus (`UseKingBonus`) only for the holder of the king's own title (title 1) | `crates/ro-game/src/appearance.rs` | P9-601: the titles the king hands out are not the king |
+
+## Monster calibration (K400, Phase 9 D1)
+
+Every value below is regenerated by `tools/monster-calibration/calibrate.py` after each recording; the numbers of the run stand in `data/official-values/calibration/last-run.md` and `docs/phase-9/monster-calibration.md`.
+
+| Value | Where | Why this value |
+|---|---|---|
+| HP, attack, defence and attack delay of every monster nobody measured | `data/official-values/calibrated-values.csv`, content `9010_monster_calibration.sql` | base(level) x family factor x band factor fitted to every measurement (K400); the form of the base by leave-one-out |
+| the fit's weights: good 1, rough 0.7, only seen 0.4, decided 1; 1 pseudo-point of shrinkage; factors kept inside 0.2 to 5 | `tools/monster-calibration/calibrate.py` (`WEIGHT`), `fit.py` (`SHRINK`, `FACTOR_RANGE`) | a single sighting counts, but less than a counted measurement; one wild point cannot stretch a family |
+| a defence at the solver's bound of 1500 (or with a lower bound of 0) and the EASY dungeon's monsters stay out of the fit | `calibrate.py` (`DEFENCE_BOUND`, K357 (9)) | the bound is the solver's, not the monster's; dungeon difficulty is reported until a MEDIUM recording (K357 (9)) |
+| the drop chance of every slot without a measured or sourced chance | `data/official-values/build-2026-12-17/fitted-chances.csv`, merged into the copy's `drop-chances.csv` and content 9010 | the same item or group measured or sourced on other monsters, else the median of its class (kind and item or group), refined by family or level band with two targets there, else its category, else every target |
+| the Skill Book's chance on every monster but the four Death Valley mini bosses: the scroll rate (0.3 % in the first run) | `calibrate.py` (`OWN_ONLY`, `CLASS_OVERRIDE`) | K404 (4): K236's 15 % holds for the mini bosses only; "a lower fitted rate": the book teaches a skill as a scroll upgrades an item, so the scroll class, not the potions' (ITEMBASE kind 97) |
+| MP, experience and gold of every monster nobody measured | `data/official-values/calibrated-values.csv`, content `9012_monster_calibration.sql` | the K400 fit (MP and gold by level, experience as a share of the monster's own HP); a hand-written reward of 0 stays (K161) |
+| the butchery animals' (55001 to 55009) drop chances: half the fit | `calibrate.py` (`BUTCHERY_ANIMALS`, `BUTCHERY_SHARE`) | K402 (1): they drop a box now and then, not every kill; the share is ours until a drop tally measures them |
+| the floor of HP and attack: half of the fitted value | `data/official-values/calibration/floors.csv` (`FLOOR_SHARE`) | the heavy test's line under which a guessed value is "too low" (K400); a measured value is never held to it |
+## A refused zone login (P9-509, group G6)
+
+| Value | Where | Why this value |
+|---|---|---|
+| the close reason `PreLoginFailure` before `NMT_Failure` | `ro_game::zone::udp_join::LOGIN_CLOSE_REASON` | the engine's order and reason for a refused login (UE 5.8 `World.cpp`, the PreLogin failure); the official server's refusal is not recorded, and the text form follows `CLOSE_REASON` |
+| "The login was refused. Please log in again." | `ro_game::zone::udp_join::LOGIN_REFUSED_TEXT` (`NMT_Failure`) | our text: the engine sends the game mode's error, Rise's is not recorded |

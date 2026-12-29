@@ -100,6 +100,54 @@ fn enum_value_names_are_restored_from_the_uht_table() {
     );
 }
 
+/// P9-534: the served client 17.0.1 added the filling-water and crafting values to `PlayerResHpType`; the
+/// import of the 2026-12-04 dump appends them from the fix table, so a rerun reproduces the catalog.
+#[test]
+fn enum_values_of_a_later_build_are_appended_before_max() {
+    let import = sample_enums();
+    let (_, e) = find(&import, "PlayerResHpType");
+    let tail: Vec<(&str, i64)> = e
+        .values
+        .iter()
+        .filter(|v| v.value >= 10)
+        .map(|v| (v.name.as_str(), v.value))
+        .collect();
+    assert_eq!(
+        tail,
+        [
+            ("PlayerResHpType::Player_USER_IS_FARM_5", 10),
+            ("PlayerResHpType::Player_USER_IS_FILL_WATER_SMALL", 11),
+            ("PlayerResHpType::Player_USER_IS_FILL_WATER_MEDIUM", 12),
+            ("PlayerResHpType::Player_USER_IS_FILL_WATER_BIG", 13),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_STONEMASONRY", 14),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_ALCHEMY", 15),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_ARMORSMITHING", 16),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_BLACKSMITHING", 17),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_CARPENTRY", 18),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_COOKING", 19),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_JEWELCRAFTING", 20),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_TAILORING", 21),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_WEAPONCRAFTING", 22),
+            ("PlayerResHpType::Player_USER_IS_CRAFT_LEATHERWORKING", 23),
+            ("PlayerResHpType::Player_USER_MAX", 24),
+        ]
+    );
+    assert!(
+        e.meta
+            .source
+            .ends_with("(the dump drops FName numbers); values 11 to 23 (filling water, crafting) and _MAX 24 from the object dump of client 17.0.1 (2026-12-25); the layers of 2026-12-04 and 2026-12-17 remove them and keep _MAX 11"),
+        "{}",
+        e.meta.source
+    );
+}
+
+#[test]
+fn a_later_build_value_already_in_the_dump_stops_the_import() {
+    let dump = r#"{"kind":"enum","name":"PlayerResHpType","path":"//Script/RiseOnline/PlayerResHpType","entries":[{"name":"PlayerResHpType::Player_USER_IS_FARM","value":6},{"name":"PlayerResHpType::Player_USER_IS_FARM","value":7},{"name":"PlayerResHpType::Player_USER_IS_FARM","value":8},{"name":"PlayerResHpType::Player_USER_IS_FARM","value":9},{"name":"PlayerResHpType::Player_USER_IS_FARM","value":10},{"name":"PlayerResHpType::Player_USER_IS_FILL_WATER_SMALL","value":11},{"name":"PlayerResHpType::Player_USER_MAX","value":12}]}"#;
+    let error = convert_enums(dump, "d.jsonl").unwrap_err().to_string();
+    assert!(error.contains("later-build fix is stale"), "{error}");
+}
+
 #[test]
 fn blueprint_enum_values_get_their_display_names() {
     let import = sample_enums();

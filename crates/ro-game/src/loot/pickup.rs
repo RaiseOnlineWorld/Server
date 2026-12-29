@@ -78,8 +78,28 @@ pub enum LootRefusal {
 }
 
 impl LootRefusal {
+    /// The key of the `LootError` text (a Blueprint-style literal without a namespace) and the text the player
+    /// reads (K404 (2): our own short texts, `guessed`; no recording holds an official one).
+    pub fn text(self) -> (&'static str, &'static str) {
+        match self {
+            Self::NoRoom => ("LootNoRoom", "There is no room for this item."),
+            Self::GoldCap => ("LootGoldCap", "You cannot carry more gold."),
+            Self::Taken => ("LootTaken", "This item was taken already."),
+            Self::NotEligible => ("LootNotYours", "You may not take this item yet."),
+            Self::TooFar | Self::BeyondMagicRange => ("LootTooFar", "The box is too far away."),
+            Self::Dead => ("LootDead", "You cannot loot while dead."),
+            Self::NoMagicLooter => ("LootNoMagicLooter", "You wear no magic looter."),
+            Self::UnknownBox
+            | Self::MagicOpened
+            | Self::NoOpenBox
+            | Self::NoSuchSlot
+            | Self::Item(_) => ("LootFailed", "The item could not be taken."),
+        }
+    }
+
     /// The client's code of the refusal (`ELootErrorCodes`): `LootNoRoom` for no room, `LootError`
-    /// for everything else (the party codes are Phase 6).
+    /// for everything else; the party outcome codes are `party::share`'s (`Receiver::code`, and the gold split's
+    /// behind the build flag `party-gold-outcome`, P9-410).
     pub fn code(self) -> ELootErrorCodes {
         match self {
             Self::NoRoom => ELootErrorCodes::LootNoRoom,

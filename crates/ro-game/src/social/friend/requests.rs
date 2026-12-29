@@ -34,12 +34,23 @@ impl Requests {
     }
 
     /// Takes the invitation `hash` out, if `to` is the one who may answer it. Anybody else changes
-    /// nothing.
+    /// nothing. The task looks with [`Self::find`] and ends an invitation with [`Self::end_between`] when its
+    /// change starts (P9-432); this one stays for the tests of the store.
+    #[cfg(test)]
     pub fn take(&mut self, hash: &str, to: CharacterId, now: Instant) -> Option<Open> {
         self.0
             .get(hash)
             .filter(|open| open.to == to && now < open.until)?;
         self.0.remove(hash)
+    }
+
+    /// The invitation `hash`, if `to` is the one who may answer it and its time is not over; it stays open
+    /// (P9-432: a refused accept keeps it).
+    pub fn find(&self, hash: &str, to: CharacterId, now: Instant) -> Option<Open> {
+        self.0
+            .get(hash)
+            .filter(|open| open.to == to && now < open.until)
+            .copied()
     }
 
     /// Whether `from` has asked `to` and waits.

@@ -355,6 +355,8 @@ impl Instance {
         };
         let character = placed.player.character;
         if let TxnNotice::Looted { claim, .. } = notice {
+            // Matrix-86 #50: the rest of the party hears of an item taken from the box it shares.
+            self.tell_party_loot(player, *claim);
             self.loot_settled(*claim, true);
             // K308 (5): a unique item is announced to everybody once it is the player's.
             self.announce_pick_up(player, changes);

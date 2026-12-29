@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id, extract(epoch FROM accepted_at)::int8 AS \"accepted_at?\", completed_count\n               FROM game.character_collection_race WHERE event_serial = $1 ORDER BY character_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "accepted_at?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "completed_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race",
+            "name": "completed_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "7dfccc3097a36f7d790eae27d6ad5f178df8818ca5fdaf6654bd18a9e83df0e4"
+}

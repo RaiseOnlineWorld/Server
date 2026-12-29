@@ -64,6 +64,7 @@ fn gate(actor: &str, guid: &str, at: Vec3, targets: &[(&str, i32)]) -> FloorGate
         position_cm: at,
         nation: Nation::All,
         click_distance_cm: 2_000.0,
+        is_floor_level: true,
         targets: targets
             .iter()
             .map(|(point, zone)| FloorTarget {

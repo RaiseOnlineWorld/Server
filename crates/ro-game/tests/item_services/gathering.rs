@@ -31,12 +31,13 @@ use crate::{Services, common, held, rows, services};
 /// Pickaxes: level 1 with bonuses, the same at step +7, level 20 for profession level 2.
 pub const PICK: ItemId = ItemId(191_395_000);
 const PICK_7: ItemId = ItemId(191_395_007);
-/// The same at step +3 (own 25 % and 10 %), with a row of `GATHERING_TOOLBONUS` ([`PICK_3_BONUS`]).
+/// The same at step +3 with no bonus of its own and a row of `GATHERING_TOOLBONUS` ([`PICK_3_BONUS`]), as the
+/// tools that cannot be upgraded.
 const PICK_3: ItemId = ItemId(191_395_003);
 /// A synthetic row: the import of the table comes with `phase-4/gamedb` (K265 (1)).
 const PICK_3_BONUS: ToolBonus = ToolBonus {
-    speed_percent: 75,
-    experience_percent: 40,
+    speed_percent: 100,
+    experience_percent: 50,
 };
 const HIGH_PICK: ItemId = ItemId(191_393_000);
 pub const SHEARS: ItemId = ItemId(191_492_000);
@@ -204,7 +205,7 @@ pub fn gathering_rows(
         tools: vec![
             tool(PICK, MINE, 1, 1, 25, 10),
             tool(PICK_7, MINE, 1, 1, 100, 10),
-            tool(PICK_3, MINE, 1, 1, 25, 10),
+            tool(PICK_3, MINE, 1, 1, 0, 0),
             tool(HIGH_PICK, MINE, 20, 2, 0, 0),
             tool(SHEARS, HERBS, 1, 1, 25, 10),
         ],
@@ -414,8 +415,8 @@ async fn an_experience_food_raises_what_a_turn_teaches() {
     assert!(gained == 125 || gained == 250, "{gained}");
 }
 
-/// K265 (1), K269 (2): a tool with a row of `GATHERING_TOOLBONUS` gathers with that row's bonuses added to its
-/// own: 25 + 75 % speed, 20 s / (1 + 100 %) = 10 s, and 10 + 40 % experience, 100 + 50.
+/// K401 (1): a tool without a bonus of its own gathers with its row of `GATHERING_TOOLBONUS`: 100 % speed,
+/// 20 s / (1 + 100 %) = 10 s, and 50 % experience, 100 + 50.
 #[tokio::test]
 async fn a_tool_with_a_bonus_row_gathers_with_its_bonuses() {
     let mut s = at_the_quarry().await;

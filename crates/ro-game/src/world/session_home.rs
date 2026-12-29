@@ -11,8 +11,15 @@
 //! the web shop and the clan socket. The stranger learns nothing. The refused attempt **ends the GM's
 //! session** (K309 (6)): its key, its tickets and hashes die, and its player leaves the game with its final
 //! save, as when a newer login replaces it; the GM logs in again. `ro_gm_session_elsewhere_total{kind}`
-//! with the alert `GmSessionElsewhere` tells the operators. A GM whose address changes logs in again. A
-//! player's session is not bound: the change is for GMs only.
+//! with the alert `GmSessionElsewhere` tells the operators. A GM whose address changes logs in again.
+//!
+//! **A player's session at the web shop** (K407 (3), P9-300): every session keeps its login's address, and a
+//! player's key (and so each page token of the shop, which checks the session at every call) is refused at the
+//! web shop from any other address, like a key that is not live. Nothing ends: the player plays on, and the shop
+//! answers at the login's address again; a new login from the new address makes a new session, bound there. No
+//! allow-list of addresses. The other doors take a player's key from anywhere. Which address counts is the
+//! connection's: the login API and the shop share the login listener, so both see the same one; a request
+//! from the server's own machine is never compared (a trusted proxy is loopback only, K405 (2)).
 //!
 //! It is not a violation of the GM: the GM is who was robbed, and nothing before a login counts against
 //! anybody (`docs/phase-8/violation-policy.md`).
@@ -24,6 +31,9 @@ use std::net::IpAddr;
 
 /// The keys of GM sessions refused because they came from another address than the login's, by door.
 const GM_SESSION_ELSEWHERE_TOTAL: &str = "ro_gm_session_elsewhere_total";
+
+/// The players' keys the web shop refused because they came from another address than the login's (K407 (3)).
+const SHOP_SESSION_AWAY_TOTAL: &str = "ro_shop_session_away_total";
 
 /// Where a GM's session key (or a credential issued to its session) was presented: the `kind` of
 /// `ro_gm_session_elsewhere_total`.
@@ -67,13 +77,18 @@ pub(super) fn register() {
     for door in SessionDoor::ALL {
         metrics::counter!(GM_SESSION_ELSEWHERE_TOTAL, "kind" => door.as_str()).increment(0);
     }
+    metrics::counter!(SHOP_SESSION_AWAY_TOTAL).increment(0);
 }
 
 impl<C: CharacterRepo + 'static> World<C> {
-    /// Whether `key` is the session of a GM presented from `from`, another address than its login's. Then
-    /// it is logged (the account and the address, never the key, R-SEC-1) and counted, the session ends
-    /// with everything it holds ([`Self::end_account`], K309 (6)), and the caller refuses the attempt as a
-    /// key that is not live. Without an address (a caller that does not know it) nothing is compared.
+    /// Whether the caller refuses `key`, presented at `door` from `from`, as a key that is not live:
+    /// - the session of a GM from another address than its login's: logged (the account and the address,
+    ///   never the key, R-SEC-1) and counted, and the session ends with everything it holds
+    ///   ([`Self::end_account`], K309 (6));
+    /// - any other session at the web shop from another address than its login's (K407 (3)): logged and
+    ///   counted, and nothing ends.
+    ///
+    /// Without an address (a caller that does not know it) nothing is compared.
     pub(super) fn refuses_elsewhere(
         &mut self,
         key: &SessionKey,
@@ -84,7 +99,16 @@ impl<C: CharacterRepo + 'static> World<C> {
             return false;
         };
         if !self.sessions.is_elsewhere(key, from) {
-            return false;
+            let is_refused = door == SessionDoor::WebShop && self.sessions.is_away(key, from);
+            if is_refused {
+                metrics::counter!(SHOP_SESSION_AWAY_TOTAL).increment(1);
+                tracing::info!(
+                    account_id = self.sessions.holder(key).map(|account| account.0),
+                    %from,
+                    "a player's session key came to the web shop from another address than its login: refused"
+                );
+            }
+            return is_refused;
         }
         metrics::counter!(GM_SESSION_ELSEWHERE_TOTAL, "kind" => door.as_str()).increment(1);
         let account = self.sessions.holder(key);

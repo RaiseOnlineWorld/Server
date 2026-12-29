@@ -25,7 +25,7 @@ use std::num::NonZeroU8;
 use std::time::Duration;
 
 use glam::Vec3;
-use ro_content::{EventSettingKey as Key, EventSettings};
+use ro_content::{EventSettingKey as Key, EventSettings, Nation};
 use ro_db::EventRoomRunId;
 use ro_protocol::enums::{EevtRoomType, RoomType};
 use ro_util::{CharacterId, EventId, ZoneId};
@@ -156,7 +156,28 @@ pub struct RoomSeat {
     pub home: HomePlace,
 }
 
+/// Team A of a room with two teams (`myTeamNumber` 1, RE 7-03).
+pub const TEAM_A: u8 = 1;
+/// Team B of a room with two teams (`myTeamNumber` 2, RE 7-03).
+pub const TEAM_B: u8 = 2;
+
+/// The nation whose start and town points `team` of a room stands at: team A at the Karus ones, team B at
+/// the El Morad ones, as the levels place them (the entry, and the town revive: P9-482). `None` for no team
+/// of two.
+pub fn side_of_team(team: NonZeroU8) -> Option<Nation> {
+    match team.get() {
+        TEAM_A => Some(Nation::Karus),
+        TEAM_B => Some(Nation::Elmorad),
+        _ => None,
+    }
+}
+
 impl RoomSeat {
+    /// The nation whose points the player's team uses ([`side_of_team`]); `None` outside team events.
+    pub fn side(&self) -> Option<Nation> {
+        self.team.and_then(side_of_team)
+    }
+
     /// The `RoomType` of a room, as the 0x31 block and `game.character_event_room` carry it. Which of its
     /// values goes with which event is guessed: `Dungeon` for the dungeons and clan bosses of
     /// `EEVTRoomType` (100 and above), `Event` for the rest.

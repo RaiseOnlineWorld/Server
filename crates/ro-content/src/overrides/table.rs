@@ -16,7 +16,8 @@
 //!   skill it starts, the gathering group; and two whose meaning is guessed (`national_point_bonus`,
 //!   `trigger_extras_id`).
 //!
-//! The transformation (`magic_type_6`, no value of it is loaded) and the class damage have no list yet.
+//! The class damage has no list yet. Of the transformation (`magic_type_6`) only the three columns whose units are
+//! resolved (P9-464) may change.
 //!
 //! **New rows** a GM adds only to the operator's own drop tables ([`EditTable::new_row_columns`], P9-289): the
 //! rows of every other table come from the import.
@@ -57,6 +58,8 @@ pub enum EditTable {
     MagicType4,
     /// `content.magic_type_5` (cures and revival).
     MagicType5,
+    /// `content.magic_type_6` (the transformation).
+    MagicType6,
     /// `content.magic_type_7` (control).
     MagicType7,
     /// `content.magic_type_8` (warps).
@@ -376,6 +379,14 @@ const MAGIC_TYPE_5: &[EditColumn] = &[
     count("required_stone_count"),
 ];
 
+/// The three columns whose units are resolved (P9-464): the model scale and the chance in percent, the lifetime in
+/// seconds. The scale is at least 1, so that a form never shrinks to nothing (guessed).
+const MAGIC_TYPE_6: &[EditColumn] = &[
+    whole("size", 1, i32::MAX as i64),
+    count("duration"),
+    whole("skill_success_rate", 0, 100),
+];
+
 const MAGIC_TYPE_7: &[EditColumn] = &[count("radius"), count("duration_seconds")];
 const MAGIC_TYPE_8: &[EditColumn] = &[count("radius")];
 const MAGIC_TYPE_9: &[EditColumn] = &[count("duration_seconds")];
@@ -467,7 +478,7 @@ const NEW_DROP_GROUP_ITEM: &[EditColumn] = &[
 
 impl EditTable {
     /// Every table.
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 19] = [
         Self::Item,
         Self::ItemSet,
         Self::ItemSetExtra,
@@ -478,6 +489,7 @@ impl EditTable {
         Self::MagicType3,
         Self::MagicType4,
         Self::MagicType5,
+        Self::MagicType6,
         Self::MagicType7,
         Self::MagicType8,
         Self::MagicType9,
@@ -501,6 +513,7 @@ impl EditTable {
             Self::MagicType3 => "magic_type_3",
             Self::MagicType4 => "magic_type_4",
             Self::MagicType5 => "magic_type_5",
+            Self::MagicType6 => "magic_type_6",
             Self::MagicType7 => "magic_type_7",
             Self::MagicType8 => "magic_type_8",
             Self::MagicType9 => "magic_type_9",
@@ -529,6 +542,7 @@ impl EditTable {
             | Self::MagicType3
             | Self::MagicType4
             | Self::MagicType5
+            | Self::MagicType6
             | Self::MagicType7
             | Self::MagicType8
             | Self::MagicType9
@@ -561,6 +575,7 @@ impl EditTable {
             Self::MagicType3 => MAGIC_TYPE_3,
             Self::MagicType4 => MAGIC_TYPE_4,
             Self::MagicType5 => MAGIC_TYPE_5,
+            Self::MagicType6 => MAGIC_TYPE_6,
             Self::MagicType7 => MAGIC_TYPE_7,
             Self::MagicType8 => MAGIC_TYPE_8,
             Self::MagicType9 => MAGIC_TYPE_9,
@@ -671,7 +686,6 @@ mod tests {
                 assert!(table.column(key).is_none(), "{table:?}: the key {key}");
             }
         }
-        assert_eq!(EditTable::from_name("magic_type_6"), None);
         assert_eq!(EditTable::from_name("mechanic_setting"), None);
     }
 

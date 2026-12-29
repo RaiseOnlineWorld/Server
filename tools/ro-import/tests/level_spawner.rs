@@ -41,13 +41,19 @@ const IMPORTED: [&str; 3] = ["npc_template", "item", "event_calendar"];
 /// calendar schedules and all 121 room rewards (K88/K90: the 9 class-default rune rows read through
 /// their icon), the K83 events −16 … −23 with one dated start and no reward (G-P7-10); the
 /// three prizes of the hunting race, whose event is migration content/0544's.
+// Build 2026-12-23 (P9-460): the new level L_HaddarLighlandsNew brings its level group, its zone link and 131
+// spawner slots, and L_Dorion (+30), L_LunaskarKingdomNew (+14) and L_HagardCastleNew (-2) change theirs: 2,669
+// points with 3,636 entries and 2,390 pointList entries (12-04: 37 groups, 2,494, 3,461, 2,368, 29 links).
+// Export v9 (K390 (3)): the castle war's crystal and four doors bring L_CastleDefenceWar's level group and zone link,
+// and the Sevenfold monument stands in Death Valley's group: six points with one entry each. Export v10: the five Five
+// Clan crystals of L_ClanBoss_5v5 (NPC 4317, content 0915) join its level group: five more points and entries.
 const FIRST_RUN: [(&str, usize); 9] = [
     // Narungard has no level group since K331: its one spawner stands in the 23:00 event's group (content 0552)
-    ("content.spawn_group", 37),
-    ("content.spawn_point", 2494),
-    ("content.spawn_point_entry", 3461),
-    ("content.spawn_point_location", 2368),
-    ("content.zone_spawn_group", 29),
+    ("content.spawn_group", 39),
+    ("content.spawn_point", 2680),
+    ("content.spawn_point_entry", 3647),
+    ("content.spawn_point_location", 2390),
+    ("content.zone_spawn_group", 31),
     ("content.event_definition", 23),
     ("content.event_schedule", 29),
     ("content.event_spawn", 8),
@@ -87,11 +93,13 @@ fn migrated(table: &str) -> usize {
 /// migration 0360 (Phase 7 Task 24); the New Year of content/0542 (seven events, two schedules, one spawn, and Ayaz
 /// Ata's group with its point and entry); the weekly hunting race of content/0544 (an event and its schedule; its
 /// prizes need imported items, which the migration finds none of here: the seed writes them); Narungard's 23:00
-/// group of content/0552 and its event link (K331; the seed puts the point there). The seed keeps them as additions.
+/// group of content/0552 and its event link (K331; the seed puts the point there); the first Collection Race Plus of
+/// content/0910 (-104 `dorion_collection_race` and its week, K391 (1)); the Five Clan crystal of content/0912 (-105
+/// `five_clan_crystal` and its Sunday, K394). The seed keeps them as additions.
 fn beside_the_seed(table: &str) -> i64 {
     match table {
-        "content.event_definition" => 5 + 7 + 1,
-        "content.event_schedule" => 2 + 1,
+        "content.event_definition" => 5 + 7 + 1 + 1 + 1,
+        "content.event_schedule" => 2 + 1 + 1 + 1,
         "content.event_spawn" => 1 + 1,
         // the New Year's group (it has no point of its own since K308 (3): Ayaz Ata stands in the level) and
         // Narungard's 23:00 group (K331)
@@ -221,10 +229,11 @@ async fn first_run(pool: &PgPool) {
     let report = run(pool).await;
     assert_blocked(&report);
     assert!(report.removed.is_empty(), "{:?}", report.removed);
-    // the dropped list names every member that is not read, with its reason
+    // the dropped list names every member that is not read, with its reason: three of each of the 2,064
+    // BP_SpawnerSlot_C of build 2026-12-23 (12-04: 1,891, 5673 values)
     assert!(
         report.dropped.iter().any(|l| l
-            == "BP_SpawnerSlot_C: BlueprintCreatedComponents, PrimaryActorTick, UberGraphFrame: engine bookkeeping of the Blueprint actor (created components, event-graph frame, tick settings) (5673 values)"),
+            == "BP_SpawnerSlot_C: BlueprintCreatedComponents, PrimaryActorTick, UberGraphFrame: engine bookkeeping of the Blueprint actor (created components, event-graph frame, tick settings) (6192 values)"),
         "{:#?}",
         report.dropped
     );
@@ -238,6 +247,16 @@ async fn first_run(pool: &PgPool) {
         .map(|(t, n)| (*t, *n, *n - migrated(t), migrated(t)))
         .collect();
     assert_eq!(outcomes, expected);
+    // Export v10 (K390 (3)): every Five Clan crystal of Titan's Arena names its own base (PlayerTown_C.FiveClanCrystal).
+    assert_eq!(
+        texts(
+            pool,
+            "SELECT count(DISTINCT parameters->>'base_actor')::text FROM content.spawn_point \
+             WHERE spawner_class = 'ATeam_Kristal_C'"
+        )
+        .await,
+        ["5"]
+    );
     // the group stays on, now with Death Valley's field slots and boss points
     assert_eq!(
         number(
@@ -330,16 +349,20 @@ async fn spawn_samples(pool: &PgPool) {
 }
 
 async fn spawn_totals(pool: &PgPool) {
+    // build 2026-12-23 (P9-460): 30 levels with the new L_HaddarLighlandsNew, 2,064 BP_SpawnerSlot_C (12-04:
+    // 1,891), 99 spawners with a pointList (97), 1,466 of their entries without a radius (1,444), 2,334 points
+    // without a yaw (2,159)
     let cases: [(&str, i64); 13] = [
-        // spawn_point.md: 29 levels
+        // spawn_point.md: 29 levels in 12-04; export v9 adds L_CastleDefenceWar (the castle war's crystal and doors;
+        // Titan's Arena of v10 had its boss point already)
         (
             "SELECT count(DISTINCT level_path) FROM content.spawn_point",
-            29,
+            30 + 1,
         ),
         // per class (event-spawn-model.md 1.1)
         (
             "SELECT count(*) FROM content.spawn_point WHERE spawner_class = 'BP_SpawnerSlot_C'",
-            1891,
+            2064,
         ),
         (
             "SELECT count(*) FROM content.spawn_point WHERE spawner_class = 'dungeonSpawner_C'",
@@ -352,11 +375,11 @@ async fn spawn_totals(pool: &PgPool) {
         // spawn_point_location.md: 97 spawners, 1,444 locations on zero-radius points
         (
             "SELECT count(DISTINCT (level_path, slot_object_name)) FROM content.spawn_point_location",
-            97,
+            99,
         ),
         (
             "SELECT count(*) FROM content.spawn_point_location WHERE radius = 0",
-            1444,
+            1466,
         ),
         // towers: nation KARUS 130 / ELMORAD 107, yaw absent on 22
         (
@@ -371,10 +394,11 @@ async fn spawn_totals(pool: &PgPool) {
             "SELECT count(*) FROM content.spawn_point WHERE spawner_class = 'AICharacter_ChildKule_C' AND yaw IS NULL",
             22,
         ),
-        // spawn_point.md yaw: no RelativeRotation on 2,159 roots
+        // spawn_point.md yaw: no RelativeRotation on 2,159 roots; the four castle doors (v9) and the five Five Clan
+        // crystals (v10) have none either, the castle crystal and the Sevenfold monument have theirs
         (
             "SELECT count(*) FROM content.spawn_point WHERE yaw IS NULL",
-            2159,
+            2334 + 4 + 5,
         ),
         // spawn_point.md: 43 disabled slots and the two event NPCs, 9 final bosses; entry status by IsLoadDB (246 spawners)
         (
@@ -484,11 +508,11 @@ async fn room_events(pool: &PgPool) {
                 r#"-5 crystal_fortress_war team_war instance 4 10000 60 85 30 - 50 {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_groups": [{"group": 1, "maximum_level": 69, "minimum_level": 60}, {"group": 2, "maximum_level": 79, "minimum_level": 70}, {"group": 3, "maximum_level": 85, "minimum_level": 80}], "match_groups": [{"maximum_level": 69, "minimum_level": 60}, {"maximum_level": 79, "minimum_level": 70}, {"maximum_level": 85, "minimum_level": 80}], "draw_minimum_score": 25, "is_surrender_allowed": true, "completion_reward_count": 3, "loser_minimum_winner_percent": 50} guessed"#,
                 r#"-6 blood_valley team_war instance 3 -1 70 85 20 - 750 {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "match_groups": [{"maximum_level": 69, "minimum_level": 60}, {"maximum_level": 79, "minimum_level": 70}, {"maximum_level": 85, "minimum_level": 80}], "is_nation_war": true, "draw_minimum_score": 375, "loser_minimum_score": 375, "reward_minimum_share_percent": 5} guessed"#,
                 "-7 lucky_draw lucky_draw attach - - 1 85 - - - {} guessed",
-                r#"-8 mount_race mount_race instance 2 11000 60 85 30 - - {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "completion_reward_count": 3} guessed"#,
+                r#"-8 mount_race mount_race instance 2 11000 60 85 30 - - {"finish": {"center_cm": [42962, -13044, 433], "half_extent_cm": [32, 32, 32]}, "leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_boxes": [{"center_cm": [-19758, -16918, 221], "radius_cm": 247}, {"center_cm": [-19981, -7707, 221], "radius_cm": 247}, {"center_cm": [-19132, 5012, 221], "radius_cm": 247}, {"center_cm": [-11004, 19727, 263], "radius_cm": 247}, {"center_cm": [2731, 16791, 263], "radius_cm": 247}, {"center_cm": [13307, 20893, 263], "radius_cm": 247}, {"center_cm": [19771, 14538, 240], "radius_cm": 247}, {"center_cm": [15958, -4052, 241], "radius_cm": 247}, {"center_cm": [7353, -4052, 241], "radius_cm": 247}, {"center_cm": [43389, -700, 228], "radius_cm": 247}, {"center_cm": [28661, 17451, -1923], "radius_cm": 247}, {"center_cm": [38388, 23272, -1941], "radius_cm": 247}], "gift_items": [660001110, 660001180, 660001130, 660001140, 660001150, 660001120, 660001190, 660001270], "gate_wait_s": 30, "maximum_players": 20, "completion_reward_count": 3} guessed"#,
                 r#"-9 inferno_temple team_war instance 5 12000 79 85 40 - 50 {"party": {"minimum_mages": 1, "minimum_priests": 1, "maximum_per_class": 2}, "leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_groups": [{"group": 1, "maximum_level": 81, "minimum_level": 79}, {"group": 2, "maximum_level": 83, "minimum_level": 82}, {"group": 3, "maximum_level": 85, "minimum_level": 84}], "premium_types": [3, 4, 5, 6], "minimum_gear_score": 3000, "is_surrender_allowed": true, "door_interval_minutes": 10, "completion_reward_count": 3} guessed"#,
                 r#"-10 deathmatch deathmatch instance 6 18000 70 85 15 1 1000 {"level_path": "/Game/Maps/Deathmatch/MAP/L_DeathMatch", "character_level": 85, "maximum_players": 50, "schedule_levels": [{"character_level": 65, "schedule_number": 2}], "pool_minimum_kills": 10, "expelled_after_leaves": 3, "completion_reward_count": 3} guessed"#,
                 r#"-11 sevenfold sevenfold attach - 7500 84 85 120 - - {"monument_minutes": 30, "owner_clan_minutes": 5, "owner_nation_minutes": 5, "nation_excess_percent": 20} guessed"#,
-                r#"-12 snowball_war deathmatch instance 7 18501 - - 15 - 1000 {"level_path": "/Game/Maps/Deathmatch/MAP/L_SnowBall", "completion_reward_count": 3} guessed"#,
+                r#"-12 snowball_war deathmatch instance 7 18501 - - 15 - 1000 {"snow_war": true, "level_path": "/Game/Maps/Deathmatch/MAP/L_SnowBall", "completion_reward_count": 3} guessed"#,
                 r#"-13 abandoners_cave_dungeon dungeon instance 101 17500 - - 30 - - {"entry": {"key": {"price_gold": 10000000}}, "minimum_players": 1} guessed"#,
                 r#"-14 lava_dungeon dungeon instance 101 16500 - - 30 - - {"entry": {"key": {"price_gold": 15000000}}, "minimum_players": 1} guessed"#,
                 r#"-15 swamp_dungeon dungeon instance 101 17000 - - 60 - - {"entry": {"daily": 1}, "minimum_players": 1} guessed"#,
@@ -499,7 +523,8 @@ async fn room_events(pool: &PgPool) {
                 r#"-20 solo_dungeon dungeon instance 101 15000 55 - 30 - - {"entry": {"daily": 1}, "minimum_players": 1} guessed"#,
                 r#"-21 svaland_dungeon dungeon instance 103 8500 80 - 30 - - {"entry": {"daily": 1}, "minimum_players": 1} guessed"#,
                 "-22 mage_tournament team_war instance - -2 - - 30 - 100 {} guessed",
-                r#"-23 castle_defence_war castle_war attach 1 -4 - - 60 10 - {"clan_seats": 30, "hold_minutes": 30, "maximum_clans": 15, "maximum_players": 500, "tax_share_percent": 3} guessed"#,
+                // K399 (1), content 0921: in rooms of its own on its event level of zone 5000
+                r#"-23 castle_defence_war castle_war instance 1 5000 - - 60 10 - {"clan_seats": 30, "level_path": "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar", "hold_minutes": 30, "maximum_clans": 15, "maximum_players": 500, "tax_share_percent": 3} guessed"#,
                 // Phase 7: the closed Christmas rows, the bonus events (t24) and the weekly hunting race
                 r#"-24 christmas seasonal attach - 7000 - - - - - {"gathering_nodes": ["Lv_1_XmasTree_C"], "basic_attack_only": [62002, 62006], "basic_attack_damage": 20} guessed"#,
                 "-25 santa_death_valley boss_time attach - 6000 - - - - - {} guessed",
@@ -514,6 +539,10 @@ async fn room_events(pool: &PgPool) {
                 r#"-34 bonus_gathering_experience bonus attach - - - - 60 - - {"bonus_rate": 100, "bonus_type": 4} guessed"#,
                 r#"-35 bonus_crafting_experience bonus attach - - - - 60 - - {"bonus_rate": 100, "bonus_type": 5} guessed"#,
                 r#"-36 weekly_hunting_race hunting_race attach - - - - 10070 - - {"levels_below": 10, "minimum_kills": 500, "minimum_level": 60} guessed"#,
+                // Phase 9: the first Collection Race Plus (content 0910, K391 (1)) and the Five Clan crystal (content
+                // 0912, K394; its rules of content 0913)
+                r#"-104 dorion_collection_race collection_race attach - - - - 10070 - - {"scenario_id": 1} guessed"#,
+                r#"-105 five_clan_crystal five_clan attach - 2500 - - 60 10 - {"bases": [{"town": "PlayerTown_C_1", "arena": "FiveClansTownArena_C_1", "yaw_deg": -20, "center_cm": [65501, 40530, -19850], "half_extent_cm": [8706, 5788, 21416]}, {"town": "PlayerTown_C_3", "arena": "FiveClansTownArena_C_2", "yaw_deg": 0, "center_cm": [44460, 27180, -19850], "half_extent_cm": [5550, 8635, 12090]}, {"town": "PlayerTown_C_5", "arena": "FiveClansTownArena_C_3", "yaw_deg": 20, "center_cm": [25710, 40500, -19820], "half_extent_cm": [11219, 5147, 27663]}, {"town": "PlayerTown_C_7", "arena": "FiveClansTownArena_C_5", "yaw_deg": 20, "center_cm": [37369, 65540, -19850], "half_extent_cm": [7721, 9444, 27647]}, {"town": "PlayerTown_C_9", "arena": "FiveClansTownArena_C_7", "yaw_deg": -45, "center_cm": [60010, 62240, -19818], "half_extent_cm": [5783, 8471, 11345]}], "out_hours": 5, "clan_seats": 5, "boss_npc_id": 21005, "death_rights": 5, "maximum_clans": 5, "crystal_losses": 3, "crystal_npc_id": 4317, "dead_out_seconds": 120, "closed_below_percent": 50, "last_clan_below_percent": 20} guessed"#,
             ],
         ),
         // battle points to register: Blood Valley alone (client calendar text)
@@ -831,4 +860,96 @@ async fn the_seed_refuses_a_database_without_the_imported_npc_list() {
             "{table}"
         );
     }
+}
+
+/// Content 0922: a database whose spawn tables were seeded from the export of build 2026-12-04 takes the seed of level
+/// export v11 (build 2026-12-23), which `level-spawner` never writes over a row. Lunaskar Kingdom's level group names the
+/// REMAKE package its zone loads, and the old package's spawners go (the next seed writes the new level's); a spawner
+/// whose filter class the new export changed takes the seed's parameters, and moved spawners and point-list locations
+/// the seed's positions. A row the operator changed is not touched. Vacuum guard: the old rows stand before.
+#[tokio::test]
+async fn a_database_seeded_before_takes_the_seed_of_level_export_v11() {
+    const MIGRATION: &str = include_str!("../../../migrations/content/0922_spawn_seed_v11.sql");
+    const OLD: &str = "/Game/Maps/LunaskarKingdomNew/L_LunaskarKingdomNew";
+    const NEW: &str = "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew";
+    const ARDEN: &str = "/Game/Maps/ArdenValley/L_65LVLMap";
+    const CAVE: &str = "/Game/Maps/AbondenersCave/MAP/L_AbondenersCaveDungeon";
+    const HAGARD: &str = "/Game/Maps/REMAKE/HaddarHagard/L_HagardCastleNew";
+    let db = TestDb::pooled().await;
+    let pool = db.pool();
+    let recast = r#"{"navigation_filter_class": "RecastFilter_UseDefaultArea"}"#;
+    exec(
+        pool,
+        &format!(
+            "INSERT INTO content.spawn_group (spawn_group_code, level_path, description, row_status, row_basis) VALUES \
+             ('L_LunaskarKingdomNew/level', '{OLD}', 'spawners', 'guessed', 'seed'), \
+             ('L_65LVLMap/level', '{ARDEN}', 'spawners', 'guessed', 'seed'), \
+             ('L_AbondenersCaveDungeon/level', '{CAVE}', 'spawners', 'guessed', 'seed'), \
+             ('L_HagardCastleNew/level', '{HAGARD}', 'spawners', 'guessed', 'seed'); \
+             INSERT INTO content.zone_spawn_group (zone_id, spawn_group_code, level_path, row_status, row_basis) VALUES \
+             (2000, 'L_LunaskarKingdomNew/level', '{OLD}', 'guessed', 'seed'); \
+             INSERT INTO content.spawn_point (level_path, slot_object_name, spawn_group_code, spawner_class, position_x, \
+             position_y, position_z, parameters, row_status, row_basis) VALUES \
+             ('{OLD}', 'AngryCrab1_87', 'L_LunaskarKingdomNew/level', 'boss', 0, 0, 0, '{recast}', 'guessed', 'seed'), \
+             ('{ARDEN}', 'Deathlord1', 'L_65LVLMap/level', 'field_slot', 0, 0, 0, '{recast}', 'guessed', 'seed'), \
+             ('{ARDEN}', 'Deathlord2', 'L_65LVLMap/level', 'field_slot', 0, 0, 0, '{{\"navigation_filter_class\": \"Mine\"}}', \
+              'guessed', 'operator'), \
+             ('{CAVE}', 'Slot8_0', 'L_AbondenersCaveDungeon/level', 'field_slot', 1176.9677, 1534.0842, 255.79688, '{{}}', \
+              'guessed', 'seed'), \
+             ('{HAGARD}', 'PortalTimeSpawner_C_1', 'L_HagardCastleNew/level', 'boss', 0, 0, 0, '{{}}', 'guessed', 'seed'); \
+             INSERT INTO content.spawn_point_location (level_path, slot_object_name, location_number, position_x, position_y, \
+             position_z, radius, row_status, row_basis) VALUES \
+             ('{OLD}', 'AngryCrab1_87', 0, 0, 0, 0, 0, 'guessed', 'seed'), \
+             ('{HAGARD}', 'PortalTimeSpawner_C_1', 11, 0, -30553.746, 104.61567, 0, 'guessed', 'seed')"
+        ),
+    )
+    .await;
+    assert_eq!(
+        seeded_state(pool).await,
+        [
+            format!("group {OLD}"),
+            format!("link 2000 {OLD}"),
+            r#"point AngryCrab1_87 0 0 0 {"navigation_filter_class": "RecastFilter_UseDefaultArea"}"#.to_owned(),
+            r#"point Deathlord1 0 0 0 {"navigation_filter_class": "RecastFilter_UseDefaultArea"}"#.to_owned(),
+            r#"point Deathlord2 0 0 0 {"navigation_filter_class": "Mine"}"#.to_owned(),
+            "point PortalTimeSpawner_C_1 0 0 0 {}".to_owned(),
+            "point Slot8_0 1176.9677 1534.0842 255.79688 {}".to_owned(),
+            "location AngryCrab1_87 0 0 0".to_owned(),
+            "location PortalTimeSpawner_C_1 11 -30553.746 104.61567".to_owned(),
+        ],
+        "vacuum guard: the rows of the older seed"
+    );
+    exec(pool, MIGRATION).await;
+    assert_eq!(
+        seeded_state(pool).await,
+        [
+            format!("group {NEW}"),
+            format!("link 2000 {NEW}"),
+            r#"point Deathlord1 0 0 0 {"navigation_filter_class": "SpawnAreaFilter_C"}"#.to_owned(),
+            r#"point Deathlord2 0 0 0 {"navigation_filter_class": "Mine"}"#.to_owned(),
+            "point PortalTimeSpawner_C_1 0 0 0 {}".to_owned(),
+            "point Slot8_0 1151.9677 489.08423 20.314062 {}".to_owned(),
+            "location PortalTimeSpawner_C_1 11 -30043.746 1164.6157".to_owned(),
+        ]
+    );
+}
+
+/// What [`a_database_seeded_before_takes_the_seed_of_level_export_v11`] looks at: Lunaskar Kingdom's level group and zone
+/// link, and the test's spawners and locations.
+async fn seeded_state(pool: &PgPool) -> Vec<String> {
+    texts(
+        pool,
+        "SELECT line FROM ( \
+               SELECT 1 AS part, 'group ' || level_path AS line FROM content.spawn_group \
+                 WHERE spawn_group_code = 'L_LunaskarKingdomNew/level' \
+               UNION ALL SELECT 2, 'link ' || zone_id || ' ' || level_path FROM content.zone_spawn_group \
+                 WHERE spawn_group_code = 'L_LunaskarKingdomNew/level' \
+               UNION ALL SELECT 3, 'point ' || slot_object_name || ' ' || position_x || ' ' || position_y || ' ' \
+                 || position_z || ' ' || parameters::text FROM content.spawn_point \
+                 WHERE row_basis IN ('seed', 'operator') \
+               UNION ALL SELECT 4, 'location ' || slot_object_name || ' ' || location_number || ' ' || position_y \
+                 || ' ' || position_z FROM content.spawn_point_location WHERE row_basis = 'seed' \
+             ) AS rows ORDER BY part, line",
+    )
+    .await
 }

@@ -136,6 +136,7 @@ impl TxnNotice {
             | Self::Gathered(_)
             | Self::Changed
             | Self::Payment { .. }
+            | Self::ClanRenamed { .. }
             | Self::StallBought { .. }
             | Self::StallSold { .. }
             | Self::Give { .. }

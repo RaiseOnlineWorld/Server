@@ -1,0 +1,33 @@
+target = "content.collection_race_scenario_gather_target"
+kind = "server_owned"
+status = "guessed"
+basis = "K391 (1): approved as proposed in docs/data/tables/collection_race_scenario_rules.md; operator-written rows, every value guessed"
+origin = "SDK CollectionRacePlusGatherRule.Targets"
+
+[[column]]
+target = "scenario_id"
+ty = "integer"
+original = "CollectionRacePlusScenario.ID"
+note = "the scenario (content.collection_race_scenario)"
+
+[[column]]
+target = "kill_id"
+ty = "integer"
+original = "KillId"
+note = "the rule number of the scenario"
+
+[[column]]
+target = "target_number"
+ty = "smallint"
+note = "place of the target in its rule, from 1 (the client has none: array position)"
+
+[[column]]
+target = "gathering_object_id"
+ty = "integer"
+original = "ObjectId"
+note = "the gathering object (content.gathering_object)"
+
+[[column]]
+target = "required_count"
+ty = "integer"
+original = "Count"

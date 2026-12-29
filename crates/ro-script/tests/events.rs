@@ -114,8 +114,9 @@ fn the_event_scripts_of_the_server_load() {
         .filter_map(|entry| entry.unwrap().file_name().into_string().ok())
         .filter_map(|name| name.strip_suffix(".luau").map(str::to_owned))
         .collect();
-    // 23 events of the seed, the 5 bonus events and the 7 of New Year
-    assert_eq!(codes.len(), 35);
+    // 23 events of the seed, the 5 bonus events, the 7 of New Year, the weekly hunting race (content 0544), the first
+    // Collection Race Plus (0910) and Titan's Arena (0912)
+    assert_eq!(codes.len(), 38);
     let sources = ScriptSources::read(&folder).unwrap();
     let set = EventSet::compile(
         &sources,
@@ -124,7 +125,7 @@ fn the_event_scripts_of_the_server_load() {
         Arc::new(ManualClock::new(0)),
     )
     .unwrap();
-    assert_eq!((set.files(), set.events()), (35, 35));
+    assert_eq!((set.files(), set.events()), (38, 38));
 }
 
 #[test]

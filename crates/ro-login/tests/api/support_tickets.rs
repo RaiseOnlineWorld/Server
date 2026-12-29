@@ -424,15 +424,23 @@ async fn the_pages_answer_at_their_place_only() {
 
     // On the shop's host a path beside theirs is the shop's.
     let w = window();
-    // The shop's answers carry no content policy, the ticket pages' do.
+    // The shop's answers carry the shop's content policy (P9-611), the ticket pages' their own.
     let shop_page = get(&w.app, "/supportx").await;
     assert_eq!(
         (shop_page.status, shop_page.csp.as_str()),
-        (StatusCode::NOT_FOUND, "")
+        (
+            StatusCode::NOT_FOUND,
+            ro_login::webshop::SHOP_CONTENT_POLICY
+        )
     );
     let ticket_page = get(&w.app, "/support/nothing").await;
     assert_eq!(ticket_page.status, StatusCode::NOT_FOUND);
     assert!(ticket_page.csp.contains("default-src 'none'"));
+    assert_ne!(
+        ticket_page.csp,
+        ro_login::webshop::SHOP_CONTENT_POLICY,
+        "the ticket pages answered, not the shop"
+    );
 
     // On a host of their own every path is theirs, the root included; the shop is not served there.
     let own = window_at(TicketPlace::new("help.example.org", "/", SHOP).unwrap());
@@ -506,7 +514,11 @@ async fn without_tickets_the_shop_serves_no_ticket_page() {
     )
     .await;
     assert_eq!(page.status, StatusCode::NOT_FOUND);
-    assert_eq!(page.csp, "", "the shop answered");
+    assert_eq!(
+        page.csp,
+        ro_login::webshop::SHOP_CONTENT_POLICY,
+        "the shop answered"
+    );
 }
 
 /// Phase 8 Task 34 (R-PROTO-7): queries, forms and bodies that no page of the window sends, fixed and generated

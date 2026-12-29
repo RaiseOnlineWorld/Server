@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account_id, authority FROM game.account\n             WHERE account_id = ANY($1::int8[]) AND status = 'active'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "authority",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "authority"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "918c961308329d2e0115595d0382a4627f4813b97a36be52e546b7a492f65674"
+}

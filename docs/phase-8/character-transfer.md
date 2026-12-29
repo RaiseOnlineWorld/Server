@@ -27,7 +27,7 @@ The checks of clan, market, rewards and king read the tables of Phases 6 and 7 u
 
 The other account needs a free place and a character of the same nation.
 
-**Seven days between two transfers** of one character (K251). The page says from when on it can be transferred again. It is looked at when the code is made and again when it is used. The setting is `character_transfer_wait_days` in `game.server_settings` (0 to 3650, 0 = no wait); `setting character_transfer_wait_days <days>` of the admin API changes it while the server runs. A value that is no number of days stops every transfer.
+**No wait between two transfers** of one character by default (K404 (5), game migration 0921: the official export guide and the client show none); an operator may set days (K251). The page says from when on it can be transferred again. It is looked at when the code is made and again when it is used. The setting is `character_transfer_wait_days` in `game.server_settings` (0 to 3650, 0 = no wait); `setting character_transfer_wait_days <days>` of the admin API changes it while the server runs. A value that is no number of days stops every transfer.
 
 ## Safety
 

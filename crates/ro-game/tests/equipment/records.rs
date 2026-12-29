@@ -107,8 +107,8 @@ async fn setup_complete_is_answered_with_the_stat_snapshot() {
 // ================================================================================ codecs
 
 /// R-PROTO-8: what the player writes round-trips, and every truncation is refused; the client
-/// requests decode, and a cut one is refused.
-// covers: tcp:0x34:item_durability_update_actor
+/// requests decode, and a cut one is refused. The observers' durability record is never sent (K398 (1)): its codec
+/// round-trips here from a record written by hand.
 #[test]
 fn the_records_roundtrip_and_truncations_are_refused() {
     let mut p = common::player(&common::warrior_row(), 1);
@@ -126,16 +126,12 @@ fn the_records_roundtrip_and_truncations_are_refused() {
             false,
         )
         .unwrap();
-    let actor: ItemDurabilityUpdateActor = p.durability_update_actor(equip_at(6)).unwrap();
-    assert_eq!(
-        (
-            actor.actor_id,
-            actor.slot_index,
-            actor.durability,
-            actor.slot_type
-        ),
-        (p.actor_id.get(), 6, 777, 2)
-    );
+    let actor = ItemDurabilityUpdateActor {
+        actor_id: p.actor_id.get(),
+        slot_index: 6,
+        durability: 777,
+        slot_type: 2,
+    };
     let own = p.durability_update(inv(4)).unwrap();
     assert_eq!((own.slot_index, own.durability, own.slot_type), (4, 1, 1));
     let msgs = [

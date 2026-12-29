@@ -5,7 +5,9 @@
 //! chosen destination in the gate's menu (`destination_index`, the gate's `GateListName`,
 //! observed in 5 of 5 accepted captured requests) and the GUID of the clicked gate. The gate is
 //! looked up by (the instance's level, GUID), the destination by its index in the gate's menu.
-//! An unknown GUID is a Low `UnexpectedMessage` and gets no answer. An index outside the menu is
+//! An unknown GUID is a Low `UnexpectedMessage`, a `warn` line with the GUID and the level, and s2c 0x38
+//! [`RejectReason::GateUnknown`] (P9-401: client 17.0.1 changed 20 gate GUIDs; never silent, guessed
+//! code). An index outside the menu is
 //! malformed (controller ruling, review I-1): a stock client builds the menu from the same
 //! `GateListName`, so it is a Medium `MalformedPacket`, no answer.
 //!
@@ -135,7 +137,15 @@ pub(crate) fn request(
         .to_ascii()
         .and_then(|guid| content.gates.gate(&zone.level_path, guid))
     else {
+        // P9-401: never silent; the GUID and the level name the gate that does not work.
+        tracing::warn!(
+            character_id = player.character.0,
+            level = %zone.level_path,
+            gate_guid = %request.gate_guid.to_ascii().unwrap_or("<not ascii>"),
+            "gate request names no gate of the level"
+        );
         violation(player, "gate request names no gate of the level", out);
+        refuse(player, unit, RejectReason::GateUnknown, out);
         return;
     };
     let destination_id = gate
@@ -315,8 +325,8 @@ pub(crate) fn landing(
 
 /// Apply: the arrival spot of a gate into another zone, drawn with the instance's RNG on the
 /// ground of the destination's level `level`; written into the player's final save when the
-/// transfer is issued. The destination's navmesh is not this instance's: the spot is not moved onto
-/// a mesh (Phase 8 Task 18, open).
+/// transfer is issued. The destination's navmesh is not this instance's: the destination's instance
+/// moves the spot onto its mesh when the player enters it (P9-466, K372 (4)).
 pub(crate) fn arrival(
     points: &[TownPoint],
     (ground, level): (&GroundGrids, Option<&str>),

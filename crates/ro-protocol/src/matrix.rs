@@ -49,7 +49,7 @@ pub struct MatrixEntry {
     pub id: &'static str,
     /// The implementation state.
     pub impl_state: Impl,
-    /// The owning phase (1..=9).
+    /// The owning phase (1..=11).
     pub phase: u8,
     /// A field of the record, at any depth, is marked `secret`: its raw bytes are never logged
     /// (R-SEC-1, K120; `sensitive` fields are logged in the development wire log).

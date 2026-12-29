@@ -10,6 +10,7 @@ use common::{DORION, content, content_with_zone, dorion, entry, mage_row, player
 use glam::Vec3;
 use ro_content::{PlayerClass, ZoneDefinition};
 use ro_db::CharacterShortcut;
+use ro_game::event::free_for_all::character_swap::RoomMode;
 use ro_game::instance::ActorIdAllocator;
 use ro_game::player::tcp_out::{BurstContext, ServerEvents, SocialPorts, framing, login_burst};
 use ro_game::player::{
@@ -168,6 +169,18 @@ fn zone_info_announces_the_configured_social_ports() {
     // channel 2 of zone 7000 is announced as zone 7001 (K113 Q2, official session Task 13)
     assert_eq!(info.zone_number, DORION + 1);
     assert!(!info.is_death_match_mode_active && !info.is_snow_war_mode_active);
+    assert_eq!(
+        info.death_match_preset_event_id, 1,
+        "the fact of no death match"
+    );
+    // C8 sweep: a Snowball War room announces its mode and the snowball set.
+    let room = ServerEvents::default().with_room(Some(RoomMode {
+        snow_war: true,
+        preset: Some(3),
+    }));
+    let info = p.zone_info(&zone, 2, &social(), room).unwrap();
+    assert!(info.is_snow_war_mode_active && !info.is_death_match_mode_active);
+    assert_eq!(info.death_match_preset_event_id, 3);
     assert_eq!(
         info.anim_break_min_montage_percent.to_bits(),
         30.0_f32.to_bits()

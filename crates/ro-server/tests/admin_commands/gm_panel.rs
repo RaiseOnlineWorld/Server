@@ -329,8 +329,9 @@ async fn the_typed_commands_of_k291_are_ordered_and_noted() {
     assert_eq!(row.detail, "command Cutoff: done");
     assert_eq!(row.target.map(|(_, character)| character), Some(ali));
 
+    // `/spy` is served since K368 (P9-452); `/zblock` is still refused: its effect is not known (G-P8-56).
     for (name, message, kind, said) in [
-        ("spy", "Ali_hero", "not_served", "not known"),
+        ("zblock", "Ali_hero", "not_served", "not known"),
         ("ModifyEventScore", "3 4", "not_served", "own room"),
         ("ModifyEventScore", "3", "out_of_range", "score"),
     ] {
@@ -413,6 +414,69 @@ async fn a_party_comes_to_the_gm_by_the_name_of_one_member() {
     assert_eq!(placed, [(ali, at), (kaan, at)]);
     let row = p.row().await;
     assert_eq!(row.detail, "command PartyTeleport: done");
+    assert_eq!(row.target.map(|(_, character)| character), Some(ali));
+    assert_eq!(p.line().await, "2 of 2 members of the party come.");
+}
+
+/// K383: the panel's `Server_GmSummonParty(strPlayerName)` is the typed `/PartyTeleport` (G-P8-56): every member of
+/// the named player's party that plays comes to the GM, each by the GM's summon, and the GM reads the count; a player
+/// in no party is answered so.
+// covers: rpc:SocialSystemComponent_C.Server_GmSummonParty
+#[tokio::test]
+async fn the_panels_party_summon_brings_the_party_to_the_gm() {
+    use ro_game::party::{PartyCommand, PartyUpdate};
+    let mut p = Panel::new(0).await;
+    let kaan = p.f.playing("Kaan", DORION).await;
+    let (gm, ali) = (p.gm, p.ali);
+    let summon = GmCall::SummonParty {
+        name: "Ali_hero".to_owned(),
+    };
+    p.call(summon.clone()).await;
+    assert_eq!(p.row().await.detail, "Server_GmSummonParty: not_served");
+    assert!(p.line().await.contains("no party"));
+
+    let world = p.f.gm.world.clone();
+    let mut updates = world.subscribe_party();
+    let invite = PartyCommand::Invite {
+        to: kaan,
+        mixed_nations: false,
+    };
+    world
+        .party_command(member(ali), invite)
+        .await
+        .unwrap()
+        .unwrap();
+    let party = loop {
+        if let PartyUpdate::Invited { invite, .. } = updates.recv().await.unwrap() {
+            break invite.party;
+        }
+    };
+    world
+        .party_command(member(kaan), PartyCommand::Accept(party))
+        .await
+        .unwrap()
+        .unwrap();
+
+    p.call(summon).await;
+    let at = Vec3::new(4.0, 5.0, 6.0);
+    let mut placed = Vec::new();
+    for _ in 0..2 {
+        let located = GmReply::Located {
+            zone: DORION,
+            position: at,
+        };
+        assert_eq!(p.order(located).await, GmAction::Locate { character: gm });
+        match p.order(GmReply::Done).await {
+            GmAction::Place {
+                character,
+                position,
+            } => placed.push((character, position)),
+            other => panic!("expected a placement, got {other:?}"),
+        }
+    }
+    assert_eq!(placed, [(ali, at), (kaan, at)]);
+    let row = p.row().await;
+    assert_eq!(row.detail, "Server_GmSummonParty: done");
     assert_eq!(row.target.map(|(_, character)| character), Some(ali));
     assert_eq!(p.line().await, "2 of 2 members of the party come.");
 }

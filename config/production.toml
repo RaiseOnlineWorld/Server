@@ -46,6 +46,8 @@ daily_reset_minute_utc = 1140
 url = "postgres://rizeonline@127.0.0.1:5432/rizeonline"
 # Days the economy log keeps its rows; older ones are removed once a day (K276).
 economy_log_keep_days = 30
+# Days the quest log keeps its rows; older ones are removed once a day (K388).
+quest_log_keep_days = 90
 
 [admin]
 bind = "127.0.0.1:9130"
@@ -126,6 +128,9 @@ trusted_test_sources = []
 # fifth to spare (docs/phase-8/client-rates.md). Each takes a file descriptor. One address holds at most
 # four for each of limits.players_per_address, and never more than a quarter.
 max_connections = 12000
+# Seconds before a clan's bought name shows (K392): the official forum guide says 15 to 20 minutes, the exact
+# delay is guessed. 1 to 86400.
+clan_rename_delay_s = 900
 
 [social_tls]
 cert_path = "certs/server-cert.pem"
@@ -268,6 +273,8 @@ announce_rare_drops = true
 # K324 (patch notes 2.0.8, 3.0.0): the upgrade captcha comes after this many upgrade attempts (any window,
 # success or failure; K328); while it waits, upgrades are refused. 0 turns it off.
 upgrade_captcha_every = 50
+# K401 (3): the server's own macro captchas run on the live server; the boot refuses true.
+macro_captchas_off = false
 
 [npc]
 # Phase 3 Task 18 (docs/phase-3/guessed-values.md): the boot warns when an instance's level schedules

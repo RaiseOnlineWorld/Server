@@ -90,6 +90,30 @@ impl Instance {
             })
     }
 
+    /// Where a player that arrives from another zone or channel stands (P9-466, K372 (4)): its stored
+    /// location `stored`, which the instance it left drew for this level (a gate's arrival point, a
+    /// GM's move) without this level's navmesh. A location the mesh accepts
+    /// ([`crate::nav::NavValidator::is_walkable`]: within the agent's radius of it) keeps its place; one
+    /// beside it is moved across onto it ([`crate::nav::onto_mesh`], the feet a player's half height
+    /// below the location, within [`crate::nav::PROJECT_CM`]), then put on the layer under the new spot
+    /// at the stored height ([`GroundGrids::player_placed`], K306). A location the mesh does not reach,
+    /// or whose new spot has no ground, keeps its place.
+    pub(super) fn player_arrival(&self, stored: Vec3) -> Vec3 {
+        let feet = stored.z - PLAYER_HALF_HEIGHT_CM;
+        if crate::nav::NavValidator::is_walkable(self.nav.as_ref(), stored.with_z(feet)) {
+            return stored;
+        }
+        let spot = crate::nav::onto_mesh(self.nav.as_ref(), stored, feet);
+        if spot == stored {
+            return stored;
+        }
+        self.session
+            .content
+            .ground
+            .player_placed(self.player_level(), spot)
+            .unwrap_or(stored)
+    }
+
     /// The half height of `template`'s bodies; 0 for an NPC without a template.
     pub(super) fn npc_half_height(&self, template: NpcId) -> f32 {
         let template = self.session.content.npcs.template(template);

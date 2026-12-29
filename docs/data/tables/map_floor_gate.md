@@ -5,9 +5,9 @@
 | Kind | server-owned seed, read from the client's level file |
 | Task | Phase 5 Task 5c (K219 (2)) |
 | Table status | verified (but the columns in 2a) |
-| Approval | approved 2026-12-25 (K326), recorded in `docs/data/tables/_approvals.md` |
-| Migration | `migrations/content/0280_narun_tower.sql` |
-| Rows | 20, all in `/Game/Maps/NarunTower/L_NarunTower` |
+| Approval | approved 2026-12-25 (K326); the column `is_floor_level` and the 17.0.1 rows 2026-12-28 (K397 (7)); recorded in `docs/data/tables/_approvals.md` |
+| Migration | `migrations/content/0280_narun_tower.sql`; `0914_floor_gates_17_0_1.sql` (P9-539) |
+| Rows | 22: 20 in `/Game/Maps/NarunTower/L_NarunTower`; 2 in `/Game/Maps/DeathValley/L_IsleOfConquest_Revize` (content 0914; Blood Valley's 2 wait for the Five Clan event, section 6) |
 
 ## 1. Sources
 
@@ -25,6 +25,7 @@
 | `location_x`, `_y`, `_z` | `Location` | double precision | place of the gate | cm | — | no | verified |
 | `nation` | `Nation` | smallint | who may use it; 0 = every nation | — | Nation | no | verified (not set in the level or the class) |
 | `click_distance` | `ClickDistance` | real | use range; the class default 2000 | cm | — | no | guessed as a server rule, as for `map_gate` (K75) |
+| `is_floor_level` | — (server: new, K397 (7)) | boolean | the gate's level is a level of floors: its landings keep to the ground and a fall below its lowest ground is caught (`ro_game::teleport::floor`); true for Narun Tower's 20, false for a gate inside an open map | — | — | no | verified (a server rule, K397 (7)) |
 
 ## 3. Keys
 
@@ -36,4 +37,23 @@ A table of its own, not rows in `map_gate`: that table is imported whole from th
 
 ## 5. Verification
 
-`crates/ro-content/tests/phase5_zones/narun_tower.rs`: 20 gates, each on its own floor and in reach of that floor's landing.
+`crates/ro-content/tests/phase5_zones/narun_tower.rs`: 20 gates, each on its own floor and in reach of that floor's landing. `crates/ro-content/tests/phase8_zones.rs` `the_floor_gates_17_0_1_named_resolve_on_the_served_build`: the two gates of content 0914 by their GUIDs, places and menus, Death Valley without the floor rules; `ro-content` `gate::floor` `a_gate_of_an_open_map_leads_to_its_point_without_the_floor_rules`.
+
+## 6. The floor gates of client 17.0.1 (P9-539, K387 controller ruling, K397 (7), 2026-12-28)
+
+Client 17.0.1 gives four more `AbysActor_C` a `GateGUID` (they had none before, so no client could use them):
+`Gate1_0` and `Gate1_1` of Blood Valley, `Gate3_0` and `Gate3_1` ("Dungeon Gate") of Death Valley. Every value is read
+from the level export v9 of build 2026-12-23 (which, since `ro-uexport` selects the class, holds the actors):
+`GateGUID`, `Nation` (`Nation::ALL`), `ClickDistance` (2000), the root's location. Their menus lead to points of their
+own level (zone number 0).
+
+Content 0914 seeds Death Valley's two with `is_floor_level` false: they lead to their points, but Death Valley keeps the
+rules of an open map (K397 (7): the fall catch and the landing clip stay on Narun Tower). Blood Valley's two come with
+the Five Clan event that uses the map (K397 (7), group G5); their rows, ready for that round:
+
+| `actor_name` | `gate_guid` | location (x, y, z) | menu (`start_point_name`, zone 0) |
+|---|---|---|---|
+| `Gate1_0` | `42F47A26-4C9264AC-DB0BB7BB-804012F5` | -345152.3125, -434688.15625, -46117.95703125 | `CzHumanGate_6` "Top Left", `CzHumanGate_7` "Center", `CzHumanGate_8` "Top Right" (the Karus points) |
+| `Gate1_1` | `CF7961EA-44942059-352A9F94-78644579` | -375379.28125, -402102.59375, -46237.95703125 | `CzHumanGate_0` "Top Left", `CzHumanGate_1` "Center", `CzHumanGate_2` "Top Right" (the El Morad points) |
+
+Both `Nation` 0, `ClickDistance` 2000, `is_floor_level` false.

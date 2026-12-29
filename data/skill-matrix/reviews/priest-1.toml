@@ -375,3 +375,186 @@ evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's
 ids = [30156906, 30322570]
 date = "2026-12-25"
 evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #1 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30148246, 30155134, 30156118, 30313526, 30320798, 30321910]
+finding = "text-against-data"
+what = "text: 60 HP per second for 15 s; row TimeDamage 60 in total over Duration 30 s (15 steps of 4 at the guessed 2 s step); the server follows the row"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/type3.rs:393; migrations/content/0030_magic_settings.sql:31"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #4 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30148254, 30155078, 30156126, 30313534, 30320870, 30321918]
+finding = "text-against-data"
+what = "the text says 75 %, the row Hit 70 (sHitFor 70); the server follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:130"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #8 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155591, 30321383]
+finding = "text-against-data"
+what = "text: restores 400 HP over 20 s; row 500 over 30 s; the server follows the row; note: gives 495 of 500 HP (15 steps of 33, the rest cut by the integer division, guessed F11)"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/type3.rs:393; migrations/content/0030_magic_settings.sql:31"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #9 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155592, 30156704, 30321384, 30322368]
+finding = "text-against-data"
+what = "the text says 125 %, the row Hit 120; the server follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:130"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #10 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155600, 30321392]
+finding = "text-against-data"
+what = "text: 100 HP over 20 s; row 100 over 30 s; the server follows the row; note: gives 90 of 100 HP (15 steps of 6, the rest cut, guessed F11)"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/type3.rs:393; migrations/content/0030_magic_settings.sql:31"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #11 (wrong, 2026-12-22)
+[[check]]
+ids = [30155616, 30156664, 30321280, 30322328]
+finding = "correct"
+what = "200 % (Hit 200) plus the flat AddDamage 50 (against a player its class's sAddFor), as the text says; the place of the flat part is guessed"
+where = "crates/ro-game/src/magic/type1.rs:100; crates/ro-game/src/combat/skill_damage.rs:130; test the_additional_damage_is_flat"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #12 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155619]
+finding = "text-against-data"
+what = "text: restores 2000 HP over 20 s; row 2500 over 30 s; the server follows the row; note: gives 2490 of 2500 HP (15 steps of 166, the rest cut, guessed F11)"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/type3.rs:393; migrations/content/0030_magic_settings.sql:31"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #13 (wrong, 2026-12-22)
+[[check]]
+ids = [30155625, 30156609, 30321289, 30322401]
+finding = "text-against-data"
+what = "the flat AddDamage 50 is dealt now; the text says 200 %, the row Hit 150 plus 50 flat; the server follows the row"
+where = "crates/ro-game/src/magic/type1.rs:100; crates/ro-game/src/combat/skill_damage.rs:130; test the_additional_damage_is_flat"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #14 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155628, 30321292]
+finding = "text-against-data"
+what = "text: restores 1500 HP over 20 s; row 2000 over 30 s; the server follows the row; note: gives 1995 of 2000 HP (15 steps of 133, the rest cut, guessed F11)"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/type3.rs:393; migrations/content/0030_magic_settings.sql:31"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #15 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155637, 30321301]
+finding = "text-against-data"
+what = "text: restores 1000 HP over 20 s; row 1500 over 30 s; the server follows the row (15 steps of 100)"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/type3.rs:393; migrations/content/0030_magic_settings.sql:31"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #17 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155645, 30321309]
+finding = "text-against-data"
+what = "text: 500 HP at once and 500 over 20 s; row FirstDamage 500 and 500 over 15 s; the server follows the row; note: gives 497 of 500 HP over time (7 steps of 71, the rest cut, guessed F11)"
+where = "crates/ro-game/src/magic/type3.rs:253; crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/type3.rs:393; migrations/content/0030_magic_settings.sql:31"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #18 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155646, 30321310]
+finding = "text-against-data"
+what = "text: restores 750 HP over 20 s; row 1000 over 30 s; the server follows the row; note: gives 990 of 1000 HP (15 steps of 66, the rest cut, guessed F11)"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/type3.rs:393; migrations/content/0030_magic_settings.sql:31"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #19 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155647, 30156631, 30321311, 30322423]
+finding = "text-against-data"
+what = "the text says 150 %, the row Hit 140; the server follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:130"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #25 (wrong, 2026-12-22)
+[[check]]
+ids = [30156903, 30322567]
+finding = "text-against-data"
+what = "the extra hit of Keen Strike: its charge trigger (6 hits on players, 2 s apart, within 15 s) casts it, and the flat AddDamage 100 is dealt; the text promises an additional 300 % (and 400 % for the skill), the row Hit 260 plus 100 flat; the server follows the row"
+where = "crates/ro-game/src/magic/trigger.rs:42; crates/ro-game/src/magic/type1.rs:100; test a_full_trigger_casts_its_skill_at_the_target_for_nothing; test a_clearing_trigger_takes_the_charges_of_a_player"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #26 (wrong, 2026-12-22)
+[[check]]
+ids = [30156904, 30322568]
+finding = "text-against-data"
+what = "the flat AddDamage 100 is dealt, and the trigger row (NeedChargeCount 6, ChargeCooldown 2, ChargeLifeTime 15, ChargeType 4 players only) casts the extra hit 30156903 / 30322567; hits on monsters do not count; the text says 400 %, the row Hit 320 (340 against players) plus 100 flat; the server follows the row"
+where = "crates/ro-game/src/magic/trigger.rs:42; crates/ro-game/src/magic/type1.rs:100; test a_full_trigger_casts_its_skill_at_the_target_for_nothing; test a_clearing_trigger_takes_the_charges_of_a_player"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #27 (wrong, 2026-12-22)
+[[check]]
+ids = [30156905, 30322569]
+finding = "correct"
+what = "cast on a party member it lands on that member (Moral 4); while the shield (BuffType 30, 10 s) runs, a debuff lands on its caster instead (as often as one comes, guessed) and never goes back twice"
+where = "crates/ro-game/src/magic/gates.rs:533; crates/ro-game/src/magic/debuff.rs:74; test a_party_buff_lands_on_the_member_it_names; test a_debuff_is_kept_off_or_sent_back"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #29 (wrong, 2026-12-22)
+[[check]]
+ids = [30156912, 30322576]
+finding = "text-against-data"
+what = "the flat AddDamage 50 is dealt now; the text says 350 %, the row Hit 290 (300 against players) plus 50 flat; the server follows the row"
+where = "crates/ro-game/src/magic/type1.rs:100; crates/ro-game/src/combat/skill_damage.rs:130; test the_additional_damage_is_flat"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #33 (wrong, 2026-12-22)
+[[check]]
+ids = [30156925, 30322589]
+finding = "text-against-data"
+what = "the flat AddDamage 50 is dealt now; the text says 250 %, the row Hit 240 plus 50 flat; the server follows the row"
+where = "crates/ro-game/src/magic/type1.rs:100; crates/ro-game/src/combat/skill_damage.rs:130; test the_additional_damage_is_flat"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

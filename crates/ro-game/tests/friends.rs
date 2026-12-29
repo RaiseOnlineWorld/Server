@@ -397,6 +397,33 @@ async fn a_full_list_takes_nobody_from_either_side() {
     assert!(world.stored(cem).await.is_empty());
 }
 
+/// P9-432: an accept refused for a full list leaves the invitation, so it can be accepted once there is room.
+#[tokio::test(start_paused = true)]
+async fn a_refused_accept_keeps_the_invitation() {
+    let world = World::new(FriendRules {
+        list_limit: 1,
+        ..FriendRules::default()
+    });
+    let ayla = world.player("Ayla").await;
+    let berk = world.player("Berk").await;
+    let cem = world.player("Cem").await;
+    world.invite(ayla, "Berk").await.unwrap();
+    let (_, of_ayla) = world.invitation();
+    world.invite(cem, "Berk").await.unwrap();
+    let (_, of_cem) = world.invitation();
+    assert!(world.accept(berk, &of_ayla.hash).await.is_ok());
+    assert_eq!(
+        world.accept(berk, &of_cem.hash).await,
+        refused(FriendRefusal::ListFull)
+    );
+    let removed = world.friends.ask(berk, FriendCommand::Remove(ayla)).await;
+    assert_eq!(removed, Ok(FriendAnswer::Removed));
+    settle().await;
+    assert!(world.accept(berk, &of_cem.hash).await.is_ok());
+    settle().await;
+    assert_eq!(world.stored(berk).await, [cem]);
+}
+
 /// The list of who asked filled up while it was away: only the database knows, and it refuses.
 #[tokio::test(start_paused = true)]
 async fn a_list_that_filled_meanwhile_is_refused_by_the_database() {
@@ -636,4 +663,23 @@ async fn an_answer_reaches_a_player_that_left() {
     assert!(matches!(added, Ok(FriendAnswer::Added { .. })), "{added:?}");
     assert_eq!(world.stored(ayla).await, [berk]);
     assert_eq!(world.seen(berk).await, [("Ayla".to_owned(), 1, false)]);
+}
+
+/// A command that comes while the asker's list is read again after a change waits for that read: the inviter
+/// asks for its list right after the other accepted and sees the new friend, without waiting itself (batch17's
+/// `e2e_social` restart red: the list was answered from the rows before the change).
+#[tokio::test(start_paused = true)]
+async fn the_inviters_list_right_after_the_accept_shows_the_friend() {
+    let world = World::new(FriendRules::default());
+    let ayla = world.player("Ayla").await;
+    let berk = world.player("Berk").await;
+    world.invite(ayla, "Berk").await.unwrap();
+    let (_, invitation) = world.invitation();
+    // Vacuum guard: before the accept the list is empty.
+    assert!(world.list(ayla).await.is_empty());
+    let added = world.accept(berk, &invitation.hash).await;
+    assert!(matches!(added, Ok(FriendAnswer::Added { .. })), "{added:?}");
+    // No settle: the list is asked at once.
+    let seen: Vec<CharacterId> = world.list(ayla).await.iter().map(|f| f.character).collect();
+    assert_eq!(seen, [berk]);
 }

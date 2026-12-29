@@ -77,6 +77,8 @@ pub(crate) async fn bind(
         // Never: without a certificate the listener refuses every address but this machine's.
         tls: None,
         limits: limits.for_panel(EDITOR_PLACES),
+        // Its own listener on this machine only, reached without a proxy.
+        trusted_proxy: None,
     };
     let listener = PanelListener::bind(&config)
         .await

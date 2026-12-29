@@ -5,11 +5,16 @@
 //! are written, the next one opens and the points of the month are 0. It happens once: a second call finds the
 //! season closed and changes nothing. A save that was queued before it carries the old season and leaves the
 //! points of the month alone ([`super::CharacterProgress::loyalty_period`]).
+//!
+//! **The rank rewards of a season** are parked in the same transaction (P9-480): `game.pending_reward` rows with
+//! the source `ranking` and the number of the closed season. A season closes once, so they are written once; the
+//! key of the lines refuses a second writer all the same.
 
 use jiff::Timestamp;
 use ro_util::CharacterId;
 use sqlx::PgPool;
 
+use super::pending_reward::{self, RewardLineRow, RewardSource};
 use crate::DbError;
 
 /// The open season.
@@ -45,6 +50,15 @@ pub struct SeasonPlace {
     pub character: CharacterId,
     /// With how many points.
     pub points: i64,
+}
+
+/// What a place of a season gets: the lines of its rank rewards (P9-480).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeasonPrize {
+    /// Who.
+    pub character: CharacterId,
+    /// The lines, numbered from 1.
+    pub lines: Vec<RewardLineRow>,
 }
 
 /// The rankings in Postgres.
@@ -134,8 +148,8 @@ impl RankingRepo {
             .collect())
     }
 
-    /// Ends the season `id` at `at` with the places `places` and opens the next one, which ends at `ends_at`.
-    /// `None` = it was closed before and nothing changed.
+    /// Ends the season `id` at `at` with the places `places`, parks the rank rewards `prizes` and opens the next
+    /// one, which ends at `ends_at`. `None` = it was closed before and nothing changed, no reward included.
     ///
     /// # Errors
     /// [`DbError`]; after an unknown commit a second call answers `None` when the first one held.
@@ -143,6 +157,7 @@ impl RankingRepo {
         &self,
         id: i64,
         places: &[SeasonPlace],
+        prizes: &[SeasonPrize],
         at: Timestamp,
         ends_at: Option<Timestamp>,
     ) -> Result<Option<StoredSeason>, DbError> {
@@ -176,6 +191,18 @@ impl RankingRepo {
         )
         .execute(&mut *tx)
         .await?;
+        for prize in prizes {
+            // `false`: the character was deleted; its place stands without a reward.
+            pending_reward::park(
+                &mut tx,
+                prize.character,
+                RewardSource::Ranking,
+                id,
+                &prize.lines,
+                at,
+            )
+            .await?;
+        }
         let next = sqlx::query_scalar!(
             "INSERT INTO game.ranking_period (started_at, ends_at)
              VALUES (TIMESTAMPTZ 'epoch' + $1::int8 * INTERVAL '1 microsecond',

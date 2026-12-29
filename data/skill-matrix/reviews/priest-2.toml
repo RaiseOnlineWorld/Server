@@ -346,3 +346,146 @@ evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's
 ids = [30157052, 30322204]
 date = "2026-12-25"
 evidence = "Phase 6, K290 (3): the placed actor (SK-1) takes the members of the owner's party (commit a59eed31c; tests crates/ro-game/tests/magic_types/skill_actors.rs)"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #0 (wrong, 2026-12-22)
+[[check]]
+ids = [30155552, 30155561, 30155982, 30155990, 30155991, 30156025, 30156545, 30156582, 30156590, 30156591, 30156600, 30156993, 30157006, 30157009, 30321177, 30321216, 30321225, 30321262, 30321270, 30321271, 30322246, 30322254, 30322255, 30322264, 30322273, 30322286, 30322289, 30322337]
+finding = "correct"
+what = "cast on a party member (Moral 4) it lands on that member, within the row's range; a player outside the party is refused before any charge"
+where = "crates/ro-game/src/magic/gates.rs:533; test a_party_buff_lands_on_the_member_it_names"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #2 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155556, 30155967, 30156604, 30156951, 30321220, 30321631, 30322231, 30322268]
+finding = "text-against-data"
+what = "the text says 125 %, the row Hit 120; the server follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:130"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #3 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155564, 30321228, 30322340]
+finding = "text-against-data"
+what = "text: physical defence +25; row BuffType 2 with AC 30; the server follows the row"
+where = "crates/ro-game/src/buff/kinds.rs:49"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #7 (wrong, 2026-12-22)
+[[check]]
+ids = [30155865, 30156029, 30156977, 30157013, 30321181, 30321657, 30322293, 30322641]
+finding = "correct"
+what = "200 % (Hit 200) plus the flat AddDamage 50 (against a player its class's sAddFor), as the text says; the place of the flat part is guessed"
+where = "crates/ro-game/src/magic/type1.rs:100; crates/ro-game/src/combat/skill_damage.rs:130; test the_additional_damage_is_flat"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #8 (wrong, 2026-12-22)
+[[check]]
+ids = [30155870, 30321662]
+finding = "text-against-data"
+what = "a boss is spared now (the lower maximum HP does not land on BossMonster rank); text: -25 % maximum HP, row MaxHPPct 80 (-20 %); the server follows the row"
+where = "crates/ro-game/src/magic/debuff.rs:114; crates/ro-game/src/buff/kinds.rs:54; test a_lower_maximum_hp_spares_a_boss"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #9 (wrong, 2026-12-22)
+[[check]]
+ids = [30155915, 30157027, 30321195, 30322179]
+finding = "correct"
+what = "Escape goes to the chosen resurrection point where the level has it, else the town; after damage taken it is refused before any charge"
+where = "crates/ro-game/src/magic/type8.rs:406; test escape_goes_to_the_chosen_point_or_the_town; test escape_in_combat_costs_nothing"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #10 (wrong, 2026-12-22)
+[[check]]
+ids = [30155940, 30155974, 30156988, 30157022, 30321254, 30321604, 30322302, 30322652]
+finding = "text-against-data"
+what = "the flat AddDamage 50 is dealt now; the text says 200 %, the row Hit 150 plus 50 flat; the server follows the row"
+where = "crates/ro-game/src/magic/type1.rs:100; crates/ro-game/src/combat/skill_damage.rs:130; test the_additional_damage_is_flat"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #13 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30155958, 30155995, 30156595, 30156942, 30321275, 30321622, 30322222, 30322259]
+finding = "text-against-data"
+what = "the text says 150 %, the row Hit 140; the server follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:130"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #17 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30156019, 30321171]
+finding = "text-against-data"
+what = "text: physical defence +300; row BuffType 2 with AC 330; the server follows the row"
+where = "crates/ro-game/src/buff/kinds.rs:49"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #18 (wrong, 2026-12-22)
+[[check]]
+ids = [30156022, 30321174]
+finding = "text-against-data"
+what = "cast on a party member (Moral 4) it lands on that member now; text: HP +1500, row MaxHP 1750; the server follows the row"
+where = "crates/ro-game/src/magic/gates.rs:533; test a_party_buff_lands_on_the_member_it_names; crates/ro-game/src/buff/kinds.rs:53"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #21 (wrong, 2026-12-22)
+[[check]]
+ids = [30156890, 30322682]
+finding = "correct"
+what = "a boss is spared (the lower maximum HP does not land on BossMonster rank); row MaxHPPct 65 = the text's -35 %"
+where = "crates/ro-game/src/magic/debuff.rs:114; test a_lower_maximum_hp_spares_a_boss"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #24 (wrong, 2026-12-22)
+[[check]]
+ids = [30156982, 30322646]
+finding = "correct"
+what = "a boss is spared (the lower maximum HP does not land on BossMonster rank); row MaxHPPct 75 = the text's -25 %"
+where = "crates/ro-game/src/magic/debuff.rs:114; test a_lower_maximum_hp_spares_a_boss"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #26 (wrong, 2026-12-22)
+[[check]]
+ids = [30157046, 30157053, 30157054, 30322198, 30322205, 30322206]
+finding = "correct"
+what = "cast on a party member (Moral 4) it lands on that member, within the row's range; a player outside the party is refused before any charge"
+where = "crates/ro-game/src/magic/gates.rs:533; test a_party_buff_lands_on_the_member_it_names"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #27 (wrong, 2026-12-22)
+[[check]]
+ids = [30157047, 30322199]
+finding = "correct"
+what = "cast on a party member it lands on that member (Moral 4); while the protection (BuffType 29, 10 s) runs no debuff lands on the holder; a damage over time is no type-4 row and still lands (guessed)"
+where = "crates/ro-game/src/magic/gates.rs:533; test a_party_buff_lands_on_the_member_it_names; crates/ro-game/src/magic/debuff.rs:102; test a_debuff_is_kept_off_or_sent_back"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

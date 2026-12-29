@@ -12,46 +12,20 @@
 use rand::RngExt;
 use ro_content::ItemTable;
 use ro_content::event::EventTable;
-use ro_content::event::config::EventConfig;
-use ro_content::event::reward::{CERTAIN_BASIS_POINTS, CalendarList, MatchResult, ResultKey};
+use ro_content::event::reward::{
+    CERTAIN_BASIS_POINTS, CalendarList, MatchResult, PoolLine, ResultKey,
+};
 use ro_db::{EventPayment, RewardBasis};
 use ro_util::{CharacterId, EventId};
 
 use super::lines::{Promise, numbered};
 use super::pool;
 
-/// The table that pays an event.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PayingTable {
-    /// `content.event_completion_reward`.
-    Completion,
-    /// `content.event_calendar_reward`.
-    Calendar,
-    /// Neither: the event has no reward here.
-    None,
-}
+pub use ro_content::event::PayingTable;
 
-/// The one table that pays `event`.
+/// The one table that pays `event` ([`EventTable::paying_table`]).
 pub fn paying_table(events: &EventTable, event: EventId) -> PayingTable {
-    let is_lucky_draw = events
-        .definition(event)
-        .is_some_and(|definition| matches!(definition.config, EventConfig::LuckyDraw));
-    if is_lucky_draw {
-        PayingTable::None
-    } else if events.rewards().pays(event) {
-        PayingTable::Completion
-    } else if [
-        CalendarList::Winner,
-        CalendarList::Loser,
-        CalendarList::Draw,
-    ]
-    .into_iter()
-    .any(|list| !events.calendar_rewards().for_event(event, list).is_empty())
-    {
-        PayingTable::Calendar
-    } else {
-        PayingTable::None
-    }
+    events.paying_table(event)
 }
 
 /// Somebody who took part to the end.
@@ -80,6 +54,9 @@ pub struct Payments {
     pub now: Vec<EventPayment>,
     /// Kept for who comes back in time (K226 (3)).
     pub late: Vec<EventPayment>,
+    /// The winners of the room's pool and the line each one won, in the order of the draws; they are in
+    /// [`Self::now`] too. The room shows them with `Client_GiveResultEventCompeteMatchReward` (P9-556).
+    pub drawn: Vec<(CharacterId, PoolLine)>,
 }
 
 /// Whether the operator's chance, in basis points, comes true. A certain one draws nothing.
@@ -184,5 +161,10 @@ pub fn payments(
             payments.late.push(payment);
         }
     }
+    // Only a winner that is paid now is shown as one.
+    payments.drawn = drawn
+        .into_iter()
+        .filter(|(character, _)| payments.now.iter().any(|paid| paid.character == *character))
+        .collect();
     payments
 }

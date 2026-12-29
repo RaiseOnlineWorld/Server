@@ -126,6 +126,38 @@ impl MechanicKey {
             | Self::MonsterThrowDelayMs
             | Self::MonsterRandomAreaIntervalMs => MechanicUnit::Milliseconds,
             Self::MonsterTurnWaitPercent => MechanicUnit::Percent,
+            // K351: the numbers of the clans and the market.
+            Self::ClanBuildingCostVersion => MechanicUnit::Count,
+            Self::ClanPremiumCash => MechanicUnit::Count,
+            Self::ClanPremiumHours => MechanicUnit::Count,
+            Self::ClanPremiumExperiencePercent => MechanicUnit::Percent,
+            Self::ClanPremiumGoldPercent => MechanicUnit::Percent,
+            Self::ClanPremiumBattlePoints => MechanicUnit::Count,
+            Self::ClanRefundPercent => MechanicUnit::Percent,
+            Self::ClanBankGrade => MechanicUnit::Count,
+            Self::ClanBankSlots => MechanicUnit::Count,
+            Self::MarketTaxPercent => MechanicUnit::Percent,
+            Self::MarketMerchantTaxPercent => MechanicUnit::Percent,
+            Self::MarketTotalMax => MechanicUnit::Gold,
+            Self::MarketSellerLevelMin => MechanicUnit::Count,
+            Self::MarketOrderHours => MechanicUnit::Count,
+            Self::MarketOrderLongHours => MechanicUnit::Count,
+            Self::MarketZone => MechanicUnit::Count,
+            Self::MarketClosedChannel => MechanicUnit::Count,
+            Self::MarketSalesLimitNone => MechanicUnit::Count,
+            Self::MarketSalesLimitElite => MechanicUnit::Count,
+            Self::MarketSalesLimitRoyal => MechanicUnit::Count,
+            Self::MarketSalesLimitFarm => MechanicUnit::Count,
+            Self::MarketSalesLimitCraft => MechanicUnit::Count,
+            Self::MarketSalesLimitComplete => MechanicUnit::Count,
+            Self::MarketBuyLimitNone => MechanicUnit::Count,
+            Self::MarketBuyLimitElite => MechanicUnit::Count,
+            Self::MarketBuyLimitRoyal => MechanicUnit::Count,
+            Self::MarketBuyLimitFarm => MechanicUnit::Count,
+            Self::MarketBuyLimitCraft => MechanicUnit::Count,
+            Self::MarketBuyLimitComplete => MechanicUnit::Count,
+            Self::SeasonResetDayOfMonth => MechanicUnit::Count,
+            Self::ClanBossTopLevelActionPoints => MechanicUnit::Count,
         }
     }
 
@@ -276,6 +308,37 @@ impl MechanicKey {
             | Self::MonsterThrowDelayMs => (0.0, 30_000.0),
             Self::MonsterTurnWaitPercent => (1.0, 1000.0),
             Self::MonsterRandomAreaIntervalMs => (100.0, 30_000.0),
+            Self::ClanBuildingCostVersion => (1.0, 2.0),
+            Self::ClanPremiumCash => (1.0, MAXIMUM_EXACT_WHOLE),
+            Self::ClanPremiumHours => (1.0, HOURS_MAXIMUM),
+            Self::ClanPremiumExperiencePercent => (0.0, BONUS_PERCENT_MAXIMUM),
+            Self::ClanPremiumGoldPercent => (0.0, BONUS_PERCENT_MAXIMUM),
+            Self::ClanPremiumBattlePoints => (0.0, POINTS_MAXIMUM),
+            Self::ClanRefundPercent => (0.0, WHOLE_PERCENT),
+            Self::ClanBankGrade => (0.0, GRADE_MAXIMUM),
+            Self::ClanBankSlots => (1.0, CLAN_BANK_SLOTS_MAXIMUM),
+            Self::MarketTaxPercent => (0.0, WHOLE_PERCENT),
+            Self::MarketMerchantTaxPercent => (0.0, WHOLE_PERCENT),
+            Self::MarketTotalMax => (PRICE_MINIMUM, MAXIMUM_EXACT_WHOLE),
+            Self::MarketSellerLevelMin => (LEVEL_CAP_MINIMUM, LEVEL_MAXIMUM),
+            Self::MarketOrderHours => (1.0, HOURS_MAXIMUM),
+            Self::MarketOrderLongHours => (1.0, HOURS_MAXIMUM),
+            Self::MarketZone => (1.0, ZONE_MAXIMUM),
+            Self::MarketClosedChannel => (0.0, CHANNEL_MAXIMUM),
+            Self::MarketSalesLimitNone => (0.0, LIMIT_MAXIMUM),
+            Self::MarketSalesLimitElite => (0.0, LIMIT_MAXIMUM),
+            Self::MarketSalesLimitRoyal => (0.0, LIMIT_MAXIMUM),
+            Self::MarketSalesLimitFarm => (0.0, LIMIT_MAXIMUM),
+            Self::MarketSalesLimitCraft => (0.0, LIMIT_MAXIMUM),
+            Self::MarketSalesLimitComplete => (0.0, LIMIT_MAXIMUM),
+            Self::MarketBuyLimitNone => (0.0, LIMIT_MAXIMUM),
+            Self::MarketBuyLimitElite => (0.0, LIMIT_MAXIMUM),
+            Self::MarketBuyLimitRoyal => (0.0, LIMIT_MAXIMUM),
+            Self::MarketBuyLimitFarm => (0.0, LIMIT_MAXIMUM),
+            Self::MarketBuyLimitCraft => (0.0, LIMIT_MAXIMUM),
+            Self::MarketBuyLimitComplete => (0.0, LIMIT_MAXIMUM),
+            Self::SeasonResetDayOfMonth => (1.0, RESET_DAY_MAXIMUM),
+            Self::ClanBossTopLevelActionPoints => (0.0, ACTION_POINTS_MAXIMUM),
         }
     }
 
@@ -397,6 +460,37 @@ impl MechanicKey {
             Self::MonsterThrowDelayMs => 112,
             Self::MonsterTurnWaitPercent => 113,
             Self::MonsterRandomAreaIntervalMs => 114,
+            Self::ClanBuildingCostVersion => 115,
+            Self::ClanPremiumCash => 116,
+            Self::ClanPremiumHours => 117,
+            Self::ClanPremiumExperiencePercent => 118,
+            Self::ClanPremiumGoldPercent => 119,
+            Self::ClanPremiumBattlePoints => 120,
+            Self::ClanRefundPercent => 121,
+            Self::ClanBankGrade => 122,
+            Self::ClanBankSlots => 123,
+            Self::MarketTaxPercent => 124,
+            Self::MarketMerchantTaxPercent => 125,
+            Self::MarketTotalMax => 126,
+            Self::MarketSellerLevelMin => 127,
+            Self::MarketOrderHours => 128,
+            Self::MarketOrderLongHours => 129,
+            Self::MarketZone => 130,
+            Self::MarketClosedChannel => 131,
+            Self::MarketSalesLimitNone => 132,
+            Self::MarketSalesLimitElite => 133,
+            Self::MarketSalesLimitRoyal => 134,
+            Self::MarketSalesLimitFarm => 135,
+            Self::MarketSalesLimitCraft => 136,
+            Self::MarketSalesLimitComplete => 137,
+            Self::MarketBuyLimitNone => 138,
+            Self::MarketBuyLimitElite => 139,
+            Self::MarketBuyLimitRoyal => 140,
+            Self::MarketBuyLimitFarm => 141,
+            Self::MarketBuyLimitCraft => 142,
+            Self::MarketBuyLimitComplete => 143,
+            Self::SeasonResetDayOfMonth => 144,
+            Self::ClanBossTopLevelActionPoints => 145,
         }
     }
 }
@@ -462,3 +556,34 @@ const MAGIC_DIVISOR_MAXIMUM: f64 = 1000.0;
 
 /// The largest whole number an f64 holds exactly every f64 below it represents exactly.
 const MAXIMUM_EXACT_WHOLE: f64 = 9_007_199_254_740_991.0;
+
+/// The longest time a K351 setting names in hours: one year.
+const HOURS_MAXIMUM: f64 = 8760.0;
+
+/// The most battle points a bonus may give at once: a sanity bound.
+const POINTS_MAXIMUM: f64 = 1_000_000.0;
+
+/// The highest clan grade a rule may name: a sanity bound far above the client's grades.
+const GRADE_MAXIMUM: f64 = 100.0;
+
+/// The slots the Clan Bank's container holds (`ro_db::CLAN_BANK_CONTAINER`).
+const CLAN_BANK_SLOTS_MAXIMUM: f64 = 256.0;
+
+/// The highest level a rule may name: a sanity bound far above the level cap.
+const LEVEL_MAXIMUM: f64 = 1000.0;
+
+/// The highest zone number.
+const ZONE_MAXIMUM: f64 = 65_535.0;
+
+/// The highest channel number.
+const CHANNEL_MAXIMUM: f64 = 65_535.0;
+
+/// The most open orders a premium may allow: a sanity bound.
+const LIMIT_MAXIMUM: f64 = 1000.0;
+
+/// The last day a month of points may start on: every month has it.
+const RESET_DAY_MAXIMUM: f64 = 28.0;
+
+/// The most action points a clan boss threshold may ask: a sanity bound (a clan's points are an `i64`, a month of
+/// them stays far below it).
+const ACTION_POINTS_MAXIMUM: f64 = 1_000_000_000.0;

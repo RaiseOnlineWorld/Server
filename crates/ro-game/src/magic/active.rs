@@ -98,6 +98,11 @@ pub(super) fn castable(
     if base.class.is_some() {
         return Ok(());
     }
+    // The fixed skill bar of an event level (the mount race's nine race skills, Blink among them; K390 (3)): its
+    // riders may name them; the eight that need an item still need it, the cost gate takes it.
+    if is_event_skill(owner, content, base.magic_id) {
+        return Ok(());
+    }
     if base.skill_page_id != ITEM_SKILL_PAGE {
         return Err(CastRefusal::NotAPlayerSkill);
     }
@@ -115,4 +120,15 @@ pub(super) fn castable(
     crate::animal::entry_of_skill(owner, content, base.magic_id, now_unix_s)
         .map(|_| ())
         .ok_or(CastRefusal::NoEntry)
+}
+
+/// Whether `magic` is on the fixed skill bar of the event level `owner`'s room runs
+/// (`content.event_default_skill`).
+fn is_event_skill(owner: &Player, content: &Content, magic: ro_content::MagicId) -> bool {
+    owner
+        .room
+        .as_ref()
+        .and_then(|seat| content.events.definition(seat.event))
+        .and_then(|definition| definition.level_path.as_deref())
+        .is_some_and(|level| content.events.default_skills(level).contains(&magic))
 }

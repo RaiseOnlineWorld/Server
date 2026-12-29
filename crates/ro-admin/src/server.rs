@@ -7,7 +7,7 @@ use crate::commands::{CommandOutcome, CommandRegistry, View};
 use crate::exposition::without_ended_instances;
 use crate::guard::{
     AdminConfig, MetricsConfig, accept_allowed, check_metrics_request, check_request,
-    validate_exposure,
+    plain_http_warning, validate_exposure,
 };
 use crate::logs::{LogTail, TailQuery, tail_response};
 use crate::{AdminError, AdminEvent};
@@ -277,6 +277,9 @@ pub fn spawn_admin_with_limits(
     limits: AdminLimits,
 ) -> Result<AdminHandle, AdminError> {
     validate_exposure(&cfg)?;
+    if let Some(warning) = plain_http_warning(&cfg) {
+        tracing::warn!(bind = %cfg.bind, "{warning}");
+    }
     start(
         Surface::Admin,
         cfg,
@@ -1066,6 +1069,7 @@ mod tests {
                 bind: "0.0.0.0:0".parse().unwrap(),
                 token: Some("tok".to_owned()),
                 allowed_cidrs: cidrs.iter().map(|c| c.parse().unwrap()).collect(),
+                loopback_without_token: false,
             },
             registry: CommandRegistry::new(),
             events: broadcast::channel(4).0,
@@ -1220,6 +1224,7 @@ Authorization: Bearer tok
             .write_all(
                 b"GET /metrics HTTP/1.1
 Host: 127.0.0.1
+Authorization: Bearer tok
 
 ",
             )

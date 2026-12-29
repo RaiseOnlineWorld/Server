@@ -165,6 +165,10 @@ pub enum ClanLogEvent {
     CoinsWithdrawn = 25,
     /// `ClanLogEvent::SpedUp`
     SpedUp = 26,
+    /// `ClanLogEvent::NationChanged`
+    NationChanged = 27,
+    /// `ClanLogEvent::NameShown`
+    NameShown = 28,
 }
 impl TryFrom<u8> for ClanLogEvent {
     type Error = u8;
@@ -196,6 +200,8 @@ impl TryFrom<u8> for ClanLogEvent {
             24 => Ok(Self::CoinsDeposited),
             25 => Ok(Self::CoinsWithdrawn),
             26 => Ok(Self::SpedUp),
+            27 => Ok(Self::NationChanged),
+            28 => Ok(Self::NameShown),
             other => Err(other),
         }
     }
@@ -229,6 +235,8 @@ impl From<ClanLogEvent> for u8 {
             ClanLogEvent::CoinsDeposited => 24,
             ClanLogEvent::CoinsWithdrawn => 25,
             ClanLogEvent::SpedUp => 26,
+            ClanLogEvent::NationChanged => 27,
+            ClanLogEvent::NameShown => 28,
         }
     }
 }
@@ -7563,6 +7571,33 @@ impl From<PcgDistanceShape> for u8 {
             PcgDistanceShape::SphereBounds => 0,
             PcgDistanceShape::BoxBounds => 1,
             PcgDistanceShape::Center => 2,
+        }
+    }
+}
+/// `QuestLogEvent`. Source: docs/phase-5/re-quests.md R10 (b): Quest.QuestCancelAndAddLog type 1 at the accept (with the giver NPC), type 2 at the abandon (no NPC); the client has no other type. Stored in game.quest_log (K388) (verified).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum QuestLogEvent {
+    /// `QuestLogEvent::Accepted`
+    Accepted = 1,
+    /// `QuestLogEvent::Abandoned`
+    Abandoned = 2,
+}
+impl TryFrom<u8> for QuestLogEvent {
+    type Error = u8;
+    fn try_from(value: u8) -> Result<Self, u8> {
+        match value {
+            1 => Ok(Self::Accepted),
+            2 => Ok(Self::Abandoned),
+            other => Err(other),
+        }
+    }
+}
+impl From<QuestLogEvent> for u8 {
+    fn from(value: QuestLogEvent) -> Self {
+        match value {
+            QuestLogEvent::Accepted => 1,
+            QuestLogEvent::Abandoned => 2,
         }
     }
 }

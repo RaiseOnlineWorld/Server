@@ -82,6 +82,11 @@ pub struct Parts<'a> {
     pub not_ordered: BTreeSet<ItemId>,
     /// The server's local time, in which the marketplace's goods name the end of a timed item.
     pub server_zone: ServerZone,
+    /// How long a clan's bought name waits before it shows (the setting `social.clan_rename_delay_s`, K392).
+    pub clan_rename_delay: jiff::SignedDuration,
+    /// Where the market tells the tax of its committed sales: the event service's share of the castle owner
+    /// (Phase 7 Task 23b, P9-491).
+    pub taxes: tokio::sync::mpsc::UnboundedSender<ro_game::event::castle_war::tax::CollectedTax>,
 }
 
 /// The running services.
@@ -119,7 +124,8 @@ pub async fn start(parts: Parts<'_>) -> Result<SocialServices, DbError> {
         queue: QUEUE,
     };
     // One copy of the market's rules: its owner and every instance judge by the same (P9-293).
-    let market_rules = MarketRules::default();
+    // K351: from the mechanic settings, today's values as their defaults.
+    let market_rules = MarketRules::from_mechanics(&parts.content.snapshot().mechanics);
     let market = Market::load(
         market_repo,
         parts.content.snapshot(),
@@ -128,7 +134,8 @@ pub async fn start(parts: Parts<'_>) -> Result<SocialServices, DbError> {
     )
     .await?
     .following(parts.content.clone())
-    .refusing_orders_for(parts.not_ordered.iter().copied());
+    .refusing_orders_for(parts.not_ordered.iter().copied())
+    .reporting_tax(parts.taxes);
     // Before the owner's task takes it: the instances look at its merchants once a tick.
     let merchants = market.merchants();
     let window = MarketWindow::new(
@@ -139,7 +146,9 @@ pub async fn start(parts: Parts<'_>) -> Result<SocialServices, DbError> {
     );
     let (market, _) = actor::spawn(market, deps.clone());
     spawn_sweep(market.clone(), SWEEP_CLOCK);
-    let rules = ClanRules::default();
+    let rules = ClanRules::from_mechanics(&parts.content.snapshot().mechanics)
+        .in_zone(parts.server_zone)
+        .with_rename_delay(parts.clan_rename_delay);
     let look = ClanLook {
         rules,
         content: parts.content.clone(),

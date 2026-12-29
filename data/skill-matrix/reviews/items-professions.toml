@@ -576,3 +576,36 @@ evidence = "33b2cc2a4: BuffType 16 adds its percent to the gold of a kill (buff:
 ids = [30029284, 30029302, 30030902, 30030903]
 date = "2026-12-22"
 evidence = "33b2cc2a4: BuffType 213 adds its percent to the experience of a kill beside the scroll of 11 (buff::kinds, FOOD_EXPERIENCE); test every_kind_writes_the_numbers_of_its_text; the text-against-data remark stays for the re-check"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #1 (wrong, 2026-12-22)
+[[check]]
+ids = [30028684]
+finding = "correct"
+what = "build 2026-12-23 gives +30 % (MAGIC_TYPE4 ExpPct 30), as the text and the official server; the boost is built and asks the item's levels 1 to 85"
+where = "crates/ro-game/src/buff/kinds.rs:314-319; crates/ro-game/src/buff/gains.rs:17-34,50-58; tests every_sold_item_has_an_effect_and_the_gains_hold_their_texts, every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #2 (wrong, 2026-12-22)
+[[check]]
+ids = [30028685]
+finding = "correct"
+what = "build 2026-12-23 gives +40 % (MAGIC_TYPE4 ExpPct 40), as the text and the official server; the boost is built and asks the item's levels 1 to 75"
+where = "crates/ro-game/src/buff/kinds.rs:314-319; crates/ro-game/src/buff/gains.rs:17-34,50-58; tests every_sold_item_has_an_effect_and_the_gains_hold_their_texts, every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #3 (wrong, 2026-12-22)
+[[check]]
+ids = [30028686]
+finding = "correct"
+what = "build 2026-12-23 gives +50 % (MAGIC_TYPE4 ExpPct 50), as the text and the official server; the boost is built and asks the item's levels 1 to 70"
+where = "crates/ro-game/src/buff/kinds.rs:314-319; crates/ro-game/src/buff/gains.rs:17-34,50-58; tests every_sold_item_has_an_effect_and_the_gains_hold_their_texts, every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

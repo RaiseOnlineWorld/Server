@@ -31,12 +31,15 @@ impl RestartRule {
             | EventModuleKind::Deathmatch
             | EventModuleKind::MountRace
             | EventModuleKind::Dungeon
-            | EventModuleKind::CastleWar => Self::Close,
+            | EventModuleKind::CastleWar
+            // A stop ends the Five Clan crystal like the castle war: its bases and losses are in memory only.
+            | EventModuleKind::FiveClan => Self::Close,
             EventModuleKind::Sevenfold
             | EventModuleKind::BossTime
             | EventModuleKind::BossHourWindow
             | EventModuleKind::Seasonal
-            | EventModuleKind::Bonus => Self::Resume,
+            | EventModuleKind::Bonus
+            | EventModuleKind::CollectionRace => Self::Resume,
             EventModuleKind::LuckyDraw | EventModuleKind::HuntingRace => Self::ResumeOrDraw,
         }
     }
@@ -88,6 +91,7 @@ mod tests {
             EventModuleKind::MountRace,
             EventModuleKind::Dungeon,
             EventModuleKind::CastleWar,
+            EventModuleKind::FiveClan,
         ];
         for module in rooms {
             assert_eq!(
@@ -107,6 +111,7 @@ mod tests {
             EventModuleKind::Seasonal,
             EventModuleKind::Bonus,
             EventModuleKind::HuntingRace,
+            EventModuleKind::CollectionRace,
         ] {
             assert_eq!(
                 boot_step(RestartRule::of(module), Some(NOW + 600), false, NOW),

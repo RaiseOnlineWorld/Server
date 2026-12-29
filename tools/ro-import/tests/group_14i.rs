@@ -82,23 +82,30 @@ const IMPORTED: [(&str, i64); 22] = [
     ("dismantle_rule_reward", 25),
     ("gathering_equipment", 49),
     ("fish", 41),
-    ("fishing_rod", 29),
+    // build 2026-12-23 (P9-460): 30 new fishing rod assets
+    ("fishing_rod", 59),
     ("crafting_recipe_list", 3309),
     ("gathering_object", 101),
-    ("map_gathering_point", 4593),
+    // the ObjetRandomPoint_C actors of the 12-23 level export (12-04: 4,593)
+    ("map_gathering_point", 5935),
     ("map_gathering_spawner", 8),
-    ("map_fishing_area", 148),
-    ("map_fishing_area_fish", 2361),
-    ("map_fishing_area_rod", 2398),
-    ("map_fishing_area_spline_point", 511),
-    ("map_gathering_node", 3387),
-    ("map_gathering_node_tool", 17221),
-    ("map_gathering_node_drop", 98101),
+    // 197 FishArea_C in 12 levels (12-04: 148 in 9): their catch lists (3,243 entries, 104 of them
+    // without a fish, as the 104 of the 2,465 of 12-04), their rod lists (6,744 EquipItem entries;
+    // 12-04: 2,398) and their outline splines
+    ("map_fishing_area", 197),
+    ("map_fishing_area_fish", 3139),
+    ("map_fishing_area_rod", 6744),
+    ("map_fishing_area_spline_point", 595),
+    // the 4,519 placed nodes of the 12-23 level export (12-04: 3,387), their tool and drop lists
+    ("map_gathering_node", 4519),
+    ("map_gathering_node_tool", 22775),
+    ("map_gathering_node_drop", 130831),
 ];
 
 /// Imported with the group because its tables refer to them (14b items; 14e gathering tools, whose
 /// bonuses the gathering equipment must equal).
-const REFERRED: [(&str, i64); 2] = [("item", 27682), ("gathering_tool", 979)];
+// the item rows of build 2026-12-23 (its ITEMEXT dumps; 29 more than 12-04, P9-460)
+const REFERRED: [(&str, i64); 2] = [("item", 27711), ("gathering_tool", 979)];
 
 /// Imported tables whose extractor is another group's and not merged yet, with that extractor.
 const PENDING: [(&str, &str); 0] = [];
@@ -563,7 +570,11 @@ fn samples() -> Vec<Sample> {
         ),
         (
             "map_gathering_point",
-            vec![json!(CLAN_DUNGEON), json!("ObjetRandomPoint2")],
+            vec![
+                json!(CLAN_DUNGEON),
+                json!("ObjetRandomPoint2"),
+                json!(CLAN_DUNGEON),
+            ],
             // MMOObjeType::Farm, MMOObjeSpawnType::Herbalism1
             row(&[
                 ("level_path", json!(CLAN_DUNGEON)),
@@ -574,6 +585,7 @@ fn samples() -> Vec<Sample> {
                 ("object_type", json!(2)),
                 ("spawn_type", json!(10)),
                 ("maximum_object_spawn", json!(1)),
+                ("package_path", json!(CLAN_DUNGEON)),
             ]),
         ),
         (
@@ -619,8 +631,9 @@ fn samples() -> Vec<Sample> {
                 ("fish_point_actor_name", json!("FishPoint2")),
                 ("maximum_player_count", json!(100)),
                 // The fields of the official layout (K264, commit f6a9d8ff2): the snapshot of build
-                // 2026-12-04 has no AreaTypeIdentity, and the client holds no status or server.
-                ("area_type", Value::Null),
+                // build 2026-12-23 reads AreaTypeIdentity: -1, the native default, outside Dorion (12-04 had no
+                // such field: NULL); the client holds no status or server.
+                ("area_type", json!(-1)),
                 ("area_status", Value::Null),
                 ("server_id", Value::Null),
             ]),
@@ -719,9 +732,9 @@ async fn a_sample_row_of_every_table_equals_its_source_column_by_column(group: &
     }
     assert_eq!(tables.len(), IMPORTED.len());
     // vacuum guard: every column of the twenty-two tables (3 + 5 + 18 + 4 + 4 + 38 + 8 + 36 + 5 + 8 + 8,
-    // then 8 + 11 + 18 + 6 + 4 + 14 (map_fishing_area with the three K264 fields), then 3 + 5, then the
-    // nodes 27 + 7 + 9)
-    assert_eq!(compared, 137 + 61 + 8 + 43);
+    // then 9 (map_gathering_point with its package, P9-460) + 11 + 18 + 6 + 4 + 14 (map_fishing_area with
+    // the three K264 fields), then 3 + 5, then the nodes 27 + 7 + 9)
+    assert_eq!(compared, 137 + 62 + 8 + 43);
 }
 
 async fn the_tables_hold_the_documented_values(group: &ImportedGroup) {
@@ -731,7 +744,8 @@ async fn the_tables_hold_the_documented_values(group: &ImportedGroup) {
         (
             "SELECT count(*) FILTER (WHERE is_active) || ' ' || count(*) FILTER (WHERE NOT is_active) \
              FROM content.crafting_recipe",
-            "1441 44",
+            // build 2026-12-23: bIsActive false in 38 recipe assets (12-04: 44)
+            "1447 38",
         ),
         (
             "SELECT min(minimum_crafting_level) || ' ' || max(minimum_crafting_level) || ' ' \
@@ -820,44 +834,52 @@ async fn the_tables_hold_the_documented_values(group: &ImportedGroup) {
         (
             "SELECT string_agg(animation_type || ':' || n, ' ' ORDER BY animation_type) FROM \
              (SELECT animation_type, count(*) n FROM content.map_gathering_node GROUP BY animation_type) s",
-            "3:313 4:457 6:686 7:755 8:515 9:243 10:418",
+            // the 4,519 nodes of build 2026-12-23 by animation (12-04: 3,387)
+            "3:443 4:637 6:852 7:1057 8:669 9:313 10:548",
         ),
         (
             "SELECT count(DISTINCT node_class) || ' ' || count(DISTINCT (node_class, animation_type)) || ' ' \
              || count(DISTINCT level_path) || ' ' || count(*) FILTER (WHERE gathering_object_id IN (3005, 3007)) \
              FROM content.map_gathering_node",
-            "94 94 14 40",
+            // build 2026-12-23: 95 node classes in 16 levels (12-04: 94 in 14)
+            "95 95 16 40",
         ),
         (
             "SELECT count(*) FILTER (WHERE equipment_asset IS NULL) || ' ' || count(DISTINCT equipment_asset) \
              FROM content.map_gathering_node_tool",
-            "172 49",
+            // build 2026-12-23: 262 tool entries without equipment (12-04: 172)
+            "262 49",
         ),
         (
             "SELECT count(*) FILTER (WHERE item_id IS NULL) || ' ' || count(*) FILTER (WHERE item_flag = 10) \
              FROM content.map_gathering_node_drop",
-            "80 889",
+            // build 2026-12-23: 1,183 NOT_TRADEMERCHANT drop entries (12-04: 889)
+            "80 1183",
         ),
         // the level actors (map_*.md sections 2 and 6)
         (
             "SELECT string_agg(use_item_id || ':' || n, ' ' ORDER BY use_item_id) FROM \
              (SELECT use_item_id, count(*) n FROM content.map_fishing_area GROUP BY use_item_id) s",
-            "650004050:12 650004160:55 650007010:81",
+            // the 197 areas of build 2026-12-23 by bait (12-04: 148)
+            "650004050:16 650004160:55 650007010:126",
         ),
         (
             "SELECT count(*) FILTER (WHERE fish_point_actor_name IS NULL) || ' ' || min(maximum_player_count) || ' ' \
              || max(maximum_player_count) || ' ' || count(DISTINCT level_path) FROM content.map_fishing_area",
-            "15 100 100 9",
+            // build 2026-12-23: one area of the 197 without a FishPoint (12-04: 15 of 148), in 12 levels
+            "1 100 100 12",
         ),
         (
             "SELECT count(*) FILTER (WHERE interpolation_mode = 1) || ' ' || count(*) FILTER (WHERE interpolation_mode = 3) \
              FROM content.map_fishing_area_spline_point",
-            "440 71",
+            // the outline points of the 197 areas of build 2026-12-23 by interpolation (12-04: 440 and 71)
+            "466 129",
         ),
         (
             "SELECT count(*) FILTER (WHERE object_type = 0) || ' ' || count(*) FILTER (WHERE spawn_type = 0) || ' ' \
              || count(DISTINCT level_path) FROM content.map_gathering_point",
-            "1314 793 13",
+            // the 5,935 points of build 2026-12-23 (12-04: 4,593 in 13 levels)
+            "1737 1045 15",
         ),
         (
             "SELECT count(*) FILTER (WHERE is_force_spawn) || ' ' || count(*) FILTER (WHERE NOT is_force_spawn) || ' ' \
@@ -867,7 +889,8 @@ async fn the_tables_hold_the_documented_values(group: &ImportedGroup) {
         (
             "SELECT count(*) || ' ' || min(tier) || ' ' || max(tier) FROM content.map_fishing_area_fish f \
              JOIN content.fish USING (fish_asset)",
-            "2361 1 4",
+            // the catch lists of the 197 areas of build 2026-12-23 (12-04: 2,361)
+            "3139 1 4",
         ),
     ];
     for (sql, expected) in cases {
@@ -1017,9 +1040,9 @@ async fn the_dropped_list_covers_every_other_export(group: &ImportedGroup) {
             .collect()
     };
     let recipe = dropped("content.crafting_recipe");
-    // 3870 exports in 1953 packages (16 upgrade assets of one export each since Phase 4 Task 11a);
-    // 1485 of them are recipes
-    assert_eq!(recipe["exports[*]"], 3870 - 1485);
+    // build 2026-12-23: 4118 exports in 1989 packages (12-04: 3870 in 1953; 16 upgrade assets of one export
+    // each since Phase 4 Task 11a); 1485 of them are recipes
+    assert_eq!(recipe["exports[*]"], 4118 - 1485);
     assert_eq!(recipe["exports[*].Flags"], 1485);
     assert_eq!(recipe["exports[*].Properties.Level"], 539);
     assert_eq!(recipe["exports[*].Properties.NeedItemArray"], 1484);
@@ -1044,13 +1067,14 @@ async fn the_dropped_list_covers_every_other_export(group: &ImportedGroup) {
     );
     // the node part: every node value it does not map, with its reason (the actor-level drops of
     // NODE_DROPS and the references to the node's own components)
+    // (the 4,519 nodes of build 2026-12-23; 12-04: 3,387, 658 CrystalDynMatNoDissolve and 66 Biber)
     let nodes = dropped("content.map_gathering_node");
     for (path, count) in [
-        ("PlayerEquipItems", 3387),
-        ("IsServer", 3387),
-        ("ObjeStatus", 3387),
-        ("HitLocation", 3387),
-        ("StaticMeshComponent", 3387),
+        ("PlayerEquipItems", 4519),
+        ("IsServer", 4519),
+        ("ObjeStatus", 4519),
+        ("HitLocation", 4519),
+        ("StaticMeshComponent", 4519),
         // the null members checked by the node part (NODE_NULL_MEMBERS)
         ("Arrow", 33),
         ("Arrow1", 22),
@@ -1058,8 +1082,8 @@ async fn the_dropped_list_covers_every_other_export(group: &ImportedGroup) {
         ("Billboard", 33),
         ("Billboard1", 22),
         ("Billboard2", 22),
-        ("CrystalDynMatNoDissolve", 658),
-        ("Biber", 66),
+        ("CrystalDynMatNoDissolve", 858),
+        ("Biber", 76),
     ] {
         assert_eq!(
             nodes.get(&format!("exports[*].properties.{path}")),
@@ -1225,10 +1249,11 @@ const KALEB: &str = "/Game/Maps/KalebDungeon/L_KalebDungeon";
 #[test]
 fn the_tool_part_reads_every_tool_of_the_placed_nodes() {
     let (rows, dropped) = read_without_database("map_gathering_node_tool");
-    // vacuum guard: 17,221 tool entries of 3,387 nodes (33 nodes without tools)
-    assert_eq!(rows.len(), 17_221);
-    assert_eq!(rows_with(&rows, "equipment_asset=NULL"), 172);
-    assert_eq!(rows_with(&rows, "use_item_id=NULL"), 17_221);
+    // vacuum guard: the 22,775 tool entries of the 4,519 nodes of build 2026-12-23, 262 without equipment
+    // (12-04: 17,221 entries of 3,387 nodes, 172 without equipment)
+    assert_eq!(rows.len(), 22_775);
+    assert_eq!(rows_with(&rows, "equipment_asset=NULL"), 262);
+    assert_eq!(rows_with(&rows, "use_item_id=NULL"), 22_775);
     let silver = format!("level_path={KALEB}");
     let sample: Vec<&Vec<String>> = rows
         .iter()
@@ -1251,9 +1276,9 @@ fn the_tool_part_reads_every_tool_of_the_placed_nodes() {
     // the drop lists are the drop part's; the node values the node part's
     assert_eq!(
         dropped["exports[*].properties.PlayerEquipItems[*].DropItem"],
-        17_221
+        22_775
     );
-    assert_eq!(dropped["exports[*].properties.SpawnTime"], 3_387);
+    assert_eq!(dropped["exports[*].properties.SpawnTime"], 4_519);
 }
 
 /// The drop part reads every drop entry of the real level file (rows wait for their tool rows).
@@ -1261,10 +1286,11 @@ fn the_tool_part_reads_every_tool_of_the_placed_nodes() {
 #[test]
 fn the_drop_part_reads_every_drop_entry_of_the_placed_nodes() {
     let (rows, dropped) = read_without_database("map_gathering_node_drop");
-    // vacuum guard: 98,101 entries; 80 with item 0 (NULL); 889 NOT_TRADEMERCHANT (ItemFlag 10)
-    assert_eq!(rows.len(), 98_101);
+    // vacuum guard: the 130,831 drop entries of the nodes of build 2026-12-23; 80 with item 0 (NULL); 1,183
+    // NOT_TRADEMERCHANT (ItemFlag 10) (12-04: 98,101, 80 and 889)
+    assert_eq!(rows.len(), 130_831);
     assert_eq!(rows_with(&rows, "item_id=NULL"), 80);
-    assert_eq!(rows_with(&rows, "item_flag=10"), 889);
+    assert_eq!(rows_with(&rows, "item_flag=10"), 1_183);
     let site = |r: &&Vec<String>| {
         r[0] == format!("level_path={KALEB}")
             && r[1] == "actor_name=Excavation_Site4_C_1"
@@ -1289,10 +1315,10 @@ fn the_drop_part_reads_every_drop_entry_of_the_placed_nodes() {
     );
     assert_eq!(
         dropped["exports[*].properties.PlayerEquipItems[*].EquipItemID"],
-        17_221
+        22_775
     );
     assert_eq!(
         dropped["exports[*].properties.PlayerEquipItems[*].DropTime"],
-        17_221
+        22_775
     );
 }

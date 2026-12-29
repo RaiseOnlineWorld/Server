@@ -41,13 +41,34 @@ use crate::boot::BootError;
 use crate::network::Network;
 use crate::wiring::csprng;
 
-/// The zones whose instances are rooms: those of every event that runs in rooms, switched on or not.
+/// The zones with rooms: those of every event that runs in rooms, switched on or not. Their rooms are reached at the
+/// endpoint of the zone's lowest channel row ([`room_endpoints`]).
 pub fn room_zones(content: &Content) -> BTreeSet<ZoneId> {
     content
         .events
         .definitions()
         .filter(|event| event.run_mode == RunMode::Instance)
         .filter_map(|event| event.zone)
+        .collect()
+}
+
+/// The zones whose instances are rooms only, never channels: the [`room_zones`] whose default level a room loads (or
+/// that have none). A zone whose rooms all load another level of it keeps its channels on its default level: zone 5000
+/// is Narungard, and the castle war's room loads `L_CastleDefenceWar` (K399 (1)).
+pub fn room_only_zones(content: &Content) -> BTreeSet<ZoneId> {
+    let zones = &content.zones;
+    content
+        .events
+        .definitions()
+        .filter(|event| event.run_mode == RunMode::Instance)
+        .filter_map(|event| {
+            let zone = event.zone?;
+            let default = zones
+                .default_level(zone)
+                .map(|level| level.level_path.as_str());
+            let loads_the_default = default.is_none() || event.level_path.as_deref() == default;
+            loads_the_default.then_some(zone)
+        })
         .collect()
 }
 
@@ -77,7 +98,7 @@ pub fn room_channels(network: &Network, rooms: &BTreeSet<ZoneId>) -> BTreeMap<Zo
     channels
 }
 
-/// Why an event that is switched on opens no room on this server.
+/// Why an event that is switched on can run nowhere on this server.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ClosedEvent {
     /// Its zone has a provisional number the client does not know (G-P7-05).
@@ -98,21 +119,28 @@ impl ClosedEvent {
     }
 }
 
-/// The events that are switched on and run in rooms, but can open none here: the boot names them, and
-/// every attempt to open one is refused.
+/// The events that are switched on but can run nowhere here: the boot names them, and every attempt to start one is
+/// refused. An event with rooms needs an endpoint for its rooms (`endpoints`, [`room_endpoints`]); one attached to the
+/// instances of its zone needs a channel of the zone (`channel_zones`: the zones of the channel rows this server
+/// opens). An event without a zone runs everywhere.
 pub fn closed_events<'c>(
     content: &'c Content,
     endpoints: &BTreeMap<ZoneId, EndpointId>,
+    channel_zones: &BTreeSet<ZoneId>,
 ) -> Vec<(&'c EventDefinition, ClosedEvent)> {
     content
         .events
         .definitions()
-        .filter(|event| event.is_enabled && event.run_mode == RunMode::Instance)
+        .filter(|event| event.is_enabled)
         .filter_map(|event| {
             let zone = event.zone?;
+            let is_served = match event.run_mode {
+                RunMode::Instance => endpoints.contains_key(&zone),
+                RunMode::Attach => channel_zones.contains(&zone),
+            };
             if zone.0 <= 0 {
                 Some((event, ClosedEvent::NoWireNumber))
-            } else if endpoints.contains_key(&zone) {
+            } else if is_served {
                 None
             } else {
                 Some((event, ClosedEvent::NoEndpoint))

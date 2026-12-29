@@ -216,6 +216,29 @@ async fn one_source_cannot_fill_the_pending_logins() {
     UdpClient::at(FIRST, server).await.handshake().await;
 }
 
+/// P9-596: the handshake datagrams of an address without a link are answered within a share of their own (each
+/// costs a keyed hash and an answer); another address is still answered.
+#[tokio::test]
+async fn one_source_cannot_flood_the_handshake_answers() {
+    const SHARE: u16 = 8;
+    let f = fixture().await;
+    let (server, metrics) = start_udp_from(&f, limits(1), Sources::counting_loopback());
+    let first = UdpClient::at(FIRST, server).await;
+    let initial = handshake_datagram(&client_packet(EHandshakePacketType::InitialPacket));
+    for _ in 0..SHARE {
+        first.send(&initial).await;
+        let answer = first.recv_handshake().await;
+        assert_eq!(answer.packet_type, EHandshakePacketType::Challenge);
+    }
+    first.send(&initial).await;
+    until("a refused handshake", || {
+        refused(&metrics, "udp_handshakes") >= 1.0
+    })
+    .await;
+    let mut second = UdpClient::at(SECOND, server).await;
+    second.handshake().await;
+}
+
 /// G-P8-15 (a): an address that uses up its RestartHandshakes leaves those of the others.
 #[tokio::test]
 async fn spoofed_restarts_of_one_source_do_not_stop_another() {
@@ -383,6 +406,49 @@ async fn another_user_id_on_udp_is_refused() {
     assert_eq!(attached.admission, tcp.admission);
 }
 
+/// P9-509: a refused login is told as the engine tells a PreLogin failure (UE 5.8 `World.cpp`): `NMT_CloseReason`
+/// with `PreLoginFailure`, then `NMT_Failure` with the text the player reads, before the link closes; the client
+/// shows a network failure instead of waiting for a timeout.
+// covers: nmt:Failure
+#[tokio::test]
+async fn a_refused_login_is_told_with_its_close_reason_and_a_failure() {
+    use ro_game::zone::udp_join::{LOGIN_CLOSE_REASON, LOGIN_REFUSED_TEXT};
+    let mut f = fixture().await;
+    let (server, metrics) = start_udp_with(&f, limits(100));
+    let mut client = UdpClient::new(server).await;
+    client.handshake().await;
+    // A GuidHash nobody has.
+    nmt_login_with(&mut client, "nobody", AccountId(1)).await;
+    let mut told = Vec::new();
+    while told.len() < 2 {
+        let first = client.recv_control().await;
+        // Both may come in one datagram: take every message the client read since the Challenge.
+        let read = client.ue.as_ref().unwrap().control_messages();
+        told = read
+            .iter()
+            .filter(|m| matches!(m, NmtMessage::CloseReason(_) | NmtMessage::Failure(_)))
+            .cloned()
+            .collect();
+        assert!(
+            matches!(first, NmtMessage::CloseReason(_) | NmtMessage::Failure(_)),
+            "{first:?}"
+        );
+    }
+    assert_eq!(
+        told,
+        [
+            NmtMessage::CloseReason(ro_protocol::nmt::CloseReason {
+                reason: FString::new(LOGIN_CLOSE_REASON),
+            }),
+            NmtMessage::Failure(ro_protocol::nmt::Failure {
+                error_msg: FString::new(LOGIN_REFUSED_TEXT),
+            }),
+        ]
+    );
+    wait_for_sample(&metrics, "ro_zone_udp_links", &["stage=\"login\""], 0.0).await;
+    f.assert_no_input();
+}
+
 /// G-P8-15 (b): a login that names another account neither uses the ticket up nor touches the player of
 /// the account who is in the game.
 #[tokio::test]
@@ -446,6 +512,8 @@ async fn a_restarted_link_keeps_its_new_client_id() {
     let (server, _metrics) = start_udp(&f);
     let mut old = UdpClient::new(server).await;
     let (ack, attached) = attach(&mut f, &mut old, &tcp).await;
+    // The old address goes quiet (P9-598).
+    f.clock.advance(QUIET);
 
     let new = UdpClient::new(server).await;
     let initial = HandshakePacket {
@@ -479,6 +547,96 @@ async fn a_restarted_link_keeps_its_new_client_id() {
         }
         other => panic!("expected a UDP datagram, got {other:?}"),
     }
+}
+
+/// A restarted handshake of `client` naming the link of `orig_cookie`: the server's Ack, or `None` when it sends
+/// nothing within a short wait.
+async fn restart_of(client: &UdpClient, orig_cookie: Option<[u8; 20]>) -> Option<HandshakePacket> {
+    let initial = HandshakePacket {
+        restart_handshake: true,
+        ..client_packet(EHandshakePacketType::InitialPacket)
+    };
+    client.send(&handshake_datagram(&initial)).await;
+    let challenge = client.recv_handshake().await;
+    let response = HandshakePacket {
+        restart_handshake: true,
+        packet_type: EHandshakePacketType::RestartResponse,
+        secret_id: challenge.secret_id,
+        timestamp: challenge.timestamp,
+        cookie: challenge.cookie,
+        orig_cookie,
+        sent_count: 1,
+        ..client_packet(EHandshakePacketType::Response)
+    };
+    client.send(&handshake_datagram(&response)).await;
+    let mut buf = vec![0; 2048];
+    let wait = Duration::from_millis(300);
+    let (len, _) = tokio::time::timeout(wait, client.socket.recv_from(&mut buf))
+        .await
+        .ok()?
+        .unwrap();
+    match read_datagram(&buf[..len], Dir::S2C).unwrap() {
+        Datagram::Handshake { packet, .. } => Some(packet),
+        Datagram::Connection { .. } => None,
+    }
+}
+
+/// P9-596: a restart finds its link by the original cookie in an index, not by a look at every link; the index
+/// forgets a closed link and follows a link that moved.
+#[tokio::test]
+async fn a_restart_finds_its_link_by_the_cookie_index() {
+    let f = fixture().await;
+    let (server, _metrics) = start_udp(&f);
+    let mut first = UdpClient::new(server).await;
+    let closed = first.handshake().await;
+    // A new handshake of the same address replaces (closes) the first link; a later cookie is another one.
+    f.clock.advance(Duration::from_secs(1));
+    let open = first.handshake().await;
+    assert_ne!(closed.cookie, open.cookie, "vacuum guard: two links");
+    let moved = UdpClient::new(server).await;
+    assert_eq!(
+        restart_of(&moved, closed.cookie).await,
+        None,
+        "a closed link"
+    );
+    // The link's address goes quiet before each move (P9-598).
+    f.clock.advance(QUIET);
+    let ack = restart_of(&moved, open.cookie)
+        .await
+        .expect("the open link moves");
+    assert_eq!(ack.packet_type, EHandshakePacketType::Ack);
+    // Moved once, it is still found by the same cookie.
+    f.clock.advance(QUIET);
+    let again = UdpClient::new(server).await;
+    let ack = restart_of(&again, open.cookie)
+        .await
+        .expect("it moves again");
+    assert_eq!(ack.packet_type, EHandshakePacketType::Ack);
+}
+
+/// How long a link's address must be quiet before a restart may move it (P9-598, guessed; the endpoint's
+/// `RESTART_QUIET`).
+const QUIET: Duration = Duration::from_secs(2);
+
+/// P9-598: a restarted handshake from another address that shows a link's cookie while the link's own address is
+/// still heard does not move the link (the cookie travels in clear); once that address has been quiet, it does.
+#[tokio::test]
+async fn a_restart_while_the_old_address_is_heard_does_not_move_the_link() {
+    let f = fixture().await;
+    let (server, _metrics) = start_udp(&f);
+    let mut first = UdpClient::new(server).await;
+    let open = first.handshake().await;
+    let other = UdpClient::new(server).await;
+    assert_eq!(
+        restart_of(&other, open.cookie).await,
+        None,
+        "the link's address was just heard"
+    );
+    f.clock.advance(QUIET);
+    let ack = restart_of(&other, open.cookie)
+        .await
+        .expect("a quiet address lets the link move");
+    assert_eq!(ack.packet_type, EHandshakePacketType::Ack);
 }
 
 /// Opens its first connection with a panic, as a fault in the code that reads a stranger's bytes would.

@@ -9,7 +9,7 @@
 //! | `HelmetHidingEquip_Server(ItemId, SlotItem)`: `!IsHelmetHiddden_Equip`, `CospHelmet` | `helmet_hidden_equip` | `HelmetHidingEquip_Multicast(ItemId, SlotItem)` |
 //! | `ServerhideWing(ItemId)`: `!WingsPublicLocal` (the option hides the wings, despite its name) | `wings_hidden` | `MultiCastHideWing(ItemId)` |
 //! | `ServerHideArmor(ItemId, SlotItem)`: the worn costume (`CospBreast`) or armour (`Torso`), 0 to hide it | `armor_hidden` | `MultiCastHideArmor(ItemId, SlotItem)`, the same values |
-//! | `ChangeCapeSkinBonusType(NewUsedType)` | `cape_bonus` | none |
+//! | `ChangeCapeSkinBonusType(NewUsedType)` | `cape_bonus`, the king's only for the king, the skin's only with a clan cape skin (P9-601) | none |
 //!
 //! **Two opposite flags.** The helmet and wings requests and their mirrors say 1 = shown, 0 = hidden
 //! (an observer's client sets hidden = (`ItemId` == 0)); the armour request and its mirror carry an
@@ -87,6 +87,12 @@ pub enum AppearanceRefusal {
     /// The player does not wear the item in the slot it names.
     #[error("item {0} is not worn there")]
     NotWorn(i32),
+    /// The king's cape bonus of a player that is not the king (P9-601).
+    #[error("the king's cape bonus of a player that is not the king")]
+    NotKing,
+    /// The cape skin's bonus of a player whose clan has no cape skin (P9-601).
+    #[error("the cape skin's bonus without a cape skin")]
+    NoCapeSkin,
 }
 
 /// The mirror of a hide flag, before its pawn is chosen.
@@ -270,8 +276,23 @@ impl Player {
                 })))
             }
             AppearanceRpc::CapeBonus(p) => {
-                self.display.cape_bonus =
-                    Some(p.new_used_type.unwrap_or(SkinUsedBonusType::UseItemBonus));
+                let kind = p.new_used_type.unwrap_or(SkinUsedBonusType::UseItemBonus);
+                // P9-601: a bonus source is kept only when the player has it: the king's for the king (its own
+                // title, `guessed`: the titles it hands out are not the king), the skin's for a clan cape skin.
+                match kind {
+                    SkinUsedBonusType::UseKingBonus
+                        if self.king_title != Some(ro_content::KingTitleId::KING) =>
+                    {
+                        return Err(AppearanceRefusal::NotKing);
+                    }
+                    SkinUsedBonusType::UseSkinBonus
+                        if self.clan_identity().cape == crate::player::tcp_out::CAPE_SKIN_NONE =>
+                    {
+                        return Err(AppearanceRefusal::NoCapeSkin);
+                    }
+                    _ => {}
+                }
+                self.display.cape_bonus = Some(kind);
                 Ok(None)
             }
         }

@@ -35,6 +35,17 @@ pub fn level_admits(magic: &MagicDef, level: i32, content: &Content) -> bool {
     magic.base.class.is_some() || item_admits(&magic.base, level, content)
 }
 
+/// The levels of the item `magic` uses up, `(ReqLevel, ReqLevelMax)`: what the line of a refused use
+/// names ([`crate::magic::CastRefusal::ItemLevel`]); `None` for a skill without an item the content
+/// knows.
+pub fn item_levels(magic: &MagicDef, content: &Content) -> Option<(i32, i32)> {
+    let item = magic
+        .base
+        .required_item
+        .and_then(|item| content.items.get(item))?;
+    Some((item.item.required_level, item.required_maximum_level))
+}
+
 impl Player {
     /// The running buff of `kind` whose item admits the player's level.
     pub(super) fn gain_buff(&self, kind: BuffType, content: &Content) -> Option<&Buff> {

@@ -6,6 +6,7 @@
 //! (R-SEC-1). Without it nothing is checked.
 
 use md5::{Digest, Md5};
+use subtle::ConstantTimeEq;
 
 /// `/pre-login` requests whose secret was checked, by the result.
 const PRE_LOGIN_SECRETS_TOTAL: &str = "ro_login_prelogin_secrets_total";
@@ -20,7 +21,7 @@ impl PreLoginSalt {
         (!text.is_empty()).then(|| Self(text.to_owned()))
     }
 
-    /// Whether `secret` is what a client sends for `user_name`.
+    /// Whether `secret` is what a client sends for `user_name`, compared in constant time (P9-609).
     fn fits(&self, user_name: &str, secret: &str) -> bool {
         let mut hash = Md5::new();
         hash.update(user_name.as_bytes());
@@ -30,7 +31,7 @@ impl PreLoginSalt {
             .iter()
             .map(|byte| format!("{byte:02x}"))
             .collect();
-        expected == secret
+        expected.as_bytes().ct_eq(secret.as_bytes()).into()
     }
 }
 

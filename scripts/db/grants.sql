@@ -24,7 +24,8 @@ DECLARE
         'game.account_event',          -- what happened to an account (Phase 8 Tasks 12 and 19)
         'game.cash_shop_order_item',   -- what an order was sold with (Phase 8 Task 12)
         'game.content_edit',           -- the history of GM edits (Phase 8 Task 22c)
-        'game.support_ticket_message'  -- the messages of a support ticket (K308 (6))
+        'game.support_ticket_message', -- the messages of a support ticket (K308 (6))
+        'game.quest_log'               -- the quests accepted and abandoned (K388)
     ];
     -- Tables of `content` the running server writes: table, right.
     content_writes CONSTANT text[] := ARRAY[
@@ -41,7 +42,8 @@ DECLARE
     -- removes rows of an append-only table, each with its own bounds.
     server_calls CONSTANT text[] := ARRAY[
         'game.purge_economy_log(integer, integer)',  -- the economy log's period (K276 (3))
-        'game.purge_login_events(integer, integer)'  -- the logins' period in the history (K300 (3))
+        'game.purge_login_events(integer, integer)',  -- the logins' period in the history (K300 (3))
+        'game.purge_quest_log(integer, integer)'      -- the quest log's period (K388)
     ];
     -- The records of the migrations: only the owner writes them.
     tracking CONSTANT text[] := ARRAY['content._sqlx_migrations', 'game._sqlx_migrations'];

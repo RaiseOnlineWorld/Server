@@ -70,6 +70,8 @@ pub(crate) fn with_skills(mut builder: ContentBuilder) -> ContentBuilder {
 
 /// The montage of the rows.
 const MONTAGE: &str = "/Game/Monster/Test/Attack.Attack";
+/// The mark on the ground of the tests' marked areas.
+const MARK: &str = "/Game/Monster/Test/Mark.Mark";
 
 /// A row of 2 s that casts `magic` in `mode`.
 fn turn(mode: AiAgreeModeAtack, magic: i32) -> AgreeTurn {
@@ -82,7 +84,7 @@ fn turn(mode: AiAgreeModeAtack, magic: i32) -> AgreeTurn {
         maximum_trigger_count: 100,
         spawns: Vec::new(),
         animation: Some(MONTAGE.into()),
-        marked: false,
+        mark: ro_content::GroundMark::default(),
         numbers: AgreeNumbers {
             wait_s: 2.0,
             places: 1,
@@ -175,7 +177,10 @@ fn assert_after(earlier: Duration, later: Duration, wait: Duration) {
 fn an_area_warns_at_the_targets_place_and_lands_there() {
     // One cast, so that no second one holds the monster after the first.
     let (mut w, npc, home) = caster(vec![AgreeTurn {
-        marked: true,
+        mark: ro_content::GroundMark {
+            particle: Some(MARK.into()),
+            niagara: None,
+        },
         maximum_trigger_count: 1,
         ..turn(AiAgreeModeAtack::TargetRegionSkill, AREA)
     }]);
@@ -420,7 +425,10 @@ fn a_shown_cast_ends_with_a_lock_a_lost_target_or_a_death() {
 #[test]
 fn a_cast_of_a_lost_target_does_not_come_back() {
     let row = AgreeTurn {
-        marked: true,
+        mark: ro_content::GroundMark {
+            particle: Some(MARK.into()),
+            niagara: None,
+        },
         maximum_trigger_count: 1,
         ..turn(AiAgreeModeAtack::CenterRegionSkill, AREA)
     };

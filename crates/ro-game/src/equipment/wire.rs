@@ -1,7 +1,8 @@
 //! The equipment records the player writes about itself (R-PROTO-6; plan Phase 3 Task 22): s2c
 //! 0x29/0x01 `equip_item_result`, 0x29/0x03 `unequip_item_result`, 0x34/0x00
-//! `item_durability_update_self` and 0x34/0x01 `item_durability_update_actor`. Every record is a
-//! projection of the canonical items ([`Player::inventory`]).
+//! `item_durability_update_self`. Every record is a projection of the canonical items ([`Player::inventory`]).
+//! The observers' form 0x34/0x01 `item_durability_update_actor` is never sent (K398 (1)): no official session held
+//! one although another player's bow wore down in view.
 //!
 //! The empty inventory record of 0x29/0x01 (the slot an equipped item left) carries its slot
 //! number, as the official answers do (official session 2026-12-12, frames 16722 and 17028; D4-D
@@ -172,26 +173,6 @@ impl Player {
             slot_index,
             durability: self.inventory.get(at).map_or(0, |item| item.duration),
             slot_type,
-        })
-    }
-
-    /// s2c 0x34/0x01 `item_durability_update_actor`: the observers' form of
-    /// [`Self::durability_update`], naming the player's actor. Not sent on a wear: no official
-    /// stream holds it, although another player's landed arrows (79 in the official session
-    /// 2026-12-12, S1 and S4) wore its bow in view (`docs/phase-3/guessed-values.md`).
-    ///
-    /// # Errors
-    /// [`PlayerError::OutOfRange`] for a bag slot.
-    pub fn durability_update_actor(
-        &self,
-        at: SlotRef,
-    ) -> Result<tcp::ItemDurabilityUpdateActor, PlayerError> {
-        let own = self.durability_update(at)?;
-        Ok(tcp::ItemDurabilityUpdateActor {
-            actor_id: self.actor_id.get(),
-            slot_index: own.slot_index,
-            durability: own.durability,
-            slot_type: own.slot_type,
         })
     }
 }

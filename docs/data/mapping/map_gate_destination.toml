@@ -32,9 +32,10 @@ ty = "text"
 
 # map_gate_destination.md section 3: destination_name -> content.teleport_gate (group 14g), no key.
 # Rise compares the names case-insensitively (FName); the checked reference compares exactly, so the
-# 34 rows whose spelling differs only in case are counted (140/140 resolve ignoring case)
+# 37 rows of build 2026-12-23 whose spelling differs only in case are counted (165/165 resolve ignoring
+# case; 34 of 140 in 12-04)
 [[reference]]
 from = "destination_name"
 to = "content.teleport_gate(gate_name)"
 kind = "checked"
-expected_violations = 34
+expected_violations = 37

@@ -23,16 +23,16 @@ use crate::world::RoomKey;
 
 /// The zone of the clan boss.
 pub const CLAN_BOSS: ZoneId = ZoneId(8_000);
-/// The action points a clan needs for the boss of the highest level (official).
-const HIGHEST_LEVEL_ACTION_POINTS: i64 = 10_000;
 /// The place of the highest level in the boss's list of six.
 const HIGHEST_LEVEL: i16 = 5;
 
 /// The difficulty of the boss for a clan of `grade` with `action_points`: the boss has the level of the clan
-/// (official). A clan without the points for the highest one meets the one below it (`guessed`).
-pub fn boss_difficulty(grade: i16, action_points: i64) -> u8 {
+/// (official). A clan without `top_level_points` for the highest one meets the one below it (`guessed`; the number is
+/// the mechanic setting `ClanBossTopLevelActionPoints`, K386; official: PN 11.0.3 and PN 14.0.0,
+/// `docs/research/web/2026-12-22-open-rules.md`, registered in `docs/phase-8/guessed-values.md`, P9-494).
+pub fn boss_difficulty(grade: i16, action_points: i64, top_level_points: i64) -> u8 {
     let level = grade.saturating_sub(1).clamp(0, HIGHEST_LEVEL);
-    let level = if level == HIGHEST_LEVEL && action_points < HIGHEST_LEVEL_ACTION_POINTS {
+    let level = if level == HIGHEST_LEVEL && action_points < top_level_points {
         HIGHEST_LEVEL - 1
     } else {
         level
@@ -251,6 +251,9 @@ impl Desk {
 mod tests {
     use super::*;
 
+    /// The seeded `ClanBossTopLevelActionPoints` (migration content/0902).
+    const SEEDED: i64 = 10_000;
+
     #[test]
     fn boss_level_is_the_clan_level() {
         for (grade, action_points, difficulty) in [
@@ -263,10 +266,27 @@ mod tests {
             (9, 10_000, 5),
         ] {
             assert_eq!(
-                boss_difficulty(grade, action_points),
+                boss_difficulty(grade, action_points, SEEDED),
                 difficulty,
                 "{grade} {action_points}"
             );
         }
+    }
+
+    /// K386: the threshold of the highest level is the setting, not a number of the code.
+    #[test]
+    fn the_highest_level_follows_the_setting() {
+        assert_eq!(boss_difficulty(6, 4_999, 5_000), 4);
+        assert_eq!(boss_difficulty(6, 5_000, 5_000), 5);
+        assert_eq!(
+            boss_difficulty(6, 9_999, 0),
+            5,
+            "no threshold: the clan's level"
+        );
+        assert_eq!(
+            boss_difficulty(3, 0, 5_000),
+            2,
+            "only the highest level needs points"
+        );
     }
 }

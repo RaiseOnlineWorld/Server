@@ -23,7 +23,7 @@ use crate::item::{
 };
 use crate::options::OptionCall;
 use crate::persist::{PersistJob, SocialJob};
-use crate::player::points::PointCalendar;
+use crate::player::points::{PointCalendar, PriceKind};
 use crate::social::market::Shelf;
 use crate::social::{
     Asker, CharacterSide, ClanTag, Handing, PointPayment, PointPrice, SocialChange, SocialDelivery,
@@ -32,6 +32,7 @@ use crate::social::{
 use crate::trade::may_not_be_traded;
 use crate::unit::PlayerId;
 use ro_db::PointPeriod;
+use ro_db::clan::{Balances, ClanChange};
 use ro_db::market::{Destination, MarketChange};
 use ro_protocol::TcpMessage;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
@@ -138,6 +139,23 @@ fn handed(inventory: &Inventory, give: Handing) -> Result<Vec<Give>, SocialRefus
             pieces_of(inventory, item, count, free)
         }
     }
+}
+
+/// The new name and the item's slot of a clan rename paid with the rename item (matrix-86 row 65, whose result names
+/// the slot); `None` for any other payment, and for one that takes more than one slot.
+fn renamed_by_item(change: &SocialChange, txn: &ItemTxn) -> Option<(String, u16)> {
+    let SocialChange::Clan(ClanChange::Rename { to, price, .. }) = change else {
+        return None;
+    };
+    if *price != Balances::default() {
+        return None;
+    }
+    let mut slots = txn
+        .touched()
+        .into_iter()
+        .filter(|at| at.container() == Container::Inventory);
+    let slot = slots.next()?;
+    slots.next().is_none().then(|| (to.clone(), slot.index()))
 }
 
 /// `count` pieces of the item `item`, which must still lie in the bag as it was when it was asked for.
@@ -304,7 +322,15 @@ impl Instance {
                 line,
                 count,
             },
-            None => TxnNotice::Payment { delta, cap },
+            None => match renamed_by_item(&change, &txn) {
+                Some((name, slot)) => TxnNotice::ClanRenamed {
+                    delta,
+                    cap,
+                    name,
+                    slot,
+                },
+                None => TxnNotice::Payment { delta, cap },
+            },
         };
         let is_market = matches!(&change, SocialChange::Market(_));
         // `retried`: a taken serial refuses it (module documentation). Every way that does not reach the
@@ -364,7 +390,9 @@ impl Instance {
             price.counterpart,
         );
         txn.stamp(txn_id);
-        let carried = placed.player.hold_points(txn_id, price.change, period);
+        let carried = placed
+            .player
+            .hold_points(txn_id, price.change, period, PriceKind::ClanGift);
         let Some(side) = price.side(character, carried) else {
             ticket.refuse(SocialRefusal::Invalid);
             self.settle_point_price(id, txn_id, Settled::NotWritten);
@@ -408,18 +436,26 @@ impl Instance {
     }
 
     /// The payment `txn` of player `id` ended: a price of points stays paid or comes back, and the client
-    /// gets its new numbers. Nothing for a transaction without such a price.
+    /// gets its new numbers; a price in experience is taken from memory once it committed (P9-481). Nothing for
+    /// a transaction without such a price.
     pub(super) fn settle_point_price(&mut self, id: PlayerId, txn: TxnId, settled: Settled) {
+        let experience = self
+            .players
+            .get_mut(id)
+            .and_then(|placed| placed.player.settle_experience(txn, settled));
+        if let Some((amount, reason)) = experience {
+            self.lose_exp(id, ro_util::Exp(amount), reason);
+        }
         let price = self
             .players
             .get_mut(id)
             .and_then(|placed| placed.player.settle_points(txn, settled));
-        let Some(price) = price else {
+        let Some((price, kind)) = price else {
             return;
         };
         self.show_points(id, price.loyalty != 0, price.action_points != 0);
-        // The one price in battle points is a gift to the clan.
-        if price.loyalty != 0
+        if kind == PriceKind::ClanGift
+            && price.loyalty != 0
             && let Some(placed) = self.players.get(id)
         {
             let (done, left) = (settled == Settled::Committed, placed.player.loyalty);
@@ -449,7 +485,8 @@ impl Instance {
     /// The month of points now; `None` when the wall clock is out of range.
     pub(super) fn point_period(&self) -> Option<PointPeriod> {
         let at = Timestamp::from_millisecond(self.clock.unix_millis()).ok()?;
-        PointCalendar::default().period(at)
+        let session = &self.session;
+        PointCalendar::from_mechanics(&session.content.mechanics, session.server_zone).period(at)
     }
 
     /// The Exchange of `side`, checked against what the player holds now.

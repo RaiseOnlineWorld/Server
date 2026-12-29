@@ -6,8 +6,8 @@
 | Task | Phase 5 Task 5c (K219 (2)) |
 | Table status | verified |
 | Approval | approved 2026-12-25 (K326), recorded in `docs/data/tables/_approvals.md` |
-| Migration | `migrations/content/0280_narun_tower.sql` |
-| Rows | 39: up and down of the gates 2 to 19, up and "Go Dorion" of gate 1, down of gate 20 |
+| Migration | `migrations/content/0280_narun_tower.sql`; `0914_floor_gates_17_0_1.sql` (P9-539) |
+| Rows | 41: Narun Tower's 39 (up and down of the gates 2 to 19, up and "Go Dorion" of gate 1, down of gate 20); content 0914's 2 (Death Valley's two gates, one Tarron Camp point each; Blood Valley's six wait for the Five Clan event, `map_floor_gate.md` section 6) |
 
 Source and evidence: `map_floor_gate.md` section 1.
 

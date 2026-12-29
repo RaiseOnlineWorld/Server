@@ -11,6 +11,7 @@
 
 pub mod context;
 pub mod delivery;
+pub mod history;
 mod items;
 pub mod log;
 pub mod progress;
@@ -95,6 +96,8 @@ pub struct QuestNotice {
     pub actions: Vec<script::QuestAction>,
     /// The quest has experience, and the client's switch refused it ([`turn_in`]).
     pub is_experience_off: bool,
+    /// The NPC that gave an accepted quest, for the quest history (K388); `None` for a turn-in.
+    pub npc: Option<ro_util::NpcId>,
 }
 
 /// A quest effect of the instance (R-ARCH-2). The later tasks of the phase add their cases.

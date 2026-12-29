@@ -93,6 +93,8 @@ mod quests;
 mod rpcs;
 #[path = "gm_phase3/spawn_ids.rs"]
 mod spawn_ids;
+#[path = "gm_phase3/summon_party.rs"]
+mod summon_party;
 #[path = "gm_phase3/target_values.rs"]
 mod target_values;
 #[path = "gm_phase3/window.rs"]

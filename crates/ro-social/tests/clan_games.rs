@@ -12,6 +12,10 @@ mod support;
 use std::sync::{Arc, Mutex};
 
 use futures::future::BoxFuture;
+use ro_protocol::facts;
+use ro_protocol::socketio::{
+    ClanDungeonReply, ClanDungeonReplyClan, GetClan, GuildBoss, GuildBossControl, GuildBossState,
+};
 use ro_social::king::{KingNames, KingReply, KingRequest};
 use ro_social::lucky::{LuckyReply, LuckyRequest, PrizeItem, REQUEST_EVENT, WinnerEntry};
 use ro_social::spin::{COIN_WHEEL, SpinAnswer, SpinAsk, SpinReward};
@@ -95,7 +99,8 @@ async fn answer(client: &mut SioClient, event: &str, payload: Value) -> Value {
     data
 }
 
-// covers: socketio:clan.c2s.spin
+// covers: socketio:clan.c2s.spin socketio:clan.s2c.spin_games socketio:clan.s2c.spin_won
+// covers: socketio:clan.s2c.spin_balance socketio:clan.s2c.spin_history
 #[tokio::test]
 async fn a_spin_is_answered_with_its_prize_and_the_new_balance() {
     let server = start().await;
@@ -130,6 +135,7 @@ async fn a_spin_is_answered_with_its_prize_and_the_new_balance() {
     );
 }
 
+// covers: socketio:clan.s2c.spin_line socketio:clan.s2c.lucky_line
 #[tokio::test]
 async fn a_refusal_is_a_line_and_changes_no_balance() {
     let server = start().await;
@@ -144,7 +150,7 @@ async fn a_refusal_is_a_line_and_changes_no_balance() {
     client.expect_quiet().await;
 }
 
-// covers: socketio:clan.c2s.lucky
+// covers: socketio:clan.c2s.lucky socketio:clan.s2c.lucky_winners socketio:clan.s2c.lucky_joined_news
 #[tokio::test]
 async fn the_lists_of_the_lucky_draw_and_its_news() {
     let server = start().await;
@@ -177,6 +183,35 @@ async fn the_lists_of_the_lucky_draw_and_its_news() {
         (&news["action"], &news["current_joiner"]),
         (&json!("lucky_joined"), &json!(2))
     );
+}
+
+/// P9-500: the news of a sale names its buyers, so only a socket whose `handshake_login` verified its session
+/// hears it; a socket without a session key and one whose key names no session do not.
+#[tokio::test]
+async fn the_lucky_news_reaches_only_verified_sockets() {
+    let server = start().await;
+    let mut verified = connect(&server, KNOWN_SESSION).await;
+    let mut bare = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
+    let query = format!("&character_id={KNOWN_CHARACTER}&session_key=NoSuchSession");
+    let mut wrong_key = SioClient::connect(server.clan, CLAN, Some(&server.cert), &query).await;
+    // Both strangers are connected and were told nothing.
+    bare.expect_quiet().await;
+    wrong_key.expect_quiet().await;
+    server.clans.lucky_news(&LuckyReply::LuckyJoined {
+        max_joiner: 10,
+        active_lucky_id: 479,
+        current_joiner: 1,
+        results: Vec::new(),
+        event: REQUEST_EVENT,
+    });
+    // Vacuum guard: the news went out, to the verified socket.
+    let (name, news) = verified.next_event().await;
+    assert_eq!(
+        (name.as_str(), &news["action"]),
+        ("lucky-message", &json!("lucky_joined"))
+    );
+    bare.expect_quiet().await;
+    wrong_key.expect_quiet().await;
 }
 
 /// A payment is asked for only when the session still plays the character; what is malformed is dropped.
@@ -235,7 +270,8 @@ impl KingDesk for Throne {
     }
 }
 
-// covers: socketio:clan.c2s.kingdom
+// covers: socketio:clan.c2s.kingdom socketio:clan.s2c.king_current socketio:clan.s2c.king_list
+// covers: socketio:clan.s2c.king_line
 #[tokio::test]
 async fn the_kingdom_window_is_answered_and_a_member_cannot_manage() {
     let server = start().await;
@@ -350,7 +386,8 @@ impl BossDesk for Den {
     }
 }
 
-// covers: socketio:clan.c2s.guild_boss
+// covers: socketio:clan.c2s.guild_boss socketio:clan.c2s.get_clan socketio:clan.s2c.clan_dungeon_reply
+// covers: socketio:clan.s2c.guild_boss_state
 #[tokio::test]
 async fn guild_boss_state_follows_the_run() {
     let server = start().await;
@@ -379,6 +416,75 @@ async fn guild_boss_state_follows_the_run() {
         let (_, told) = client.next_event().await;
         assert_eq!(told, json!({"event": "guild-boss", "guild_status": status}));
     }
+}
+
+/// P9-342: the dungeon window's records are the catalog's. The answers read back as the client reads them, and the
+/// entry of the clan is the registered guess (P9-502, fact `socketio.clan.dungeon.guild_boss`).
+#[test]
+fn the_dungeon_window_records_are_the_catalog_shapes() {
+    let reply = ClanDungeonReply::new(ClanDungeonReplyClan {
+        guild_status: GuildBossState::GUILD_STATUS_OPEN,
+        guild_boss: facts::SOCKETIO_CLAN_DUNGEON_GUILD_BOSS,
+    });
+    let value = serde_json::to_value(&reply).unwrap();
+    assert_eq!(
+        value,
+        json!({"event": "get-clan", "self": "dungeon", "clan": {"guild_status": 1, "guild_boss": 1}})
+    );
+    assert_eq!(
+        serde_json::from_value::<ClanDungeonReply>(value).unwrap(),
+        reply
+    );
+    for (status, sign) in [
+        (GuildBossState::GUILD_STATUS_STARTING, -1),
+        (GuildBossState::GUILD_STATUS_CLOSED, 0),
+        (GuildBossState::GUILD_STATUS_OPEN, 1),
+    ] {
+        let push = serde_json::to_value(GuildBossState::new(status)).unwrap();
+        assert_eq!(push, json!({"event": "guild-boss", "guild_status": status}));
+        assert_eq!(status.signum(), sign, "the window reads only the sign");
+    }
+    let asks = [
+        (json!({"action": "open"}), true),
+        (json!({"action": "join"}), true),
+        (json!({}), false),
+        (json!({"action": 1}), false),
+        (json!(["open"]), false),
+    ];
+    for (payload, decodes) in asks {
+        let got = serde_json::from_value::<GuildBoss>(payload.clone());
+        assert_eq!(got.is_ok(), decodes, "{payload}");
+    }
+    let control =
+        serde_json::from_value::<GuildBossControl>(json!({"controltype": "START"})).unwrap();
+    assert_eq!(control.control_type, "START");
+    assert!(serde_json::from_value::<GuildBossControl>(json!({"control": "START"})).is_err());
+    let window = serde_json::from_value::<GetClan>(json!({"self": "dungeon"})).unwrap();
+    assert_eq!(window.window.as_deref(), Some("dungeon"));
+    assert!(window.clan_id.is_none(), "the dungeon window names no clan");
+    assert!(serde_json::from_value::<GetClan>(json!({"self": 7})).is_err());
+}
+
+/// R-PROTO-7: a request of the window that does not decode asks nothing and is answered by nothing.
+#[tokio::test]
+async fn a_malformed_clan_boss_request_asks_nothing() {
+    let server = start().await;
+    let den = Arc::new(Den::default());
+    server.clans.open_bosses(den.clone());
+    let mut client = connect(&server, KNOWN_SESSION).await;
+    for payload in [json!({}), json!({"action": 1}), json!({"action": "OPEN"})] {
+        client.emit("guild-boss", payload).await;
+    }
+    client.emit("guild-boss-control", json!({})).await;
+    client
+        .emit("guild-boss-control", json!({"controltype": 1}))
+        .await;
+    client.expect_quiet().await;
+    assert!(den.0.lock().unwrap().is_empty());
+    // Vacuum guard: the same socket is heard once its request is well formed.
+    client.emit("guild-boss", json!({"action": "join"})).await;
+    client.expect_quiet().await;
+    assert_eq!(*den.0.lock().unwrap(), [(KNOWN_CHARACTER, BossAsk::Join)]);
 }
 
 /// U11 (`docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md`): the window's START button sends

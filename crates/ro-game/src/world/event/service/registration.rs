@@ -24,7 +24,7 @@ use std::time::Duration;
 
 use ro_content::event::config::{EventConfig, LeaveBan, TeamWarConfig};
 use ro_content::event::definition::EventDefinition;
-use ro_content::{Content, EventSettingKey as Key, Nation};
+use ro_content::{Content, EventSettingKey as Key};
 use ro_db::{EntryCharge, EventLeaves, EventRoomRunId, EventRunId};
 use ro_util::{CharacterId, EventId, ZoneId};
 use tokio::sync::broadcast::error::RecvError;
@@ -49,11 +49,18 @@ use crate::event::registration::{
     PlayerFacts, RegistrationEnd, RegistrationLine, RegistrationNotice, RegistrationRpc, Squad,
 };
 use crate::party::{PartyCause, PartyEnd, PartyUpdate};
-use crate::world::{HomePlace, Presence, PresenceUpdate, RoomEntrant, RoomPlace, WorldHandle};
+use crate::world::{
+    HomePlace, Presence, PresenceUpdate, RoomEntrant, RoomPlace, TEAM_A, TEAM_B, WorldHandle,
+    side_of_team,
+};
 
 /// How long an instance may take to say how a player is. It answers within a tick; one that hangs must not
 /// hold up the start of an event.
 const QUESTION_TIME: Duration = Duration::from_secs(1);
+/// The fewest registered players a castle war opens its room for (`guessed`, K399 (1)): the war has no least number
+/// in the official texts, and its machine keeps out who may not fight.
+const CASTLE_WAR_LEAST_PLAYERS: usize = 1;
+
 /// The names of the two teams (`guessed`; the nations are called as the client calls them).
 const TEAM_NAMES: [&str; 2] = ["Team A", "Team B"];
 const NATION_NAMES: [&str; 2] = ["Lunaskar", "Protean"];
@@ -155,6 +162,11 @@ impl Registrations {
             .map_or(0, |registration| registration.queue.players())
     }
 
+    /// Whether an occurrence of `event` takes registrations now.
+    pub(super) fn takes(&self, event: EventId) -> bool {
+        self.open.values().any(|open| open.event == event)
+    }
+
     /// The open registration the client's number `wire` names.
     fn by_wire(&self, wire: i32) -> Option<RunTicket> {
         self.open
@@ -238,6 +250,20 @@ fn registration_of(content: &Content, definition: &EventDefinition) -> OpenRegis
                 || count(Key::EventFreeForAllPlayers),
                 |most| usize::from(most.get()),
             ),
+        },
+        // K390 (3): everybody rides for itself, 20 riders per map (official guide F 16917, the content's number).
+        EventConfig::MountRace(config) => Places::Free {
+            least: count(Key::EventMinimumTeamSize),
+            most: config.maximum_players.map_or_else(
+                || count(Key::EventFreeForAllPlayers),
+                |most| usize::from(most.get()),
+            ),
+        },
+        // K399 (1): the castle war is one room of its own on its level, every registered player in it up to the war's
+        // seats; the director's machine keeps out who may not fight (`guessed`: one player is enough).
+        EventConfig::CastleWar(config) => Places::Free {
+            least: CASTLE_WAR_LEAST_PLAYERS,
+            most: usize::from(config.maximum_players.get()),
         },
         _ => Places::Teams,
     };
@@ -367,6 +393,7 @@ impl Look {
                 occupied: facts
                     .occupied
                     .or(facts.is_in_pool.then_some(Occupied::Registered)),
+                has_mount: facts.has_mount,
             };
             players.push((applicant, facts));
         }
@@ -814,11 +841,10 @@ impl EventService {
         let points = zones.start_points(level);
         let has_teams = open.places == Places::Teams;
         let mut members = Vec::new();
-        // Team A stands at the points of Karus, team B at those of El Morad, as the levels place them.
-        for (team, nation, players) in [
-            (1, Nation::Karus, &teams[0]),
-            (2, Nation::Elmorad, &teams[1]),
-        ] {
+        // Team A stands at the points of Karus, team B at those of El Morad, as the levels place them; a town
+        // revive uses the same side (`side_of_team`, P9-482).
+        for (team, players) in [(TEAM_A, &teams[0]), (TEAM_B, &teams[1])] {
+            let nation = NonZeroU8::new(team).and_then(side_of_team)?;
             for (place, character) in players.iter().enumerate() {
                 let own = if has_teams {
                     zones.start_point(level, nation)

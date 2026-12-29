@@ -15,11 +15,12 @@
 //! the admin API last → the database pool. Every step is a `shutdown:` line (K95).
 //!
 //! Every step is bounded, so the whole shutdown takes at most `drain_deadline_s` +
-//! [`WORST_CASE_FIXED`] (2 × [`ACCEPT_STOP_LIMIT`] for login and the side services,
+//! [`WORST_CASE_FIXED`] (3 × [`ACCEPT_STOP_LIMIT`] for login, the side services and World's list of the
+//! open rooms,
 //! [`EVENT_STOP_LIMIT`], [`SOCIAL_STOP_LIMIT`], [`INSTANCE_STOP_LIMIT`], [`HUNG_PLAYERS_LIST_LIMIT`] when an
-//! instance did not stop, the admin API's 5 s, [`POOL_CLOSE_LIMIT`]): 30 s + 45 s = 75 s with the committed
-//! configuration. A service manager's stop timeout (systemd `TimeoutStopSec`, default 90 s) must be above it.
-//! A healthy shutdown ends as soon as the queue is empty.
+//! instance did not stop, the admin API's 5 s, [`POOL_CLOSE_LIMIT`]): 30 s + 50 s = 80 s with the committed
+//! configuration. A service manager's stop timeout (systemd `TimeoutStopSec`, default 90 s) must be above
+//! it. A healthy shutdown ends as soon as the queue is empty.
 //!
 //! Windows limits the time a process has after a console close or a system shutdown (a few
 //! seconds); a drain that needs longer is cut there by the system.
@@ -83,7 +84,7 @@ pub const ADMIN_STOP_LIMIT: Duration = Duration::from_secs(5);
 
 /// The bounded steps of the shutdown besides the persistence drain (module documentation).
 pub const WORST_CASE_FIXED: Duration = Duration::from_secs(
-    ACCEPT_STOP_LIMIT.as_secs() * 2
+    ACCEPT_STOP_LIMIT.as_secs() * 3
         + EVENT_STOP_LIMIT.as_secs()
         + SOCIAL_STOP_LIMIT.as_secs()
         + INSTANCE_STOP_LIMIT.as_secs()

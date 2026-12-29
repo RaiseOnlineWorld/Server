@@ -343,6 +343,17 @@ pub enum Effect {
         /// Why.
         reason: LeaveReason,
     },
+    /// The player of `admission` is told why it is kicked (`ClientWasKicked`, K393) when its link closes: pushed
+    /// right before the [`Effect::Leave`] of a GM's or the admin API's kick. Nothing when the character's player
+    /// is another admission or is not here.
+    KickNotice {
+        /// The kicked character.
+        character: CharacterId,
+        /// The admission that is kicked.
+        admission: AdmissionId,
+        /// Who kicks it.
+        notice: crate::zone::udp_join::KickNotice,
+    },
     /// Every player leaves (instance shutdown).
     LeaveAll {
         /// Why.

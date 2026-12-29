@@ -66,6 +66,26 @@ fn starts(def: &MagicDef, row: &MagicType4, event: Event) -> bool {
     }
 }
 
+/// What the engine does with the learned passive `def` whose row is `row`, in words: the event that puts
+/// the row on the player ([`starts`]), or the critical chance a learned `Deadly Touch` (178) gives every
+/// skill hit (`crate::magic::critical`); `None` for a passive neither reads. For the skill matrix
+/// (`crate::audit`), which asks the engine instead of keeping a list.
+pub fn trigger(def: &MagicDef, row: &MagicType4) -> Option<&'static str> {
+    let low = Event::HealthLost {
+        health: 1,
+        max_health: i32::try_from(PERCENT).unwrap_or(i32::MAX),
+    };
+    if starts(def, row, Event::Kill) {
+        Some("its row on the player after a kill")
+    } else if starts(def, row, low) {
+        Some("its row on the player at low HP")
+    } else if BuffType(row.buff_type) == BuffType::CRITICAL_PASSIVE {
+        Some("a chance of a critical skill hit while learned, not with a bow")
+    } else {
+        None
+    }
+}
+
 /// The learned passives of `owner` that `event` starts, by number.
 pub fn started<'a>(
     owner: &Player,

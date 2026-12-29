@@ -1,6 +1,6 @@
 # Official values: the last run
 
-Written by `tools/capture-content/generate.py`; never edited by hand. Migration: `9009_official_values.sql`.
+Written by `tools/capture-content/generate.py`; never edited by hand. Migration: `9014_monster_calibration.sql`.
 
 ## Drop chances
 
@@ -151,444 +151,256 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 
 | Monster | Value | Before | After | Status | Interval | Observations |
 |---|---|---|---|---|---|---|
-| 40004 | level | 29 | 28 | observed |  | 3 |
-| 40004 | maximum_health | 589 | 1850 | observed |  | 3 |
-| 40004 | maximum_mana | 1197 | 1631 | observed |  | 3 |
-| 40026 | level | 41 | 41 | observed |  | 10 |
-| 40026 | maximum_health | 1858 | 3040 | observed |  | 10 |
-| 40026 | maximum_mana | 1928 | 4666 | observed |  | 10 |
-| 40027 | level | 41 | 42 | observed |  | 5 |
-| 40027 | maximum_health | 1858 | 2120 | observed |  | 5 |
-| 40027 | maximum_mana | 1928 | 4286 | observed |  | 5 |
-| 40038 | attack_delay | 1170 | 1732 | guessed |  | 0 |
-| 40039 | attack_delay | 1520 | 2268 | guessed |  | 0 |
-| 40051 | level | 57 | 57 | observed |  | 10 |
-| 40051 | maximum_health | 8591 | 3500 | observed |  | 10 |
-| 40051 | maximum_mana | 3640 | 5491 | observed |  | 10 |
-| 40053 | maximum_health | 3525 | 2700 | observed |  | 0 |
-| 60004 | level | 64 | 49 | observed |  | 10 |
-| 60004 | maximum_health | 20143 | 4128 | observed |  | 10 |
-| 60004 | maximum_mana | 4807 | 5991 | observed |  | 10 |
-| 60005 | level | 64 | 53 | observed |  | 10 |
-| 60005 | maximum_health | 20143 | 5599 | observed |  | 10 |
-| 60005 | maximum_mana | 4807 | 5991 | observed |  | 10 |
-| 60008 | level | 64 | 60 | observed |  | 10 |
-| 60008 | maximum_health | 20143 | 11370 | observed |  | 10 |
-| 60008 | maximum_mana | 4807 | 5492 | observed |  | 10 |
-| 60012 | level | 65 | 64 | observed |  | 2 |
-| 60012 | maximum_health | 22165 | 22152 | observed |  | 2 |
-| 60012 | maximum_mana | 5002 | 5492 | observed |  | 2 |
-| 60014 | level | 69 | 66 | observed |  | 10 |
-| 60014 | maximum_health | 32500 | 22452 | observed |  | 10 |
-| 60014 | maximum_mana | 5863 | 8000 | observed |  | 10 |
-| 62002 | attack_delay | 3090 | 2255 | guessed | 1420 to 3650 | 8 |
-| 70002 | attack_delay | 1240 | 2077 | guessed |  | 0 |
-| 70002 | maximum_health | 16480 | 21200 | observed |  | 0 |
-| 70002 | money | 1613 | 1638 | observed |  | 0 |
-| 70004 | level | 71 | 66 | observed |  | 15 |
-| 70004 | maximum_health | 32796 | 36000 | observed |  | 15 |
-| 70004 | maximum_mana | 6347 | 5492 | observed |  | 15 |
-| 70005 | level | 69 | 69 | observed |  | 14 |
-| 70005 | maximum_health | 27084 | 45316 | observed |  | 14 |
-| 70005 | maximum_mana | 5863 | 5492 | observed |  | 14 |
-| 70006 | level | 64 | 60 | observed |  | 5 |
-| 70006 | maximum_health | 16786 | 22440 | observed |  | 5 |
-| 70006 | maximum_mana | 4807 | 5492 | observed |  | 5 |
-| 70008 | level | 73 | 76 | observed |  | 5 |
-| 70008 | maximum_health | 39712 | 76666 | observed |  | 5 |
-| 70008 | maximum_mana | 6872 | 15458 | observed |  | 5 |
-| 70011 | maximum_health | 13870 | 15870 | observed |  | 0 |
-| 70012 | level | 67 | 66 | observed |  | 10 |
-| 70012 | maximum_health | 22367 | 32710 | observed |  | 10 |
-| 70012 | maximum_mana | 5415 | 8000 | observed |  | 10 |
-| 70013 | level | 72 | 75 | observed |  | 5 |
-| 70013 | maximum_health | 36089 | 63440 | observed |  | 5 |
-| 70013 | maximum_mana | 6605 | 8000 | observed |  | 5 |
-| 70014 | level | 64 | 60 | observed |  | 5 |
-| 70014 | maximum_health | 16786 | 21660 | observed |  | 5 |
-| 70014 | maximum_mana | 4807 | 5555 | observed |  | 5 |
-| 70015 | level | 65 | 62 | observed |  | 5 |
-| 70015 | maximum_health | 18471 | 23800 | observed |  | 5 |
-| 70015 | maximum_mana | 5002 | 230 | observed |  | 5 |
-| 70017 | level | 68 | 70 | observed |  | 15 |
-| 70017 | maximum_health | 24613 | 46760 | observed |  | 15 |
-| 70017 | maximum_mana | 5635 | 12000 | observed |  | 15 |
-| 70018 | level | 79 | 90 | observed |  | 15 |
-| 70018 | maximum_health | 70509 | 159580 | observed |  | 15 |
-| 70018 | maximum_mana | 8721 | 8550 | observed |  | 15 |
-| 70019 | level | 69 | 70 | observed |  | 13 |
-| 70019 | maximum_health | 27084 | 38800 | observed |  | 13 |
-| 70019 | maximum_mana | 5863 | 5492 | observed |  | 13 |
-| 70022 | level | 64 | 72 | observed |  | 4 |
-| 70022 | maximum_health | 16786 | 52310 | observed |  | 4 |
-| 70022 | maximum_mana | 4807 | 5492 | observed |  | 4 |
-| 70023 | level | 79 | 94 | observed |  | 1 |
-| 70023 | maximum_health | 70509 | 280000 | observed |  | 1 |
-| 70023 | maximum_mana | 8721 | 15458 | observed |  | 1 |
-| 70024 | level | 78 | 92 | observed |  | 1 |
-| 70024 | maximum_health | 64076 | 240000 | observed |  | 1 |
-| 70024 | maximum_mana | 8382 | 15458 | observed |  | 1 |
-| 70025 | level | 77 | 90 | observed |  | 1 |
-| 70025 | maximum_health | 58229 | 180000 | observed |  | 1 |
-| 70025 | maximum_mana | 8055 | 15458 | observed |  | 1 |
-| 70026 | level | 76 | 88 | observed |  | 1 |
-| 70026 | maximum_health | 52916 | 164000 | observed |  | 1 |
-| 70026 | maximum_mana | 7742 | 15458 | observed |  | 1 |
-| 70027 | level | 75 | 86 | observed |  | 1 |
-| 70027 | maximum_health | 48088 | 160000 | observed |  | 1 |
-| 70027 | maximum_mana | 7440 | 15458 | observed |  | 1 |
-| 70029 | level | 80 | 78 | observed |  | 5 |
-| 70029 | maximum_health | 77589 | 74600 | observed |  | 5 |
-| 70029 | maximum_mana | 9074 | 12000 | observed |  | 5 |
-| 70030 | level | 85 | 80 | observed |  | 5 |
-| 70030 | maximum_health | 125189 | 71250 | observed |  | 5 |
-| 70030 | maximum_mana | 11067 | 12000 | observed |  | 5 |
-| 70031 | level | 86 | 82 | observed |  | 10 |
-| 70031 | maximum_health | 137759 | 79300 | observed |  | 10 |
-| 70031 | maximum_mana | 11516 | 12000 | observed |  | 10 |
-| 70034 | level | 64 | 66 | observed |  | 10 |
-| 70034 | maximum_health | 16786 | 30860 | observed |  | 10 |
-| 70034 | maximum_mana | 4807 | 5492 | observed |  | 10 |
-| 70036 | level | 87 | 84 | observed |  | 5 |
-| 70036 | maximum_health | 151591 | 83500 | observed |  | 5 |
-| 70036 | maximum_mana | 11982 | 12000 | observed |  | 5 |
-| 70037 | attack_delay | 1240 | 3705 | guessed | 3410 to 4230 | 6 |
-| 70037 | damage | 1911 | 933 | guessed | 921 to 1109 | 10 |
-| 70037 | level | 74 | 70 | observed |  | 10 |
-| 70037 | maximum_health | 43700 | 45000 | observed |  | 10 |
-| 70037 | maximum_mana | 7151 | 5492 | observed |  | 10 |
 
 ### Never measured: attack and defence by the rule of K244 (3)
 
 | Monster | Level | Attack before | Attack after | Defence before | Defence after |
 |---|---|---|---|---|---|
-| 60014 | 66 |  |  | 506 | 484 |
-| 70006 | 60 |  |  | 470 | 441 |
-| 70008 | 76 | 1857 | 2021 | 535 | 556 |
-| 70012 | 66 |  |  | 492 | 484 |
-| 70013 | 75 | 1804 | 1966 | 528 | 549 |
-| 70014 | 60 | 1409 | 1230 | 470 | 441 |
-| 70015 | 62 | 1455 | 1318 | 477 | 456 |
-| 70017 | 70 | 1600 | 1701 | 499 | 513 |
-| 70018 | 90 | 2193 | 2883 | 578 | 657 |
-| 70023 | 94 | 2193 | 3159 | 578 | 685 |
-| 70024 | 92 | 2135 | 3019 | 571 | 671 |
-| 70025 | 90 | 2078 | 2883 | 564 | 657 |
-| 70027 | 86 | 1966 | 2621 | 549 | 628 |
-| 70029 | 78 | 2251 | 2135 | 585 | 571 |
-| 70030 | 80 | 2557 | 2251 | 621 | 585 |
-| 70034 | 66 |  |  | 470 | 484 |
-| 70036 | 84 | 2685 | 2494 | 635 | 614 |
 
 ### Never measured: HP, attack and defence by the family estimates of K355
 
 | Monster | Value | Before | After | Basis |
 |---|---|---|---|---|
-| 20101 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 20101 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 20114 | maximum_health | 24613 | 41054 | K355 family Undead (31) x1.423 over 3 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 68 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 20115 | maximum_health | 24613 | 41054 | K355 family Undead (31) x1.423 over 3 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 68 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 20116 | damage | 267 | 214 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 29 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 20116 | defense | 216 | 225 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 29 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 20116 | maximum_health | 589 | 749 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 29 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 20117 | maximum_health | 589 | 2064 | K355 family Undead (31) x1.423 over 3 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 29 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 20208 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 20208 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 20209 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 20209 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 21005 | damage | 2883 | 3647 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 90 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 21005 | defense | 657 | 616 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 90 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 30001 | damage | 373 | 367 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 34 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 30001 | defense | 253 | 259 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 34 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 30001 | maximum_health | 951 | 3105 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 34 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30003 | damage | 498 | 489 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 39 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 30003 | defense | 289 | 296 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 39 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 30003 | maximum_health | 1535 | 4863 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 39 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30004 | damage | 804 | 662 | K355 family Orc (26) x0.824 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 49 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 30004 | maximum_health | 3996 | 2486 | K355 family Orc (26) x0.302 over 6 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 49 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30005 | damage | 498 | 489 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 39 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 30005 | defense | 289 | 296 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 39 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 30005 | maximum_health | 1535 | 4863 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 39 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30006 | maximum_health | 3996 | 11729 | K355 family Undead (31) x1.423 over 3 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 49 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30008 | maximum_health | 10403 | 26511 | K355 family Demon (13) x1.607 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 59 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30009 | maximum_health | 6447 | 6290 | K355 family ElementalIce (16) x0.534 over 2 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 54 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30011 | maximum_health | 2476 | 5616 | K355 base, family Arachnida (11) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 44 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30012 | maximum_health | 16786 | 24873 | K355 family Dragon (14) x1.098 over 1 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30013 | maximum_health | 27084 | 30590 | K355 base, family Arachnida (11) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 69 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30014 | maximum_health | 6447 | 11788 | K355 base, family ElementalFire (15) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 54 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30015 | maximum_health | 16786 | 36403 | K355 family Demon (13) x1.607 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30016 | damage | 804 | 976 | K355 family Rock (28) x1.214 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 49 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 30016 | defense | 362 | 459 | K355 family Rock (28) x1.268 over 2 measured, on K244 (3) 7.99 x level^0.980 at level 49 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 30016 | maximum_health | 3996 | 6826 | K355 family Rock (28) x0.828 over 6 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 49 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30017 | maximum_health | 10403 | 20117 | K355 family FlyingCreature (18) x1.219 over 2 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 59 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30018 | damage | 373 | 367 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 34 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 30018 | defense | 253 | 259 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 34 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 30018 | maximum_health | 951 | 3105 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 34 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30019 | maximum_health | 2476 | 7994 | K355 family Undead (31) x1.423 over 3 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 44 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30021 | damage | 1409 | 1710 | K355 family Rock (28) x1.214 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 64 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 30021 | defense | 470 | 596 | K355 family Rock (28) x1.268 over 2 measured, on K244 (3) 7.99 x level^0.980 at level 64 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 30021 | maximum_health | 16786 | 18766 | K355 family Rock (28) x0.828 over 6 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 30022 | damage | 1650 | 1623 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 69 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 30022 | defense | 506 | 518 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 69 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 30022 | maximum_health | 27084 | 40039 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 69 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40002 | damage | 230 | 193 | K355 family Troll (30) x0.843 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 27; measured 2026-12-12 to 2026-12-26 |
-| 40002 | defense | 201 | 183 | K355 family Troll (30) x0.907 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 27; measured 2026-12-12 to 2026-12-22 |
-| 40003 | maximum_health | 589 | 1450 | K355 base, family SeaCreature (29) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 29 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40004 | damage | 267 | 209 | K355 family Troll (30) x0.843 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 28; measured 2026-12-12 to 2026-12-26 |
-| 40004 | defense | 216 | 189 | K355 family Troll (30) x0.907 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 28; measured 2026-12-12 to 2026-12-22 |
-| 40005 | maximum_health | 714 | 1776 | K355 base, family Poisonous (27) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 31 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40006 | maximum_health | 714 | 1776 | K355 base, family Arachnida (11) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 31 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40007 | maximum_health | 714 | 1435 | K355 family Zombie (32) x0.808 over 1 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 31 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40009 | maximum_health | 714 | 1435 | K355 family Zombie (32) x0.808 over 1 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 31 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40010 | maximum_health | 714 | 1776 | K355 base, family Arachnida (11) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 31 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40011 | maximum_health | 714 | 1435 | K355 family Zombie (32) x0.808 over 1 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 31 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40012 | maximum_health | 951 | 2392 | K355 family Beast (12) x1.008 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 34 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40013 | maximum_health | 951 | 2392 | K355 family Beast (12) x1.008 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 34 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40014 | maximum_health | 1152 | 2875 | K355 family Beast (12) x1.008 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 36 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40015 | maximum_health | 1267 | 3119 | K355 base, family Goblin (19) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 37 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40016 | maximum_health | 1267 | 3119 | K355 base, family Goblin (19) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 37 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40017 | maximum_health | 1267 | 3119 | K355 base, family Goblin (19) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 37 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40019 | maximum_health | 1535 | 5225 | K355 family Insectoid (22) x1.406 over 2 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 39 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40020 | maximum_health | 1267 | 3119 | K355 base, family Goblin (19) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 37 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40022 | maximum_health | 1394 | 3407 | K355 base, family SeaCreature (29) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 38 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40023 | maximum_health | 1152 | 2875 | K355 family Beast (12) x1.008 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 36 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40024 | maximum_health | 1689 | 4080 | K355 family Beast (12) x1.008 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 40 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40025 | maximum_health | 1689 | 6502 | K355 family Demon (13) x1.607 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 40 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40027 | damage | 553 | 572 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 42; measured 2026-12-12 to 2026-12-26 |
-| 40027 | defense | 304 | 318 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 42; measured 2026-12-12 to 2026-12-22 |
-| 40028 | maximum_health | 1858 | 4400 | K355 base, family ElementalFire (15) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 41 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40029 | maximum_health | 2045 | 4779 | K355 base, family Human (21) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 42 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40030 | damage | 581 | 479 | K355 family Orc (26) x0.824 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 42 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40030 | maximum_health | 2045 | 1442 | K355 family Orc (26) x0.302 over 6 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 42 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40032 | maximum_health | 2999 | 6569 | K355 base, family Poisonous (27) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 46 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40033 | maximum_health | 2476 | 2997 | K355 family ElementalIce (16) x0.534 over 2 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 44 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40034 | maximum_health | 2476 | 2997 | K355 family ElementalIce (16) x0.534 over 2 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 44 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40035 | maximum_health | 2476 | 2997 | K355 family ElementalIce (16) x0.534 over 2 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 44 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40037 | maximum_health | 3300 | 7092 | K355 base, family ElementalFire (15) has no measured monster, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 47 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40040 | damage | 874 | 720 | K355 family Orc (26) x0.824 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 51 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40040 | maximum_health | 4839 | 2878 | K355 family Orc (26) x0.302 over 6 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 51 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40041 | damage | 839 | 691 | K355 family Orc (26) x0.824 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 50 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40041 | maximum_health | 4397 | 2676 | K355 family Orc (26) x0.302 over 6 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 50 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40042 | damage | 948 | 781 | K355 family Orc (26) x0.824 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 53; measured 2026-12-12 to 2026-12-26 |
-| 40043 | damage | 672 | 539 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 45 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40043 | defense | 333 | 347 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 45 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40043 | maximum_health | 2725 | 3139 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 45 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40044 | damage | 948 | 781 | K355 family Orc (26) x0.824 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 53 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40044 | maximum_health | 5859 | 3317 | K355 family Orc (26) x0.302 over 6 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 53 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40045 | damage | 1025 | 1296 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 55 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40045 | defense | 405 | 380 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 55 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40045 | maximum_health | 7095 | 15724 | K355 family Mythical (24) x1.245 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 55 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40046 | damage | 1025 | 844 | K355 family Orc (26) x0.824 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 55; measured 2026-12-12 to 2026-12-26 |
-| 40047 | damage | 1064 | 788 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 56 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40047 | maximum_health | 7807 | 15164 | K355 family Magical (23) x1.122 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 56 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40048 | damage | 986 | 1247 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 54 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40048 | defense | 398 | 373 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 54 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40048 | maximum_health | 6447 | 14677 | K355 family Mythical (24) x1.245 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 54 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40049 | damage | 986 | 1247 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 54 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40049 | defense | 398 | 373 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 54 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40049 | maximum_health | 6447 | 14677 | K355 family Mythical (24) x1.245 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 54 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40050 | damage | 1025 | 1296 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 55 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40050 | defense | 405 | 380 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 55 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40050 | maximum_health | 7095 | 15724 | K355 family Mythical (24) x1.245 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 55 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40051 | damage | 1105 | 910 | K355 family Orc (26) x0.824 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 57; measured 2026-12-12 to 2026-12-26 |
-| 40052 | damage | 1187 | 1502 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 59 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40052 | defense | 434 | 407 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 59 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40052 | maximum_health | 10403 | 20542 | K355 family Mythical (24) x1.245 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 59 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40053 | damage | 1187 | 979 | K355 family Orc (26) x0.824 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 59; measured 2026-12-12 to 2026-12-26 |
-| 40055 | damage | 1274 | 1611 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 61; measured 2026-12-12 to 2026-12-26 |
-| 40055 | defense | 448 | 421 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 61; measured 2026-12-12 to 2026-12-22 |
-| 40056 | damage | 1274 | 1604 | K355 family Harpy (20) x1.259 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 61 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40056 | defense | 448 | 414 | K355 family Harpy (20) x0.924 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 61 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40056 | maximum_health | 12597 | 22127 | K355 family Harpy (20) x1.179 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 61 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40058 | damage | 1274 | 1604 | K355 family Harpy (20) x1.259 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 61 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40058 | defense | 448 | 414 | K355 family Harpy (20) x0.924 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 61 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40058 | maximum_health | 12597 | 22127 | K355 family Harpy (20) x1.179 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 61 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40059 | damage | 1318 | 976 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 62 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40059 | maximum_health | 13862 | 22434 | K355 family Magical (23) x1.122 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 62 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40060 | damage | 1274 | 1604 | K355 family Harpy (20) x1.259 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 61 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40060 | defense | 448 | 414 | K355 family Harpy (20) x0.924 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 61 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40060 | maximum_health | 12597 | 22127 | K355 family Harpy (20) x1.179 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 61 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40061 | damage | 1363 | 1716 | K355 family Harpy (20) x1.259 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 63 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 40061 | defense | 463 | 428 | K355 family Harpy (20) x0.924 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 63 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 40061 | maximum_health | 15254 | 25101 | K355 family Harpy (20) x1.179 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 63 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 40064 | maximum_health | 15254 | 34215 | K355 family Demon (13) x1.607 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 63 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 52001 | defense | 15 | 16 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 2; measured 2026-12-12 to 2026-12-22 |
-| 52004 | defense | 46 | 47 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 6; measured 2026-12-12 to 2026-12-22 |
-| 52005 | defense | 83 | 85 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 11 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 52005 | maximum_health | 105 | 182 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 11 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 52007 | defense | 83 | 85 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 11 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 52007 | maximum_health | 105 | 182 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 11 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 52016 | damage | 110 | 108 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 19 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 52016 | defense | 143 | 146 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 19 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 52016 | maximum_health | 226 | 594 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 19 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 52017 | damage | 110 | 108 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 19 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 52017 | defense | 143 | 146 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 19 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 52017 | maximum_health | 226 | 594 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 19 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 52018 | damage | 149 | 147 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 22; measured 2026-12-12 to 2026-12-26 |
-| 52018 | defense | 165 | 169 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 22; measured 2026-12-12 to 2026-12-22 |
-| 52019 | damage | 179 | 176 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 24 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 52019 | defense | 179 | 184 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 24 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 52019 | maximum_health | 365 | 1099 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 24 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 52020 | damage | 179 | 176 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 24 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 52020 | defense | 179 | 184 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 24 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 52020 | maximum_health | 365 | 1099 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 24 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 55001 | damage | 267 | 214 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 29 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 55001 | defense | 216 | 225 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 29 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 55001 | maximum_health | 589 | 749 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 29 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 55002 | damage | 267 | 214 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 29 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 55002 | defense | 216 | 225 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 29 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 55002 | maximum_health | 589 | 749 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 29 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 55003 | damage | 1409 | 1129 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 64 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 55003 | defense | 470 | 490 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 64 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 55003 | maximum_health | 16786 | 11700 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 55004 | damage | 1409 | 1129 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 64 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 55004 | defense | 470 | 490 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 64 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 55004 | maximum_health | 16786 | 11700 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 55005 | damage | 267 | 214 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 29 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 55005 | defense | 216 | 225 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 29 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 55005 | maximum_health | 589 | 749 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 29 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 55006 | damage | 4 | 3 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 4; measured 2026-12-12 to 2026-12-26 |
-| 55006 | defense | 31 | 32 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 4; measured 2026-12-12 to 2026-12-22 |
-| 55007 | damage | 267 | 214 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 29 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 55007 | defense | 216 | 225 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 29 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 55007 | maximum_health | 589 | 749 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 29 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 55008 | damage | 267 | 214 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 29 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 55008 | defense | 216 | 225 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 29 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 55008 | maximum_health | 589 | 749 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 29 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 55009 | damage | 267 | 214 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 29 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 55009 | defense | 216 | 225 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 29 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 55009 | maximum_health | 589 | 749 | K355 family Nature (25) x0.516 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 29 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 60004 | damage | 1409 | 644 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 49; measured 2026-12-12 to 2026-12-26 |
-| 60004 | defense | 470 | 377 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 49; measured 2026-12-12 to 2026-12-22 |
-| 60005 | damage | 1409 | 760 | K355 family Nature (25) x0.802 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 53; measured 2026-12-12 to 2026-12-26 |
-| 60005 | defense | 470 | 407 | K355 family Nature (25) x1.042 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 53; measured 2026-12-12 to 2026-12-22 |
-| 60006 | damage | 1455 | 1841 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 65 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 60006 | defense | 477 | 448 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 65 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 60006 | maximum_health | 22165 | 35989 | K355 family Mythical (24) x1.245 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 65 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60007 | damage | 1455 | 1841 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 65 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 60007 | defense | 477 | 448 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 65 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 60007 | maximum_health | 22165 | 35989 | K355 family Mythical (24) x1.245 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 65 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60008 | damage | 1409 | 1494 | K355 family Rock (28) x1.214 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 60; measured 2026-12-12 to 2026-12-26 |
-| 60008 | defense | 470 | 559 | K355 family Rock (28) x1.268 over 2 measured, on K244 (3) 7.99 x level^0.980 at level 60; measured 2026-12-12 to 2026-12-22 |
-| 60009 | damage | 1650 | 1222 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 69 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 60009 | maximum_health | 32500 | 41176 | K355 family Magical (23) x1.122 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 69 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60010 | damage | 1650 | 1222 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 69 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 60010 | maximum_health | 32500 | 41176 | K355 family Magical (23) x1.122 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 69 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60011 | damage | 1409 | 1710 | K355 family Rock (28) x1.214 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 64 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 60011 | defense | 470 | 596 | K355 family Rock (28) x1.268 over 2 measured, on K244 (3) 7.99 x level^0.980 at level 64 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 60011 | maximum_health | 20143 | 22519 | K355 family Rock (28) x0.828 over 6 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60012 | damage | 1455 | 1774 | K355 family Harpy (20) x1.259 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 64; measured 2026-12-12 to 2026-12-26 |
-| 60012 | defense | 477 | 434 | K355 family Harpy (20) x0.924 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 64; measured 2026-12-12 to 2026-12-22 |
-| 60013 | damage | 1455 | 1833 | K355 family Harpy (20) x1.259 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 65 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 60013 | defense | 477 | 441 | K355 family Harpy (20) x0.924 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 65 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 60013 | maximum_health | 22165 | 34075 | K355 family Harpy (20) x1.179 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 65 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60014 | damage | 1650 | 1113 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 66; measured 2026-12-12 to 2026-12-26 |
-| 60015 | damage | 1650 | 2087 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 69 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 60015 | defense | 506 | 475 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 69 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 60015 | maximum_health | 32500 | 45703 | K355 family Mythical (24) x1.245 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 69 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60016 | maximum_health | 39355 | 58665 | K355 family Undead (31) x1.423 over 3 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 71 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60017 | maximum_health | 43306 | 62110 | K355 family Undead (31) x1.423 over 3 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 72 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60018 | maximum_health | 32500 | 58983 | K355 family Demon (13) x1.607 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 69 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60020 | damage | 1409 | 1043 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 64 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 60020 | maximum_health | 20143 | 30495 | K355 family Magical (23) x1.122 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 60025 | damage | 1409 | 1043 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 64 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 60025 | maximum_health | 20143 | 30495 | K355 family Magical (23) x1.122 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 62001 | damage | 1409 | 1386 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 64 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 62001 | defense | 470 | 481 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 64 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 62001 | maximum_health | 20143 | 35583 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 62007 | maximum_health | 20143 | 43683 | K355 family Demon (13) x1.607 over 4 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 62015 | damage | 1409 | 1386 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 64 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 62015 | defense | 470 | 481 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 64 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 62015 | maximum_health | 20143 | 35583 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26; then + 20 % health of Death Valley (K325, content 0551) |
-| 62018 | damage | 1701 | 1673 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 70 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 62018 | defense | 513 | 525 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 70 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 62018 | maximum_health | 1000000 | 42439 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 70 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 70004 | damage | 1752 | 1892 | K355 family Harpy (20) x1.259 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 66; measured 2026-12-12 to 2026-12-26 |
-| 70004 | defense | 520 | 448 | K355 family Harpy (20) x0.924 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 66; measured 2026-12-12 to 2026-12-22 |
-| 70005 | damage | 1650 | 2077 | K355 family Harpy (20) x1.259 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 69; measured 2026-12-12 to 2026-12-26 |
-| 70005 | defense | 506 | 467 | K355 family Harpy (20) x0.924 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 69; measured 2026-12-12 to 2026-12-22 |
-| 70006 | damage | 1409 | 911 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 60; measured 2026-12-12 to 2026-12-26 |
-| 70007 | damage | 1503 | 1113 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 66 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 70007 | maximum_health | 20326 | 28711 | K355 family Magical (23) x1.122 over 5 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 66 (level guessed); measured 2026-12-06 to 2026-12-26 |
-| 70011 | damage | 1455 | 1767 | K355 family Rock (28) x1.214 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 65; measured 2026-12-12 to 2026-12-26 |
-| 70011 | defense | 477 | 605 | K355 family Rock (28) x1.268 over 2 measured, on K244 (3) 7.99 x level^0.980 at level 65; measured 2026-12-12 to 2026-12-22 |
-| 70012 | damage | 1551 | 1113 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 66; measured 2026-12-12 to 2026-12-26 |
-| 70016 | damage | 1911 | 2320 | K355 family Rock (28) x1.214 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 74 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 70016 | defense | 542 | 687 | K355 family Rock (28) x1.268 over 2 measured, on K244 (3) 7.99 x level^0.980 at level 74 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 70019 | damage | 1650 | 2065 | K355 family Rock (28) x1.214 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 70; measured 2026-12-12 to 2026-12-26 |
-| 70019 | defense | 506 | 651 | K355 family Rock (28) x1.268 over 2 measured, on K244 (3) 7.99 x level^0.980 at level 70; measured 2026-12-12 to 2026-12-22 |
-| 70022 | damage | 1409 | 2282 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 72; measured 2026-12-12 to 2026-12-26 |
-| 70022 | defense | 470 | 495 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 72; measured 2026-12-12 to 2026-12-22 |
-| 70026 | damage | 2021 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88; measured 2026-12-12 to 2026-12-26 |
-| 70026 | defense | 556 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88; measured 2026-12-12 to 2026-12-22 |
-| 70031 | damage | 2621 | 2879 | K355 family Rock (28) x1.214 over 2 measured, on K244 (3) 0.227 x level^2.100 at level 82; measured 2026-12-12 to 2026-12-26 |
-| 70031 | defense | 628 | 760 | K355 family Rock (28) x1.268 over 2 measured, on K244 (3) 7.99 x level^0.980 at level 82; measured 2026-12-12 to 2026-12-22 |
-| 70033 | damage | 2193 | 2773 | K355 family Mythical (24) x1.265 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 79 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 70033 | defense | 578 | 542 | K355 family Mythical (24) x0.939 over 1 measured, on K244 (3) 7.99 x level^0.980 at level 79 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 70034 | damage | 1409 | 1113 | K355 family Magical (23) x0.741 over 1 measured, on K244 (3) 0.227 x level^2.100 at level 66; measured 2026-12-12 to 2026-12-26 |
-| 84001 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 84001 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 84002 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 84002 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 84003 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 84003 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 84004 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 84004 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 84005 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 84005 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 84006 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 84006 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 84007 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 84007 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 84008 | damage | 2750 | 2705 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 88 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 84008 | defense | 642 | 657 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 88 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 84101 | damage | 1409 | 1386 | K355 family None (0) x0.984 over 15 measured, on K244 (3) 0.227 x level^2.100 at level 64 (level guessed); measured 2026-12-12 to 2026-12-26 |
-| 84101 | defense | 470 | 481 | K355 family None (0) x1.023 over 12 measured, on K244 (3) 7.99 x level^0.980 at level 64 (level guessed); measured 2026-12-12 to 2026-12-22 |
-| 84101 | maximum_health | 16786 | 29653 | K355 family None (0) x1.309 over 19 measured, on log-quadratic fit over 72 measured exp(3.9852 + -1.0407 ln(level) + 0.5996 ln(level)^2) at level 64 (level guessed); measured 2026-12-06 to 2026-12-26 |
+
+### Never measured: values by the calibration of K400
+
+| Monster | Value | Before | After | Basis |
+|---|---|---|---|---|
+| 20002 | experience | 16287 | 16866 | K400 fit to 2026-12-22: experience 0.4039 x HP 41761 (share 0.3954) at level 68 (level guessed) x family not in the enum (9) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20007 | experience | 96514 | 97835 | K400 fit to 2026-12-22: experience 0.3954 x HP 247459 (share 0.3954) at level 93 (level guessed) x family not in the enum (9) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20008 | experience | 75842 | 76879 | K400 fit to 2026-12-22: experience 0.3954 x HP 194455 (share 0.3954) at level 88 (level guessed) x family not in the enum (9) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20101 | experience | 67627 | 67692 | K400 fit to 2026-12-22: experience 0.3843 x HP 176130 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20102 | experience | 75842 | 76879 | K400 fit to 2026-12-22: experience 0.3954 x HP 194455 (share 0.3954) at level 88 (level guessed) x family not in the enum (9) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20103 | experience | 75842 | 76879 | K400 fit to 2026-12-22: experience 0.3954 x HP 194455 (share 0.3954) at level 88 (level guessed) x family not in the enum (9) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20104 | experience | 75842 | 76879 | K400 fit to 2026-12-22: experience 0.3954 x HP 194455 (share 0.3954) at level 88 (level guessed) x family not in the enum (9) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20105 | experience | 75842 | 76879 | K400 fit to 2026-12-22: experience 0.3954 x HP 194455 (share 0.3954) at level 88 (level guessed) x family not in the enum (9) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20106 | experience | 75842 | 76879 | K400 fit to 2026-12-22: experience 0.3954 x HP 194455 (share 0.3954) at level 88 (level guessed) x family not in the enum (9) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20109 | experience | 75842 | 76879 | K400 fit to 2026-12-22: experience 0.3954 x HP 194455 (share 0.3954) at level 88 (level guessed) x family not in the enum (9) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20112 | experience | 23338 | 23658 | K400 fit to 2026-12-22: experience 0.3954 x HP 59839 (share 0.3954) at level 88 (level guessed) x family ElementalIce (16) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20113 | experience | 43736 | 44335 | K400 fit to 2026-12-22: experience 0.3954 x HP 112138 (share 0.3954) at level 88 (level guessed) x family ElementalFire (15) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20114 | experience | 16043 | 16612 | K400 fit to 2026-12-22: experience 0.4039 x HP 41134 (share 0.3954) at level 68 (level guessed) x family Undead (31) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20115 | experience | 16043 | 16612 | K400 fit to 2026-12-22: experience 0.4039 x HP 41134 (share 0.3954) at level 68 (level guessed) x family Undead (31) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20116 | experience | 309 | 313 | K400 fit to 2026-12-22: experience 0.3973 x HP 788 (share 0.3954) at level 29 (level guessed) x family Nature (25) 1.000 over 0 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20117 | experience | 852 | 863 | K400 fit to 2026-12-22: experience 0.3973 x HP 2172 (share 0.3954) at level 29 (level guessed) x family Undead (31) 1.000 over 0 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20208 | experience | 67627 | 67692 | K400 fit to 2026-12-22: experience 0.3843 x HP 176130 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 20209 | experience | 67627 | 67692 | K400 fit to 2026-12-22: experience 0.3843 x HP 176130 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 21005 | experience | 60035 | 60857 | K400 fit to 2026-12-22: experience 0.3954 x HP 153928 (share 0.3954) at level 90 (level guessed) x family Mythical (24) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30001 | experience | 923 | 924 | K400 fit to 2026-12-22: experience 0.3843 x HP 2406 (share 0.3954) at level 34 (level guessed) x family None (0) 0.972 over 14 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30003 | experience | 1447 | 1448 | K400 fit to 2026-12-22: experience 0.3843 x HP 3769 (share 0.3954) at level 39 (level guessed) x family None (0) 0.972 over 14 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30004 | experience | 751 | 761 | K400 fit to 2026-12-22: experience 0.3954 x HP 1927 (share 0.3954) at level 49 (level guessed) x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30005 | experience | 1447 | 1448 | K400 fit to 2026-12-22: experience 0.3843 x HP 3769 (share 0.3954) at level 39 (level guessed) x family None (0) 0.972 over 14 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30006 | experience | 3546 | 3594 | K400 fit to 2026-12-22: experience 0.3954 x HP 9092 (share 0.3954) at level 49 (level guessed) x family Undead (31) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30008 | experience | 8014 | 8124 | K400 fit to 2026-12-22: experience 0.3954 x HP 20550 (share 0.3954) at level 59 (level guessed) x family Demon (13) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30009 | experience | 1901 | 1927 | K400 fit to 2026-12-22: experience 0.3954 x HP 4876 (share 0.3954) at level 54 (level guessed) x family ElementalIce (16) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30011 | experience | 1697 | 1721 | K400 fit to 2026-12-22: experience 0.3954 x HP 4353 (share 0.3954) at level 44 (level guessed) x family Arachnida (11) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30012 | experience | 9720 | 10065 | K400 fit to 2026-12-22: experience 0.4039 x HP 24922 (share 0.3954) at level 64 (level guessed) x family Dragon (14) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30013 | experience | 11954 | 12378 | K400 fit to 2026-12-22: experience 0.4039 x HP 30650 (share 0.3954) at level 69 (level guessed) x family Arachnida (11) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30014 | experience | 3563 | 3612 | K400 fit to 2026-12-22: experience 0.3954 x HP 9137 (share 0.3954) at level 54 (level guessed) x family ElementalFire (15) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30015 | experience | 14226 | 14731 | K400 fit to 2026-12-22: experience 0.4039 x HP 36475 (share 0.3954) at level 64 (level guessed) x family Demon (13) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30016 | experience | 2063 | 2091 | K400 fit to 2026-12-22: experience 0.3954 x HP 5291 (share 0.3954) at level 49 (level guessed) x family Rock (28) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30017 | experience | 6081 | 6164 | K400 fit to 2026-12-22: experience 0.3954 x HP 15593 (share 0.3954) at level 59 (level guessed) x family FlyingCreature (18) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30018 | experience | 923 | 924 | K400 fit to 2026-12-22: experience 0.3843 x HP 2406 (share 0.3954) at level 34 (level guessed) x family None (0) 0.972 over 14 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30019 | experience | 2416 | 2449 | K400 fit to 2026-12-22: experience 0.3954 x HP 6196 (share 0.3954) at level 44 (level guessed) x family Undead (31) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30021 | experience | 7333 | 7593 | K400 fit to 2026-12-22: experience 0.4039 x HP 18803 (share 0.3954) at level 64 (level guessed) x family Rock (28) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 30022 | experience | 15403 | 15750 | K400 fit to 2026-12-22: experience 0.3926 x HP 40117 (share 0.3954) at level 69 (level guessed) x family None (0) 0.972 over 14 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40002 | experience | 679 | 683 | K400 fit to 2026-12-22: experience 0.4407 x HP 1550 (share 0.3954) at level 27 x family Troll (30) 1.109 over 1 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40003 | experience | 598 | 606 | K400 fit to 2026-12-22: experience 0.3973 x HP 1526 (share 0.3954) at level 29 (level guessed) x family SeaCreature (29) 1.000 over 0 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40004 | experience | 810 | 815 | K400 fit to 2026-12-22: experience 0.4407 x HP 1850 (share 0.3954) at level 28 x family Troll (30) 1.109 over 1 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40005 | experience | 536 | 544 | K400 fit to 2026-12-22: experience 0.3954 x HP 1376 (share 0.3954) at level 31 (level guessed) x family Poisonous (27) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40006 | experience | 536 | 544 | K400 fit to 2026-12-22: experience 0.3954 x HP 1376 (share 0.3954) at level 31 (level guessed) x family Arachnida (11) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40007 | experience | 433 | 439 | K400 fit to 2026-12-22: experience 0.3954 x HP 1112 (share 0.3954) at level 31 (level guessed) x family Zombie (32) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40008 | experience | 409 | 415 | K400 fit to 2026-12-22: experience 0.3954 x HP 1050 (share 0.3954) at level 30 x family Zombie (32) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40009 | experience | 433 | 439 | K400 fit to 2026-12-22: experience 0.3954 x HP 1112 (share 0.3954) at level 31 (level guessed) x family Zombie (32) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40010 | experience | 536 | 544 | K400 fit to 2026-12-22: experience 0.3954 x HP 1376 (share 0.3954) at level 31 (level guessed) x family Arachnida (11) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40011 | experience | 433 | 439 | K400 fit to 2026-12-22: experience 0.3954 x HP 1112 (share 0.3954) at level 31 (level guessed) x family Zombie (32) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40012 | experience | 723 | 732 | K400 fit to 2026-12-22: experience 0.3954 x HP 1854 (share 0.3954) at level 34 (level guessed) x family Beast (12) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40013 | experience | 723 | 732 | K400 fit to 2026-12-22: experience 0.3954 x HP 1854 (share 0.3954) at level 34 (level guessed) x family Beast (12) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40014 | experience | 869 | 881 | K400 fit to 2026-12-22: experience 0.3954 x HP 2229 (share 0.3954) at level 36 (level guessed) x family Beast (12) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40015 | experience | 943 | 955 | K400 fit to 2026-12-22: experience 0.3954 x HP 2418 (share 0.3954) at level 37 (level guessed) x family Goblin (19) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40016 | experience | 943 | 955 | K400 fit to 2026-12-22: experience 0.3954 x HP 2418 (share 0.3954) at level 37 (level guessed) x family Goblin (19) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40017 | experience | 943 | 955 | K400 fit to 2026-12-22: experience 0.3954 x HP 2418 (share 0.3954) at level 37 (level guessed) x family Goblin (19) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40018 | experience | 1241 | 1258 | K400 fit to 2026-12-22: experience 0.3954 x HP 3184 (share 0.3954) at level 36 x family Beast (12) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40019 | experience | 1579 | 1601 | K400 fit to 2026-12-22: experience 0.3954 x HP 4050 (share 0.3954) at level 39 (level guessed) x family Insectoid (22) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40020 | experience | 943 | 955 | K400 fit to 2026-12-22: experience 0.3954 x HP 2418 (share 0.3954) at level 37 (level guessed) x family Goblin (19) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40021 | experience | 868 | 880 | K400 fit to 2026-12-22: experience 0.3954 x HP 2226 (share 0.3954) at level 38 x family Beast (12) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40022 | experience | 1030 | 1044 | K400 fit to 2026-12-22: experience 0.3954 x HP 2641 (share 0.3954) at level 38 (level guessed) x family SeaCreature (29) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40023 | experience | 869 | 881 | K400 fit to 2026-12-22: experience 0.3954 x HP 2229 (share 0.3954) at level 36 (level guessed) x family Beast (12) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40024 | experience | 1233 | 1250 | K400 fit to 2026-12-22: experience 0.3954 x HP 3162 (share 0.3954) at level 40 (level guessed) x family Beast (12) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40025 | experience | 1965 | 1992 | K400 fit to 2026-12-22: experience 0.3954 x HP 5040 (share 0.3954) at level 40 (level guessed) x family Demon (13) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40026 | experience | 1185 | 1201 | K400 fit to 2026-12-22: experience 0.3954 x HP 3040 (share 0.3954) at level 41 x family ElementalIce (16) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40028 | experience | 1330 | 1348 | K400 fit to 2026-12-22: experience 0.3954 x HP 3411 (share 0.3954) at level 41 (level guessed) x family ElementalFire (15) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40029 | experience | 1444 | 1464 | K400 fit to 2026-12-22: experience 0.3954 x HP 3704 (share 0.3954) at level 42 (level guessed) x family Human (21) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40030 | experience | 436 | 442 | K400 fit to 2026-12-22: experience 0.3954 x HP 1118 (share 0.3954) at level 42 (level guessed) x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40031 | experience | 563 | 571 | K400 fit to 2026-12-22: experience 0.3954 x HP 1445 (share 0.3954) at level 46 x family ElementalIce (16) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40032 | experience | 1985 | 2013 | K400 fit to 2026-12-22: experience 0.3954 x HP 5092 (share 0.3954) at level 46 (level guessed) x family Poisonous (27) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40033 | experience | 906 | 918 | K400 fit to 2026-12-22: experience 0.3954 x HP 2323 (share 0.3954) at level 44 (level guessed) x family ElementalIce (16) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40034 | experience | 906 | 918 | K400 fit to 2026-12-22: experience 0.3954 x HP 2323 (share 0.3954) at level 44 (level guessed) x family ElementalIce (16) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40035 | experience | 906 | 918 | K400 fit to 2026-12-22: experience 0.3954 x HP 2323 (share 0.3954) at level 44 (level guessed) x family ElementalIce (16) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40036 | experience | 1341 | 1360 | K400 fit to 2026-12-22: experience 0.3954 x HP 3440 (share 0.3954) at level 49 x family Nature (25) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40037 | experience | 2143 | 2173 | K400 fit to 2026-12-22: experience 0.3954 x HP 5497 (share 0.3954) at level 47 (level guessed) x family ElementalFire (15) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40038 | experience | 1129 | 1144 | K400 fit to 2026-12-22: experience 0.3954 x HP 2896 (share 0.3954) at level 51 x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40039 | experience | 1285 | 1303 | K400 fit to 2026-12-22: experience 0.3954 x HP 3296 (share 0.3954) at level 52 x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40040 | experience | 869 | 881 | K400 fit to 2026-12-22: experience 0.3954 x HP 2230 (share 0.3954) at level 51 (level guessed) x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40041 | experience | 808 | 819 | K400 fit to 2026-12-22: experience 0.3954 x HP 2074 (share 0.3954) at level 50 (level guessed) x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40042 | experience | 1833 | 1858 | K400 fit to 2026-12-22: experience 0.3954 x HP 4700 (share 0.3954) at level 53 x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40043 | experience | 948 | 961 | K400 fit to 2026-12-22: experience 0.3954 x HP 2433 (share 0.3954) at level 45 (level guessed) x family Nature (25) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40044 | experience | 1002 | 1016 | K400 fit to 2026-12-22: experience 0.3954 x HP 2571 (share 0.3954) at level 53 (level guessed) x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40045 | experience | 4753 | 4818 | K400 fit to 2026-12-22: experience 0.3954 x HP 12188 (share 0.3954) at level 55 (level guessed) x family Mythical (24) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40046 | experience | 678 | 687 | K400 fit to 2026-12-22: experience 0.3954 x HP 1740 (share 0.3954) at level 55 x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40047 | experience | 4584 | 4647 | K400 fit to 2026-12-22: experience 0.3954 x HP 11754 (share 0.3954) at level 56 (level guessed) x family Magical (23) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40048 | experience | 4437 | 4498 | K400 fit to 2026-12-22: experience 0.3954 x HP 11377 (share 0.3954) at level 54 (level guessed) x family Mythical (24) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40049 | experience | 4437 | 4498 | K400 fit to 2026-12-22: experience 0.3954 x HP 11377 (share 0.3954) at level 54 (level guessed) x family Mythical (24) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40050 | experience | 4753 | 4818 | K400 fit to 2026-12-22: experience 0.3954 x HP 12188 (share 0.3954) at level 55 (level guessed) x family Mythical (24) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40051 | experience | 1365 | 1383 | K400 fit to 2026-12-22: experience 0.3954 x HP 3500 (share 0.3954) at level 57 x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40052 | experience | 6210 | 6295 | K400 fit to 2026-12-22: experience 0.3954 x HP 15923 (share 0.3954) at level 59 (level guessed) x family Mythical (24) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40053 | experience | 1053 | 1067 | K400 fit to 2026-12-22: experience 0.3954 x HP 2700 (share 0.3954) at level 59 x family Orc (26) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40054 | experience | 4434 | 4592 | K400 fit to 2026-12-22: experience 0.4039 x HP 11370 (share 0.3954) at level 60 x family Rock (28) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40055 | experience | 7250 | 7507 | K400 fit to 2026-12-22: experience 0.4039 x HP 18590 (share 0.3954) at level 61 x family Mythical (24) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40056 | experience | 8647 | 9544 | K400 fit to 2026-12-22: experience 0.4305 x HP 22171 (share 0.3954) at level 61 (level guessed) x family Harpy (20) 1.066 over 2 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40057 | experience | 6392 | 6619 | K400 fit to 2026-12-22: experience 0.4039 x HP 16390 (share 0.3954) at level 63 x family Rock (28) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40058 | experience | 8647 | 9544 | K400 fit to 2026-12-22: experience 0.4305 x HP 22171 (share 0.3954) at level 61 (level guessed) x family Harpy (20) 1.066 over 2 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40059 | experience | 8766 | 9078 | K400 fit to 2026-12-22: experience 0.4039 x HP 22478 (share 0.3954) at level 62 (level guessed) x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40060 | experience | 8647 | 9544 | K400 fit to 2026-12-22: experience 0.4305 x HP 22171 (share 0.3954) at level 61 (level guessed) x family Harpy (20) 1.066 over 2 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40061 | experience | 9809 | 10827 | K400 fit to 2026-12-22: experience 0.4305 x HP 25150 (share 0.3954) at level 63 (level guessed) x family Harpy (20) 1.066 over 2 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 40064 | experience | 13370 | 13845 | K400 fit to 2026-12-22: experience 0.4039 x HP 34282 (share 0.3954) at level 63 (level guessed) x family Demon (13) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 52019 | experience | 447 | 446 | K400 fit to 2026-12-22: experience 0.3863 x HP 1157 (share 0.3954) at level 24 (level guessed) x family None (0) 0.972 over 14 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 52020 | experience | 447 | 446 | K400 fit to 2026-12-22: experience 0.3863 x HP 1157 (share 0.3954) at level 24 (level guessed) x family None (0) 0.972 over 14 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 55001 | experience | 309 | 313 | K400 fit to 2026-12-22: experience 0.3973 x HP 788 (share 0.3954) at level 29 (level guessed) x family Nature (25) 1.000 over 0 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 55002 | experience | 309 | 313 | K400 fit to 2026-12-22: experience 0.3973 x HP 788 (share 0.3954) at level 29 (level guessed) x family Nature (25) 1.000 over 0 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 55003 | experience | 4572 | 4734 | K400 fit to 2026-12-22: experience 0.4039 x HP 11723 (share 0.3954) at level 64 (level guessed) x family Nature (25) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 55004 | experience | 4572 | 4734 | K400 fit to 2026-12-22: experience 0.4039 x HP 11723 (share 0.3954) at level 64 (level guessed) x family Nature (25) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 55005 | experience | 309 | 313 | K400 fit to 2026-12-22: experience 0.3973 x HP 788 (share 0.3954) at level 29 (level guessed) x family Nature (25) 1.000 over 0 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 55007 | experience | 309 | 313 | K400 fit to 2026-12-22: experience 0.3973 x HP 788 (share 0.3954) at level 29 (level guessed) x family Nature (25) 1.000 over 0 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 55008 | experience | 309 | 313 | K400 fit to 2026-12-22: experience 0.3973 x HP 788 (share 0.3954) at level 29 (level guessed) x family Nature (25) 1.000 over 0 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 55009 | experience | 309 | 313 | K400 fit to 2026-12-22: experience 0.3973 x HP 788 (share 0.3954) at level 29 (level guessed) x family Nature (25) 1.000 over 0 x band 1-29 1.005 over 15; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60004 | experience | 1610 | 1632 | K400 fit to 2026-12-22: experience 0.3954 x HP 4128 (share 0.3954) at level 49 x family Nature (25) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60005 | experience | 2183 | 2213 | K400 fit to 2026-12-22: experience 0.3954 x HP 5599 (share 0.3954) at level 53 x family Nature (25) 1.000 over 0 x band 30-59 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60006 | experience | 14064 | 14563 | K400 fit to 2026-12-22: experience 0.4039 x HP 36060 (share 0.3954) at level 65 (level guessed) x family Mythical (24) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60007 | experience | 14064 | 14563 | K400 fit to 2026-12-22: experience 0.4039 x HP 36060 (share 0.3954) at level 65 (level guessed) x family Mythical (24) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60008 | experience | 4434 | 4592 | K400 fit to 2026-12-22: experience 0.4039 x HP 11370 (share 0.3954) at level 60 x family Rock (28) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60009 | experience | 16091 | 16662 | K400 fit to 2026-12-22: experience 0.4039 x HP 41258 (share 0.3954) at level 69 (level guessed) x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60010 | experience | 16091 | 16662 | K400 fit to 2026-12-22: experience 0.4039 x HP 41258 (share 0.3954) at level 69 (level guessed) x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60011 | experience | 8800 | 9112 | K400 fit to 2026-12-22: experience 0.4039 x HP 22563 (share 0.3954) at level 64 (level guessed) x family Rock (28) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60012 | experience | 8639 | 9536 | K400 fit to 2026-12-22: experience 0.4305 x HP 22152 (share 0.3954) at level 64 x family Harpy (20) 1.066 over 2 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60013 | experience | 13316 | 14698 | K400 fit to 2026-12-22: experience 0.4305 x HP 34142 (share 0.3954) at level 65 (level guessed) x family Harpy (20) 1.066 over 2 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60014 | experience | 8756 | 9067 | K400 fit to 2026-12-22: experience 0.4039 x HP 22452 (share 0.3954) at level 66 x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60015 | experience | 17860 | 18494 | K400 fit to 2026-12-22: experience 0.4039 x HP 45793 (share 0.3954) at level 69 (level guessed) x family Mythical (24) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60016 | experience | 22925 | 23739 | K400 fit to 2026-12-22: experience 0.4039 x HP 58781 (share 0.3954) at level 71 (level guessed) x family Undead (31) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60017 | experience | 24271 | 25133 | K400 fit to 2026-12-22: experience 0.4039 x HP 62232 (share 0.3954) at level 72 (level guessed) x family Undead (31) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60018 | experience | 23050 | 23868 | K400 fit to 2026-12-22: experience 0.4039 x HP 59100 (share 0.3954) at level 69 (level guessed) x family Demon (13) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60020 | experience | 11917 | 12340 | K400 fit to 2026-12-22: experience 0.4039 x HP 30556 (share 0.3954) at level 64 (level guessed) x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60023 | experience | 57623 | 58411 | K400 fit to 2026-12-22: experience 0.3954 x HP 147743 (share 0.3954) at level 88 (level guessed) x family Dragon (14) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 60025 | experience | 11917 | 12340 | K400 fit to 2026-12-22: experience 0.4039 x HP 30556 (share 0.3954) at level 64 (level guessed) x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 61001 | experience | 84333 | 85487 | K400 fit to 2026-12-22: experience 0.3954 x HP 216226 (share 0.3954) at level 88 (level guessed) x family Demon (13) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 62007 | experience | 17071 | 17677 | K400 fit to 2026-12-22: experience 0.4039 x HP 43770 (share 0.3954) at level 64 (level guessed) x family Demon (13) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 62010 | experience | 67343 | 68265 | K400 fit to 2026-12-22: experience 0.3954 x HP 172666 (share 0.3954) at level 93 (level guessed) x family Beast (12) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 62011 | experience | 67343 | 68265 | K400 fit to 2026-12-22: experience 0.3954 x HP 172666 (share 0.3954) at level 93 (level guessed) x family Beast (12) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 62012 | experience | 67343 | 68265 | K400 fit to 2026-12-22: experience 0.3954 x HP 172666 (share 0.3954) at level 93 (level guessed) x family Beast (12) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 62013 | experience | 67343 | 68265 | K400 fit to 2026-12-22: experience 0.3954 x HP 172666 (share 0.3954) at level 93 (level guessed) x family Beast (12) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 62018 | experience | 16326 | 16694 | K400 fit to 2026-12-22: experience 0.3926 x HP 42522 (share 0.3954) at level 70 (level guessed) x family None (0) 0.972 over 14 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70001 | experience | 21217 | 21970 | K400 fit to 2026-12-22: experience 0.4039 x HP 54400 (share 0.3954) at level 72 x family Demon (13) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70004 | experience | 14040 | 15498 | K400 fit to 2026-12-22: experience 0.4305 x HP 36000 (share 0.3954) at level 66 x family Harpy (20) 1.066 over 2 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70005 | experience | 17674 | 19509 | K400 fit to 2026-12-22: experience 0.4305 x HP 45316 (share 0.3954) at level 69 x family Harpy (20) 1.066 over 2 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70006 | experience | 8752 | 9062 | K400 fit to 2026-12-22: experience 0.4039 x HP 22440 (share 0.3954) at level 60 x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70007 | experience | 11220 | 11618 | K400 fit to 2026-12-22: experience 0.4039 x HP 28768 (share 0.3954) at level 66 (level guessed) x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70008 | experience | 29901 | 30963 | K400 fit to 2026-12-22: experience 0.4039 x HP 76666 (share 0.3954) at level 76 x family Demon (13) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70009 | experience | 14781 | 15306 | K400 fit to 2026-12-22: experience 0.4039 x HP 37900 (share 0.3954) at level 68 x family Mythical (24) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70010 | experience | 22634 | 23437 | K400 fit to 2026-12-22: experience 0.4039 x HP 58033 (share 0.3954) at level 74 (level guessed) x family Undead (31) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70011 | experience | 6189 | 6409 | K400 fit to 2026-12-22: experience 0.4039 x HP 15870 (share 0.3954) at level 65 x family Rock (28) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70012 | experience | 12757 | 13210 | K400 fit to 2026-12-22: experience 0.4039 x HP 32710 (share 0.3954) at level 66 x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70013 | experience | 24743 | 25621 | K400 fit to 2026-12-22: experience 0.4039 x HP 63440 (share 0.3954) at level 75 x family Undead (31) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70014 | experience | 8447 | 8747 | K400 fit to 2026-12-22: experience 0.4039 x HP 21660 (share 0.3954) at level 60 x family FlyingCreature (18) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70015 | experience | 9282 | 9612 | K400 fit to 2026-12-22: experience 0.4039 x HP 23800 (share 0.3954) at level 62 x family Insectoid (22) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70016 | experience | 13171 | 13639 | K400 fit to 2026-12-22: experience 0.4039 x HP 33772 (share 0.3954) at level 74 (level guessed) x family Rock (28) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70017 | experience | 18237 | 18885 | K400 fit to 2026-12-22: experience 0.4039 x HP 46760 (share 0.3954) at level 70 x family Undead (31) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70018 | experience | 62239 | 63091 | K400 fit to 2026-12-22: experience 0.3954 x HP 159580 (share 0.3954) at level 90 x family Demon (13) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70019 | experience | 15132 | 15670 | K400 fit to 2026-12-22: experience 0.4039 x HP 38800 (share 0.3954) at level 70 x family Rock (28) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70020 | experience | 8268 | 8562 | K400 fit to 2026-12-22: experience 0.4039 x HP 21200 (share 0.3954) at level 61 x family Beast (12) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70021 | experience | 20211 | 20928 | K400 fit to 2026-12-22: experience 0.4039 x HP 51820 (share 0.3954) at level 70 x family Mythical (24) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70022 | experience | 20402 | 21126 | K400 fit to 2026-12-22: experience 0.4039 x HP 52310 (share 0.3954) at level 72 x family Mythical (24) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70023 | experience | 109206 | 110701 | K400 fit to 2026-12-22: experience 0.3954 x HP 280000 (share 0.3954) at level 94 x family Demon (13) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70024 | experience | 93605 | 94886 | K400 fit to 2026-12-22: experience 0.3954 x HP 240000 (share 0.3954) at level 92 x family Insectoid (22) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70025 | experience | 70204 | 71165 | K400 fit to 2026-12-22: experience 0.3954 x HP 180000 (share 0.3954) at level 90 x family Undead (31) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70026 | experience | 62969 | 63030 | K400 fit to 2026-12-22: experience 0.3843 x HP 164000 (share 0.3954) at level 88 x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70027 | experience | 62403 | 63257 | K400 fit to 2026-12-22: experience 0.3954 x HP 160000 (share 0.3954) at level 86 x family not in the enum (9) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70029 | experience | 29095 | 30128 | K400 fit to 2026-12-22: experience 0.4039 x HP 74600 (share 0.3954) at level 78 x family FlyingCreature (18) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70030 | experience | 27789 | 28169 | K400 fit to 2026-12-22: experience 0.3954 x HP 71250 (share 0.3954) at level 80 x family Beast (12) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70031 | experience | 30928 | 31352 | K400 fit to 2026-12-22: experience 0.3954 x HP 79300 (share 0.3954) at level 82 x family Rock (28) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70032 | experience | 31959 | 32397 | K400 fit to 2026-12-22: experience 0.3954 x HP 81943 (share 0.3954) at level 80 (level guessed) x family Dragon (14) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70033 | experience | 31185 | 32292 | K400 fit to 2026-12-22: experience 0.4039 x HP 79957 (share 0.3954) at level 79 (level guessed) x family Mythical (24) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70034 | experience | 12036 | 12463 | K400 fit to 2026-12-22: experience 0.4039 x HP 30860 (share 0.3954) at level 66 x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70036 | experience | 32566 | 33012 | K400 fit to 2026-12-22: experience 0.3954 x HP 83500 (share 0.3954) at level 84 x family Dragon (14) 1.000 over 0 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 70037 | experience | 17551 | 18174 | K400 fit to 2026-12-22: experience 0.4039 x HP 45000 (share 0.3954) at level 70 x family Magical (23) 1.000 over 0 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 84001 | experience | 56356 | 56410 | K400 fit to 2026-12-22: experience 0.3843 x HP 146775 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 84002 | experience | 56356 | 56410 | K400 fit to 2026-12-22: experience 0.3843 x HP 146775 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 84003 | experience | 56356 | 56410 | K400 fit to 2026-12-22: experience 0.3843 x HP 146775 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 84004 | experience | 56356 | 56410 | K400 fit to 2026-12-22: experience 0.3843 x HP 146775 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 84005 | experience | 56356 | 56410 | K400 fit to 2026-12-22: experience 0.3843 x HP 146775 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 84006 | experience | 56356 | 56410 | K400 fit to 2026-12-22: experience 0.3843 x HP 146775 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 84007 | experience | 56356 | 56410 | K400 fit to 2026-12-22: experience 0.3843 x HP 146775 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 84008 | experience | 56356 | 56410 | K400 fit to 2026-12-22: experience 0.3843 x HP 146775 (share 0.3954) at level 88 (level guessed) x family None (0) 0.972 over 14 x band 80-255 1.000 over 0; 17 measured, recorded 2026-12-22 to 2026-12-22 |
+| 84101 | experience | 11407 | 11664 | K400 fit to 2026-12-22: experience 0.3926 x HP 29711 (share 0.3954) at level 64 (level guessed) x family None (0) 0.972 over 14 x band 60-79 1.022 over 2; 17 measured, recorded 2026-12-22 to 2026-12-22 |
 
 ### Seen too rarely: the rule stands, but this is what was seen
 
 | Monster | Value | By the rule | Seen | Interval | Observations | The rule |
 |---|---|---|---|---|---|---|
-| 40002 | damage | 193 | 174 | 115 to 212 | 2 | fits |
-| 40002 | defense | 183 | 205 | 126 to 208 | 2 | fits |
-| 40026 | damage | 553 | 183 | 179 to 242 | 3 | disagrees |
-| 40026 | defense | 304 | 349 | 271 to 356 | 2 | fits |
-| 52002 | defense | 23 | 124 | 0 to 248 | 3 | fits |
-| 52003 | defense | 23 | 103 | 0 to 206 | 1 | fits |
-| 60005 | damage | 760 | 1931 | 1286 to 2613 | 1 | disagrees |
+| 40002 | damage | 178 | 174 | 115 to 212 | 2 | fits |
+| 40002 | defense | 196 | 205 | 126 to 208 | 2 | fits |
+| 40026 | attack_delay | 2370 | 2570 | 2490 to 2650 | 2 | disagrees |
+| 40026 | damage | 342 | 183 | 179 to 242 | 3 | disagrees |
+| 40026 | defense | 344 | 349 | 271 to 356 | 2 | fits |
+| 40053 | attack_delay | 2054 | 1992 | 1870 to 2270 | 4 | fits |
+| 40054 | attack_delay | 2578 | 2591 | 2505 to 2700 | 4 | fits |
+| 52002 | defense | 19 | 124 | 0 to 248 | 3 | fits |
+| 52003 | defense | 19 | 103 | 0 to 206 | 1 | fits |
+| 52004 | attack_delay | 2174 | 2070 | 2070 to 2070 | 1 | disagrees |
+| 52006 | attack_delay | 2174 | 2172 | 2110 to 2240 | 4 | fits |
+| 52008 | attack_delay | 2174 | 2195 | 2170 to 2220 | 2 | fits |
+| 52010 | attack_delay | 2174 | 3020 | 2120 to 4210 | 4 | fits |
+| 52010 | experience | 108 | 160 | 160 to 160 | 1 | disagrees |
+| 60005 | damage | 868 | 1931 | 1286 to 2613 | 1 | disagrees |
+| 60008 | attack_delay | 2578 | 2945 | 2930 to 2960 | 2 | disagrees |
 | 62002 | damage | 1701 | 107 | 64 to 111 | 2 | disagrees |
 | 62006 | defense | 513 | 750 | 0 to 1500 | 1 | fits |
-| 70001 | damage | 1804 | 3986 | 2656 to 5390 | 1 | disagrees |
-| 70001 | defense | 528 | 1082 | 861 to 1147 | 2 | disagrees |
-| 70004 | defense | 448 | 782 | 606 to 800 | 1 | disagrees |
-| 70005 | damage | 2077 | 2758 | 2752 to 3724 | 1 | disagrees |
-| 70005 | defense | 467 | 988 | 736 to 993 | 1 | disagrees |
-| 70006 | damage | 911 | 1358 | 895 to 1818 | 1 | fits |
-| 70006 | defense | 441 | 639 | 498 to 650 | 1 | disagrees |
-| 70008 | damage | 2021 | 5630 | 3752 to 7614 | 1 | disagrees |
-| 70008 | defense | 556 | 1495 | 1274 to 1500 | 1 | disagrees |
-| 70012 | damage | 1113 | 1544 | 1023 to 2077 | 1 | fits |
-| 70012 | defense | 484 | 476 | 379 to 489 | 1 | fits |
-| 70013 | damage | 1966 | 7000 | 4660 to 9460 | 1 | disagrees |
-| 70013 | defense | 549 | 1119 | 835 to 1140 | 1 | disagrees |
-| 70014 | damage | 1230 | 2497 | 2484 to 3363 | 1 | disagrees |
-| 70014 | defense | 441 | 618 | 482 to 627 | 1 | disagrees |
+| 70001 | damage | 3307 | 3986 | 2656 to 5390 | 1 | fits |
+| 70001 | defense | 827 | 1082 | 861 to 1147 | 2 | disagrees |
+| 70003 | defense | 603 | 745 | 575 to 757 | 1 | fits |
+| 70004 | defense | 637 | 782 | 606 to 800 | 1 | fits |
+| 70005 | damage | 2593 | 2758 | 2752 to 3724 | 1 | disagrees |
+| 70005 | defense | 670 | 988 | 736 to 993 | 1 | disagrees |
+| 70006 | attack_delay | 3284 | 4310 | 4310 to 4310 | 1 | disagrees |
+| 70006 | damage | 1117 | 1358 | 895 to 1818 | 1 | fits |
+| 70006 | defense | 522 | 639 | 498 to 650 | 1 | fits |
+| 70008 | damage | 3875 | 5630 | 3752 to 7614 | 1 | fits |
+| 70008 | defense | 880 | 1495 | 1274 to 1500 | 1 | disagrees |
+| 70011 | attack_delay | 2578 | 2595 | 2595 to 2595 | 1 | disagrees |
+| 70012 | damage | 1464 | 1544 | 1023 to 2077 | 1 | fits |
+| 70012 | defense | 583 | 476 | 379 to 489 | 1 | disagrees |
+| 70013 | damage | 3932 | 7000 | 4660 to 9460 | 1 | disagrees |
+| 70013 | defense | 883 | 1119 | 835 to 1140 | 1 | fits |
+| 70014 | damage | 2091 | 2497 | 2484 to 3363 | 1 | disagrees |
+| 70014 | defense | 680 | 618 | 482 to 627 | 1 | disagrees |
 | 70015 | damage | 1318 | 603 | 401 to 801 | 2 | disagrees |
-| 70015 | defense | 456 | 647 | 507 to 663 | 1 | disagrees |
-| 70017 | defense | 513 | 865 | 715 to 898 | 4 | disagrees |
-| 70018 | damage | 2883 | 2357 | 2348 to 3180 | 1 | fits |
-| 70018 | defense | 657 | 750 | 0 to 1500 | 1 | fits |
-| 70019 | damage | 2065 | 3264 | 3257 to 4409 | 1 | disagrees |
-| 70019 | defense | 651 | 804 | 620 to 821 | 1 | fits |
-| 70023 | damage | 3159 | 15635 | 10387 to 21059 | 1 | disagrees |
-| 70023 | defense | 685 | 1495 | 1457 to 1500 | 1 | disagrees |
-| 70029 | damage | 2135 | 6540 | 6531 to 8838 | 1 | disagrees |
-| 70029 | defense | 571 | 1341 | 961 to 1345 | 1 | disagrees |
-| 70030 | defense | 585 | 1244 | 904 to 1248 | 2 | disagrees |
-| 70031 | defense | 760 | 1473 | 1060 to 1500 | 2 | disagrees |
-| 70034 | damage | 1113 | 1099 | 1096 to 1426 | 4 | fits |
-| 70034 | defense | 484 | 367 | 295 to 371 | 2 | disagrees |
+| 70015 | defense | 631 | 647 | 507 to 663 | 1 | fits |
+| 70017 | attack_delay | 3092 | 4920 | 4860 to 4980 | 3 | disagrees |
+| 70017 | defense | 816 | 865 | 715 to 898 | 4 | fits |
+| 70018 | damage | 5939 | 2357 | 2348 to 3180 | 1 | disagrees |
+| 70018 | defense | 1140 | 750 | 0 to 1500 | 1 | fits |
+| 70019 | damage | 2679 | 3264 | 3257 to 4409 | 1 | disagrees |
+| 70019 | defense | 754 | 804 | 620 to 821 | 1 | fits |
+| 70020 | attack_delay | 2644 | 2855 | 2700 to 3010 | 2 | disagrees |
+| 70021 | attack_delay | 2690 | 2475 | 2475 to 2475 | 1 | disagrees |
+| 70023 | damage | 6781 | 15635 | 10387 to 21059 | 1 | disagrees |
+| 70023 | defense | 1199 | 1495 | 1457 to 1500 | 1 | disagrees |
+| 70029 | damage | 4460 | 6540 | 6531 to 8838 | 1 | disagrees |
+| 70029 | defense | 919 | 1341 | 961 to 1345 | 1 | disagrees |
+| 70030 | defense | 1001 | 1244 | 904 to 1248 | 2 | fits |
+| 70031 | defense | 965 | 1473 | 1060 to 1500 | 2 | disagrees |
+| 70034 | attack_delay | 3284 | 3120 | 3120 to 3120 | 1 | disagrees |
+| 70034 | damage | 1464 | 1099 | 1096 to 1426 | 4 | disagrees |
+| 70034 | defense | 583 | 367 | 295 to 371 | 2 | disagrees |
+| 70037 | defense | 624 | 652 | 505 to 653 | 2 | fits |
 
 ### Differs from a value with a source: not changed
 
@@ -606,54 +418,39 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 |---|---|---|---|---|---|
 | 40001 | maximum_gold_drop_level | 56 | 56 to 56 | 0 | 48 |
 | 40002 | poison_resistance | 2 | 0 to 400 | 112 | 2 |
-| 40026 | attack_delay | 2570 | 2490 to 2650 | 1240 | 2 |
 | 40026 | poison_resistance | 9 | 0 to 400 | 159 | 2 |
-| 40053 | attack_delay | 1992 | 1870 to 2270 | 1240 | 4 |
-| 40054 | attack_delay | 2591 | 2505 to 2700 | 1240 | 4 |
 | 52001 | maximum_gold_drop_level | 16 | 16 to None | 0 | 33 |
 | 52002 | maximum_gold_drop_level | 16 | 16 to None | 0 | 74 |
 | 52002 | poison_resistance | 5 | 0 to 10 | 19 | 3 |
 | 52003 | maximum_gold_drop_level | 16 | 16 to None | 0 | 25 |
 | 52003 | poison_resistance | 5 | 0 to 10 | 19 | 1 |
-| 52004 | attack_delay | 2070 | 2070 to 2070 | 1240 | 1 |
 | 52004 | maximum_gold_drop_level | 16 | 16 to None | 0 | 19 |
-| 52006 | attack_delay | 2172 | 2110 to 2240 | 1240 | 4 |
 | 52006 | maximum_gold_drop_level | 17 | 17 to None | 0 | 36 |
-| 52008 | attack_delay | 2195 | 2170 to 2220 | 1240 | 2 |
 | 52008 | maximum_gold_drop_level | 17 | 17 to None | 0 | 13 |
 | 52009 | maximum_gold_drop_level | 20 | 20 to None | 0 | 22 |
-| 52010 | attack_delay | 3020 | 2120 to 4210 | 1240 | 4 |
-| 52010 | experience | 160 | 160 to 160 | 97 | 1 |
 | 52010 | maximum_gold_drop_level | 20 | 20 to None | 0 | 2 |
 | 52015 | maximum_gold_drop_level | 24 | 24 to 47 | 0 | 8 |
 | 52021 | maximum_gold_drop_level | 16 | 16 to None | 0 | 6 |
 | 52022 | maximum_gold_drop_level | 19 | 19 to None | 0 | 21 |
 | 52023 | maximum_gold_drop_level | 19 | 19 to None | 0 | 13 |
-| 60008 | attack_delay | 2945 | 2930 to 2960 | 1240 | 2 |
 | 62002 | experience | 6 | 6 to 6 | 69 | 1 |
 | 62006 | poison_resistance | 200 | 0 to 400 | 271 | 1 |
 | 70001 | poison_resistance | 25 | 0 to 400 | 279 | 2 |
 | 70002 | maximum_gold_drop_level | 82 | 82 to None | 0 | 17 |
-| 70003 | defense | 745 | 575 to 757 | 410 | 1 |
 | 70003 | maximum_gold_drop_level | 82 | 82 to None | 0 | 1 |
 | 70003 | money | 1460 | 1460 to 2098 | 1779 | 1 |
 | 70003 | poison_resistance | 306 | 116 to 400 | 244 | 24 |
 | 70004 | poison_resistance | 12 | 0 to 400 | 275 | 1 |
 | 70005 | poison_resistance | 2 | 0 to 400 | 267 | 1 |
-| 70006 | attack_delay | 4310 | 4310 to 4310 | 1240 | 1 |
 | 70006 | poison_resistance | 9 | 0 to 400 | 248 | 1 |
 | 70008 | poison_resistance | 159 | 108 to 400 | 283 | 1 |
-| 70011 | attack_delay | 2595 | 2595 to 2595 | 1240 | 1 |
 | 70012 | poison_resistance | 16 | 0 to 400 | 260 | 1 |
 | 70013 | poison_resistance | 9 | 0 to 400 | 279 | 1 |
 | 70014 | poison_resistance | 2 | 0 to 400 | 248 | 1 |
 | 70015 | poison_resistance | 12 | 0 to 400 | 252 | 1 |
-| 70017 | attack_delay | 4920 | 4860 to 4980 | 1240 | 3 |
 | 70017 | poison_resistance | 25 | 0 to 400 | 264 | 4 |
 | 70018 | poison_resistance | 200 | 0 to 400 | 306 | 1 |
 | 70019 | poison_resistance | 9 | 0 to 400 | 267 | 1 |
-| 70020 | attack_delay | 2855 | 2700 to 3010 | 1240 | 2 |
-| 70021 | attack_delay | 2475 | 2475 to 2475 | 1240 | 1 |
 | 70021 | damage | 4996 | 3331 to 5416 | 4374 | 2 |
 | 70021 | defense | 1116 | 866 to 1140 | 834 | 2 |
 | 70021 | poison_resistance | 7 | 0 to 400 | 271 | 2 |
@@ -661,9 +458,7 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 | 70029 | poison_resistance | 0 | 0 to 400 | 310 | 1 |
 | 70030 | poison_resistance | 0 | 0 to 400 | 330 | 2 |
 | 70031 | poison_resistance | 7 | 0 to 400 | 333 | 2 |
-| 70034 | attack_delay | 3120 | 3120 to 3120 | 1240 | 1 |
 | 70034 | poison_resistance | 9 | 0 to 400 | 248 | 2 |
-| 70037 | defense | 652 | 505 to 653 | 542 | 2 |
 | 70037 | poison_resistance | 0 | 0 to 400 | 287 | 2 |
 
 ## Refused and open

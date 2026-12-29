@@ -2,6 +2,7 @@
 
 use super::*;
 
+/// The speed of every racer's own mount, cm per second.
 const SPEED: f32 = 1000.0;
 const LIMIT: Duration = Duration::from_secs(30 * 60);
 
@@ -20,7 +21,7 @@ fn finish() -> TriggerBox {
 /// Racers 1 to `racers` stand at x = 0; the shortest time to the finish is 9.9 seconds.
 fn race(racers: i64) -> (Race, Instant) {
     let started = Instant::now();
-    let course = RaceCourse::new(finish(), SPEED, LIMIT).unwrap();
+    let course = RaceCourse::new(finish(), LIMIT).unwrap();
     let line = (1..=racers).map(|id| (CharacterId(id), at(0.0)));
     (Race::new(course, line, started), started)
 }
@@ -35,6 +36,7 @@ fn step(from: f32, to: f32, began: Instant, ended: Instant) -> RaceStep {
         to: at(to),
         began,
         ended,
+        speed_cm_per_s: Some(SPEED),
     }
 }
 
@@ -71,13 +73,44 @@ fn a_step_through_the_box_touches_it_on_its_way() {
 }
 
 #[test]
-fn a_course_needs_a_box_and_a_speed() {
-    for speed in [0.0, -1.0, f32::NAN, f32::INFINITY] {
-        assert_eq!(RaceCourse::new(finish(), speed, LIMIT), None);
-    }
+fn a_course_needs_a_box() {
+    assert!(RaceCourse::new(finish(), LIMIT).is_some());
     let mut inside_out = finish();
     inside_out.half_extent.x = -1.0;
-    assert_eq!(RaceCourse::new(inside_out, SPEED, LIMIT), None);
+    assert_eq!(RaceCourse::new(inside_out, LIMIT), None);
+    let mut nowhere = finish();
+    nowhere.center.x = f32::NAN;
+    assert_eq!(RaceCourse::new(nowhere, LIMIT), None);
+}
+
+/// The race gives no mount (RE g1-mr): a rider is judged at the fastest its own mount ran in the race; one whose
+/// speed the server does not know is not judged, as the movement check does not judge it either.
+#[test]
+fn each_rider_is_judged_at_its_own_mount() {
+    let (mut race, started) = race(2);
+    let began = started + millis(9_800);
+    let fast = RaceStep {
+        speed_cm_per_s: Some(2_000.0),
+        ..step(9_900.0, 9_950.0, began, began + millis(100))
+    };
+    assert_eq!(
+        race.step(CharacterId(1), &fast),
+        RaceProgress::Finished(millis(9_800)),
+        "4.95 s at 20 m/s"
+    );
+    let unknown = RaceStep {
+        speed_cm_per_s: None,
+        ..step(
+            9_900.0,
+            9_950.0,
+            started + millis(1_000),
+            started + millis(1_100),
+        )
+    };
+    assert_eq!(
+        race.step(CharacterId(2), &unknown),
+        RaceProgress::Finished(millis(1_000))
+    );
 }
 
 #[test]

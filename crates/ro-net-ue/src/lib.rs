@@ -31,6 +31,7 @@ pub mod bunch;
 mod channel;
 pub mod conn;
 pub mod export;
+pub mod fault;
 pub mod handshake;
 pub mod netguid;
 mod nmt;
@@ -53,6 +54,9 @@ pub use conn::{
 };
 
 pub use export::{ConnectionPackageMap, ExportError, PackageMapContext};
+pub use fault::{
+    BAD_PACKET_COOLOFF, BAD_PACKET_PERIOD, BAD_PACKETS_PER_PERIOD, BAD_PERIOD_TOLERANCE,
+};
 pub use handshake::{HandshakeOutcome, InitialSequences, StatelessHandshake, initial_sequences};
 pub use netguid::{NetGuid, NetGuidCache};
 pub use nmt::{NmtError, decode_nmt, encode_nmt};

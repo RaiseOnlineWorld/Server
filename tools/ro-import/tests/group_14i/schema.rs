@@ -192,8 +192,9 @@ async fn every_table_and_column_is_as_its_mapping_says_with_its_rise_name() {
     }
     // vacuum guard: 3 + 5 + 4 + 18 + 4 + 4 + 38 + 3 + 8 + 36 + 5 + 27 + 7 + 9 + 5 + 10 + 13 + 8 + 11
     // + 8 + 8 + 18 + 6 + 4 + 14 (map_fishing_area: 15, and 3 since K264; gathering_item_group: 12, and
-    // verified_on of content 0290 since K239, commit c2af08cf0)
-    assert_eq!(columns, 276);
+    // verified_on of content 0290 since K239, commit c2af08cf0; map_gathering_point: 8, and package_path of
+    // content 0903, P9-460)
+    assert_eq!(columns, 277);
 }
 
 async fn constraints(pool: &PgPool, table: &str) -> Vec<String> {
@@ -300,7 +301,7 @@ async fn keys_and_indexes_are_as_the_table_documents_say() {
             "gathering_item_group_pkey PRIMARY KEY (gathering_item_group_id)".to_owned(),
         ]),
         ("content.map_gathering_point", vec![
-            "map_gathering_point_pkey PRIMARY KEY (level_path, actor_name)".to_owned(),
+            "map_gathering_point_pkey PRIMARY KEY (level_path, actor_name, package_path)".to_owned(),
         ]),
         ("content.map_gathering_spawner", vec![
             "map_gathering_spawner_pkey PRIMARY KEY (level_path, actor_name)".to_owned(),

@@ -195,9 +195,7 @@ impl Instance {
         let ids: Vec<PlayerId> = self
             .players
             .iter()
-            .filter(|(_, placed)| {
-                placed.rewards.has_work(now) || placed.player.rewards.has_claimed()
-            })
+            .filter(|(_, placed)| placed.rewards.has_work(now))
             .map(|(id, _)| id)
             .collect();
         for id in ids {
@@ -271,9 +269,6 @@ impl Instance {
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };
-        if placed.player.rewards.take_claimed() {
-            placed.rewards.ask_now();
-        }
         placed.rewards.take_answer(now);
         let rewards = &mut placed.rewards;
         if !rewards.ask || rewards.answer.is_some() || !is_due(rewards.ask_at, now) {

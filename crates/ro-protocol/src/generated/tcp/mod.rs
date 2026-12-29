@@ -597,6 +597,15 @@ impl TcpMessage {
             Self::PartyMemberRemoveSkill(_) => {
                 Some(crate::constants::TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL)
             }
+            Self::PartyMemberEquipDuration(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PARTY_MEMBER_EQUIP_DURATION)
+            }
+            Self::PartyMemberWeaponDurations(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_PARTY_MEMBER_WEAPON_DURATIONS)
+            }
+            Self::CharacterHelperSetTarget(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_CHARACTER_HELPER_SET_TARGET)
+            }
             Self::ActorStateDelta(_) => Some(crate::constants::TCP_FRAME_TYPE_ACTOR_STATE_DELTA),
             Self::StealthSkillNotice(_) => {
                 Some(crate::constants::TCP_FRAME_TYPE_STEALTH_SKILL_NOTICE)
@@ -632,6 +641,9 @@ impl TcpMessage {
             }
             Self::MagicType3StunActor(_) => {
                 Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_ACTOR)
+            }
+            Self::MagicType3StunTimeDamageActor(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_TIME_DAMAGE_ACTOR)
             }
             Self::AiPlayMontage(_) => Some(crate::constants::TCP_FRAME_TYPE_AI_PLAY_MONTAGE),
             Self::PartyMembershipSet(_) => {
@@ -684,6 +696,9 @@ impl TcpMessage {
             Self::SquadGameSignal(_) => Some(crate::constants::TCP_FRAME_TYPE_SQUAD_GAME_SIGNAL),
             Self::LoginSubTunnel(_) => Some(crate::constants::TCP_FRAME_TYPE_LOGIN_SUB_TUNNEL),
             Self::Pong(_) => Some(crate::constants::TCP_FRAME_TYPE_PONG),
+            Self::MagicTriggerUpdateBase(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_BASE)
+            }
             Self::MagicTriggerUpdateCharge(_) => {
                 Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_CHARGE)
             }

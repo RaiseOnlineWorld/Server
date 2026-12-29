@@ -724,62 +724,84 @@ status = "verified"
 [[struct.fields]]
 name = "ScenarioId"
 type = "i32"
-meaning = ""
+meaning = "the scenario of the running race"
+value_source = "server: the race (content.collection_race_scenario.scenario_id)"
 
 [[struct.fields]]
 name = "EventStartUnixTimeUTC"
 type = "i32"
-meaning = ""
+meaning = "when the race began"
+unit = "s (Unix time, UTC)"
+value_source = "server: the start of the race run"
+note = "RE: the name UnixTimeUTC"
 
 [[struct.fields]]
 name = "EventExpireUnixTimeUTC"
 type = "i32"
-meaning = ""
+meaning = "when the race ends"
+unit = "s (Unix time, UTC)"
+value_source = "server: the end of the race run"
 
 [[struct.fields]]
 name = "bAccepted"
 type = "bool"
-meaning = ""
+meaning = "1 = the player accepted the race and its counters run"
+value_source = "server: the player of the race"
 
 [[struct.fields]]
 name = "CompletedCount"
 type = "i32"
-meaning = ""
+meaning = "how often the player completed the race"
+unit = "completions"
+range = "0..=PerUserLimit"
+value_source = "server: the player of the race"
 
 [[struct.fields]]
 name = "EventCompletedTotal"
 type = "i32"
-meaning = ""
+meaning = "the completions of the race in all"
+unit = "completions"
+range = "0..=MaxCompletions"
+value_source = "server: the race"
 
 [[struct.fields]]
 name = "AcceptUnixTimeUTC"
 type = "i32"
-meaning = ""
+meaning = "when the player accepted; 0 = not accepted"
+unit = "s (Unix time, UTC)"
+value_source = "server: the player of the race"
 
 [[struct.fields]]
 name = "KillId"
 type = "i32"
-meaning = ""
+meaning = "the rule the kill counters are shown for: the first kill rule of the scenario; 0 = none"
+value_source = "server: the scenario"
+status = "guessed"
+note = "the name only; the counters carry their own rule number"
 
 [[struct.fields]]
 name = "KillCounters"
 type = "array:struct:CollectionRacePlusKillCounter"
-meaning = ""
+meaning = "the player's kills, one counter per monster of each kill rule"
+value_source = "server: the player of the race"
 
 [[struct.fields]]
 name = "GatherCounters"
 type = "array:struct:CollectionRacePlusGatherCounter"
-meaning = ""
+meaning = "the player's gatherings, one counter per object of each gather rule"
+value_source = "server: the player of the race"
 
 [[struct.fields]]
 name = "FishCounters"
 type = "array:struct:CollectionRacePlusFishCounter"
-meaning = ""
+meaning = "the player's fish, one counter per fish rule"
+value_source = "server: the player of the race"
 
 [[struct.fields]]
 name = "Scenario"
 type = "struct:CollectionRacePlusScenario"
-meaning = ""
+meaning = "the scenario the window shows: gates, rules and rewards"
+value_source = "content: collection_race_scenario and its rule tables"
 
 [[struct]]
 name = "CollectionRacePlusConsumeRule"
@@ -789,12 +811,16 @@ status = "verified"
 [[struct.fields]]
 name = "KillId"
 type = "i32"
-meaning = ""
+meaning = "the rule number of the scenario (content kill_id)"
+value_source = "content: collection_race_scenario_consume_target.kill_id"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct.fields]]
 name = "Targets"
 type = "array:struct:CollectionRacePlusConsumeTarget"
-meaning = ""
+meaning = "the targets of the rule"
+value_source = "content: collection_race_scenario_consume_target"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct]]
 name = "CollectionRacePlusConsumeTarget"
@@ -804,47 +830,73 @@ status = "verified"
 [[struct.fields]]
 name = "Num"
 type = "i32"
-meaning = ""
+meaning = "the item to use up"
+value_source = "content: collection_race_scenario_consume_target.item_id"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct.fields]]
 name = "Solo"
 type = "i32"
-meaning = ""
+meaning = "the pieces needed alone"
+unit = "pieces"
+range = ">= 0"
+value_source = "content: collection_race_scenario_consume_target"
 
 [[struct.fields]]
 name = "Party2"
 type = "i32"
-meaning = ""
+meaning = "the pieces needed in a party of 2"
+unit = "pieces"
+range = ">= 0"
+value_source = "content: collection_race_scenario_consume_target"
 
 [[struct.fields]]
 name = "Party3"
 type = "i32"
-meaning = ""
+meaning = "the pieces needed in a party of 3"
+unit = "pieces"
+range = ">= 0"
+value_source = "content: collection_race_scenario_consume_target"
 
 [[struct.fields]]
 name = "Party4"
 type = "i32"
-meaning = ""
+meaning = "the pieces needed in a party of 4"
+unit = "pieces"
+range = ">= 0"
+value_source = "content: collection_race_scenario_consume_target"
 
 [[struct.fields]]
 name = "Party5"
 type = "i32"
-meaning = ""
+meaning = "the pieces needed in a party of 5"
+unit = "pieces"
+range = ">= 0"
+value_source = "content: collection_race_scenario_consume_target"
 
 [[struct.fields]]
 name = "Party6"
 type = "i32"
-meaning = ""
+meaning = "the pieces needed in a party of 6"
+unit = "pieces"
+range = ">= 0"
+value_source = "content: collection_race_scenario_consume_target"
 
 [[struct.fields]]
 name = "Party7"
 type = "i32"
-meaning = ""
+meaning = "the pieces needed in a party of 7"
+unit = "pieces"
+range = ">= 0"
+value_source = "content: collection_race_scenario_consume_target"
 
 [[struct.fields]]
 name = "Party8"
 type = "i32"
-meaning = ""
+meaning = "the pieces needed in a party of 8"
+unit = "pieces"
+range = ">= 0"
+value_source = "content: collection_race_scenario_consume_target"
 
 [[struct]]
 name = "CollectionRacePlusFishCounter"
@@ -854,17 +906,24 @@ status = "verified"
 [[struct.fields]]
 name = "KillId"
 type = "i32"
-meaning = ""
+meaning = "the rule number of the scenario (content kill_id)"
+value_source = "content: collection_race_scenario_fish_rule.kill_id"
 
 [[struct.fields]]
 name = "CatchCount"
 type = "i32"
-meaning = ""
+meaning = "the fish the player caught"
+unit = "fish"
+range = ">= 0"
+value_source = "server: the player of the race"
 
 [[struct.fields]]
 name = "EscapeCount"
 type = "i32"
-meaning = ""
+meaning = "the fish that got away from the player"
+unit = "fish"
+range = ">= 0"
+value_source = "server: the player of the race"
 
 [[struct]]
 name = "CollectionRacePlusFishRule"
@@ -874,17 +933,25 @@ status = "verified"
 [[struct.fields]]
 name = "KillId"
 type = "i32"
-meaning = ""
+meaning = "the rule number of the scenario (content kill_id)"
+value_source = "content: collection_race_scenario_fish_rule.kill_id"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct.fields]]
 name = "CatchCount"
 type = "i32"
-meaning = ""
+meaning = "the fish to catch"
+unit = "fish"
+range = ">= 0"
+value_source = "content: collection_race_scenario_fish_rule.catch_count"
 
 [[struct.fields]]
 name = "EscapeCount"
 type = "i32"
-meaning = ""
+meaning = "the fish that must get away"
+unit = "fish"
+range = ">= 0"
+value_source = "content: collection_race_scenario_fish_rule.escape_count"
 
 [[struct]]
 name = "CollectionRacePlusGatherCounter"
@@ -894,17 +961,22 @@ status = "verified"
 [[struct.fields]]
 name = "KillId"
 type = "i32"
-meaning = ""
+meaning = "the rule number of the scenario (content kill_id)"
+value_source = "content: collection_race_scenario_gather_target.kill_id"
 
 [[struct.fields]]
 name = "ObjectId"
 type = "i32"
-meaning = ""
+meaning = "the gathering object"
+value_source = "content: gathering_object.gathering_object_id"
 
 [[struct.fields]]
 name = "Count"
 type = "i32"
-meaning = ""
+meaning = "the player's gatherings from it"
+unit = "gatherings"
+range = ">= 0"
+value_source = "server: the player of the race"
 
 [[struct]]
 name = "CollectionRacePlusGatherRule"
@@ -914,12 +986,16 @@ status = "verified"
 [[struct.fields]]
 name = "KillId"
 type = "i32"
-meaning = ""
+meaning = "the rule number of the scenario (content kill_id)"
+value_source = "content: collection_race_scenario_gather_target.kill_id"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct.fields]]
 name = "Targets"
 type = "array:struct:CollectionRacePlusGatherTarget"
-meaning = ""
+meaning = "the targets of the rule"
+value_source = "content: collection_race_scenario_gather_target"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct]]
 name = "CollectionRacePlusGatherTarget"
@@ -929,12 +1005,17 @@ status = "verified"
 [[struct.fields]]
 name = "ObjectId"
 type = "i32"
-meaning = ""
+meaning = "the gathering object"
+value_source = "content: collection_race_scenario_gather_target.gathering_object_id"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct.fields]]
 name = "Count"
 type = "i32"
-meaning = ""
+meaning = "the gatherings needed"
+unit = "gatherings"
+range = ">= 1"
+value_source = "content: collection_race_scenario_gather_target.required_count"
 
 [[struct]]
 name = "CollectionRacePlusKillCounter"
@@ -944,52 +1025,114 @@ status = "verified"
 [[struct.fields]]
 name = "KillId"
 type = "i32"
-meaning = ""
+meaning = "the rule number of the scenario (content kill_id)"
+value_source = "content: collection_race_scenario_kill_target.kill_id"
 
 [[struct.fields]]
 name = "Ssid"
 type = "i32"
-meaning = ""
+meaning = "the monster"
+value_source = "content: npc_template.npc_id"
 
 [[struct.fields]]
 name = "Solo"
 type = "i32"
-meaning = ""
+meaning = "the kills made alone"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the player's kills of that monster by party size"
 
 [[struct.fields]]
 name = "Party2"
 type = "i32"
-meaning = ""
+meaning = "the kills made in a party of 2"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the player's kills of that monster by party size"
 
 [[struct.fields]]
 name = "Party3"
 type = "i32"
-meaning = ""
+meaning = "the kills made in a party of 3"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the player's kills of that monster by party size"
 
 [[struct.fields]]
 name = "Party4"
 type = "i32"
-meaning = ""
+meaning = "the kills made in a party of 4"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the player's kills of that monster by party size"
 
 [[struct.fields]]
 name = "Party5"
 type = "i32"
-meaning = ""
+meaning = "the kills made in a party of 5"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the player's kills of that monster by party size"
 
 [[struct.fields]]
 name = "Party6"
 type = "i32"
-meaning = ""
+meaning = "the kills made in a party of 6"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the player's kills of that monster by party size"
 
 [[struct.fields]]
 name = "Party7"
 type = "i32"
-meaning = ""
+meaning = "the kills made in a party of 7"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the player's kills of that monster by party size"
 
 [[struct.fields]]
 name = "Party8"
 type = "i32"
-meaning = ""
+meaning = "the kills made in a party of 8"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the player's kills of that monster by party size"
+
+[[struct]]
+name = "CollectionRacePlusKillProgress"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame_1701.h: struct //Script/RiseOnline/CollectionRacePlusKillProgress (4 members, 0x10); the element of ModularPlayerCharacter_C.SendClinetCollectionRacePlusPartyCountChange.KillProgress (docs/phase-9/re-reb2-collectionrace-luckystatus.md row 14)"
+status = "verified"
+
+[[struct.fields]]
+name = "Ssid"
+type = "i32"
+meaning = "the monster of the kill target, as KillTarget.Ssid"
+value_source = "content: collection_race_scenario_kill_target.npc_id"
+note = "RE row 14 calls it the id of the entry; the kill target's Ssid is the monster (KillCounter.Ssid, re-p7 Q4)"
+
+[[struct.fields]]
+name = "RequiredKills"
+type = "i32"
+meaning = "the kills the player's party size needs now"
+unit = "kills"
+range = ">= 0"
+value_source = "content: the needed count of the target for the party size"
+
+[[struct.fields]]
+name = "CurrentKills"
+type = "i32"
+meaning = "the player's kills of the monster at that party size"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the player's counter of the party size"
+
+[[struct.fields]]
+name = "BowlOnly"
+type = "bool"
+meaning = "1 = only kills inside the bowl count"
+value_source = "content: collection_race_scenario_kill_target.is_bowl_only"
+status = "guessed"
+note = "the name; what the bowl is is not traced"
 
 [[struct]]
 name = "CollectionRacePlusKillRule"
@@ -999,12 +1142,16 @@ status = "verified"
 [[struct.fields]]
 name = "KillId"
 type = "i32"
-meaning = ""
+meaning = "the rule number of the scenario (content kill_id)"
+value_source = "content: collection_race_scenario_kill_target.kill_id"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct.fields]]
 name = "Targets"
 type = "array:struct:CollectionRacePlusKillTarget"
-meaning = ""
+meaning = "the targets of the rule"
+value_source = "content: collection_race_scenario_kill_target"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct]]
 name = "CollectionRacePlusKillTarget"
@@ -1014,52 +1161,81 @@ status = "verified"
 [[struct.fields]]
 name = "BowlOnly"
 type = "bool"
-meaning = ""
+meaning = "1 = only kills inside the bowl count"
+value_source = "content: collection_race_scenario_kill_target.is_bowl_only"
+status = "guessed"
+note = "the name; what the bowl is is not traced"
 
 [[struct.fields]]
 name = "Ssid"
 type = "i32"
-meaning = ""
+meaning = "the monster"
+value_source = "content: collection_race_scenario_kill_target.npc_id"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct.fields]]
 name = "Solo"
 type = "i32"
-meaning = ""
+meaning = "the kills needed alone"
+unit = "kills"
+range = ">= 0"
+value_source = "content: collection_race_scenario_kill_target"
 
 [[struct.fields]]
 name = "Party2"
 type = "i32"
-meaning = ""
+meaning = "the kills needed in a party of 2"
+unit = "kills"
+range = ">= 0"
+value_source = "content: collection_race_scenario_kill_target"
 
 [[struct.fields]]
 name = "Party3"
 type = "i32"
-meaning = ""
+meaning = "the kills needed in a party of 3"
+unit = "kills"
+range = ">= 0"
+value_source = "content: collection_race_scenario_kill_target"
 
 [[struct.fields]]
 name = "Party4"
 type = "i32"
-meaning = ""
+meaning = "the kills needed in a party of 4"
+unit = "kills"
+range = ">= 0"
+value_source = "content: collection_race_scenario_kill_target"
 
 [[struct.fields]]
 name = "Party5"
 type = "i32"
-meaning = ""
+meaning = "the kills needed in a party of 5"
+unit = "kills"
+range = ">= 0"
+value_source = "content: collection_race_scenario_kill_target"
 
 [[struct.fields]]
 name = "Party6"
 type = "i32"
-meaning = ""
+meaning = "the kills needed in a party of 6"
+unit = "kills"
+range = ">= 0"
+value_source = "content: collection_race_scenario_kill_target"
 
 [[struct.fields]]
 name = "Party7"
 type = "i32"
-meaning = ""
+meaning = "the kills needed in a party of 7"
+unit = "kills"
+range = ">= 0"
+value_source = "content: collection_race_scenario_kill_target"
 
 [[struct.fields]]
 name = "Party8"
 type = "i32"
-meaning = ""
+meaning = "the kills needed in a party of 8"
+unit = "kills"
+range = ">= 0"
+value_source = "content: collection_race_scenario_kill_target"
 
 [[struct]]
 name = "CollectionRacePlusReqProfession"
@@ -1069,17 +1245,22 @@ status = "verified"
 [[struct.fields]]
 name = "Profession"
 type = "i32"
-meaning = ""
+meaning = "the profession a participant needs: the craft type"
+unit = "enum"
+value_source = "content: collection_race_scenario_profession.crafting_type"
+note = "K391 (1): the craft type (CraftSytemType)"
 
 [[struct.fields]]
 name = "MinLevel"
 type = "i32"
-meaning = ""
+meaning = "the lowest level of the profession"
+value_source = "content: collection_race_scenario_profession.minimum_level"
 
 [[struct.fields]]
 name = "MaxLevel"
 type = "i32"
-meaning = ""
+meaning = "the highest level of the profession"
+value_source = "content: collection_race_scenario_profession.maximum_level"
 
 [[struct]]
 name = "CollectionRacePlusReward"
@@ -1091,22 +1272,31 @@ name = "CollectionRacePlusRewardType"
 client_name = "Type"
 type = "enum:ECollectionRacePlusRewardType"
 bits = 2
-meaning = ""
+meaning = "0 = an item by its own chance, 1 = one drawn from a pool"
+unit = "enum"
+value_source = "content: collection_race_scenario_reward.reward_type"
 
 [[struct.fields]]
 name = "Rate"
 type = "i32"
-meaning = ""
+meaning = "the chance of the line out of 10 000"
+unit = "basis points"
+range = "1..=10000"
+value_source = "content: collection_race_scenario_reward.rate_basis_points"
+status = "guessed"
+note = "K391 (1): out of 10 000"
 
 [[struct.fields]]
 name = "Item"
 type = "struct:CollectionRacePlusRewardItem"
-meaning = ""
+meaning = "the item of an item line"
+value_source = "content: collection_race_scenario_reward"
 
 [[struct.fields]]
 name = "Items"
 type = "array:struct:CollectionRacePlusRewardItem"
-meaning = ""
+meaning = "the items of a pool line; empty for an item line"
+value_source = "content: collection_race_scenario_reward (one pool)"
 
 [[struct]]
 name = "CollectionRacePlusRewardItem"
@@ -1116,35 +1306,53 @@ status = "verified"
 [[struct.fields]]
 name = "Rate"
 type = "i32"
-meaning = ""
+meaning = "the chance of the item when the reward is drawn"
+value_source = "server: the reward rule of the scenario"
+status = "guessed"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4: the name; its scale is not read"
 
 [[struct.fields]]
 name = "Num"
 type = "i32"
-meaning = ""
+meaning = "the item number"
+value_source = "content: item.item_id"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4"
 
 [[struct.fields]]
 name = "Count"
 type = "i32"
-meaning = ""
+meaning = "the pieces of the item"
+unit = "pieces"
+range = ">= 1"
+value_source = "server: the reward rule of the scenario"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4"
 
 [[struct.fields]]
 name = "Duration"
 type = "i32"
-meaning = ""
+meaning = "the rental time of the item; 0 = for good"
+unit = "hours"
+value_source = "server: the reward rule of the scenario"
+status = "guessed"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4: the name; hours as the plan's duration_hours (Phase 7 P16)"
 
 [[struct.fields]]
 name = "ItemFlag"
 client_name = "Flag"
 type = "i32"
-meaning = ""
+meaning = "the item flag, as InventorySlotInfo.bFlag"
+value_source = "server: the reward rule of the scenario"
 status = "guessed"
 note = "Renamed: a reward item: Num, Count, Duration, Flag, Expiration as in InventorySlotInfo, whose bFlag is the item flag"
 
 [[struct.fields]]
 name = "Expiration"
 type = "i32"
-meaning = ""
+meaning = "when the item expires; 0 = never"
+unit = "s (Unix time)"
+value_source = "server: the reward rule of the scenario"
+status = "guessed"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4: the name; Unix seconds as the race's other times (EventExpireUnixTimeUTC)"
 
 [[struct]]
 name = "CollectionRacePlusRewardRule"
@@ -1154,12 +1362,15 @@ status = "verified"
 [[struct.fields]]
 name = "KillId"
 type = "i32"
-meaning = ""
+meaning = "the rule number of the scenario (content kill_id)"
+value_source = "content: collection_race_scenario_reward.kill_id"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct.fields]]
 name = "rewards"
 type = "array:struct:CollectionRacePlusReward"
-meaning = ""
+meaning = "the reward lines of the rule"
+value_source = "content: collection_race_scenario_reward"
 
 [[struct]]
 name = "CollectionRacePlusScenario"
@@ -1309,22 +1520,29 @@ note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md 
 [[struct.fields]]
 name = "RewardRules"
 type = "array:struct:CollectionRacePlusRewardRule"
-meaning = ""
+meaning = "the rewards of a completion, by rule"
+value_source = "content: collection_race_scenario_reward"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4; K391 (1)"
 
 [[struct.fields]]
 name = "CreatedBy"
 type = "i32"
-meaning = ""
+meaning = "who wrote the scenario"
+value_source = "content: collection_race_scenario.created_by"
+status = "guessed"
+note = "an operator or account id (table document)"
 
 [[struct.fields]]
 name = "CreatedAt"
 type = "date_time"
-meaning = ""
+meaning = "when the scenario was written"
+value_source = "content: collection_race_scenario.created_at"
 
 [[struct.fields]]
 name = "UpdatedAt"
 type = "date_time"
-meaning = ""
+meaning = "when the scenario was last changed"
+value_source = "content: collection_race_scenario.updated_at"
 
 [[struct]]
 name = "Color"
@@ -1629,242 +1847,346 @@ decision_reason = "G-P1-03: members of unknown meaning are sent empty (zero) in 
 name = "TitleTag"
 type = "enum:EExternalTitleTag"
 bits = 5
-meaning = ""
+meaning = "the title the block belongs to (EExternalTitleTag: King, Queen, Prince and the court roles to Scholar); None for an empty block"
+unit = "EExternalTitleTag"
+range = "0..=15"
+value_source = "world: the king's title World names for the player (HeldTitles.king)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "Stat_Str"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the strength stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "Stat_Dex"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the dexterity stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "Stat_Hp"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the health (HP) stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "Stat_Int"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the intelligence stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "Stat_Mp"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the magic power (MP) stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "MaxHp"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the maximum HP bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "MaxMP"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the maximum MP bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "WeightBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the carry weight bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "PhysicalAP"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical attack power bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "PhysicalDefense"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical defense bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstWarriorPhyAP"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical attack bonus against warriors the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstRoguePhyAP"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical attack bonus against rogues the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstMagePhyAP"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical attack bonus against mages the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstPriestPhyAP"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical attack bonus against priests the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstAllMonstersPhyAP"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical attack bonus against monsters the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstWarriorPhyDef"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical defense bonus against warriors the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstRoguePhyDef"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical defense bonus against rogues the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstMagePhyDef"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical defense bonus against mages the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstPriestPhyDef"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical defense bonus against priests the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "AgainstAllMonstersPhyDef"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the physical defense bonus against monsters the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "FireResistance"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the fire resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "ColdResistance"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the cold (ice) resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "LightResistance"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the lightning resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "MagicResistance"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the magic resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "DiseaseResistance"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the disease resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "PoisonResistance"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the poison resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "FireDamage"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the fire damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "IceDamage"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the ice damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "LightningDamage"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the lightning damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "PoisonDamage"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the poison damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "HealingBooster"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the healing booster bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "BattlePointBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the battle point bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "GatheringXPBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the gathering experience bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "CraftingXPBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the crafting experience bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "XpBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the monster experience bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "GoldBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the bonus on gold dropped by monsters the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "FreeAhTax"
 type = "bool"
-meaning = ""
+meaning = "whether the title frees its holder from the auction-house tax"
+unit = "bool"
+range = "0 or 1"
+value_source = "content: the title's bonus kinds (FreeAhTax)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "FreeMerchantTax"
 type = "bool"
-meaning = ""
+meaning = "whether the title frees its holder from the merchant (player shop) tax"
+unit = "bool"
+range = "0 or 1"
+value_source = "content: the title's bonus kinds (FreeMerchantTax)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "FreeAllTax"
 type = "bool"
-meaning = ""
+meaning = "whether the title frees its holder from every trade tax"
+unit = "bool"
+range = "0 or 1"
+value_source = "content: the title's bonus kinds (FreeAllTax)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "CraftingCooldownReduce"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the crafting cooldown reduction the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "CraftingCostPriceReduce"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the crafting cost price reduction the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "GatheringTurnSpeedBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the gathering turn speed bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "CraftingProcessTimeBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the crafting process time bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "DifferentGatheringReduceBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the reduction of the different-gathering penalty the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "GatheringDoubleDropRateBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the bonus on the chance of a double gathering drop the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "GatheringDoubleXPRateBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the bonus on the chance of double gathering experience the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "CraftingDoubleXPRateBonus"
 type = "struct:ExtraBonusInfo"
-meaning = ""
+meaning = "the bonus on the chance of double crafting experience the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none)"
+value_source = "content: the title's bonuses (content.king_title bonus rows)"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct]]
 name = "ExtraBonusInfo"
@@ -1877,17 +2199,29 @@ decision_reason = "G-P1-03: members of unknown meaning are sent empty (zero) in 
 name = "Tag"
 type = "enum:EExternalBonusTypes"
 bits = 6
-meaning = ""
+meaning = "the bonus kind the member carries (EExternalBonusTypes); None when the member carries no bonus"
+unit = "EExternalBonusTypes"
+range = "the values of EExternalBonusTypes"
+value_source = "content: the bonus kind"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "Value"
 type = "i32"
-meaning = ""
+meaning = "the amount of the bonus: points, or a percent when IsPercent is set"
+unit = "points or percent (IsPercent)"
+range = "i32"
+value_source = "content: the bonus value"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct.fields]]
 name = "IsPercent"
 type = "bool"
-meaning = ""
+meaning = "whether Value is a percent rather than points"
+unit = "bool"
+range = "0 or 1"
+value_source = "content: the bonus's percent flag"
+note = "docs/phase-9/re-c6-p9-132-king-title-bonuses.md and docs/phase-9/re-protocol-stubs-batch.md (the SDK struct; the client draws each member with its shared stat label); the member-to-kind mapping of the client's bonus reader 0x145742A60 (crates/ro-game/src/player/titles.rs)"
 
 [[struct]]
 name = "FindPartyInfo"
@@ -2657,6 +2991,73 @@ meaning = "content.monster_drop_slot.rune_type of the slots 1 to 12 (docs/data/t
 value_source = "content: monster_drop_slot.rune_type"
 
 [[struct]]
+name = "LeaderBoard"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame.h: struct //Script/RiseOnline/LeaderBoard (8 members, 0x30); the element of MMOPlayerState_C.Update_DM_LeaderBoard.LeaderBoard (docs/phase-7/re-events.md 7-20)"
+status = "verified"
+
+[[struct.fields]]
+name = "Kills"
+type = "i32"
+meaning = "the players it killed in the match"
+unit = "kills"
+range = ">= 0"
+value_source = "server: the death match board"
+
+[[struct.fields]]
+name = "Deaths"
+type = "i32"
+meaning = "how often it died in the match"
+unit = "deaths"
+range = ">= 0"
+value_source = "server: the death match board"
+
+[[struct.fields]]
+name = "BattlePoints"
+type = "i32"
+meaning = "the points of the match, by which the places are taken"
+unit = "points"
+range = ">= 0"
+value_source = "server: the death match board (kills times the points of a kill)"
+status = "guessed"
+note = "the name; that the board shows the match points and not the player's battle points is ours"
+
+[[struct.fields]]
+name = "RealPlayerName"
+type = "fstring"
+meaning = "the player's own name (the prepared character carries it too)"
+value_source = "character: name"
+
+[[struct.fields]]
+name = "PlayerID"
+type = "i32"
+meaning = "the player's number on the board"
+value_source = "character: id"
+status = "guessed"
+note = "the name; which id the window compares is not read (as USER_RANKING.m_socketID)"
+
+[[struct.fields]]
+name = "PlayerClass"
+type = "enum:ClassRace"
+bits = 8
+meaning = "the race and class of the character it plays: chooses the picture"
+unit = "enum"
+value_source = "character: race (of the prepared character)"
+
+[[struct.fields]]
+name = "PlayerNation"
+type = "enum:Nation"
+bits = 3
+meaning = "the player's nation"
+unit = "enum"
+value_source = "character: nation"
+
+[[struct.fields]]
+name = "ClanID"
+type = "i32"
+meaning = "the player's clan; 0 = none"
+value_source = "character: clan"
+
+[[struct]]
 name = "LinearColor"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/CoreUObject/LinearColor (4 members); array elements and byte enums from SDK-Ingame.h"
 status = "verified"
@@ -2700,27 +3101,37 @@ status = "verified"
 [[struct.fields]]
 name = "UserId"
 type = "i32"
-meaning = ""
+meaning = "the character of a player in the draw; the server sends no participant (other players' identities stay on the server)"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct.fields]]
 name = "AccountID"
 type = "i32"
-meaning = ""
+meaning = "the account of that player; never sent"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct.fields]]
 name = "UserName"
 type = "fstring"
-meaning = ""
+meaning = "the name of that player; never sent"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct.fields]]
 name = "TicketCount"
 type = "i32"
-meaning = ""
+meaning = "the tickets of that player; never sent"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct.fields]]
 name = "PlayerWalletAddress"
 type = "fstring"
-meaning = ""
+meaning = "the wallet address of that player (NFT); never sent"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 sensitive = true
 
 [[struct]]
@@ -2731,12 +3142,14 @@ status = "verified"
 [[struct.fields]]
 name = "RewardID"
 type = "i32"
-meaning = ""
+meaning = "the prize the group is, 1 = drawn first; 0 for the price of a ticket"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct.fields]]
 name = "procItemArray"
 type = "array:struct:LuckyDrawParticipateItemInfo"
-meaning = ""
+meaning = "the item lines of the group"
 
 [[struct]]
 name = "LuckyDrawParticipateItemInfo"
@@ -2746,37 +3159,49 @@ status = "verified"
 [[struct.fields]]
 name = "ItemNum"
 type = "i32"
-meaning = ""
+meaning = "the item; 900000000 (Coin) = gold"
+note = "as the clan socket's ITEM_ID and item_id (docs/phase-7/re-daily.md)"
 
 [[struct.fields]]
 name = "ItemCount"
 type = "i32"
-meaning = ""
+meaning = "pieces, or the gold"
+note = "as the clan socket's COUNT and quantity (docs/phase-7/re-daily.md)"
 
 [[struct.fields]]
 name = "ItemDuration"
 type = "i32"
-meaning = ""
+meaning = "the item's own duration (its durability), as the clan socket's DURATION"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct.fields]]
 name = "ItemExpiration"
 type = "i32"
-meaning = ""
+meaning = "when the item expires, Unix seconds; 0 = never (as the clan socket's EXP, always 0)"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct.fields]]
 name = "ItemRental"
 type = "i32"
-meaning = ""
+meaning = "the rental time of the item; 0 = not rented (as the clan socket's RENTAL, always 0)"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct.fields]]
 name = "ItemFlag"
 type = "i32"
-meaning = ""
+meaning = "the ItemFlag of the item (as the clan socket's FLAG, always 0)"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct.fields]]
 name = "IsNFTItem"
 type = "bool"
-meaning = ""
+meaning = "whether the item is an NFT item; always false"
+status = "guessed"
+note = "read from the name (17.0.1 SDK); P9-495 / K363, docs/phase-8/guessed-values.md"
 
 [[struct]]
 name = "LuckyDrawRollResult"
@@ -2786,17 +3211,19 @@ status = "verified"
 [[struct.fields]]
 name = "Status"
 type = "i32"
-meaning = ""
+meaning = "the result kind of the roll, a value of the client's LuckyDrawResultType"
+status = "guessed"
+note = "a bare int32; matrix-86 #67 (docs/phase-9/re-matrix86-g-ssc-leftovers.md Q3): the client never reads the struct, so the code set is the server's; this server sends LuckyDrawResultType::Success (guessed)"
 
 [[struct.fields]]
 name = "winnerList"
 type = "array:struct:LuckyDrawParticipantInfo"
-meaning = ""
+meaning = "the winners of the draw (character id, account id, name, tickets, wallet); sent empty here (Phase 7 Task 30a)"
 
 [[struct.fields]]
 name = "rewardList"
 type = "array:struct:LuckyDrawParticipateItemGroupInfo"
-meaning = ""
+meaning = "the reward groups of the draw; sent empty here (guessed)"
 
 [[struct]]
 name = "LuckyDrawSettings"
@@ -4495,7 +4922,9 @@ value_source = "character_punishment: is_hardware_affected"
 [[struct.fields]]
 name = "PunishmentParameters"
 type = "fstring"
-meaning = ""
+meaning = "server-side text of the punishment that the client never reads; sent empty"
+value_source = "empty: the server's own parameters column holds only the jail's mark"
+note = "RE P9-140 (docs/phase-9/re-p9-140-punishment-model.md, peer 8da7e9a88): GetPunishmentMessage (0x14554D2E0) builds the line from PunishmentType and PunishmentEndAt and only destructs this field; no Blueprint reads it (re-p9-140-verifyrank-punishment.md)"
 
 [[struct]]
 name = "QuestStatusCPP"
@@ -5853,16 +6282,16 @@ value_source = "content: the result of the upgrade"
 
 [[struct]]
 name = "USER_RANKING"
-source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/USER_RANKING (12 members); array elements and byte enums from SDK-Ingame.h"
+source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/USER_RANKING (12 members); array elements and byte enums from SDK-Ingame.h; the meanings of m_socketID, m_bEventRoom, m_bZone and m_iLoyaltyPremiumBonus from the build-17 SDK header (RE 3daca1a05, docs/phase-9/re-p9-497-user-ranking-struct.md); what the window reads: RE 7-20 (docs/phase-7/re-events.md)"
 status = "verified"
-decision = "K85"
-decision_reason = "G-P1-03: members of unknown meaning are sent empty (zero)"
 
 [[struct.fields]]
 name = "m_socketID"
 type = "i32"
-meaning = "the player's id, as MMOPartyFrame.PlayerID (guessed; the window does not read it)"
-value_source = "character: id"
+meaning = "the player's connection (socket) id, not its character id; the window does not read it"
+value_source = "session: the player's session slot (session_idx), our connection id"
+status = "guessed"
+note = "the meaning is RE 3daca1a05 (the same m_socketID sits on the live player); that the official number is the session slot (NativePlayerState.SessionIdx) is ours"
 
 [[struct.fields]]
 name = "PlayerName"
@@ -5873,12 +6302,15 @@ value_source = "character: name"
 [[struct.fields]]
 name = "m_bEventRoom"
 type = "i32"
-meaning = ""
+meaning = "the event room the player is in, an id and not a bool (RE 3daca1a05); 0 = none, the open world"
+value_source = "character: the room number of its event-room seat (the 0x31 block's RoomID), 0 outside a room"
+status = "guessed"
+note = "the window does not read it; 0 for none is the RE's reading (the 0x31 block's RoomID says none with -1)"
 
 [[struct.fields]]
 name = "m_bZone"
 type = "i32"
-meaning = "the zone of the ranking"
+meaning = "the zone id of the ranking, an id and not a bool (RE 3daca1a05)"
 value_source = "instance: zone"
 
 [[struct.fields]]
@@ -5915,7 +6347,11 @@ value_source = "instance: ranking of the zone"
 [[struct.fields]]
 name = "m_iLoyaltyPremiumBonus"
 type = "i32"
-meaning = ""
+meaning = "the premium's loyalty bonus of the line (RE 3daca1a05, the SDK name); the window does not read it"
+unit = "battle points"
+value_source = "constant: 0; the line's points (m_iLoyaltyDaily) already hold the premium's part"
+status = "guessed"
+note = "whether the official sends the premium's part of the day or its per-kill bonus is not read; the window shows m_iLoyaltyDaily only (RE 7-20)"
 
 [[struct.fields]]
 name = "m_KillCount"
@@ -5961,149 +6397,149 @@ meaning = ""
 
 [[struct]]
 name = "ZoneInfo"
-source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ZoneInfo (28 members); array elements and byte enums from SDK-Ingame.h"
+source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ZoneInfo (28 members); array elements and byte enums from SDK-Ingame.h. Meanings (K383 G9): the zone-rules row the server also sends field for field in TCP s2c 0x35/0x01 zone_info (catalog/tcp/opcodes/login.toml) and keeps in content.zone_definition; docs/phase-9/re-g9-2-reloadzoneclinet-zoneinfo.md (phase-4-item 1b4d68da8)"
 status = "verified"
 
 [[struct.fields]]
 name = "m_zoneType"
 type = "enum:ZoneAbilityType"
 bits = 4
-meaning = ""
+meaning = "the zone kind, a ZoneAbilityType value (0 Neutral, 1 PVP, 2 Spectator, 3-5 Siege1-3, 6 SiegeDisabled, 7 CaitharosArena, 8 PVPNeutralNPCs) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column zone_type)"
 
 [[struct.fields]]
 name = "m_zoneFlags"
 type = "i32"
-meaning = ""
+meaning = "the zone flag bitfield column of the zone table (unit flags) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column zone_flags)"
 
 [[struct.fields]]
 name = "m_byTariff"
 type = "u8"
-meaning = ""
+meaning = "the zone trade tax rate in percent (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column tariff)"
 
 [[struct.fields]]
 name = "m_byMinLevel"
 type = "u8"
-meaning = ""
+meaning = "the minimum character level allowed in the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column minimum_level)"
 
 [[struct.fields]]
 name = "m_byMaxLevel"
 type = "u8"
-meaning = ""
+meaning = "the maximum character level allowed in the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column maximum_level)"
 
 [[struct.fields]]
 name = "m_nZoneNumber"
 type = "i32"
-meaning = ""
+meaning = "the zone id (7000 = Dorion 1) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column zone_id)"
 
 [[struct.fields]]
 name = "m_GenaralChatID"
 type = "i32"
-meaning = ""
+meaning = "the general chat channel id of the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column general_chat_id)"
 
 [[struct.fields]]
 name = "m_TradeChatIDChatID"
 type = "i32"
-meaning = ""
+meaning = "the trade chat channel id of the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column trade_chat_id)"
 
 [[struct.fields]]
 name = "ZoneName"
 type = "fstring"
-meaning = ""
+meaning = "the display name of the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column zone_name)"
 
 [[struct.fields]]
 name = "m_LoyaltySource"
 type = "i32"
-meaning = ""
+meaning = "the national points the killer gains in this zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column loyalty_source)"
 
 [[struct.fields]]
 name = "m_LoyaltyTarget"
 type = "i32"
-meaning = ""
+meaning = "the national points change of the killed player in this zone (negative = loss) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column loyalty_target)"
 
 [[struct.fields]]
 name = "m_PvpCoinDrop"
 type = "bool"
-meaning = ""
+meaning = "whether killed players drop coins in PvP (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_pvp_coin_drop)"
 
 [[struct.fields]]
 name = "bIsAddLoyaltyMonthly"
 type = "bool"
-meaning = ""
+meaning = "whether PvP national points also count toward the monthly points (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_add_loyalty_monthly)"
 
 [[struct.fields]]
 name = "ZF_TradeOtherNation"
 type = "bool"
-meaning = ""
+meaning = "whether trading with the other nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_trade_other_nation)"
 
 [[struct.fields]]
 name = "ZF_TradeSameNation"
 type = "bool"
-meaning = ""
+meaning = "whether trading with the own nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_trade_same_nation)"
 
 [[struct.fields]]
 name = "ZF_TradePlayerMercant"
 type = "u8"
-meaning = ""
+meaning = "the player merchant stall permission mode, kept raw (only 1 seen; guessed) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column trade_player_merchant)"
 
 [[struct.fields]]
 name = "ZF_TalkOtherNation"
 type = "bool"
-meaning = ""
+meaning = "whether chat with the other nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_talk_other_nation)"
 
 [[struct.fields]]
 name = "ZF_TalkSameNation"
 type = "bool"
-meaning = ""
+meaning = "whether chat with the own nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_talk_same_nation)"
 
 [[struct.fields]]
 name = "ZF_AtackSameNation"
 type = "bool"
-meaning = ""
+meaning = "whether same-nation PvP is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_attack_same_nation)"
 
 [[struct.fields]]
 name = "ZF_AtackOtherNation"
 type = "bool"
-meaning = ""
+meaning = "whether cross-nation PvP is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_attack_other_nation)"
 
 [[struct.fields]]
 name = "ZF_WarZone"
 type = "bool"
-meaning = ""
+meaning = "whether the zone is a war zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_war_zone)"
 
 [[struct.fields]]
 name = "ZF_FriendlyNpc"
 type = "bool"
-meaning = ""
+meaning = "whether the NPCs are friendly to both nations (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_friendly_npc)"
 
 [[struct.fields]]
 name = "ZF_ClanUpdate"
 type = "bool"
-meaning = ""
+meaning = "whether clan management operations are allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_clan_update)"
 
 [[struct.fields]]
 name = "ZF_BlinkEnabled"
 type = "bool"
-meaning = ""
+meaning = "whether the spawn-protection blink after zone entry or respawn is on (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_blink_enabled)"
 
 [[struct.fields]]
 name = "ZF_PkZone"
 type = "bool"
-meaning = ""
+meaning = "whether the zone is a player-kill zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_player_kill_zone)"
 
 [[struct.fields]]
 name = "ZF_PkEventZone"
 type = "bool"
-meaning = ""
+meaning = "whether the zone is a player-kill event zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_player_kill_event_zone)"
 
 [[struct.fields]]
 name = "ZF_EventZone"
 type = "bool"
-meaning = ""
+meaning = "whether the zone is an event zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_event_zone)"
 
 [[struct.fields]]
 name = "ZF_BlockPawn"
 type = "bool"
-meaning = ""
+meaning = "whether pawns block each other (collision between players) in the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_block_pawn)"
 
 [[struct]]
 name = "ZoneNetWorkOnlineServer"
@@ -6603,3 +7039,114 @@ unit = "points"
 range = "type range"
 value_source = "that player"
 status = "guessed"
+
+[[struct]]
+name = "SpinBoardSpinGroupInfo"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame_17.h: struct //Script/RiseOnline/SpinBoardSpinGroupInfo (4 members, 0x20); the element of Client_GetSpinboardGroups.GroupDetails per the bp-dump of SocialSystemComponent_C (inner StructProperty SpinBoardSpinGroupInfo, ElementSize 32), docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md"
+status = "verified"
+
+[[struct.fields]]
+name = "GroupType"
+type = "i32"
+meaning = "the wheel's number (content.spin_board_group.group_type); the window picks its picture and the balance field by it"
+unit = "id"
+range = "1..=5 in the window"
+value_source = "content.spin_board_group.group_type"
+
+[[struct.fields]]
+name = "GroupName"
+type = "fstring"
+meaning = "the wheel's name"
+value_source = "content.spin_board_group.group_name"
+
+[[struct.fields]]
+name = "ReqPriceType"
+type = "enum:SpinBoardPriceType"
+bits = 3
+meaning = "what one spin is paid with"
+value_source = "content.spin_board_group.price_type"
+
+[[struct.fields]]
+name = "ReqPrice"
+type = "i32"
+meaning = "the price of one spin, in that currency"
+unit = "count"
+range = "i32; above 0"
+value_source = "content.spin_board_group.price"
+
+[[struct]]
+name = "EventCompleteMatchReward"
+source = "live reflection of client build 3794 = 17.0.1: struct EventCompleteMatchReward (2 members), the element of MMO_Native_Player.Client_GiveResultEventCompeteMatchReward.rewardList (docs/phase-9/re-g1-2-competematchreward-eventgift.md, correction banner); member order as the reflection lists it"
+status = "verified"
+
+[[struct.fields]]
+name = "PlayerName"
+type = "ftext_source"
+meaning = "the name of the player these rewards go to"
+value_source = "the player's name"
+status = "guessed"
+note = "an FText (live reflection); a source text (history Base) is the form the official server is recorded sending; whether it names a winner or every player is open (RE-BATCH-2026-12-27b B5)"
+
+[[struct.fields]]
+name = "rewardList"
+type = "array:struct:ExchangeRewardItemInfo"
+meaning = "the items this player gets, one entry per reward"
+value_source = "the match's reward lines"
+note = "TArray<ExchangeRewardItemInfo> (live reflection); ExchangeRewardItemInfo is 92 bytes: ItemNum, Amount, Duration, RemainingRentalTime, ExpirationTime, bFlag, RuneDetails (ItemRuinSlot), Droprate, as the catalog has it"
+
+[[struct]]
+name = "EventGift"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame_1701.h: struct //Script/RiseOnline/EventGift (6 members, 0x28); the element of MMOPlayerState_C.GiftWidget.Gift per the bp-dump (docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md); the same struct holds the win, loss and draw gifts of an event room (GearScoreBasedGift, LevelBasedGift) and the calendar rewards (Event_Calendar_RewardInfo)"
+status = "verified"
+
+[[struct.fields]]
+name = "ItemId"
+type = "i32"
+meaning = "the item given (item table id)"
+unit = "id"
+range = "i32; an item of content.item"
+value_source = "the reward line"
+
+[[struct.fields]]
+name = "ItemName"
+type = "fstring"
+meaning = "the item's name as the window shows it"
+value_source = "the item's name"
+status = "guessed"
+note = "read from the name (SDK)"
+
+[[struct.fields]]
+name = "Count"
+type = "i32"
+meaning = "the pieces given"
+unit = "count"
+range = "i32; above 0"
+value_source = "the reward line"
+
+[[struct.fields]]
+name = "Duration"
+type = "i32"
+meaning = "the item's durability (the charges of an item of kind 255), as InventorySlotInfo.Duration"
+unit = "points"
+value_source = "the reward line"
+status = "guessed"
+note = "read from the name (SDK)"
+
+[[struct.fields]]
+name = "ExpirationTime"
+type = "i32"
+meaning = "when a timed item expires (unix seconds, 0 = permanent), as InventorySlotInfo.ExpirationTime"
+unit = "s"
+value_source = "the reward line"
+status = "guessed"
+note = "read from the name (SDK)"
+
+[[struct.fields]]
+name = "bFlag"
+type = "u8"
+meaning = "the item state flag (ItemFlag), as InventorySlotInfo.bFlag"
+unit = "flags"
+range = "0..=255"
+value_source = "the reward line"
+status = "guessed"
+note = "read from the name (SDK)"

@@ -19,6 +19,18 @@ pub struct Settings {
     pub preparation_minutes: Option<i32>,
     /// Appended to `row_basis`.
     pub basis: &'static str,
+    /// What migrations after content 0321 added for a database seeded before, in their order; the seed adds them
+    /// too.
+    pub later: &'static [&'static LaterSettings],
+}
+
+/// Settings that a migration after content 0321 brought (its file holds the same text; a test compares them).
+#[derive(Debug)]
+pub struct LaterSettings {
+    /// Merged into `configuration`, a JSON object.
+    pub configuration: &'static str,
+    /// Appended to `row_basis` after [`Settings::basis`].
+    pub basis: &'static str,
 }
 
 const BASE: Settings = Settings {
@@ -28,6 +40,7 @@ const BASE: Settings = Settings {
     duration_minutes: None,
     preparation_minutes: None,
     basis: "",
+    later: &[],
 };
 
 /// Crystal Fortress War.
@@ -49,7 +62,37 @@ pub const BLOOD_VALLEY: Settings = Settings {
 pub const MOUNT_RACE: Settings = Settings {
     configuration: r#"{"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}}"#,
     basis: "settings: leave ban PN 4.2.0",
+    later: &[
+        &MOUNT_RACE_COURSE,
+        &MOUNT_RACE_RULES,
+        &MOUNT_RACE_GIFTS,
+        &MOUNT_RACE_GIFT_BOXES,
+    ],
     ..BASE
+};
+
+/// The course of the mount race (K390 (3), docs/phase-9/mount-race-plan.md), content 0911.
+pub const MOUNT_RACE_COURSE: LaterSettings = LaterSettings {
+    configuration: r#"{"finish": {"center_cm": [42962, -13044, 433], "half_extent_cm": [32, 32, 32]}}"#,
+    basis: "finish box: MountRace_EndPoint of L_MountRace, its middle from the level (docs/phase-7/client-event-assets.md), its BoxComponent extent 32 on each axis at scale 1 (RE docs/phase-9/re-g1-mr-mount-race.md); the race gives no mount, everybody rides its own (RE g1-mr, K390 (3))",
+};
+
+/// The riders and the gate of the mount race (K390 (3), official guide F 16917), content 0917.
+pub const MOUNT_RACE_RULES: LaterSettings = LaterSettings {
+    configuration: r#"{"maximum_players": 20, "gate_wait_s": 30}"#,
+    basis: "riders and gate: 20 riders per map, 30 s at the gate before it opens (official GM guide, forum.riseonlineworld.com/konular/binek-yarisi-mount-race.16917, 2023; K390 (3))",
+};
+
+/// What a check point of the mount race gives (K390 (3), RE c1cc5c485), content 0918.
+pub const MOUNT_RACE_GIFTS: LaterSettings = LaterSettings {
+    configuration: r#"{"gift_items": [660001110, 660001180, 660001130, 660001140, 660001150, 660001120, 660001190, 660001270]}"#,
+    basis: "check point gifts: the eight race skill use items, the class default GiveItems of GiftBox_C (RE c1cc5c485); the boxes themselves wait for the level export (K390 (3))",
+};
+
+/// The check points of the mount race (K390 (3), level export v11), content 0919.
+pub const MOUNT_RACE_GIFT_BOXES: LaterSettings = LaterSettings {
+    configuration: r#"{"gift_boxes": [{"center_cm": [-19758, -16918, 221], "radius_cm": 247}, {"center_cm": [-19981, -7707, 221], "radius_cm": 247}, {"center_cm": [-19132, 5012, 221], "radius_cm": 247}, {"center_cm": [-11004, 19727, 263], "radius_cm": 247}, {"center_cm": [2731, 16791, 263], "radius_cm": 247}, {"center_cm": [13307, 20893, 263], "radius_cm": 247}, {"center_cm": [19771, 14538, 240], "radius_cm": 247}, {"center_cm": [15958, -4052, 241], "radius_cm": 247}, {"center_cm": [7353, -4052, 241], "radius_cm": 247}, {"center_cm": [43389, -700, 228], "radius_cm": 247}, {"center_cm": [28661, 17451, -1923], "radius_cm": 247}, {"center_cm": [38388, 23272, -1941], "radius_cm": 247}]}"#,
+    basis: "check points: the 12 GiftBox_C of L_MountRace, their Sphere centres and radius 247.09 cm at scale 1 (observed, level export v11; whole centimetres; K390 (3))",
 };
 
 /// Inferno Temple.
@@ -79,7 +122,14 @@ pub const SEVENFOLD: Settings = Settings {
 pub const SNOWBALL_WAR: Settings = Settings {
     configuration: r#"{"level_path": "/Game/Maps/Deathmatch/MAP/L_SnowBall"}"#,
     basis: "settings: the level, because its zone has two",
+    later: &[&SNOWBALL_WAR_MODE],
     ..BASE
+};
+
+/// The Snowball War is the death match in snowball mode (PN 17.0.0, C8 sweep), content 0923.
+pub const SNOWBALL_WAR_MODE: LaterSettings = LaterSettings {
+    configuration: r#"{"snow_war": true}"#,
+    basis: "snow war: the snowball set (DMCharacterData preset 3, RE P9-129) and the snow war mode of the zone (observed: the official 0x35 of zone 18501, recording of 2026-12-25, RE P9-143)",
 };
 
 /// Abandoner's Cave.
@@ -142,5 +192,13 @@ pub const SVALAND: Settings = Settings {
 pub const CASTLE_DEFENCE_WAR: Settings = Settings {
     configuration: r#"{"hold_minutes": 30, "maximum_clans": 15, "clan_seats": 30, "maximum_players": 500, "tax_share_percent": 3}"#,
     basis: "settings: held for 30 minutes (PN 12.0.1), the first 15 clans of the ranking (PN 10.0.0), 500 players (K34), a tax share of 3 percent (K229); 30 seats per clan are guessed",
+    later: &[&CASTLE_WAR_LEVEL],
     ..BASE
+};
+
+/// The castle war's level and room (K399 (1)), content 0921: one room of its own on L_CastleDefenceWar, an event level
+/// of zone 5000, whose channels stay Narungard's.
+pub const CASTLE_WAR_LEVEL: LaterSettings = LaterSettings {
+    configuration: r#"{"level_path": "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar"}"#,
+    basis: "K399 (1): fought in a room of its own on L_CastleDefenceWar, an event level of zone 5000 (Narungard) on Narungard's endpoint, as the room events share their numbers; 5000 is the number the level's ChatArea Zone Info says, guessed until a recording (it was the provisional zone -4)",
 };

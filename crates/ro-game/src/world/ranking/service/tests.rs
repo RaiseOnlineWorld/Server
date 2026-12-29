@@ -45,6 +45,8 @@ struct Table {
     ends_at: Option<Timestamp>,
     scores: Vec<StoredScore>,
     ends: Vec<(i64, Vec<SeasonPlace>)>,
+    /// The rank rewards parked at each end (P9-480).
+    prizes: Vec<(i64, Vec<SeasonPrize>)>,
     holders: Vec<KingTitleHolder>,
     elections: Vec<StoredElection>,
     /// The living characters.
@@ -79,6 +81,7 @@ impl RankingLedger for Memory {
         &'a self,
         id: i64,
         places: &'a [SeasonPlace],
+        prizes: &'a [SeasonPrize],
         _: Timestamp,
         ends_at: Option<Timestamp>,
     ) -> RankingFuture<'a, Option<StoredSeason>> {
@@ -92,6 +95,7 @@ impl RankingLedger for Memory {
         table.open += 1;
         table.ends_at = ends_at;
         table.ends.push((id, places.to_vec()));
+        table.prizes.push((id, prizes.to_vec()));
         ready(Some(StoredSeason {
             id: table.open,
             ends_at,
@@ -330,6 +334,11 @@ struct Scene {
 }
 
 async fn scene(table: Table) -> Scene {
+    scene_with(table, |content| content).await
+}
+
+/// A scene whose content `extra` adds to.
+async fn scene_with(table: Table, extra: impl FnOnce(ContentBuilder) -> ContentBuilder) -> Scene {
     let clock = Arc::new(ManualClock::new(START * 1_000));
     let memory = Arc::new(Memory(Mutex::new(table)));
     let (tx, hall) = mpsc::channel(100);
@@ -342,15 +351,16 @@ async fn scene(table: Table) -> Scene {
         },
     ]);
     let (handle, commands) = RankingHandle::channel();
-    let content = ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
-        .king_title(KingTitleRow {
+    let content = extra(
+        ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap()).king_title(KingTitleRow {
             title: 2,
             name: "Queen".to_owned(),
             required_class: None,
             required_gender: None,
-        })
-        .build()
-        .unwrap();
+        }),
+    )
+    .build()
+    .unwrap();
     let clans = Arc::new(Clans::default());
     let deps = RankingDeps {
         clans: Arc::clone(&clans) as Arc<dyn RankedClans>,
@@ -389,6 +399,8 @@ struct Told {
     /// The character, its place above the head and its number of ranks.
     titles: Vec<(CharacterId, Option<usize>, usize)>,
     kings: Vec<Arc<KingHolders>>,
+    /// Who was told that rewards wait.
+    parked: Vec<CharacterId>,
 }
 
 fn told(queue: &mut mpsc::Receiver<InstanceInput>) -> Told {
@@ -409,6 +421,7 @@ fn told(queue: &mut mpsc::Receiver<InstanceInput>) -> Told {
                 update.titles.personal_place,
                 update.titles.ranks.len(),
             )),
+            InstanceInput::RewardParked { character } => told.parked.push(character),
             other => panic!("{other:?}"),
         }
     }
@@ -505,6 +518,61 @@ async fn the_operator_ends_a_season_once_and_every_instance_hears_it() {
             }]
         )]
     );
+}
+
+// Row P9-480.
+/// The end of a season parks the rank rewards of its places with it, and the instance of an online winner hears
+/// that they wait. A place without a row gets nothing.
+#[tokio::test]
+async fn rank_rewards_go_with_the_end_of_the_season() {
+    use ro_content::rank_reward::RankRewardRow;
+
+    let reward = RankRewardRow {
+        id: 12,
+        ranking_index: 1,
+        zone_id: super::super::prize::SEASON_REWARD_ZONE.0,
+        nation: 0,
+        player_job: 0,
+        item: crate::loot::GOLD_ITEM,
+        duration: 0,
+        count: 500,
+        rune_type: 0,
+        flag: 0,
+        expiration_time: 0,
+        drop_rate: 10_000,
+    };
+    let mut s = scene_with(
+        Table {
+            open: 3,
+            ..Table::default()
+        },
+        |content| content.rank_reward(reward),
+    )
+    .await;
+    s.reports(HERO, HALL, 50, true);
+    s.reports(RIVAL, OTHER_HALL, 40, true);
+    s.passes(TICK).await;
+    let _ = (told(&mut s.hall), told(&mut s.other));
+    let (reply, answer) = oneshot::channel();
+    s.service.take_command(Command::CloseSeason { reply }).await;
+    assert_eq!(answer.await.unwrap().unwrap(), 4);
+    let prizes = s.memory.0.lock().unwrap().prizes.clone();
+    assert_eq!(
+        prizes,
+        [(
+            3,
+            vec![SeasonPrize {
+                character: HERO,
+                lines: vec![ro_db::RewardLineRow {
+                    number: 1,
+                    content: ro_db::RewardContent::Gold(500),
+                }],
+            }]
+        )],
+        "the first place gets its row, the second none"
+    );
+    assert_eq!(told(&mut s.hall).parked, [HERO]);
+    assert!(told(&mut s.other).parked.is_empty());
 }
 
 #[tokio::test]
@@ -1023,6 +1091,8 @@ async fn the_king_writes_a_note_of_his_own() {
 /// A mute of the chat, given to `owner` without an end./// A mute of the chat, given to `owner` without an end.
 fn mute(owner: PunishmentOwner) -> PunishmentRow {
     PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner,
         kind: i16::from(u8::from(EPunishmentTypes::ChatWithoutWhisperPunishment)),

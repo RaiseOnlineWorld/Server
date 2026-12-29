@@ -1,0 +1,19 @@
+# Fixture of the ro-import tests.
+client_build = "2026-12-23"
+created_at = "2026-12-07T00:00:00Z"
+generated_by = "written by hand"
+
+[source_root]
+fixture = "snap-mini"
+
+[[file]]
+path = "live_ram_LEVEL_UP.jsonl"
+origin = "fixture"
+sha256 = "87113ff3771cf8a348ec0358f7ac2ff55ab935363c2f09ab8453963cdabb6ecf"
+rows = 3
+
+[[file]]
+path = "live_ram_SELLINGITEM.jsonl"
+origin = "fixture"
+sha256 = "4f313b5a203baaf9fb3b2e925f497d13823f207223f825f19b4918413859c517"
+rows = 4

@@ -167,7 +167,10 @@ pub(super) async fn copy_row(
     Ok(())
 }
 
-/// `pieces` of the stack `from` join the stack `into` of the same item; `from` is gone when none is left.
+/// `pieces` of the stack `from` join the stack `into` of the same item; `from` is gone when none is left. The
+/// same item is the whole stored item (P9-605): the item number, the flag, the test shop mark, the end of a timed
+/// item and the four runes. The duration and the rental time are left out: memory knows them before a save
+/// writes them.
 pub(super) async fn pour(
     tx: &mut sqlx::PgConnection,
     from: Stack,
@@ -181,7 +184,25 @@ pub(super) async fn pour(
         .ok_or(ItemRepoError::Conflict(WRONG_PIECES))?;
     let same = sqlx::query_scalar!(
         r#"SELECT count(*) AS "same!" FROM game.item_instance a
-           JOIN game.item_instance b ON b.item_id = a.item_id
+           JOIN game.item_instance b
+             ON b.item_id = a.item_id AND b.item_flag = a.item_flag
+            AND b.is_test_shop_item = a.is_test_shop_item
+            AND b.expires_at IS NOT DISTINCT FROM a.expires_at
+            AND (a.is_rune1_slot_empty, a.is_rune1_slot_open, a.rune1_type, a.rune1_value,
+                  a.rune1_limited_slot, a.rune1_flag, a.rune1_expires_at, a.is_rune2_slot_empty,
+                  a.is_rune2_slot_open, a.rune2_type, a.rune2_value, a.rune2_limited_slot,
+                  a.rune2_flag, a.rune2_expires_at, a.is_rune3_slot_empty, a.is_rune3_slot_open,
+                  a.rune3_type, a.rune3_value, a.rune3_limited_slot, a.rune3_flag,
+                  a.rune3_expires_at, a.is_rune4_slot_empty, a.is_rune4_slot_open, a.rune4_type,
+                  a.rune4_value, a.rune4_limited_slot, a.rune4_flag, a.rune4_expires_at)
+                IS NOT DISTINCT FROM
+                (b.is_rune1_slot_empty, b.is_rune1_slot_open, b.rune1_type, b.rune1_value,
+                  b.rune1_limited_slot, b.rune1_flag, b.rune1_expires_at, b.is_rune2_slot_empty,
+                  b.is_rune2_slot_open, b.rune2_type, b.rune2_value, b.rune2_limited_slot,
+                  b.rune2_flag, b.rune2_expires_at, b.is_rune3_slot_empty, b.is_rune3_slot_open,
+                  b.rune3_type, b.rune3_value, b.rune3_limited_slot, b.rune3_flag,
+                  b.rune3_expires_at, b.is_rune4_slot_empty, b.is_rune4_slot_open, b.rune4_type,
+                  b.rune4_value, b.rune4_limited_slot, b.rune4_flag, b.rune4_expires_at)
            WHERE a.item_serial = $1 AND b.item_serial = $2 AND a.amount = $3"#,
         from.serial,
         into.serial,

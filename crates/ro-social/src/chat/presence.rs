@@ -254,7 +254,7 @@ impl ChatTask {
     /// Asks the directory again for the socket's last registration, as a newer registration would
     /// (the client's registration rate is not charged). A registration of the client still
     /// waiting to be asked is left as it is: it is judged as the client's input.
-    fn recheck(&mut self, sid: Sid) {
+    pub(super) fn recheck(&mut self, sid: Sid) {
         let Some(entry) = self.sockets.get_mut(&sid) else {
             return;
         };

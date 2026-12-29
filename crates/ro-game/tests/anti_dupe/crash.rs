@@ -9,21 +9,27 @@
 //! (Phase 5).
 //!
 //! Phase 8 Task 31 (pulled forward into Task 11): after a kill the sum over every store the sim holds is
-//! the snapshot plus the economy log (`gold_and_items_in_every_store_add_up_after_a_kill`).
+//! the snapshot plus the economy log (`gold_and_items_in_every_store_add_up_after_a_kill`); since G-P8-73
+//! (P9-526) the clan's stores and the rewards that wait in `game.pending_reward` are among them.
 
 use std::collections::BTreeMap;
 
+use ro_db::clan::ClanCurrency;
 use ro_db::market::ListingKind;
-use ro_db::{CharacterItem, EconomyLogRow};
+use ro_db::{CharacterItem, EconomyLogRow, RewardContent, RewardItem, RewardLineRow};
 use ro_game::item::bag::BagRequest;
-use ro_game::social::MarketCommand;
 use ro_game::social::market::NewLines;
+use ro_game::social::{ClanCommand, MarketCommand};
 use ro_game::trade::TradeRpc;
-use ro_protocol::enums::{EBankaServer, EconomyCounterpartKind, MmoBagInvOpr, ServerEconomyReason};
+use ro_protocol::enums::{
+    EBankaServer, EGiveItemType, EGoldLossType, EconomyCounterpartKind, MmoBagInvOpr,
+    ServerEconomyReason,
+};
 use ro_util::ItemId;
 
 use super::sim::{
-    ARROW, AntiDupeSim, BAG, BLADES, Holding, POTION, SCROLL, SWORD, Start, Stores, inv,
+    ARROW, AntiDupeSim, BAG, BLADES, Holding, LEADER, MEMBER, POTION, SCROLL, SWORD, Start, Stores,
+    inv,
 };
 use super::trade::decide;
 use super::upgrades::anvil;
@@ -244,9 +250,17 @@ fn an_action_done_again_after_a_kill_counts_once() {
 
 /// The price of each line of the hired stall.
 const STALL_PRICE: i64 = 50;
+/// The player who buys from the NPC while the writes wait, and the one whose reward is delivered then: each
+/// does one thing, so that no exchange waits beside another one of its player.
+const BUYER: usize = 2;
+const REWARDED: usize = 3;
+/// The reward that waits for [`REWARDED`]: potions and gold.
+const REWARD_POTIONS: i32 = 5;
+const REWARD_GOLD: i64 = 250;
 
-/// Two players and a merchant who is not in the game, whose goods are the lines of its hired stall.
-fn store_starts() -> [Start; 3] {
+/// The clan's leader and member, a buyer, a player whose reward waits, and a merchant who is not in the
+/// game, whose goods are the lines of its hired stall.
+fn store_starts() -> [Start; 5] {
     [
         Start {
             gold: 20_000,
@@ -266,6 +280,14 @@ fn store_starts() -> [Start; 3] {
                 (2, ARROW, 100),
                 (3, SWORD, 1),
             ],
+        },
+        Start {
+            gold: 5_000,
+            items: vec![(0, POTION, 10)],
+        },
+        Start {
+            gold: 1_000,
+            items: vec![(0, ARROW, 10)],
         },
         Start {
             gold: 0,
@@ -306,9 +328,33 @@ fn bag_move(sim: &mut AntiDupeSim, opr: MmoBagInvOpr, from: u16, to: u16) {
     sim.bag(0, request);
 }
 
+/// The lines of the reward that waits for [`REWARDED`].
+fn reward_lines() -> [RewardLineRow; 2] {
+    let potions = RewardItem {
+        item: POTION,
+        count: REWARD_POTIONS,
+        duration: 0,
+        remaining_rental_time: 0,
+        expiration_time: 0,
+        flag: 0,
+    };
+    [
+        RewardLineRow {
+            number: 1,
+            content: RewardContent::Item(potions),
+        },
+        RewardLineRow {
+            number: 2,
+            content: RewardContent::Gold(REWARD_GOLD),
+        },
+    ]
+}
+
 /// Something in every store: player 0 wears a bag with its arrows in it, puts a sword and 300 gold into
 /// its bank and buys ten potions at the merchant's stall (the merchant's box holds the gold); player 1 puts
-/// ten potions up for sale.
+/// ten potions up for sale; the clan's leader puts a sword and 500 coins into the Clan Bank and donates 300
+/// gold to the clan; a reward waits for [`REWARDED`] (the server's own write; the desk is closed, so it is
+/// not delivered yet).
 fn fill_every_store(sim: &mut AntiDupeSim) {
     bag_move(sim, MmoBagInvOpr::BagItemInit, 4, 0);
     sim.step();
@@ -334,24 +380,57 @@ fn fill_every_store(sim: &mut AntiDupeSim) {
     sim.settle();
     put_up(sim, 1, 0, 10, 30);
     sim.settle();
+    sim.ask_clan(LEADER, ClanCommand::BankOpen);
+    sim.settle();
+    let sword = *sim.player(LEADER).unwrap().inventory.get(inv(3)).unwrap();
+    assert_eq!(sword.item, SWORD, "the leader's second sword");
+    let deposit = ClanCommand::BankDeposit {
+        item: Box::new(sword),
+        count: 1,
+        slot: None,
+    };
+    sim.ask_clan(LEADER, deposit);
+    sim.settle();
+    sim.ask_clan(LEADER, ClanCommand::BankCoins(500));
+    sim.settle();
+    let donation = ClanCommand::Donate {
+        currency: ClanCurrency::Gold,
+        amount: 300,
+    };
+    sim.ask_clan(LEADER, donation);
+    sim.settle();
+    sim.reward_desk_open = false;
+    sim.park_reward(REWARDED, 1, &reward_lines());
+    sim.settle();
 }
 
-/// What `rows` change in all stores together: a row between two stores (the market, a bank transfer)
-/// moves pieces or gold inside them and changes no total; the market's tax leaves them (as in
-/// `AntiDupeSim::check_market`).
+/// What `rows` change in all stores together: a row between two stores (the market, a bank transfer, the
+/// clan, a waiting reward delivered) moves pieces or gold inside them and changes no total; the market's
+/// tax leaves them (as in `AntiDupeSim::check_market`). Every reward of this sim was parked by the server's
+/// own write, which logs nothing, so a reward's row is its delivery out of `game.pending_reward`.
 fn outside(rows: &[EconomyLogRow]) -> (BTreeMap<ItemId, i64>, i64) {
     let market = i16::from(u8::from(EconomyCounterpartKind::Market));
+    let clan = i16::from(u8::from(EconomyCounterpartKind::Clan));
     let tax = i16::try_from(u16::from(ServerEconomyReason::MarketTax)).unwrap();
     let bank = [
         ServerEconomyReason::BankDeposit,
         ServerEconomyReason::BankWithdrawal,
     ]
     .map(|reason| i16::try_from(u16::from(reason)).unwrap());
+    let reward_item = i16::from(u8::from(EGiveItemType::EventReward));
+    let reward_gold = i16::from(u8::from(EGoldLossType::EventReward));
     let mut items: BTreeMap<ItemId, i64> = BTreeMap::new();
     let mut gold = 0;
     for row in rows {
         let in_market = row.counterpart_kind == Some(market) && row.reason != tax;
-        if in_market || bank.contains(&row.reason) {
+        // A founding's price has no clan yet and leaves the stores; none is founded here.
+        let in_clan = row.counterpart_kind == Some(clan) && row.counterpart_id.is_some();
+        let delivered = match (row.item_id, row.amount, row.gold_delta) {
+            (Some(_), Some(amount), _) => row.reason == reward_item && amount > 0,
+            (None, _, Some(delta)) => row.reason == reward_gold && delta > 0,
+            _ => false,
+        };
+        if in_market || in_clan || delivered || bank.contains(&row.reason) {
             continue;
         }
         if let (Some(item), Some(amount)) = (row.item_id, row.amount) {
@@ -371,16 +450,17 @@ fn plus(a: &BTreeMap<ItemId, i64>, b: &BTreeMap<ItemId, i64>) -> BTreeMap<ItemId
     sum
 }
 
-/// Phase 8 Task 31 (pulled forward into Task 11): the process is killed while writes wait (a purchase
-/// from the NPC, a bank deposit, a sale put up at the market), once before they commit and once after
-/// they committed and before anybody heard it. After the kill the sum over every store the sim holds
-/// (bags, inventories, banks with their gold, the market's listings and boxes) is the snapshot taken when
-/// nothing waited plus the rows of the economy log written since, and no serial exists twice. Clan
-/// balances, party and duel stakes and pending rewards are not in the sim yet (gap row).
+/// Phase 8 Task 31 (pulled forward into Task 11; G-P8-73, P9-526): the process is killed while writes wait
+/// (a purchase from the NPC, a bank deposit, a sale put up at the market, a deposit into the Clan Bank, the
+/// delivery of a waiting reward), once before they commit and once after they committed and before
+/// anybody heard it. After the kill the sum over every store the sim holds (bags, inventories, banks with
+/// their gold, the market's listings and boxes, the clan's Clan Bank, coins and gold, the rewards waiting in
+/// `game.pending_reward`) is the snapshot taken when nothing waited plus the rows of the economy log
+/// written since, and no serial exists twice. Party and duel stakes hold nothing (`Stores`).
 #[test]
 fn gold_and_items_in_every_store_add_up_after_a_kill() {
     for commits in [false, true] {
-        let mut sim = AntiDupeSim::with_market(&store_starts(), STALL_PRICE);
+        let mut sim = AntiDupeSim::with_market_and_clan(&store_starts(), STALL_PRICE);
         fill_every_store(&mut sim);
         let before: Stores = sim.stores();
         // Vacuum guard: each store holds something at the kill.
@@ -389,11 +469,17 @@ fn gold_and_items_in_every_store_add_up_after_a_kill() {
             ("bank", &before.bank),
             ("market", &before.market),
             ("carried", &before.carried),
+            ("clan", &before.clan),
+            ("pending", &before.pending),
         ] {
             assert!(!held.is_empty(), "{commits}: {store} is empty: {before:?}");
         }
         assert!(
-            before.gold > 0 && before.bank_gold > 0 && before.market_gold > 0,
+            before.gold > 0
+                && before.bank_gold > 0
+                && before.market_gold > 0
+                && before.clan_gold > 0
+                && before.pending_gold == REWARD_GOLD,
             "{commits}: {before:?}"
         );
         assert_eq!(before.twice(), None);
@@ -401,19 +487,46 @@ fn gold_and_items_in_every_store_add_up_after_a_kill() {
 
         sim.stub.paused = true;
         let jobs = sim.job_count();
-        sim.buy(0, &[(SWORD, 1)]);
-        assert!(sim.bank(1, (EBankaServer::InventoryToBanka, 7, 1, 1)));
-        put_up(&mut sim, 1, 3, 0, 40);
-        sim.step();
-        // The purchase and the deposit at least; the sale's payment when the market asked for it already.
+        let (deliveries, clan_payments) = (sim.deliveries_queued(), sim.clan_payments_queued());
+        sim.buy(BUYER, &[(SWORD, 1)]);
+        assert!(sim.bank(MEMBER, (EBankaServer::InventoryToBanka, 7, 1, 1)));
+        put_up(&mut sim, MEMBER, 3, 0, 40);
+        let potions = *sim.player(LEADER).unwrap().inventory.get(inv(0)).unwrap();
+        let deposit = ClanCommand::BankDeposit {
+            item: Box::new(potions),
+            count: 5,
+            slot: None,
+        };
+        sim.ask_clan(LEADER, deposit);
+        sim.reward_desk_open = true;
+        sim.tell_reward_parked(REWARDED);
+        // The instance asks the desk in one tick and plans the delivery with the answer in the next.
+        for _ in 0..10 {
+            sim.step();
+            if sim.deliveries_queued() > deliveries && sim.clan_payments_queued() > clan_payments {
+                break;
+            }
+        }
         assert!(
-            sim.job_count() >= jobs + 2,
+            sim.deliveries_queued() > deliveries,
+            "{commits}: vacuum guard: the delivery waits"
+        );
+        assert!(
+            sim.clan_payments_queued() > clan_payments,
+            "{commits}: vacuum guard: the clan's payment waits"
+        );
+        // The purchase, the deposits and the delivery at least; the sale's payment when the market asked for
+        // it already.
+        assert!(
+            sim.job_count() >= jobs + 4,
             "{commits}: vacuum guard: writes wait"
         );
         if commits {
             sim.stub.paused = false;
             sim.persist_now();
         }
+        // The next entry must not deliver what the kill took back: the desk stays closed.
+        sim.reward_desk_open = false;
         sim.restart();
         sim.settle();
 
@@ -425,6 +538,9 @@ fn gold_and_items_in_every_store_add_up_after_a_kill() {
         let (items, gold) = outside(since);
         assert_eq!(after.items(), plus(&before.items(), &items), "{commits}");
         assert_eq!(after.all_gold(), before.all_gold() + gold, "{commits}");
+        // The reward and the Clan Bank moved exactly when the writes committed.
+        assert_eq!(after.pending_gold == 0, commits, "{commits}: {after:?}");
+        assert_eq!(after.clan != before.clan, commits, "{commits}: {after:?}");
         if !commits {
             assert_eq!(after, before, "nothing of the killed writes");
         }

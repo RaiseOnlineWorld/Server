@@ -13,11 +13,11 @@ use super::status;
 use crate::event::definition::EventDefinitionRow;
 use crate::event::dungeon::{
     DungeonDifficultyRow, DungeonFeatureRow, DungeonMonster, DungeonRow, DungeonRows, DungeonTable,
-    WaveSpawner, WaveTimes,
+    WaveSpawner, WaveTimes, is_held_boss_slot,
 };
 use crate::event::reward::{CalendarRewardRow, RewardRow};
 use crate::event::schedule::EventScheduleRow;
-use crate::event::{EventRows, EventSpawnRow, EventStageRow, EventTable};
+use crate::event::{EventRows, EventSkillRow, EventSpawnRow, EventStageRow, EventTable};
 use crate::zone::ZoneTable;
 use crate::{
     ContentError, InvalidValue, ItemTable, Placement, Rotation, SpawnPointId, SpawnerClass,
@@ -36,8 +36,26 @@ pub(super) async fn read_events(
         spawns: read_spawns(conn).await?,
         rewards: read_rewards(conn).await?,
         calendar_rewards: read_calendar_rewards(conn).await?,
+        default_skills: read_default_skills(conn).await?,
     };
     EventTable::new(rows, items, zones)
+}
+
+/// `content.event_default_skill`: the fixed skill bars of the event levels.
+async fn read_default_skills(conn: &mut PgConnection) -> Result<Vec<EventSkillRow>, ContentError> {
+    Ok(sqlx::query!(
+        "SELECT level_name, position, magic_id FROM content.event_default_skill
+         ORDER BY level_name, position"
+    )
+    .fetch_all(&mut *conn)
+    .await?
+    .into_iter()
+    .map(|r| EventSkillRow {
+        level_name: r.level_name,
+        position: r.position,
+        magic: crate::MagicId(r.magic_id),
+    })
+    .collect())
 }
 
 async fn read_definitions(
@@ -341,21 +359,22 @@ async fn read_waves(conn: &mut PgConnection) -> Result<Vec<WaveSpawner>, Content
 
 /// The monsters of the slots of `class` that are switched on, in the order of slots and entries. A final boss counts as
 /// switched on: the client's switch keeps a slot from spawning by itself, which such a slot never does (Kaleb's is
-/// off). An entry without a corpse time leaves its body no time at all.
+/// off). So does a switched-off slot the room brings itself ([`is_held_boss_slot`], RE P9-015); every other
+/// switched-off slot is left out. An entry without a corpse time leaves its body no time at all.
 async fn read_monsters(
     conn: &mut PgConnection,
     class: SpawnerClass,
 ) -> Result<Vec<DungeonMonster>, ContentError> {
     let rows = sqlx::query!(
         "SELECT p.level_path, p.slot_object_name, p.slot_name, p.position_x, p.position_y, \
-             p.position_z, p.yaw, p.radius, p.is_final_boss, p.is_swamp_monster, e.difficulty, \
-             e.npc_id, e.count, e.disappear_time_seconds \
+             p.position_z, p.yaw, p.radius, p.is_enabled, p.is_final_boss, p.is_swamp_monster, \
+             e.difficulty, e.npc_id, e.count, e.disappear_time_seconds \
          FROM content.spawn_point AS p \
          JOIN content.spawn_group AS g ON g.spawn_group_code = p.spawn_group_code \
              AND g.level_path = p.level_path \
          JOIN content.spawn_point_entry AS e ON e.level_path = p.level_path \
              AND e.slot_object_name = p.slot_object_name \
-         WHERE p.spawner_class = $1 AND (p.is_enabled OR p.is_final_boss) AND g.is_enabled \
+         WHERE p.spawner_class = $1 AND g.is_enabled \
          ORDER BY p.level_path COLLATE \"C\", p.slot_object_name COLLATE \"C\", e.entry_number",
         class.rise_name(),
     )
@@ -368,7 +387,12 @@ async fn read_monsters(
             value: InvalidValue::Number(value),
         };
     rows.into_iter()
-        .map(|r| {
+        .filter_map(|r| {
+            let is_held =
+                !r.is_enabled && !r.is_final_boss && is_held_boss_slot(&r.slot_object_name);
+            (r.is_enabled || r.is_final_boss || is_held).then_some((r, is_held))
+        })
+        .map(|(r, is_held)| {
             Ok(DungeonMonster {
                 placement: Placement {
                     location_cm: Vec3::new(r.position_x, r.position_y, r.position_z),
@@ -384,6 +408,7 @@ async fn read_monsters(
                     .transpose()?
                     .unwrap_or(0.0),
                 is_final_boss: r.is_final_boss,
+                is_held,
                 source: r
                     .is_swamp_monster
                     .then(|| r.slot_name.unwrap_or_else(|| r.slot_object_name.clone())),

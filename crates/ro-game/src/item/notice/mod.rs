@@ -18,6 +18,7 @@
 //! | [`TxnNotice::StallBought`] (goods bought at a stall, Phase 6 Task 16a) | `ChangeGoldClinetSend`, `ClinetPazarSatinAlNativeSuccesItem`, then the records of [`TxnNotice::Changed`] | nothing (the instance answers `ClinetPazarSatinAlNativeFailed`) | `guessed` |
 //! | [`TxnNotice::StallSold`] (goods sold at the own stall) | `ChangeGoldClinetSend`; the instance shows what is left | nothing | `guessed` |
 //! | [`TxnNotice::Payment`] (a payment to a social service, Phase 6 Task 4) | `ChangeGoldClinetSend` for the gold, the records of [`TxnNotice::Changed`] for items | nothing (the service answers) | `guessed`, as [`TxnNotice::Changed`] |
+//! | [`TxnNotice::ClanRenamed`] (a clan's new name paid with the rename item; matrix-86 row 65) | the records of [`TxnNotice::Payment`], then `Client_ClanNameChangeResult(0, the name, the item's slot)` | nothing here: a refusal of the clans' owner is `Client_ClanNameChangeResult` 1 to 4 (`social::clan::wire::rename_error_code`, matrix-86 #65) | code 0 = done and the requester as receiver: RE 110952233; the order after the inventory records is `guessed` |
 //! | [`TxnNotice::Equip`] (c2s 0x29/0x01, Task 22) | s2c 0x29/0x01 for each item the equip took off the other hand (the bag slot it went to and the freed hand, `ItemNum` 0; E2E-A m-1), then s2c 0x29/0x01: the inventory slot the item left and the equipment slot; the instance adds 0x12, the visuals and the stat pushes around them ([`crate::equipment`]) | nothing | observed: official session 2026-12-12 and D4-D (R3-02); the take-off's records: client RE (E2E-A Q3), their order `guessed` |
 //! | [`TxnNotice::Unequip`] (c2s 0x29/0x00, Task 22) | s2c 0x29/0x03: the inventory slot the item went to; as above | nothing | observed, as above |
 //! | [`TxnNotice::Durability`] (wear, restore; Task 22) | s2c 0x34/0x00 per changed slot | nothing | wear observed (193 of 193, `fsd` §8) |
@@ -51,6 +52,7 @@
 
 use ro_protocol::TcpMessage;
 use ro_protocol::enums::{EItemDeleteOperationType, EquipmentType};
+use ro_protocol::rpcs::social_system_component_c as social;
 use ro_util::{Gold, ItemId};
 
 use super::service;
@@ -285,6 +287,18 @@ pub enum TxnNotice {
         /// `GoldCarryCap`.
         cap: Gold,
     },
+    /// A clan's new name paid with the rename item (matrix-86 row 65): the records of [`Self::Payment`], then the
+    /// requester's result.
+    ClanRenamed {
+        /// The change of the player's gold (0: the item pays).
+        delta: Gold,
+        /// `GoldCarryCap`.
+        cap: Gold,
+        /// The new name.
+        name: String,
+        /// The inventory slot the item was taken from.
+        slot: u16,
+    },
     /// Goods bought at a stall (Phase 6 Task 16a); the instance tells a refusal.
     StallBought {
         /// The price, below 0.
@@ -346,6 +360,9 @@ pub const DESTROY_OPERATION: EItemDeleteOperationType =
 pub const CLEAR_OPERATION: EItemDeleteOperationType =
     EItemDeleteOperationType::DeleteOperationQuest;
 
+/// `Client_ClanNameChangeResult.iResultCode` of a done rename (RE 110952233: 0 is the handler's success case).
+pub const CLAN_RENAMED: i32 = 0;
+
 /// The records a notice sends, in order.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Outgoing {
@@ -381,6 +398,24 @@ impl TxnNotice {
                 if !changes.is_empty() {
                     changed(player, changes, &mut out)?;
                 }
+            }
+            Self::ClanRenamed {
+                delta,
+                cap,
+                name,
+                slot,
+            } => {
+                gold_moved(player, *delta, *cap, &mut out)?;
+                if !changes.is_empty() {
+                    changed(player, changes, &mut out)?;
+                }
+                out.calls.push(ItemCall::ClanRenamed(Box::new(
+                    social::ClientClanNameChangeResultParams {
+                        i_result_code: Some(CLAN_RENAMED),
+                        new_clan_name: Some(ro_protocol::FString::new(name)),
+                        used_coupon_slot: Some(i32::from(*slot)),
+                    },
+                )));
             }
             Self::ChestOpened { chest, won } => {
                 changed(player, changes, &mut out)?;
@@ -556,9 +591,12 @@ impl TxnNotice {
                 .calls
                 .push(ItemCall::BagProcess(Box::new(player.bag_result(bag)?))),
             Self::Upgraded(upgrade) => out.calls = player.upgrade_settled(upgrade, changes)?,
-            Self::Bank(bank) => out
-                .calls
-                .push(ItemCall::BankMoved(Box::new(player.bank_result(bank)?))),
+            Self::Bank(bank) => {
+                out.calls
+                    .push(ItemCall::BankMoved(Box::new(player.bank_result(bank)?)));
+                out.calls
+                    .push(ItemCall::BankMoveRecord(player.bank_move_record(bank)?));
+            }
             Self::BankGold(kind) => out
                 .calls
                 .push(ItemCall::BankGold(player.bank_gold_result(Some(*kind))?)),

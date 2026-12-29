@@ -25,7 +25,10 @@ use ro_util::CharacterId;
 use super::input::InputIndex;
 use super::item_expiry::can_be_told;
 use super::{Instance, InstanceInput, InstancePlayer, LeaveReason};
-use crate::event::message::{Attach, EventInput, EventReport, EventReporter, RoomResult};
+use crate::event::collection_race::plus::CollectionRaceRpc;
+use crate::event::collection_race::race::RaceWatch;
+use crate::event::free_for_all::character_swap::CharacterChoice;
+use crate::event::message::{Attach, EventInput, EventReport, EventReporter, RaceDeed, RoomResult};
 use crate::event::module::{EventAction, EventModule, Fallen, module_of};
 use crate::event::notice::EventCall;
 use crate::event::registration::RegistrationRpc;
@@ -41,13 +44,20 @@ use crate::npc::{AttachMode, Leave, NpcKey, SpawnOwner};
 use crate::unit::PlayerId;
 use crate::zone_ranking::RankingRpc;
 
+mod collection_race;
+mod deathmatch;
+mod five_clan;
+mod gifts;
 mod gm;
 mod host;
 mod hunting;
 mod lucky;
+mod race;
 mod ranking;
 mod registration;
+mod spin_groups;
 mod votes;
+mod world;
 
 use host::{EventHost, HookCall};
 use ranking::Rankings;
@@ -90,8 +100,19 @@ pub enum EventRpc {
     Ranking(RankingRpc),
     /// `Server_RegisterLuckyDrawEvent`: a ticket of the lucky draw (Task 30a).
     LuckyTicket,
+    /// `GetLuckyDrawDetails`: the details of the running round (K363).
+    LuckyDetails {
+        /// The request's `IsRefresh`, repeated in the answer.
+        is_refresh: bool,
+    },
+    /// `Server_GetSpinboardGroups`: the wheels of the spin board.
+    SpinGroups,
     /// A vote of the own team (Task 16).
     Vote(VoteRpc),
+    /// A request of the Collection Race Plus window (Task 31).
+    CollectionRace(CollectionRaceRpc),
+    /// `sendDeathMatchReset(JobID, gender)`: the prepared character a player of a death match picks (Task 17).
+    Character(CharacterChoice),
 }
 
 /// A run and what the instance keeps beside it.
@@ -133,12 +154,36 @@ pub(super) struct Events {
     asked: BTreeMap<CharacterId, Instant>,
     /// When each player last asked for a ticket of the lucky draw.
     lucky_asked: BTreeMap<CharacterId, Instant>,
+    /// When each player last asked for the details of the lucky draw.
+    lucky_details_asked: BTreeMap<CharacterId, Instant>,
+    /// When each player last asked for the wheels of the spin board.
+    spin_groups_asked: BTreeMap<CharacterId, Instant>,
     /// The rankings, which go on without any event.
     rankings: Rankings,
     /// The payments for the lucky draw that wait for their commit.
     lucky: Vec<lucky::Paying>,
     /// The hunting race (Task 31).
     hunt: hunting::Hunt,
+    /// The accepted moves of members of rooms since the last pass (the mount race, K390 (3)).
+    steps: Vec<(CharacterId, crate::event::mount_race::RaceStep)>,
+    /// When each player's last noted move ended.
+    last_step: BTreeMap<CharacterId, Instant>,
+    /// What the running Collection Race Plus counts; `None` = no race runs (K391 (1)).
+    race: Option<Arc<RaceWatch>>,
+    /// What the players did this tick that the race counts.
+    race_deeds: Vec<RaceDeed>,
+    /// The players of this instance that have their seat in the castle war (K390 (3)).
+    war_seats: BTreeSet<CharacterId>,
+    /// The Five Clan fight as the director last told it; `None` = none ran yet (K394).
+    five_clan: Option<crate::event::five_clan::FiveClanView>,
+    /// The players of this instance that have their seat in the Five Clan fight.
+    five_clan_seats: BTreeSet<CharacterId>,
+    /// The players of this instance that were told their crystal's class in this fight (RE FC-CLASS).
+    five_clan_told: BTreeSet<CharacterId>,
+    /// The lowest share of the Five Clan boss's health reported in this fight, percent; `None` = none yet.
+    five_clan_boss_percent: Option<u8>,
+    /// The bases of the Titan's Arena fight running here: their gates and timers; `None` = no fight here.
+    five_clan_bases: Option<crate::event::titan_base::Bases>,
 }
 
 impl Events {
@@ -243,6 +288,10 @@ impl Instance {
 
     /// Notes the death of a monster for the runs (apply phase).
     pub(super) fn event_unit_died(&mut self, npc: NpcKey, killer: Option<PlayerId>) {
+        self.monument_died(npc, killer);
+        self.crystal_died(npc, killer);
+        self.five_clan_crystal_died(npc);
+        self.five_clan_boss_died(npc, killer);
         let Some(unit) = self.script_unit(npc) else {
             return;
         };
@@ -310,8 +359,24 @@ impl Instance {
             } => self.lucky_request(player),
             EventEffect::Request {
                 player,
+                request: EventRpc::LuckyDetails { is_refresh },
+            } => self.lucky_details_request(player, is_refresh),
+            EventEffect::Request {
+                player,
+                request: EventRpc::SpinGroups,
+            } => self.spin_groups_request(player),
+            EventEffect::Request {
+                player,
                 request: EventRpc::Vote(request),
             } => self.vote_request(player, request),
+            EventEffect::Request {
+                player,
+                request: EventRpc::CollectionRace(request),
+            } => self.collection_race_request(player, request),
+            EventEffect::Request {
+                player,
+                request: EventRpc::Character(choice),
+            } => self.character_choice(player, choice),
         }
     }
 
@@ -322,6 +387,8 @@ impl Instance {
             EventInput::Attach(attach) => self.attach_event(*attach, now),
             EventInput::Detach { run } => self.detach_event(run),
             EventInput::Paid { run } => self.show_result(run),
+            EventInput::Gifts { run, gifts } => self.show_gifts(run, &gifts),
+            EventInput::PoolWinners { run, winners } => self.show_pool_winners(run, &winners),
             EventInput::Stop { run } => {
                 if let Some(running) = self.running(run) {
                     // No report: the director has written the end already.
@@ -355,11 +422,18 @@ impl Instance {
             }
             EventInput::Connect(service) => self.events.service = Some(service),
             EventInput::Hunt(rules) => self.events.hunt.rules = rules,
+            EventInput::Race(watch) => self.events.race = watch,
+            EventInput::RaceTell { character, call } => self.tell(character, *call),
             EventInput::Castle(owner) => {
                 if let Some(zone) = &mut self.zone {
                     zone.set_castle(owner);
                 }
             }
+            EventInput::Sevenfold(view) => self.tell_sevenfold(view),
+            EventInput::CastleWar(view) => self.tell_castle_war(view),
+            EventInput::FiveClan(view) => self.tell_five_clan(view),
+            EventInput::FiveClanFall { clan } => self.five_clan_fall(clan),
+            EventInput::PutOut { character } => self.put_out_of_the_war(character),
             EventInput::Ask { character, reply } => self.answer_for(character, reply),
             EventInput::Registration { character, notice } => {
                 self.tell_registration(character, &notice);
@@ -486,6 +560,7 @@ impl Instance {
         events.entered.extend(noted.entered);
         events.left.extend(noted.left);
         events.deaths.extend(noted.deaths);
+        events.steps.extend(noted.steps);
         events.runs.extend(noted.runs);
         self.events = events;
     }
@@ -497,9 +572,12 @@ impl Instance {
         self.ranking_pass();
         self.settle_lucky_payments();
         self.report_hunt();
+        self.report_race();
+        self.five_clan_pass();
         if self.events.runs.is_empty() {
             self.events.entered.clear();
             self.events.left.clear();
+            self.events.steps.clear();
             self.clear_sides();
             return;
         }
@@ -517,6 +595,8 @@ impl Instance {
                 let actions = module.on_tick(&running.run, now);
                 self.take_actions(running, actions, now);
             }
+            self.send_board(running, now);
+            self.send_race_rank(running, now);
         }
         for running in &mut events.runs {
             self.vote_pass(running, now);
@@ -526,6 +606,7 @@ impl Instance {
                 self.take_death(running, &mut events.host, &fallen, killer, now);
             }
         }
+        self.take_race_steps(&mut events, now);
         self.run_hooks(&mut events, now);
         for running in &mut events.runs {
             self.end_stage_when_cleared(running, &mut events.host, now);
@@ -739,6 +820,11 @@ impl Instance {
                 }
                 EventAction::Finish(winner) => self.finish(running, winner),
                 EventAction::Done => self.report_done(running),
+                EventAction::TooFast(character) => self.race_too_fast(character),
+                EventAction::Gift {
+                    character,
+                    gift_box,
+                } => self.race_gift(running, character, gift_box),
             }
         }
     }
@@ -1198,6 +1284,7 @@ impl Instance {
             .collect();
         for (character, call) in calls {
             self.tell(character, call);
+            self.tell(character, EventCall::registrations_cleared());
         }
         self.events.host.queue(
             &code,
@@ -1329,6 +1416,10 @@ impl Instance {
             running.unshown.remove(&character);
             let call = running.run.start_notify(team, monsters, now);
             self.tell(character, call);
+            if let Some(mount) = running.run.mount_start_notify(now) {
+                self.tell(character, mount);
+            }
+            self.tell(character, EventCall::registrations_cleared());
         }
     }
 

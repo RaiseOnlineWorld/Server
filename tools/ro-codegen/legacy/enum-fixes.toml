@@ -12,6 +12,9 @@
 # - `blueprint`: blueprint enum values are `NewEnumeratorN` in the dump, which says nothing (R-PROTO-1).
 #   `name` is the display name of the enum asset with every run of other characters than letters and
 #   digits replaced by `_`; `client_name` keeps `NewEnumeratorN`.
+# - `later_build`: values a later client build added (P9-534). The catalog base follows the served client
+#   (K341), so the import of the 2026-12-04 dump appends them, moves `_MAX` to `max` and adds `note` to the
+#   `source`; the build layers of the older builds remove them again.
 # - `rise_topics`: the file under `rise/` of every enum of `/Script/RiseOnline`.
 
 [[restored]]
@@ -183,6 +186,26 @@ values = [
     { value = 8, dump_name = "Player_USER_IS_FARM", name = "Player_USER_IS_FARM_3" },
     { value = 9, dump_name = "Player_USER_IS_FARM", name = "Player_USER_IS_FARM_4" },
     { value = 10, dump_name = "Player_USER_IS_FARM", name = "Player_USER_IS_FARM_5" },
+]
+
+[[later_build]]
+path = "/Script/RiseOnline/PlayerResHpType"
+note = "values 11 to 23 (filling water, crafting) and _MAX 24 from the object dump of client 17.0.1 (2026-12-25); the layers of 2026-12-04 and 2026-12-17 remove them and keep _MAX 11"
+max = 24
+values = [
+    { value = 11, name = "Player_USER_IS_FILL_WATER_SMALL" },
+    { value = 12, name = "Player_USER_IS_FILL_WATER_MEDIUM" },
+    { value = 13, name = "Player_USER_IS_FILL_WATER_BIG" },
+    { value = 14, name = "Player_USER_IS_CRAFT_STONEMASONRY" },
+    { value = 15, name = "Player_USER_IS_CRAFT_ALCHEMY" },
+    { value = 16, name = "Player_USER_IS_CRAFT_ARMORSMITHING" },
+    { value = 17, name = "Player_USER_IS_CRAFT_BLACKSMITHING" },
+    { value = 18, name = "Player_USER_IS_CRAFT_CARPENTRY" },
+    { value = 19, name = "Player_USER_IS_CRAFT_COOKING" },
+    { value = 20, name = "Player_USER_IS_CRAFT_JEWELCRAFTING" },
+    { value = 21, name = "Player_USER_IS_CRAFT_TAILORING" },
+    { value = 22, name = "Player_USER_IS_CRAFT_WEAPONCRAFTING" },
+    { value = 23, name = "Player_USER_IS_CRAFT_LEATHERWORKING" },
 ]
 
 [[restored]]

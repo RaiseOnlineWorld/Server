@@ -22,6 +22,7 @@ mod character_new;
 mod chest;
 pub mod clan_building;
 mod clan_cape;
+pub mod collection_race;
 pub mod creation;
 pub mod deathmatch;
 mod drop;
@@ -54,6 +55,7 @@ mod premium;
 pub mod profession;
 pub mod quest;
 mod quest_area;
+pub mod rank_reward;
 pub mod rune;
 mod rune_score;
 mod set_bonus;
@@ -66,6 +68,7 @@ mod spawn;
 mod spawn_report;
 mod spawn_select;
 pub mod spin_board;
+pub mod swept_area;
 mod swing_skill;
 #[cfg(feature = "test-support")]
 pub mod test_support;
@@ -79,8 +82,9 @@ use std::fmt;
 pub use ai::{
     AggroTrigger, AgreeNumbers, AgreeSpawn, AgreeTringerInfo, AgreeTurn, AiAgreeModeAtack,
     AiCounts, AiProfile, AiProfileTable, BehaviorSpeeds, DamageReaction, EnumBehaviorType,
-    EnumIdleType, EnumMessageTag, EnumScanType, GiveUp, GroupSetting, HealthWindow, HeldTurn,
-    MAX_STAGE_CASTS, RawAiDelay, RawAiSpeed, SkillWait, TagTrigerGroup, TurnAim, TurnCast, Wander,
+    EnumIdleType, EnumMessageTag, EnumScanType, GiveUp, GroundMark, GroupSetting, HealthWindow,
+    HeldTurn, MAX_STAGE_CASTS, RawAiDelay, RawAiSpeed, SkillWait, TagTrigerGroup, TurnAim,
+    TurnCast, Wander,
 };
 pub use anvil::{Anvil, AnvilTable};
 pub use awake::{AwakeBonus, AwakeBonusList, AwakeRequirement, AwakeRow, AwakeTable};
@@ -134,7 +138,7 @@ pub use item_service::{
 };
 pub use king_title::{KingTitle, KingTitleId, KingTitleProblem, KingTitleTable};
 pub use level_rule::LevelRuleTable;
-pub use load::{load_content, load_content_in};
+pub use load::{load_collection_races, load_content, load_content_in};
 pub use magic::{
     CastRange, EffectSlot, MagicBase, MagicDef, MagicId, MagicServerSetting, MagicSpeedEffect,
     MagicTable, MissingEffectRow, RawCastTime, RawItemGroup, RawSuccessRate,
@@ -290,6 +294,10 @@ pub struct Content {
     pub title_bonuses: TitleBonusTable,
     /// The titles a king gives (`content.king_title`, `king_title_bonus`; Phase 7 Task 26).
     pub king_titles: KingTitleTable,
+    /// The items of the first places of a ranking (`content.rank_reward`; Phase 7 Task 25, P9-480).
+    pub rank_rewards: rank_reward::RankRewardTable,
+    /// The Collection Race Plus scenarios and their rules (`content.collection_race_scenario*`; K391 (1)).
+    pub collection_races: collection_race::ScenarioTable,
     /// What upgrades an item, with its cost, chance and result (Phase 4 Task 11b).
     pub upgrades: UpgradeTable,
     /// The upgrade anvils of the levels (`content.map_anvil`, Phase 4 Task 26).

@@ -255,6 +255,7 @@ channel that ended disappears from the numbers)
 | `ro_login_prelogin_secrets_total{result}` | what the client sends before the login, compared with `RO_PRELOGIN_SALT`: `right` or `wrong`; both stay 0 without the setting. A new client build with another text shows as only `wrong`; nobody is refused; counts up | `wrong` near 0 |
 | `ro_gm_logins_total{kind,result}` | right passwords of GM accounts, in the `game`, the `panel` or the content `editor`: `accepted`, or `refused` because this GM may not log in there; counts up | `refused` 0 |
 | `ro_gm_session_elsewhere_total{kind}` | session keys of GMs refused because they came from another address than the GM's login, each refusal ending the GM's session (K309 (6)): at the `zone` TCP entry, the `zone_udp` login (the GuidHash, from the datagram's source), the `login_api`, the `web_shop` or the `clan` socket; counts up | 0 |
+| `ro_shop_session_away_total` | players' session keys (and so page tokens) the web shop refused because they came from another address than the login's (K407 (3)); nothing ends, the shop answers at the login's address again; counts up | 0 |
 | `ro_login_slowed_total` | answers held back because somebody tries passwords for one name; counts up | hardly grows |
 | `ro_source_refused_total{limit}` | refused because one address asks too much, by the limit; counts up | a few |
 | `ro_zone_tcp_logins_total{result}` | entries into the world, `accepted` or `refused`; counts up | few refused |

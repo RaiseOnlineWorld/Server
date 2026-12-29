@@ -563,7 +563,7 @@ impl PartyChangeLeader {
         Ok(())
     }
 }
-/// `chat_say_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_SAY (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. (guessed).
+/// `chat_say_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_SAY (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it). (guessed).
 /// catalog: tcp `0x27/0x10 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatSayReceive {
@@ -760,7 +760,7 @@ impl ChatSaySend {
         Ok(())
     }
 }
-/// `chat_yell_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_YELL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. (guessed).
+/// `chat_yell_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_YELL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it). (guessed).
 /// catalog: tcp `0x27/0x11 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatYellReceive {
@@ -958,7 +958,7 @@ impl ChatYellSend {
         Ok(())
     }
 }
-/// `chat_general_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_GENERAL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. (guessed).
+/// `chat_general_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_GENERAL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it). (guessed).
 /// catalog: tcp `0x27/0x12 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatGeneralReceive {
@@ -1156,7 +1156,7 @@ impl ChatGeneralSend {
         Ok(())
     }
 }
-/// `chat_clan_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_CLAN (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. (guessed).
+/// `chat_clan_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_CLAN (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it). (guessed).
 /// catalog: tcp `0x27/0x13 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatClanReceive {
@@ -1354,7 +1354,7 @@ impl ChatClanSend {
         Ok(())
     }
 }
-/// `chat_private_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_PRIVATE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. (guessed).
+/// `chat_private_receive`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_PRIVATE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it). (guessed).
 /// catalog: tcp `0x27/0x14 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatPrivateReceive {

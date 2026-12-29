@@ -114,7 +114,10 @@ impl Instance {
             .sign_ins
             .running(now.as_second())
             .zip(self.players.get(id))
-            .map(|(event, placed)| details(event, placed.player.sign_ins.of(event.id), now));
+            .map(|(event, placed)| {
+                let player = &placed.player;
+                details(event, player.sign_ins.of(event.id), now, player.server_zone)
+            });
         if let Some(list) = list {
             self.queue_sign_in_call(id, SignInCall::Details(list));
         }

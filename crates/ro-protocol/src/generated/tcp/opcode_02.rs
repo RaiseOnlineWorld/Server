@@ -488,11 +488,11 @@ pub struct PositionSmoothsyncStateSmoothSyncState {
     pub velocity_y_byte: Option<u8>,
     /// velocity Z byte (same quantization) Unit: 19.68504 uu/s per step around 128. Range: 1..=255 (the sender clamps to ±2500 uu/s, 0x145755660). Value source: client pawn velocity. Present when `sync_flags & 0x08`.
     pub velocity_z_byte: Option<u8>,
-    /// angular velocity X (deg/s), uncompressed f32 Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: client root primitive angular velocity * <n>. Status: guessed. Present when `sync_flags & 0x10`.
+    /// angular velocity X (deg/s), uncompressed f32 Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: client root primitive angular velocity * <n>. Status: verified. Present when `sync_flags & 0x10`.
     pub angular_velocity_x: Option<f32>,
-    /// angular velocity Y (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: client root primitive angular velocity. Status: guessed. Present when `sync_flags & 0x10`.
+    /// angular velocity Y (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: client root primitive angular velocity. Status: verified. Present when `sync_flags & 0x10`.
     pub angular_velocity_y: Option<f32>,
-    /// angular velocity Z (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: client root primitive angular velocity. Status: guessed. Present when `sync_flags & 0x10`.
+    /// angular velocity Z (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: client root primitive angular velocity. Status: verified. Present when `sync_flags & 0x10`.
     pub angular_velocity_z: Option<f32>,
 }
 /// `position_set_facing_yaw`: opcode 0x02, s2c. Source: tcp-field-matrix.json: POSITION_SET_FACING_YAW (data/tcp-field-layouts/op02-position.json), handler 0x145649A50. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Turns an actor to a server-chosen yaw: the game-thread task FUN_14562F210 calls SetActorRotation(FRotator(0, yaw, 0)) (FUN_1427E3420) and then SmoothSync teleport (FUN_1457531F0) to the actor's current location with the new rotation, so interpolation does not blend from the old facing. Owning phase 8 (K136, K121 U-1, Phase 2 Task 34, docs/phase-2/row-triage.md): never sent by the official server in the captures and sessions; the R-04 verdict (Tasks 22 and 37, docs/phase-2/correction-test.md): the correction carrier is s2c 0x05 selector 1. (guessed).
@@ -1088,10 +1088,10 @@ pub struct PositionSmoothsyncBroadcastSmoothSyncState {
     pub velocity_y_byte: Option<u8>,
     /// velocity Z byte Unit: 19.68504 uu/s per step around 128. Range: 1..=255 (the sender clamps to ±2500 uu/s, 0x145755660). Value source: actor velocity. Present when `sync_flags & 0x08`.
     pub velocity_z_byte: Option<u8>,
-    /// angular velocity X (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: actor angular velocity. Status: guessed. Present when `sync_flags & 0x10`.
+    /// angular velocity X (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: actor angular velocity. Status: verified. Present when `sync_flags & 0x10`.
     pub angular_velocity_x: Option<f32>,
-    /// angular velocity Y (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: actor angular velocity. Status: guessed. Present when `sync_flags & 0x10`.
+    /// angular velocity Y (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: actor angular velocity. Status: verified. Present when `sync_flags & 0x10`.
     pub angular_velocity_y: Option<f32>,
-    /// angular velocity Z (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: actor angular velocity. Status: guessed. Present when `sync_flags & 0x10`.
+    /// angular velocity Z (deg/s) Unit: deg/s. Range: any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660). Value source: actor angular velocity. Status: verified. Present when `sync_flags & 0x10`.
     pub angular_velocity_z: Option<f32>,
 }

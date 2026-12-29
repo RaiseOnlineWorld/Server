@@ -21,6 +21,7 @@ use ro_util::ItemId;
 use super::Instance;
 use crate::craft::fishing::{self, FishingStop, STARTED, STARTED_KEY, STRAY_CM};
 use crate::equipment::durability::WearKind;
+use crate::event::collection_race::progress::RaceEvent;
 use crate::item::request::{Exchange, Receive, TxnAction, TxnError, TxnLimits, TxnRequest};
 use crate::item::txn::{Counterpart, EconomyReason, TxnId};
 use crate::item::weight::weight_of;
@@ -263,8 +264,10 @@ impl Instance {
         angler.bitten = None;
         if !is_caught {
             self.show_fish(id, MmoFishingState::FishEscape, &fish.asset);
+            self.race_did(id, RaceEvent::FishEscaped);
             return Ok(());
         }
+        self.race_did(id, RaceEvent::FishCaught);
         self.show_fish(id, MmoFishingState::FishPull, &fish.asset);
         self.profession_changed(id, CraftSytemType::FishCraft, gained.unwrap_or(0));
         self.give_fish(id, area, fish, count, &mut stream)

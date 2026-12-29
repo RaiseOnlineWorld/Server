@@ -82,7 +82,7 @@ pub struct ZoneInfo {
     pub anim_break_min_montage_percent: f32,
     /// Castle-war hostility mode: 0 = every pair of different clans is hostile; 1 = only fights involving the castle-owner clan (0x14BEEC3F4) or its alliance (0x14BEEC3F8) are hostile, attackers do not fight each other Value source: server event config for castle war.
     pub castle_war_owner_alliance_only: bool,
-    /// Server-wide Snow War event mode flag Value source: server event state: snow war running.
+    /// Snow War event mode flag of this zone server: set only in the Snowball War room's own zone (18501), 0 on every other zone (RE P9-143) Value source: server event state: a Snowball War room (ro_game::player::tcp_out::ServerEvents::with_room).
     pub is_snow_war_mode_active: bool,
 }
 impl ZoneInfo {
@@ -199,6 +199,15 @@ impl ZoneInfo {
             if bytes != [0, 0, 0, 0] {
                 return Err(crate::DecodeError::ConstantMismatch {
                     field: "ZoneInfo.trailing_zeros",
+                });
+            }
+            bytes
+        };
+        let _v41_trailing_one = {
+            let bytes = reader.take(4, "ZoneInfo.trailing_one")?;
+            if bytes != [1, 0, 0, 0] {
+                return Err(crate::DecodeError::ConstantMismatch {
+                    field: "ZoneInfo.trailing_one",
                 });
             }
             bytes
@@ -448,6 +457,7 @@ impl ZoneInfo {
             out.push(u8::from(*x));
         }
         out.extend_from_slice(&[0, 0, 0, 0]);
+        out.extend_from_slice(&[1, 0, 0, 0]);
         Ok(())
     }
 }

@@ -60,9 +60,18 @@ fn every_carrier_is_a_matrix_record() {
 }
 
 #[test]
-fn a_phase_outside_one_to_nine_is_an_error() {
-    // Phase 9 owns the records K363 carried there (K366 (5)).
-    for (phase, bad) in [(0, true), (1, false), (8, false), (9, false), (10, true)] {
+fn a_phase_outside_one_to_eleven_is_an_error() {
+    // Phase 9 owned the records K363 carried there (K366 (5)); phase 11 takes the open rows of phase 9 at its
+    // close (K408), and phase 10 (the Linux port) is in the range although no record names it.
+    for (phase, bad) in [
+        (0, true),
+        (1, false),
+        (8, false),
+        (9, false),
+        (10, false),
+        (11, false),
+        (12, true),
+    ] {
         let file = opcode(&format!("phase = {phase}\nimpl = \"none\""), "");
         let dir = write(&[("tcp.toml", &file)]);
         let found = matrix_errors(&load_dir(dir.path()));
@@ -70,7 +79,7 @@ fn a_phase_outside_one_to_nine_is_an_error() {
             assert_eq!(
                 found,
                 [format!(
-                    "tcp_message `0x10/- s2c`: `phase` {phase} is outside 1..=9"
+                    "tcp_message `0x10/- s2c`: `phase` {phase} is outside 1..=11"
                 )]
             );
         } else {
@@ -79,12 +88,18 @@ fn a_phase_outside_one_to_nine_is_an_error() {
     }
     let dir = write(&[
         ("tcp.toml", &opcode("phase = 1\nimpl = \"none\"", "")),
-        ("implementation-matrix.toml", &settings(10)),
+        ("implementation-matrix.toml", &settings(12)),
     ]);
     assert_eq!(
         matrix_errors(&load_dir(dir.path())),
-        ["implementation_matrix `closed_phase`: `closed_phase` 10 is outside 0..=9"]
+        ["implementation_matrix `closed_phase`: `closed_phase` 12 is outside 0..=11"]
     );
+    // The last phase closes without a finding.
+    let dir = write(&[
+        ("tcp.toml", &opcode("phase = 1\nimpl = \"none\"", "")),
+        ("implementation-matrix.toml", &settings(11)),
+    ]);
+    assert_eq!(matrix_errors(&load_dir(dir.path())), [] as [&str; 0]);
 }
 
 #[test]
@@ -434,7 +449,7 @@ fn an_unnamed_message_is_a_row_of_its_own_and_no_total_counts_it() {
 fn an_unnamed_message_needs_a_phase_a_direction_and_a_question() {
     let text = format!(
         "{}{}",
-        with_unnamed(0, "a", "both", 10, " "),
+        with_unnamed(0, "a", "both", 12, " "),
         with_unnamed(0, "a", "s2c", 1, "name?").replace(&settings(0), "")
     );
     let dir = write(&[("implementation-matrix.toml", &text)]);

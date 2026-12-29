@@ -1,5 +1,7 @@
 //! Levels with floors (Phase 5 Task 5c, K219 (2); `docs/phase-5/narun-tower.md`): Narun Tower, whose 20
-//! floors are places of one level and one instance, 3.3 km and more apart.
+//! floors are places of one level and one instance, 3.3 km and more apart. The floor gates client 17.0.1 adds to the
+//! open valleys (content 0914, P9-539) lead to points of their own level without making it one of floors
+//! (`is_floor_level`, K397 (7)).
 //!
 //! - **Up and down.** The floor gates are gates ([`super::gate`]): the same request, the same checks,
 //!   the same landing (s2c 0x05 selector 1). There is no floor message. A floor's start point says
@@ -197,6 +199,7 @@ mod tests {
                 position_cm: Vec3::ZERO,
                 nation: Nation::All,
                 click_distance_cm: 2000.0,
+                is_floor_level: true,
                 targets: ["Floor1", "Floor2"]
                     .into_iter()
                     .chain(extra.iter().map(|(name, _)| *name))

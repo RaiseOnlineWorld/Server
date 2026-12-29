@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_name, position, magic_id FROM content.event_default_skill\n         ORDER BY level_name, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_default_skill",
+            "name": "level_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_default_skill",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_default_skill",
+            "name": "magic_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f1dfdfa87b0b5a61c94133d08c7cbde30fdedc5f607d9094ce06873ca3ff4197"
+}

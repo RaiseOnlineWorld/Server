@@ -17,7 +17,9 @@ fn triage_offenders(c: &Catalog, matrix: &Matrix, rows: &[(String, Triage)]) -> 
             .rows
             .iter()
             .find(|r| r.record.id == *id)
-            .map(|r| r.record.phase)
+            // a row K383 carried to phase 9 is judged by the phase it had (P9-533), also after K408 moved it
+            // on to phase 11
+            .map(|r| before_k383(id, before_k408(id, r.record.phase)))
         else {
             offenders.push(format!("{id}: no such record"));
             continue;
@@ -131,13 +133,13 @@ fn names_phase_three_tasks(owner: &str) -> bool {
     })
 }
 
-/// The phase of the row `id`; the outer `None` when no such record exists.
+/// The phase of the row `id` as [`phase_of`] judges it; the outer `None` when no such record exists.
 fn row_phase(matrix: &Matrix, id: &str) -> Option<Option<u8>> {
     matrix
         .rows
         .iter()
         .find(|r| r.record.id == id)
-        .map(|r| r.record.phase)
+        .map(|r| before_k383(id, before_k408(id, r.record.phase)))
 }
 
 /// What is wrong between the catalog and the Phase 3 triage document: a phase 3 row without a line,
@@ -410,8 +412,9 @@ fn phase_three_decisions_assign_their_rows() {
         ("rpc:MMOPlayerController_C.Server_CanAwakeLevelChange", 4),
         ("rpc:MMOPlayerController_C.Server_UpgradeAwakeLevel", 4),
         ("tcp:0x84:actor_merchant_state_update", 6),
-        // Phase 8 by the triage; K363 carried it on to phase 9 (K366 (5)).
-        ("tcp:0x84:actor_player_helper_flag_update", 9),
+        // Phase 8 by the triage; K363 carried it on to phase 9 (K366 (5)); K386 closed it as never
+        // sent, back in phase 8.
+        ("tcp:0x84:actor_player_helper_flag_update", 8),
         ("tcp:0x84:actor_team_id_update", 7),
         ("tcp:0x84:actor_ai_hp_turn_update", 7),
         ("rpc:NPC_C.MultiCastAgreModePlayAnim", 4),

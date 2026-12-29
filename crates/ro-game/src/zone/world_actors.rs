@@ -41,10 +41,11 @@ use ro_protocol::{FString, facts};
 use ro_util::ZoneId;
 use std::time::Instant;
 
+mod localized;
 mod setup;
 
 pub use setup::ZoneSetup;
-use setup::persistent_level;
+pub(crate) use setup::persistent_level;
 pub(crate) use setup::{WorldActor, archetype, class_object, fact_class, node_archetype};
 
 const _: () = assert!(
@@ -170,6 +171,10 @@ pub struct ZoneNet {
     pub(crate) quest_assets: crate::quest::wire::QuestAssets,
     /// The running events of the server, as the director last told them (Phase 7 Task 5).
     pub(crate) event_status: std::sync::Arc<Vec<crate::event::message::StatusLine>>,
+    /// The status of Sevenfold, as the director last told it (K390 (3)); a player that asks for the events hears it.
+    pub(crate) sevenfold: Option<crate::event::sevenfold::SevenfoldView>,
+    /// The status of the castle war, as the director last told it (K390 (3)).
+    pub(crate) castle_war: Option<crate::event::castle_war::war::CastleWarView>,
     /// The actor ids of the NPCs the instance spawns (K148).
     spawned_actor_ids: ActorIdRange,
     /// The instance's ticks per second, for the classes' update periods.
@@ -180,6 +185,9 @@ pub struct ZoneNet {
     /// Ticks between two property updates of the game state (`tick_hz / udp.net_update_hz`).
     update_every: u64,
     ticks: u64,
+    /// The NetGUID of the class `ModularPlayerCharacter_C` as the message class of `ClientReceiveLocalizedMessage`,
+    /// once a session needed it ([`ZoneNet::ensure_localized_message_class`]).
+    localized_message_class: Option<NetGuid>,
 }
 
 impl ZoneNet {
@@ -436,6 +444,8 @@ impl ZoneNet {
             dynamic: DynamicActors::default(),
             quest_assets: crate::quest::wire::QuestAssets::default(),
             event_status: std::sync::Arc::default(),
+            sevenfold: None,
+            castle_war: None,
             spawned_actor_ids,
             tick_hz,
             start: now,
@@ -443,6 +453,7 @@ impl ZoneNet {
             elapsed_at_start_s,
             update_every,
             ticks: 0,
+            localized_message_class: None,
         };
         net.set_clocks(now);
         net.game_state.versions.fold(&mut net.game_state.rep);

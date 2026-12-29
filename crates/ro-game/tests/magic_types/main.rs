@@ -45,6 +45,7 @@ mod mage_priest;
 mod party;
 mod punished;
 mod refusals;
+mod reload;
 mod rows;
 mod skill_actors;
 mod stealth;

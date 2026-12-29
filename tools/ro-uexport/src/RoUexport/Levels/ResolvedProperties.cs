@@ -188,10 +188,30 @@ internal static class LevelClasses
 
         // the way out of the jail island (K245 (2)): a replicated actor like the placed NPCs
         "BP_JailEscape_C",
+
+        // K390 (3), RE G5E-Q1: the attackable pawns of the castle war (the crystal and its doors) and of Sevenfold (the
+        // monument), placed in their levels and spawned by the server as units with health
+        "BP_CastleDefenseWarCrystal_C", "BP_CastleDefenseWarInteractableDoor_C", "BP_SevenfoldMonument_C",
+
+        // K390 (3), Five Clan: the crystals of L_ClanBoss_5v5's five bases (PlayerTown_C.FiveClanCrystal names them)
+        "ATeam_Kristal_C",
+
+        // K390 (3), export v11: the 12 check points (gift boxes) of the mount race in L_MountRace
+        "GiftBox_C",
+
+        // K390 (3), export v11: the five base areas of Titan's Arena, placed in L_ClanBoss_5v5 (the box of each base)
+        "FiveClansTownArena_C",
     };
 
     /// <summary>The pattern name of the gathering nodes (Blueprint subclasses of <see cref="GatheringNodeBase"/>).</summary>
     public const string GatheringNodePattern = "<subclass of NativeObjectBaseActor_C>";
+
+    /// <summary>
+    /// The Blueprint packages whose class defaults the levels export writes although no level places them (export v11,
+    /// K390 (3)): Titan's game mode; the base area is placed as well (five in L_ClanBoss_5v5), its package is kept here
+    /// for its class defaults.
+    /// </summary>
+    public static IReadOnlyList<string> RuntimeClassAssets { get; } = new[] { "FiveClansTownArena", "BP_FiveClansGameMode" };
 
     /// <summary>Every pattern; each must match at least one placed actor of a build, else the export stops.</summary>
     public static IReadOnlyList<string> AllPatterns { get; } = Patterns.Append(GatheringNodePattern).Append(AnvilPattern).ToArray();

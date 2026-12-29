@@ -190,6 +190,13 @@ fn calls() -> Vec<(BitWriter, WindowCall)> {
         i_num
     );
     effect!(
+        ServerUpdateSkillType6Params,
+        p_type6_info,
+        MagicType6,
+        Type6,
+        i_num
+    );
+    effect!(
         ServerUpdateSkillType7Params,
         p_type7_info,
         MagicType7,
@@ -234,6 +241,7 @@ fn calls() -> Vec<(BitWriter, WindowCall)> {
 // covers: rpc:SocialSystemComponent_C.Server_UpdateSkillType3
 // covers: rpc:SocialSystemComponent_C.Server_UpdateSkillType4
 // covers: rpc:SocialSystemComponent_C.Server_UpdateSkillType5
+// covers: rpc:SocialSystemComponent_C.Server_UpdateSkillType6
 // covers: rpc:SocialSystemComponent_C.Server_UpdateSkillType7
 // covers: rpc:SocialSystemComponent_C.Server_UpdateSkillType8
 // covers: rpc:SocialSystemComponent_C.Server_UpdateSkillType9
@@ -514,6 +522,7 @@ fn written<R: Rpc>(params: &R) -> Bits {
 // covers: rpc:SocialSystemComponent_C.Client_UpdateSkillType3
 // covers: rpc:SocialSystemComponent_C.Client_UpdateSkillType4
 // covers: rpc:SocialSystemComponent_C.Client_UpdateSkillType5
+// covers: rpc:SocialSystemComponent_C.Client_UpdateSkillType6
 // covers: rpc:SocialSystemComponent_C.Client_UpdateSkillType7
 // covers: rpc:SocialSystemComponent_C.Client_UpdateSkillType8
 // covers: rpc:SocialSystemComponent_C.Client_UpdateSkillType9
@@ -538,11 +547,12 @@ async fn every_client_is_told_of_each_edited_effect_page() {
     let type3 = page!(Type3, MagicType3, i_num, 3);
     let type4 = page!(Type4, MagicType4, i_num, 4);
     let type5 = page!(Type5, MagicType5, i_num, 5);
+    let type6 = page!(Type6, MagicType6, i_num, 6);
     let type7 = page!(Type7, MagicType7, n_index, 7);
     let type8 = page!(Type8, MagicType8, i_num, 8);
     let type9 = page!(Type9, MagicType9, i_num, 9);
     let type18 = page!(Type18, MagicType18, i_num, 18);
-    assert_eq!(rows.len(), 9, "vacuum guard: every effect page has a row");
+    assert_eq!(rows.len(), 10, "vacuum guard: every effect page has a row");
     let mut content = content().build().unwrap();
     content.client_rows = rows;
     let handle = ContentHandle::new(content);
@@ -575,6 +585,7 @@ async fn every_client_is_told_of_each_edited_effect_page() {
     told!(ClientUpdateSkillType3Params, p_type3_info, type3);
     told!(ClientUpdateSkillType4Params, p_type4_info, type4);
     told!(ClientUpdateSkillType5Params, p_type5_info, type5);
+    told!(ClientUpdateSkillType6Params, p_type6_info, type6);
     told!(ClientUpdateSkillType7Params, p_type7_info, type7);
     told!(ClientUpdateSkillType8Params, p_type8_info, type8);
     told!(ClientUpdateSkillType9Params, p_type9_info, type9);

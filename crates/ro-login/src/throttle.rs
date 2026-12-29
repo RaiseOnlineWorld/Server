@@ -30,6 +30,10 @@ use crate::error::Refusal;
 const MINUTE_MS: u64 = 60_000;
 const HOUR_MS: u64 = 60 * MINUTE_MS;
 
+/// New accounts made by their first login (auto-register, off by default) in one hour over every address
+/// (P9-610). 100, guessed: rotating addresses cannot claim names without end.
+pub const AUTO_REGISTERED_PER_HOUR: u32 = 100;
+
 /// The window of the failed logins of one address. Ten minutes, guessed.
 const FAILED_WINDOW_MS: u64 = 10 * MINUTE_MS;
 /// Failed logins of one name from one address without a wait. 5, guessed.
@@ -51,6 +55,14 @@ pub const SLOWED_ANSWER: Duration = Duration::from_secs(2);
 /// Logins of one name from one address that may run at once: the client sends one and may repeat it.
 /// 2, guessed.
 const RUNNING_PER_NAME: u32 = 2;
+/// Logins of a slowed name that may run at once over every address, but from an address it logged in from
+/// (K397 (3), P9-606).
+const RUNNING_PER_SLOWED_NAME: u32 = 1;
+/// Tries of a slowed name over every address within [`SLOWED_NAME_WINDOW_MS`], but from an address it logged in
+/// from (K397 (3)). 30, guessed.
+pub const SLOWED_NAME_TRIES: u32 = 30;
+/// The window of [`SLOWED_NAME_TRIES`]. Ten minutes, guessed.
+const SLOWED_NAME_WINDOW_MS: u64 = 10 * MINUTE_MS;
 /// Sources and pairs of name and source remembered (guessed).
 const TRACKED: usize = 65_536;
 /// Names remembered, each with up to [`SOURCES_BEFORE_SLOWED`] + 1 addresses (guessed).
@@ -65,6 +77,9 @@ pub(crate) enum Throttled {
     SourceWaits,
     /// Too many logins of the name, or of the address, run now.
     AtOnce,
+    /// The name is slowed (tried from many addresses): another login of it runs now, or its tries of the
+    /// window are spent (K397 (3)).
+    SlowedName,
 }
 
 impl Throttled {
@@ -74,12 +89,13 @@ impl Throttled {
             Self::NameWaits => "name_waits",
             Self::SourceWaits => "source_waits",
             Self::AtOnce => "too_many_at_once",
+            Self::SlowedName => "slowed_name",
         }
     }
 
     pub(crate) fn refusal(self) -> Refusal {
         match self {
-            Self::NameWaits | Self::SourceWaits => Refusal::LOGIN_WAIT,
+            Self::NameWaits | Self::SourceWaits | Self::SlowedName => Refusal::LOGIN_WAIT,
             Self::AtOnce => Refusal::SERVER_ERROR,
         }
     }
@@ -136,16 +152,32 @@ impl Expiring for Known {
     }
 }
 
-/// The addresses that failed for one name in the running window.
+/// The addresses that failed for one name in the running window, and the tries of the name while it is
+/// slowed (K397 (3)).
 #[derive(Debug, Default)]
 struct Tried {
     ends_ms: u64,
     sources: Vec<SourceKey>,
+    slowed_tries: u32,
+    slowed_window_ends_ms: u64,
 }
 
 impl Tried {
     fn is_slowed(&self, now_ms: u64) -> bool {
         self.ends_ms > now_ms && self.sources.len() > SOURCES_BEFORE_SLOWED
+    }
+
+    /// Counts one try of the slowed name; `false` beyond [`SLOWED_NAME_TRIES`] in its window.
+    fn admit_slowed_try(&mut self, now_ms: u64) -> bool {
+        if self.slowed_window_ends_ms <= now_ms {
+            self.slowed_window_ends_ms = now_ms.saturating_add(SLOWED_NAME_WINDOW_MS);
+            self.slowed_tries = 0;
+        }
+        if self.slowed_tries >= SLOWED_NAME_TRIES {
+            return false;
+        }
+        self.slowed_tries = self.slowed_tries.saturating_add(1);
+        true
     }
 }
 
@@ -164,6 +196,8 @@ impl Expiring for Tried {
 struct Running {
     pairs: HashMap<Pair, u32>,
     sources: HashMap<SourceKey, u32>,
+    /// The logins of each name over every limited address (K397 (3)).
+    names: HashMap<String, u32>,
     all: u32,
 }
 
@@ -178,12 +212,35 @@ fn leave<K: std::hash::Hash + Eq>(counts: &mut HashMap<K, u32>, key: K) {
     }
 }
 
+/// The accounts made by their first login over every address, in fixed windows of an hour (P9-610).
+#[derive(Debug, Default)]
+struct AutoRegistered {
+    window_start_ms: u64,
+    count: u32,
+}
+
+impl AutoRegistered {
+    /// Whether one more may be made at `now_ms`; counts it.
+    fn admit(&mut self, now_ms: u64) -> bool {
+        if now_ms.saturating_sub(self.window_start_ms) >= HOUR_MS {
+            self.window_start_ms = now_ms;
+            self.count = 0;
+        }
+        if self.count >= AUTO_REGISTERED_PER_HOUR {
+            return false;
+        }
+        self.count = self.count.saturating_add(1);
+        true
+    }
+}
+
 #[derive(Debug)]
 struct Tables {
     failed: SourceLimiter,
     /// Attempts of names unknown from an address that is over its limit.
     trickle: SourceLimiter,
     created: SourceLimiter,
+    auto_registered: AutoRegistered,
     pairs: BoundedTable<Pair, Failures>,
     known: BoundedTable<Pair, Known>,
     tried: BoundedTable<String, Tried>,
@@ -221,6 +278,7 @@ impl Throttle {
                 failed: per_source(limits.failed_logins, FAILED_WINDOW_MS),
                 trickle: per_source(limits.failed_logins.div_ceil(10), MINUTE_MS),
                 created: per_source(limits.new_accounts, HOUR_MS),
+                auto_registered: AutoRegistered::default(),
                 pairs: BoundedTable::new(TRACKED),
                 known: BoundedTable::new(TRACKED),
                 tried: BoundedTable::new(TRACKED_NAMES),
@@ -279,6 +337,26 @@ impl Throttle {
         if of_pair >= RUNNING_PER_NAME || of_source >= share {
             return Err(Throttled::AtOnce);
         }
+        // K397 (3): a slowed name, but from an address it logged in from, runs one login at a time over every
+        // address and has a few tries in a window.
+        let of_name = running.names.get(&pair.0).copied().unwrap_or(0);
+        let is_known = tables.known.get(&pair).is_some_and(|k| k.0 > now_ms);
+        let is_slowed = tables
+            .tried
+            .get(&pair.0)
+            .is_some_and(|tried| tried.is_slowed(now_ms));
+        if is_slowed && !is_known {
+            if of_name >= RUNNING_PER_SLOWED_NAME {
+                return Err(Throttled::SlowedName);
+            }
+            let has_try = tables
+                .tried
+                .entry(pair.0.clone(), now_ms, Tried::default)
+                .is_some_and(|tried| tried.admit_slowed_try(now_ms));
+            if !has_try {
+                return Err(Throttled::SlowedName);
+            }
+        }
         // Last, because it takes one of the few attempts.
         if tables.failed.check(source, now_ms) != Admit::Yes
             && tables.known.get(&pair).is_none_or(|k| k.0 <= now_ms)
@@ -289,6 +367,9 @@ impl Throttle {
         let running = &mut tables.running;
         running.all = running.all.saturating_add(1);
         running.sources.insert(source, of_source.saturating_add(1));
+        running
+            .names
+            .insert(pair.0.clone(), of_name.saturating_add(1));
         running
             .pairs
             .insert(pair.clone(), of_pair.saturating_add(1));
@@ -355,6 +436,14 @@ impl Attempt {
         })
     }
 
+    /// [`Self::may_create`] for an account made by its first login (auto-register): beyond
+    /// [`AUTO_REGISTERED_PER_HOUR`] such accounts an hour over every address, trusted ones too, none is made
+    /// (P9-610). Counts it.
+    pub(crate) fn may_auto_register(&self, now: Instant) -> bool {
+        let now_ms = self.throttle.ms(now);
+        self.may_create(now) && self.throttle.tables().auto_registered.admit(now_ms)
+    }
+
     /// Whether the answers for this name are slowed now.
     pub(crate) fn is_slowed(&self, now: Instant) -> bool {
         let now_ms = self.throttle.ms(now);
@@ -372,6 +461,7 @@ impl Drop for Attempt {
         let running = &mut self.throttle.tables().running;
         running.all = running.all.saturating_sub(1);
         leave(&mut running.sources, source);
+        leave(&mut running.names, self.name.clone());
         leave(&mut running.pairs, (std::mem::take(&mut self.name), source));
     }
 }
@@ -485,10 +575,12 @@ mod tests {
         assert!(!owner.is_slowed(start), "20 addresses are not more than 20");
         fail(&t, "Ali", peer(sources), start).unwrap();
         assert!(owner.is_slowed(start));
-        assert!(t.begin("Ali", peer(901), start).is_ok(), "never refused");
+        // Slowed, never locked: one login of it runs at a time over every address (K397 (3)).
+        drop(owner);
+        let next = t.begin("Ali", peer(901), start).expect("never locked");
         let other = t.begin("Kaan", peer(1), start).unwrap();
         assert!(!other.is_slowed(start));
-        assert!(!owner.is_slowed(at(start, FAILED_WINDOW_MS)));
+        assert!(!next.is_slowed(at(start, FAILED_WINDOW_MS)));
     }
 
     #[test]
@@ -531,6 +623,69 @@ mod tests {
         let tables = t.tables();
         assert_eq!(tables.running.all, 0);
         assert!(tables.running.pairs.is_empty() && tables.running.sources.is_empty());
+        assert!(tables.running.names.is_empty());
+    }
+
+    /// Slows `name`: one more address than [`SOURCES_BEFORE_SLOWED`] fails for it.
+    fn slowed(t: &Arc<Throttle>, name: &str, now: Instant) {
+        for n in 1..=u32::try_from(SOURCES_BEFORE_SLOWED).unwrap() + 1 {
+            fail(t, name, peer(n), now).unwrap();
+        }
+        assert!(t.begin(name, peer(200), now).unwrap().is_slowed(now));
+    }
+
+    /// K397 (3), P9-606: a slowed name runs one login at a time over every address; the owner from an address
+    /// it logged in from is not held back.
+    #[test]
+    fn a_slowed_name_runs_one_login_at_a_time() {
+        let (t, now) = throttle(&LoginLimits::default());
+        let owner = peer(250);
+        t.begin("Ali", owner, now).unwrap().succeeded(now);
+        slowed(&t, "Ali", now);
+        let first = t.begin("Ali", peer(300), now).unwrap();
+        assert_eq!(
+            t.begin("ali", peer(301), now).err(),
+            Some(Throttled::SlowedName),
+            "vacuum guard: a second one waits"
+        );
+        assert!(t.begin("Ali", owner, now).is_ok(), "the owner passes");
+        drop(first);
+        assert!(t.begin("Ali", peer(301), now).is_ok());
+        assert_eq!(Throttled::SlowedName.refusal(), Refusal::LOGIN_WAIT);
+    }
+
+    /// K397 (3), P9-606: a slowed name has [`SLOWED_NAME_TRIES`] tries over every address in ten minutes; the
+    /// owner keeps passing, and the next window gives them again.
+    #[test]
+    fn a_slowed_name_has_a_few_tries_in_a_window() {
+        let (t, start) = throttle(&LoginLimits::default());
+        let owner = peer(250);
+        t.begin("Ali", owner, start).unwrap().succeeded(start);
+        slowed(&t, "Ali", start);
+        // `slowed` took one try to look.
+        let mut tried = 1;
+        for n in 400..500 {
+            match t.begin("Ali", peer(n), start) {
+                Ok(attempt) => {
+                    tried += 1;
+                    drop(attempt);
+                }
+                Err(refused) => {
+                    assert_eq!(refused, Throttled::SlowedName);
+                    break;
+                }
+            }
+        }
+        assert_eq!(
+            tried, SLOWED_NAME_TRIES,
+            "vacuum guard: the bucket, not the addresses"
+        );
+        assert!(t.begin("Ali", owner, start).is_ok(), "the owner passes");
+        let later = at(start, 10 * MINUTE_MS);
+        assert!(
+            t.begin("Ali", peer(600), later).is_ok(),
+            "ten minutes later"
+        );
     }
 
     #[test]
@@ -552,5 +707,32 @@ mod tests {
         let attempt = t.begin("New", limited, now).unwrap();
         assert!(attempt.may_create(now));
         assert!(!attempt.may_create(now), "vacuum guard");
+    }
+
+    /// P9-610: auto-register makes at most [`AUTO_REGISTERED_PER_HOUR`] accounts an hour over every address,
+    /// however many addresses ask; the next hour it makes them again.
+    #[test]
+    fn auto_register_has_one_cap_over_every_address() {
+        let (t, start) = throttle(&LoginLimits::default());
+        let mut made = 0;
+        for n in 1..=AUTO_REGISTERED_PER_HOUR + 5 {
+            if t.begin("New", peer(n), start)
+                .unwrap()
+                .may_auto_register(start)
+            {
+                made += 1;
+            }
+        }
+        assert_eq!(
+            made, AUTO_REGISTERED_PER_HOUR,
+            "vacuum guard: the cap, not the addresses"
+        );
+        let later = at(start, HOUR_MS);
+        let fresh = peer(AUTO_REGISTERED_PER_HOUR + 10);
+        assert!(
+            t.begin("New", fresh, later)
+                .unwrap()
+                .may_auto_register(later)
+        );
     }
 }

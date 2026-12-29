@@ -22,7 +22,7 @@ use ro_import::extract::ExtractorRegistry;
 use ro_import::registry::RegistrySteps;
 use ro_util::ClientBuild;
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-23";
 const MAPPINGS: [&str; 22] = [
     "premium_type",
     "premium_exp",

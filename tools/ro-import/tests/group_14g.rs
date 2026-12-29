@@ -88,7 +88,8 @@ const IMPORTED: [(&str, i64); 23] = [
     ("content.magic_flying_effect", 56),
     ("content.morph_random_limit", 424),
     ("content.morph_slider_limit", 224),
-    ("content.mount", 48),
+    // DT_MountInfoDB of build 2026-12-23: one row more than 12-04
+    ("content.mount", 49),
     ("content.race_appearance_option", 632),
     ("content.race_tattoo_option", 162),
     ("content.skill_actor", 30),
@@ -102,17 +103,18 @@ const IMPORTED: [(&str, i64); 23] = [
 /// Imported with the group because it refers to them (groups 14b, 14c); the registry `quest_map`
 /// (14d) is written by its step for the `id_map` column of `dungeon_quest`.
 const REFERRED: [(&str, &str, i64); 2] = [
-    ("item", "content.item", 27682),
-    ("magic", "content.magic", 1891),
+    // the item rows of build 2026-12-23 (its ITEMEXT dumps; 29 more than 12-04, P9-460)
+    ("item", "content.item", 27711),
+    // MAGIC of build 2026-12-23: 3 rows more than 12-04
+    ("magic", "content.magic", 1894),
 ];
 const REGISTRY: [&str; 2] = ["quest_map", "quest_map_former_path"];
 
 /// The tables without rows: operator and game tables.
-const EMPTY: [&str; 9] = [
+const EMPTY: [&str; 8] = [
     // its DataTable is gone from the client since 17.0.0
     "content.collection_race",
     "content.event_calendar_reward_server_setting",
-    "content.collection_race_scenario",
     "game.character_event_reward",
     "game.collection_race_run",
     "game.character_collection_race",
@@ -221,6 +223,11 @@ async fn the_group_imports_from_the_real_snapshot_with_parity(group: &ImportedGr
     for table in EMPTY {
         assert_eq!(count(group.db.pool(), table).await, 0, "{table}");
     }
+    // content 0910 seeds the first Collection Race Plus scenario, "Dorion Hunt" (K391 (1))
+    assert_eq!(
+        count(group.db.pool(), "content.collection_race_scenario").await,
+        1
+    );
 }
 
 // --- sample rows ------------------------------------------------------------------------------------
@@ -693,7 +700,8 @@ async fn the_dropped_list_names_every_path_that_is_not_imported(group: &Imported
         .map(|(table, d)| ((table.as_str(), d.path.as_str()), (d.reason, d.count)))
         .collect();
     let other = "another DataTable of the file; whole record, not parsed";
-    assert_eq!(dropped[&("content.teleport_gate", "$")], (other, 153));
+    // the 149 DataTables of build 2026-12-23 but the one read (12-04: 154, five removed)
+    assert_eq!(dropped[&("content.teleport_gate", "$")], (other, 148));
     assert_eq!(
         dropped[&("content.teleport_gate", "exports[*].Rows.*.PlayerTown")],
         ("default in every row; checked", 25)
@@ -720,8 +728,8 @@ async fn the_dropped_list_names_every_path_that_is_not_imported(group: &Imported
             .1,
         13
     );
-    // two DataTables in one block: 152 other records
-    assert_eq!(dropped[&("content.morph_slider_limit", "$")], (other, 152));
+    // two DataTables in one block: 147 other records of the 149 (build 2026-12-23; 152 of 154 in 12-04)
+    assert_eq!(dropped[&("content.morph_slider_limit", "$")], (other, 147));
 }
 
 async fn a_second_import_of_the_same_build_changes_nothing(group: &ImportedGroup) {

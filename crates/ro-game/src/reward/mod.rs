@@ -2,9 +2,9 @@
 //! ([`lines`]), and how a line reaches the player ([`delivery`], [`ledger`], [`desk`]).
 //!
 //! **Paid once.** A reward has one key, `ro_db::EventKey` for an event, and the claim with that key exists
-//! once in the database. Two writers use it: the server's own write (`ro_db::EventRewardRepo`: the end of a
-//! room, people who are not online) and the item transaction of an online player ([`delivery::plan_claim`]).
-//! Whichever comes second changes nothing.
+//! once in the database. The server's own write (`ro_db::EventRewardRepo`: the end of a room, an occurrence)
+//! writes it with the lines; a second write of the key changes nothing. No online player claims a reward in
+//! its own item transaction (P9-485).
 //!
 //! **Delivered once.** Everything the server's own write pays, and what did not fit into the bag, waits in
 //! `game.pending_reward`. The player's instance reads what waits when the player enters and when it is told

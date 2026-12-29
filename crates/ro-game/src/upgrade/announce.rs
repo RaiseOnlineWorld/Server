@@ -113,6 +113,7 @@ pub fn upgrade_notice(character: &str, from: &ItemDef, to: &ItemDef) -> Option<G
         to: GmNoticeScope::Everyone,
         text: upgrade_text(character, &to.item.name, grade_of(&to.item.name)),
         top: AT_TOP,
+        shout: None,
     })
 }
 
@@ -277,6 +278,7 @@ mod tests {
                        item to +7: Dark Mamba (+7)"
                         .to_owned(),
                 top: true,
+                shout: None,
             })
         );
         assert_eq!(
@@ -313,6 +315,7 @@ mod tests {
                        item to +9: Sunshard (+9)"
                     .to_owned(),
                 top: true,
+                shout: None,
             })
         );
         assert_eq!(

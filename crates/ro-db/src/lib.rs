@@ -17,7 +17,9 @@ pub use content::{IMPORTED_TABLES, content_build, stale_imports};
 pub use error::{DbError, Failure};
 pub use migrate::{BASELINE_VERSION, SchemaStatus, migrate_all, schema_versions_match};
 #[cfg(feature = "test-support")]
-pub use migrate::{MIGRATE_LOCK_KEY, apply_archived_chain, apply_archived_chain_partly};
+pub use migrate::{
+    MIGRATE_LOCK_KEY, apply_all_but, apply_archived_chain, apply_archived_chain_partly,
+};
 pub use password::{PasswordError, PasswordHash, PasswordHasher};
 pub use pool::{PoolSettings, connect, connect_with, is_reachable};
 pub use repo::account_email;
@@ -37,11 +39,12 @@ pub use repo::{
     AccountAuthority, AccountEventKind, AccountEventRow, AccountEventSource, AccountPremium,
     AccountPremiumSave, AccountQuestReset, AccountRepo, AccountRow, AccountSignIn, AddressPrefix,
     Appearance, AuthorityChange, AuthorityRefusal, AwakeChange, BANK_CONTAINER, BonusPlace,
-    BonusRateRepo, CASH_REFUSED, CHARACTER_CONTAINERS, CLAN_BANK_CONTAINER, CashLine, CashPurchase,
-    CashShopError, CastleState, ChangeOutcome, CharacterAnimal, CharacterAutoLoot, CharacterEntry,
-    CharacterHelper, CharacterHelperSave, CharacterIdentity, CharacterItem, CharacterProfession,
-    CharacterProgress, CharacterRepo, CharacterRow, CharacterShortcut, CharacterSnapshot,
-    ChargeBook, ChargedEntry, ChatReport, ClanRepo, CreateAccountError, CreateCharacterError,
+    BonusRateRepo, CASH_REFUSED, CHARACTER_CONTAINERS, CLAN_BANK_CONTAINER, COUNTER_PARTY_SIZES,
+    CashLine, CashPurchase, CashShopError, CastleState, ChangeOutcome, CharacterAnimal,
+    CharacterAutoLoot, CharacterEntry, CharacterHelper, CharacterHelperSave, CharacterIdentity,
+    CharacterItem, CharacterProfession, CharacterProgress, CharacterRepo, CharacterRow,
+    CharacterShortcut, CharacterSnapshot, ChargeBook, ChargedEntry, ChatReport, ClanRepo,
+    CollectionRaceRepo, CounterRow, CreateAccountError, CreateCharacterError,
     DEVELOPMENT_SERVER_ID, DOUBTFUL_ABOVE_ACCOUNTS, DailyQuestReset, DungeonCharges,
     DungeonEntryRepo, DungeonPrices, EQUIPMENT_CONTAINER, EconomyLogEntry, EconomyLogRow,
     EndReason, EndpointZone, EnterBatch, EnterError, EnteringCharacter, EntryCharge,
@@ -65,24 +68,27 @@ pub use repo::{
     PendingRewardRepo, PgAccountEvents, PgAccountHardware, PgAccountPanel, PgAccountRepo,
     PgCashShop, PgCharacterDeletion, PgCharacterRepo, PgChatReports, PgClanRepo, PgEconomyLog,
     PgFriendRepo, PgGameServerRepo, PgItemRepo, PgMarketRepo, PgPendingRewardRepo, Place,
-    PointChange, PointDelta, PointPeriod, PremiumKey, QUEST_COUNTERS, QUEST_REFUSED, QuestChange,
-    QuestCompletion, QuestCount, QuestJobError, QuestJobRecord, QuestResets, QuestRow, QuestSave,
-    QuestWrite, RECOVERY_NOT_CLAIMABLE, RaceMapping, RankingRepo, ReasonCode, RecoverableItem,
-    RecoverableItems, RecoverableSource, RecoveryWrite, Release, ReleasedEntry, ReplacedRows,
-    ResetPoints, RewardBasis, RewardContent, RewardItem, RewardLineRow, RewardSource, RewardWrite,
-    RoomEnd, RoomFinish, RoomOpener, RunMemory, RunStart, SERVER_CONTAINERS_FROM,
-    SKILL_NOT_UNLOCKED, SKILL_POINT_COLUMNS, SKILL_UNLOCKED, SKILLBAR_BARS, SKILLBAR_SLOTS,
-    SLOT_COUNT, SaveReport, SavedSkill, SealReset, SeasonPlace, SeenMachine, ServiceChange,
-    ShopGift, ShopOrderDelivery, ShopOrderLine, ShopOrderPurchase, ShopOrderRow, ShopOrderWrite,
-    ShopWallet, SignInClaim, SkillMove, SkillTreeMapping, SkillUnlock, SkillUnlockChange,
-    SkillUnlockSource, SocialRepoError, SoldTicket, SpinCount, SpinRepo, StartGrant, StartItem,
-    StartShortcut, StoredCandidate, StoredElection, StoredElectionTimes, StoredIdentity,
-    StoredRound, StoredScore, StoredSeason, StoredVote, TaxDeposit, TicketRow, TradeRecord,
-    TxnFault, UsedEntries, WAITING_GIFTS_LIMIT, WAITING_PROCESS_ITEM_FLAG, WheelSpin,
-    ZoneEndpointRow, valid_character_name, valid_login_name, withdraw_tax,
+    PointChange, PointDelta, PointPeriod, PremiumKey, PricePoints, QUEST_COUNTERS, QUEST_REFUSED,
+    QuestChange, QuestCompletion, QuestCount, QuestJobError, QuestJobRecord, QuestResets, QuestRow,
+    QuestSave, QuestWrite, RECOVERY_NOT_CLAIMABLE, RaceCompletion, RaceCounter, RaceMapping,
+    RaceRunRow, RacerRow, RankingRepo, ReasonCode, RecoverableItem, RecoverableItems,
+    RecoverableSource, RecoveryWrite, Release, ReleasedEntry, ReplacedRows, ResetPoints,
+    RewardBasis, RewardContent, RewardItem, RewardLineRow, RewardSource, RewardWrite, RoomEnd,
+    RoomFinish, RoomOpener, RunMemory, RunStart, SERVER_CONTAINERS_FROM, SKILL_NOT_UNLOCKED,
+    SKILL_POINT_COLUMNS, SKILL_UNLOCKED, SKILLBAR_BARS, SKILLBAR_SLOTS, SLOT_COUNT, SaveReport,
+    SavedSkill, SealReset, SeasonPlace, SeasonPrize, SeenMachine, ServiceChange, ShopGift,
+    ShopOrderDelivery, ShopOrderLine, ShopOrderPurchase, ShopOrderRow, ShopOrderWrite, ShopWallet,
+    SignInClaim, SkillMove, SkillTreeMapping, SkillUnlock, SkillUnlockChange, SkillUnlockSource,
+    SocialRepoError, SoldTicket, SpinCount, SpinRepo, StartGrant, StartItem, StartShortcut,
+    StoredCandidate, StoredElection, StoredElectionTimes, StoredIdentity, StoredRace, StoredRound,
+    StoredScore, StoredSeason, StoredVote, TaxDeposit, TicketRow, TradeRecord, TxnFault,
+    UsedEntries, WAITING_GIFTS_LIMIT, WAITING_PROCESS_ITEM_FLAG, WheelSpin, ZoneEndpointRow,
+    valid_character_name, valid_login_name, withdraw_tax,
 };
 /// The bingo cards of the accounts (Phase 7 Task 29).
 pub use repo::{BingoCell, BingoWrite, NewBingoCard, StoredBingoCard};
+pub use repo::{KickEntry, KickToClear};
+pub use repo::{PgQuestLog, QUEST_LOG_PURGE_BATCH, QuestLogRow};
 pub use rights::{Rights, RoleNames, apply_rights};
 pub use save_trial::try_character_save;
 pub use settings::{MemServerSettings, PgServerSettings, ServerSettingsRepo, parse_bool};

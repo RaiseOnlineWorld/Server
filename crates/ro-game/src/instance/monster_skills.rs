@@ -159,19 +159,47 @@ impl Instance {
     }
 
     /// Apply of [`Effect::NpcSkillShown`]: the start of a scripted skill, to every connection that holds the
-    /// monster's channel. A throw without a montage shows nothing.
+    /// monster's channel. A throw without a montage shows nothing. An area whose row names a mark on the
+    /// ground shows it after the area's call (P9-457 A3, [`skill_calls`]); a mark whose asset gets no NetGUID
+    /// is left out.
     pub(super) fn show_npc_skill(&mut self, npc: NpcKey, shown: &ShownSkill) {
-        let montage = shown.animation.as_deref().and_then(|asset| {
-            let path = asset_object(asset)?;
-            let guid = self.zone.as_deref_mut()?.asset_guid(&path)?;
-            Some(ObjectRef::new(guid.0))
-        });
+        let montage = shown
+            .animation
+            .as_deref()
+            .and_then(|asset| self.asset_ref(asset));
         let call = match (shown.area, montage) {
             (Some(place), montage) => skill_calls::area(npc, montage, place, shown.magic),
             (None, Some(montage)) => skill_calls::montage(npc, montage),
             (None, None) => return,
         };
         self.multicast_npc_skill(&call);
+        let Some(place) = shown.area else {
+            return;
+        };
+        if let Some(fx) = shown
+            .mark
+            .particle
+            .as_deref()
+            .and_then(|asset| self.asset_ref(asset))
+        {
+            self.multicast_npc_skill(&skill_calls::emitter(npc, fx, place));
+        }
+        if let Some(fx) = shown
+            .mark
+            .niagara
+            .as_deref()
+            .and_then(|asset| self.asset_ref(asset))
+        {
+            self.multicast_npc_skill(&skill_calls::niagara(npc, fx, place));
+        }
+    }
+
+    /// The reference of the client's asset `asset` (`package.object`), its NetGUID given by the zone's
+    /// cache; `None` without a zone or for a path the cache refuses.
+    pub(super) fn asset_ref(&mut self, asset: &str) -> Option<ObjectRef> {
+        let path = asset_object(asset)?;
+        let guid = self.zone.as_deref_mut()?.asset_guid(&path)?;
+        Some(ObjectRef::new(guid.0))
     }
 
     /// Apply of [`Effect::NpcThrow`]: the throw hits `target`.

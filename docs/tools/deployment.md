@@ -216,6 +216,9 @@ next start. The same by hand for `ops/sysctl`, `ops/postgresql`, `ops/journald` 
 
 It listens on the machine itself only; production refuses anything else (G-P8-02). Through SSH:
 `ssh -L 9130:127.0.0.1:9130 <machine>`, then `http://127.0.0.1:9130/health` on your own computer.
+Every call bears the token, from the machine itself too (K397 (4)): `Authorization: Bearer $RO_ADMIN_TOKEN`.
+The server does not start without `RO_ADMIN_TOKEN`; the tokenless local use of a development server is the
+setting `admin.loopback_without_token`, which production refuses.
 
 | Command (`POST /cmd/<name>`) | Answer |
 |---|---|

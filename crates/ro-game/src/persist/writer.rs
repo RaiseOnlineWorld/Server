@@ -414,6 +414,7 @@ where
         },
         max_contended: cfg.max_contended_attempts.get(),
         outage: false,
+        capacity: cfg.queue_capacity.get(),
     };
     let task = tokio::spawn(writer.run());
     (PersistHandle { tx, shared }, task)

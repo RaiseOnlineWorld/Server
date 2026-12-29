@@ -1,0 +1,592 @@
+# K390 (3), CW-DOOR: a gate of the Castle Defence War, an attackable AI pawn placed in L_CastleDefenceWar (four, export v9)
+# whose open state is the replicated DoorStatus. Its class net cache is AICharacter_C's (the shared prefix of BP_NPC_Base_C,
+# whose RepLayout and fields are copied here up to FiveClanCrystalVisability) and the one property it owns.
+
+[[class]]
+name = "BP_CastleDefenseWarInteractableDoor_C"
+path = "/Game/MMO/AI/BP_CastleDefenseWarInteractableDoor.BP_CastleDefenseWarInteractableDoor_C"
+phase = 9
+source = "RE CW-DOOR 2641c0ab4 (docs/phase-9/re-cw-door-doorstatus-netcache.md on phase-4-item, read live in the castle war's room of zone 5000) and RE G5E-Q2 (re-g5e-q2-cw-door-respawn.md): super AICharacter_C (chain AICharacter_C, MMOCharacter_C, MyCharacter_C, MMO_Native_Player, Character, Pawn, Actor, the one BP_NPC_Base_C shares); the class net cache is BP_NPC_Base_C's first 189 entries (tools/build-layer/cache-2026-12-23.json, indices 0..188, AICharacter_C's AIFlyAtack last) and DoorStatus (CPF_Net | CPF_RepNotify, OnRep_DoorStatus), the only replicated property the class owns; no net function. So its RepLayout is BP_NPC_Base_C's commands up to FiveClanCrystalVisability (handle 69) and DoorStatus at 70. The package path is the level export's (/Game/MMO/AI/BP_CastleDefenseWarInteractableDoor). A placed actor (bNetLoadOnClient): the server opens each door by its path under the persistent level, without spawn information"
+status = "observed"
+
+[[class.fields]]
+name = "bReplicateMovement"
+type = "bool"
+meaning = "Actor replicates ReplicatedMovement"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bHidden"
+type = "bool"
+meaning = "Actor hidden in game"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bTearOff"
+type = "bool"
+meaning = "Actor torn off (no further replication)"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bCanBeDamaged"
+type = "bool"
+meaning = "Actor can take damage"
+value_source = "cdo"
+
+[[class.fields]]
+name = "RemoteRole"
+type = "enum:ENetRole"
+bits = 3
+meaning = "ENetRole the receiving client holds after role swap"
+value_source = "role:remote"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachParent"
+type = "object"
+cond = "custom"
+meaning = "Attach parent actor"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.LocationOffset"
+type = "vector_q100"
+cond = "custom"
+meaning = "Attach location offset"
+unit = "uu"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.RelativeScale3D"
+type = "vector_q100"
+cond = "custom"
+meaning = "Attach relative scale"
+unit = "ratio"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.RotationOffset"
+type = "rotator"
+cond = "custom"
+meaning = "Attach rotation offset"
+unit = "deg"
+range = "0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachSocket"
+type = "fname"
+cond = "custom"
+meaning = "Attach socket name"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachComponent"
+type = "object"
+cond = "custom"
+meaning = "Attach component"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "ReplicatedMovement"
+type = "rep_movement"
+cond = "simulated_or_physics"
+quantization = { location = "round_two_decimals", velocity = "round_whole_number", rotation = "byte_components" }
+meaning = "Location/rotation/velocity snapshot (FRepMovement)"
+value_source = "world:ReplicatedMovement"
+note = "replication condition COND_SimulatedOrPhysics: ActorReplication.cpp:580-581; active only while the actor replicates movement (Actor.cpp:2049); no capture sends it for these classes; `quantization` (not on the wire): live CDO ReplicatedMovement bytes 132-134 = 02 00 00 (prototype data/live-replication-layouts.json); location RoundTwoDecimals is set by the APawn constructor (Pawn.cpp:104)"
+
+[[class.fields]]
+name = "Owner"
+type = "object"
+meaning = "The NPC's AIController"
+value_source = "ref:Owner"
+
+[[class.fields]]
+name = "Role"
+type = "enum:ENetRole"
+bits = 3
+meaning = "Server-side ENetRole (Authority); client swaps with RemoteRole"
+value_source = "role:authority"
+
+[[class.fields]]
+name = "Instigator"
+type = "object"
+meaning = "The NPC itself"
+value_source = "ref:Instigator"
+
+[[class.fields]]
+name = "RemoteViewPitch16"
+type = "u16"
+cond = "skip_owner"
+meaning = "Remote view pitch (uint16)"
+unit = "1/65536 turn"
+range = "0..=65535"
+value_source = "cdo"
+note = "replication condition COND_SkipOwner: Pawn.cpp:1315"
+
+[[class.fields]]
+name = "RemoteViewPitch"
+type = "u8"
+cond = "replay_only"
+meaning = "Remote view pitch (byte)"
+unit = "1/256 turn"
+range = "0..=255"
+value_source = "cdo"
+note = "replication condition COND_ReplayOnly (deprecated field, kept for old replays): Pawn.cpp:1312; never sent on a live connection"
+
+[[class.fields]]
+name = "PlayerState"
+type = "object"
+meaning = "Player state (none for NPCs)"
+value_source = "cdo"
+
+[[class.fields]]
+name = "Controller"
+type = "object"
+meaning = "Possessing AIController (same NetGUID as Owner)"
+value_source = "ref:Controller"
+
+[[class.fields]]
+name = "ReplicatedBasedMovement.BaseID"
+type = "u16"
+cond = "simulated_only"
+meaning = "Based-movement BaseID"
+unit = "id"
+range = "0..=65535"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2146; active only while the actor replicates movement (Character.cpp:2100)"
+
+[[class.fields]]
+name = "ReplicatedBasedMovement.bRelativeRotation"
+type = "bool"
+cond = "simulated_only"
+meaning = "Based-movement bRelativeRotation"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2146; active only while the actor replicates movement (Character.cpp:2100)"
+
+[[class.fields]]
+name = "ReplicatedBasedMovement.bServerHasBaseComponent"
+type = "bool"
+cond = "simulated_only"
+meaning = "Based-movement bServerHasBaseComponent"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2146; active only while the actor replicates movement (Character.cpp:2100)"
+
+[[class.fields]]
+name = "ReplicatedBasedMovement.bServerHasVelocity"
+type = "bool"
+cond = "simulated_only"
+meaning = "Based-movement bServerHasVelocity"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2146; active only while the actor replicates movement (Character.cpp:2100)"
+
+[[class.fields]]
+name = "ReplicatedBasedMovement.BoneName"
+type = "fname"
+cond = "simulated_only"
+meaning = "Based-movement BoneName"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2146; active only while the actor replicates movement (Character.cpp:2100)"
+
+[[class.fields]]
+name = "ReplicatedBasedMovement.MovementBase"
+type = "object"
+cond = "simulated_only"
+meaning = "Based-movement MovementBase"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2146; active only while the actor replicates movement (Character.cpp:2100)"
+
+[[class.fields]]
+name = "ReplicatedBasedMovement.Location"
+type = "vector_q100"
+cond = "simulated_only"
+meaning = "Based-movement Location"
+unit = "uu"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2146; active only while the actor replicates movement (Character.cpp:2100)"
+
+[[class.fields]]
+name = "ReplicatedBasedMovement.Rotation"
+type = "rotator"
+cond = "simulated_only"
+meaning = "Based-movement Rotation"
+unit = "deg"
+range = "0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps)"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2146; active only while the actor replicates movement (Character.cpp:2100)"
+
+[[class.fields]]
+name = "ReplicatedBasedMovement.MovementBaseInterfaceData.PhysicsObjectOwner"
+type = "object"
+cond = "simulated_only"
+meaning = "Based-movement MovementBaseInterfaceData.PhysicsObjectOwner"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2146; active only while the actor replicates movement (Character.cpp:2100)"
+
+[[class.fields]]
+name = "ReplicatedServerLastTransformUpdateTimeStamp"
+type = "f32"
+cond = "simulated_only_no_replay"
+meaning = "Server movement timestamp"
+unit = "s"
+range = "any finite f32"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnlyNoReplay: Character.cpp:2147"
+
+[[class.fields]]
+name = "ReplayLastTransformUpdateTimeStamp"
+type = "f32"
+cond = "replay_only"
+meaning = "Replay movement timestamp"
+unit = "s"
+range = "any finite f32"
+value_source = "cdo"
+note = "replication condition COND_ReplayOnly: Character.cpp:2154; never sent on a live connection"
+
+[[class.fields]]
+name = "ReplicatedGravityDirection"
+type = "vector_qnormal"
+cond = "simulated_only"
+meaning = "Gravity direction"
+unit = "unit vector"
+range = "each component -1..=1 (FVector_NetQuantizeNormal)"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly: Character.cpp:2153"
+
+[[class.fields]]
+name = "AnimRootMotionTranslationScale"
+type = "f32"
+cond = "simulated_only"
+meaning = "Root motion translation scale"
+unit = "ratio"
+range = "any finite f32"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly: Character.cpp:2152"
+
+[[class.fields]]
+name = "bIsCrouched"
+type = "bool"
+cond = "simulated_only"
+meaning = "Crouched"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly: Character.cpp:2149"
+
+[[class.fields]]
+name = "bProxyIsJumpForceApplied"
+type = "bool"
+cond = "simulated_only"
+meaning = "Jump force applied"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly: Character.cpp:2151"
+
+[[class.fields]]
+name = "bProxyIsCharacterMovementActive"
+type = "bool"
+cond = "simulated_only"
+meaning = "CharacterMovement component active"
+value_source = "world:bProxyIsCharacterMovementActive"
+note = "replication condition COND_SimulatedOnly: Character.cpp:2150; captured opens: sent on 23 peer pawns, not on the own pawn (ch=43)"
+
+[[class.fields]]
+name = "ReplicatedMovementMode"
+type = "u8"
+cond = "simulated_only"
+meaning = "EMovementMode packed byte (1 = MOVE_Walking)"
+unit = "packed code (EMovementMode in the low bits, custom mode in the high bits)"
+range = "0..=255"
+value_source = "world:ReplicatedMovementMode"
+note = "replication condition COND_SimulatedOnly: Character.cpp:2148; captured opens: sent on 23 peer pawns, not on the own pawn (ch=43)"
+
+[[class.fields]]
+name = "JumpMaxHoldTime"
+type = "f32"
+cond = "never"
+meaning = "Jump max hold time"
+unit = "s"
+range = "any finite f32"
+value_source = "cdo"
+note = "replication condition COND_Never: DISABLE_REPLICATED_PROPERTY at Character.cpp:2142 (UnrealNetwork.cpp:94-108 sets COND_Never); no capture sends it"
+
+[[class.fields]]
+name = "JumpMaxCount"
+type = "i32"
+cond = "never"
+meaning = "Jump max count"
+unit = "count"
+range = "0..=i32::MAX"
+value_source = "cdo"
+note = "replication condition COND_Never: DISABLE_REPLICATED_PROPERTY at Character.cpp:2143 (UnrealNetwork.cpp:94-108 sets COND_Never); no capture sends it"
+
+[[class.fields]]
+name = "RepRootMotion.Animation"
+type = "object"
+cond = "simulated_only"
+meaning = "Root-motion montage Animation"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.bIsActive"
+type = "bool"
+cond = "simulated_only"
+meaning = "Root-motion montage bIsActive"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.bRelativePosition"
+type = "bool"
+cond = "simulated_only"
+meaning = "Root-motion montage bRelativePosition"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.bRelativeRotation"
+type = "bool"
+cond = "simulated_only"
+meaning = "Root-motion montage bRelativeRotation"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.position"
+type = "f32"
+cond = "simulated_only"
+meaning = "Root-motion montage position"
+unit = "s"
+range = "any finite f32"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.Location"
+type = "vector_q100"
+cond = "simulated_only"
+meaning = "Root-motion montage Location"
+unit = "uu"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.Rotation"
+type = "rotator"
+cond = "simulated_only"
+meaning = "Root-motion montage Rotation"
+unit = "deg"
+range = "0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps)"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.MovementBase"
+type = "object"
+cond = "simulated_only"
+meaning = "Root-motion montage MovementBase"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.PhysicsObjectOwner"
+type = "object"
+cond = "simulated_only"
+meaning = "Root-motion montage PhysicsObjectOwner"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.MovementBaseBoneName"
+type = "fname"
+cond = "simulated_only"
+meaning = "Root-motion montage MovementBaseBoneName"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.AuthoritativeRootMotion"
+type = "root_motion_source_group"
+cond = "simulated_only"
+meaning = "Root-motion montage AuthoritativeRootMotion"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.Acceleration"
+type = "vector_q10"
+cond = "simulated_only"
+meaning = "Root-motion montage Acceleration"
+unit = "uu/s²"
+range = "any finite f64 per component; quantized to 1 decimal (FVector_NetQuantize10, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "RepRootMotion.LinearVelocity"
+type = "vector_q10"
+cond = "simulated_only"
+meaning = "Root-motion montage LinearVelocity"
+unit = "uu/s"
+range = "any finite f64 per component; quantized to 1 decimal (FVector_NetQuantize10, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_SimulatedOnly (whole struct): Character.cpp:2145"
+
+[[class.fields]]
+name = "m_bInvisibilityType"
+type = "u8"
+meaning = "Invisibility type"
+unit = "code"
+range = "0..=255"
+value_source = "cdo"
+
+[[class.fields]]
+name = "m_bResHpType"
+type = "enum:PlayerResHpType"
+bits = 4
+meaning = "PlayerResHpType (standing/sitting/dead/gathering)"
+value_source = "world:m_bResHpType"
+
+[[class.fields]]
+name = "m_BoxDropType"
+type = "u8"
+meaning = "Box drop type"
+unit = "code"
+range = "0..=255"
+value_source = "cdo"
+
+[[class.fields]]
+name = "ArenaIs"
+type = "enum:ArenaType"
+bits = 4
+meaning = "ArenaType the pawn stands in"
+value_source = "cdo"
+
+[[class.fields]]
+name = "IRep"
+type = "i64"
+meaning = "Replication id of the NPC"
+unit = "id"
+range = "type range; 0 = none"
+value_source = "world:IRep"
+
+[[class.fields]]
+name = "TeamID"
+type = "u8"
+meaning = "Team id"
+unit = "id"
+range = "0..=255"
+value_source = "cdo"
+
+[[class.fields]]
+name = "AIHpTurn"
+type = "u8"
+meaning = "AI hp turn"
+unit = "opaque (stored by the client, not computed by the server)"
+range = "0..=255"
+value_source = "cdo"
+
+[[class.fields]]
+name = "SpawnerPlayerID"
+type = "i32"
+meaning = "Spawner player id"
+unit = "id"
+range = "type range; 0 = none"
+value_source = "cdo"
+
+[[class.fields]]
+name = "SpawnerPartyID"
+type = "i32"
+meaning = "Spawner party id"
+unit = "id"
+range = "type range; 0 = none"
+value_source = "cdo"
+
+[[class.fields]]
+name = "SpawnerClanID"
+type = "i32"
+meaning = "Spawner clan id"
+unit = "id"
+range = "type range; 0 = none"
+value_source = "cdo"
+
+[[class.fields]]
+name = "IsPlayerHelper"
+type = "bool"
+meaning = "Player-helper NPC flag"
+value_source = "cdo"
+
+[[class.fields]]
+name = "hp"
+type = "i32"
+meaning = "Current HP of the NPC"
+unit = "points"
+range = "0..=i32::MAX"
+value_source = "world:hp"
+
+[[class.fields]]
+name = "MaxHp"
+type = "i32"
+meaning = "Max HP of the NPC"
+unit = "points"
+range = "0..=i32::MAX"
+value_source = "world:MaxHp"
+
+[[class.fields]]
+name = "mana"
+type = "i32"
+cond = "owner_only"
+meaning = "Current mana (owner only on open)"
+unit = "points"
+range = "0..=i32::MAX"
+value_source = "world:mana"
+status = "guessed"
+note = "replication condition COND_OwnerOnly guessed: declared by the game class MMO_Native_Player, whose GetLifetimeReplicatedProps is not readable; the official server wrote it on the open of the own pawn (ch=43) only, never on the 23 peer pawns or the 7 NPC opens (prototype data/world-actor-repstate.jsonl, capture zone-20261204-141121-multi)"
+
+[[class.fields]]
+name = "MaxMana"
+type = "i32"
+cond = "owner_only"
+meaning = "Max mana (owner only on open)"
+unit = "points"
+range = "0..=i32::MAX"
+value_source = "world:MaxMana"
+status = "guessed"
+note = "replication condition COND_OwnerOnly guessed: declared by the game class MMO_Native_Player, whose GetLifetimeReplicatedProps is not readable; the official server wrote it on the open of the own pawn (ch=43) only, never on the 23 peer pawns or the 7 NPC opens (prototype data/world-actor-repstate.jsonl, capture zone-20261204-141121-multi)"
+
+[[class.fields]]
+name = "m_TotalGearScore"
+type = "i32"
+meaning = "Total gear score (sum over equipped items)"
+unit = "points (gear score)"
+range = "0..=i32::MAX"
+value_source = "world:m_TotalGearScore"
+
+[[class.fields]]
+name = "m_bMerchantState"
+type = "enum:MerchantState"
+bits = 2
+meaning = "MerchantState"
+value_source = "cdo"
+
+[[class.fields]]
+name = "FiveClanCrystalVisability"
+type = "i32"
+meaning = "Five-clan crystal visibility"
+unit = "code"
+range = "i32::MIN..=i32::MAX"
+value_source = "cdo"
+
+[[class.fields]]
+name = "DoorStatus"
+type = "bool"
+meaning = "the gate is open (true) or closed (false); the client plays the Open or Close timeline and the lever's Ac or Kapa sequence in OnRep_DoorStatus; false at the war's start (all four placed doors, RE CW-DOOR)"
+value_source = "world: the gate's state in the castle war (ro_game::event::castle_war::gates)"

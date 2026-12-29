@@ -11,8 +11,10 @@
 
 use ro_db::test_support::TestDb;
 use ro_db::{
-    AccountRepo, PasswordHash, PgAccountEvents, PgAccountHardware, PgAccountRepo, SeenMachine,
+    AccountRepo, KickToClear, PasswordHash, PgAccountEvents, PgAccountHardware, PgAccountRepo,
+    SeenMachine,
 };
+use ro_util::AccountId;
 use sqlx::{AssertSqlSafe, PgPool};
 
 /// SQLSTATEs (PostgreSQL appendix A).
@@ -193,6 +195,64 @@ async fn the_kicks_of_the_rules_are_read_since_a_time() {
         .map(|k| (k.account.0, k.violation_kind, k.at))
         .collect();
     assert_eq!(read, [(account, 9, at(2_000)), (account, 1, at(3_000))]);
+}
+
+/// G-P8-53: a GM clears the kicks of an account up to a time; they stay on the GMs' list, marked, and no longer
+/// come back at a start. A later kick counts again.
+#[tokio::test]
+async fn a_cleared_kick_stays_listed_and_counts_no_more() {
+    let (db, account) = with_account().await;
+    let events = PgAccountEvents::new(db.pool().clone());
+    let at = |second| jiff::Timestamp::from_second(second).unwrap();
+    for second in [2_000, 3_000, 5_000] {
+        run(
+            db.pool(),
+            format!(
+                "INSERT INTO game.account_event (occurred_at, account_id, kind, source, violation_kind, count, detail) \
+                 VALUES (to_timestamp({second}), {account}, 1, 1, 1, 20, 'kick: speed_exceeded')"
+            ),
+        )
+        .await
+        .unwrap();
+    }
+    // vacuum guard: all three count before the clearing
+    assert_eq!(events.kicks_since(at(1_000)).await.unwrap().len(), 3);
+    events
+        .clear_kicks(&KickToClear {
+            account: AccountId(account),
+            gm: AccountId(account),
+            detail: "a speed check of ours after a content edit".to_owned(),
+            at: at(4_000),
+        })
+        .await
+        .unwrap();
+    let counted: Vec<_> = events
+        .kicks_since(at(1_000))
+        .await
+        .unwrap()
+        .iter()
+        .map(|k| k.at)
+        .collect();
+    assert_eq!(counted, [at(5_000)], "only the kick after the clearing");
+    let listed: Vec<_> = events
+        .kick_list(at(1_000))
+        .await
+        .unwrap()
+        .iter()
+        .map(|k| (k.at, k.is_cleared, k.count, k.detail.clone()))
+        .collect();
+    let line = |second, cleared| {
+        (
+            at(second),
+            cleared,
+            Some(20),
+            Some("kick: speed_exceeded".to_owned()),
+        )
+    };
+    assert_eq!(
+        listed,
+        [line(5_000, false), line(3_000, true), line(2_000, true)]
+    );
 }
 
 /// Phase 8 Task 20: a repeated report grows nothing but a number, a sixth machine takes the place of the one

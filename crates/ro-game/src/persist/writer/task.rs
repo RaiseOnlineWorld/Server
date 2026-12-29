@@ -128,6 +128,10 @@ pub(super) struct Writer<R, I> {
     /// The last attempt failed with the database unreachable (the first failure is logged at
     /// `error`, the recovery at `info`).
     pub(super) outage: bool,
+    /// The most jobs the per-character queues take from the channel (`queue_capacity`, G-P8-27): beyond it
+    /// the jobs stay in the channel, which fills, so a database that does not answer makes the instances'
+    /// offers refused instead of growing the writer's memory. A drain still takes everything.
+    pub(super) capacity: usize,
 }
 
 impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
@@ -175,10 +179,15 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
         }
     }
 
-    /// Takes every job already in the channel. A channel without senders starts a drain (the
-    /// server is going away without one).
+    /// Whether the per-character queues take another job from the channel (`capacity`).
+    fn has_room(&self) -> bool {
+        self.queues.len() < self.capacity
+    }
+
+    /// Takes the jobs already in the channel, as long as the queues have room. A channel without senders
+    /// starts a drain (the server is going away without one).
     fn absorb(&mut self) {
-        while self.open {
+        while self.open && self.has_room() {
             match self.rx.try_recv() {
                 Ok(job) => self.accept(job),
                 Err(TryRecvError::Empty) => break,
@@ -213,7 +222,7 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
     /// Waits for a job, the end of the retry backoff, a drain request or the drain deadline.
     async fn idle(&mut self) {
         tokio::select! {
-            job = self.rx.recv(), if self.open && !self.closed => match job {
+            job = self.rx.recv(), if self.open && !self.closed && self.has_room() => match job {
                 Some(job) => self.accept(job),
                 None => {
                     self.open = false;
@@ -229,7 +238,8 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                     self.drain_signal = false;
                 }
             }
-            // Unreachable by the loop's state (without a deadline the channel is open), but
+            // Unreachable by the loop's state (without a deadline the channel is open, and full queues
+            // are not empty, so they reach this wait only while a retry waits), but
             // `select!` panics when every branch is disabled and it has no `else`; a drain is the
             // safe way out.
             else => self.start_drain(deadline_after(self.drain_deadline)),
@@ -584,13 +594,14 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
         self.shared.outage.store(true, Ordering::Relaxed);
         match kind {
             JobKind::Snapshot | JobKind::FinalSave => {
-                self.queues.strip_head_differences(id);
+                // Its points too (Phase 6 Task 12): written as differences, they would count twice.
+                let _ = self.queues.strip_head_differences(id);
                 tracing::error!(
                     target: LOG_TARGET,
                     character_id,
                     job = %kind.as_str(),
                     limit_s,
-                    "save got no answer of the database within the save limit, its outcome is unknown; it is tried again without its item decrements"
+                    "save got no answer of the database within the save limit, its outcome is unknown; it is tried again without its item decrements and points"
                 );
                 self.queues.fail_head(id, false);
                 self.retry_later();

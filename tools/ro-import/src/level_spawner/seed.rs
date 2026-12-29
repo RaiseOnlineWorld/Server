@@ -570,6 +570,24 @@ fn entries(
     };
     match &spawner.spawns {
         Spawns::Tower { npc_id } => Ok(vec![entry(0, *npc_id, SINGLE_COUNT)?]),
+        Spawns::Pawn {
+            npc_id,
+            respawn_time_seconds,
+            disappear_time_seconds,
+        } => {
+            let mut row = entry(0, *npc_id, SINGLE_COUNT)?;
+            row.respawn_time_seconds = Some(*respawn_time_seconds);
+            row.maximum_respawn_time_seconds = Some(*respawn_time_seconds);
+            row.disappear_time_seconds = Some(*disappear_time_seconds);
+            row.provenance = Provenance::new(
+                RowStatus::Guessed,
+                format!(
+                    "{SOURCE_FILE}: {}: ActorRespawnTime, else the character's RespawnTime, and OnDeathDisappearTime; how the official server respawns a placed pawn of a world event is not recorded (K390 (3))",
+                    spawner.source_reference
+                ),
+            );
+            Ok(vec![row])
+        }
         Spawns::EventRoomActor {
             npc_id,
             respawn_time_seconds,

@@ -184,6 +184,35 @@ async fn startable_quests_can_be_finished_in_a_served_zone() {
     assert!(done.is_empty(), "these wait for nothing any more: {done:?}");
 }
 
+/// Phase 7 Task 6 (P9-247): while the New Year event `christmas` runs, the group it adds (`L_Dorion/christmas`,
+/// the Snowmen and the Chestmunch of content 0542) stands, and every quest of Ayaz Ata 62019 that waits for the
+/// event can be finished. Ayaz Ata himself is the level's NPC and stands without the event (K308 (3)), so the
+/// plan's `santa_stands_only_during_the_event` has nothing to prove: the waiting list's other check
+/// (`startable_quests_can_be_finished_in_a_served_zone`) shows the quests wait without the event.
+#[tokio::test]
+async fn christmas_quests_can_be_finished() {
+    let (_db, content) = content::official(&BUILD).await;
+    let open = sources::Open::with_events(&content, &["christmas"]);
+    let verdicts = verdict::all_in(&content, &WAITING, &open);
+    let new_year: Vec<&verdict::Verdict> = verdicts
+        .iter()
+        .filter(|v| v.waits == Some(NEW_YEAR))
+        .collect();
+    // vacuum guard: the ten quests of Ayaz Ata 62019 (K308 (3)), each offered (K342 (1))
+    assert_eq!(new_year.len(), 10, "{new_year:?}");
+    assert!(new_year.iter().all(|v| v.is_offered), "{new_year:?}");
+    let blocked: Vec<String> = new_year
+        .iter()
+        .filter(|v| !v.obstacles.is_empty())
+        .map(|v| format!("{} {}: {}", v.quest.0, v.key, v.obstacles.join("; ")))
+        .collect();
+    assert!(
+        blocked.is_empty(),
+        "the New Year event runs, and still nobody can finish them:\n{}",
+        blocked.join("\n")
+    );
+}
+
 /// What an offered quest asks for can be had somewhere (Phase 5 Task 15a), with the drop lists of this build.
 #[tokio::test]
 async fn every_bring_item_of_a_startable_quest_has_a_source() {
@@ -228,8 +257,9 @@ async fn the_new_monster_of_the_build_fights_and_spawns() {
         stat.defense.unwrap().value,
     );
     // The recording of 2026-12-26 (content 9009, K238): level 70 and 45000 HP observed, the attack 933 solved from
-    // its hits; the defence is still K244 (3)'s
-    assert_eq!(values, (70, 45_000, 933, 542));
+    // its hits; the defence, which no recording measured well enough (one sighting), is the K400 fit's (content 9010:
+    // 624 over K244 (3)'s 542; data/official-values/calibrated-values.csv)
+    assert_eq!(values, (70, 45_000, 933, 624));
     let open = sources::Open::of(&content);
     let zones = open.monsters.get(&HEXCALLER).cloned().unwrap_or_default();
     assert_eq!(zones, BTreeSet::from([ZoneId(3000), ZoneId(4000)]));

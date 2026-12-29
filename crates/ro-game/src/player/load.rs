@@ -465,6 +465,8 @@ impl Player {
             rotation_yaw,
             level: self.level,
             experience: self.exp.0,
+            // Not while an experience price waits, nor after one was in doubt (P9-481, plan rule 4).
+            writes_level_and_experience: self.writes_level_and_experience(),
             health: self.saved_health(),
             mana: self.unit.mana,
             appearance: self.appearance.clone(),
@@ -508,7 +510,9 @@ impl Player {
             hides_equipment_info: self.equipment_info.save(),
             quests: self.quests.save(),
             // The battle points of rewards come with the points: [`Self::settle_point_rewards`].
-            settled_rewards: self.rewards.settled_by_a_save(false),
+            settled_rewards: self
+                .rewards
+                .settled_by_a_save(self.writes_level_and_experience(), false),
         }
     }
 
@@ -520,7 +524,9 @@ impl Player {
     ) {
         snapshot.points = taken;
         if taken.is_some() {
-            snapshot.settled_rewards = self.rewards.settled_by_a_save(true);
+            snapshot.settled_rewards = self
+                .rewards
+                .settled_by_a_save(snapshot.writes_level_and_experience, true);
         }
     }
 

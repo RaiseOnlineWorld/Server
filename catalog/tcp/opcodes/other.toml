@@ -159,9 +159,9 @@ note = "Evidence (captured values removed): u32 off6 -> lambda +0x14 -> FUN_1455
 sub_id = 0x05
 direction = "s2c"
 name = "party_member_equip_duration"
-phase = 6
-impl = "none"
-source = "tcp-field-matrix.json: PARTY_MEMBER_EQUIP_DURATION (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14563EFC0. Status: never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Party member equipment durability: MMO_Native_Player.UpdatePartyEquipDuration(PlayerID, EquipmentSlot, ItemNum, Duration)."
+phase = 9
+impl = "implemented"
+source = "tcp-field-matrix.json: PARTY_MEMBER_EQUIP_DURATION (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14563EFC0. Status: never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Party member equipment durability: MMO_Native_Player.UpdatePartyEquipDuration(PlayerID, EquipmentSlot, ItemNum, Duration). Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Built by Phase 9 (K383, G8): when a member's worn armour changes its duration (Head, Torso, Legs, Hands, Feet), at most once a second per member (plan Phase 6 T7; the trigger and the pace are guessed: never captured), to the other members in the instance."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -197,9 +197,9 @@ note = "Evidence (captured values removed): u32 off11 -> lambda +0x10 -> FUN_145
 sub_id = 0x06
 direction = "s2c"
 name = "party_member_weapon_durations"
-phase = 6
-impl = "none"
-source = "tcp-field-matrix.json: PARTY_MEMBER_WEAPON_DURATIONS (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14563EFC0. Status: never captured (D1); client disassembly at the handler address, 2/7 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Both weapon slots' durability for a party member: case 6 loops slots {6 WeaponRight, 8 WeaponLeft} (constant 0x0806 on the stack) reading [u32 duration][u32 itemNum] each and calls UpdatePartyEquipDuration(PlayerID, slot, ItemNum, Duration) per slot (lambda 0x1456341F0 -> 0x1456316C0 -> 0x145506D10)."
+phase = 9
+impl = "implemented"
+source = "tcp-field-matrix.json: PARTY_MEMBER_WEAPON_DURATIONS (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14563EFC0. Status: never captured (D1); client disassembly at the handler address, 2/7 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Both weapon slots' durability for a party member: case 6 loops slots {6 WeaponRight, 8 WeaponLeft} (constant 0x0806 on the stack) reading [u32 duration][u32 itemNum] each and calls UpdatePartyEquipDuration(PlayerID, slot, ItemNum, Duration) per slot (lambda 0x1456341F0 -> 0x1456316C0 -> 0x145506D10). Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Built by Phase 9 (K383, G8): when either weapon of a member changes its item or duration, both weapons at once, at most once a second per member (plan Phase 6 T7; the trigger and the pace are guessed: never captured), to the other members in the instance."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -241,9 +241,9 @@ note = "Evidence (captured values removed): loop i=1: second u32 -> parms+8 Item
 sub_id = 0x07
 direction = "s2c"
 name = "character_helper_set_target"
-phase = 6
-impl = "none"
-source = "tcp-field-matrix.json: CHARACTER_HELPER_SET_TARGET (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14563EFC0. Status: never captured (D1); client disassembly at the handler address, 3/4 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Character helper (auto-hunt) target: resolves the actor by registry id (MMOClient_ResolveActorByRegistry) and, while CharacterHelperSystem.IsStart (+0xD4), stores it as CharacterHelperSystem.CurrentTarget (+0x1A8) and re-plans (0x1456B3130). Body 0x1456317E0 -> 0x1456AAB60. Owning phase 6 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): moved by Phase 4 Task 33: the official writer 0x1457C4AE0 (called by SetParytTargetServer, 0x1456B6B80) sends it to every member of the party of a leader, so the party system (Phase 6) sends it; without a party nothing is sent."
+phase = 9
+impl = "implemented"
+source = "tcp-field-matrix.json: CHARACTER_HELPER_SET_TARGET (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14563EFC0. Status: never captured (D1); client disassembly at the handler address, 3/4 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Character helper (auto-hunt) target: resolves the actor by registry id (MMOClient_ResolveActorByRegistry) and, while CharacterHelperSystem.IsStart (+0xD4), stores it as CharacterHelperSystem.CurrentTarget (+0x1A8) and re-plans (0x1456B3130). Body 0x1456317E0 -> 0x1456AAB60. Owning phase 6 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): moved by Phase 4 Task 33: the official writer 0x1457C4AE0 (called by SetParytTargetServer, 0x1456B6B80) sends it to every member of the party of a leader, so the party system (Phase 6) sends it; without a party nothing is sent. Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Built by Phase 9 (K383, G8): SetParytTargetServer of a party leader naming a living monster it sees goes to every member of its party in the instance, the leader among them; character_id carries the receiving member's own id (guessed: the sub-7 path does not read it)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -930,8 +930,9 @@ sub_id = 0x10
 direction = "s2c"
 name = "chat_say_receive"
 phase = 8
-impl = "none"
-source = "tcp-field-matrix.json: CHAT_SAY (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it" }
+source = "tcp-field-matrix.json: CHAT_SAY (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -979,8 +980,9 @@ sub_id = 0x11
 direction = "s2c"
 name = "chat_yell_receive"
 phase = 8
-impl = "none"
-source = "tcp-field-matrix.json: CHAT_YELL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it" }
+source = "tcp-field-matrix.json: CHAT_YELL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -1029,8 +1031,9 @@ sub_id = 0x12
 direction = "s2c"
 name = "chat_general_receive"
 phase = 8
-impl = "none"
-source = "tcp-field-matrix.json: CHAT_GENERAL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it" }
+source = "tcp-field-matrix.json: CHAT_GENERAL (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -1078,8 +1081,9 @@ sub_id = 0x13
 direction = "s2c"
 name = "chat_clan_receive"
 phase = 8
-impl = "none"
-source = "tcp-field-matrix.json: CHAT_CLAN (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it" }
+source = "tcp-field-matrix.json: CHAT_CLAN (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -1127,8 +1131,9 @@ sub_id = 0x14
 direction = "s2c"
 name = "chat_private_receive"
 phase = 8
-impl = "none"
-source = "tcp-field-matrix.json: CHAT_PRIVATE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log."
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it" }
+source = "tcp-field-matrix.json: CHAT_PRIVATE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08: Rise chat travels over Socket.IO, not TCP 0x27; never captured; Phase 2 only decodes and logs it (K113 Q5, Task 30); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]

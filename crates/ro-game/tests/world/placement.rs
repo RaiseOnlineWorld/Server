@@ -160,6 +160,7 @@ async fn store_channel(f: &Fixture, p: &Player, channel: u16) {
             rotation_yaw: row.rotation_yaw,
             level: row.level,
             experience: row.experience,
+            writes_level_and_experience: true,
             health: row.health,
             mana: row.mana,
             appearance: row.appearance.clone(),
@@ -175,10 +176,10 @@ async fn store_channel(f: &Fixture, p: &Player, channel: u16) {
             premiums: None,
             helper: None,
             auto_loot: None,
+            hides_equipment_info: None,
             points: None,
             settled_rewards: Vec::new(),
             quests: ro_db::QuestSave::default(),
-            hides_equipment_info: None,
         })
         .await
         .unwrap();

@@ -120,5 +120,6 @@ pub fn plan(
         take,
         shards: shard_slots,
         gold,
+        points: None,
     }))
 }

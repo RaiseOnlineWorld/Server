@@ -633,32 +633,6 @@ async fn write_reward(
 ) -> Result<(), ItemRepoError> {
     let character = txn.character;
     match reward {
-        RewardWrite::Claim {
-            key,
-            basis,
-            waiting,
-        } => {
-            if !super::event_reward::claim(&mut *tx, character, *key, *basis, txn.occurred_at)
-                .await?
-            {
-                return Err(ItemRepoError::Conflict(REWARD_TAKEN));
-            }
-            let (source, number) = key.source();
-            if !waiting.is_empty()
-                && !super::pending_reward::park(
-                    &mut *tx,
-                    character,
-                    source,
-                    number,
-                    waiting,
-                    txn.occurred_at,
-                )
-                .await?
-            {
-                return Err(ItemRepoError::Conflict(REWARD_TAKEN));
-            }
-            Ok(())
-        }
         RewardWrite::Deliver {
             rows,
             action_points,
@@ -695,14 +669,53 @@ async fn write_reward(
                 Err(ItemRepoError::Conflict(super::item::TICKET_REFUSED))
             }
         }
-        RewardWrite::Spin(spin) => {
-            if super::spin::count(tx, character, *spin).await? {
-                Ok(())
-            } else {
-                Err(ItemRepoError::Conflict(super::item::SPIN_REFUSED))
+        RewardWrite::Spin(spin) => count_spin(tx, character, *spin).await,
+        RewardWrite::Points { price, spin } => {
+            pay_points(tx, character, price).await?;
+            match spin {
+                Some(spin) => count_spin(tx, character, *spin).await,
+                None => Ok(()),
             }
         }
     }
+}
+
+/// The day's count of a wheel, or the conflict of its limit (Phase 7 Task 28).
+async fn count_spin(
+    tx: &mut sqlx::PgConnection,
+    character: ro_util::CharacterId,
+    spin: super::spin::SpinCount,
+) -> Result<(), ItemRepoError> {
+    if super::spin::count(tx, character, spin).await? {
+        Ok(())
+    } else {
+        Err(ItemRepoError::Conflict(super::item::SPIN_REFUSED))
+    }
+}
+
+/// A price in battle points and experience ([`super::item::PricePoints`]): the carried difference first, then
+/// the price, each relative to the stored value, only when it covers the price.
+async fn pay_points(
+    tx: &mut sqlx::PgConnection,
+    character: ro_util::CharacterId,
+    price: &super::item::PricePoints,
+) -> Result<(), ItemRepoError> {
+    if let Some(carried) = &price.carried {
+        super::points::save(&mut *tx, character, carried).await?;
+    }
+    let done = sqlx::query!(
+        "UPDATE game.character SET loyalty = loyalty - $2::int8, experience = experience - $3::int8
+         WHERE character_id = $1 AND deleted_at IS NULL
+           AND $2::int8 >= 0 AND $3::int8 >= 0
+           AND loyalty >= $2::int8 AND experience >= $3::int8",
+        character.0,
+        price.battle_points,
+        price.experience,
+    )
+    .execute(&mut *tx)
+    .await
+    .map_err(|e| refusal(e, None))?;
+    one_row(&done, super::item::PRICE_REFUSED)
 }
 
 /// The room record of a character whose key leaves the bag with this transaction (Phase 7 Task 10).

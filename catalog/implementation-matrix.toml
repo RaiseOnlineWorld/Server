@@ -5,9 +5,13 @@
 # must be `impl = "implemented"` and carry a coverage marker in a registered test binary; the test
 # `ro-codegen::implementation_matrix` `closed_phase_records_are_implemented_and_tested` fails
 # otherwise. Raise it at each phase acceptance (Phase 1: Task 39b; Phase 2: Task 34 of its plan).
-# A record's `phase` is 1 to 9 (`MATRIX_PHASES` in tools/ro-codegen/src/model/meta.rs); phase 9 holds the
-# server records K363 carried there to be researched and built (K366 (5)). `closed_phase` is 0 to 9.
-closed_phase = 5
+# A record's `phase` is 1 to 11 (`MATRIX_PHASES` in tools/ro-codegen/src/model/meta.rs); phase 9 held the
+# server records K363 carried there to be researched and built (K366 (5)), and since K383 (P9-533) every row of
+# Phases 6, 7 and 8 that was not implemented and tested at their close (each with the note "K383: moved from phase
+# N"). Phase 10 is the Linux port and owns no record. Phase 11 takes every row of phase 9 that was not implemented
+# and tested at its close, to be done as each RE answer and each official recording arrives (K408; each with the
+# note "K408: moved from phase 9"). `closed_phase` is 0 to 11; 9 since Phase 9 closed (K408).
+closed_phase = 9
 
 # The client the rows are checked against (K254): the one place a new patch changes. The proofs are in
 # verified-on.toml, written by tools/capture-inventory/mark_verified.py; docs/tools/capture-inventory.md
@@ -24,4 +28,20 @@ previous_build = "2026-12-04"
 # tcp/opcodes) takes its place. New ones are found with `tools/capture-inventory`
 # (docs/tools/capture-inventory.md). None at present: the two of 17.0.0 (MMOPlayerController_C 111 and 166)
 # are Client_ and Server_StatusChangePlayerEquipmentEnabled, named by the client's object dump at just these
-# indexes.
+# indexes. K385 (2026-12-27) found two zone TCP records no source names yet (docs/phase-9/re-k385-two-new-tcp-records.md;
+# Phase 9 rows P9-540 and P9-541); the peer reads their client handlers for the name and layout.
+# K408 moved both to phase 11 at the close of Phase 9 (the note in their `evidence`).
+
+[[unnamed]]
+id = "tcp:0x8f/0xd0:s2c"
+direction = "s2c"
+phase = 11
+evidence = "official recording of 2026-12-25 (build 2026-12-17, a reconnect without a fresh login): 1 time, at 18:33:53, 128 bytes fixed, opcode 0x8f sub 0xd0 read by capture_tally after the decrypt; the content is masked by design (R-SEC-1) Owning phase 11 (K408: moved from phase 9, open at its close)."
+question = "Name, meaning and layout of this s2c record: the client's handler of opcode 0x8f sub 0xd0, or a recording with several of them after a full zone login"
+
+[[unnamed]]
+id = "tcp:0x3f/0x46:s2c"
+direction = "s2c"
+phase = 11
+evidence = "official recording of 2026-12-25 (build 2026-12-17, a reconnect without a fresh login): 1 time, at 18:45:22, 128 bytes fixed, opcode 0x3f sub 0x46 read by capture_tally after the decrypt; the content is masked by design (R-SEC-1) Owning phase 11 (K408: moved from phase 9, open at its close)."
+question = "Name, meaning and layout of this s2c record: the client's handler of opcode 0x3f sub 0x46, or a recording with several of them after a full zone login"

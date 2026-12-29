@@ -9,7 +9,9 @@
 //!   touched, not the tick. Equal times fall to the lower character id. A place is final when the race is
 //!   over: a longer step that arrives later can hold an earlier crossing.
 //! - **Cheating.** The caller passes only steps that the movement check accepted. Beyond that, nobody
-//!   finishes sooner than the straight way at the full race speed takes.
+//!   finishes sooner than the straight way takes at the fastest its own mount ran in the race: the race gives no
+//!   mount, everybody rides its own (RE g1-mr, peer fbebe6d0e). A rider whose speed the server does not know is
+//!   not judged, as the movement check does not judge it either.
 
 use std::cmp::Reverse;
 use std::collections::BTreeMap;
@@ -71,22 +73,16 @@ impl TriggerBox {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RaceCourse {
     finish: TriggerBox,
-    maximum_speed: f32,
     limit: Duration,
 }
 
 impl RaceCourse {
-    /// A course that ends in `finish`. `maximum_speed` is the fastest a race mount can be with every race
-    /// skill, cm per second; `limit` the longest the race lasts. `None` for numbers no race can have.
-    pub fn new(finish: TriggerBox, maximum_speed: f32, limit: Duration) -> Option<Self> {
+    /// A course that ends in `finish`; `limit` the longest the race lasts. `None` for a box no level can have.
+    pub fn new(finish: TriggerBox, limit: Duration) -> Option<Self> {
         let is_box = finish.center.is_finite()
             && finish.half_extent.is_finite()
             && finish.half_extent.min_element() >= 0.0;
-        (is_box && maximum_speed.is_finite() && maximum_speed > 0.0).then_some(Self {
-            finish,
-            maximum_speed,
-            limit,
-        })
+        is_box.then_some(Self { finish, limit })
     }
 }
 
@@ -101,6 +97,8 @@ pub struct RaceStep {
     pub began: Instant,
     /// When it ended.
     pub ended: Instant,
+    /// The speed the movement check judged it with, cm per second: the rider's own mount; `None` = not known.
+    pub speed_cm_per_s: Option<f32>,
 }
 
 /// What a step did.
@@ -133,6 +131,8 @@ pub struct Standing {
 struct Racer {
     /// Where it stood at the start.
     stood: Vec3,
+    /// The fastest it was allowed to ride in a step of this race, cm per second; 0 = not known.
+    fastest: f32,
     way_permille: u16,
     time: Option<Duration>,
     is_inside: bool,
@@ -163,6 +163,7 @@ impl Race {
                         character,
                         Racer {
                             stood,
+                            fastest: 0.0,
                             way_permille: 0,
                             time: None,
                             is_inside: true,
@@ -171,6 +172,30 @@ impl Race {
                 })
                 .collect(),
         }
+    }
+
+    /// A rider joins at `stood`, where it stands when it first moves (K390 (3)); nothing for one that is a racer
+    /// already or gave its place up as a finisher.
+    pub fn join(&mut self, character: CharacterId, stood: Vec3) {
+        self.racers.entry(character).or_insert(Racer {
+            stood,
+            fastest: 0.0,
+            way_permille: 0,
+            time: None,
+            is_inside: true,
+        });
+    }
+
+    /// Whether `character` crossed the finish.
+    pub fn has_finished(&self, character: CharacterId) -> bool {
+        self.racers
+            .get(&character)
+            .is_some_and(|racer| racer.time.is_some())
+    }
+
+    /// The racer that crossed the finish first and is still inside, if one did.
+    pub fn first(&self) -> Option<CharacterId> {
+        self.rewarded().first().map(|(character, _)| *character)
     }
 
     /// An accepted step of a racer.
@@ -185,6 +210,9 @@ impl Race {
         {
             return RaceProgress::Ignored;
         }
+        if let Some(speed) = step.speed_cm_per_s.filter(|speed| speed.is_finite()) {
+            racer.fastest = racer.fastest.max(speed);
+        }
         let finish = &self.course.finish;
         let Some(part) = finish.touched_after(step.from, step.to) else {
             racer.way_permille = way_permille(racer.stood, finish.center, step.to);
@@ -196,10 +224,12 @@ impl Race {
             .saturating_duration_since(step.began)
             .mul_f64(f64::from(part.clamp(0.0, 1.0)));
         let time = lock_until(step.began, into_step).saturating_duration_since(self.started);
-        let seconds = finish.distance_from(racer.stood) / self.course.maximum_speed;
-        let shortest = Duration::try_from_secs_f32(seconds).unwrap_or(Duration::MAX);
-        if time < shortest {
-            return RaceProgress::TooFast;
+        if racer.fastest > 0.0 {
+            let seconds = finish.distance_from(racer.stood) / racer.fastest;
+            let shortest = Duration::try_from_secs_f32(seconds).unwrap_or(Duration::MAX);
+            if time < shortest {
+                return RaceProgress::TooFast;
+            }
         }
         racer.time = Some(time);
         racer.way_permille = way_permille(racer.stood, finish.center, finish.center);
@@ -280,6 +310,8 @@ fn way_permille(from: Vec3, to: Vec3, at: Vec3) -> u16 {
     let permille = (part * WHOLE_WAY_PERMILLE) as u16;
     permille
 }
+
+pub mod racing;
 
 #[cfg(test)]
 mod tests;

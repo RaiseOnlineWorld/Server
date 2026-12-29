@@ -95,3 +95,216 @@ What each needs; the gap lists stay authoritative for the state (`docs/phase-1/g
 | G-P4-19, G-P4-20 | T26c | wait for RE8-24 |
 | G-P2-12 (a) | T26c | waits for RE8-24 (what the walk and run toggle sends) |
 | G-P3-18, G-P3-23, G-P3-104 | T26c | only if Phase 4 T20 did not strike them; G-P3-104 waits for RE8-24 |
+
+## The skill matrix's none and stub rows, for T26c (P9-520)
+
+Phase 8 Task 1 sends every skill that the skill matrix (K224) still shows as `none` or `stub` to T26c's list; T26c's rest is
+Phase 9's (P9-524 for its live reads, P9-517 for the scan over all phases). Read on 2026-12-28 from the generated pages
+`docs/protocol/skills/<package>.md` of `phase-9-ahead` (532deca14) by a script over their State column: **192 skills, 170
+`none` and 22 `stub`**, the totals of `docs/protocol/skill-matrix.md`. (The Phase 8 closing scan counted 167 and 22 on
+1,891 skills; the matrix holds 1,894 now.) The generated pages stay the authority for each row's state: when an effect is
+built the page changes and the row leaves this list at the next regenerate (`docs/tools/skill-matrix.md`).
+
+| Why (first line of the Server column, grouped) | Skills |
+|---|---|
+| never cast: no effect | 42 |
+| never cast: nobody casts it | 39 |
+| never cast: set proc not built | 23 |
+| never cast: no monster casts it | 23 |
+| inert | 20 |
+| never cast: buff kind not built | 15 |
+| never cast: placed actor without its numbers | 11 |
+| never cast: passive without effect | 11 |
+| never cast: open action not built | 3 |
+| not done | 2 |
+| never cast: event warp not built | 1 |
+| never cast: self revive without a carrier | 1 |
+| never cast: monster summon not built | 1 |
+
+Each row's way, in the order of K224's sources: reverse engineering of the client, online sources, then the user. A skill
+that nobody casts (no user found, no monster casts it) needs no effect until a user appears (the packages without-user and
+monsters-closed).
+
+### `warrior` (8 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| Blood Sacrifice | 30158949, 30324613 | stub | inert `missing-row-type-25`: the skill names an effect row that does not exist |
+| Whirlwind | 30158994, 30324274 | none | never cast: placed actor without its numbers |
+| Warrior's Surge | 30159304, 30324584 | none | never cast: buff kind not built |
+| Avoidance | 30159343, 30324495 | none | never cast: passive without effect |
+
+### `rogue` (8 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| Deadly Touch | 30160899, 30326691 | none | never cast: passive without effect |
+| Explosive Bolt | 30161146, 30326298 | stub (played 2026-12-23) | not done `direct-type-201`: at once -100, over time 0 |
+| Confuse | 30161350, 30326630 | stub | inert `buff-215-monster`: on a monster it changes nothing |
+| Assasination | 30161375, 30326655 | none | never cast: passive without effect |
+
+### `mage-2` (9 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| Higher Magic | 29951236 | none | never cast: passive without effect |
+| Curse X | 29951243 | none | never cast: placed actor without its numbers |
+| Accessory Passive Bonus | 30028722 | none | never cast: buff kind not built |
+| Meditation | 30154767, 30320559 | none | never cast: passive without effect |
+| Magic Curse | 30154808, 30320472 | stub | inert `buff-181`: only its icon and time for 90 s |
+| Magic Weakness | 30154809, 30320473 | stub | inert `buff-181`: only its icon and time for 90 s |
+
+### `priest-1` (11 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| Aura | 29951237 | none | never cast: placed actor without its numbers |
+| GateSkill | 29951239 | none | never cast: placed actor without its numbers |
+| HealShield | 29951240 | none | never cast: placed actor without its numbers |
+| Shield | 29951241, 29951242 | none | never cast: placed actor without its numbers |
+| Healing Circle | 30156643, 30322307 | none | never cast: placed actor without its numbers |
+| Fragility | 30156902, 30322566 | stub | inert `buff-252-monster`: on a monster it changes nothing |
+| Undying | 30156927, 30322591 | none | never cast: passive without effect |
+
+### `priest-2` (7 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| Weak Spot | 30155961, 30156945, 30321625, 30322225 | stub | inert `buff-181`: only its icon and time for 90 s |
+| Misfortune | 30156965, 30322629 | stub | inert `buff-181`: only its icon and time for 90 s |
+| TestSkill | 30321632 | none | never cast: placed actor without its numbers |
+
+### `items-boosts` (23 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| Accessory Passive Bonus | 30028711 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028712 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028713 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028714 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028716 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028721 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028723 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028724 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028725 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028726 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028727 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028728 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028729 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028730 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028731 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028732 | none | never cast: buff kind not built |
+| Accessory Passive Bonus | 30028733 | none | never cast: set proc not built |
+| Red Dragon Claw | 30028735 | none | never cast: buff kind not built |
+| Red Dragon Breath | 30028737 | none | never cast: set proc not built |
+| Red Dragon Aegis | 30028738 | none | never cast: set proc not built |
+| Red Dragon Deathsong | 30028739 | none | never cast: buff kind not built |
+| Red Dragon Pyrestorm | 30028740 | none | never cast: set proc not built |
+| Random Defense Skill | 30028746 | none | never cast: set proc not built |
+
+### `items-other` (13 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| Skil1 | 30024803, 30024805, 30024806, 30024807, 30024808, 30024809, 30024810, 30024811, 30024812, 30024813 | none | never cast: no effect |
+| Zıplama | 30024817 | none | never cast: event warp not built |
+| Resurrection Scroll | 30065628 | none | never cast: self revive without a carrier |
+| Sigil of Monster Summon | 30076814 | none | never cast: monster summon not built |
+
+### `items-restore` (12 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| Red Dragon Ashrend | 30028708 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028709 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028710 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028715 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028717 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028718 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028719 | none | never cast: set proc not built |
+| Accessory Passive Bonus | 30028720 | none | never cast: set proc not built |
+| Red Dragon Pyrestorm | 30028734 | none | never cast: set proc not built |
+| Red Dragon Spear | 30028736 | none | never cast: set proc not built |
+| Red Dragon Pyrestorm | 30028741 | none | never cast: set proc not built |
+| Red Dragon Blazetail | 30028742 | none | never cast: set proc not built |
+
+### `monsters-open` (10 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| solod4AlanSkili Kitlemeli | 29951075 | none | never cast: no monster casts it |
+| solod4Fly Kilitlemeli2 | 29951076 | none | never cast: no monster casts it |
+| Acid_FLY_2, Flying Skill. Etkisi; Sadece Hasar. | 29951139 | none | never cast: no monster casts it |
+| Venom_Acid_Fly_TARGET, Fly skill adama değdiğinde adam da çıkacak FX. | 29951140 | none | never cast: no monster casts it |
+| Toplu_Target_Random_FX, Mage 18 gibi birden adamın içinde patlıyor. Etkisi; Anlık Damage ve Zehir, FX'in süresi ne kadarsa Zehir süreside o kadar olacak. | 29951142 | none | never cast: no monster casts it |
+| Random_Tekli_Mızrak, Etraf da random olarak düşüyor 15-20 saniye. Etkisi; Mini küçük alan olsun bu zaten tek mızrak atıyor. düştüğü yerde damage vursun yeter. | 29951149 | none | never cast: no monster casts it |
+| RazorClaw Flying Skill. | 29951156 | none | never cast: no monster casts it |
+| Curse III | 29979223 | stub | inert `unnamed-buff-5`: a type-4 row the skill does not name: never read |
+| Curse II | 29979224 | stub | inert `unnamed-buff-5`: a type-4 row the skill does not name: never read |
+| Curse I | 29979225 | stub | inert `unnamed-buff-5`: a type-4 row the skill does not name: never read |
+
+### `monsters-closed` (17 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| solod4Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951045 | none | never cast: no monster casts it |
+| solod3Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951048 | none | never cast: no monster casts it |
+| solod2Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951051 | none | never cast: no monster casts it |
+| solod1Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951054 | none | never cast: no monster casts it |
+| Fly Kilitlemeli2 | 29951066 | none | never cast: no monster casts it |
+| Fly Kilitlemeli | 29951067 | none | never cast: no monster casts it |
+| solod3AlanSkili Kitlemeli | 29951080 | none | never cast: no monster casts it |
+| solod3Fly Kilitlemeli2 | 29951081 | none | never cast: no monster casts it |
+| solod2AlanSkili Kitlemeli | 29951085 | none | never cast: no monster casts it |
+| solod2Fly Kilitlemeli2 | 29951086 | none | never cast: no monster casts it |
+| solod1AlanSkili Kitlemeli | 29951090 | none | never cast: no monster casts it |
+| solod1Fly Kilitlemeli2 | 29951091 | none | never cast: no monster casts it |
+| Magic Ranger | 29979081 | none | never cast: no monster casts it |
+| Poison Ranger | 29979082 | none | never cast: no monster casts it |
+| Ice Ranger | 29979083 | none | never cast: no monster casts it |
+| Fire Ranger | 29979084 | none | never cast: no monster casts it |
+| Curse IV | 29979222 | stub | inert `unnamed-buff-5`: a type-4 row the skill does not name: never read |
+
+### `without-user` (74 skills)
+
+| Skill | Numbers | State | Why (the generated page's Server column) |
+|---|---|---|---|
+| Poisonous Plant | 29951065 | none | never cast: nobody casts it |
+| Sting | 29951104 | none | never cast: nobody casts it |
+| RazorClaw Fly Target Bum, Flying skill çarptığın da adama bu FX patlayacak. Etkisi; Yiyen kişi Slow yiyecek ve Kamera ekranında küçük su taneleri ile ekranı blurlanacak. | 29951152 | none | never cast: nobody casts it |
+| Wasp | 29951157 | none | never cast: nobody casts it |
+| Lizardman | 29951161 | none | never cast: nobody casts it |
+| Slimy | 29951162 | none | never cast: nobody casts it |
+| Sting2 | 29951163 | none | never cast: nobody casts it |
+| Stinger2 | 29951164 | none | never cast: nobody casts it |
+| Seer2 | 29951165 | none | never cast: nobody casts it |
+| Soothsayer2 | 29951166 | none | never cast: nobody casts it |
+| Oracle2 | 29951167 | none | never cast: nobody casts it |
+| Icy Trail | 29951232 | none | never cast: no effect |
+| Fire Trail | 29951233 | none | never cast: no effect |
+| AuradeBUF | 29951234 | none | never cast: nobody casts it |
+| Vital Touch | 29951235 | none | never cast: nobody casts it |
+| Poisonous Mushroom | 29951238 | none | never cast: no effect |
+| Dispelling Aura | 29951295 | none | never cast: no effect |
+| Frosthorn2 | 29951439 | none | never cast: nobody casts it |
+| Gorkhan2 | 29951441 | none | never cast: nobody casts it |
+| Gift Rain | 29951715, 29951716, 29951717, 29951718 | none | never cast: nobody casts it |
+| KuleLunaskar | 29951744 | none | never cast: nobody casts it |
+| KuleProtean | 29951807 | none | never cast: nobody casts it |
+| Curse IX | 29961081 | none | never cast: nobody casts it |
+| Bash III | 29979187 | none | never cast: nobody casts it |
+| Bash IV | 29979209 | none | never cast: nobody casts it |
+| Stun II | 29979230 | none | never cast: nobody casts it |
+| Stun IV | 29979231 | none | never cast: nobody casts it |
+| Curse VIII | 29979246 | none | never cast: nobody casts it |
+| Curse VII | 29979251 | none | never cast: nobody casts it |
+| Stun I | 29979298 | none | never cast: nobody casts it |
+| Stun I | 29979299 | none | never cast: nobody casts it |
+| Great mana potion | 30028141, 30028143, 30028144, 30028145, 30075459, 30075581 | none | never cast: nobody casts it |
+| De Buff Reduce %20 | 30028206 | none | never cast: nobody casts it |
+| De Buff Reduce %10 | 30028207 | none | never cast: nobody casts it |
+| CrystalFor | 30028690 | none | never cast: nobody casts it |
+| Transformation Skill | 30057246 | none | never cast: no effect |
+| Otto | 30076646, 30076647, 30076648, 30076649, 30076650, 30076651, 30076652, 30076653, 30076654, 30076655, 30076656, 30076657, 30076658, 30076659, 30076660, 30076661, 30076662, 30076663, 30076664, 30076665, 30076666, 30076667, 30076668, 30076669, 30076670, 30076671 | none | never cast: no effect |
+| Provoke | 30318808, 30318809, 30318810 | none | never cast: open action not built |
+| Freezing Aura | 30320168 | none | never cast: no effect |

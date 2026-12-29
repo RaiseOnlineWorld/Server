@@ -1,5 +1,5 @@
-//! The Socket.IO events of a client that the server refuses on purpose (K219 (7); K376 (3): the clan socket's
-//! `nation-change`), from the generated table of decided refusals ([`refused_socketio`], catalog key
+//! The Socket.IO events of a client that the server refuses on purpose (K219 (7); K376 (3) refused the clan
+//! socket's `nation-change` until K384 (5) built it, so the table has no row now), from the generated table of decided refusals ([`refused_socketio`], catalog key
 //! `refusal` of a `socketio_event`). A socket asks it before any handler:
 //!
 //! - every refused event is counted in `ro_refused_calls_total{level}`, the counter of the zone's refused calls
@@ -8,7 +8,8 @@
 //! - the socket logs the first refusal of a record, then at most one line per [`REPEATED_LINE_INTERVAL`] with the
 //!   repeats since: `debug` for an event the unmodified client sends by itself, else `warn`;
 //! - a refusal without an answer ends there: its payload is not read, no handler sees it and nothing is sent. A
-//!   refusal with an answer goes on to its handler, which tells the client (no Socket.IO row has one yet).
+//!   refusal with an answer goes on to its handler, which tells the client (the subevent socket's four draw
+//!   requests, P9-499).
 
 use std::fmt::Display;
 use std::time::Instant;
@@ -94,12 +95,12 @@ impl RefusedEvents {
 mod tests {
     use super::*;
 
-    /// K376 (3): the clan socket ends its `nation-change` here; a served event, an unknown one and the same name
-    /// on another service go on.
+    /// K384 (5): the clan socket's `nation-change`, refused by K376 (3) until then, goes on to its window; a served
+    /// event and an unknown one go on as well.
     #[test]
-    fn the_clan_socket_ends_its_nation_change_here() {
+    fn the_clan_socket_ends_no_event_here() {
         let clan = RefusedEvents::new(Service::Clan);
-        assert!(clan.ends_here(&"sid", "nation-change"));
+        assert!(!clan.ends_here(&"sid", "nation-change"));
         assert!(!clan.ends_here(&"sid", "get-server"));
         assert!(!clan.ends_here(&"sid", "no-such-event"));
         assert!(!RefusedEvents::new(Service::Subevent).ends_here(&"sid", "nation-change"));

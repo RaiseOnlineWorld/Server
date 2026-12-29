@@ -494,6 +494,9 @@ pub fn transform() -> Skill {
         vec![MagicEffect::Transform(MagicType6 {
             magic_id: MagicId(TRANSFORM_ROW),
             name: "Harpy Queen".to_owned(),
+            size_percent: 180,
+            duration_seconds: 3600,
+            skill_success_rate_percent: 0,
         })],
     )
 }

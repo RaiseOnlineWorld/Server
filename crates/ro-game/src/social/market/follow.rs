@@ -68,6 +68,7 @@ impl<R> Market<R> {
                 amount,
                 tax,
                 to,
+                ..
             } => {
                 let (seller, item_id) = self.lower(listing, amount)?;
                 if let Destination::Box { .. } = to {
@@ -92,6 +93,7 @@ impl<R> Market<R> {
                 amount,
                 tax,
                 to,
+                ..
             } => {
                 let (buyer, item_id) = self.lower(listing, amount)?;
                 match to {
@@ -230,7 +232,27 @@ impl<R> Market<R> {
         if gold > 0 {
             let id = id?;
             let claim = entry(id, ClaimContent::Gold { gold, tax });
-            self.shelf(seller).claims.insert(id, claim);
+            let claims = &mut self.shelf(seller).claims;
+            // K357 (6), P9-428: the database joined the gold of the listing's open entry; the entry shows
+            // the newest buyer's name and time (`guessed`, registered).
+            if let Some(held) = claims.get_mut(&id) {
+                let ClaimContent::Gold {
+                    gold: held_gold,
+                    tax: held_tax,
+                } = &mut held.content
+                else {
+                    return None;
+                };
+                *held_gold = held_gold.checked_add(gold)?;
+                *held_tax = held_tax.checked_add(tax)?;
+                if let (Some(was), Some(now)) = (held.sold.as_mut(), claim.sold) {
+                    was.amount = was.amount.checked_add(now.amount)?;
+                    was.partner = now.partner;
+                }
+                held.created_at = claim.created_at;
+            } else {
+                claims.insert(id, claim);
+            }
         }
         Some(())
     }

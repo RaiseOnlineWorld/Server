@@ -112,7 +112,12 @@ fn written() -> ClientUpdateSequentialDetailsParams {
         .build()
         .unwrap();
     let event = content.sign_ins.running(0).expect("the list runs");
-    details(event, None, jiff::Timestamp::UNIX_EPOCH)
+    details(
+        event,
+        None,
+        jiff::Timestamp::UNIX_EPOCH,
+        ro_game::server_zone::ServerZone::default(),
+    )
 }
 
 fn single_item(id: i32) -> Item {

@@ -6,6 +6,7 @@ use ro_util::{CharacterId, ClanId};
 use super::codes::{Balances, ClanCurrency};
 use super::item_bank::{self, BankGate, BankItem};
 use crate::repo::economy_log::{EconomyLogEntry, LogCounterpart, LoggedCurrency, ReasonCode};
+use crate::repo::identity::{RaceMapping, SkillTreeMapping};
 use crate::repo::item::{ItemOpRecord, ItemTxnRecord};
 use crate::repo::market::moves_pieces_and_gold;
 use crate::repo::pieces;
@@ -60,8 +61,11 @@ impl RefundRule {
     /// What a member that donated `donated` gets out of `held`.
     pub(crate) fn refund(&self, donated: Balances, held: Balances) -> Option<Balances> {
         donated.map(|currency, donated| {
-            let share = donated.checked_mul(self.percent)? / 100;
-            let share = share.min(held.get(currency));
+            // In 128 bits, so that no donated total refuses the kick (K227 (1), P9-419).
+            let share = i128::from(donated) * i128::from(self.percent) / 100;
+            let share = i64::try_from(share)
+                .unwrap_or(i64::MAX)
+                .min(held.get(currency));
             // The character's action points are an `integer`.
             Some(match currency {
                 ClanCurrency::ActionPoints => share.min(i64::from(i32::MAX)),
@@ -71,12 +75,38 @@ impl RefundRule {
     }
 }
 
+/// The whole clan moves to the other nation with every account of its members (K391 (2)): each account goes through
+/// the character nation change ([`crate::IdentityChange::Nation`]), all or nothing, and its logins wait.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClanNation {
+    /// The clan.
+    pub clan: ClanId,
+    /// Its leader, who asks.
+    pub by: CharacterId,
+    /// The nation it has (catalog enum `Nation`).
+    pub from: i32,
+    /// The other one.
+    pub to: i32,
+    /// The counterpart of each race of `from`.
+    pub races: Vec<RaceMapping>,
+    /// The classes whose skill bar is translated; every other bar empties.
+    pub trees: Vec<SkillTreeMapping>,
+    /// What the clan pays: its donated Rise Cash; nothing for the free change of Clan Premium.
+    pub price: Balances,
+    /// It is the one free nation change of the running Clan Premium (PN 17.0.0): the clan's
+    /// `is_premium_nation_change_used` becomes true.
+    pub free: bool,
+    /// No member account logs in before this time (10 minutes, official forum guide).
+    pub logins_paused_until: Timestamp,
+}
+
 /// One change of a clan.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ClanChange {
     /// A character founds a clan and leads it; its applications elsewhere go. Its side pays the gold.
     Found(Founding),
-    /// Another name; the character side uses up the item that allows it.
+    /// A new name is bought and waits until `shows_at` (K392): the clan pays `price` from its balances (2,750
+    /// Rise Cash, official), or the character side uses up the item that allows it and the price is nothing.
     Rename {
         /// The clan.
         clan: ClanId,
@@ -86,7 +116,22 @@ pub enum ClanChange {
         to: String,
         /// Who changed it.
         by: CharacterId,
+        /// What the clan pays; nothing for the item.
+        price: Balances,
+        /// When the new name shows.
+        shows_at: Timestamp,
     },
+    /// The waiting name becomes the clan's name; only the server asks.
+    ShowName {
+        /// The clan.
+        clan: ClanId,
+        /// The name it has.
+        from: String,
+        /// The waiting one.
+        to: String,
+    },
+    /// The whole clan moves to the other nation.
+    Nation(ClanNation),
     /// Another notice of the day.
     Notice {
         /// The clan.
@@ -107,6 +152,9 @@ pub enum ClanChange {
         clan: ClanId,
         /// Who asks.
         character: CharacterId,
+        /// The oldest open application, which goes in the same commit to make room on a full list
+        /// (K357 (7), P9-426).
+        replaces: Option<CharacterId>,
     },
     /// An application is refused or taken back.
     DropApplication {
@@ -240,6 +288,8 @@ pub enum ClanChange {
         materials: Vec<(i32, i32)>,
         /// When it is finished.
         ends_at: Timestamp,
+        /// Its whole time in seconds, kept on the row for the speed-up limit (P9-423).
+        total_seconds: i32,
     },
     /// A speed-up of the Warehouse shortens a running construction.
     SpeedUp {
@@ -443,11 +493,20 @@ impl ClanRecord {
                         && gold <= 0
                         && side.is_some_and(|s| s.ops.is_empty())
                 }
-                ClanChange::Rename { by, .. } => {
+                // The item pays, or the clan does; never both.
+                ClanChange::Rename { by, price, .. } if *price == Balances::default() => {
                     self.points.is_none()
                         && of(*by)
                         && gold <= 0
                         && side.is_some_and(|s| takes_only(&s.ops))
+                }
+                ClanChange::Rename { price, .. } => nobody && price.is_price(),
+                ClanChange::Nation(nation) => {
+                    nobody
+                        && nation.price.is_price()
+                        && (!nation.free || nation.price == Balances::default())
+                        && nation.from != nation.to
+                        && !nation.races.is_empty()
                 }
                 &ClanChange::Donate {
                     member,
@@ -526,8 +585,15 @@ impl ClanRecord {
                     price,
                     materials,
                     from_level,
+                    total_seconds,
                     ..
-                } => nobody && price.is_price() && *from_level >= 0 && each_once(materials),
+                } => {
+                    nobody
+                        && price.is_price()
+                        && *from_level >= 0
+                        && *total_seconds >= 0
+                        && each_once(materials)
+                }
                 ClanChange::Repair {
                     uses_before,
                     materials,
@@ -619,4 +685,46 @@ fn logged_pieces(side: &ItemTxnRecord, item_id: i32) -> Option<i32> {
         } if *item == item_id && amount.get() < 0 => sum.checked_sub(amount.get()),
         _ => None,
     })
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, reason = "test code")]
+mod tests {
+    use super::*;
+    use jiff::civil::date;
+
+    fn rule(percent: i64) -> RefundRule {
+        RefundRule {
+            percent,
+            period: PointPeriod::new(date(2026, 12, 22), date(2026, 12, 1), date(2027, 1, 1))
+                .unwrap(),
+            reason: ReasonCode::new(29).unwrap(),
+            counterpart: LogCounterpart { kind: 21, id: None },
+        }
+    }
+
+    /// P9-419, K227 (1): a kick is never refused for money, also when the donated total times the percent
+    /// does not fit 64 bits.
+    #[test]
+    fn a_huge_donation_still_gets_its_share_back() {
+        let donated = Balances {
+            gold: i64::MAX,
+            cash: i64::MAX / 2,
+            ..Balances::default()
+        };
+        let held = Balances {
+            gold: i64::MAX,
+            cash: 10,
+            ..Balances::default()
+        };
+        let back = rule(50).refund(donated, held).unwrap();
+        assert_eq!(back.gold, i64::MAX / 2);
+        // Never more than the clan holds.
+        assert_eq!(back.cash, 10);
+        let small = Balances {
+            gold: 7,
+            ..Balances::default()
+        };
+        assert_eq!(rule(50).refund(small, held).unwrap().gold, 3);
+    }
 }

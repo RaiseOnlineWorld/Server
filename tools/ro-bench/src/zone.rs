@@ -535,13 +535,14 @@ impl Zone {
     fn answer_jobs(&mut self) {
         while let Ok(job) = self.jobs.try_recv() {
             match job.kind() {
-                JobKind::ItemTxn => {
+                // A social payment is an item transaction with the change of a service (Phase 6 Task 4).
+                JobKind::ItemTxn | JobKind::Social => {
                     self.tally.item_transactions = self.tally.item_transactions.saturating_add(1);
                 }
                 JobKind::Snapshot | JobKind::FinalSave => {
                     self.tally.saves = self.tally.saves.saturating_add(1);
                 }
-                JobKind::Quest | JobKind::Social | JobKind::Barrier => {}
+                JobKind::Quest | JobKind::Barrier => {}
             }
             // An answer nobody waits for any more is dropped.
             match job {

@@ -6,6 +6,7 @@ use crate::instance::InstanceHandle;
 use crate::moderation::punishment::Punishments;
 use crate::violation_policy::Ledger;
 use ro_db::{CharacterItem, CharacterRow, CharacterShortcut, PasswordHash, SavedSkill};
+use ro_protocol::enums::ECaptchaType;
 use ro_util::credential::GuidHash;
 use ro_util::{AccountId, CharacterId, Gold};
 use std::sync::Arc;
@@ -87,6 +88,9 @@ pub(crate) struct LeaveReport {
     /// The upgrade attempts since the last solved upgrade captcha, if the stay counted one or solved
     /// it (K324, [`crate::upgrade::tally`]).
     pub(super) upgrades: Option<u32>,
+    /// The captcha the player still owes at the end of the stay: one that was open when it left, or one owed
+    /// from before and not yet asked again (G-P8-60). `None`: none.
+    pub(super) captcha: Option<ECaptchaType>,
     /// What counts against the account (Phase 8 Task 19), back from the stay.
     pub(super) ledger: Option<Box<Ledger>>,
 }
@@ -99,6 +103,8 @@ pub(super) struct LeaveGuard {
     pub(super) character: CharacterId,
     pub(super) admission: AdmissionId,
     pub(super) armed: bool,
+    /// The captcha the character owes (G-P8-60); it stays owed when the player never arrives.
+    pub(super) captcha: Option<ECaptchaType>,
     /// What counts against the account, on its way to the instance; it goes back when the player never
     /// arrives.
     pub(super) ledger: Option<Box<Ledger>>,
@@ -115,6 +121,7 @@ impl Drop for LeaveGuard {
                 premium_switch: None,
                 job_change: None,
                 upgrades: None,
+                captcha: self.captcha,
                 ledger: self.ledger.take(),
             }));
         }
@@ -192,6 +199,9 @@ pub struct TcpAdmission {
     pub upgrades_counted: u32,
     /// When the character last changed the channel in its login session (Phase 5 Task 15b).
     pub last_channel_change: Option<Instant>,
+    /// The captcha the character owes from an earlier stay: open when it left (G-P8-60). The instance asks it
+    /// again once the client has joined.
+    pub captcha_owed: Option<ECaptchaType>,
     pub(super) guard: LeaveGuard,
 }
 
@@ -233,6 +243,7 @@ impl TcpAdmission {
             last_job_change,
             upgrades_counted,
             last_channel_change,
+            captcha_owed,
             mut guard,
         } = self;
         guard.armed = false;
@@ -245,6 +256,7 @@ impl TcpAdmission {
             premium_switch: None,
             job_change: None,
             upgrades: None,
+            captcha: captcha_owed,
             ledger: guard.ledger.take().unwrap_or_default(),
         };
         HandedOver {
@@ -279,6 +291,7 @@ impl TcpAdmission {
             last_job_change,
             upgrades_counted,
             last_channel_change,
+            captcha_owed,
             leave,
         }
     }
@@ -351,6 +364,9 @@ pub struct HandedOver {
     pub upgrades_counted: u32,
     /// When the character last changed the channel in its login session (Phase 5 Task 15b).
     pub last_channel_change: Option<Instant>,
+    /// The captcha the character owes from an earlier stay: open when it left (G-P8-60). The instance asks it
+    /// again once the client has joined.
+    pub captcha_owed: Option<ECaptchaType>,
     /// Where the instance reports this admission's leave, once.
     pub leave: LeaveReporter,
 }
@@ -381,6 +397,8 @@ pub struct LeaveReporter {
     /// The upgrade attempts since the last solved upgrade captcha, if the stay counted one or solved it
     /// (K324).
     pub(super) upgrades: Option<u32>,
+    /// The captcha the player owes when the stay ends (G-P8-60): set by the instance at the leave.
+    pub(super) captcha: Option<ECaptchaType>,
     /// What counts against the account (Phase 8 Task 19): it lies here so that it goes back to World
     /// whatever ends the stay.
     pub(super) ledger: Box<Ledger>,
@@ -431,6 +449,12 @@ impl LeaveReporter {
         self.upgrades = Some(count);
     }
 
+    /// The captcha the player owes as it leaves (G-P8-60), carried to World, which asks it again at the next entry
+    /// of the character: after a channel change, a zone change or a new login. `None`: none is owed.
+    pub(crate) fn captcha_owed(&mut self, kind: Option<ECaptchaType>) {
+        self.captcha = kind;
+    }
+
     /// The player is kicked (`LeaveReason::Kicked`, Phase 8 Task 19): World ends the login session the stay
     /// was admitted with, unless a newer login of the account replaced it, and the side services close the
     /// session's sockets. The instance calls it in the apply phase that removes the player, before the
@@ -459,6 +483,7 @@ impl LeaveReporter {
             premium_switch: self.premium_switch,
             job_change: self.job_change,
             upgrades: self.upgrades,
+            captcha: self.captcha,
             ledger: Some(std::mem::take(&mut self.ledger)),
         }));
     }
@@ -487,6 +512,7 @@ impl Drop for LeaveReporter {
             premium_switch: self.premium_switch,
             job_change: self.job_change,
             upgrades: self.upgrades,
+            captcha: self.captcha,
             ledger: Some(std::mem::take(&mut self.ledger)),
         };
         // The fence is queued behind every job the lost instance queued for the character (the

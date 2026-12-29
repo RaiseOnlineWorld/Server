@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan\n         SET nation = $2, is_premium_nation_change_used = is_premium_nation_change_used OR $3\n         WHERE clan_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "567f92a7c2a29db4feee47bc09d3350855e54a3828b35b478d903ec1b17c0f00"
+}

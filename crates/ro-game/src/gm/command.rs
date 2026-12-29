@@ -252,6 +252,14 @@ pub enum GmCommand {
         /// Hidden; otherwise shown again.
         hide: bool,
     },
+    /// K291 `/spy <name>` (K368, P9-452): the macro watch of `character` is armed for the GM `gm`, or ended when
+    /// it runs.
+    Spy {
+        /// The watched character.
+        character: CharacterId,
+        /// The GM who watches.
+        gm: CharacterId,
+    },
 }
 
 impl GmCommand {
@@ -289,6 +297,7 @@ impl GmCommand {
             Self::KillNearest { .. } => "npc_kill",
             Self::Hide { hide: true, .. } => "hide",
             Self::Hide { hide: false, .. } => "unhide",
+            Self::Spy { .. } => "spy",
         }
     }
 
@@ -376,6 +385,7 @@ impl GmCommand {
             }
             Self::KillNearest { near, npc } => (near, GmAction::KillNearest { near, npc }),
             Self::Hide { character, hide } => (character, GmAction::Hide { character, hide }),
+            Self::Spy { character, gm } => (character, GmAction::Spy { character, gm }),
             _ => return None,
         })
     }

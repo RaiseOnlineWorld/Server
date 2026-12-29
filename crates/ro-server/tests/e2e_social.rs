@@ -35,6 +35,8 @@
 )]
 
 mod common;
+#[path = "e2e_social/restart.rs"]
+mod restart;
 #[path = "e2e_social/sio.rs"]
 mod sio;
 
@@ -146,17 +148,20 @@ fn zone_number() -> i32 {
         .0
 }
 
-/// The founder can found a clan: the level the clan rules ask for and twice the price in gold.
-async fn ready_to_found(db: &TestDb, founder: CharacterId, rules: &ClanRules) {
+/// The level of the founder in these tests: none is needed (K401 (2)), so the first.
+const FOUNDER_LEVEL: i32 = 1;
+
+/// The founder can found a clan: twice the price in gold (no level is asked, K401 (2)).
+async fn ready_to_found(db: &TestDb, founder: CharacterId) {
     let pool = db.pool();
     sqlx::query("INSERT INTO content.level_exp VALUES ($1, 1000) ON CONFLICT DO NOTHING")
-        .bind(rules.create_level)
+        .bind(FOUNDER_LEVEL)
         .execute(pool)
         .await
         .unwrap();
     sqlx::query("UPDATE game.character SET level = $2, gold = $3 WHERE character_id = $1")
         .bind(founder.0)
-        .bind(rules.create_level)
+        .bind(FOUNDER_LEVEL)
         .bind(FOUNDER_GOLD)
         .execute(pool)
         .await
@@ -218,14 +223,27 @@ async fn seed_buy_order(db: &TestDb, owner: CharacterId) {
     .unwrap();
 }
 
-/// Opens a session and selects the character through World, logs in at the zone endpoint from `local`,
-/// opens the clan socket and waits for its `handshake_login`, opens the chat socket.
+/// [`enter_as`] of a character in no clan yet.
 async fn enter(
     running: &Running,
     tls: &Arc<rustls::ClientConfig>,
     local: Ipv4Addr,
-    (account, character): (AccountRow, CharacterId),
+    who: (AccountRow, CharacterId),
 ) -> Client {
+    let (client, login) = enter_as(running, tls, local, who).await;
+    assert!(login["clan"].is_null(), "no clan yet: {login}");
+    client
+}
+
+/// Opens a session and selects the character through World, logs in at the zone endpoint from `local`,
+/// opens the clan socket and waits for its `handshake_login`, opens the chat socket. Returns the client and
+/// the `handshake_login`, whose `clan` names the character's clan.
+async fn enter_as(
+    running: &Running,
+    tls: &Arc<rustls::ClientConfig>,
+    local: Ipv4Addr,
+    (account, character): (AccountRow, CharacterId),
+) -> (Client, Value) {
     let local = IpAddr::V4(local);
     let world = running.world();
     let key = world
@@ -253,12 +271,11 @@ async fn enter(
         "{login}"
     );
     assert_eq!(login["character"]["name"], json!(name), "{login}");
-    assert!(login["clan"].is_null(), "no clan yet: {login}");
 
     let chat_addr = social_addr(running, Service::ChatAuction);
     let host = facts::SOCKETIO_CHAT_HOST;
     let chat = Sio::connect(&name, local, chat_addr, host, tls, "").await;
-    Client {
+    let client = Client {
         name,
         character,
         local,
@@ -266,7 +283,8 @@ async fn enter(
         zone,
         clan,
         chat,
-    }
+    };
+    (client, login)
 }
 
 /// The s2c `chatMessage` of `sender`'s line `text` of `message_type`: the sender's identity as the server
@@ -425,7 +443,7 @@ async fn three_players_meet_on_every_social_way() {
     let aria = account_with_character(&db, "Aria").await;
     let bram = account_with_character(&db, "Bram").await;
     let cora = account_with_character(&db, "Cora").await;
-    ready_to_found(&db, aria.1, &rules).await;
+    ready_to_found(&db, aria.1).await;
     seed_buy_order(&db, cora.1).await;
     let certs = certs();
     let logs = tempfile::tempdir().unwrap();
@@ -777,7 +795,7 @@ async fn market(running: &Running, tls: &Arc<rustls::ClientConfig>, b: &Client, 
     let claim = json!({
         "character_id": b.character.0.to_string(),
         "session_key": b.key.as_str(),
-        "hash": "",
+        "hash": ro_social::registration_hash(b.character.0, b.key.as_str()),
     });
     window.emit(PazarItems::EVENT, claim);
     let ask = |list: i32| {

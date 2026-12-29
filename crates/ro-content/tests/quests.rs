@@ -1026,6 +1026,62 @@ fn the_report_names_what_a_quest_needs() {
     assert!(c.gaps().iter().all(|gap| gap.rows != ["Dorion/Hunt11"]));
 }
 
+/// P9-008: a skill the client's table names (`GetOppositeQuestedSkillBySkillNum`) has the table's counterpart, both
+/// ways, whatever the asset names say; a counterpart that is no skill quest here is none.
+#[test]
+fn the_clients_table_names_the_counterpart_of_a_quest_skill() {
+    use ro_content::quest::{SkillQuest, SkillQuestCost};
+    use ro_content::{MagicId, PlayerClass};
+
+    let cost = || SkillQuestCost {
+        gold: ro_util::Gold(0),
+        items: Vec::new(),
+    };
+    let skill = |magic, name: &str, nation, class| SkillQuest {
+        magic: MagicId(magic),
+        asset_path: format!("/Game/MMO/Quests/PlayerSkillQuest/N{magic}/{name}.{name}"),
+        nation,
+        class,
+        minimum_level: 70,
+        primary: cost(),
+        secondary: cost(),
+    };
+    let content = [
+        // A pair of the client's table under names that do not pair.
+        skill(30_154_808, "Smite", Nation::Karus, PlayerClass::Warlord),
+        skill(
+            30_320_472,
+            "Other",
+            Nation::Elmorad,
+            PlayerClass::ProteanKnight,
+        ),
+        // The second skill of the table, whose counterpart 30320473 is no skill quest here; and a name-alike.
+        skill(30_154_809, "Slide", Nation::Karus, PlayerClass::Warlord),
+        skill(
+            30_320_999,
+            "Slide",
+            Nation::Elmorad,
+            PlayerClass::ProteanKnight,
+        ),
+    ]
+    .into_iter()
+    .fold(
+        ContentBuilder::new(ClientBuild::new(ro_protocol::CLIENT_BUILD).unwrap()),
+        ContentBuilder::skill_quest,
+    )
+    .build()
+    .unwrap();
+    let other = |magic| {
+        content
+            .quests
+            .skill_of_other_nation(MagicId(magic))
+            .map(|m| m.0)
+    };
+    assert_eq!(other(30_154_808), Some(30_320_472));
+    assert_eq!(other(30_320_472), Some(30_154_808));
+    assert_eq!(other(30_154_809), None, "the table wins over the name");
+}
+
 /// The skill of the other nation: the same asset name, job and level; two that fit are none.
 #[test]
 fn a_skill_quest_has_one_counterpart_in_the_other_nation() {

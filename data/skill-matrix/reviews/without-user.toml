@@ -239,3 +239,31 @@ by = "Task 38b, items"
 ids = [30028206, 30028207]
 date = "2026-12-25"
 evidence = "Instance::shortened, buff::entry::debuff_time_percent; ro-game buffs combat_buffs::a_debuff_reduce_shortens_a_landing_debuff"
+
+[[check]]
+ids = [30318808, 30318809, 30318810]
+finding = "missing"
+what = "new in client 17.0.1: three `Provoke` rows (Moral 26, Range 5, cast 15, recast 25, type 18 with skill type 254, life time 0, radius 0); no item, set, event or monster table names them, and type-18 action 254 is no action this server executes (refused as an open action); its text is only the name, so what it does (a taunt of the target, by the name) is not known"
+where = "crates/ro-game/src/magic/type18.rs (Action::of)"
+client = "build 2026-12-23"
+date = "2026-12-27"
+by = "Phase 9 G13, P9-460"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #21 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30028141, 30028143, 30028144, 30028145, 30075459, 30075581]
+finding = "text-against-data"
+what = "an MP potion (direct type 112) restores the row's 1920 MP; the text says 2000; none of its items (389400000, 389360000, 389350000, 389340000, 399285000, 389082000) is in the item table of build 2026-12-23, so nobody can use it"
+where = "crates/ro-game/src/magic/type3.rs:73-74,143-150 (POTION_MP, potion_family)"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# P9-153 (2026-12-29): the mushroom's poison is built.
+[[fixed]]
+ids = [29951238]
+date = "2026-12-29"
+evidence = "3b5547c12: direct type 26 outside the six arrow-area skills runs as Havoc's damage over time (TimeDamage -500 over the data's 20 s, K241 (2); guessed), landed by the placed actor on the enemy that steps in; test the_mushrooms_poison_is_planned_as_havocs_damage_over_time"

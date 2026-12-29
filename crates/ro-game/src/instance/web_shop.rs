@@ -75,6 +75,9 @@ struct SendFields {
     secret: String,
 }
 
+/// The fields of a web shop delivery. An absent parameter is the engine's default (0, an empty text), and each
+/// default is invalid here: there is no order 0, an empty order text names no product and an empty token
+/// proves nothing. So an absent parameter refuses the delivery.
 fn parse(request: &pc::ServerSendWebShopParams) -> Option<SendFields> {
     let order = i64::from(request.id.filter(|id| *id > 0)?);
     let text = request.web_shop.as_ref()?.to_text().ok()?;

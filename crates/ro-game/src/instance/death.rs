@@ -10,7 +10,7 @@
 
 use std::time::Instant;
 
-use ro_content::CountKey;
+use ro_content::{CountKey, Nation};
 use ro_protocol::TcpMessage;
 use ro_protocol::enums::{EExpChangeProcessTye, PlayerResHpType};
 use ro_util::{Exp, NpcId};
@@ -22,6 +22,7 @@ use crate::death::{Credited, DeathCall, DeathRecord, exp_loss};
 use crate::effect::Effect;
 use crate::event::module::Fallen;
 use crate::npc::NpcKey;
+use crate::player::Player;
 use crate::punished_action::PunishedAction;
 use crate::teleport::{TeleportKind, teleport_within_zone, town};
 use crate::unit::{Life, PlayerId, UnitRef};
@@ -120,6 +121,8 @@ impl Instance {
             _ => None,
         };
         self.events.note_death(Fallen::Player(character), by);
+        // A death on the Titan's Arena map costs a death right (K394, the official rules).
+        self.five_clan_player_died(character);
     }
 
     /// The anger gauge of `victim`, killed by a player (Phase 7 Task 20, [`crate::combat::anger`]).
@@ -356,7 +359,13 @@ impl Instance {
             );
             return;
         }
-        let points = town::points_of(self, &placed.player);
+        // In a room with two teams the team's side, where the room placed it, not the player's nation: teams
+        // mix nations outside the nation wars (P9-482).
+        let side = revive_side(&placed.player);
+        // In Titan's Arena a fighter falls back to its own clan's base (the official rules).
+        let points = self
+            .five_clan_revive_points(&placed.player)
+            .unwrap_or_else(|| town::points_of_side(self, &placed.player, side));
         let blink = self
             .session
             .content
@@ -399,7 +408,7 @@ impl Instance {
         let Some(spot) = spot else {
             tracing::warn!(
                 character_id = character.0,
-                "no town point of the player's nation: revived where it lies"
+                "no town point of the player's side: revived where it lies"
             );
             return;
         };
@@ -415,4 +424,14 @@ impl Instance {
             session.queue_death_call(call);
         }
     }
+}
+
+/// The nation whose town points a town revive of `player` uses: its team's side in a room with two teams
+/// ([`crate::world::RoomSeat::side`]), else its own nation (P9-482).
+pub(crate) fn revive_side(player: &Player) -> Nation {
+    player
+        .room
+        .as_ref()
+        .and_then(crate::world::RoomSeat::side)
+        .unwrap_or(player.nation)
 }

@@ -21,6 +21,8 @@ mod common;
 mod crowd;
 #[path = "quest_accept/delivery.rs"]
 mod delivery;
+#[path = "quest_accept/history.rs"]
+mod history;
 #[path = "quest_accept/lists.rs"]
 mod lists;
 #[path = "quest_accept/reload.rs"]

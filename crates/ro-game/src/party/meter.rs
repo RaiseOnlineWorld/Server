@@ -41,7 +41,9 @@ pub enum MeterRequest {
 const PERCENT: f32 = 100.0;
 
 /// The most skills one member is counted for; the damage of any further one goes to
-/// [`MemberDamage::other_skills`].
+/// [`MemberDamage::other_skills`]. The table by skill is kept behind the build flag `party-meter-skills`,
+/// off by default: the client's record has no field for it (K357 (8), P9-409).
+#[cfg(feature = "party-meter-skills")]
 pub const MAX_SKILLS: usize = 64;
 /// The least time between two answers to one client (`guessed`).
 const ANSWER_INTERVAL: Duration = Duration::from_secs(1);
@@ -79,9 +81,11 @@ pub struct MemberDamage {
     /// Its damage per minute since the counting started; the first minute counts as a whole one
     /// (`guessed`). Filled by [`Meter::snapshot`].
     pub per_minute: i32,
-    /// Its damage by skill; `None` is the basic attack.
+    /// Its damage by skill; `None` is the basic attack (build flag `party-meter-skills`).
+    #[cfg(feature = "party-meter-skills")]
     pub skills: BTreeMap<Option<MagicId>, i64>,
-    /// The damage of the skills beyond [`MAX_SKILLS`].
+    /// The damage of the skills beyond [`MAX_SKILLS`] (build flag `party-meter-skills`).
+    #[cfg(feature = "party-meter-skills")]
     pub other_skills: i64,
     /// Monsters it killed.
     pub monster_kills: i32,
@@ -102,7 +106,9 @@ impl MemberDamage {
             last_damage_at: None,
             damage: 0,
             per_minute: 0,
+            #[cfg(feature = "party-meter-skills")]
             skills: BTreeMap::new(),
+            #[cfg(feature = "party-meter-skills")]
             other_skills: 0,
             monster_kills: 0,
             player_kills: 0,
@@ -236,12 +242,18 @@ impl Meter {
         let damage = i64::from(damage);
         member.damage = member.damage.saturating_add(damage);
         member.last_damage_at = Some(at);
-        let sum = if member.skills.len() < MAX_SKILLS || member.skills.contains_key(&skill) {
-            member.skills.entry(skill).or_insert(0)
-        } else {
-            &mut member.other_skills
-        };
-        *sum = sum.saturating_add(damage);
+        #[cfg(feature = "party-meter-skills")]
+        {
+            let sum = if member.skills.len() < MAX_SKILLS || member.skills.contains_key(&skill) {
+                member.skills.entry(skill).or_insert(0)
+            } else {
+                &mut member.other_skills
+            };
+            *sum = sum.saturating_add(damage);
+        }
+        // Without the build flag the skill is not counted by itself (K357 (8), P9-409).
+        #[cfg(not(feature = "party-meter-skills"))]
+        let _ = skill;
     }
 
     /// `killer` killed a `victim`.

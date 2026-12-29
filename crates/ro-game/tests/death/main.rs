@@ -33,6 +33,7 @@ mod world;
 mod zone_join;
 
 mod checks;
+mod dungeon;
 mod loss;
 mod monster;
 mod never_sent;
@@ -41,6 +42,7 @@ mod pvp;
 mod revive;
 mod skill_revive;
 mod town;
+mod town_force;
 
 use std::num::{NonZeroU32, NonZeroUsize};
 use std::sync::Arc;

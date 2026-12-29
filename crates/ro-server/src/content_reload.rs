@@ -76,6 +76,34 @@ pub fn log_edits(content: &Content) {
     }
 }
 
+/// Reads the content again from the database, off any tick, and hands it to the instances, which take it at
+/// their next tick (the admin command [`RELOAD_COMMAND`] and a GM's `/ReLoadMagic`, K371). One at a time with
+/// the content editor.
+///
+/// # Errors
+/// A text that says why nothing changed.
+pub(crate) async fn reload(desk: &ContentDesk) -> Result<serde_json::Value, String> {
+    let Ok(_alone) = desk.alone.try_lock() else {
+        return Err("the content is being loaded or edited already".to_owned());
+    };
+    let content = ro_content::load_content(&desk.pool)
+        .await
+        .map_err(|e| format!("not loaded, nothing changed: {e}"))?;
+    let counts = format!("{:?}", content.counts());
+    log_edits(&content);
+    let edits = content.edits.applied.len();
+    let aside = content.edits.set_aside.iter();
+    let set_aside: Vec<String> = aside.map(ToString::to_string).collect();
+    install(&desk.handle, content).map_err(|e| format!("refused, nothing changed: {e}"))?;
+    tracing::warn!(target: subsystem::DB, "content loaded again by command");
+    Ok(json!({
+        "reloaded": true,
+        "counts": counts,
+        "edits": edits,
+        "set_aside": set_aside,
+    }))
+}
+
 /// Registers [`RELOAD_COMMAND`].
 ///
 /// # Errors
@@ -89,28 +117,7 @@ pub fn register_reload(
         RELOAD_COMMAND,
         Arc::new(move |_| {
             let desk = desk.clone();
-            Box::pin(async move {
-                let Ok(_alone) = desk.alone.try_lock() else {
-                    return Err("the content is being loaded or edited already".to_owned());
-                };
-                let content = ro_content::load_content(&desk.pool)
-                    .await
-                    .map_err(|e| format!("not loaded, nothing changed: {e}"))?;
-                let counts = format!("{:?}", content.counts());
-                log_edits(&content);
-                let edits = content.edits.applied.len();
-                let aside = content.edits.set_aside.iter();
-                let set_aside: Vec<String> = aside.map(ToString::to_string).collect();
-                install(&desk.handle, content)
-                    .map_err(|e| format!("refused, nothing changed: {e}"))?;
-                tracing::warn!(target: subsystem::DB, "content loaded again by command");
-                Ok(json!({
-                    "reloaded": true,
-                    "counts": counts,
-                    "edits": edits,
-                    "set_aside": set_aside,
-                }))
-            })
+            Box::pin(async move { reload(&desk).await })
         }),
     )
 }

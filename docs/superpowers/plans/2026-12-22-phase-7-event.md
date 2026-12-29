@@ -160,7 +160,7 @@ Names from `2026-12-22-phase-5-quest.md` and `2026-12-22-phase-6-social.md`. Tas
 | `ClanHandle::command`, `ClanRight`, `InstanceInput::Clan(ClanUpdate)`, `Instance::clan_of -> Option<&ClanTag { id, name, authority, grade, cape, alliance, bonuses, version }>` | P6 T4, T10 | Tasks 11c, 14, 22, 23a, 23b |
 | `trait ClanService` and the clan socket router (`ro-social/src/clan/`) | P6 T11 | Tasks 11c, 28, 30b, 36 |
 | `SocketIdentity` (verified session of a socket) | P6 T5 | Task 30 |
-| `Client_ResetPointCallback`; the action point reset; **the monthly reset setting** (day 1, 22:00 Turkish time until U13 is answered). Phase 6 T18 creates and owns it as `season_reset_day_of_month` = 1, at the time of `daily_reset_minute_utc`; Phase 7 only reads it | P6 T18 | Task 25 |
+| `Client_ResetPointCallback`; the action point reset; **the monthly reset setting** (day 1, 22:00 Turkish time until U13 is answered). Phase 6 T18 owns it; P9-442 created it as `SeasonResetDayOfMonth` = 1 (migration `content/0901`), at the time of `daily_reset_minute_utc`; Phase 7 only reads it | P6 T18 | Task 25 |
 | the market tax (3 %, out of the seller's income) and where it is booked | P6 T16, T17 | Tasks 23b, 26 |
 | the cast path of monsters and their skills (G-P3-51, K224) | Phase 4 T38c | Task 13 |
 | `ClanBonuses`, buildings and warehouse (K220 (3)) | P6 T12b | Tasks 11c, 36 (clan level) |
@@ -619,6 +619,7 @@ Every task ends with the same four steps, not repeated below:
 **Rows (3):** `rpc:MMOPlayerState_C.ClientGiftsWidget`, `rpc:MMOPlayerState_C.GiftWidget`, `rpc:ModularPlayerCharacter_C.Client_GiveResultEventCompeteMatchReward`.
 
 - [ ] Claim and lines in one transaction, by rider or batch; the reason is `EGiveItemType::EventReward`. Result reward and pool reward of one player are one claim, planned after the draw. Tests against the database: `second_claim_of_a_run_changes_nothing`, `two_sessions_claim_once`, `refused_commit_leaves_no_claim`, `rider_and_batch_on_one_key_pay_once`.
+  - **Note (Phase 9, P9-485, controller ruling under K383):** the rider path (`reward::delivery::plan_claim`, `RewardWrite::Claim`) never had a caller: no flow lets a player take or buy an event reward, every event reward is the server's own write and is delivered from the pending store. It was removed with `rider_and_batch_on_one_key_pay_once` and `refused_commit_leaves_no_claim`; `two_sessions_claim_once` now races the server's own writes.
 - [ ] **Which table pays (K67, K69):** an event with rows in `event_completion_reward` (dungeons, Crystal Fortress, Blood Valley, Inferno Temple, Deathmatch, Snowball, Mount Race) pays from it; a calendar event without such rows (Sevenfold) from `event_calendar_reward` with rank range and chance; the lucky draw from its own table. Never two tables for one event. A chance is drawn once, before the claim. Tests: `sevenfold_pays_from_the_calendar_list`, `chance_in_basis_points_is_drawn_once`, `no_event_pays_from_two_tables` (over the catalog, vacuum guard).
 - [ ] `DayCount`. Tests: `a_clock_step_back_opens_nothing`, `a_changed_reset_minute_opens_nothing_twice`.
 - [ ] Unknown outcome: the player is disconnected, the next entry shows the state of the database, never items without a claim. Test: `unknown_commit_outcome_never_duplicates`.

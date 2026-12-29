@@ -17,10 +17,12 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::cart::{CART_LIMIT, CartLine, CartRefusal, pieces};
-use super::handlers::{Peer, address, call_session, error_json, failure_json, refusal_json};
+use super::handlers::{
+    Peer, address, bought_json, call_session, error_json, failure_json, refusal_json, repeat_json,
+};
 use super::page::escape;
 use super::texts::Lang;
-use super::{ShopFailure, ShopState, locked};
+use super::{ShopFailure, ShopState, TOTAL_CHANGED_TEXT, locked};
 
 type Shared = Arc<ShopState>;
 
@@ -52,18 +54,20 @@ pub(super) fn shaped<T>(body: Result<Json<T>, JsonRejection>) -> Option<T> {
 
 /// The price of `lines` at the server's prices; `None` beyond an `i64` or for an unknown product.
 fn total(state: &ShopState, lines: &[CartLine]) -> Option<i64> {
+    let content = state.content();
     lines.iter().try_fold(0_i64, |sum, line| {
-        let price = state.content.cash_shop.get(line.product)?.price;
+        let price = content.cash_shop.get(line.product)?.price;
         sum.checked_add(price.checked_mul(i64::from(line.quantity))?)
     })
 }
 
 /// The cart as the page draws it, with `message` for a change.
 fn cart_json(state: &ShopState, lines: &[CartLine], message: Option<&'static str>) -> Value {
+    let content = state.content();
     let rows: Vec<Value> = lines
         .iter()
         .filter_map(|line| {
-            let product = state.content.cash_shop.get(line.product)?;
+            let product = content.cash_shop.get(line.product)?;
             Some(json!({
                 "id": line.product.0,
                 "name": escape(&product.name),
@@ -120,8 +124,9 @@ async fn add(
         Ok(session) => session,
         Err(failure) => return failure_json(lang, &failure),
     };
+    let content = state.content();
     let product = shaped(body)
-        .and_then(|body| state.content.cash_shop.get(CashShopProductId(body.id)))
+        .and_then(|body| content.cash_shop.get(CashShopProductId(body.id)))
         .filter(|product| product.is_on_sale);
     let Some(product) = product else {
         return refusal_json(lang, "This product is not on sale.");
@@ -237,13 +242,12 @@ async fn buy(
         if chosen.len() != ids.len() {
             return refusal_json(lang, cart_text(CartRefusal::NoLine));
         }
-        let cost = total(&state, &chosen);
-        if cost.is_none() || cost != asked {
-            return refusal_json(lang, "The total changed. Look at your cart again.");
-        }
+        let Some(cost) = total(&state, &chosen).filter(|cost| Some(*cost) == asked) else {
+            return refusal_json(lang, TOTAL_CHANGED_TEXT);
+        };
         (carts.take(account, &ids), cost)
     };
-    match state.gateway.buy_cart(&session, &lines).await {
+    match state.gateway.buy_cart(&session, &lines, cost).await {
         Ok(()) => {
             tracing::info!(
                 account_id = account.0,
@@ -269,8 +273,8 @@ async fn buy(
             }
             match &failure {
                 ShopFailure::RefusedLine { product, text } => {
-                    let name = state
-                        .content
+                    let content = state.content();
+                    let name = content
                         .cash_shop
                         .get(*product)
                         .map(|p| p.name.as_str())
@@ -287,13 +291,15 @@ async fn buy(
     }
 }
 
-/// The body of `/ajax/gift`.
+/// The body of `/ajax/gift`; `request` is the page's key of this gift (P9-614, [`super::requests`]).
 #[derive(Debug, Deserialize)]
 struct GiftBody {
     id: i32,
     name: String,
     #[serde(default)]
     message: String,
+    #[serde(default)]
+    request: Option<String>,
 }
 
 /// Whether `c` steers the direction of the text around it (Unicode bidirectional controls).
@@ -340,7 +346,11 @@ async fn gift(
         Ok(message) => message,
         Err(text) => return refusal_json(lang, text),
     };
-    match state
+    let pending = match state.begin_request(session.account.0, body.request.as_deref()) {
+        Ok(pending) => pending,
+        Err(repeat) => return repeat_json(&state, &session, lang, repeat, GIFT_SENT_TEXT).await,
+    };
+    let answer = state
         .gateway
         .gift(
             &session,
@@ -348,8 +358,9 @@ async fn gift(
             body.name.trim(),
             message.as_deref(),
         )
-        .await
-    {
+        .await;
+    pending.finish(&answer);
+    match answer {
         Ok(()) => {
             // Neither the recipient nor the message: the order row holds them.
             tracing::info!(
@@ -357,13 +368,7 @@ async fn gift(
                 product = body.id,
                 "web shop gift bought"
             );
-            let balance = state.gateway.balance(&session).await.ok();
-            Json(json!({
-                "type": "success",
-                "message": lang.say(GIFT_SENT_TEXT),
-                "balance": balance,
-            }))
-            .into_response()
+            bought_json(&state, &session, lang, GIFT_SENT_TEXT).await
         }
         Err(failure) => failure_json(lang, &failure),
     }

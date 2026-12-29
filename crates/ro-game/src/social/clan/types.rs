@@ -3,14 +3,16 @@
 use std::sync::Arc;
 
 use jiff::SignedDuration;
-use ro_content::ClanCostVersion;
+use ro_content::{ClanCostVersion, CountKey, MechanicSettings, PercentKey};
 use ro_db::clan::{ClanAuthority, ClanCurrency, ClanState, Recruitment};
 use ro_protocol::enums::EExternalBonusTypes;
+use ro_protocol::facts;
 use ro_util::{CharacterId, ClanId, ItemId, ItemSerial};
 
 use crate::item::{ItemInstance, SlotRef};
 use crate::player::points::PointCalendar;
 use crate::player::stats::RunningBonus;
+use crate::server_zone::ServerZone;
 use crate::social::Group;
 
 /// The numbers of Clan Premium (F 31205, K227 (2)).
@@ -41,6 +43,9 @@ pub struct BankRules {
     pub session: SignedDuration,
 }
 
+/// Seconds of an hour.
+const SECONDS_PER_HOUR: i64 = 3600;
+
 /// The numbers of the clans.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ClanRules {
@@ -54,8 +59,6 @@ pub struct ClanRules {
     pub start_flag: i16,
     /// Grade of a new clan: 0, before the first Main Hall (guessed).
     pub start_grade: i16,
-    /// Lowest level of a founder: 30 (guessed, U3).
-    pub create_level: i32,
     /// Members of a clan without a Main Hall: 30 (PN 5.0.4).
     pub member_limit: i64,
     /// Assistants of a clan: 3 (`ClansDataStruct` of the client has three).
@@ -93,9 +96,29 @@ pub struct ClanRules {
     pub premium: PremiumRules,
     /// The Clan Bank.
     pub bank: BankRules,
-    /// The item that is used up for another name; `None`: nobody can change it yet.
+    /// The item that is used up for another name; `None`: nobody can change it with an item.
     pub rename_item: Option<ItemId>,
+    /// Rise Cash of the clan for another name without the item: 2,750 (official forum guide, K392).
+    pub rename_cash: i64,
+    /// How long after its purchase a new name shows: 15 minutes (official 15 to 20, the exact delay guessed;
+    /// the setting `social.clan_rename_delay_s`).
+    pub rename_delay: SignedDuration,
+    /// Rise Cash of the clan for the move of the whole clan to the other nation: 24,000 (guessed, K384 (5)).
+    pub nation_cash: i64,
+    /// How long the member accounts cannot log in after that move: 10 minutes (official forum guide).
+    pub nation_pause: SignedDuration,
 }
+
+/// The pause of the logins after a clan nation change: 10 minutes (official forum guide, K391 (2)).
+pub const NATION_PAUSE: SignedDuration = SignedDuration::from_mins(10);
+
+/// The delay before a new clan name shows, unless the setting says another: 15 minutes (official 15 to 20, the exact
+/// delay guessed; K392).
+pub const RENAME_DELAY: SignedDuration = SignedDuration::from_mins(15);
+
+/// "Clan Name Change Scroll" ("Changes your clan name.", `ITEMEXT_22`; P9-041,
+/// `docs/phase-9/re-p9-041-052-053-060.md`): what a clan's new name uses up (K384 (5)).
+pub const CLAN_NAME_SCROLL: ItemId = ItemId(810_410_300);
 
 impl Default for ClanRules {
     fn default() -> Self {
@@ -105,7 +128,6 @@ impl Default for ClanRules {
             name_max: 21,
             start_flag: 0,
             start_grade: 0,
-            create_level: 30,
             member_limit: 30,
             assistant_limit: 3,
             invite_lifetime: SignedDuration::from_secs(30),
@@ -134,7 +156,78 @@ impl Default for ClanRules {
                 coins_max: 2_100_000_000,
                 session: SignedDuration::from_mins(2),
             },
-            rename_item: None,
+            rename_item: Some(CLAN_NAME_SCROLL),
+            rename_cash: facts::SOCKETIO_CLAN_NAME_CHANGE_PRICE,
+            rename_delay: RENAME_DELAY,
+            nation_cash: facts::SOCKETIO_CLAN_NATION_CHANGE_PRICE,
+            nation_pause: NATION_PAUSE,
+        }
+    }
+}
+
+impl ClanRules {
+    /// The rules with the numbers K351 makes settings read from `mechanics` (`content.mechanic_setting`,
+    /// migration `content/0900`): the building price list, Clan Premium, the refund and the Clan Bank. The
+    /// other numbers keep their defaults. The loader's ranges keep every value inside its field; a value that
+    /// still does not fit keeps the default.
+    pub fn from_mechanics(mechanics: &MechanicSettings) -> Self {
+        let default = Self::default();
+        let count = |key| mechanics.count(key);
+        let percent = |key, or: u16| u16::try_from(mechanics.percent(key)).unwrap_or(or);
+        let cost_version = i16::try_from(count(CountKey::ClanBuildingCostVersion))
+            .ok()
+            .and_then(ClanCostVersion::from_code)
+            .unwrap_or(default.cost_version);
+        let premium = PremiumRules {
+            cash: count(CountKey::ClanPremiumCash),
+            time: SignedDuration::from_secs(
+                count(CountKey::ClanPremiumHours).saturating_mul(SECONDS_PER_HOUR),
+            ),
+            experience_percent: percent(
+                PercentKey::ClanPremiumExperiencePercent,
+                default.premium.experience_percent,
+            ),
+            gold_percent: percent(
+                PercentKey::ClanPremiumGoldPercent,
+                default.premium.gold_percent,
+            ),
+            battle_points: i32::try_from(count(CountKey::ClanPremiumBattlePoints))
+                .unwrap_or(default.premium.battle_points),
+        };
+        let bank = BankRules {
+            grade: i16::try_from(count(CountKey::ClanBankGrade)).unwrap_or(default.bank.grade),
+            slots: i32::try_from(count(CountKey::ClanBankSlots)).unwrap_or(default.bank.slots),
+            ..default.bank
+        };
+        Self {
+            cost_version,
+            refund_percent: i64::from(mechanics.percent(PercentKey::ClanRefundPercent)),
+            premium,
+            bank,
+            // The official zone; the server sets its own ([`Self::in_zone`]).
+            calendar: PointCalendar::from_mechanics(mechanics, ServerZone::default()),
+            ..default
+        }
+    }
+
+    /// The rules with the delay `delay` before a new clan name shows (the setting `social.clan_rename_delay_s`).
+    #[must_use]
+    pub fn with_rename_delay(self, delay: SignedDuration) -> Self {
+        Self {
+            rename_delay: delay,
+            ..self
+        }
+    }
+
+    /// The rules with the month of the action points in the server's zone `zone` (P9-442).
+    #[must_use]
+    pub fn in_zone(self, zone: ServerZone) -> Self {
+        Self {
+            calendar: PointCalendar {
+                zone,
+                ..self.calendar
+            },
+            ..self
         }
     }
 }
@@ -148,8 +241,6 @@ pub struct ClanDraft {
     pub symbol: i32,
     /// What it says about itself and who may ask to join.
     pub recruitment: Recruitment,
-    /// The founder's level, as the server knows it.
-    pub level: i32,
 }
 
 /// A character on its way into a clan, as the server knows it, never as a client says.
@@ -248,8 +339,17 @@ pub enum ClanCommand {
     Notice(String),
     /// Change the description and the join rule.
     Recruit(Recruitment),
-    /// Give the clan another name, for an item.
+    /// Give the clan another name, for the clan's Rise Cash (K392); it shows after [`ClanRules::rename_delay`].
     Rename(String),
+    /// Give the clan another name, for the item that allows it; it shows after the same delay (guessed).
+    RenameWithItem(String),
+    /// The clans whose bought name is due; asked by the server ([`super::sweep`]), answered with
+    /// [`ClanAnswer::NamesDue`].
+    NamesDue,
+    /// The bought name of this clan shows now; only the server says so.
+    ShowName(ClanId),
+    /// Move the whole clan to the other nation with every account of its members (K391 (2)). Only the leader can.
+    ChangeNation,
     /// Give building material to the Warehouse; nothing takes it out again but a price.
     DonateMaterial {
         /// The kind.
@@ -308,6 +408,8 @@ pub enum ClanCommand {
     BankClose,
     /// The server ends the sessions at the banks whose time is over.
     EndBankSessions,
+    /// The server tells the members of each clan whose Clan Premium ended since the last look (P9-417).
+    EndPremiums,
     /// Put pieces of a stack into the Clan Bank.
     BankDeposit {
         /// The stack exactly as the bag holds it.
@@ -413,6 +515,8 @@ pub enum ClanAnswer {
     Applications(Vec<super::OpenApplication>),
     /// The finished constructions: the clan and the building.
     Due(Vec<(ClanId, i32)>),
+    /// The clans whose bought name is due.
+    NamesDue(Vec<ClanId>),
 }
 
 /// What an instance knows of a player's clan.

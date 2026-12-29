@@ -1,0 +1,109 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT clan_id, building_id, level, bonus_uses, sped_up_seconds, upgrade_total_seconds,\n                  (extract(epoch FROM bonus_ends_at) * 1000000)::bigint AS bonus_ends_us,\n                  (extract(epoch FROM bonus_available_at) * 1000000)::bigint AS bonus_available_us,\n                  (extract(epoch FROM upgrade_ends_at) * 1000000)::bigint AS ends_us\n           FROM game.clan_building WHERE $1::int4 IS NULL OR clan_id = $1\n           ORDER BY clan_id, building_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "clan_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_building",
+            "name": "clan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "building_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_building",
+            "name": "building_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_building",
+            "name": "level"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "bonus_uses",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_building",
+            "name": "bonus_uses"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "sped_up_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_building",
+            "name": "sped_up_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "upgrade_total_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_building",
+            "name": "upgrade_total_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "bonus_ends_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "bonus_available_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "ends_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "6b5f9f201757e5a4091cdf74ae73a991e4cdb55bdb18f93c3b08980bddba27e1"
+}

@@ -34,11 +34,14 @@ impl DeathCost {
     /// die, so nothing is taken there either.
     pub const fn in_room_of(module: EventModuleKind) -> Self {
         match module {
-            EventModuleKind::TeamWar | EventModuleKind::CastleWar => Self {
-                takes_experience: false,
-                wears_equipment: false,
-                pays_battle_points: true,
-            },
+            // The Five Clan crystal like the castle war: a clan fight for a place (`guessed`, K394).
+            EventModuleKind::TeamWar | EventModuleKind::CastleWar | EventModuleKind::FiveClan => {
+                Self {
+                    takes_experience: false,
+                    wears_equipment: false,
+                    pays_battle_points: true,
+                }
+            }
             EventModuleKind::Deathmatch | EventModuleKind::MountRace => Self {
                 takes_experience: false,
                 wears_equipment: false,
@@ -57,7 +60,8 @@ impl DeathCost {
             | EventModuleKind::Sevenfold
             | EventModuleKind::Seasonal
             | EventModuleKind::Bonus
-            | EventModuleKind::HuntingRace => Self::OUTSIDE,
+            | EventModuleKind::HuntingRace
+            | EventModuleKind::CollectionRace => Self::OUTSIDE,
         }
     }
 }
@@ -150,6 +154,7 @@ mod tests {
         };
         assert_eq!(cost(EventModuleKind::TeamWar), (false, false, true));
         assert_eq!(cost(EventModuleKind::CastleWar), (false, false, true));
+        assert_eq!(cost(EventModuleKind::FiveClan), (false, false, true));
         assert_eq!(cost(EventModuleKind::Deathmatch), (false, false, false));
         assert_eq!(cost(EventModuleKind::MountRace), (false, false, false));
         // K354 (2): no experience is lost inside a dungeon.

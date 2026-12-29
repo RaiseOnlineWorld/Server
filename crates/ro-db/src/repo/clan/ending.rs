@@ -140,6 +140,10 @@ pub(super) async fn disband(
     if held.bank_gold != 0 {
         return Err(ClanError::Conflict(refusal::BANK));
     }
+    // K273 (4): no gold is lost with a clan; it is spent first (P9-418, as memory's TreasuryNotEmpty).
+    if held.gold != 0 {
+        return Err(ClanError::Conflict(refusal::TREASURY));
+    }
     let lost = held
         .map(|_, amount| amount.checked_neg())
         .ok_or(ClanError::Conflict(refusal::NO_CHANGE))?;

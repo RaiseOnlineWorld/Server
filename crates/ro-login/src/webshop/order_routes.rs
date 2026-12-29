@@ -38,9 +38,10 @@ pub(super) fn routes() -> Router<Shared> {
 
 /// One order as the page draws it. Names and the message are escaped here; the times are Unix seconds.
 fn order_json(state: &ShopState, order: &ShopOrder) -> Value {
-    let shop = &state.content.cash_shop;
+    let content = state.content();
+    let shop = &content.cash_shop;
     let product = shop.get(order.product);
-    let piece = order.reward.and_then(|item| state.content.items.get(item));
+    let piece = order.reward.and_then(|item| content.items.get(item));
     let name = match (order.reward, piece) {
         (Some(_), Some(piece)) => format!("{REWARD_PREFIX}{}", escape(&piece.item.name)),
         (Some(_), None) => REWARD_PREFIX.trim_end_matches(" - ").to_owned(),

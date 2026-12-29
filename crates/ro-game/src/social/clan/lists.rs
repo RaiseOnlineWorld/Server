@@ -67,6 +67,11 @@ impl<R> Clans<R> {
     pub(super) fn list(&self, by: CharacterId, query: &ClanQuery) -> Vec<Arc<ClanState>> {
         match query {
             ClanQuery::Named(text) => {
+                // No name is longer than this, so a longer text matches none; it is not folded against
+                // every clan (P9-422).
+                if text.trim().chars().count() > self.rules.name_max {
+                    return Vec::new();
+                }
                 let text = folded(text.trim());
                 let named = |state: &&Arc<ClanState>| folded(&state.clan.name).contains(&text);
                 page(self.clans.values().filter(named))

@@ -96,6 +96,8 @@ pub struct PlayerFacts {
     pub is_in_pool: bool,
     /// It gave its registration up and has no answer yet: the service was busy with the start.
     pub has_given_up: bool,
+    /// It owns a mount it may ride now (the mount race asks for one: official guide F 16917).
+    pub has_mount: bool,
 }
 
 /// Why a request is not taken.
@@ -286,6 +288,11 @@ impl RegistrationLine {
                     character,
                     "You need a premium for this event.",
                     "has no premium for this event.",
+                ),
+                MemberRefusal::NoMount => about(
+                    character,
+                    "You need a mount for this event.",
+                    "has no mount for this event.",
                 ),
             },
         }

@@ -24,7 +24,8 @@ use serde::Deserialize;
 use serde_json::Value;
 
 /// The tables the import fills and their rows.
-const IMPORTED: [(&str, i64); 2] = [("item", 27682), ("clan_cape", 84)];
+// the item rows of build 2026-12-23 (its ITEMEXT dumps; 29 more than 12-04, P9-460)
+const IMPORTED: [(&str, i64); 2] = [("item", 27711), ("clan_cape", 84)];
 /// The tables the migration fills and their rows.
 const SEEDED: [(&str, i64); 5] = [
     ("clan_building_type", 15),

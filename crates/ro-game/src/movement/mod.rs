@@ -9,6 +9,7 @@ pub mod correction;
 pub mod effective;
 pub mod history;
 pub mod policy;
+pub mod rise;
 pub mod server_set;
 pub mod speed;
 pub mod speed_push;

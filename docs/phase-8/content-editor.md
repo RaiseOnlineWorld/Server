@@ -53,11 +53,11 @@ An edit, and the admin command `reload_content`, put the new content into the on
 | The clan windows (`ClanLook`, `crates/ro-server/src/clan_yard.rs`) | with each request | the capes for sale, the buildings, the member limit |
 | The marketplace's window (`MarketWindow`) | with its next request | every seller is built again: the names of the items |
 | The Item Recovery window, the jail | with each request | |
-| The web shop | never | its products cannot change while the server runs (`ReplaceRefused::CashShop`); it keeps the content of its start |
+| The web shop (P9-527) | with each request (`ShopState::following`, `ShopBridge::following`) | its products: name, price, sale, limits. An order keeps what it was paid for; a cart line is priced again when it is paid, and a changed total is refused |
 
 What was judged before stays as it was judged: a construction keeps the price it was started for, a cape bought keeps what was paid. The level's actors, the spawn points, the quest scripts' index of quests and items, and the zone names of the party board are read once at the start and stay until a restart.
 
-Tests: `ro-game::social` `alliance::a_cape_after_a_reload_costs_what_the_new_content_says`, `building::an_upgrade_after_a_reload_costs_what_the_new_content_says`; `ro-server` `clan_yard::tests::the_clan_windows_show_the_content_of_the_last_reload`, `marketplace::tests::a_reload_of_the_content_builds_the_sellers_again`; for the instances `ro-game::combat` `content_change`.
+Tests: `ro-game::social` `alliance::a_cape_after_a_reload_costs_what_the_new_content_says`, `building::an_upgrade_after_a_reload_costs_what_the_new_content_says`; `ro-server` `clan_yard::tests::the_clan_windows_show_the_content_of_the_last_reload`, `marketplace::tests::a_reload_of_the_content_builds_the_sellers_again`; `ro-login` `webshop::a_reloaded_product_reaches_the_shop_at_its_next_request`; for the instances `ro-game::combat` `content_change`.
 
 ## In the game's own GM window
 

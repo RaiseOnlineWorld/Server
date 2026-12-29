@@ -244,6 +244,9 @@ pub struct PanelConfig {
     pub tls: Option<TlsConfig>,
     /// Its places ([`LoginLimits::for_panel`]).
     pub limits: LoginLimits,
+    /// The reverse proxy whose header names the visitor (P9-618); `None`, the default: every limit counts
+    /// the address of the connection.
+    pub trusted_proxy: Option<crate::forwarded::TrustedProxy>,
 }
 
 impl LoginLimits {

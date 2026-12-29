@@ -100,6 +100,7 @@ pub(crate) fn listener_config(
         bind: addr,
         tls: section.tls.clone(),
         limits: limits.for_panel(section.connections.get()),
+        trusted_proxy: section.trusted_proxy.clone(),
     };
     Ok(Some((config, origin)))
 }
@@ -230,6 +231,7 @@ impl ResetWarnings {
                     to: GmNoticeScope::Characters(vec![character]),
                     text: RESET_WARNING.to_owned(),
                     top: true,
+                    shout: None,
                 };
                 // The chat line was written; a full queue costs only the banner.
                 let _ = self.banners.try_send(banner);
@@ -689,6 +691,8 @@ impl PanelGateway for PanelBridge {
                 .await
                 .map_err(|error| match error {
                     CashShopError::NotWaiting => PanelFailure::GiftGone,
+                    // The panel ends the session of a closed or banned account (P9-586).
+                    CashShopError::AccountClosed => PanelFailure::AccountGone,
                     CashShopError::Db(DbError::CommitUnknown(error)) => {
                         tracing::error!(target: subsystem::LOGIN, account_id = account.0, order, %error, "refusal of a gift not confirmed, it may have been carried out");
                         PanelFailure::OutcomeUnknown

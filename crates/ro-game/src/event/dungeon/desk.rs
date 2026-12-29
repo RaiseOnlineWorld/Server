@@ -52,6 +52,17 @@ const TICK: Duration = Duration::from_secs(1);
 /// (flagged). An official entry settles both (P9-340).
 pub const ON_A_GUESSED_LEVEL: [ZoneId; 2] = [ZoneId(15_000), ZoneId(15_500)];
 
+/// The solo dungeons the server runs on their own levels (Task 11b), by the zone of their event definition: Svaland
+/// (`svaland_dungeon`), the lava dungeon (`lava_dungeon`), the swamp dungeon (`swamp_dungeon`) and Abandoner's Cave
+/// (`abandoners_cave_dungeon`). Which dungeon the server can run is what its code can carry, not a value of the data:
+/// `event_definition.is_enabled` does not open one by itself (P9-494, registered in `docs/phase-8/guessed-values.md`).
+pub const ON_THEIR_OWN_LEVEL: [ZoneId; 4] = [
+    ZoneId(8_500),
+    ZoneId(16_500),
+    ZoneId(17_000),
+    ZoneId(17_500),
+];
+
 /// The rules of the dungeons. All but the reset hour and the premium rule are guessed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DungeonRules {
@@ -77,9 +88,8 @@ impl DungeonRules {
     /// boxes of Dragon's Lair's own level are not known, so its room runs as the level it borrows.
     pub fn of(settings: &EventSettings) -> Self {
         Self {
-            open: [CLAN_BOSS.0, 8_500, 16_500, 17_000, 17_500]
-                .map(ZoneId)
-                .into_iter()
+            open: std::iter::once(CLAN_BOSS)
+                .chain(ON_THEIR_OWN_LEVEL)
                 .chain(ON_A_GUESSED_LEVEL)
                 .collect(),
             reset_minute_utc: u16::try_from(settings.count(Key::EventDungeonResetMinuteUtc))
@@ -620,7 +630,23 @@ mod tests {
     #![allow(clippy::panic, reason = "test code")]
 
     use super::reported;
-    use super::{DungeonRules, ON_A_GUESSED_LEVEL};
+    use super::{CLAN_BOSS, DungeonRules, ON_A_GUESSED_LEVEL, ON_THEIR_OWN_LEVEL};
+    use ro_util::ZoneId;
+
+    /// P9-494: the dungeons the server runs are its named lists (registered), and nothing else: Kaleb's Dungeon
+    /// (9000) stays closed.
+    #[test]
+    fn the_open_dungeons_are_the_named_lists() {
+        let rules = DungeonRules::default();
+        let open: Vec<i32> = rules.open.iter().map(|zone| zone.0).collect();
+        assert_eq!(open, [8_000, 8_500, 15_000, 15_500, 16_500, 17_000, 17_500]);
+        assert_eq!(rules.clan_boss, CLAN_BOSS);
+        assert_eq!(
+            ON_THEIR_OWN_LEVEL.len() + ON_A_GUESSED_LEVEL.len() + 1,
+            open.len()
+        );
+        assert!(!rules.open.contains(&ZoneId(9_000)), "Kaleb's Dungeon");
+    }
 
     /// K316: Land of Despair (15000) and Dragon's Lair (15500), whose own level the client does not ship, open on their
     /// guessed levels (`docs/phase-9/re-p9-dungeon-window-zone-level.md` section 2, content 0550).

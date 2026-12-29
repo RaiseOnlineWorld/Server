@@ -373,6 +373,10 @@ pub struct CharacterSnapshot {
     pub rotation_yaw: f32,
     pub level: i32,
     pub experience: i64,
+    /// Whether the save writes [`Self::level`] and [`Self::experience`] (P9-481, plan Phase 7 rule 4). `false`
+    /// while a price in experience waits for its commit and after its outcome was unknown: the price is taken
+    /// from the stored value, which a save of the number from before it would undo.
+    pub writes_level_and_experience: bool,
     pub health: i32,
     pub mana: i32,
     pub appearance: Appearance,
@@ -1650,8 +1654,8 @@ impl CharacterRepo for PgCharacterRepo {
             let done = sqlx::query!(
                 r#"UPDATE game.character SET
                        zone_id = $2, position_x = $3, position_y = $4, position_z = $5,
-                       rotation_yaw = $6, level = $7,
-                       experience = CASE WHEN $28::int4 IS NULL OR awake_level = $28
+                       rotation_yaw = $6, level = CASE WHEN $30::bool THEN $7 ELSE level END,
+                       experience = CASE WHEN $30 AND ($28::int4 IS NULL OR awake_level = $28)
                                          THEN $8 ELSE experience END,
                        health = $9, mana = $10,
                        game_total_seconds = $11,
@@ -1692,6 +1696,7 @@ impl CharacterRepo for PgCharacterRepo {
                 channel,
                 s.progress.map(|p| p.awake_level),
                 s.hides_equipment_info,
+                s.writes_level_and_experience,
             )
             .execute(&mut *tx)
             .await?;

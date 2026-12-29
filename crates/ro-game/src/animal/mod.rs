@@ -115,6 +115,17 @@ pub fn summon_of(def: &ItemDef, magic: &MagicTable) -> Option<Summon> {
     }
 }
 
+/// Whether `player` owns a registered mount whose time has not passed at `now_unix_s` (the mount race asks for
+/// one: official guide F 16917).
+pub fn has_living_mount(player: &Player, items: &ItemTable, now_unix_s: i64) -> bool {
+    player.animals.entries.iter().any(|entry| {
+        entry.lives_at(now_unix_s)
+            && items.get(entry.item).is_some_and(|def| {
+                AnimalKind::of_item_kind(def.item.kind) == Some(AnimalKind::Mount)
+            })
+    })
+}
+
 /// One registered entry of the "Pets & Mounts" list (`CharacterAnimals`; the proposed
 /// `game.character_animal` row, `docs/data/tables/character_animal.md`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

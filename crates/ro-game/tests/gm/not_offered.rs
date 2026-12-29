@@ -4,7 +4,7 @@ use super::*;
 use ro_game::gm::NotOffered;
 use ro_protocol::ue::ObjectRef;
 
-/// All eight and one of the editor pages, as a client sends them; the drop test asks for an emptied inventory.
+/// All twelve and one of the editor pages, as a client sends them; the drop test asks for an emptied inventory.
 fn send_all(h: &mut Harness) {
     gm_calls(
         h,
@@ -40,6 +40,21 @@ fn send_all(h: &mut Harness) {
                 component(),
             ),
             call(&social::ServerScanRuneRatesParams {}, component()),
+            call(&social::ServerLuckyDrawOpenParams {}, component()),
+            call(&social::ServerLuckyDrawCleanSessionParams {}, component()),
+            call(
+                &social::ServerLuckyDrawCloseParams {
+                    is_roll_and_close: true,
+                },
+                component(),
+            ),
+            call(
+                &social::ServerLuckyDrawSessionParams {
+                    lucky_session_id: Some(vec![1, i64::MAX]),
+                    lucky_draw_id: Some(3),
+                },
+                component(),
+            ),
             call(
                 &social::ServerRecastSavedMagicParams {
                     str_player_name: name("Ali"),
@@ -82,6 +97,11 @@ async fn lines(h: &mut Harness) -> usize {
 // covers: rpc:SocialSystemComponent_C.Server_SocialCommand_ReloadMagic
 // covers: rpc:SocialSystemComponent_C.Server_ScanRuneRates
 // covers: rpc:SocialSystemComponent_C.Server_RecastSavedMagic
+// covers: rpc:SocialSystemComponent_C.Server_LuckyDrawOpen
+// covers: rpc:SocialSystemComponent_C.Server_LuckyDrawCleanSession
+// covers: rpc:SocialSystemComponent_C.Server_LuckyDrawClose
+// covers: rpc:SocialSystemComponent_C.Server_LuckyDrawSession
+// covers: rpc:SocialSystemComponent_C.Server_ChangeDamageOverrideByClassToClass
 #[tokio::test]
 async fn a_gm_reads_why_and_nothing_changes() {
     let (mut h, metrics) = gm_harness(Authority::AuthorityGameMaster).await;
@@ -94,7 +114,8 @@ async fn a_gm_reads_why_and_nothing_changes() {
     };
     let before = bag(&h);
     send_all(&mut h);
-    assert_eq!(lines(&mut h).await, NotOffered::ALL.len() + 1);
+    // The reload goes on to the server wiring (K371), which answers it there: one line fewer here.
+    assert_eq!(lines(&mut h).await, NotOffered::ALL.len());
     assert_eq!(bag(&h), before);
     assert_eq!(violations(&metrics, "unauthorized_gm"), 0.0);
     assert_eq!(violations(&metrics, "malformed_packet"), 0.0);
@@ -112,7 +133,7 @@ async fn nobody_else_gets_an_answer() {
         assert_eq!(lines(&mut h).await, 0, "{authority:?}");
         assert_eq!(
             violations(&metrics, "unauthorized_gm"),
-            9.0,
+            13.0,
             "{authority:?}"
         );
     }

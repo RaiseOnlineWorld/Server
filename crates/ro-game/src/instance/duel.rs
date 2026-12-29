@@ -186,6 +186,9 @@ impl Instance {
             return;
         };
         self.duel_call(id, DuelCall::state(WindowState::OwnStake));
+        // The stake as the partner's window shows it, before its step (the order is `guessed`, P9 G11,
+        // `docs/phase-8/guessed-values.md`). Only the empty stake is taken yet, so it carries no item.
+        self.duel_call(step.partner, DuelCall::partner_stake(None, gold));
         self.duel_call(step.partner, DuelCall::state(WindowState::PartnerStake));
         if step.both {
             for player in [id, step.partner] {

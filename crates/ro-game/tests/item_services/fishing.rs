@@ -3,10 +3,11 @@
 use std::time::Duration;
 
 use glam::Vec3;
-use ro_content::fishing::{Fish, FishingArea, FishingRod, FishingTable};
+use ro_content::fishing::{Fish, FishingArea, FishingRod, FishingTable, SplinePoint};
 use ro_content::profession::{ProfessionLevel, ProfessionRows};
+use ro_content::swept_area::SweptArea;
 use ro_content::test_support::ContentBuilder;
-use ro_content::{BonusKind, ChannelRule, Item, ItemBase, ItemDef};
+use ro_content::{BonusKind, ChannelRule, Item, ItemBase, ItemDef, Rotation};
 use ro_game::item::{Container, ItemInstance, SlotRef};
 use ro_game::persist::PersistJob;
 use ro_protocol::FString;
@@ -39,6 +40,8 @@ const SHORE: Vec3 = Vec3::new(-90_000.0, -4_000.0, -300.0);
 pub const CATCH: &str = "FishArea1";
 const ESCAPE: &str = "FishArea2";
 const FULL: &str = "FishArea3";
+/// An area with its volume (P9-087), see [`volume`].
+const BOXED: &str = "FishArea4";
 /// `DeleteOperation…` of a used up bait is no economy row; `EGiveItemType::ObjectDrop` is 7.
 pub const GIVE: i16 = 7;
 
@@ -104,12 +107,20 @@ pub fn fishing_rows(
             bait: Some(BAIT),
             maximum_players,
             line: vec![SHORE, SHORE + Vec3::new(2_000.0, 0.0, 0.0)],
+            volume: None,
             rods: vec![
                 "Rod".to_owned(),
                 "HighRod".to_owned(),
                 "StrictRod".to_owned(),
             ],
-            fish: [vec![(fish.to_owned(), 5)], vec![], vec![], vec![]],
+            fish: [
+                vec![(fish.to_owned(), 5)],
+                vec![],
+                vec![],
+                vec![],
+                vec![],
+                vec![],
+            ],
         };
         (common::DORION_LEVEL.to_owned(), area)
     };
@@ -127,8 +138,35 @@ pub fn fishing_rows(
             area(CATCH, HERRING_ASSET, 100),
             area(ESCAPE, EEL_ASSET, 100),
             area(FULL, EEL_ASSET, 0),
+            (
+                common::DORION_LEVEL.to_owned(),
+                FishingArea {
+                    volume: Some(volume()),
+                    ..area(BOXED, HERRING_ASSET, 100).1
+                },
+            ),
         ],
     ))
+}
+
+/// The swept box of [`BOXED`]: 2,000 along X from the shore, 400 to each side (the mesh's 50 times 8), 500 up
+/// and down.
+fn volume() -> SweptArea {
+    let point = |x: f32| SplinePoint {
+        position: Vec3::X * x,
+        arrive: Vec3::X * 100.0,
+        leave: Vec3::X * 100.0,
+    };
+    let level = Rotation {
+        pitch_deg: 0.0,
+        yaw_deg: 0.0,
+        roll_deg: 0.0,
+    };
+    SweptArea::new(
+        (SHORE, level, Vec3::new(20.0, 8.0, 10.0)),
+        &[point(0.0), point(100.0)],
+        &[],
+    )
 }
 
 pub fn hand() -> SlotRef {
@@ -426,6 +464,23 @@ async fn a_slot_is_refused_with_the_text_of_the_first_check_that_fails() {
         messages(&s, mark),
         ["Start Fishing Mode", "Your progress already activated!"]
     );
+}
+
+/// P9-087: an area with its volume (the swept `FishAreaSplineBox`) gives a slot to a player inside it, or whose
+/// body touches it (`BODY_MARGIN_CM`, 50 cm), and to nobody further out.
+#[tokio::test]
+async fn an_area_with_its_volume_takes_the_players_inside_it() {
+    for (what, across, text) in [
+        ("inside", 300.0, "Start Fishing Mode"),
+        ("its body touches it", 440.0, "Start Fishing Mode"),
+        ("outside", 470.0, "Player FisihingSlot Far"),
+    ] {
+        let mut s = at_the_shore().await;
+        s.player_mut().unit.position = SHORE + Vec3::new(500.0, across, 0.0);
+        let mark = s.mark();
+        s.social_rpc(&ask(BOXED));
+        assert_eq!(messages(&s, mark), [text], "{what}");
+    }
 }
 
 /// A player that logs out while its catch waits for the commit stops fishing: no further bait is used.

@@ -23,7 +23,6 @@ const OWN_ACCOUNT: &str = "This is a character of your own account. Buy the prod
 /// The same for an order that is bought already: any character of the account may take it.
 const OWN_ACCOUNT_ORDER: &str =
     "This is a character of your own account. It can take the order out of the orders box itself.";
-const NOT_FOR_RECIPIENT: &str = "This character cannot use the product.";
 /// The free pieces of a premium go with it (`guessed`).
 const FREE_PIECE: &str = "A free piece of a premium cannot be given alone. Give the premium.";
 const PARTLY_SENT: &str =
@@ -34,11 +33,10 @@ const PUNISHED: &str = "You may not trade while you are punished.";
 
 /// The texts of this module (for the check of their translations).
 #[cfg(test)]
-pub(super) const TEXTS: [&str; 8] = [
+pub(super) const TEXTS: [&str; 7] = [
     TOO_MANY_GIFTS,
     OWN_ACCOUNT,
     OWN_ACCOUNT_ORDER,
-    NOT_FOR_RECIPIENT,
     FREE_PIECE,
     PARTLY_SENT,
     NOT_WAITING,
@@ -55,9 +53,10 @@ impl<W: ShopWorld> ShopBridge<W> {
         name: &str,
         message: Option<&str>,
     ) -> Result<(), ShopFailure> {
-        let product = self.product(product_id)?;
+        let content = self.content();
+        let product = Self::product(&content, product_id)?;
         check_giftable(product)
-            .and_then(|()| check_sale(product, &self.content))
+            .and_then(|()| check_sale(product, &content))
             .map_err(refused)?;
         self.refuse_punished(session).await?;
         self.count_gift_try(session)?;
@@ -73,7 +72,7 @@ impl<W: ShopWorld> ShopBridge<W> {
             product: product.id,
             quantity: 1,
         };
-        self.pay(session, &[one], Some(recipient))
+        self.pay(session, &content, &[one], Some(recipient), None)
             .await
             .map_err(without_product)
     }
@@ -102,7 +101,8 @@ impl<W: ShopWorld> ShopBridge<W> {
         if waiting.reward.is_some() {
             return Err(ShopFailure::Refused(FREE_PIECE));
         }
-        let product = self.product(CashShopProductId(waiting.product))?;
+        let content = self.content();
+        let product = Self::product(&content, CashShopProductId(waiting.product))?;
         check_giftable(product).map_err(refused)?;
         if waiting.currency != i16::from(u8::from(CashShopCurrency::RiseCash)) {
             return Err(refused(PurchaseRefusal::NotGiftable));
@@ -189,10 +189,12 @@ impl<W: ShopWorld> ShopBridge<W> {
                 let what = format!("character {id} has a nation, race or class outside the enums");
                 unavailable(session.account, "the recipient", &what)
             })?;
-        // One text for every limit. An account that could pay can still tell the recipient's nation,
-        // class and gender apart by trying products bound to one of them: a refusal costs nothing. The
-        // game shows them to everybody, and the tries are bounded (review M-1, accepted).
-        check_buyer(&buyer, product).map_err(|_| ShopFailure::Refused(NOT_FOR_RECIPIENT))?;
+        // A character that cannot use the product gets the text of one that does not exist (P9-613): a
+        // refusal costs nothing, so a text of its own would tell for free that the name exists and, by
+        // products bound to a nation, class, gender or level, narrow it down. Now every answer that
+        // tells something about the name is a paid gift. The official shop's own answers are not known
+        // (its copies under `docs/research/shop` hold the gift window, not the server's texts).
+        check_buyer(&buyer, product).map_err(|_| ShopFailure::Refused(NO_RECIPIENT))?;
         Ok(GiftRecipient {
             account: found.account,
             character: found.character,

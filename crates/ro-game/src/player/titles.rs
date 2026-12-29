@@ -9,9 +9,12 @@
 //! exactly what the last recalc took ([`Player::king_title_used`]). The ranks are in neither: the client
 //! finds their bonus itself by the grade (`GetSpesificTitleRankingBonus`). The achievement block stays empty:
 //! no source says which achievement gives what (G-P7-10).
+//!
+//! **A changed king's title** is told to its holder's client with `Client_KingTitleChange` ([`king_title_change`]).
 
 use ro_content::{KingTitle, KingTitleId, TitleBonus};
 use ro_protocol::enums::{EExternalBonusTypes, EExternalTitleTag, EPlayerRankingGroups};
+use ro_protocol::rpcs::mmo_player_state_c as ps;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::structs::{ExternalTitleBonuses, ExtraBonusInfo};
 
@@ -28,6 +31,22 @@ pub struct HeldTitles {
     pub clan_place: Option<usize>,
     /// The king's title.
     pub king: Option<KingTitleId>,
+}
+
+/// `nTitleID` of a player without a king's title: `EExternalTitleTag::None` (catalog `Client_KingTitleChange`,
+/// verified by `docs/phase-9/re-g5-2-kingtitle-ntitleid-enum.md`).
+const NO_KING_TITLE: u8 = 0;
+
+/// `Client_KingTitleChange` on the own PlayerState after the king's title went from `before` to `after`: the slot
+/// of the new title, its `EExternalTitleTag` value 1 to 16 as [`KingTitleId`] counts (King 1, Foolish 16;
+/// `docs/phase-9/re-g5-2-kingtitle-ntitleid-enum.md`), or [`NO_KING_TITLE`] when it was lost. `None` when it stayed.
+pub fn king_title_change(
+    before: Option<KingTitleId>,
+    after: Option<KingTitleId>,
+) -> Option<ps::ClientKingTitleChangeParams> {
+    (before != after).then(|| ps::ClientKingTitleChangeParams {
+        n_title_id: Some(after.map_or(NO_KING_TITLE, KingTitleId::get)),
+    })
 }
 
 /// A place as the byte above the head carries it: 0 = no place, also for one beyond 255.
@@ -224,5 +243,55 @@ fn no_title_bonuses() -> ExternalTitleBonuses {
         gathering_double_drop_rate_bonus: no_bonus(),
         gathering_double_xp_rate_bonus: no_bonus(),
         crafting_double_xp_rate_bonus: no_bonus(),
+    }
+}
+
+#[cfg(test)]
+mod king_change_tests {
+    #![allow(clippy::unwrap_used, reason = "tests")]
+
+    use ro_bitstream::{BitReader, BitWriter};
+
+    use super::*;
+
+    fn title(number: u8) -> Option<KingTitleId> {
+        Some(KingTitleId::new(number).unwrap())
+    }
+
+    // covers: rpc:MMOPlayerState_C.Client_KingTitleChange
+    #[test]
+    fn a_changed_king_title_names_its_slot_and_a_lost_one_zero() {
+        assert_eq!(
+            king_title_change(title(2), title(2)),
+            None,
+            "no change, no call"
+        );
+        assert_eq!(king_title_change(None, None), None);
+        let given = king_title_change(None, title(2)).unwrap();
+        assert_eq!(given.n_title_id, Some(2), "Queen");
+        assert_eq!(
+            king_title_change(title(1), title(16)).unwrap().n_title_id,
+            Some(16),
+            "Foolish, which has no tag, still has its slot"
+        );
+        assert_eq!(
+            king_title_change(title(2), None).unwrap().n_title_id,
+            Some(NO_KING_TITLE)
+        );
+        // Round trip, and a cut message is an error, not a panic.
+        let mut w = BitWriter::new();
+        given.encode(&mut w).unwrap();
+        let bits = w.num_bits();
+        let bytes = w.finish(false);
+        let read =
+            ps::ClientKingTitleChangeParams::decode(&mut BitReader::new(&bytes, bits)).unwrap();
+        assert_eq!(read, given);
+        assert!(
+            ps::ClientKingTitleChangeParams::decode(&mut BitReader::new(
+                &bytes,
+                bits.saturating_sub(1)
+            ))
+            .is_err()
+        );
     }
 }

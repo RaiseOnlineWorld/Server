@@ -1,0 +1,327 @@
+//! The seats of the world fights in the instance: punishment kind 27 (`PunishmentCastleDefenseWar`) keeps a player out
+//! of the castle war and kind 28 (`PunishmentTitanWar`) out of the Five Clan fight (P9-523); a player whose clan has a
+//! base is told its team's crystal class once per fight (RE FC-CLASS, K394).
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use ro_game::event::castle_war::war::{CastleWarView, WarStatus};
+use ro_game::event::five_clan::{CRYSTAL_CLASS, FiveClanView};
+use ro_protocol::enums::ECastleDefenseWarStatement;
+use ro_protocol::rpcs::modular_player_character_c as pawn;
+use ro_util::{ClanId, Clock, NpcId};
+
+use super::*;
+
+const WOLVES: ClanId = ClanId(41);
+
+/// A scene whose viewer is a member of [`WOLVES`], the first clan of the ranking, punished by `kind` (none for
+/// `None`), and whose instance reports to the returned service end.
+async fn member(kind: Option<Kind>) -> (Scene, mpsc::UnboundedReceiver<EventReport>) {
+    let mut s = scene(
+        Script::default(),
+        false,
+        festival(None, RunMemory::default()),
+    )
+    .await;
+    let viewer = s.h.viewer;
+    let now = Timestamp::from_millisecond(s.h.clock.unix_millis()).unwrap();
+    let character = s.h.character;
+    let rows: Vec<PunishmentRow> = kind
+        .into_iter()
+        .map(|kind| PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
+            id: 1,
+            owner: PunishmentOwner::Character(character),
+            kind: i16::from(u8::from(kind)),
+            starts_at: now,
+            ends_at: Some(now + Duration::from_secs(60)),
+        })
+        .collect();
+    let player = s.h.instance.player_mut(viewer).unwrap();
+    player.punishments = Arc::new(Punishments::from_rows(&rows));
+    player.clan = Some(Arc::new(ro_game::social::ClanTag {
+        id: WOLVES,
+        name: "Wolves".to_owned(),
+        authority: ro_db::clan::ClanAuthority::Leader,
+        grade: 1,
+        cape: None,
+        alliance: None,
+        bonuses: Vec::new(),
+    }));
+    player.ranks.knights = 1;
+    let (service, heard) = EventReporter::channel();
+    s.h.input(InstanceInput::Event(EventInput::Connect(service)));
+    (s, heard)
+}
+
+/// The zone of the scene's instance.
+fn here() -> ZoneId {
+    empty_setup().zone
+}
+
+/// P9-523, kind 27: the seat the castle war is asked for carries the punishment; kind 28 and no punishment do not,
+/// `PunishmentAll` does (the vacuum guard: both answers occur).
+#[tokio::test]
+async fn a_castle_war_punishment_goes_with_the_seat_request() {
+    let cases = [
+        (None, false),
+        (Some(Kind::PunishmentTitanWar), false),
+        (Some(Kind::PunishmentCastleDefenseWar), true),
+        (Some(Kind::PunishmentAll), true),
+    ];
+    for (kind, punished) in cases {
+        let (mut s, mut heard) = member(kind).await;
+        let view = CastleWarView {
+            status: WarStatus {
+                statement: ECastleDefenseWarStatement::Running,
+                next_change: None,
+                holder: None,
+            },
+            owner_clan_name: String::new(),
+            zone: Some(here()),
+            level_path: Some(empty_setup().level_path),
+        };
+        s.h.input(InstanceInput::Event(EventInput::CastleWar(Some(view))));
+        let asked: Vec<bool> = std::iter::from_fn(|| heard.try_recv().ok())
+            .filter_map(|report| match report {
+                EventReport::WarEntry {
+                    clan, is_punished, ..
+                } => {
+                    assert_eq!(clan.map(|(clan, _)| clan.id), Some(WOLVES));
+                    Some(is_punished)
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(asked, [punished], "{kind:?}");
+    }
+}
+
+/// K399 (1): the castle war runs on its own level of its zone (zone 5000's event level `L_CastleDefenceWar`); an instance
+/// of the same zone on another level (Narungard's channels) asks no seat for its players. Vacuum guard: on the instance's
+/// own level the seat is asked.
+#[tokio::test]
+async fn a_war_on_another_level_of_the_zone_asks_no_seat() {
+    for (level, asks) in [
+        (
+            "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar".to_owned(),
+            false,
+        ),
+        (empty_setup().level_path, true),
+    ] {
+        let (mut s, mut heard) = member(None).await;
+        let view = CastleWarView {
+            status: WarStatus {
+                statement: ECastleDefenseWarStatement::Running,
+                next_change: None,
+                holder: None,
+            },
+            owner_clan_name: String::new(),
+            zone: Some(here()),
+            level_path: Some(level.clone()),
+        };
+        s.h.input(InstanceInput::Event(EventInput::CastleWar(Some(view))));
+        let seats = std::iter::from_fn(|| heard.try_recv().ok())
+            .filter(|report| matches!(report, EventReport::WarEntry { .. }))
+            .count();
+        assert_eq!(seats, usize::from(asks), "{level}");
+    }
+}
+
+/// K399 (1): the castle war is fought in a room; a player it puts out (here one without a clan) goes home as one that
+/// leaves the room, and the leave does not count as its own. Vacuum guard: nothing leaves before the war runs.
+#[tokio::test]
+async fn a_player_put_out_of_the_war_room_goes_home() {
+    let mut s = scene(
+        Script::default(),
+        true,
+        festival(None, RunMemory::default()),
+    )
+    .await;
+    let character = s.h.character;
+    let (service, mut heard) = EventReporter::channel();
+    s.h.input(InstanceInput::Event(EventInput::Connect(service)));
+    let left = |heard: &mut mpsc::UnboundedReceiver<EventReport>| -> Vec<(i64, bool, bool)> {
+        std::iter::from_fn(|| heard.try_recv().ok())
+            .filter_map(|report| match report {
+                EventReport::Left {
+                    room,
+                    character: who,
+                    is_inside,
+                    counts,
+                } if who == character => Some((room.0, is_inside, counts)),
+                _ => None,
+            })
+            .collect()
+    };
+    assert_eq!(left(&mut heard), [], "vacuum guard: no war yet");
+    let view = CastleWarView {
+        status: WarStatus {
+            statement: ECastleDefenseWarStatement::Running,
+            next_change: None,
+            holder: None,
+        },
+        owner_clan_name: String::new(),
+        zone: Some(here()),
+        level_path: Some(empty_setup().level_path),
+    };
+    s.h.input(InstanceInput::Event(EventInput::CastleWar(Some(view))));
+    assert_eq!(left(&mut heard), [(7, true, false)]);
+}
+
+/// A running Five Clan fight in this zone, with `bases`.
+fn fight(bases: BTreeMap<u8, ClanId>) -> FiveClanView {
+    FiveClanView {
+        is_running: true,
+        zone: Some(here()),
+        crystal_npc: NpcId(4317),
+        boss_npc: NpcId(21005),
+        dead_out: Duration::from_secs(120),
+        bases,
+        out: BTreeSet::new(),
+        out_characters: BTreeSet::new(),
+    }
+}
+
+/// P9-523, kind 28: the base the Five Clan fight is asked for carries the Titan War punishment; kind 27 does not.
+#[tokio::test]
+async fn a_titan_war_punishment_goes_with_the_base_request() {
+    let cases = [
+        (None, false),
+        (Some(Kind::PunishmentCastleDefenseWar), false),
+        (Some(Kind::PunishmentTitanWar), true),
+    ];
+    for (kind, punished) in cases {
+        let (mut s, mut heard) = member(kind).await;
+        s.h.input(InstanceInput::Event(EventInput::FiveClan(Some(fight(
+            BTreeMap::new(),
+        )))));
+        let asked: Vec<bool> = std::iter::from_fn(|| heard.try_recv().ok())
+            .filter_map(|report| match report {
+                EventReport::FiveClanEntry {
+                    clan, is_punished, ..
+                } => {
+                    assert_eq!(
+                        clan.map(|clan| (clan.id, clan.place)),
+                        Some((WOLVES, Some(1)))
+                    );
+                    Some(is_punished)
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(asked, [punished], "{kind:?}");
+    }
+}
+
+/// RE FC-CLASS and the level export v10: once its clan has a base, the player's pawn is told the class of the arena's
+/// crystals (`ATeam_Kristal_C`, a class reference) whatever its base; once per fight, and not before the base.
+// covers: rpc:ModularPlayerCharacter_C.SetFiveClanCrystalClass
+#[tokio::test]
+async fn the_pawn_is_told_the_crystal_class_once() {
+    for base in [1, 2] {
+        let (mut s, _heard) = member(None).await;
+        let pawn_channel = s.h.pawn_channel();
+        let mark = s.h.client.delivered.len();
+        s.h.input(InstanceInput::Event(EventInput::FiveClan(Some(fight(
+            BTreeMap::new(),
+        )))));
+        s.h.ack();
+        assert!(
+            s.h.calls_since::<pawn::SetFiveClanCrystalClassParams>(mark, pawn_channel)
+                .is_empty(),
+            "no base yet"
+        );
+        for _ in 0..2 {
+            s.h.input(InstanceInput::Event(EventInput::FiveClan(Some(fight(
+                [(base, WOLVES)].into(),
+            )))));
+            s.h.ack();
+        }
+        let told =
+            s.h.calls_since::<pawn::SetFiveClanCrystalClassParams>(mark, pawn_channel);
+        assert_eq!(told.len(), 1, "base {base}: {told:?}");
+        let path = ro_game::craft::fishing::asset_object(CRYSTAL_CLASS).unwrap();
+        let guid =
+            s.h.instance
+                .zone()
+                .unwrap()
+                .netguids()
+                .find_static(&path)
+                .unwrap();
+        assert_eq!(
+            told[0].crystal_class.as_ref().map(|class| class.net_guid),
+            Some(ro_protocol::ue::ObjectRef::new(guid.0).net_guid),
+            "base {base}"
+        );
+    }
+}
+
+/// The official rules: a death on the Titan's Arena map costs a death right, so it goes to the director with the
+/// instance; a death while no fight runs here goes nowhere (the vacuum guard).
+#[tokio::test]
+async fn a_death_in_the_arena_goes_to_the_director() {
+    use ro_game::effect::Effect;
+    use ro_game::unit::UnitRef;
+    for running in [false, true] {
+        let (mut s, mut heard) = member(None).await;
+        let view = FiveClanView {
+            is_running: running,
+            ..fight(BTreeMap::new())
+        };
+        s.h.input(InstanceInput::Event(EventInput::FiveClan(Some(view))));
+        let viewer = s.h.viewer;
+        s.h.instance.apply(&mut vec![Effect::Kill {
+            unit: UnitRef::Player(viewer),
+            killer: None,
+        }]);
+        s.h.ack();
+        let deaths: Vec<CharacterId> = std::iter::from_fn(|| heard.try_recv().ok())
+            .filter_map(|report| match report {
+                EventReport::FiveClanDeath { character, .. } => Some(character),
+                _ => None,
+            })
+            .collect();
+        let expected: Vec<CharacterId> = if running {
+            vec![s.h.character]
+        } else {
+            Vec::new()
+        };
+        assert_eq!(deaths, expected, "running {running}");
+    }
+}
+
+/// The official rules switch teleports off in Titan's Arena: while the fight runs in the zone the player's teleports
+/// are refused as under a teleport punishment, so its client hears `Client_TeleportBlockStatusRep(true)` within the
+/// instance's look of a second, and `(false)` once the fight is over (RE-TA-4: a server-side refusal). Vacuum guard: nothing
+/// before the fight.
+#[tokio::test]
+async fn teleports_are_off_while_the_arena_fight_runs() {
+    let (mut s, _heard) = member(None).await;
+    let pawn_channel = s.h.pawn_channel();
+    let mark = s.h.client.delivered.len();
+    let pushes = |s: &Scene| -> Vec<bool> {
+        s.h.calls_since::<pawn::ClientTeleportBlockStatusRepParams>(mark, pawn_channel)
+            .into_iter()
+            .map(|call| call.b_status)
+            .collect()
+    };
+    s.h.clock.advance(Duration::from_secs(2));
+    s.h.ack();
+    assert_eq!(pushes(&s), Vec::<bool>::new(), "vacuum guard: no fight");
+    s.h.input(InstanceInput::Event(EventInput::FiveClan(Some(fight(
+        BTreeMap::new(),
+    )))));
+    s.h.clock.advance(Duration::from_secs(2));
+    s.h.ack();
+    assert_eq!(pushes(&s), [true], "the fight runs");
+    let over = FiveClanView {
+        is_running: false,
+        ..fight(BTreeMap::new())
+    };
+    s.h.input(InstanceInput::Event(EventInput::FiveClan(Some(over))));
+    s.h.clock.advance(Duration::from_secs(2));
+    s.h.ack();
+    assert_eq!(pushes(&s), [true, false], "the fight is over");
+}

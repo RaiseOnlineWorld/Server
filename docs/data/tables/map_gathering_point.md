@@ -39,6 +39,7 @@ None.
 | `object_type` | `ObjeType` | smallint | Mine, Tree, Farm, Archaeology; absent = 0 Mine (Blueprint default; the 1,314 absent rows are exactly the Mining and Quarrying points) | — | MMOObjeType | no | verified | 0 .. 3, 4 distinct, 0 NULL |
 | `spawn_type` | `ObjeSpawnType` | smallint | spawn group, e.g. Herbalism10; absent = 0 Woodcutting (the 793 absent rows are exactly the Tree points) | — | MMOObjeSpawnType | no | verified | 0 .. 56, 15 distinct, 0 NULL |
 | `maximum_object_spawn` | `MaxObjeSpawn` | integer | objects at the point at most (1..20) | — | — | no | verified | 1 .. 20, 10 distinct, 0 NULL |
+| `package_path` | `Package` | text | the package the point is stored in: level_path itself, or one of its World Partition cells `<level_path>/_Generated_/<cell>` (level export v7, K297); an export before v7 names no package and is in the level | — | — | no | verified | build 2026-12-23: 3 names occur in two cells of L_LunaskarKingdomNew (P9-460) |
 
 ### 2a. Guessed columns
 
@@ -55,12 +56,13 @@ None.
 
 | Object | Name | Definition | Reason |
 |---|---|---|---|
-| Primary key | `map_gathering_point_pkey` | (level_path, actor_name) | 4593 rows, 4593 distinct keys (validated) |
+| Primary key | `map_gathering_point_pkey` | (level_path, actor_name, package_path) | 4593 rows, 4593 distinct keys (validated); build 2026-12-23 repeats three actor names in two World Partition cells of L_LunaskarKingdomNew at different positions, so the package is part of the key (P9-460, migration 0903) |
 
 ## 4. Decisions
 
 | # | Decision | Reason | Source |
 |---|---|---|---|
+| 2 | The key holds the package (`package_path`) | build 2026-12-23: `ObjetRandomPoint65_0`, `ObjetRandomPoint150_0` and `ObjetRandomPoint322_0` of L_LunaskarKingdomNew each occur in two cells, 500 to 3,000 units apart: different points, not copies | data (P9-460) |
 | 1 | Absent enum = 0 | Blueprint default; the absent rows match the other column exactly (Tree points have no spawn type = Woodcutting 0; Mining/Quarrying points have no object type = Mine 0) | data |
 
 ## 5. Open questions

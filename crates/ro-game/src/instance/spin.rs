@@ -2,14 +2,17 @@
 //! the end of the apply phase; a spin is one item transaction with the price, the prize and the day's count, and it is
 //! answered after the commit.
 //!
-//! A wheel that is on costs coins and holds items: `ro_content::spin_board` refuses every other one at the boot.
+//! A wheel that is on costs coins, experience or battle points and holds items (`ro_content::spin_board` refuses
+//! every other one at the boot). Experience and battle points travel in the spin's transaction as its price
+//! ([`ro_db::PricePoints`], P9-481); the experience is the one within the level, so a spin never lowers it.
 
 use std::num::NonZeroU16;
 use std::sync::Arc;
 
 use jiff::Timestamp;
 use ro_content::Content;
-use ro_db::{RewardWrite, SpinCount};
+use ro_content::spin_board::SpinCurrency;
+use ro_db::{PricePoints, RewardWrite, SpinCount};
 use ro_util::{CharacterId, Gold};
 use tokio::sync::oneshot;
 
@@ -67,10 +70,17 @@ fn plan_spin(
         .entries()
         .iter()
         .any(|entry| player.premiums.works_here(entry) && !entry.has_ended(now.as_second()));
+    let balance = match group.currency {
+        SpinCurrency::Gold => player.gold.0,
+        SpinCurrency::BattlePoint => player.loyalty,
+        // Not while another price in experience waits (P9-481, plan rule 4).
+        SpinCurrency::Experience if player.writes_level_and_experience() => player.exp.0,
+        SpinCurrency::Experience | SpinCurrency::RiseCash => 0,
+    };
     let spinner = Spinner {
         level: u16::try_from(player.level).unwrap_or(0),
         has_premium,
-        balance: player.gold.0,
+        balance,
         free_slots: u32::try_from(player.inventory.free_slots(Container::Inventory)).unwrap_or(0),
         free_weight: u64::from(TxnLimits::max_weight_of(player).saturating_sub(carried)),
         gold_room: gold_carry_cap.0.saturating_sub(player.gold.0),
@@ -96,7 +106,10 @@ fn plan_spin(
         action: TxnAction::Exchange(Exchange {
             receive: vec![Receive::New(new)],
             give: Vec::new(),
-            gold_delta: order.price.saturating_neg(),
+            gold_delta: match order.currency {
+                SpinCurrency::Gold => order.price.saturating_neg(),
+                _ => 0,
+            },
             reason: EconomyReason::SPIN,
             counterpart: Counterpart::None,
         }),
@@ -125,7 +138,24 @@ fn plan_spin(
             .daily_spin_limit
             .map(|limit| i16::try_from(limit).unwrap_or(i16::MAX)),
     };
-    Ok((txn.with_reward(RewardWrite::Spin(count)), result))
+    let points = |battle_points, experience| PricePoints {
+        carried: None,
+        battle_points,
+        experience,
+    };
+    let write = match order.currency {
+        SpinCurrency::Gold => RewardWrite::Spin(count),
+        SpinCurrency::BattlePoint => RewardWrite::Points {
+            price: points(order.price, 0),
+            spin: Some(count),
+        },
+        SpinCurrency::Experience => RewardWrite::Points {
+            price: points(0, order.price),
+            spin: Some(count),
+        },
+        SpinCurrency::RiseCash => return Err(SpinFailure::Refused(SpinRefusal::NotOffered)),
+    };
+    Ok((txn.with_reward(write), result))
 }
 
 impl Instance {
@@ -201,7 +231,11 @@ impl Instance {
     fn is_spin_pending(&self, id: PlayerId, wheel: i16) -> bool {
         self.players.get(id).is_some_and(|placed| {
             placed.player.pending_txns().iter().any(|pending| {
-                matches!(pending.txn.reward(), Some(RewardWrite::Spin(spin)) if spin.group_type == wheel)
+                pending
+                    .txn
+                    .reward()
+                    .and_then(RewardWrite::spin)
+                    .is_some_and(|spin| spin.group_type == wheel)
             })
         })
     }

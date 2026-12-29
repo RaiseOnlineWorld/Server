@@ -196,13 +196,16 @@ impl ZoneSetup {
                     }),
             )
             .chain(event_npcs(content, &level.level_path))
+            .chain(town_arenas(content, &level.level_path))
             .collect();
         let channel_rules = u16::try_from(channel)
             .ok()
             .and_then(|n| content.channel_rules.rule(zone, n))
             .copied()
             .unwrap_or_default();
-        let (game_state, game_state_fields) = market_taxes(&MarketRules::default());
+        // K351: the taxes the window shows are the settings the market charges.
+        let (game_state, game_state_fields) =
+            market_taxes(&MarketRules::from_mechanics(&content.mechanics));
         Ok(Self {
             zone,
             zone_name: definition.zone_name.clone(),
@@ -287,6 +290,53 @@ fn event_npcs<'c>(
     })
 }
 
+/// The bases of Titan's Arena in `level_path`: the five `FiveClansTownArena_C` placed in `L_ClanBoss_5v5` (level
+/// export v11; RE-TA-6 read them as spawned at run time, which the export corrects), named by the settings of the
+/// Five Clan event fought in the level. Each is a placed actor, opened by its path; its place is its box's centre (for
+/// interest management only, never on the wire).
+fn town_arenas<'c>(
+    content: &'c Content,
+    level_path: &'c str,
+) -> impl Iterator<Item = LevelActorSetup> + 'c {
+    let bases = content
+        .events
+        .definitions()
+        .find_map(|definition| match &definition.config {
+            ro_content::event::config::EventConfig::FiveClan(config)
+                if definition
+                    .zone
+                    .and_then(|zone| content.zones.default_level(zone))
+                    .is_some_and(|level| level.level_path == level_path) =>
+            {
+                Some(config.bases.as_slice())
+            }
+            _ => None,
+        })
+        .unwrap_or(&[]);
+    bases.iter().map(|base| {
+        let [x, y, z] = base.center_cm.map(|v| v as f32);
+        LevelActorSetup {
+            actor: LevelActor {
+                actor_name: base.arena.clone(),
+                actor_class: ro_protocol::udp::FIVE_CLANS_TOWN_ARENA_C.name.to_owned(),
+                npc_id: None,
+                placement: Some(Placement {
+                    location_cm: glam::Vec3::new(x, y, z),
+                    rotation: ro_content::Rotation {
+                        pitch_deg: 0.0,
+                        yaw_deg: base.yaw_deg as f32,
+                        roll_deg: 0.0,
+                    },
+                }),
+            },
+            seed: None,
+            is_spawned: false,
+            presentation: None,
+            blueprint_class: None,
+        }
+    })
+}
+
 /// A replicated actor of the world: its NetGUID, its state and the change versions of its fields.
 #[derive(Debug)]
 pub(crate) struct WorldActor<R> {
@@ -356,7 +406,7 @@ pub(crate) fn fact_class(name: &'static str) -> Result<&'static ClassInfo, ZoneS
 
 /// The persistent level of the world in package `level_path`: `<package>/<world>/PersistentLevel`,
 /// none of them loadable by the client and none with replicated properties.
-pub(super) fn persistent_level(level_path: &str) -> Result<ObjectPath, ZoneSetupError> {
+pub(crate) fn persistent_level(level_path: &str) -> Result<ObjectPath, ZoneSetupError> {
     let world = level_path
         .rsplit('/')
         .next()

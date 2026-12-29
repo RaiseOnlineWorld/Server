@@ -94,10 +94,16 @@ impl<R> Clans<R> {
         if !has_one(state, item) {
             return Err(SocialRefusal::ClanLacksMaterials);
         }
-        let total_s = self
-            .price(building_id, row.level.saturating_add(1))
-            .ok_or(SocialRefusal::Invalid)?
-            .upgrade_seconds;
+        // The whole time the construction started with (P9-423); one started before it was kept reads the
+        // price list, as before.
+        let total_s = match row.upgrade_total_seconds {
+            Some(total) => total,
+            None => {
+                self.price(building_id, row.level.saturating_add(1))
+                    .ok_or(SocialRefusal::Invalid)?
+                    .upgrade_seconds
+            }
+        };
         // A begun second counts whole, so that nothing is left of a finished building.
         let left_s = ends_at
             .as_millisecond()

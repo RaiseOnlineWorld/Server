@@ -7,19 +7,46 @@
 
 use jiff::Timestamp;
 use ro_db::clan::{Balances, ClanChange, ClanState};
-use ro_util::CharacterId;
+use ro_util::{CharacterId, ClanId};
 
 use super::rights::ClanRight;
-use super::{Clans, Judged, alone, building::covers};
+use super::{ClanAnswer, ClanNote, Clans, Judged, alone, building::covers};
 use crate::player::stats::{ClanBonuses, RunningBonus};
 use crate::social::SocialRefusal;
+use crate::social::actor::Step;
 
 /// Whether the premium of `state` runs at `at`.
 pub fn has_premium(state: &ClanState, at: Timestamp) -> bool {
     state.clan.premium_ends_at.is_some_and(|end| end > at)
 }
 
+/// After a start of the server the first look tells only of a Clan Premium that ended this long ago at most
+/// (P9-417, `guessed`): one that ended earlier was told before the stop or is old news.
+pub(super) const TOLD_AFTER_A_START: jiff::SignedDuration = jiff::SignedDuration::from_hours(24);
+
 impl<R> Clans<R> {
+    /// The clans whose Clan Premium ended since the last look, to be told to their members (P9-417). Nothing
+    /// is written; a premium bought again later ends anew and is told anew.
+    pub(super) fn end_premiums(&self, at: Timestamp) -> Judged {
+        let since = at.checked_sub(TOLD_AFTER_A_START).unwrap_or(at);
+        let ended: Vec<(ClanId, Timestamp)> = self
+            .clans
+            .values()
+            .filter_map(|state| {
+                let end = state.clan.premium_ends_at.filter(|end| *end <= at)?;
+                let told = self.premium_ends_told.get(&state.clan.id);
+                (told != Some(&end) && end > since).then_some((state.clan.id, end))
+            })
+            .collect();
+        if ended.is_empty() {
+            Step::Answer(ClanAnswer::Done)
+        } else {
+            Step::Remember {
+                note: ClanNote::PremiumsEnded { ended },
+            }
+        }
+    }
+
     pub(super) fn buy_premium(
         &self,
         by: CharacterId,

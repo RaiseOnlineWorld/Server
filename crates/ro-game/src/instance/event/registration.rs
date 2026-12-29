@@ -145,6 +145,7 @@ impl Instance {
             occupied,
             is_in_pool: placed.is_in_pool,
             has_given_up: placed.has_given_up,
+            has_mount: crate::animal::has_living_mount(player, &self.session.content.items, unix_s),
         });
     }
 

@@ -389,6 +389,14 @@ async fn the_world_handle_serves_the_shop_from_a_booted_server() {
 
 // ---------------------------------------------------------------- Task 36: cart and gifts (K212)
 
+/// The total of `lines` when every product costs [`PRICE`]: what the page shows and the player confirms.
+fn at_price(lines: &[(i32, u16)]) -> i64 {
+    lines
+        .iter()
+        .map(|(_, quantity)| PRICE * i64::from(*quantity))
+        .sum()
+}
+
 fn cart(lines: &[(i32, u16)]) -> Vec<CartLine> {
     lines
         .iter()
@@ -420,7 +428,11 @@ async fn a_cart_is_checked_line_by_line_and_paid_as_one() {
     ] {
         let refused = s
             .bridge
-            .buy_cart(&session, &cart(&[(GOOD, 1), (id, 1)]))
+            .buy_cart(
+                &session,
+                &cart(&[(GOOD, 1), (id, 1)]),
+                at_price(&[(GOOD, 1), (id, 1)]),
+            )
             .await;
         assert!(
             matches!(&refused, Err(ShopFailure::RefusedLine { product, .. }) if product.0 == id),
@@ -430,7 +442,11 @@ async fn a_cart_is_checked_line_by_line_and_paid_as_one() {
     // More pieces than the stock holds: the database refuses and names the product.
     let refused = s
         .bridge
-        .buy_cart(&session, &cart(&[(GOOD, 1), (LAST_TWO, 3)]))
+        .buy_cart(
+            &session,
+            &cart(&[(GOOD, 1), (LAST_TWO, 3)]),
+            at_price(&[(GOOD, 1), (LAST_TWO, 3)]),
+        )
         .await;
     assert_eq!(
         refused,
@@ -442,7 +458,11 @@ async fn a_cart_is_checked_line_by_line_and_paid_as_one() {
     // 21 pieces of 500 are beyond the 10000 Cash.
     let poor = s
         .bridge
-        .buy_cart(&session, &cart(&[(GOOD, 20), (LAST_TWO, 1)]))
+        .buy_cart(
+            &session,
+            &cart(&[(GOOD, 20), (LAST_TWO, 1)]),
+            at_price(&[(GOOD, 20), (LAST_TWO, 1)]),
+        )
         .await;
     assert_eq!(
         poor,
@@ -450,10 +470,42 @@ async fn a_cart_is_checked_line_by_line_and_paid_as_one() {
     );
     assert_eq!(written(&s.db, s.account).await, (10_000, 0, 0));
     s.bridge
-        .buy_cart(&session, &cart(&[(GOOD, 3), (LAST_TWO, 2)]))
+        .buy_cart(
+            &session,
+            &cart(&[(GOOD, 3), (LAST_TWO, 2)]),
+            at_price(&[(GOOD, 3), (LAST_TWO, 2)]),
+        )
         .await
         .unwrap();
     assert_eq!(written(&s.db, s.account).await, (10_000 - 5 * PRICE, 5, 5));
+}
+
+/// P9-583: the cart is charged only at the total the player confirmed. A total that the prices of the
+/// payment's own content snapshot do not add up to (a GM's price edit between the page and the payment)
+/// pays nothing and writes no order.
+#[tokio::test]
+async fn a_cart_is_charged_only_at_the_total_the_player_confirmed() {
+    let s = setup(true).await;
+    let key = SessionKey::new(KEY.to_owned());
+    let session = s.bridge.open(&key, s.account.0).await.unwrap();
+    let lines = [(GOOD, 2)];
+    for confirmed in [at_price(&lines) - 1, at_price(&lines) + PRICE, 0] {
+        assert_eq!(
+            s.bridge.buy_cart(&session, &cart(&lines), confirmed).await,
+            Err(ShopFailure::Refused(ro_login::webshop::TOTAL_CHANGED_TEXT)),
+            "{confirmed}"
+        );
+    }
+    assert_eq!(written(&s.db, s.account).await, (10_000, 0, 0));
+    s.bridge
+        .buy_cart(&session, &cart(&lines), at_price(&lines))
+        .await
+        .unwrap();
+    assert_eq!(
+        written(&s.db, s.account).await,
+        (10_000 - 2 * PRICE, 2, 2),
+        "vacuum guard: the confirmed total pays"
+    );
 }
 
 #[tokio::test]
@@ -470,9 +522,9 @@ async fn a_gift_is_checked_against_its_recipient_before_anything_is_paid() {
     let nobody = Err(ShopFailure::Refused(
         "This character cannot receive a gift.",
     ));
-    let useless = Err(ShopFailure::Refused(
-        "This character cannot use the product.",
-    ));
+    // P9-613: a character that cannot use the product gets the answer of a name that does not exist,
+    // so a free refusal tells neither that the name exists nor its nation, class or level.
+    let useless = nobody.clone();
     let no_gift = Err(ShopFailure::Refused(
         "This product cannot be given as a gift.",
     ));
@@ -549,7 +601,7 @@ async fn a_player_under_a_trade_ban_gives_no_gift() {
     );
     assert_eq!(written(&s.db, s.account).await, (10_000, 0, 0));
     s.bridge
-        .buy_cart(&session, &cart(&[(GOOD, 1)]))
+        .buy_cart(&session, &cart(&[(GOOD, 1)]), at_price(&[(GOOD, 1)]))
         .await
         .unwrap();
     // One that has ended forbids nothing.
@@ -653,11 +705,20 @@ async fn an_account_without_the_cash_learns_nothing_about_a_recipient() {
             "{product} {name}"
         );
     }
-    // Vacuum guard: with the price in hand the same requests differ.
+    // Vacuum guard: with the price in hand the recipient is looked at. A character that cannot use the
+    // product and a name that does not exist get the same answer (P9-613); an own character its own.
     cash(PRICE).await;
-    assert_ne!(
-        give(ELMORAD, "Friend_hero").await,
-        give(GOOD, "Nobody_hero").await
+    let nobody = Err(ShopFailure::Refused(
+        "This character cannot receive a gift.",
+    ));
+    assert_eq!(give(ELMORAD, "Friend_hero").await, nobody);
+    assert_eq!(give(GOOD, "Nobody_hero").await, nobody);
+    assert!(
+        matches!(
+            give(GOOD, "ShopBuyer_hero").await,
+            Err(ShopFailure::Refused(text)) if text.contains("your own account")
+        ),
+        "an own character"
     );
     assert_eq!(give(GOOD, "Friend_hero").await, Ok(()));
 }
@@ -671,7 +732,7 @@ async fn the_economy_log_names_the_order_and_tells_a_gift_from_a_purchase() {
     let key = SessionKey::new(KEY.to_owned());
     let session = s.bridge.open(&key, s.account.0).await.unwrap();
     s.bridge
-        .buy_cart(&session, &cart(&[(GOOD, 2)]))
+        .buy_cart(&session, &cart(&[(GOOD, 2)]), at_price(&[(GOOD, 2)]))
         .await
         .unwrap();
     s.bridge
@@ -758,9 +819,9 @@ async fn a_waiting_order_is_given_away_under_the_rules_of_a_gift() {
         let text = "This product cannot be given as a gift.";
         assert_eq!(give(order, "Friend_hero").await, refused(text), "{order}");
     }
-    let useless = refused("This character cannot use the product.");
-    assert_eq!(give(elmorad, "Friend_hero").await, useless);
+    // P9-613: the same answer as a name that does not exist.
     let nobody = refused("This character cannot receive a gift.");
+    assert_eq!(give(elmorad, "Friend_hero").await, nobody);
     assert_eq!(give(good, "Nobody_hero").await, nobody);
     assert!(
         matches!(give(good, "ShopBuyer_hero").await, Err(ShopFailure::Refused(t)) if t.contains("your own account"))

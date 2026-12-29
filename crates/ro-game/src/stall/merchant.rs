@@ -30,6 +30,7 @@ use super::wire::{StallCall, preview};
 use crate::item::{Container, SlotRef};
 use crate::npc::NpcNet;
 use crate::player::PlayerError;
+use crate::premium::Premiums;
 use crate::social::market::{Merchant, MerchantKind, MerchantLine};
 
 /// The NPC a hired merchant is (`SpawnSSid`, server half of `ServerPazarKurNative` in the client).
@@ -56,6 +57,17 @@ pub fn merchant_time(active: Option<PremiumKind>) -> SignedDuration {
         Some(EPremiumType::ElitePremium | EPremiumType::None) | None => SHORT_HOURS,
     };
     SignedDuration::from_hours(hours)
+}
+
+/// How long a merchant of an owner with `premiums` stands when it is hired at `now_s` (Unix seconds): its
+/// active premium counts only while it has not ended, also before the pass that removes it (P9-436, as the
+/// marketplace's order terms).
+pub fn merchant_time_of(premiums: &Premiums, now_s: i64) -> SignedDuration {
+    let active = premiums
+        .active()
+        .filter(|entry| !entry.has_ended(now_s))
+        .map(|entry| entry.kind);
+    merchant_time(active)
 }
 
 /// The line `line` of a merchant for the records of a stall. Its slot means nothing: the records number
@@ -248,6 +260,27 @@ mod tests {
             assert_eq!(hours(Some(PremiumKind(kind))), 24, "{kind}");
         }
         assert_eq!(hours(Some(PremiumKind(200))), 8);
+    }
+
+    /// P9-436: a premium past its end gives the short time, also before the pass that removes it.
+    #[test]
+    fn an_ended_premium_gives_the_short_time() {
+        use jiff::Timestamp;
+        use ro_db::AccountPremium;
+        const NOW: i64 = 1_000_000;
+        let craft = Premiums::from_stored(
+            &[AccountPremium {
+                premium_type: 6,
+                active_server: 0,
+                expires_at: Timestamp::from_second(NOW + 60).unwrap_or(Timestamp::UNIX_EPOCH),
+                is_active: true,
+            }],
+            NOW,
+            crate::server_number::ServerNumber::DEVELOPMENT,
+        );
+        assert_eq!(merchant_time_of(&craft, NOW).as_hours(), 24);
+        assert_eq!(merchant_time_of(&craft, NOW + 60).as_hours(), 8);
+        assert_eq!(merchant_time_of(&Premiums::default(), NOW).as_hours(), 8);
     }
 
     /// As recorded: 5 opens of 2026-12-22 come without the race, all others with it.

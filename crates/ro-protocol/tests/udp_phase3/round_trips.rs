@@ -39,11 +39,10 @@ fn every_phase_three_rpc_parameter_block_round_trips() {
 /// "Carried to Phase 9"). `multiCastRunMontage` stays in phase 9 by K368 (4): it is not in this build
 /// (removed from the client in build 2026-12-17), and the matrix closes no row for that. K371 moved
 /// three more GM rows to phase 9: the class-to-class damage override (an RE row) and the two
-/// `/ReLoadMagic` calls (Phase 9 builds the reload of the skill tables).
-const CARRIED_TO_PHASE_NINE: [&str; 9] = [
-    "rpc:ModularPlayerCharacter_C.ClinetDeatNotice",
+/// `/ReLoadMagic` calls (Phase 9 builds the reload of the skill tables). K398 (1) and K401 (4) closed
+/// `ClinetDeatNotice` and the player's `Multi_PlayMontage` as never sent ([`SENT_BACK_AS_NEVER_SENT`]).
+const CARRIED_TO_PHASE_NINE: [&str; 7] = [
     "rpc:ModularPlayerCharacter_C.ClientGetTargetPlayer",
-    "rpc:ModularPlayerCharacter_C.Multi_PlayMontage",
     "rpc:ModularPlayerCharacter_C.multiCastRunMontage",
     "rpc:ModularPlayerCharacter_C.SendMyInfo",
     "rpc:ModularPlayerCharacter_C.SendSkillPoint",
@@ -51,6 +50,48 @@ const CARRIED_TO_PHASE_NINE: [&str; 9] = [
     "rpc:SocialSystemComponent_C.ReloadMagicClinet",
     "rpc:SocialSystemComponent_C.Server_SocialCommand_ReloadMagic",
 ];
+
+/// The moved rows that K383 carried to phase 9 because they were open at the close of their phase
+/// (P9-533): five phase 8 rows of the final review and the phase 6 loot notice; K403 (1) sent the skill
+/// cooldown change back to phase 8 as never sent (its client body is an empty stub). K398 (1) and K401 (4)
+/// closed the loot notice and the two NPC calls as never sent ([`SENT_BACK_AS_NEVER_SENT`]).
+/// The carried rows K408 (2) moved on to phase 11 at the close of Phase 9: still not implemented and tested.
+const MOVED_TO_PHASE_ELEVEN: [&str; 2] = [
+    "rpc:ModularPlayerCharacter_C.ClientGetTargetPlayer",
+    "rpc:SocialSystemComponent_C.ReloadMagicClinet",
+];
+
+const K383_CARRIED: [&str; 2] = [
+    "rpc:NPC_C.MultiCastAlanEmiter",
+    "rpc:NPC_C.MultiCastAlanNiagra",
+];
+
+/// The carried rows that K398 (1) and K401 (4) closed as never sent (never in the six official sessions
+/// of 2026-12-22 to 2026-12-26 nor in the 15 before, although their trigger happened there): each went
+/// back to the phase it was carried from, the way earlier never-sent decisions did, with its decision.
+const SENT_BACK_AS_NEVER_SENT: [(&str, u8, &str); 5] = [
+    ("rpc:ModularPlayerCharacter_C.ClinetDeatNotice", 8, "K398"),
+    ("rpc:ModularPlayerCharacter_C.Multi_PlayMontage", 8, "K401"),
+    ("rpc:NPC_C.Multi_PlayMontage", 8, "K398"),
+    ("rpc:NPC_C.Multi_PlaySound", 8, "K398"),
+    (
+        "rpc:ModularPlayerCharacter_C.LootNotificationMultiCast",
+        6,
+        "K401",
+    ),
+];
+
+/// The phase and the never-sent decision of a row of [`SENT_BACK_AS_NEVER_SENT`]; the decision is
+/// checked against the catalog's `never_sent` table.
+fn sent_back(id: &str) -> Option<u8> {
+    let &(_, phase, decision) = SENT_BACK_AS_NEVER_SENT.iter().find(|(r, _, _)| *r == id)?;
+    let row = ro_protocol::refusal::never_sent()
+        .iter()
+        .find(|n| n.record == id)
+        .unwrap_or_else(|| panic!("{id}: not in the never_sent table"));
+    assert_eq!(row.decision, decision, "{id}");
+    Some(phase)
+}
 
 /// The RPCs Tasks 24 (G-P3-72), 26, 27 (G-P3-100, 101) and 32 and the final review (K171 (5))
 /// moved to phase 8 keep their codec: each round trips, every shorter prefix is refused, and each
@@ -77,6 +118,8 @@ const CARRIED_TO_PHASE_NINE: [&str; 9] = [
 fn the_rpcs_moved_to_phase_eight_keep_their_codec() {
     let mut checked = 0;
     let mut carried = 0;
+    let mut k383 = 0;
+    let mut never_sent = 0;
     for case in moved_cases() {
         let (bytes, n) = write(&case.spec);
         let mut r = BitReader::new(&bytes, n);
@@ -91,7 +134,17 @@ fn the_rpcs_moved_to_phase_eight_keep_their_codec() {
         let id = format!("rpc:{}.{}", case.class, case.name);
         let want = if CARRIED_TO_PHASE_NINE.contains(&id.as_str()) {
             carried += 1;
+            if MOVED_TO_PHASE_ELEVEN.contains(&id.as_str()) {
+                11
+            } else {
+                9
+            }
+        } else if K383_CARRIED.contains(&id.as_str()) {
+            k383 += 1;
             9
+        } else if let Some(phase) = sent_back(&id) {
+            never_sent += 1;
+            phase
         } else {
             8
         };
@@ -102,9 +155,13 @@ fn the_rpcs_moved_to_phase_eight_keep_their_codec() {
     // of Task 32 and the fourteen of the final review (K171 (5)), less `AIFlyAtack` (Phase 4 Task 38c), `TyLooatMagic` (Phase 4
     // Task 31 took it back to phase 4), `Client_ExchangeItemRunResult` (the play-test fix of 2026-12-23 took it back)
     // and `Client_TeleportBlockStatusRep` (Phase 6 took it back with `TP Block`, P9-152). K363
-    // carried six of them on to phase 9 and K371 moved three more there.
+    // carried six of them on to phase 9 and K371 moved three more there; K383 carried five more (P9-533).
+    // K398 (1) and K401 (4) sent four of them back to phase 8 as never sent (the fifth, the loot notice,
+    // is a row of `the_rows_moved_out_of_phase_three_keep_their_codec`).
     assert_eq!(checked, 32);
     assert_eq!(carried, CARRIED_TO_PHASE_NINE.len());
+    assert_eq!(k383, K383_CARRIED.len());
+    assert_eq!(never_sent, SENT_BACK_AS_NEVER_SENT.len() - 1);
 }
 
 /// The bag rows the final review moved to their owning phase 4 keep their codec (K171 (5),
@@ -269,6 +326,7 @@ fn the_rows_moved_out_of_phase_three_keep_their_codec() {
     let phases = [6, 4, 6];
     assert_eq!(phases.len(), cases.len());
     let mut checked = 0;
+    let mut never_sent = 0;
     for (case, phase) in cases.into_iter().zip(phases) {
         let (bytes, n) = write(&case.spec);
         let mut r = BitReader::new(&bytes, n);
@@ -280,9 +338,19 @@ fn the_rows_moved_out_of_phase_three_keep_their_codec() {
             assert!((case.roundtrip)(&mut BitReader::new(&bytes, k)).is_err());
         }
         let id = format!("rpc:{}.{}", case.class, case.name);
+        // the loot notice was open at the close of phase 6: K383 carried it to phase 9, and K401 (4)
+        // sent it back to phase 6 as never sent
+        let phase = match sent_back(&id) {
+            Some(back) => {
+                never_sent += 1;
+                back
+            }
+            None => phase,
+        };
         assert_eq!(matrix::record(&id).map(|r| r.phase), Some(phase), "{id}");
         checked += 1;
     }
+    assert_eq!(never_sent, 1);
     assert_eq!(checked, 3);
 }
 

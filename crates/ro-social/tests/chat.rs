@@ -168,6 +168,30 @@ async fn the_clan_socket_and_the_admission_of_one_player_bind_it() {
     assert_eq!(received(&mut socket).await.0, "Clanner");
 }
 
+/// Live 2026-12-28, after a teleport: the client opens its chat and clan sockets together, and the chat
+/// registration was asked for before the clan socket was verified. It found nobody and stayed unbound until the
+/// client registered again. The verified clan socket asks for the address's unbound registrations again.
+#[tokio::test]
+async fn a_registration_asked_before_the_clan_socket_binds_once_it_is_verified() {
+    let chat = TestChat::of(&[("unused", identity(KNOWN_CHARACTER, "Clanner", 1, DORION_1))]);
+    let server = start_chat(chat, ChatLimits::DEVELOPMENT).await;
+    let mut socket = connect(&server, "late").await;
+    register(&mut socket, "-1", DORION_1).await;
+    wait_for_log(&["no character found for the chat socket"]).await;
+    let mut clan = verified_clan(&server, KNOWN_CHARACTER).await;
+    assert_eq!(clan.next_event().await.0, "message");
+    wait_for_log(&[
+        "chat socket bound",
+        &format!("character_id={KNOWN_CHARACTER}"),
+        "rule=\"clan_socket\"",
+    ])
+    .await;
+    socket
+        .emit("chatMessage", line(8, "hello", &[], None))
+        .await;
+    assert_eq!(received(&mut socket).await.0, "Clanner");
+}
+
 #[tokio::test]
 async fn the_registration_picks_the_candidate_of_its_zone() {
     // A verified clan socket and another player's admission behind one address in different
@@ -753,6 +777,7 @@ async fn a_global_notice_reaches_a_verified_clan_socket_that_is_in_no_instance()
             to: ro_social::NoticeScope::Everyone,
             text: "Herkese duyuru".to_owned(),
             top: true,
+            shout: None,
         })
         .await;
     let (event, data) = clan.next_event().await;
@@ -783,6 +808,7 @@ async fn a_gm_notice_reaches_the_verified_clan_sockets_as_the_top_banner() {
             to: ro_social::NoticeScope::Characters(vec![KNOWN_CHARACTER]),
             text: "Sunucu bakimi".to_owned(),
             top: true,
+            shout: None,
         })
         .await;
     let (event, data) = clan.next_event().await;
@@ -810,6 +836,7 @@ async fn a_gm_notice_reaches_the_verified_clan_sockets_as_the_top_banner() {
             to: ro_social::NoticeScope::Characters(vec![KNOWN_CHARACTER + 1]),
             text: "baskasina".to_owned(),
             top: true,
+            shout: None,
         })
         .await;
     clan.expect_quiet().await;
@@ -819,6 +846,7 @@ async fn a_gm_notice_reaches_the_verified_clan_sockets_as_the_top_banner() {
             to: ro_social::NoticeScope::Everyone,
             text: "herkese".to_owned(),
             top: false,
+            shout: None,
         })
         .await;
     let (event, data) = clan.next_event().await;
@@ -915,4 +943,48 @@ async fn a_clan_claim_of_another_character_is_reported_for_the_sessions_own() {
             detail: "character_id mismatch: the session selected another character, no handshake_login",
         }]
     );
+}
+
+/// K384 (6), RE K384.1: a rare item reaches every verified clan socket as the `shout-iteminfo` card, never as the
+/// banner; its keys are texts, `room_type` 5 and `proc_idx` 1 as in every recorded card.
+// covers: socketio:clan.s2c.shout_item
+#[tokio::test]
+async fn a_rare_item_reaches_the_clan_sockets_as_the_shout_card() {
+    let server = start_chat(TestChat::default(), ChatLimits::DEVELOPMENT).await;
+    let mut clan = verified_clan(&server, KNOWN_CHARACTER).await;
+    let (event, _) = clan.next_event().await;
+    assert_eq!(event, "message", "the handshake_login first");
+    wait_for_log(&[
+        "verified clan socket noted",
+        &format!("character_id={KNOWN_CHARACTER}"),
+    ])
+    .await;
+    server
+        .notices
+        .send(ro_social::ServerNotice {
+            to: ro_social::NoticeScope::Everyone,
+            text: "Aras upgraded an item".to_owned(),
+            top: true,
+            shout: Some(ro_social::ItemShout {
+                player_name: "Aras".to_owned(),
+                item: 120_110_109,
+                kind: 5,
+                target_name: "BlackSmith".to_owned(),
+                zone: 7000,
+                zone_number: 7006,
+                zone_name: "Dorion 7".to_owned(),
+            }),
+        })
+        .await;
+    let (event, data) = clan.next_event().await;
+    assert_eq!(event, "shout-iteminfo");
+    assert_eq!(
+        data,
+        json!({
+            "player_name": "Aras", "target_name": "BlackSmith", "item_num": "120110109",
+            "shout_type": "5", "base_zoneid": "7000", "zone_id": "7006", "zone_name": "Dorion 7",
+            "room_type": "5", "proc_idx": "1",
+        })
+    );
+    clan.expect_quiet().await;
 }

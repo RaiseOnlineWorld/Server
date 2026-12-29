@@ -724,3 +724,107 @@ name = "SpectatorPawn"
 checksum = 0x90c22486
 source = "official recording of 2026-12-22: the export carries the checksum of 2026-12-04"
 status = "observed"
+
+[[class]]
+name = "FiveClansTownArena_C"
+checksum = 0x7ee03db2
+net_field_count = 11
+source = "RE-TA-6 915eb638b (read in client build 2026-12-23): the class net cache is the 10 Actor properties and CurrentGateState; the checksum is computed (G-P1-06, tools/build-layer/class_checksum.py), not captured: no official recording of Titan's Arena exists"
+status = "guessed"
+fields = [
+    { name = "bReplicateMovement", handle = 1 },
+    { name = "bHidden", handle = 2 },
+    { name = "bTearOff", handle = 3 },
+    { name = "bCanBeDamaged", handle = 4 },
+    { name = "RemoteRole", handle = 5 },
+    { name = "AttachmentReplication.AttachParent", handle = 6 },
+    { name = "AttachmentReplication.LocationOffset", handle = 7 },
+    { name = "AttachmentReplication.RelativeScale3D", handle = 8 },
+    { name = "AttachmentReplication.RotationOffset", handle = 9 },
+    { name = "AttachmentReplication.AttachSocket", handle = 10 },
+    { name = "AttachmentReplication.AttachComponent", handle = 11 },
+    { name = "ReplicatedMovement", handle = 12 },
+    { name = "Owner", handle = 13 },
+    { name = "Role", handle = 14 },
+    { name = "Instigator", handle = 15 },
+    { name = "CurrentGateState", handle = 16 },
+]
+
+[[class]]
+name = "BP_CastleDefenseWarInteractableDoor_C"
+checksum = 0x035597b1
+net_field_count = 190
+source = "RE CW-DOOR 2641c0ab4 (read live in client build 2026-12-23, the castle war's room of zone 5000) and RE G5E-Q2: the class net cache is BP_NPC_Base_C's first 189 entries (AICharacter_C's chain) and DoorStatus (index 189), so its RepLayout is BP_NPC_Base_C's commands up to FiveClanCrystalVisability and DoorStatus after them; the checksum is computed, not captured: AICharacter_C's 0x5347882e is BP_NPC_Base_C's 0x3d06ca97 unfolded by the two properties BP_NPC_Base_C owns [SpawnSSid int32, IsNpcSleep bool] (a class folds only the properties it owns, CoreNet.cpp:181-184), and DoorStatus bool is folded onto it (tools/build-layer/class_checksum.py); no recording of the castle war exists"
+status = "guessed"
+fields = [
+    { name = "bReplicateMovement", handle = 1 },
+    { name = "bHidden", handle = 2 },
+    { name = "bTearOff", handle = 3 },
+    { name = "bCanBeDamaged", handle = 4 },
+    { name = "RemoteRole", handle = 5 },
+    { name = "AttachmentReplication.AttachParent", handle = 6 },
+    { name = "AttachmentReplication.LocationOffset", handle = 7 },
+    { name = "AttachmentReplication.RelativeScale3D", handle = 8 },
+    { name = "AttachmentReplication.RotationOffset", handle = 9 },
+    { name = "AttachmentReplication.AttachSocket", handle = 10 },
+    { name = "AttachmentReplication.AttachComponent", handle = 11 },
+    { name = "ReplicatedMovement", handle = 12 },
+    { name = "Owner", handle = 13 },
+    { name = "Role", handle = 14 },
+    { name = "Instigator", handle = 15 },
+    { name = "RemoteViewPitch16", handle = 16 },
+    { name = "RemoteViewPitch", handle = 17 },
+    { name = "PlayerState", handle = 18 },
+    { name = "Controller", handle = 19 },
+    { name = "ReplicatedBasedMovement.BaseID", handle = 20 },
+    { name = "ReplicatedBasedMovement.bRelativeRotation", handle = 21 },
+    { name = "ReplicatedBasedMovement.bServerHasBaseComponent", handle = 22 },
+    { name = "ReplicatedBasedMovement.bServerHasVelocity", handle = 23 },
+    { name = "ReplicatedBasedMovement.BoneName", handle = 24 },
+    { name = "ReplicatedBasedMovement.MovementBase", handle = 25 },
+    { name = "ReplicatedBasedMovement.Location", handle = 26 },
+    { name = "ReplicatedBasedMovement.Rotation", handle = 27 },
+    { name = "ReplicatedBasedMovement.MovementBaseInterfaceData.PhysicsObjectOwner", handle = 28 },
+    { name = "ReplicatedServerLastTransformUpdateTimeStamp", handle = 29 },
+    { name = "ReplayLastTransformUpdateTimeStamp", handle = 30 },
+    { name = "ReplicatedGravityDirection", handle = 31 },
+    { name = "AnimRootMotionTranslationScale", handle = 32 },
+    { name = "bIsCrouched", handle = 33 },
+    { name = "bProxyIsJumpForceApplied", handle = 34 },
+    { name = "bProxyIsCharacterMovementActive", handle = 35 },
+    { name = "ReplicatedMovementMode", handle = 36 },
+    { name = "JumpMaxHoldTime", handle = 37 },
+    { name = "JumpMaxCount", handle = 38 },
+    { name = "RepRootMotion.Animation", handle = 39 },
+    { name = "RepRootMotion.bIsActive", handle = 40 },
+    { name = "RepRootMotion.bRelativePosition", handle = 41 },
+    { name = "RepRootMotion.bRelativeRotation", handle = 42 },
+    { name = "RepRootMotion.position", handle = 43 },
+    { name = "RepRootMotion.Location", handle = 44 },
+    { name = "RepRootMotion.Rotation", handle = 45 },
+    { name = "RepRootMotion.MovementBase", handle = 46 },
+    { name = "RepRootMotion.PhysicsObjectOwner", handle = 47 },
+    { name = "RepRootMotion.MovementBaseBoneName", handle = 48 },
+    { name = "RepRootMotion.AuthoritativeRootMotion", handle = 49 },
+    { name = "RepRootMotion.Acceleration", handle = 50 },
+    { name = "RepRootMotion.LinearVelocity", handle = 51 },
+    { name = "m_bInvisibilityType", handle = 52 },
+    { name = "m_bResHpType", handle = 53 },
+    { name = "m_BoxDropType", handle = 54 },
+    { name = "ArenaIs", handle = 55 },
+    { name = "IRep", handle = 56 },
+    { name = "TeamID", handle = 57 },
+    { name = "AIHpTurn", handle = 58 },
+    { name = "SpawnerPlayerID", handle = 59 },
+    { name = "SpawnerPartyID", handle = 60 },
+    { name = "SpawnerClanID", handle = 61 },
+    { name = "IsPlayerHelper", handle = 62 },
+    { name = "hp", handle = 63 },
+    { name = "MaxHp", handle = 64 },
+    { name = "mana", handle = 65 },
+    { name = "MaxMana", handle = 66 },
+    { name = "m_TotalGearScore", handle = 67 },
+    { name = "m_bMerchantState", handle = 68 },
+    { name = "FiveClanCrystalVisability", handle = 69 },
+    { name = "DoorStatus", handle = 70 },
+]

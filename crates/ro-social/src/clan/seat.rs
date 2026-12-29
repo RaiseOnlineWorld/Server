@@ -25,11 +25,12 @@ use super::games::{self, GameDesk};
 use super::king::{self, KingDesk};
 use super::lucky::{self, LuckyReply};
 use super::service::{ClanAct, ClanRole, ClanService, ClanView, ClanYard};
-use super::{DIRECTORY_TIMEOUT, SERVICE, buildings, windows, wire};
+use super::{DIRECTORY_TIMEOUT, SERVICE, buildings, nation, rename, windows, wire};
 use crate::actor::{ActorDirectory, SessionKey};
 use crate::auction::MarketSlot;
 use crate::chat::limit::{ChatLimits, Limiter};
-use crate::companions::room;
+use crate::companions::{VERIFIED_ROOM, room};
+use crate::listener::PeerAddr;
 use crate::sio::{self, SioTap};
 use crate::violation::SocialViolation;
 
@@ -128,9 +129,12 @@ impl ClanSockets {
         self.push(to, boss::MESSAGE, &room.message());
     }
 
-    /// Tells every connected client of the lucky draw, as the official server does with each ticket. Never waits.
+    /// Tells every verified client of the lucky draw, as the official server does with each ticket. Never waits.
+    ///
+    /// The news names buyers (`name`, `character_id`), so only a socket whose `handshake_login` verified its
+    /// session hears it (P9-500): a connection that proved nothing gets no player data.
     pub fn lucky_news(&self, news: &LuckyReply) {
-        for socket in self.io.sockets() {
+        for socket in self.io.within(VERIFIED_ROOM).sockets() {
             if socket.connected() {
                 sio::emit(
                     &SioTap::default(),
@@ -280,6 +284,8 @@ impl ClanSeat {
         ]
         .contains(&event)
             || buildings::takes(event)
+            || rename::takes(event)
+            || nation::takes(event)
             || windows::takes(event)
             || games::takes(event)
             || event == king::REQUEST_EVENT
@@ -310,6 +316,14 @@ impl ClanSeat {
         }
         if boss::takes(event, &payload) {
             boss::on_event(self, tap, socket, event, payload).await;
+            return;
+        }
+        if rename::takes(event) {
+            rename::on_event(self, tap, socket, event, payload).await;
+            return;
+        }
+        if nation::takes(event) {
+            nation::on_event(self, tap, socket, payload).await;
             return;
         }
         if windows::takes(event) {
@@ -428,9 +442,13 @@ impl ClanSeat {
             SocialViolation::Unbound.record(SERVICE, &socket.id, "clan request");
             return None;
         };
-        let lookup = self.directory.session_character(&holder.key);
+        // The session alone, not the whole character (a database read in the server, P9-594), and with the
+        // client's address: a GM's session answers only at the address of the GM's login (K309 (6)).
+        let peer = socket.req_parts().extensions.get::<PeerAddr>().copied();
+        let peer = peer.map(|PeerAddr(peer)| peer.ip());
+        let lookup = self.directory.session_plays(&holder.key, peer);
         let now = tokio::time::timeout(DIRECTORY_TIMEOUT, lookup).await;
-        let plays = matches!(now, Ok(Some(character)) if character.id == holder.character);
+        let plays = matches!(now, Ok(Some(character)) if character == holder.character);
         if !plays {
             SocialViolation::BindingMismatch.record(
                 SERVICE,

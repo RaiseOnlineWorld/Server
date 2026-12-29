@@ -10,7 +10,7 @@ Mapping: [`../mapping/fish.toml`](../mapping/fish.toml). Group sources and extra
 | Table status | verified |
 | Approval | approved 2026-12-07 (K70; `_approvals.md`) |
 | Extractor | `pak_data_asset` (class = MMOFishInfo); contract: [profession-sources.md](../profession-sources.md) |
-| Rows | 41 -> 41 (riserehberi lists 39: 2 pak-only, another EXP for Shrimp) |
+| Rows | 41 -> 41 (riserehberi lists 39: 2 pak-only, another EXP for Shrimp) (build 2026-12-23, 17.0.1: the same 41, P9-471) |
 
 ## 1. Sources
 

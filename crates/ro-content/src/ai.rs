@@ -172,10 +172,29 @@ pub struct AgreeTurn {
     pub spawns: Vec<AgreeSpawn>,
     /// `trigger_animation_path`: the montage the client plays with the skill (`package.object`).
     pub animation: Option<Arc<str>>,
-    /// The row names a mark on the ground (`trigger_effect_path`, `trigger_niagara_path`).
-    pub marked: bool,
+    /// The mark on the ground the row names (`trigger_effect_path`, `trigger_niagara_path`).
+    pub mark: GroundMark,
     /// The number columns a cast reads.
     pub numbers: AgreeNumbers,
+}
+
+/// The mark on the ground an area of a turn row shows before it lands: the client's assets
+/// (`package.object`), a particle system (`trigger_effect_path`, `TringerNotityfFx`) or a Niagara
+/// system (`trigger_niagara_path`, `TringerNotityfNiagra`). Never captured: the meaning is the columns'
+/// and the calls' names (`docs/data/tables/npc_agree_mode.md`, guessed).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct GroundMark {
+    /// `trigger_effect_path`: shown by `NPC_C.MultiCastAlanEmiter`.
+    pub particle: Option<Arc<str>>,
+    /// `trigger_niagara_path`: shown by `NPC_C.MultiCastAlanNiagra`.
+    pub niagara: Option<Arc<str>>,
+}
+
+impl GroundMark {
+    /// Whether the row names a mark.
+    pub fn is_some(&self) -> bool {
+        self.particle.is_some() || self.niagara.is_some()
+    }
 }
 
 /// The flat AI profile of one template row.
@@ -235,6 +254,15 @@ impl AiProfile {
             .iter()
             .find(|t| t.turn_index == cast.stage && t.mode_index == cast.mode_index)
             .and_then(|t| t.animation.clone())
+    }
+
+    /// The mark on the ground of the turn row `cast` comes from (P9-457 A3); none without the row.
+    pub fn mark_of(&self, cast: &TurnCast) -> GroundMark {
+        self.turns
+            .iter()
+            .find(|t| t.turn_index == cast.stage && t.mode_index == cast.mode_index)
+            .map(|t| t.mark.clone())
+            .unwrap_or_default()
     }
 
     /// Whether the row switches from AttackMelee to AttackRanged beyond a distance.

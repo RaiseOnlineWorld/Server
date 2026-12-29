@@ -41,7 +41,7 @@ It moves no item but the Export Character Scroll and what a transferred characte
 
 It ends without effect by the button, by a changed account password, by a changed protection password, or by time. The state is the newest event in `game.account_event`, so a restart changes nothing.
 
-**Somebody who took the account over** knows the account password. Asking for a reset shows itself to the owner at every login. Changing the account password first locks the owner out, but bars a reset for 7 days: the thief then waits ten days, not three, and the owner has that time to reach a GM. **What stays:** an owner who does not log in for the whole time is not told; the e-mail address of section 8 could carry that warning later, it does not yet.
+**Somebody who took the account over** knows the account password. Asking for a reset shows itself to the owner at every login. Changing the account password first locks the owner out, but bars a reset for 7 days: the thief then waits ten days, not three, and the owner has that time to reach a GM. **An owner who does not log in** is warned by mail since K395 (2026-12-28): when the reset begins, an account with an e-mail address gets a plain warning mail without a link, in the page's language (our own text, `guessed`), that sends it to the panel to stop the reset (`ro_login::panel::recovery::warn_of_seal_reset`, through the mail sender of section 7). An account without an address is told in the game and on the panel only, as before.
 
 ## 4. Protection
 
@@ -63,7 +63,7 @@ It ends without effect by the button, by a changed account password, by a change
 2. The section `[panel]` of the configuration: `origin`, the address as browsers write it, and in production `[panel.tls]` with a certificate that browsers accept.
 3. Start the server. A row without the section, or a `tls` value that does not fit it, stops the boot. Without a row the panel is off.
 
-In production the listener has TLS itself. Behind a proxy all visitors would be one address for the limits.
+In production the listener has TLS itself. Behind a reverse proxy on the same machine every visitor would be the proxy's address (loopback), which no limit counts, so the limits per address (reset requests, new accounts, wrong-password waits, the request rate) would hold nobody back, and the GM networks would see only the proxy. The section `[panel.trusted_proxy]` (P9-618, off by default) names the proxy: `addresses`, its addresses, all of this machine (loopback; the load refuses any other), and `header`, `"x-forwarded-for"` or `"forwarded"` (RFC 7239). A request whose connection comes from one of those addresses then counts the last entry of that header, the one the proxy appended; every entry before it may be the visitor's own invention, and a request from any other address keeps its connection's address whatever it sends. A header without an address keeps the proxy's. The proxy must re-encrypt to the panel's certificate: `panel.origin` stays https exactly when `[panel.tls]` names one.
 
 ## 6. Not there
 

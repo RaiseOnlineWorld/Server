@@ -66,7 +66,15 @@ const HERE: [PunishedAction; 10] = [
 ];
 
 /// The actions driven by the test of their own system.
-const ELSEWHERE: [(PunishedAction, &str); 6] = [
+const ELSEWHERE: [(PunishedAction, &str); 8] = [
+    (
+        PunishedAction::EarnBattlePoints,
+        "death/pvp.rs a_killer_punished_in_battle_points_gains_none",
+    ),
+    (
+        PunishedAction::Spin,
+        "item_services/spin.rs a_spin_punished_player_is_refused_before_anything_is_written",
+    ),
     (
         PunishedAction::AttackOrSkill,
         "magic_types/punished.rs an_attack_and_a_cast_are_refused_under_kind_5_and_go_after_the_lift",
@@ -94,15 +102,7 @@ const ELSEWHERE: [(PunishedAction, &str); 6] = [
 ];
 
 /// The actions no test drives yet, and why.
-const NOT_YET: [(PunishedAction, &str); 5] = [
-    (
-        PunishedAction::EarnBattlePoints,
-        "gated at a PvP kill's reward (instance/death.rs); its test needs the PvP kill of tests/death",
-    ),
-    (
-        PunishedAction::Spin,
-        "gated at the spin's start (instance/spin.rs, Phase 7); its play comes from the item service desk",
-    ),
+const NOT_YET: [(PunishedAction, &str); 3] = [
     (
         PunishedAction::EnterCastleWar,
         "the war's rule takes `is_punished` (event/castle_war/war.rs), its entry is not wired into an instance",
@@ -133,6 +133,8 @@ fn punish(h: &mut Harness, kind: Option<Kind>) {
     let rows: Vec<PunishmentRow> = kind
         .into_iter()
         .map(|kind| PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
             id: 1,
             owner: PunishmentOwner::Character(character),
             kind: i16::from(u8::from(kind)),

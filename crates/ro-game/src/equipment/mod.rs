@@ -73,6 +73,11 @@ pub struct ItemsConfig {
     /// 0 turns it off. 50 by default (patch note 3.0.0).
     #[serde(default = "upgrade_captcha_every_by_default")]
     pub upgrade_captcha_every: u32,
+    /// Development only (K401 (3)): turns off the server's own macro captchas (the check of the keys and the
+    /// macro-report captcha), so that a character left standing during a live RE session is not blocked. A GM's
+    /// captcha and the upgrade captcha still come. `false` (the default); production refuses `true`.
+    #[serde(default)]
+    pub macro_captchas_off: bool,
 }
 
 /// K301 (2): rare drops are announced unless the configuration turns it off.
@@ -93,6 +98,7 @@ impl Default for ItemsConfig {
             helper_every_channel: false,
             announce_rare_drops: announce_by_default(),
             upgrade_captcha_every: upgrade_captcha_every_by_default(),
+            macro_captchas_off: false,
         }
     }
 }

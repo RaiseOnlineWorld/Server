@@ -93,7 +93,7 @@ const TERMS: OrderTerms = OrderTerms {
     lasts: jiff::SignedDuration::from_hours(24),
 };
 
-fn paused_runtime() -> Runtime {
+pub(super) fn paused_runtime() -> Runtime {
     tokio::runtime::Builder::new_current_thread()
         .enable_time()
         .start_paused(true)
@@ -193,6 +193,7 @@ impl AntiDupeSim {
                 serial: item.serial,
                 slot,
                 duration: item.duration,
+                flag: item.item_flag,
             },
             expires_at: Some(ends),
         });
@@ -393,10 +394,12 @@ impl AntiDupeSim {
             done,
             mut ticket,
         } = job;
-        let SocialRecord::Market(market) = &record else {
-            panic!("the sim has no clans: {record:?}");
+        // The character's side of a step of the market or of a clan (`sim/clan.rs`).
+        let side = match &record {
+            SocialRecord::Market(market) => market.actor.as_ref(),
+            SocialRecord::Clan(clan) => clan.character_side.as_ref(),
         };
-        let actor = market.actor.clone().unwrap();
+        let actor = side.cloned().expect("a payment has the character's side");
         assert_eq!(actor.character, character);
         let presence = self
             .chars
@@ -441,8 +444,12 @@ impl AntiDupeSim {
         let Some(Payment { record, ticket }) = self.stub.jobs[index].social.take() else {
             return;
         };
-        let SocialRecord::Market(market) = record else {
-            return;
+        let market = match record {
+            SocialRecord::Market(market) => market,
+            SocialRecord::Clan(clan) => {
+                self.commit_clan(index, step, &clan, ticket);
+                return;
+            }
         };
         let character = self.stub.jobs[index].character;
         let before = self.db_state(character);
@@ -467,14 +474,7 @@ impl AntiDupeSim {
             }
             Err(error) => ticket.refuse(SocialRefusal::from(error)),
         }
-        let answer = answer.map(|_| ()).map_err(|error| match error {
-            SocialRepoError::Conflict(what) => ItemRepoError::Conflict(what),
-            SocialRepoError::NameTaken => ItemRepoError::NameTaken,
-            SocialRepoError::SerialTaken(serial) => ItemRepoError::SerialTaken(serial),
-            SocialRepoError::OutcomeUnknown(error) => ItemRepoError::OutcomeUnknown(error),
-            SocialRepoError::Db(error) => ItemRepoError::Db(error),
-        });
-        self.answer(index, answer, step);
+        self.answer(index, item_answer(answer), step);
     }
 
     fn note_step(&mut self, record: &MarketRecord) {
@@ -622,21 +622,43 @@ impl AntiDupeSim {
     }
 }
 
+/// The writer's answer to the character's side of a social record, of the record's answer.
+pub(super) fn item_answer<T>(answer: Result<T, SocialRepoError>) -> Result<(), ItemRepoError> {
+    answer.map(|_| ()).map_err(|error| match error {
+        SocialRepoError::Conflict(what) => ItemRepoError::Conflict(what),
+        SocialRepoError::NameTaken => ItemRepoError::NameTaken,
+        SocialRepoError::SerialTaken(serial) => ItemRepoError::SerialTaken(serial),
+        SocialRepoError::OutcomeUnknown(error) => ItemRepoError::OutcomeUnknown(error),
+        SocialRepoError::Db(error) => ItemRepoError::Db(error),
+    })
+}
+
 /// `CharacterItem::container` of a bag tab's slot.
 const BAG_CONTAINER: i16 = 4;
 
 /// Pieces per item and gold in every store that holds them, as the database holds them (Phase 8 Task 31,
-/// pulled forward into Task 11): the characters' inventories and equipment, their bags, the accounts'
-/// banks, and the market's listings and boxes. No clan, party, duel or pending reward is in the sim.
+/// pulled forward into Task 11; G-P8-73): the characters' inventories and equipment, their bags, the
+/// accounts' banks, the market's listings and boxes, the clan's Clan Bank, Warehouse, gold and coins (in a
+/// run with clans), and the items and gold that wait in `game.pending_reward`. Party and duel stakes hold
+/// nothing: a stake that is not empty is refused until the client's stake fields are read (K304 (3), P9-199;
+/// `ro_game::duel`), and the party has no stake of its own.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Stores {
     pub carried: BTreeMap<ItemId, i64>,
     pub bags: BTreeMap<ItemId, i64>,
     pub bank: BTreeMap<ItemId, i64>,
     pub market: BTreeMap<ItemId, i64>,
+    /// The Clan Bank's stacks and the Warehouse's materials.
+    pub clan: BTreeMap<ItemId, i64>,
+    /// The lines of items that wait for their characters.
+    pub pending: BTreeMap<ItemId, i64>,
     pub gold: i64,
     pub bank_gold: i64,
     pub market_gold: i64,
+    /// The clan's gold and the coins of its Clan Bank.
+    pub clan_gold: i64,
+    /// The lines of gold that wait for their characters.
+    pub pending_gold: i64,
     /// Every serial of every store, sorted.
     pub serials: Vec<i64>,
 }
@@ -645,15 +667,22 @@ impl Stores {
     /// The pieces of all stores together.
     pub fn items(&self) -> BTreeMap<ItemId, i64> {
         totals_of(
-            [&self.carried, &self.bags, &self.bank, &self.market]
-                .into_iter()
-                .flat_map(|store| store.iter().map(|(item, n)| (*item, *n))),
+            [
+                &self.carried,
+                &self.bags,
+                &self.bank,
+                &self.market,
+                &self.clan,
+                &self.pending,
+            ]
+            .into_iter()
+            .flat_map(|store| store.iter().map(|(item, n)| (*item, *n))),
         )
     }
 
     /// The gold of all stores together.
     pub fn all_gold(&self) -> i64 {
-        self.gold + self.bank_gold + self.market_gold
+        self.gold + self.bank_gold + self.market_gold + self.clan_gold + self.pending_gold
     }
 
     /// A serial two stores (or two places) hold, if any.
@@ -693,6 +722,23 @@ impl AntiDupeSim {
                 }
             }
         }
+        for who in 0..self.chars.len() {
+            let (items, gold) = self.waiting_goods(who);
+            for (item, n) in items {
+                *stores.pending.entry(item).or_default() += n;
+            }
+            stores.pending_gold += gold;
+        }
+        if let Some((bank, materials, gold)) = self.clan_holdings() {
+            for item in &bank {
+                add_to(&mut stores.clan, item);
+                stores.serials.push(item.serial);
+            }
+            for (item, n) in materials {
+                *stores.clan.entry(item).or_default() += n;
+            }
+            stores.clan_gold += gold;
+        }
         if let Some(side) = &self.market {
             let rows = ready(side.repo.load_all()).unwrap();
             for listing in &rows.listings {
@@ -717,6 +763,8 @@ impl AntiDupeSim {
             &mut stores.bags,
             &mut stores.bank,
             &mut stores.market,
+            &mut stores.clan,
+            &mut stores.pending,
         ] {
             store.retain(|_, n| *n != 0);
         }

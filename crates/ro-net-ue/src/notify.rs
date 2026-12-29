@@ -235,9 +235,9 @@ impl PacketNotify {
     /// A header whose `acked_history_seq` is newer than its `acked_seq` is refused: the sender's
     /// history point (`InAckSeq`) can never pass the newest packet it received (`InSeq`,
     /// NetPacketNotify.cpp WriteHeader). Such a reset header would report packets after
-    /// `acked_seq`, even unsent ones (the engine's caller closes the connection on it,
-    /// `AckSequenceMismatch`, NetConnection.cpp:3415-3431). It is logged as a protocol violation;
-    /// the caller should close the connection.
+    /// `acked_seq`, even unsent ones (the engine records it as the fault
+    /// `AckSequenceMismatch`, NetConnection.cpp:3415-3431). It is logged; the caller drops it as a
+    /// bad packet and counts it (P9-593: the engine's fault recovery closes only on a sustained rate).
     pub fn accepts(&self, header: &PacketHeader) -> bool {
         if Self::history_after_ack(header) {
             tracing::warn!(
@@ -253,7 +253,7 @@ impl PacketNotify {
 
     /// `true` if [`PacketNotify::accepts`] refuses `header` as a protocol violation rather than as
     /// an old or duplicate packet: its `acked_history_seq` is newer than its `acked_seq`. The
-    /// connection closes on it (`AckSequenceMismatch`).
+    /// connection drops it as a bad packet (`AckSequenceMismatch`, counted, P9-593).
     pub fn is_violation(header: &PacketHeader) -> bool {
         Self::history_after_ack(header)
     }

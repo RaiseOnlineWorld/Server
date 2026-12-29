@@ -233,6 +233,29 @@ async fn the_owner_takes_it_back_and_the_code_is_dead() {
     assert_eq!(w.take(w.kaan, 2, 1).await, Ok(()));
 }
 
+/// P9-586: a closed or banned owner takes nothing back, although its panel session may outlive the ban;
+/// open again, it can.
+#[tokio::test]
+async fn a_closed_owner_takes_nothing_back() {
+    let w = world().await;
+    w.give(1).await.unwrap();
+    let status = |status: &'static str| {
+        sqlx::query("UPDATE game.account SET status = $2 WHERE account_id = $1")
+            .bind(w.ali.0)
+            .bind(status)
+            .execute(w.db.pool())
+    };
+    status("closed").await.unwrap();
+    let back = || w.exports.take_back(w.ali, w.hero, at(1));
+    assert_eq!(refusal(back().await), Err(ExportRefusal::NotYours));
+    status("active").await.unwrap();
+    assert_eq!(
+        refusal(back().await),
+        Ok(()),
+        "vacuum guard: the open owner takes it back"
+    );
+}
+
 #[tokio::test]
 async fn an_expired_code_moves_nothing_and_the_character_waits_for_its_owner() {
     let w = world().await;
@@ -797,7 +820,35 @@ async fn the_last_place_is_given_once() {
     assert_eq!(w.names(w.kaan).await.len(), 4);
 }
 
-/// K251: seven days, looked at when the code is made and when it is used; the page says from when on.
+/// K404 (5), P9-276: by default a transferred character waits for nothing: it can be given again at once.
+#[tokio::test]
+async fn by_default_a_transferred_character_can_be_given_again_at_once() {
+    let w = world().await;
+    let stored: String = sqlx::query_scalar(
+        "SELECT value FROM game.server_settings WHERE key = 'character_transfer_wait_days'",
+    )
+    .fetch_one(w.db.pool())
+    .await
+    .unwrap();
+    assert_eq!(stored, "0");
+    // Ali keeps a character, so that the hero can come back.
+    w.characters
+        .create(&new_character(w.ali, "Aliiki", KARUS))
+        .await
+        .unwrap();
+    w.give(1).await.unwrap();
+    assert_eq!(
+        w.take(w.kaan, 1, 1).await,
+        Ok(()),
+        "vacuum guard: transferred"
+    );
+    w.item(SCROLL + 20, EXPORT_SCROLL, 9).await;
+    let give = refusal(w.exports.give(w.kaan, w.hero, &code(2), at(2)).await);
+    assert_eq!(give, Ok(()), "no wait after the transfer");
+}
+
+/// K251: seven days when the operator sets them, looked at when the code is made and when it is used; the page says
+/// from when on.
 #[tokio::test]
 async fn a_character_waits_seven_days_between_two_transfers() {
     let w = world().await;
@@ -806,6 +857,8 @@ async fn a_character_waits_seven_days_between_two_transfers() {
             "UPDATE game.server_settings SET value = '{days}' WHERE key = 'character_transfer_wait_days'"
         )
     };
+    // The default is no wait (K404 (5)): the operator's seven days.
+    w.exec(&set("7")).await;
     // Ali keeps a character, so that the hero can come back.
     w.characters
         .create(&new_character(w.ali, "Aliiki", KARUS))

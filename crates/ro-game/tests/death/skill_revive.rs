@@ -122,6 +122,29 @@ async fn dead_with_caster() -> (
     (h, caster, jobs, metrics)
 }
 
+/// K404 (3), P9-532: on a level whose `IsAlwaysSpawnTown` is true the dead revive in town only: a landed revive skill
+/// offers nothing, and the dead player stays dead with no offer pending.
+#[tokio::test]
+async fn a_level_of_town_revives_only_makes_no_revive_offer() {
+    let content = revive_content().level_reviving_in_town_only("L_Dorion");
+    let (mut h, npc, _jobs, _metrics) = harness_with(content, None).await;
+    let caster = super::other_player(&mut h, VIEWER + Vec3::X * 200.0, Nation::Karus);
+    kill_viewer(&mut h, npc);
+    h.ack();
+    let _ = h.tcp.drain().await;
+    assert!(
+        h.instance.player(h.viewer).unwrap().player.is_dead(),
+        "vacuum guard: dead"
+    );
+    let from = h.client.delivered.len();
+    offer(&mut h, caster, RESURRECT, 75, 30);
+    let offers: Vec<pawn::ClinetRegenePlayerWaitParams> = h.calls_since(from, h.pawn_channel());
+    assert_eq!(offers, vec![], "no offer");
+    let placed = h.instance.player(h.viewer).unwrap();
+    assert!(placed.revive_offer().is_none());
+    assert!(placed.player.is_dead());
+}
+
 // covers: rpc:ModularPlayerCharacter_C.ClinetRegenePlayerWait rpc:ModularPlayerCharacter_C.ServerRegeneSkillIsOkey
 #[tokio::test]
 async fn revive_offer_then_accept_revives_in_place_with_its_records() {

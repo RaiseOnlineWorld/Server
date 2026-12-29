@@ -417,13 +417,26 @@ async fn read_effects(
             required_stone_count: r.required_stone_count,
         });
     }
-    for r in sqlx::query!("SELECT magic_id, name FROM content.magic_type_6 ORDER BY magic_id")
-        .fetch_all(&mut *conn)
-        .await?
+    for mut r in sqlx::query!(
+        "SELECT magic_id, name, size, duration, skill_success_rate FROM content.magic_type_6 \
+         ORDER BY magic_id"
+    )
+    .fetch_all(&mut *conn)
+    .await?
     {
+        lay!(
+            layer,
+            MagicType6 RowKey::one(r.magic_id),
+            r {
+                i32: size duration skill_success_rate;
+            }
+        );
         e.transform.push(MagicType6 {
             magic_id: MagicId(r.magic_id),
             name: r.name,
+            size_percent: r.size,
+            duration_seconds: r.duration,
+            skill_success_rate_percent: r.skill_success_rate,
         });
     }
     for mut r in sqlx::query!(

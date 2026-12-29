@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT row_name, magic_id, minimum_wait_milliseconds, maximum_wait_milliseconds FROM content.npc_turn_wait ORDER BY row_name, magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_turn_wait",
+            "name": "row_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_turn_wait",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "minimum_wait_milliseconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_turn_wait",
+            "name": "minimum_wait_milliseconds"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "maximum_wait_milliseconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_turn_wait",
+            "name": "maximum_wait_milliseconds"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "35bf7e6b8471a57022fa65b2fdbf6487ac371040086889d992fdf80a148648f7"
+}

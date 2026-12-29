@@ -21,7 +21,8 @@ use crate::violation::{Severity, ViolationKind};
 impl Instance {
     /// Apply of [`Effect::OfferRevive`]: the dead player `id` holds the offer of the caster `by`
     /// (replacing a pending one) and its client gets `ClinetRegenePlayerWait`. A player that lives by
-    /// now, or a caster that is no player here, offers nothing.
+    /// now, or a caster that is no player here, offers nothing; neither does a level whose `IsAlwaysSpawnTown` is
+    /// true, where the dead revive in town only (K404 (3), guessed).
     pub(super) fn offer_revive(
         &mut self,
         by: UnitRef,
@@ -51,6 +52,21 @@ impl Instance {
             );
             return;
         }
+        let character = placed.player.character;
+        if self
+            .player_level()
+            .is_some_and(|level| self.session.content.level_rules.revives_in_town_only(level))
+        {
+            tracing::debug!(
+                character_id = character.0,
+                magic_id = magic.0,
+                "revive offer in a level of town revives only: nothing"
+            );
+            return;
+        }
+        let Some(placed) = self.players.get_mut(id) else {
+            return;
+        };
         let replaced = placed.revive_offer.replace(ReviveOffer {
             caster,
             magic,

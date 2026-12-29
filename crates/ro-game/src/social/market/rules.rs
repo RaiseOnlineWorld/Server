@@ -7,7 +7,9 @@
 //! Because each part rounds up, a purchase in parts never pays less tax than the whole, and the buyer
 //! always pays the listed price.
 
+use ro_content::{CountKey, GoldKey, MechanicSettings, PercentKey};
 use ro_protocol::enums::ItemFlag;
+use ro_util::ZoneId;
 
 use crate::item::ItemInstance;
 use crate::trade::may_not_be_traded;
@@ -26,6 +28,37 @@ pub struct MarketRules {
     /// The most gold the open orders of one kind of a character ask for together: 2,100,000,000 (client
     /// text C9).
     pub total_max: i64,
+    /// The level from which a player may offer goods in the marketplace: 40 (PN 3.1.1).
+    pub seller_level_min: i32,
+    /// How long an order stands, in hours: 24 (PN 4.3.0).
+    pub order_hours: i64,
+    /// The same with the Craft premium or a Complete one: 48 (the official shop).
+    pub long_order_hours: i64,
+    /// The zone where the marketplace buys and sells: Dorion, 7000 (F 31075).
+    pub zone: ZoneId,
+    /// The channel of that zone without a marketplace: 10 (F 31075); 0 for none.
+    pub closed_channel: u16,
+    /// The most open sales by premium.
+    pub sales: OrderLimits,
+    /// The most open buy orders by premium.
+    pub buys: OrderLimits,
+}
+
+/// The most open orders of one kind a player may have, by its premium (K351: each a mechanic setting).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OrderLimits {
+    /// Without a premium.
+    pub none: usize,
+    /// With Elite.
+    pub elite: usize,
+    /// With Royal.
+    pub royal: usize,
+    /// With Farm, XP or Battle.
+    pub farm: usize,
+    /// With Craft.
+    pub craft: usize,
+    /// With a Complete premium (Farm, XP and Battle at once).
+    pub complete: usize,
 }
 
 impl Default for MarketRules {
@@ -34,11 +67,89 @@ impl Default for MarketRules {
             tax_percent: 3,
             merchant_tax_percent: 2,
             total_max: 2_100_000_000,
+            seller_level_min: 40,
+            order_hours: 24,
+            long_order_hours: 48,
+            zone: ZoneId(7000),
+            closed_channel: 10,
+            // Without a premium 8 (`guessed`), Royal 12 (`guessed`), Complete 15 (the shop).
+            sales: OrderLimits {
+                none: 8,
+                elite: 8,
+                royal: 12,
+                farm: 16,
+                craft: 20,
+                complete: 15,
+            },
+            // Without a premium none, Royal 12 and Complete 15 (`guessed`); Elite none (F 31075).
+            buys: OrderLimits {
+                none: 0,
+                elite: 0,
+                royal: 12,
+                farm: 16,
+                craft: 16,
+                complete: 15,
+            },
         }
     }
 }
 
 impl MarketRules {
+    /// The rules read from `mechanics` (K351: `content.mechanic_setting`, migration `content/0900`). The
+    /// loader's ranges keep every value inside its field; one that still does not fit keeps the default.
+    pub fn from_mechanics(mechanics: &MechanicSettings) -> Self {
+        let default = Self::default();
+        let count = |key| mechanics.count(key);
+        let limit = |key, or: usize| usize::try_from(count(key)).unwrap_or(or);
+        let limits = |keys: [CountKey; 6], or: OrderLimits| OrderLimits {
+            none: limit(keys[0], or.none),
+            elite: limit(keys[1], or.elite),
+            royal: limit(keys[2], or.royal),
+            farm: limit(keys[3], or.farm),
+            craft: limit(keys[4], or.craft),
+            complete: limit(keys[5], or.complete),
+        };
+        Self {
+            tax_percent: mechanics.percent(PercentKey::MarketTaxPercent),
+            merchant_tax_percent: mechanics.percent(PercentKey::MarketMerchantTaxPercent),
+            total_max: mechanics.gold(GoldKey::MarketTotalMax).0,
+            seller_level_min: i32::try_from(count(CountKey::MarketSellerLevelMin))
+                .unwrap_or(default.seller_level_min),
+            order_hours: count(CountKey::MarketOrderHours),
+            long_order_hours: count(CountKey::MarketOrderLongHours),
+            zone: i32::try_from(count(CountKey::MarketZone)).map_or(default.zone, ZoneId),
+            closed_channel: u16::try_from(count(CountKey::MarketClosedChannel))
+                .unwrap_or(default.closed_channel),
+            sales: limits(
+                [
+                    CountKey::MarketSalesLimitNone,
+                    CountKey::MarketSalesLimitElite,
+                    CountKey::MarketSalesLimitRoyal,
+                    CountKey::MarketSalesLimitFarm,
+                    CountKey::MarketSalesLimitCraft,
+                    CountKey::MarketSalesLimitComplete,
+                ],
+                default.sales,
+            ),
+            buys: limits(
+                [
+                    CountKey::MarketBuyLimitNone,
+                    CountKey::MarketBuyLimitElite,
+                    CountKey::MarketBuyLimitRoyal,
+                    CountKey::MarketBuyLimitFarm,
+                    CountKey::MarketBuyLimitCraft,
+                    CountKey::MarketBuyLimitComplete,
+                ],
+                default.buys,
+            ),
+        }
+    }
+
+    /// Whether the marketplace buys and sells on `channel` of `zone`: its zone, not on its closed channel.
+    pub fn trades_here(&self, zone: ZoneId, channel: u16) -> bool {
+        zone == self.zone && channel != self.closed_channel
+    }
+
     /// The rate for a line of a merchant (`in_stall`) or an order of the marketplace.
     pub fn percent(&self, in_stall: bool) -> u32 {
         if in_stall {

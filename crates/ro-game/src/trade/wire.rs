@@ -1,7 +1,7 @@
 //! The trade records the server writes (R-PROTO-6): each one a method of the [`Player`] it is sent to, the
 //! partner's parts passed in. The order of the records is the instance's (`instance::trade`).
 
-use ro_protocol::enums::ETradeType;
+use ro_protocol::enums::{EPlayerClass, ETradeType};
 use ro_protocol::facts;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::structs::InventorySlotInfo;
@@ -22,6 +22,14 @@ pub const SIDE_OWN: u8 = fact_u8(facts::UDP_TRADE_SIDE_OWN);
 pub const SIDE_PARTNER: u8 = fact_u8(facts::UDP_TRADE_SIDE_PARTNER);
 /// `ExchangeCancelClinetSend.Type` of a request that ended before the window opened.
 pub const CANCEL_REQUEST: u8 = fact_u8(facts::UDP_TRADE_CANCEL_REQUEST);
+/// `ReadyDecideClinetSend.Type` (`udp.trade.ready.*`, [`super::event`]): the receiver's own OK.
+pub const READY_OWN_OK: u8 = fact_u8(facts::UDP_TRADE_READY_OWN_OK);
+/// `ReadyDecideClinetSend.Type`: the partner's OK.
+pub const READY_PARTNER_OK: u8 = fact_u8(facts::UDP_TRADE_READY_PARTNER_OK);
+/// `ReadyDecideClinetSend.Type`: the receiver's own Ready.
+pub const READY_OWN_READY: u8 = fact_u8(facts::UDP_TRADE_READY_OWN_READY);
+/// `ReadyDecideClinetSend.Type`: the partner's Ready.
+pub const READY_PARTNER_READY: u8 = fact_u8(facts::UDP_TRADE_READY_PARTNER_READY);
 
 /// A trade record on the player's own pawn.
 #[derive(Debug, Clone, PartialEq)]
@@ -42,10 +50,18 @@ pub enum TradeCall {
     Decided(pawn::ExchangeDecideClinetSendParams),
     /// `ExchangeCancelClinetSend(Type)`: a request ended.
     Cancelled(pawn::ExchangeCancelClinetSendParams),
+    /// `ReadyActivateClinetSend(TradeType)`: both sides of an event window decided, the ready step opens
+    /// ([`super::event`]).
+    ReadyActivated(pawn::ReadyActivateClinetSendParams),
+    /// `ReadyDecideClinetSend(Type, TradeType)`: an OK or a Ready of an event window ([`super::event`]).
+    ReadyDecided(pawn::ReadyDecideClinetSendParams),
     /// `ClinetTradeItemlerVerildi(IsBack, NewInv)`: the open trade ended.
     Ended(Box<pawn::ClinetTradeItemlerVerildiParams>),
     /// `ClinetTradeBaslatilmadi()`: a request was not started.
     NotStarted,
+    /// `Client_UpdateAcceptedListTarget(…)`: a row of the partner's clan PvP list changed
+    /// ([`member_removed`], K403 (1)).
+    AcceptedList(Box<pawn::ClientUpdateAcceptedListTargetParams>),
 }
 
 impl TradeCall {
@@ -60,9 +76,31 @@ impl TradeCall {
             Self::Gold(_) => pawn::TradeRecvGoldChangeSuccesClinetParams::NAME,
             Self::Decided(_) => pawn::ExchangeDecideClinetSendParams::NAME,
             Self::Cancelled(_) => pawn::ExchangeCancelClinetSendParams::NAME,
+            Self::ReadyActivated(_) => pawn::ReadyActivateClinetSendParams::NAME,
+            Self::ReadyDecided(_) => pawn::ReadyDecideClinetSendParams::NAME,
             Self::Ended(_) => pawn::ClinetTradeItemlerVerildiParams::NAME,
             Self::NotStarted => pawn::ClinetTradeBaslatilmadiParams::NAME,
+            Self::AcceptedList(_) => pawn::ClientUpdateAcceptedListTargetParams::NAME,
         }
+    }
+}
+
+/// The class the official server names in the removal row of the clan PvP list: the constant 101 of
+/// `Server_ClanMemberRemoved`'s body (`docs/phase-9/re-m1-r8-r12-r15.md` R15), which the client only reads
+/// as the row's class icon.
+pub const REMOVED_ROW_CLASS: EPlayerClass = EPlayerClass::LunaskarWarrior;
+
+/// `Client_UpdateAcceptedListTarget('', 101, 0, RemovedPlayerId, true)`: the member `player_id` leaves the
+/// clan PvP list of the partner of a trade window (R15: the official `Server_ClanMemberRemoved` body sends it
+/// to the caller's trade target when it has one; the client's `ClanPVP_C` drops the row). Name and level are
+/// empty, as officially.
+pub fn member_removed(player_id: i32) -> pawn::ClientUpdateAcceptedListTargetParams {
+    pawn::ClientUpdateAcceptedListTargetParams {
+        player_name: Some(ro_protocol::FString::new("")),
+        player_job: Some(REMOVED_ROW_CLASS),
+        player_lvl: Some(0),
+        player_id: Some(player_id),
+        is_removed: true,
     }
 }
 
@@ -92,15 +130,16 @@ fn gold(amount: i64) -> Result<u64, PlayerError> {
 }
 
 impl Player {
-    /// `TradeKabulPencere`: `asker` (its pawn) asks this player.
-    pub fn trade_asked(&self, asker: ObjectRef) -> TradeCall {
+    /// `TradeKabulPencere`: `asker` (its pawn) asks this player for a trade of `kind`.
+    pub fn trade_asked(&self, asker: ObjectRef, kind: ETradeType) -> TradeCall {
         TradeCall::Asked(pawn::TradeKabulPencereParams {
             trade_atan_player: Some(asker),
-            trade_type: Some(ETradeType::Normal),
+            trade_type: Some(kind),
         })
     }
 
-    /// `ExchangeAgreeTradeClinetSend` for this player, whose partner is `partner` (its pawn `pawn`).
+    /// `ExchangeAgreeTradeClinetSend` for this player, whose partner is `partner` (its pawn `pawn`), in the
+    /// window of `kind`.
     ///
     /// # Errors
     /// [`PlayerError::OutOfRange`] when a value does not fit its field.
@@ -108,12 +147,13 @@ impl Player {
         &self,
         partner: &Player,
         pawn: ObjectRef,
+        kind: ETradeType,
     ) -> Result<TradeCall, PlayerError> {
         let free = partner.inventory.free_slots(Container::Inventory);
         Ok(TradeCall::Opened(
             pawn::ExchangeAgreeTradeClinetSendParams {
                 target_trader: Some(pawn),
-                trade_type: Some(ETradeType::Normal),
+                trade_type: Some(kind),
                 target_empty_inventory_slot: Some(
                     i32::try_from(free)
                         .map_err(|_| PlayerError::OutOfRange("TargetEmptyInventorySlot"))?,
@@ -200,12 +240,41 @@ impl Player {
         ))
     }
 
-    /// `ExchangeDecideClinetSend` of the side `side` ([`SIDE_OWN`], [`SIDE_PARTNER`]).
-    pub fn trade_decided(&self, side: u8) -> TradeCall {
+    /// `ExchangeDecideClinetSend` of the side `side` ([`SIDE_OWN`], [`SIDE_PARTNER`]) in the window of
+    /// `kind`.
+    pub fn trade_decided(&self, side: u8, kind: ETradeType) -> TradeCall {
         TradeCall::Decided(pawn::ExchangeDecideClinetSendParams {
             type_value: Some(side),
-            trade_type: Some(ETradeType::Normal),
+            trade_type: Some(kind),
         })
+    }
+
+    /// `ReadyActivateClinetSend(kind)`: both sides of this player's event window gave their OK; the window
+    /// hides the OK buttons and shows the Ready boxes ([`super::event`]).
+    pub fn trade_ready_activated(&self, kind: ETradeType) -> TradeCall {
+        TradeCall::ReadyActivated(pawn::ReadyActivateClinetSendParams {
+            trade_type: Some(kind),
+        })
+    }
+
+    /// `ReadyDecideClinetSend(state, kind)`: the state ([`READY_OWN_OK`], [`READY_PARTNER_OK`],
+    /// [`READY_OWN_READY`], [`READY_PARTNER_READY`]) the event window of `kind` is to show.
+    pub fn trade_ready_decided(&self, state: u8, kind: ETradeType) -> TradeCall {
+        TradeCall::ReadyDecided(pawn::ReadyDecideClinetSendParams {
+            type_value: Some(state),
+            trade_type: Some(kind),
+        })
+    }
+
+    /// The confirmation (OK) of the receiver's own side (`own`) or of the partner's in the window of `kind`:
+    /// `ExchangeDecideClinetSend` in the player trade, `ReadyDecideClinetSend` in an event window.
+    pub fn trade_confirmed(&self, own: bool, kind: ETradeType) -> TradeCall {
+        match (super::event::is_event(kind), own) {
+            (true, true) => self.trade_ready_decided(READY_OWN_OK, kind),
+            (true, false) => self.trade_ready_decided(READY_PARTNER_OK, kind),
+            (false, true) => self.trade_decided(SIDE_OWN, kind),
+            (false, false) => self.trade_decided(SIDE_PARTNER, kind),
+        }
     }
 
     /// `ExchangeCancelClinetSend(why)`.

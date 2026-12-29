@@ -698,6 +698,47 @@ async fn a_warning_line_reaches_one_player_in_the_world() {
     assert_eq!(lines(entering.tcp.drain().await), 0);
 }
 
+/// K403 (4): a GM notice also reaches each player of the instance as the client's global message
+/// (`GlobalMessageClinet` on its pawn), with the notice's text in our colour (guessed).
+// covers: rpc:ModularPlayerCharacter_C.GlobalMessageClinet
+#[tokio::test]
+async fn a_notice_is_also_the_clients_global_message() {
+    let (mut h, _) = gm_harness(Authority::AuthorityGameMaster).await;
+    let (notices_tx, _banners) = mpsc::channel(8);
+    h.instance.set_gm_notices(notices_tx);
+    h.tick();
+    let (pawn_channel, mark) = (h.pawn_channel(), h.client.delivered.len());
+    // Vacuum guard: nothing before the notice.
+    assert!(
+        h.calls_since::<pawn::GlobalMessageClinetParams>(mark, pawn_channel)
+            .is_empty()
+    );
+    gm_calls(
+        &mut h,
+        &[call(
+            &social::ServerGmNoticeParams {
+                message: Some(FString::new("Sunucu bakimi")),
+                show_top_notice: false,
+            },
+            component(),
+        )],
+    );
+    h.tick();
+    let told = h.calls_since::<pawn::GlobalMessageClinetParams>(mark, pawn_channel);
+    let [message] = &told[..] else {
+        panic!("one global message: {told:?}");
+    };
+    assert_eq!(
+        message.message_log.as_ref().unwrap().to_text().unwrap(),
+        "Sunucu bakimi"
+    );
+    let color = message.color.as_ref().unwrap();
+    assert_eq!(
+        [color.r, color.g, color.b, color.a],
+        ro_game::gm::GLOBAL_MESSAGE_COLOR
+    );
+}
+
 /// `Server_GmNotice` hands the clan-socket banner for the players of the GM's instance to the
 /// side services and sends no TCP message (the s2c 0x27/0x27 chat line was never seen officially);
 /// a global notice (the admin API's) is one banner for every verified clan socket.
@@ -864,6 +905,128 @@ async fn a_kick_closes_the_tcp_and_udp_links_and_ends_the_session() {
     assert_eq!((end.character, end.cause), (character, "kicked"));
 }
 
+/// The texts of `ClientWasKicked` the client read on its controller channel `channel` since `mark`.
+fn kick_texts(h: &Harness, channel: u32, mark: usize) -> Vec<String> {
+    use ro_protocol::rpcs::mmo_player_controller_c as pc;
+    h.client.delivered[mark..]
+        .iter()
+        .filter(|d| d.channel == channel && !d.open)
+        .flat_map(|d| ue_client::items(d, &udp::MMO_PLAYER_CONTROLLER_C))
+        .filter_map(|item| match item {
+            ue_client::Item::Rpc(name, params) if name == pc::ClientWasKickedParams::NAME => {
+                Some(ue_client::decode::<pc::ClientWasKickedParams>(&params))
+            }
+            _ => None,
+        })
+        .map(|p| p.kick_reason.unwrap().to_text().unwrap())
+        .collect()
+}
+
+/// K393: a GM's or the admin API's kick tells the client why before its link closes: `ClientWasKicked` on its
+/// controller with our own text (guessed, `docs/phase-8/guessed-values.md`). A logout says nothing.
+// covers: rpc:MMOPlayerController_C.ClientWasKicked
+#[tokio::test]
+async fn a_gm_or_admin_kick_tells_the_client_why() {
+    use ro_game::instance::LeaveReason;
+    use ro_game::zone::udp_join::KickNotice;
+    let told = [KickNotice::Administrator.text().to_owned()];
+
+    // The admin API's kick (World's order).
+    let (mut h, _) = gm_harness(Authority::AuthorityPlayer).await;
+    h.tick();
+    let (channel, mark) = (h.pc_channel(), h.client.delivered.len());
+    let ctx = h.gm_context();
+    let character = h.character;
+    let task =
+        tokio::spawn(async move { execute(&ctx, GmCommand::Disconnect { character }).await });
+    let outcome = h.run_until(task).await;
+    assert!(matches!(outcome, Ok(GmOutcome::Accepted)), "{outcome:?}");
+    assert!(h.instance.player_id(character).is_none(), "gone");
+    assert_eq!(kick_texts(&h, channel, mark), told, "the admin API's kick");
+
+    // The GM panel's kick: the GM names itself, whose UDP link the harness drives.
+    let (mut h, _) = gm_harness(Authority::AuthorityGameMaster).await;
+    let own = h.instance.player(h.viewer).unwrap().player.name.clone();
+    let (channel, mark) = (h.pc_channel(), h.client.delivered.len());
+    gm_calls(
+        &mut h,
+        &[call(
+            &social::ServerGmDisconnectPlayerParams {
+                str_player_name: name(&own),
+            },
+            component(),
+        )],
+    );
+    assert!(h.instance.player_id(h.character).is_none(), "gone");
+    assert_eq!(kick_texts(&h, channel, mark), told, "the panel's kick");
+
+    // Vacuum guard: a logout closes the link without a kick text.
+    let (mut h, _) = gm_harness(Authority::AuthorityPlayer).await;
+    let (channel, mark) = (h.pc_channel(), h.client.delivered.len());
+    let (character, admission) = (h.character, h.admission);
+    h.input(InstanceInput::PlayerLeave {
+        character,
+        admission,
+        reason: LeaveReason::Logout,
+    });
+    assert!(h.instance.player_id(character).is_none(), "gone");
+    assert_eq!(h.closed, [remote::LINK], "the link closed");
+    assert!(kick_texts(&h, channel, mark).is_empty(), "a logout");
+}
+
+/// K403 (1): when the instance shuts down the client is sent back to its main menu with our own text
+/// (`ClientReturnToMainMenuWithTextReason`, guessed) before its link closes; a logout and a kick send no such
+/// text.
+// covers: rpc:MMOPlayerController_C.ClientReturnToMainMenuWithTextReason
+#[tokio::test]
+async fn a_shutdown_sends_the_client_back_to_its_main_menu() {
+    use ro_protocol::rpcs::mmo_player_controller_c as pc;
+    let menu_texts = |h: &Harness, channel: u32, mark: usize| -> Vec<String> {
+        h.client.delivered[mark..]
+            .iter()
+            .filter(|d| d.channel == channel && !d.open)
+            .flat_map(|d| ue_client::items(d, &udp::MMO_PLAYER_CONTROLLER_C))
+            .filter_map(|item| match item {
+                ue_client::Item::Rpc(name, params)
+                    if name == pc::ClientReturnToMainMenuWithTextReasonParams::NAME =>
+                {
+                    Some(ue_client::decode::<
+                        pc::ClientReturnToMainMenuWithTextReasonParams,
+                    >(&params))
+                }
+                _ => None,
+            })
+            .map(|p| p.return_reason.unwrap().to_text().unwrap())
+            .collect()
+    };
+
+    let (mut h, _) = gm_harness(Authority::AuthorityPlayer).await;
+    h.tick();
+    let (channel, mark) = (h.pc_channel(), h.client.delivered.len());
+    let character = h.character;
+    h.input(InstanceInput::Shutdown);
+    assert!(h.instance.player_id(character).is_none(), "gone");
+    assert_eq!(h.closed, [remote::LINK], "the link closed");
+    assert_eq!(
+        menu_texts(&h, channel, mark),
+        [ro_game::zone::udp_join::SHUTDOWN_TEXT.to_owned()]
+    );
+    assert!(kick_texts(&h, channel, mark).is_empty(), "no kick text");
+
+    // Vacuum guard: a kick sends its own text and no menu text.
+    let (mut h, _) = gm_harness(Authority::AuthorityPlayer).await;
+    h.tick();
+    let (channel, mark) = (h.pc_channel(), h.client.delivered.len());
+    let ctx = h.gm_context();
+    let character = h.character;
+    let task =
+        tokio::spawn(async move { execute(&ctx, GmCommand::Disconnect { character }).await });
+    let outcome = h.run_until(task).await;
+    assert!(matches!(outcome, Ok(GmOutcome::Accepted)), "{outcome:?}");
+    assert_eq!(kick_texts(&h, channel, mark).len(), 1, "the kick's text");
+    assert!(menu_texts(&h, channel, mark).is_empty(), "a kick");
+}
+
 /// Plan T29-3: the admin API and the GM panel take one command path: the admin API's
 /// `MoveToPosition` and the panel's `Server_GmUpdateUserPositionByValue` give the same correction
 /// and the same server position.
@@ -978,8 +1141,8 @@ async fn gm_mode_change_is_set_and_multicast() {
     );
 }
 
-/// R-PROTO-8: every served GM RPC decodes to its call; a truncation, an absent mode or a position
-/// that is not finite is refused; an unserved `Server_Gm*` RPC is `Unserved`; another class's RPC
+/// R-PROTO-8: every served GM RPC decodes to its call; a truncation or a position that is not finite
+/// is refused, an absent mode, authority or position is the engine's default; an unserved `Server_Gm*` RPC is `Unserved`; another class's RPC
 /// and a call of the class that is no GM call are not GM calls.
 // covers: rpc:SocialSystemComponent_C.Server_GmGetUserInfo
 // covers: rpc:SocialSystemComponent_C.Server_GmActiveGameBonusEvent
@@ -1146,11 +1309,60 @@ fn gm_rpcs_round_trip_and_malformed_ones_are_refused() {
             );
         }
     }
+    // The engine leaves a parameter out when it equals its default (0): an absent mode is `NoGmMode` and an
+    // absent authority `AUTHORITY_GAME_MASTER`; the zero position is accepted too. Each is accepted.
     let absent = params(call(
         &social::ServerGmChangeGmModeParams { new_gm_mode: None },
         component(),
     ));
-    assert!(decode_gm_call(class, social::ServerGmChangeGmModeParams::NAME, &absent).is_err());
+    assert_eq!(
+        decode_gm_call(class, social::ServerGmChangeGmModeParams::NAME, &absent).unwrap(),
+        Some(GmCall::ChangeGmMode(EGmModeType::NoGmMode))
+    );
+    let absent = params(call(
+        &social::ServerGmUpdatePlayerAuthorityParams {
+            str_player_name: name("Ali"),
+            new_authority: None,
+        },
+        component(),
+    ));
+    assert_eq!(
+        decode_gm_call(
+            class,
+            social::ServerGmUpdatePlayerAuthorityParams::NAME,
+            &absent
+        )
+        .unwrap(),
+        Some(GmCall::UpdateAuthority {
+            name: "Ali".to_owned(),
+            authority: Authority::AuthorityGameMaster,
+        })
+    );
+    // A struct parameter always travels (the writer refuses an unset one, `EncodeError::Unset`): the
+    // default position is the zero vector on the wire, and it is accepted.
+    let absent = params(call(
+        &social::ServerGmUpdateUserPositionByValueParams {
+            str_player_name: name("Ali"),
+            position: Some(Vector {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            }),
+        },
+        component(),
+    ));
+    assert_eq!(
+        decode_gm_call(
+            class,
+            social::ServerGmUpdateUserPositionByValueParams::NAME,
+            &absent
+        )
+        .unwrap(),
+        Some(GmCall::UpdatePosition {
+            name: "Ali".to_owned(),
+            position: Vec3::ZERO,
+        })
+    );
     let infinite = params(call(
         &social::ServerGmUpdateUserPositionByValueParams {
             str_player_name: name("Ali"),

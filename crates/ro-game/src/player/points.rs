@@ -18,47 +18,70 @@
 //!
 //! An item transaction that changes action points (the web shop, an awakening, a waiting reward) changes the
 //! stored value. Whatever is not written yet goes before it as a save ([`Player::owes_action_points`]).
+//!
+//! **A price of an item transaction** (the anvil's paid chance, a wheel; P9-481, [`ro_db::PricePoints`]): its
+//! battle points are held like a donation's. Its experience is not: every save writes the experience as a
+//! number, so memory keeps it until the commit ([`Player::hold_experience`]), the saves leave level and
+//! experience out meanwhile and after an unknown outcome ([`Player::writes_level_and_experience`], plan Phase 7
+//! rule 4), and the commit takes it from memory too.
 
 use jiff::civil::Date;
 use jiff::{Timestamp, ToSpan};
-use ro_db::{PointChange, PointDelta, PointPeriod};
+use ro_db::{PointChange, PointDelta, PointPeriod, PricePoints};
+use ro_protocol::enums::EExpChangeProcessTye;
+
+use ro_content::{CountKey, MechanicSettings};
 
 use super::Player;
+use crate::game_day::{DAILY_RESET_MINUTE_UTC, game_day};
 use crate::item::{Settled, TxnId};
+use crate::server_zone::ServerZone;
 
 /// Seconds of a day.
 const DAY_S: i64 = 86_400;
-/// The Turkish clock is 3 hours ahead of UTC all year.
-const TURKISH_AHEAD_S: i64 = 3 * 3_600;
+/// The first day of a month of points until a setting says otherwise (PN 11.0.3).
+const FIRST_DAY: i8 = 1;
 
-/// When a game day and a month of points begin.
+/// When a game day and a month of points begin (P9-442): the game day is [`crate::game_day`]'s, its date the
+/// one it starts on in the server's zone ([`ServerZone`]), and the month starts on the setting
+/// `SeasonResetDayOfMonth`. The moment, the daily reset of that day (22:00 Turkish time), is U13
+/// (`docs/phase-3/guessed-values.md`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PointCalendar {
-    /// The minute of the UTC day a game day starts at: 1140, 22:00 Turkish time (K219 (5)).
-    pub reset_minute_utc: i64,
-    /// The day of the month a month of points starts on, 1 to 28: 1 (PN 11.0.3).
+    /// The minute of the UTC day a game day starts at ([`DAILY_RESET_MINUTE_UTC`], K219 (5)).
+    pub reset_minute_utc: u16,
+    /// The server's zone: a game day has the local date it starts on.
+    pub zone: ServerZone,
+    /// The day of the month a month of points starts on, 1 to 28 (`SeasonResetDayOfMonth`).
     pub reset_day_of_month: i8,
 }
 
 impl Default for PointCalendar {
     fn default() -> Self {
         Self {
-            reset_minute_utc: 1140,
-            reset_day_of_month: 1,
+            reset_minute_utc: DAILY_RESET_MINUTE_UTC,
+            zone: ServerZone::default(),
+            reset_day_of_month: FIRST_DAY,
         }
     }
 }
 
 impl PointCalendar {
-    /// The month of points at `at`. A game day has the Turkish date it starts on. `None` for a moment no
-    /// calendar holds.
+    /// The calendar of the settings `mechanics` in the server's zone `zone`.
+    pub fn from_mechanics(mechanics: &MechanicSettings, zone: ServerZone) -> Self {
+        let day = mechanics.count(CountKey::SeasonResetDayOfMonth);
+        Self {
+            zone,
+            reset_day_of_month: i8::try_from(day).unwrap_or(FIRST_DAY),
+            ..Self::default()
+        }
+    }
+
+    /// The month of points at `at`. A game day has the date it starts on in the server's zone. `None` for a
+    /// moment no calendar holds.
     pub fn period(self, at: Timestamp) -> Option<PointPeriod> {
-        let reset = self.reset_minute_utc.checked_mul(60)?;
-        let days = at.as_second().checked_sub(reset)?.div_euclid(DAY_S);
-        let started = days
-            .checked_mul(DAY_S)?
-            .checked_add(reset)?
-            .checked_add(TURKISH_AHEAD_S)?;
+        let starts_at = game_day(at, self.reset_minute_utc).starts_at(self.reset_minute_utc);
+        let started = self.zone.wire_s(starts_at.as_second());
         let day = Date::constant(1970, 1, 1)
             .checked_add(started.div_euclid(DAY_S).days())
             .ok()?;
@@ -73,12 +96,30 @@ impl PointCalendar {
     }
 }
 
+/// What a price of points pays for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PriceKind {
+    /// A gift to the clan (Phase 6 Task 12).
+    ClanGift,
+    /// The price of an item transaction (P9-481).
+    Item,
+}
+
 /// A price on its way to the database.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Held {
     txn: TxnId,
     price: PointChange,
     carried: PointDelta,
+    kind: PriceKind,
+}
+
+/// Experience an item transaction takes, on its way to the database.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct HeldExperience {
+    txn: TxnId,
+    amount: i64,
+    reason: EExpChangeProcessTye,
 }
 
 /// What the database holds of a player's battle points (module documentation).
@@ -93,6 +134,10 @@ pub struct PointLedger {
     /// The stored action points are of an earlier month, or of none.
     is_month_unsaved: bool,
     held: Vec<Held>,
+    /// Experience prices waiting for their commit (P9-481).
+    experience_held: Vec<HeldExperience>,
+    /// The outcome of an experience price was unknown: no save of this stay writes level and experience.
+    is_experience_in_doubt: bool,
 }
 
 impl PointLedger {
@@ -251,6 +296,7 @@ impl Player {
         txn: TxnId,
         price: PointChange,
         period: PointPeriod,
+        kind: PriceKind,
     ) -> PointDelta {
         let carried = self.take_points(period);
         self.pay_points(price);
@@ -258,14 +304,24 @@ impl Player {
             txn,
             price,
             carried,
+            kind,
         });
         carried
     }
 
-    /// The payment `txn` ended; its price, `None` when it had none.
-    pub(crate) fn settle_points(&mut self, txn: TxnId, settled: Settled) -> Option<PointChange> {
+    /// The payment `txn` ended; its price and what it paid for, `None` when it had none.
+    pub(crate) fn settle_points(
+        &mut self,
+        txn: TxnId,
+        settled: Settled,
+    ) -> Option<(PointChange, PriceKind)> {
         let index = self.points.held.iter().position(|held| held.txn == txn)?;
-        let Held { price, carried, .. } = self.points.held.remove(index);
+        let Held {
+            price,
+            carried,
+            kind,
+            ..
+        } = self.points.held.remove(index);
         if settled == Settled::NotWritten {
             // A month that ended meanwhile took the action points with it.
             let action_points = if self.is_point_month(&carried.period) {
@@ -286,7 +342,60 @@ impl Player {
             });
             self.give_points_back(&carried);
         }
-        Some(price)
+        Some((price, kind))
+    }
+
+    /// Whether the player has what the price of an item transaction takes (P9-481): the battle points, and the
+    /// experience within its level while no other experience price waits and none was in doubt.
+    pub fn covers_price(&self, price: &PricePoints) -> bool {
+        let battle_points = price.battle_points >= 0 && self.loyalty >= price.battle_points;
+        let experience = match price.experience {
+            0 => true,
+            amount => amount > 0 && self.writes_level_and_experience() && self.exp.0 >= amount,
+        };
+        battle_points && experience
+    }
+
+    /// The item transaction `txn` takes `amount` of experience (above 0): memory keeps it until the commit.
+    pub(crate) fn hold_experience(
+        &mut self,
+        txn: TxnId,
+        amount: i64,
+        reason: EExpChangeProcessTye,
+    ) {
+        if amount > 0 {
+            self.points.experience_held.push(HeldExperience {
+                txn,
+                amount,
+                reason,
+            });
+        }
+    }
+
+    /// The item transaction `txn` ended: the experience it took, with its reason, when it committed. After an
+    /// unknown outcome no save of this stay writes level and experience any more.
+    pub(crate) fn settle_experience(
+        &mut self,
+        txn: TxnId,
+        settled: Settled,
+    ) -> Option<(i64, EExpChangeProcessTye)> {
+        let held = &mut self.points.experience_held;
+        let index = held.iter().position(|held| held.txn == txn)?;
+        let HeldExperience { amount, reason, .. } = held.remove(index);
+        match settled {
+            Settled::Committed => Some((amount, reason)),
+            Settled::NotWritten => None,
+            Settled::Unknown => {
+                self.points.is_experience_in_doubt = true;
+                None
+            }
+        }
+    }
+
+    /// Whether a save writes level and experience (plan Phase 7 rule 4, P9-481): not while an experience price
+    /// waits for its commit, nor after the outcome of one was unknown.
+    pub fn writes_level_and_experience(&self) -> bool {
+        self.points.experience_held.is_empty() && !self.points.is_experience_in_doubt
     }
 
     /// Memory and what the database will hold change together.

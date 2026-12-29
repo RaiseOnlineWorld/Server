@@ -179,3 +179,62 @@ fn a_spawn_draw_lands_on_the_mesh() {
     assert_eq!(kept.truncate(), beside.truncate());
     assert_eq!(on_mesh.z, kept.z, "only X and Y move");
 }
+
+/// P9-467 (K372 (4)): a wander point drawn beside the mesh is moved onto it when the monster thinks.
+/// Without a mesh the same draws lie beside it.
+#[test]
+fn a_wander_point_lands_on_the_mesh() {
+    // Four squares in a row (x 0 to 400, y 0 to 100), the home in the middle: every point drawn
+    // within 250 cm of it lies within 200 cm of the mesh, inside the reach of the snap (300 cm).
+    let home = Vec3::new(200.0, 50.0, 0.0);
+    let wanderer = AiProfile {
+        aggro: None,
+        wander: Wander {
+            kind: EnumIdleType::RandomLocation,
+            radius_cm: 250.0,
+            delay: RawAiDelay(0.1),
+        },
+        ..beast()
+    };
+    let drawn = |nav: Arc<dyn NavValidator>| {
+        let mut w = World::spawned_with_nav(
+            content(
+                vec![point_at(0, home, MONSTER, 1, 0.0)],
+                vec![(MONSTER, wanderer.clone())],
+            ),
+            nav,
+        );
+        let npc = w.the_npc();
+        // The height a wander point keeps: its home's.
+        let home_z = w.npc(npc).memory.home.z;
+        // A player far away keeps the instance thinking; it pulls nothing.
+        let _far = w.add_player(1, player_at(200_000.0, 50.0));
+        let mut points: Vec<Vec3> = Vec::new();
+        for _ in 0..(20_000 / 50) {
+            w.step();
+            if let AiState::Wander { to } = w.npc(npc).ai
+                && points.last() != Some(&to)
+            {
+                points.push(to);
+            }
+        }
+        (points, home_z)
+    };
+    let mesh = squares(&["...."]).unwrap();
+    let (on_mesh, home_z) = drawn(Arc::new(NavMeshValidator::new(Some(Arc::new(mesh)))));
+    assert!(on_mesh.len() >= 5, "{on_mesh:?}");
+    for to in &on_mesh {
+        assert!(
+            (0.0..=400.0).contains(&to.x) && (0.0..=100.0).contains(&to.y),
+            "{to} lies beside the mesh"
+        );
+        assert_eq!(to.z, home_z, "only X and Y move");
+    }
+    // Vacuum guard: without a mesh some of the draws lie beside the four squares.
+    let (kept, _) = drawn(Arc::new(AlwaysWalkable));
+    assert!(kept.len() >= 5, "{kept:?}");
+    assert!(
+        kept.iter().any(|to| !(0.0..=100.0).contains(&to.y)),
+        "{kept:?}"
+    );
+}

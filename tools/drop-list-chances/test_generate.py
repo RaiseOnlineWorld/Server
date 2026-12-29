@@ -222,7 +222,7 @@ class GenerateTest(unittest.TestCase):
         return path
 
     def migration_rows(self, result):
-        text = result["files"]["migrations/content/%s" % generate.NAME]
+        text = result["files"]["migrations/content/%s" % result["migration"]]
         block = text.split("INSERT INTO measured_list_chance VALUES\n", 1)
         return [] if len(block) < 2 else re.findall(r"^    \((.*)\)[,;]$", block[1].split(";\n", 1)[0] + ";",
                                                    re.MULTILINE)
@@ -266,7 +266,7 @@ class GenerateTest(unittest.TestCase):
                       "NULL, 'moved from slot 3 of the 2026-12-04 list'", rows)
 
     def stale_rows(self, result):
-        text = result["files"]["migrations/content/%s" % generate.NAME]
+        text = result["files"]["migrations/content/%s" % result["migration"]]
         block = text.split("INSERT INTO old_list_slot VALUES\n", 1)
         return [] if len(block) < 2 else re.findall(r"^    \((.*)\)[,;]$", block[1].split(";\n", 1)[0] + ";",
                                                    re.MULTILINE)
@@ -276,7 +276,7 @@ class GenerateTest(unittest.TestCase):
         # 200: ITEM_B moved from slot 3 to slot 2, and the new list has 2 entries: on a database that held the older
         # list the copy keeps slot 3 as an extra row, and ITEM_B would roll twice. 100's slot 3 is still in its list.
         self.assertEqual(self.stale_rows(result), ["200, 3, 620000000, NULL, 2"])
-        text = result["files"]["migrations/content/%s" % generate.NAME]
+        text = result["files"]["migrations/content/%s" % result["migration"]]
         self.assertIn("DELETE FROM content.monster_drop_slot AS s\nUSING old_list_slot AS v", text)
 
     def test_every_slot_beyond_the_new_list_is_deleted_moved_or_not(self):
@@ -327,6 +327,22 @@ class GenerateTest(unittest.TestCase):
         _, second = self.plan(boxes)
         self.assertEqual(first["files"], second["files"])
 
+    def test_a_new_run_never_rewrites_the_migration_already_written(self):
+        boxes = [box(200, [ITEM_B]) for _ in range(6)] + [box(200) for _ in range(4)]
+        c = Checkout()
+        self.addCleanup(c.close)
+        first = generate.plan(c.root, generate.read_summary(self.write(c, summary(boxes)), BUILD), BUILD)
+        self.assertEqual(first["migration"], generate.NAME)  # the first run's own number
+        path = c.root / "migrations/content" / first["migration"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(first["files"]["migrations/content/%s" % generate.NAME], encoding="utf8", newline="\n")
+        again = generate.plan(c.root, generate.read_summary(self.write(c, summary(boxes)), BUILD), BUILD)
+        self.assertEqual(again["migration"], generate.NAME)  # the same text: the same file, nothing new
+        more = boxes + [box(200, [ITEM_B]) for _ in range(5)]
+        later = generate.plan(c.root, generate.read_summary(self.write(c, summary(more)), BUILD), BUILD)
+        self.assertEqual(later["migration"], "%04d%s" % (generate.NUMBER + 1, generate.SUFFIX))
+        self.assertNotIn("migrations/content/%s" % generate.NAME, later["files"])
+
 
 class TrackedTest(unittest.TestCase):
     """The tracked run of build 2026-12-17 against its lists (needs the snapshot in data/builds)."""
@@ -336,7 +352,8 @@ class TrackedTest(unittest.TestCase):
         if not (folder / lists_mod.MONSTER_LIST).is_file():
             self.fail("the snapshot of %s is not in data/builds: copy its lists there" % BUILD)  # never skipped
         self.lists = lists_mod.load(folder)
-        self.text = (ROOT / ("migrations/content/%s" % generate.NAME)).read_text(encoding="utf8")
+        own = sorted((ROOT / "migrations/content").glob("*" + generate.SUFFIX))
+        self.text = own[-1].read_text(encoding="utf8")
 
     def block(self, table):
         part = self.text.split("INSERT INTO %s VALUES\n" % table, 1)

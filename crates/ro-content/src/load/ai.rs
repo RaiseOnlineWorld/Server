@@ -1,8 +1,10 @@
 //! Loading the AI tables (`content.npc_ai_setting`, `npc_ai_behavior`, `npc_ai_trigger`,
-//! `npc_agree_mode`, `npc_agree_spawn`, the skill waits of `npc_template` and
-//! `npc_template_variant`) and flattening them into one profile per row ([`crate::ai`]).
+//! `npc_agree_mode`, `npc_agree_spawn`, the measured turn waits of `npc_turn_wait`, the skill waits of
+//! `npc_template` and `npc_template_variant`) and flattening them into one profile per row
+//! ([`crate::ai`]).
 
 use std::collections::BTreeMap;
+use std::time::Duration;
 
 use ro_util::NpcId;
 use sqlx::PgConnection;
@@ -19,6 +21,7 @@ const SETTING: &str = "npc_ai_setting";
 const BEHAVIOR: &str = "npc_ai_behavior";
 const TRIGGER: &str = "npc_ai_trigger";
 const MODE: &str = "npc_agree_mode";
+const TURN_WAIT: &str = "npc_turn_wait";
 const TEMPLATE: &str = "npc_template";
 
 /// `npc_ai_behavior.animation_count` of a row imported before content migration 0038 added the
@@ -219,6 +222,41 @@ pub(super) async fn read_ai_profiles(
                 count: r.spawn_monster_count,
             });
     }
+    // The measured waits (K407 (4)), by row name and skill. A row that names no turn of the build changes
+    // nothing: a database without the import still boots.
+    let mut measured: BTreeMap<String, BTreeMap<i32, (Duration, Duration)>> = BTreeMap::new();
+    for r in sqlx::query!(
+        "SELECT row_name, magic_id, minimum_wait_milliseconds, maximum_wait_milliseconds \
+         FROM content.npc_turn_wait ORDER BY row_name, magic_id"
+    )
+    .fetch_all(&mut *conn)
+    .await?
+    {
+        let ms = |column: &'static str, value: i32| {
+            u64::try_from(value)
+                .ok()
+                .filter(|ms| *ms > 0)
+                .map(Duration::from_millis)
+                .ok_or(ContentError::InvalidValue {
+                    table: TURN_WAIT,
+                    column,
+                    value: InvalidValue::Number(i64::from(value)),
+                })
+        };
+        let low = ms("minimum_wait_milliseconds", r.minimum_wait_milliseconds)?;
+        let high = ms("maximum_wait_milliseconds", r.maximum_wait_milliseconds)?;
+        if low > high {
+            return Err(invalid_text(
+                TURN_WAIT,
+                "maximum_wait_milliseconds",
+                &format!("{} {}: below the minimum", r.row_name, r.magic_id),
+            ));
+        }
+        measured
+            .entry(r.row_name)
+            .or_default()
+            .insert(r.magic_id, (low, high));
+    }
     let mut turns: BTreeMap<String, Vec<AgreeTurn>> = BTreeMap::new();
     for r in sqlx::query!(
         "SELECT row_name, turn_index, mode_index, trigger_info, mode, magic_id, \
@@ -237,6 +275,10 @@ pub(super) async fn read_ai_profiles(
         let list = spawns
             .remove(&(r.row_name.clone(), r.turn_index, r.mode_index))
             .unwrap_or_default();
+        let measured_waits = measured
+            .get(&r.row_name)
+            .and_then(|skills| skills.get(&r.magic_id))
+            .copied();
         turns.entry(r.row_name).or_default().push(AgreeTurn {
             turn_index: r.turn_index,
             mode_index: r.mode_index,
@@ -246,7 +288,10 @@ pub(super) async fn read_ai_profiles(
             maximum_trigger_count: r.maximum_trigger_count,
             spawns: list,
             animation: r.trigger_animation_path.map(Into::into),
-            marked: r.trigger_effect_path.is_some() || r.trigger_niagara_path.is_some(),
+            mark: crate::ai::GroundMark {
+                particle: r.trigger_effect_path.map(Into::into),
+                niagara: r.trigger_niagara_path.map(Into::into),
+            },
             numbers: AgreeNumbers {
                 debuff_mode: r.is_debuff_agree_mode,
                 health_high: r.health_threshold,
@@ -264,6 +309,7 @@ pub(super) async fn read_ai_profiles(
                 ),
                 places: r.region_skill_count,
                 radius_cm: r.trigger_radius,
+                measured_waits,
             },
         });
     }

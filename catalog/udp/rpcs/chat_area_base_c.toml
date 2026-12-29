@@ -5,14 +5,15 @@
 class = "ChatArea_Base_C"
 name = "ReloadZoneClinet"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: ChatArea_Base_C.ReloadZoneClinet, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 2 Task 27, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ReloadZoneClinet (s2c) in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login."
+source = "class-net-field-tables.json: ChatArea_Base_C.ReloadZoneClinet, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 2 Task 27, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ReloadZoneClinet (s2c) in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K383 G9 (docs/phase-9/re-g9-2-reloadzoneclinet-zoneinfo.md, phase-4-item 1b4d68da8): the parameter is the struct ZoneInfo, the zone-rules row (exact name match in the build-17 SDK; a bp-dump of the ChatArea Blueprints would confirm it). Not built: the RE reads the call as a push on zone (re)load, but the official recordings show none in their zone changes (above), and the same row reaches the client field for field in TCP s2c 0x35/0x01 zone_info at every zone entry; when the official server sends this multicast, if ever, needs a recording. K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
 name = "Zone Info"
 type = "struct:ZoneInfo"
-meaning = ""
+meaning = "the zone-rules row of the zone the chat area belongs to (chat channel ids, level range, tariff, PvP, trade and talk permissions); the client adopts it for that zone (docs/phase-9/re-g9-2-reloadzoneclinet-zoneinfo.md)"

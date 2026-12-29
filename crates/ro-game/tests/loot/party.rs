@@ -21,12 +21,12 @@ use super::{CAP, content, harness, the_box};
 use crate::remote::{Harness, VIEWER};
 
 /// The party of the tests.
-const PARTY: PartyId = PartyId(77);
+pub(super) const PARTY: PartyId = PartyId(77);
 /// The level of the viewer ([`super::harness`]).
 const VIEWER_LEVEL: i32 = 10;
 
 /// A player of `level` at `offset` from the viewer (the monster stands 3 m east of the viewer).
-fn mate(h: &mut Harness, offset: Vec3, level: i32) -> PlayerId {
+pub(super) fn mate(h: &mut Harness, offset: Vec3, level: i32) -> PlayerId {
     let (id, _) = h.subject(VIEWER + offset);
     let player = h.instance.player_mut(id).unwrap();
     player.abnormal_type = AbnormalType::Normal;
@@ -36,7 +36,7 @@ fn mate(h: &mut Harness, offset: Vec3, level: i32) -> PlayerId {
 }
 
 /// World says that `players` are the party [`PARTY`].
-fn party_of(h: &mut Harness, players: &[PlayerId]) {
+pub(super) fn party_of(h: &mut Harness, players: &[PlayerId]) {
     let members: Vec<PartyMember> = players
         .iter()
         .map(|id| PartyMember::of(&h.instance.player(*id).unwrap().player).unwrap())
@@ -270,4 +270,50 @@ async fn a_member_leaving_during_the_pickup_is_paid_once_or_not_at_all() {
     // Mode 3 by the equal levels: half each.
     assert_eq!(gold(&h, viewer).0, before + pool / 2);
     assert_eq!(entries(&h, viewer)[0].2, EntryState::Taken);
+}
+
+/// Matrix-86 #50 (`docs/phase-9/re-matrix86-parentclass-wire-items.md`): a member who takes an item from the box
+/// the party shares is named to the other members in `PartyLootNotification`, with the entry's slot in the box
+/// (the client removes that row from its loot popup); the looter is not told, and a gold entry has its own
+/// shares. Here the mate takes the potion (slot 1) and the viewer hears of it.
+// covers: rpc:ModularPlayerCharacter_C.PartyLootNotification
+#[tokio::test]
+async fn a_member_taking_an_item_is_named_to_the_party() {
+    use ro_game::instance::LootRpc;
+    use ro_protocol::rpcs::modular_player_character_c as pawn;
+    use ro_protocol::ue::ObjectRef;
+
+    let (mut h, npc, mut jobs) = harness(content(|b| b)).await;
+    let viewer = h.viewer;
+    let near = mate(&mut h, Vec3::Y * 200.0, VIEWER_LEVEL);
+    party_of(&mut h, &[viewer, near]);
+    kill(&mut h, npc);
+    let (_, bx) = the_box(&h);
+    let (item, count, _) = entries(&h, viewer)[1];
+    assert_eq!(
+        item,
+        super::POTION,
+        "vacuum guard: the item entry is slot 1"
+    );
+    let mark = h.client.delivered.len();
+    h.instance
+        .loot_request(near, LootRpc::TryToLootBox(ObjectRef::new(bx.net_guid.0)));
+    h.instance.loot_request(near, LootRpc::LootItem(1));
+    h.tick();
+    let jobs = queued(&mut jobs);
+    assert_eq!(jobs.len(), 1, "the mate's pick-up");
+    for job in jobs {
+        job.done.send(Ok(())).unwrap();
+    }
+    h.ack();
+    let name = h.instance.player(near).unwrap().player.name.clone();
+    assert_eq!(
+        super::flow::calls::<pawn::PartyLootNotificationParams>(&h, mark),
+        [pawn::PartyLootNotificationParams {
+            item_id: Some(item.0),
+            count: Some(count),
+            name: Some(ro_protocol::FString::new(&name)),
+            slot: Some(1),
+        }]
+    );
 }

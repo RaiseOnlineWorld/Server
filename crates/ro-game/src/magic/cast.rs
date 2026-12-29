@@ -13,8 +13,8 @@
 //!    execute is refused the same way (Task 31, [`super::unbuilt`]: the type-5 kinds outside 3, 4
 //!    and 7 and kind 4's self revive without a carrier, type 6, the type-7 kinds outside 1 and 2,
 //!    the event jump, the type-9 states without a Rise row, the placed actors
-//!    until their record exists, the monster summon and action 255; mounts and pets are built since
-//!    Phase 4 Task 13);
+//!    until their record exists, the monster summon and action 254, Provoke (255 is built, K344);
+//!    mounts and pets are built since Phase 4 Task 13);
 //! 1. the area skill rule (K140 U-3): a skill on the blocked list of the caster's class inside a
 //!    special skill area is refused, an enabled list restricts to its skills;
 //! 2. the cast-bar interrupt, only at the landing of a cast-bar skill or the release of an arrow

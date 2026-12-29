@@ -33,7 +33,7 @@ A GM function of a later phase is in the test as soon as it is merged, because i
 ## Read through on 2026-12-22
 
 - *This branch (Phases 1 to 4 and 8):* every GM function has the check. None was found without it.
-- *Branches of Phases 5 to 7:* `Server_GmQuestOperation` and the two bonus events are `GmCall`s, so the checks above hold for them. `Server_RankReset` (Phase 7) asks in its own handler and is in `OTHERS`. The dungeon entry only reads the authority. `Server_GmSummonParty` is served nowhere.
+- *Branches of Phases 5 to 7:* `Server_GmQuestOperation` and the two bonus events are `GmCall`s, so the checks above hold for them. `Server_RankReset` (Phase 7) asks in its own handler and is in `OTHERS`. The dungeon entry only reads the authority. `Server_GmSummonParty` is the typed `/PartyTeleport` (K383): a `GmCall` forwarded to World, so the checks above hold for it.
 
 ## Read through on 2026-12-26 (after the join of Phase 6)
 

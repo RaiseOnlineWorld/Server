@@ -1,6 +1,11 @@
 //! The floor gates of a level with floors (Phase 5 Task 5c, K219 (2)): `content.map_floor_gate` and
-//! `content.map_floor_gate_destination`. Of the client's levels only Narun Tower has any
-//! (`docs/phase-5/narun-tower.md`).
+//! `content.map_floor_gate_destination`. Narun Tower has 20 (`docs/phase-5/narun-tower.md`); client 17.0.1 gives
+//! two of Blood Valley and two of Death Valley a GUID (content 0914, P9-539; Blood Valley's wait for the Five Clan
+//! event, K397 (7)).
+//!
+//! **Levels of floors.** Only a gate whose row says `is_floor_level` makes its level one of floors
+//! ([`GateTable::has_floors`]: landings kept to the ground, a fall caught; `ro_game::teleport::floor`): Narun Tower's.
+//! The gates of an open map lead to their points without those rules (K397 (7)).
 //!
 //! A floor gate (`AbysActor_C`) answers the same request as an ordinary gate, c2s 0x05/0x03 with its
 //! GUID and the menu index, but its menu names start points of its own level instead of
@@ -37,6 +42,9 @@ pub struct FloorGateActor {
     pub nation: Nation,
     /// `ClickDistance`, UE units (cm).
     pub click_distance_cm: f32,
+    /// The gate's level is a level of floors (`is_floor_level`, K397 (7)): its landings keep to the ground and a fall
+    /// below its lowest ground is caught. Narun Tower's gates; not those of an open map.
+    pub is_floor_level: bool,
     /// `AbsList`, in menu order.
     pub targets: Vec<FloorTarget>,
 }
@@ -100,10 +108,12 @@ impl GateTable {
                         level_path: actor.level_path.clone(),
                         actor_name: name.clone(),
                     };
-                    self.floors
-                        .entry(actor.level_path.clone())
-                        .or_default()
-                        .push(point.clone());
+                    if actor.is_floor_level {
+                        self.floors
+                            .entry(actor.level_path.clone())
+                            .or_default()
+                            .push(point.clone());
+                    }
                     (own_zone, arrival)
                 } else {
                     (ZoneId(target.zone_number), Arrival::ZoneStart)
@@ -218,6 +228,7 @@ mod tests {
             position_cm: Vec3::new(1.0, 2.0, 3.0),
             nation: Nation::All,
             click_distance_cm: 2000.0,
+            is_floor_level: true,
             targets: targets
                 .iter()
                 .map(|(point, zone)| FloorTarget {
@@ -275,6 +286,28 @@ mod tests {
             ),
             (0, 0, 2)
         );
+    }
+
+    /// K397 (7), P9-539: a floor gate of an open map (`is_floor_level` false) leads both nations to the point it
+    /// names, but its level does not become one of floors: no landing clip, no fall catch.
+    #[test]
+    fn a_gate_of_an_open_map_leads_to_its_point_without_the_floor_rules() {
+        let zones = zones();
+        let mut table = GateTable::default();
+        let open_map = FloorGateActor {
+            is_floor_level: false,
+            ..gate("Gate3_0", &[("Floor2", 0)])
+        };
+        table.add_floor_gates(vec![open_map], &[], &zones).unwrap();
+        let gate = table.gate(TOWER, "GUID-Gate3_0").unwrap();
+        for nation in [Nation::Karus, Nation::Elmorad] {
+            let points = table.arrival_points(&zones, gate.destinations[0], nation);
+            assert_eq!(points.len(), 1, "{nation:?}");
+            assert_eq!(points[0].actor_name, "Floor2");
+        }
+        assert!(!table.has_floors(TOWER));
+        assert_eq!(table.floor_points(TOWER).count(), 0);
+        assert_eq!(table.floor_gate_count(), 1, "vacuum guard");
     }
 
     /// The Phase 5 close audit B-11: a client move asks for the floors of its level, so the floor levels

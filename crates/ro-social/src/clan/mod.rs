@@ -8,11 +8,13 @@
 //! and 30b), the kingdom window is [`king`]'s (Task 36), the clan boss [`boss`]'s (Task 11c).
 //! `item-failed-pool` and `item-recovery` go to [`crate::recovery`] (K319), `clan-tickets` to
 //! [`crate::tickets`] (K301 (3)). An event the catalog refuses on purpose ends before all of them
-//! ([`crate::refused`]; K376 (3): `nation-change`, without an answer). Every other clan event is logged by name
+//! ([`crate::refused`]). `nation-change` is [`nation`]'s (K384 (5)). Every other clan event is logged by name
 //! and ignored: its keys, or those of its answer, are not known (R-PROTO-1).
 
 mod buildings;
 pub mod games;
+mod nation;
+mod rename;
 mod seat;
 pub mod service;
 mod windows;
@@ -207,6 +209,11 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
                 }
                 let payload = sio::payload(SERVICE, &event, data);
                 if recovery::takes(&event) {
+                    if !recovery_seat.in_time(&socket)
+                        || !still_plays(&bound, &clan_seat, &socket).await
+                    {
+                        return;
+                    }
                     let reports = &state.reports;
                     recovery::on_event(
                         &tap,
@@ -221,10 +228,18 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
                     return;
                 }
                 if tickets::takes(&event) {
+                    if !ticket_seat.in_time(&socket)
+                        || !still_plays(&bound, &clan_seat, &socket).await
+                    {
+                        return;
+                    }
                     tickets::on_event(&tap, &socket, payload, bound.get(), &ticket_seat).await;
                     return;
                 }
                 if Seat::takes(&event) {
+                    if !seat.in_time(&socket) || !still_plays(&bound, &clan_seat, &socket).await {
+                        return;
+                    }
                     seat.on_event(&tap, &socket, &event, payload).await;
                     return;
                 }
@@ -312,6 +327,17 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
             "session lookup timed out, no handshake_login"
         ),
     }
+}
+
+/// Whether the session of a verified socket still plays its character (P9-603): the item windows, the tickets,
+/// the friends and the board act for the character of the handshake, so each of their requests asks again, as the
+/// clan requests do. A socket that was never verified passes; its request is refused by its own handler.
+async fn still_plays(
+    bound: &OnceLock<ClanCharacter>,
+    clan_seat: &ClanSeat,
+    socket: &SocketRef,
+) -> bool {
+    bound.get().is_none() || clan_seat.playing(socket).await.is_some()
 }
 
 fn on_event(tap: &SioTap, socket: &SocketRef, event: &str, payload: Value, state: &ClanState) {

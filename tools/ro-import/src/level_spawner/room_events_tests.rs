@@ -13,7 +13,7 @@ use super::room_events::{BASE, CalendarRow, EVENTS, EventSpec, room_events};
 use super::rooms::{EventRoom, GearGifts, Gift, GiftList, LevelGifts};
 use super::rows::{EventReward, RowStatus};
 use super::seed::Context;
-use super::settings::Settings;
+use super::settings::{self, Settings};
 
 const VALLEY: &str = "/Game/Maps/BloodValley/L_BloodValley";
 
@@ -600,6 +600,7 @@ static VALLEY_SETTINGS: Settings = Settings {
     duration_minutes: Some(99),
     preparation_minutes: Some(1),
     basis: "settings: a test",
+    later: &[],
 };
 
 static WITH_SETTINGS: [EventSpec; 1] = [EventSpec {
@@ -697,4 +698,197 @@ fn the_migration_holds_the_settings_of_the_seed() {
     }
     assert_eq!(compared, 16);
     assert_eq!(MIGRATION.matches("UPDATE ").count(), compared);
+}
+
+/// K399 (1), content 0921: the castle war's level, an event level of zone 5000; the migration holds the seed's text, and
+/// the seed runs the war in rooms.
+#[test]
+fn the_later_migration_holds_the_level_of_the_castle_war() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0921_castle_war_zone_5000.sql");
+    let later = &settings::CASTLE_WAR_LEVEL;
+    assert!(
+        settings::CASTLE_DEFENCE_WAR
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(
+        MIGRATION
+            .contains("WHERE code = 'castle_defence_war' AND NOT configuration ? 'level_path'")
+    );
+    let level: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    let spec = EVENTS
+        .iter()
+        .find(|spec| spec.code == "castle_defence_war")
+        .unwrap();
+    assert_eq!(
+        (level["level_path"].as_str(), spec.level, spec.run_mode),
+        (
+            spec.level,
+            Some("/Game/Maps/CastleDefenceWar/L_CastleDefenceWar"),
+            "instance"
+        ),
+        "the settings name the spec's level, and the war runs in rooms"
+    );
+}
+
+/// The settings a later migration brought (K390 (3): the course of the mount race, content 0911): the migration
+/// holds the seed's text, so a database seeded before and a new one say the same.
+#[test]
+fn the_later_migration_holds_the_course_of_the_mount_race() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0911_mount_race_course.sql");
+    let later = &settings::MOUNT_RACE_COURSE;
+    assert!(
+        settings::MOUNT_RACE
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(MIGRATION.contains("WHERE code = 'mount_race'"));
+    let course: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(
+        course["finish"]["half_extent_cm"],
+        serde_json::json!([32, 32, 32]),
+        "vacuum guard: the course is read"
+    );
+}
+
+/// The riders and the gate of the mount race (K390 (3), official guide F 16917; content 0917): the migration holds
+/// the seed's text.
+#[test]
+fn the_later_migration_holds_the_rules_of_the_mount_race() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0917_mount_race_rules.sql");
+    let later = &settings::MOUNT_RACE_RULES;
+    assert!(
+        settings::MOUNT_RACE
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(MIGRATION.contains("WHERE code = 'mount_race'"));
+    let rules: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(
+        (
+            rules["maximum_players"].clone(),
+            rules["gate_wait_s"].clone()
+        ),
+        (serde_json::json!(20), serde_json::json!(30)),
+        "vacuum guard: the rules are read"
+    );
+}
+
+/// What a check point of the mount race gives (K390 (3), RE c1cc5c485; content 0918): the migration holds the seed's
+/// text.
+#[test]
+fn the_later_migration_holds_the_gifts_of_the_mount_race() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0918_mount_race_gifts.sql");
+    let later = &settings::MOUNT_RACE_GIFTS;
+    assert!(
+        settings::MOUNT_RACE
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(MIGRATION.contains("WHERE code = 'mount_race'"));
+    let gifts: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(
+        gifts["gift_items"].as_array().map(Vec::len),
+        Some(8),
+        "vacuum guard: the eight race skill items"
+    );
+}
+
+/// The check points of the mount race (K390 (3), level export v11; content 0919): the migration holds the seed's
+/// text.
+#[test]
+fn the_later_migration_holds_the_check_points_of_the_mount_race() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0919_mount_race_gift_boxes.sql");
+    let later = &settings::MOUNT_RACE_GIFT_BOXES;
+    assert!(
+        settings::MOUNT_RACE
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(MIGRATION.contains("WHERE code = 'mount_race'"));
+    let boxes: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(
+        boxes["gift_boxes"].as_array().map(Vec::len),
+        Some(12),
+        "vacuum guard: the twelve GiftBox_C of L_MountRace"
+    );
+}
+
+/// The Snowball War is the death match in snowball mode (C8 sweep; content 0923): the migration holds the seed's text.
+#[test]
+fn the_later_migration_holds_the_snow_war_mode() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0923_snowball_war_prepared_set.sql");
+    let later = &settings::SNOWBALL_WAR_MODE;
+    assert!(
+        settings::SNOWBALL_WAR
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(MIGRATION.contains("WHERE code = 'snowball_war'"));
+    let mode: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(
+        mode["snow_war"],
+        serde_json::json!(true),
+        "vacuum guard: the mode is read"
+    );
 }

@@ -1,0 +1,93 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account_id, character_id, violation_kind AS \"violation_kind!\", count, detail,\n                      (extract(epoch FROM occurred_at) * 1000000)::bigint AS \"at_micros!\",\n                      EXISTS (\n                          SELECT 1 FROM game.account_event cleared\n                          WHERE cleared.account_id = kick.account_id AND cleared.kind = $4\n                            AND cleared.occurred_at >= kick.occurred_at) AS \"is_cleared!\"\n               FROM game.account_event kick\n               WHERE kind = $1 AND source = $2 AND violation_kind IS NOT NULL\n                 AND occurred_at >= TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'\n               ORDER BY occurred_at DESC, account_event_id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account_event",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account_event",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "violation_kind!",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.account_event",
+            "name": "violation_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.account_event",
+            "name": "count"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "detail",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.account_event",
+            "name": "detail"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "at_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "is_cleared!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int2",
+        "Int2",
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "babbfe2a6ece400bffa2b29dd4a23990aeddfc7a1bf82ef2ee28e61b18c6eeeb"
+}

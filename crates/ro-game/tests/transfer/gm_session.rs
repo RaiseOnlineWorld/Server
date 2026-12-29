@@ -3,7 +3,10 @@
 //! login handed out) is refused like a dead one at every door: the zone logins (TCP first and after a
 //! transfer, UDP), the login API, the web shop and the clan socket. The refused attempt ends the GM's session:
 //! its key and credentials die, its player leaves with its final save as when a newer login replaces it, and
-//! the GM's next login works. A player's key works from wherever the player is.
+//! the GM's next login works. A player's key works from wherever the player is, but at the web shop
+//! (K407 (3)): its shop pages and their tokens answer only at the address of the player's login, a request
+//! from elsewhere is refused and the game session goes on, and a new login from the new address makes a new
+//! session that the shop answers there.
 
 use super::channels::DORION_2;
 use super::*;
@@ -263,8 +266,10 @@ async fn a_gms_key_from_home_works_at_every_door() {
     nobody_dropped(&mut d1);
 }
 
+/// A player's key works from elsewhere at the zone logins, the login API and the clan socket; the web shop is
+/// the one door bound for a player (K407 (3), below).
 #[tokio::test]
-async fn a_players_key_works_from_anywhere() {
+async fn a_players_key_works_from_anywhere_but_the_web_shop() {
     let f = fixture(10);
     let [mut d1, _d2, _d3] = channels::dorion_channels(&f, [None, None, None]).await;
     let (account, character) = f.account_with_character("Ali").await;
@@ -277,20 +282,71 @@ async fn a_players_key_works_from_anywhere() {
         .await
         .unwrap()
         .hand_over();
-    for door in [SessionDoor::WebShop, SessionDoor::Clan] {
-        let found = f
-            .world
-            .session_character_at(&key, ELSEWHERE, door)
-            .await
-            .unwrap();
-        assert_eq!(found.map(|c| c.character), Some(character), "{door:?}");
-    }
+    let found = f
+        .world
+        .session_character_at(&key, ELSEWHERE, SessionDoor::Clan)
+        .await
+        .unwrap();
+    assert_eq!(found.map(|c| c.character), Some(character));
     let attached = f
         .world
         .resolve_udp_login_from(DORION_ENDPOINT, player.guid_hash.as_str(), Some(ELSEWHERE))
         .await;
     assert!(attached.is_ok());
     nobody_dropped(&mut d1);
+}
+
+/// K407 (3): a player's shop session (and so every page token of it, which the shop checks with the
+/// session at each call) answers only at the address of the login. From elsewhere it is refused like a
+/// session that is not live, and nothing ends: the player plays on, and the shop answers at home again. A
+/// new login from the new address makes a new session, which the shop answers there and no longer at the
+/// old address.
+#[tokio::test]
+async fn a_players_shop_session_answers_only_at_its_login_address() {
+    let f = fixture(10);
+    let [mut d1, _d2, _d3] = channels::dorion_channels(&f, [None, None, None]).await;
+    let (account, character) = f.account_with_character("Ali").await;
+    let key = session_from(&f, &account, PLAYER, HOME).await;
+    f.world.select(account.id, &key, character).await.unwrap();
+    // Kept for the whole test: dropping the handed-over login ends it, and with it the character.
+    let _player = f
+        .world
+        .resolve_tcp_login_from(DORION_ENDPOINT, key.as_str(), character, Some(HOME))
+        .await
+        .unwrap()
+        .hand_over();
+    let shop_at = |key: SessionKey, from: IpAddr| {
+        let world = f.world.clone();
+        async move {
+            let found = world
+                .session_character_at(&key, from, SessionDoor::WebShop)
+                .await
+                .unwrap();
+            let account = world
+                .session_account_at(&key, from, SessionDoor::WebShop)
+                .await;
+            (found.map(|c| c.character), account.is_ok())
+        }
+    };
+    // Vacuum guard: at home the shop answers, the address written as IPv6 too.
+    let mapped = IpAddr::V6(HOME_V4.to_ipv6_mapped());
+    for from in [HOME, mapped] {
+        assert_eq!(shop_at(key.clone(), from).await, (Some(character), true));
+    }
+    assert_eq!(shop_at(key.clone(), ELSEWHERE).await, (None, false));
+    // Nothing ended: the game session is live, nobody was dropped, and home works again.
+    assert!(f.world.session_account_from(&key, HOME).await.is_ok());
+    nobody_dropped(&mut d1);
+    assert_eq!(shop_at(key.clone(), HOME).await, (Some(character), true));
+    // A new login from the new address: a new session, bound there (the character still in the game is the
+    // account's, so the new session names it before any selection).
+    let moved = session_from(&f, &account, PLAYER, ELSEWHERE).await;
+    assert_ne!(moved, key);
+    assert_eq!(
+        shop_at(moved.clone(), ELSEWHERE).await,
+        (Some(character), true)
+    );
+    assert_eq!(shop_at(moved, HOME).await, (None, false));
 }
 
 /// A zone transfer's login needs the GM's key too: from elsewhere it is refused, the GM's session ends with
@@ -369,4 +425,23 @@ async fn the_servers_own_machine_is_never_elsewhere() {
         dead_key(&f.world.session_account_from(&from_home, ELSEWHERE).await),
         "vacuum guard: the binding holds"
     );
+}
+
+/// P9-620: World names every GM's session (full or limited) with the authority it began with, and no
+/// player's, so the server can compare them with the stored authority without reading the database at
+/// each GM call.
+#[tokio::test]
+async fn world_names_the_gm_sessions_with_their_authority() {
+    let f = fixture(10);
+    let (boss, _) = f.account_with_character("Boss").await;
+    let (helper, _) = f.account_with_character("Helper").await;
+    let (ali, _) = f.account_with_character("Ali").await;
+    session_from(&f, &boss, FULL_GM, HOME).await;
+    session_from(&f, &helper, LIMITED_GM, HOME).await;
+    session_from(&f, &ali, PLAYER, HOME).await;
+    let mut gms = f.world.gm_sessions().await.unwrap();
+    gms.sort();
+    let mut wanted = vec![(boss.id, FULL_GM), (helper.id, LIMITED_GM)];
+    wanted.sort();
+    assert_eq!(gms, wanted, "vacuum guard: two GMs, the player left out");
 }

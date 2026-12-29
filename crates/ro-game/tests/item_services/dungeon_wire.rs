@@ -76,6 +76,7 @@ fn monster(slot: &str, n: u16, npc: NpcId, source: Option<&str>) -> DungeonMonst
         },
         radius_cm: 100.0,
         is_final_boss: false,
+        is_held: false,
         source: source.map(str::to_owned),
         difficulty: Some(0),
         npc,

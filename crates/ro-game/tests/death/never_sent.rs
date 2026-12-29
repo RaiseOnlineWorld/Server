@@ -2,6 +2,9 @@
 //! kills the viewer, another player kills the monster, the viewer revives in town. The monster's channel
 //! carries none of the player's calls its class copies (K207 (1)), and the viewer is put back with
 //! s2c 0x05 only, never with the engine's corrections, `ClientSetLocation` or s2c 0x02/0x01 (K136).
+//! K398: the records the official sessions never held although a zone entry, hits, a death and a revive
+//! happened there (s2c 0x07, 0x13/0x01, 0x15/0x01 and 0x15/0x03, 0x17, 0x36, 0x34/0x01, the zone reload,
+//! the death notice, the engine messages, the monsters' multicasts, the beacon answers) do not come either.
 //! Every RPC and TCP record the client reads is checked against the generated table
 //! (`common/never_sent.rs`).
 
@@ -61,6 +64,7 @@ use crate::unsent::{Seen, rows};
 // covers: rpc:NPC_C.UpdateExpClinet rpc:NPC_C.UpdateInventoryNativeGiveItem
 // covers: rpc:NPC_C.UpdateInventoryNativeRobItemClinet rpc:NPC_C.ahmedtest
 // covers: rpc:NPC_C.bpf__MultiCast__pf rpc:NPC_C.bpf__runOnOwnerClinet__pf
+// covers: rpc:NPC_C.sendPlayerDeathMatchInitPacket rpc:NPC_C.MulticatCommandModeStop
 // covers: rpc:MMOPlayerController_C.ClientSetLocation
 // covers: rpc:ModularPlayerCharacter_C.ClientAckGoodMove
 // covers: rpc:ModularPlayerCharacter_C.ClientAdjustPosition
@@ -69,16 +73,38 @@ use crate::unsent::{Seen, rows};
 // covers: rpc:ModularPlayerCharacter_C.ClientMoveResponsePacked
 // covers: rpc:ModularPlayerCharacter_C.ClientVeryShortAdjustPosition
 // covers: rpc:ModularPlayerCharacter_C.MulticastResetLocation tcp:0x02:position_set_facing_yaw
+// covers: rpc:ModularPlayerCharacter_C.UpdateInventoryBanka rpc:SocialSystemComponent_C.ClinetGuiInviteUI
+// covers: tcp:0x07:hp_set tcp:0x07:mp_set tcp:0x13:char_state_full_init tcp:0x15:name_message_hp_1
+// covers: tcp:0x15:name_message_mp tcp:0x36:game_loading_screen tcp:0x17:client_mode_flag_toggle
+// covers: tcp:0x34:item_durability_update_actor rpc:MMOPlayerController_C.ClinetTravelZone
+// covers: rpc:MMOPlayerController_C.ClientMessage rpc:MMOPlayerController_C.ClientTeamMessage
+// covers: rpc:ModularPlayerCharacter_C.ClinetDeatNotice
+// covers: rpc:ChatAreaMaradon_C.ReloadZoneClinet rpc:ChatArea_Base_C.ReloadZoneClinet
+// covers: rpc:NPC_C.MulticastAgreeReSpawmEmit rpc:NPC_C.MulticastAgreeReSpawmNiagara
+// covers: rpc:NPC_C.Multi_PlayMontage rpc:NPC_C.Multi_PlaySound
+// covers: rpc:MMOOnlineBeaconClientServer.ClientGetUserInfo
+// covers: rpc:MMOOnlineBeaconClientServer.ClientGetUserInfoFailed
+// covers: rpc:ModularPlayerCharacter_C.NationChangeTest rpc:ModularPlayerCharacter_C.RaceTest
+// covers: rpc:ModularPlayerCharacter_C.LootNotificationMultiCast
+// covers: rpc:ModularPlayerCharacter_C.MultiCastWeponDisable
+// covers: rpc:ModularPlayerCharacter_C.Multi_PlayMontage rpc:ModularPlayerCharacter_C.Multi_PlaySound
 #[tokio::test]
 async fn a_fight_a_death_and_a_revive_send_no_never_sent_record() {
     // The groups this test proves, read from the generated table (vacuum guard: the rows of each
     // decision that `docs/phase-8/refusals.md` lists).
     let copies = rows("K207", "rpc:NPC_C.");
-    assert_eq!(copies.len(), 86, "{copies:?}");
+    assert_eq!(copies.len(), 88, "{copies:?}");
     let mut put_back = rows("K136", "rpc:ModularPlayerCharacter_C.");
     put_back.extend(rows("K136", "rpc:MMOPlayerController_C."));
     put_back.extend(rows("K136", "tcp:0x02:"));
     assert_eq!(put_back.len(), 9, "{put_back:?}");
+    // K398: the records never seen in the official sessions although their triggers happened (a zone
+    // entry, hits, a death, a revive in town), and the two test multicasts.
+    let unseen = rows("K398", "");
+    assert_eq!(unseen.len(), 23, "{unseen:?}");
+    // K401 (4): four more of them on the player's pawn.
+    let more = rows("K401", "rpc:ModularPlayerCharacter_C.");
+    assert_eq!(more.len(), 4, "{more:?}");
 
     let (mut h, npc, _jobs) = harness(content(1500)).await;
     let viewer = h.viewer;
@@ -125,5 +151,8 @@ async fn a_fight_a_death_and_a_revive_send_no_never_sent_record() {
     assert!(!transforms(&tcp).is_empty(), "the revive's s2c 0x05");
     assert!(seen.bunches_of(&udp::NPC_C) > 0, "{:?}", seen.bunches);
     let checked = seen.assert_none_never_sent();
-    assert!(checked >= copies.len() + put_back.len(), "{checked}");
+    assert!(
+        checked >= copies.len() + put_back.len() + unseen.len() + more.len(),
+        "{checked}"
+    );
 }

@@ -79,7 +79,12 @@ impl Verdict {
 
 /// Every quest, in id order; `waiting` is the build's list of quests that wait.
 pub fn all(content: &Content, waiting: &'static Waiting) -> Vec<Verdict> {
-    let (open, sources) = (Open::of(content), Sources::of(content));
+    all_in(content, waiting, &Open::of(content))
+}
+
+/// Every quest, in id order, judged in the open zones as `open` holds them (with the groups of running events).
+pub fn all_in(content: &Content, waiting: &'static Waiting, open: &Open) -> Vec<Verdict> {
+    let sources = Sources::of_open(content, open);
     let report = content.quest_report();
     let notices: BTreeMap<QuestId, &[QuestNotice]> = report
         .findings()
@@ -94,7 +99,7 @@ pub fn all(content: &Content, waiting: &'static Waiting) -> Vec<Verdict> {
             key: quest.key.to_string(),
             is_offered: content.quests.is_offered(quest.id),
             off: off(content, quest, notices_of(quest)),
-            obstacles: obstacles(content, &open, &sources, quest, notices_of(quest)),
+            obstacles: obstacles(content, open, &sources, quest, notices_of(quest)),
             waits: waiting
                 .iter()
                 .find(|(key, _)| *key == quest.key.as_str())

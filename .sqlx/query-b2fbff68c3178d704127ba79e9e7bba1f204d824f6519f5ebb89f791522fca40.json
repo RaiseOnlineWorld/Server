@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n               SELECT 1 FROM game.clan\n               WHERE disbanded_at IS NULL AND ($2::int4 IS NULL OR clan_id <> $2)\n                 AND (lower(name COLLATE \"C\") = lower($1::text COLLATE \"C\")\n                      OR lower(pending_name COLLATE \"C\") = lower($1::text COLLATE \"C\"))\n           ) AS \"taken!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "taken!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b2fbff68c3178d704127ba79e9e7bba1f204d824f6519f5ebb89f791522fca40"
+}

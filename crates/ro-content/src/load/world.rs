@@ -127,13 +127,17 @@ pub(super) async fn read_zones(conn: &mut PgConnection) -> Result<ZoneTable, Con
     let rows = sqlx::query!(
         "SELECT level_path, actor_name, location_x, location_y, location_z, rotation_pitch, \
          rotation_yaw, rotation_roll, town_nation, random_radius, nation, minimum_level, \
-         maximum_level, level_number, gate_name, player_level_cap \
+         maximum_level, level_number, gate_name, player_level_cap, is_zone_owner_area \
          FROM content.map_start_point ORDER BY level_path, actor_name"
     )
     .fetch_all(&mut *conn)
     .await?;
     let mut start_points = Vec::with_capacity(rows.len());
+    let mut owner_areas = Vec::new();
     for r in rows {
+        if r.is_zone_owner_area {
+            owner_areas.push((r.level_path.clone(), r.actor_name.clone()));
+        }
         start_points.push(StartPoint {
             level_path: r.level_path,
             actor_name: r.actor_name,
@@ -151,7 +155,7 @@ pub(super) async fn read_zones(conn: &mut PgConnection) -> Result<ZoneTable, Con
             player_level_cap: r.player_level_cap,
         });
     }
-    Ok(ZoneTable::new(definitions, levels, start_points))
+    Ok(ZoneTable::new(definitions, levels, start_points).with_zone_owner_areas(owner_areas))
 }
 
 /// `content.map_gate` with its destination names (`content.map_gate_destination`) and the
@@ -223,7 +227,7 @@ async fn read_floor_gates(conn: &mut PgConnection) -> Result<Vec<FloorGateActor>
     const GATE: &str = "map_floor_gate";
     let rows = sqlx::query!(
         "SELECT level_path, actor_name, gate_guid, location_x, location_y, location_z, nation, \
-         click_distance FROM content.map_floor_gate ORDER BY level_path, actor_name"
+         click_distance, is_floor_level FROM content.map_floor_gate ORDER BY level_path, actor_name"
     )
     .fetch_all(&mut *conn)
     .await?;
@@ -236,6 +240,7 @@ async fn read_floor_gates(conn: &mut PgConnection) -> Result<Vec<FloorGateActor>
             position_cm: vector(r.location_x, r.location_y, r.location_z),
             nation: enum_value(GATE, "nation", r.nation)?,
             click_distance_cm: r.click_distance,
+            is_floor_level: r.is_floor_level,
             targets: Vec::new(),
         });
     }

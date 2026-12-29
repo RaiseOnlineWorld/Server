@@ -105,8 +105,10 @@ def next_number(root):
     return last + 1
 
 
-def plan(root, chances=None, exp_gold=None, monsters=None):
-    """What a run would write: {"files": {path: text}, "changes": …} or None when nothing changes."""
+def plan(root, chances=None, exp_gold=None, monsters=None, calibrated=None):
+    """What a run would write: {"files": {path: text}, "changes": …} or None when nothing changes.
+
+    `calibrated` (K400): the values of tools/monster-calibration in place of the file's, for the run that writes it."""
     root = Path(root)
     slots = base.drop_slots(root)
     ruled = set()
@@ -143,7 +145,9 @@ def plan(root, chances=None, exp_gold=None, monsters=None):
     measured_values = values.merged(old_measured, new)
     written = {(r["npc_id"], r["column_name"]): r for r in tracked(root, "monster-values.csv") if r["status"] in ("observed", "guessed")}
     estimates = rules.read_estimates(root / FOLDER / rules.ESTIMATES)  # K355: no file, no estimate
-    value_rows = rules.fill(values.final_values(measured_values, stats, written), stats, ruled, estimates)
+    if calibrated is None:
+        calibrated = rules.read_calibrated(root / FOLDER / rules.CALIBRATED)  # K400: no file, no calibration
+    value_rows = rules.fill(values.final_values(measured_values, stats, written), stats, ruled, estimates, calibrated)
     decided_path = root / FOLDER / "decided-values.csv"
     if decided_path.is_file():  # no file: no decided value
         decided_rows = read(decided_path, ("npc_id", "column_name", "value", "status", "source"))

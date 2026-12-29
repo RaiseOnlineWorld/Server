@@ -1,0 +1,34 @@
+# COMMENT ON TABLE content.npc_turn_wait: server: new; the measured wait of a monster's scripted turn, in place of the wait columns of content.npc_agree_mode
+target = "content.npc_turn_wait"
+kind = "server_owned"
+status = "guessed"
+basis = "K407 (4): the Snowman's two turns measured on the official server (recording of 2026-12-25); every row waits its median until a boss recording"
+origin = "none (server: new; docs/data/tables/npc_turn_wait.md)"
+
+[[column]]
+target = "row_name"
+ty = "text"
+note = "content.npc_agree_mode.row_name"
+
+[[column]]
+target = "magic_id"
+ty = "integer"
+note = "content.npc_agree_mode.magic_id: every turn of the row that casts this skill"
+
+[[column]]
+target = "minimum_wait_milliseconds"
+ty = "integer"
+unit = "ms"
+
+[[column]]
+target = "maximum_wait_milliseconds"
+ty = "integer"
+unit = "ms"
+
+[[column]]
+target = "row_status"
+ty = "text"
+
+[[column]]
+target = "row_basis"
+ty = "text"

@@ -8,11 +8,10 @@ use std::num::NonZeroI64;
 
 use jiff::civil::date;
 use ro_db::{
-    AwakeChange, CharacterProgress, CharacterSnapshot, EventKey, EventPayment, EventRewardRepo,
-    FinishRoom, GoldChange, ItemOpRecord, ItemRepo, ItemRepoError, ItemTxnRecord, Paid,
-    PendingReward, PendingRewardRepo, PgItemRepo, PgPendingRewardRepo, Place, PointDelta,
-    PointPeriod, RewardBasis, RewardContent, RewardItem, RewardLineRow, RewardSource, RewardWrite,
-    RoomFinish,
+    AwakeChange, CharacterProgress, CharacterSnapshot, EventPayment, EventRewardRepo, FinishRoom,
+    GoldChange, ItemRepo, ItemRepoError, ItemTxnRecord, Paid, PendingReward, PendingRewardRepo,
+    PgItemRepo, PgPendingRewardRepo, PointDelta, PointPeriod, RewardBasis, RewardContent,
+    RewardItem, RewardLineRow, RewardSource, RewardWrite, RoomFinish,
 };
 
 use super::*;
@@ -358,79 +357,6 @@ async fn an_open_room_pays_nobody_as_late() {
 }
 
 #[tokio::test]
-async fn rider_and_batch_on_one_key_pay_once() {
-    let w = world().await;
-    let run = w.occurrence(BLOOD_VALLEY, None).await;
-    let key = EventKey::Occurrence(run);
-    let claim = |who| {
-        let write = RewardWrite::Claim {
-            key,
-            basis: RewardBasis::default(),
-            waiting: vec![RewardLineRow {
-                number: 2,
-                content: RewardContent::Experience(70),
-            }],
-        };
-        txn(who, GOLD, write)
-    };
-    let gold = [RewardContent::Gold(GOLD)];
-    // The player first, then the server.
-    let first = w.character("First", 0).await;
-    assert!(!w.is_conflict(&claim(first)).await);
-    let paid = w
-        .rewards()
-        .pay(run, &[payment(first, &gold)], at(100))
-        .await
-        .unwrap();
-    assert_eq!(paid, []);
-    assert_eq!(w.gold(first).await, GOLD);
-    assert_eq!(w.contents(first).await, [RewardContent::Experience(70)]);
-    // The server first, then the player.
-    let second = w.character("Second", 0).await;
-    let paid = w
-        .rewards()
-        .pay(run, &[payment(second, &gold)], at(100))
-        .await
-        .unwrap();
-    assert_eq!(paid, [second]);
-    assert!(w.is_conflict(&claim(second)).await);
-    assert_eq!(w.gold(second).await, 0, "the refused claim gave no gold");
-    assert_eq!(w.contents(second).await, gold);
-    for who in [first, second] {
-        assert_eq!(w.claims(who).await, 1);
-    }
-}
-
-#[tokio::test]
-async fn refused_commit_leaves_no_claim() {
-    let w = world().await;
-    let run = w.occurrence(BLOOD_VALLEY, None).await;
-    let hero = w.character("Hero", 0).await;
-    let claim = RewardWrite::Claim {
-        key: EventKey::Occurrence(run),
-        basis: RewardBasis::default(),
-        waiting: lines(&[RewardContent::Loyalty(5)]),
-    };
-    // The items come after the claim: a stack that is not there refuses the whole transaction.
-    let broken = ItemTxnRecord {
-        ops: vec![ItemOpRecord::Decrement {
-            at: Place {
-                container: 2,
-                slot_number: 0,
-            },
-            serial: 1,
-            by: 1,
-        }],
-        ..txn(hero, GOLD, claim.clone())
-    };
-    assert!(w.is_conflict(&broken).await);
-    assert_eq!((w.claims(hero).await, w.gold(hero).await), (0, 0));
-    assert_eq!(w.contents(hero).await, []);
-    assert!(!w.is_conflict(&txn(hero, 0, claim)).await);
-    assert_eq!(w.claims(hero).await, 1);
-}
-
-#[tokio::test]
 async fn pending_reward_is_delivered_once_and_to_its_owner() {
     let w = world().await;
     let run = w.occurrence(BLOOD_VALLEY, None).await;
@@ -568,6 +494,7 @@ pub(crate) fn save(
         rotation_yaw: 0.0,
         level: row.level,
         experience,
+        writes_level_and_experience: true,
         health: row.health,
         mana: row.mana,
         appearance: row.appearance.clone(),
@@ -700,26 +627,15 @@ async fn an_awakening_settles_the_experience_it_writes() {
     assert_eq!(w.contents(hero).await, []);
 }
 
-/// Every way to pay one key, all at the same time, on connections of their own.
+/// The server's own write of one key, several times at once, on connections of their own (the online
+/// player's claim path was removed, P9-485: every event reward is the server's write).
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn two_sessions_claim_once() {
     let w = world_in(TestDb::pooled().await).await;
     let run = w.occurrence(BLOOD_VALLEY, None).await;
     let hero = w.character("Hero", 0).await;
-    let mut riders = Vec::new();
     let mut batches = Vec::new();
-    for _ in 0..4 {
-        let items = w.items();
-        let record = txn(
-            hero,
-            GOLD,
-            RewardWrite::Claim {
-                key: EventKey::Occurrence(run),
-                basis: RewardBasis::default(),
-                waiting: Vec::new(),
-            },
-        );
-        riders.push(tokio::spawn(async move { items.apply_txn(&record).await }));
+    for _ in 0..8 {
         let rewards = w.rewards();
         let gold = payment(hero, &[RewardContent::Gold(GOLD)]);
         batches.push(tokio::spawn(async move {
@@ -727,13 +643,6 @@ async fn two_sessions_claim_once() {
         }));
     }
     let mut paid: i64 = 0;
-    for rider in riders {
-        match rider.await.unwrap() {
-            Ok(()) => paid += 1,
-            Err(ItemRepoError::Conflict(_)) => {}
-            Err(other) => panic!("unexpected error: {other:?}"),
-        }
-    }
     for batch in batches {
         paid += i64::try_from(batch.await.unwrap().unwrap().len()).unwrap();
     }

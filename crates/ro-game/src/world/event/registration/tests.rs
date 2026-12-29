@@ -59,6 +59,7 @@ fn applicant(id: i64, class: CharacterClass) -> Applicant {
         premiums: vec![u8::from(EPremiumType::BattlePremium)],
         is_barred: false,
         occupied: None,
+        has_mount: false,
     }
 }
 
@@ -200,4 +201,28 @@ fn a_role_is_a_wish_of_its_class() {
     assert_eq!(fitting(ESquadPlayerRole::Attacker), [Warrior, Rogue]);
     assert_eq!(fitting(ESquadPlayerRole::Mage), [Mage]);
     assert_eq!(fitting(ESquadPlayerRole::SquadPlayerRoleMax).len(), 0);
+}
+
+/// K390 (3), official guide F 16917: the mount race wants a mount of the rider's own (the event gives none); the
+/// other events do not.
+#[test]
+fn the_mount_race_wants_a_mount() {
+    let race = EventDefinition {
+        module: EventModuleKind::MountRace,
+        ..event()
+    };
+    let rider = applicant(1, CharacterClass::Warrior);
+    assert_eq!(
+        check_registration(&race, None, true, std::slice::from_ref(&rider)),
+        Err(RegistrationRefusal::Member {
+            character: CharacterId(1),
+            why: MemberRefusal::NoMount
+        })
+    );
+    let mounted = Applicant {
+        has_mount: true,
+        ..rider.clone()
+    };
+    assert_eq!(check_registration(&race, None, true, &[mounted]), Ok(()));
+    assert_eq!(check(&[rider]), Ok(()), "a team war asks for no mount");
 }

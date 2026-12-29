@@ -526,8 +526,9 @@ mod tests {
         assert_eq!(id.to_string().len(), 6);
         assert_eq!(login["nation"], 0);
         assert_eq!(request["ticket"], "");
-        // Secrets: fixed form, unrelated to the original (8 characters, equal to nothing).
-        assert_eq!(request["password"], "password0002");
+        // Secrets: fixed form, unrelated to the original (8 characters, equal to nothing). Each opaque
+        // kind is numbered on its own (G-Q-34): the one password is the first, after the pre-login secret.
+        assert_eq!(request["password"], "password0001");
         let pre_request: Value = serde_json::from_str(rows[0]["body"].as_str().unwrap()).unwrap();
         assert_eq!(pre_request["secret"], format!("{:032x}", 1));
         let pre: Value = serde_json::from_str(rows[1]["body"].as_str().unwrap()).unwrap();

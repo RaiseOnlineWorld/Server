@@ -37,7 +37,7 @@ mod runes;
 #[path = "phase3_items_real/upgrade.rs"]
 mod upgrade;
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-23";
 
 /// The tables the three loaders read plus the display lists the copy needs.
 const MAPPINGS: [&str; 18] = [
@@ -117,6 +117,9 @@ const PROFESSION_MAPPINGS: [&str; 22] = [
     "map_gathering_point",
 ];
 
+/// The items of the first places of a ranking (P9-480), imported with [`MAPPINGS`].
+const RANK_MAPPINGS: [&str; 1] = ["rank_reward"];
+
 /// More display lists, imported with [`MAPPINGS`].
 const EXCHANGE_MAPPINGS: [&str; 2] = ["exchange_reward_info", "exchange_pool_item"];
 
@@ -135,6 +138,7 @@ fn mappings() -> tempfile::TempDir {
         .chain(SERVICE_MAPPINGS.iter())
         .chain(UPGRADE_MAPPINGS.iter())
         .chain(PROFESSION_MAPPINGS.iter())
+        .chain(RANK_MAPPINGS.iter())
     {
         let file = format!("{name}.toml");
         fs::copy(
@@ -207,8 +211,9 @@ async fn real_shop_lists_pass_the_sell_back_invariant() {
         );
     }
     // Item rows and bases of the snapshot.
-    assert_eq!(c.counts().items, 27_682);
-    assert_eq!(c.counts().item_bases, 2_832);
+    // build 2026-12-23: the 27,711 rows of its ITEMEXT dumps (29 more than 12-04) and 2,834 of ITEMBASE (2 more)
+    assert_eq!(c.counts().items, 27_711);
+    assert_eq!(c.counts().item_bases, 2_834);
     // Item.md 4 examples.
     assert!(c.items.is_reachable(ItemId(110_010_041)));
     assert!(c.items.is_reachable(ItemId(389_020_000)));
@@ -285,17 +290,9 @@ async fn the_decided_premium_values_survive_another_import() {
 #[tokio::test]
 async fn the_real_content_has_no_useless_row_and_is_counted() {
     let (_db, c) = content().await;
-    // The one gap is of this snapshot, not of the served build: content/0292 (G-P8-71) puts product 548
-    // "Watcher" on sale with item 508220001, which build 2026-12-04 does not have (no row of its
-    // dump_ram_ITEMEXT_*.jsonl); builds 2026-12-17 and 2026-12-23 (K360) have it in dump_ram_ITEMEXT_22.
-    assert_eq!(
-        c.gaps(),
-        [ro_content::ContentGap {
-            table: "cash_shop_product",
-            problem: "on sale, but it gives nothing, or an item or a premium the content does not have",
-            rows: vec!["548".to_owned()],
-        }]
-    );
+    // No gap: the served build 2026-12-23 has item 508220001 of the Watcher (content/0292, G-P8-71; P9-460
+    // moved this test off build 2026-12-04, which lacked it).
+    assert_eq!(c.gaps(), [] as [ro_content::ContentGap; 0]);
     let n = c.counts();
     assert_eq!(
         (n.upgrade_rates, n.upgrade_costs, n.rewindable_recipes),
@@ -307,7 +304,8 @@ async fn the_real_content_has_no_useless_row_and_is_counted() {
     // crafting_recipe_list.md: 522 + 459 + 522 + 442 + 458 and 903 distinct non-career recipes.
     assert_eq!(n.crafting_list_rows, 3_306);
     assert!(n.fishing_areas > 0);
-    assert_eq!(n.gathering_nodes, 3_387);
+    // the placed nodes of build 2026-12-23 (12-04: 3,387)
+    assert_eq!(n.gathering_nodes, 4_519);
 }
 
 /// Phase 5 Task 3: the bonuses of the real rune stones.
@@ -368,8 +366,9 @@ async fn the_placed_merchants_of_every_level_open_the_list_of_their_trade() {
             merchants += 1;
         }
     }
-    // vacuum guard: the placed merchants of the level export (map_replicated_actor.md)
-    assert_eq!(merchants, 174);
+    // vacuum guard: the placed merchants of the level export of build 2026-12-23 (map_replicated_actor.md;
+    // 12-04: 174)
+    assert_eq!(merchants, 176);
 }
 
 /// Phase 4 Task 11b: the upgrade tables and the result item of every upgrade.
@@ -379,13 +378,17 @@ async fn every_upgrade_of_the_real_items_gives_the_documented_item() {
     upgrade::check(&c);
 }
 
-/// The slots of `data/official-values/drop-chances.csv` with a chance above 0 (K238).
+/// The chance file the copy reads for the lists of build 2026-12-23 (`tools/ro-import/src/drops/official.rs`: 17.0.1
+/// numbers its slots as 17.0.0 does): the measured, decided and placeholder chances and, since content 9010, the K400
+/// calibration's fits (content 9011 and 9012 regenerated it).
+const CHANCE_FILE: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../data/official-values/build-2026-12-17/drop-chances.csv"
+);
+
+/// The slots of [`CHANCE_FILE`] with a chance above 0 (K238, K400).
 fn official_chances() -> std::collections::BTreeMap<(i32, i32), u16> {
-    let file = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../data/official-values/drop-chances.csv"
-    );
-    let chances: std::collections::BTreeMap<(i32, i32), u16> = std::fs::read_to_string(file)
+    let chances: std::collections::BTreeMap<(i32, i32), u16> = std::fs::read_to_string(CHANCE_FILE)
         .unwrap()
         .lines()
         .skip(1)
@@ -398,26 +401,59 @@ fn official_chances() -> std::collections::BTreeMap<(i32, i32), u16> {
         })
         .filter(|(_, chance)| *chance > 0)
         .collect();
-    // vacuum guard
-    assert!(chances.len() > 100, "{}", chances.len());
+    // vacuum guard: the K400 fits alone are more than 2,900 (2,938 slots)
+    assert!(chances.len() > 3_000, "{}", chances.len());
     chances
+}
+
+/// The chances of [`official_chances`] by monster and reward (item or group).
+fn official_rewards() -> Vec<(i32, i32, u16)> {
+    let mut rewards: Vec<(i32, i32, u16)> = std::fs::read_to_string(CHANCE_FILE)
+        .unwrap()
+        .lines()
+        .skip(1)
+        .map(|line| {
+            let cells: Vec<&str> = line.split(',').collect();
+            let npc: i32 = cells[0].parse().unwrap();
+            let reward: i32 = if cells[2].is_empty() {
+                cells[3]
+            } else {
+                cells[2]
+            }
+            .parse()
+            .unwrap();
+            (npc, reward, cells[4].parse().unwrap())
+        })
+        .filter(|(_, _, chance)| *chance > 0)
+        .collect();
+    rewards.sort_unstable();
+    rewards
 }
 
 #[tokio::test]
 async fn drop_coverage_counts_monsters_without_chances() {
-    // monster_drop_slot.md 2d/2e: right after the first copy a slot of the 754 monsters holds the chance
-    // our recordings and decisions give it, every other one 0, which loads as "never" (K238); every
-    // other number of the copy is asserted in `tools/ro-import/tests/drop_copy.rs`.
+    // monster_drop_slot.md 2d/2e: right after the first copy a slot of the 753 monsters (build 2026-12-23) holds the
+    // chance of the chance file of its lists' build (K238; since K400, content 9010 and 9011, the calibration's fit
+    // for every slot nobody measured or decided), every other one 0, which loads as "never"; every other number of
+    // the copy is asserted in `tools/ro-import/tests/drop_copy.rs`.
     let (db, c) = content().await;
     let report = c.drops.coverage();
-    assert_eq!(report.monsters_with_table, 754);
+    // the 753 monsters with a list in build 2026-12-23 (90025 and 90026 lost theirs, 70037 has one)
+    assert_eq!(report.monsters_with_table, 753);
     let official = official_chances();
     assert_eq!(
         (report.slots, report.slots_without_chance),
-        (3_706, 3_706 - official.len())
+        // the 3,187 rows of RATE_INFO_MONSTER in build 2026-12-23 (12-04: 3,706), one slot each
+        (3_187, 3_187 - official.len())
     );
+    // K400: 10 slots are left without a chance (3,187 - 3,177): the two the file holds at 0 (52002 slot 3, 62002
+    // slot 3) and those it names none of (a group without members, a slot that names something else in the lists
+    // of 2026-12-17; data/official-values/calibration/last-run.md). Before K400: 2,953.
+    assert_eq!(report.slots_without_chance, 10);
     let dropping: std::collections::BTreeSet<i32> = official.keys().map(|(npc, _)| *npc).collect();
-    assert_eq!(report.monsters_without_chance, 754 - dropping.len());
+    assert_eq!(report.monsters_without_chance, 753 - dropping.len());
+    // K400: every listed monster can drop something (before it 173 of the 753 could)
+    assert_eq!(report.monsters_without_chance, 0);
     assert_eq!(report.slots_above_scale, 0);
     let monsters: Vec<i32> =
         sqlx::query_scalar("SELECT npc_id FROM content.monster_drop_table ORDER BY npc_id")
@@ -425,18 +461,28 @@ async fn drop_coverage_counts_monsters_without_chances() {
             .await
             .unwrap();
     let mut slots = 0;
+    let mut rated = Vec::new();
     for npc in &monsters {
         let table = c.drops.table_for(NpcId(*npc)).unwrap();
-        for (slot, number) in table.slots.iter().zip(1_i32..) {
-            let chance = official.get(&(*npc, number)).copied();
-            assert_eq!(slot.rate, chance.map(DropRate), "npc {npc} slot {number}");
+        for slot in &table.slots {
+            if let Some(DropRate(chance)) = slot.rate {
+                let reward = match slot.reward {
+                    DropReward::Group(group) => group.0,
+                    DropReward::Item(item) => item.0,
+                };
+                rated.push((*npc, reward, chance));
+            }
             slots += 1;
         }
     }
+    // every rated slot holds a chance of the file on its reward, and no other slot is rated
+    rated.sort_unstable();
+    assert_eq!(rated, official_rewards());
     // vacuum guard
-    assert_eq!(slots, 3_706);
-    assert_eq!(c.drops.group_count(), 191);
-    assert_eq!(c.drops.member_count(), 2_949);
+    assert_eq!(slots, 3_187);
+    // 185 pools of build 2026-12-23 and the three it lacks (12-04: 188 + 3), 2,937 members (2,949)
+    assert_eq!(c.drops.group_count(), 188);
+    assert_eq!(c.drops.member_count(), 2_937);
     // The three pools the client table lacks exist as empty groups.
     for pool in [11_008, 11_011, 55_006] {
         assert_eq!(
@@ -508,7 +554,7 @@ async fn drop_coverage_counts_monsters_without_chances() {
         "vacuum guard: every chest of the build"
     );
     assert!(
-        c.counts().chest_lots == 1_695 && c.counts().drop_slots == 3_706,
+        c.counts().chest_lots == 1_695 && c.counts().drop_slots == 3_187,
         "counts mirror the tables"
     );
 }
@@ -582,9 +628,9 @@ async fn real_drop_tables_fit_the_generator_bounds() {
             .fetch_all(db.pool())
             .await
             .unwrap();
-    // vacuum guard: 754 drop tables, each numbered as its monster
-    assert_eq!(monsters.len(), 754);
-    assert_eq!(c.drops.monster_count(), 754);
+    // vacuum guard: 753 drop tables (build 2026-12-23), each numbered as its monster
+    assert_eq!(monsters.len(), 753);
+    assert_eq!(c.drops.monster_count(), 753);
     let mut slots = 0;
     let mut most_slots = 0;
     let mut highest_group = 0;
@@ -604,9 +650,10 @@ async fn real_drop_tables_fit_the_generator_bounds() {
             }
         }
     }
-    assert_eq!(slots, 3_706);
-    // monster_drop_slot.md section 3: 1..10 slots, groups up to 98,001, items from 110,020,048
-    assert_eq!(most_slots, 10);
+    assert_eq!(slots, 3_187);
+    // monster_drop_slot.md section 3: 1..9 slots in build 2026-12-23 (93301, 60006, 60018 and 97046 lost one row
+    // each; 1..10 in 12-04), groups up to 98,001, items from 110,020,048
+    assert_eq!(most_slots, 9);
     assert!(most_slots <= DROP_SLOTS);
     assert_eq!(highest_group, 98_001);
     assert!(highest_group <= GROUP_ID_MAXIMUM);
@@ -642,20 +689,21 @@ async fn real_drop_tables_fit_the_generator_bounds() {
             filled_groups += 1;
         }
     }
-    // vacuum guard: the 188 groups with members
-    assert_eq!(filled_groups, 188);
-    assert_eq!(members, 2_949);
+    // vacuum guard: the 185 groups with members of build 2026-12-23 (RATE_INFO_MONSTER_POOL: 185 pools, 2,937 rows;
+    // 12-04: 188, 2,949); the largest pool and the largest amount stay 160 and 50
+    assert_eq!(filled_groups, 185);
+    assert_eq!(members, 2_937);
     assert_eq!(largest_amount, 50);
     assert!(i32::try_from(largest_amount).unwrap() <= MEMBER_AMOUNT_MAXIMUM);
     // the largest pool holds 160 members: no group is longer than 251
     assert_eq!(longest_group, 160);
-    // The group report: the placeholder weights fill every cell of the 188 groups with members, so a
+    // The group report: the placeholder weights fill every cell of the 185 groups with members, so a
     // slot that fires always gives a member; only the 3 empty groups leave cells empty; no member is
     // cut.
     assert_eq!(
         report.summary(),
         GroupReportSummary {
-            groups: 191,
+            groups: 188,
             groups_with_empty_cells: 3,
             groups_beyond_member_limit: 0,
             members_beyond_member_limit: 0,
@@ -677,7 +725,8 @@ async fn the_gear_tables_hold_the_official_priests_rows() {
     let counts = c.counts();
     assert_eq!(
         (counts.set_bonuses, counts.extra_set_bonuses),
-        (5995, 1976),
+        // SET_ITEM of build 2026-12-23: 50 rows more than 12-04
+        (6045, 1976),
         "item_set.md, item_set_extra.md"
     );
     assert_eq!((counts.rune_scores, counts.titles), (273, 21));
@@ -890,4 +939,25 @@ async fn legend_bonus_matches_the_official_table() {
     assert!(kings.iter().all(|title| title.bonuses.is_empty()
         && title.required_class.is_none()
         && title.required_gender.is_none()));
+}
+
+/// P9-480: the ten rows of the client's `RANK_REWARDS` (zone 6000, places 1 to 10) are all payable; none
+/// carries a class, a rune or a chance the server cannot read.
+#[tokio::test]
+async fn the_client_rank_rewards_are_all_paid() {
+    let (_db, c) = content().await;
+    assert_eq!(c.rank_rewards.len(), 10, "rank_reward.md: 10 rows");
+    assert!(
+        c.rank_rewards.unpaid().is_empty(),
+        "{:?}",
+        c.rank_rewards.unpaid()
+    );
+    let zone = ro_util::ZoneId(6000);
+    for place in 1..=10 {
+        let paid = [ro_content::Nation::Karus, ro_content::Nation::Elmorad]
+            .into_iter()
+            .map(|nation| c.rank_rewards.for_place(zone, nation, place).count())
+            .sum::<usize>();
+        assert!(paid >= 1, "place {place} of zone 6000 gets an item");
+    }
 }

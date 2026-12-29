@@ -427,6 +427,8 @@ fn punish_teleport(h: &mut Harness, is_punished: bool) {
     let player = h.instance.player_mut(h.viewer).unwrap();
     let rows: Vec<PunishmentRow> = is_punished
         .then_some(PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
             id: 1,
             owner: PunishmentOwner::Character(player.character),
             kind: i16::from(u8::from(Kind::TeleportPunishment)),

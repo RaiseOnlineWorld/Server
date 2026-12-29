@@ -10,7 +10,7 @@ use serde_json::{Map, Value};
 
 use super::dropped::{BOSS_POINT_DROPS, Drop, ROOT_DROPS, actor_drops};
 use super::parameters::parameters;
-use super::props::Props;
+use super::props::{Props, object_name};
 use super::rooms::{EventRoom, is_room_class, read_room};
 pub use super::slots::{SlotEntry, SlotSettings};
 use super::slots::{slot_entry, slot_list, slot_settings};
@@ -44,10 +44,18 @@ pub enum SpawnerClass {
     Wave,
     EventRoomActor,
     Tower,
+    /// K390 (3), RE G5E-Q1: the castle war's crystal (the Hearth of the Castle), an attackable placed pawn.
+    CastleWarCrystal,
+    /// A door of the castle, an attackable placed pawn.
+    CastleWarDoor,
+    /// The Sevenfold monument, an attackable placed pawn.
+    SevenfoldMonument,
+    /// A Five Clan crystal of Titan's Arena (export v10), placed hidden in front of a base.
+    FiveClanCrystal,
 }
 
 impl SpawnerClass {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 14] = [
         Self::FieldSlot,
         Self::DeadFieldSlot,
         Self::Boss,
@@ -58,6 +66,10 @@ impl SpawnerClass {
         Self::Wave,
         Self::EventRoomActor,
         Self::Tower,
+        Self::CastleWarCrystal,
+        Self::CastleWarDoor,
+        Self::SevenfoldMonument,
+        Self::FiveClanCrystal,
     ];
 
     /// The Rise Blueprint class, verbatim.
@@ -73,6 +85,10 @@ impl SpawnerClass {
             Self::Wave => "EgyptionEventSpawner_C",
             Self::EventRoomActor => "EvennRoomActorSpawner_C",
             Self::Tower => "AICharacter_ChildKule_C",
+            Self::CastleWarCrystal => "BP_CastleDefenseWarCrystal_C",
+            Self::CastleWarDoor => "BP_CastleDefenseWarInteractableDoor_C",
+            Self::SevenfoldMonument => "BP_SevenfoldMonument_C",
+            Self::FiveClanCrystal => "ATeam_Kristal_C",
         }
     }
 
@@ -127,6 +143,13 @@ pub enum Spawns {
     },
     /// A placed tower: `SSid`.
     Tower { npc_id: i32 },
+    /// A placed pawn of a world event (K390 (3)): `SpawnSSid` (equal to `SSid`); its respawn, seconds:
+    /// `ActorRespawnTime`, or the character's `RespawnTime` where that is 0; its corpse time `OnDeathDisappearTime`.
+    Pawn {
+        npc_id: i32,
+        respawn_time_seconds: f32,
+        disappear_time_seconds: f32,
+    },
 }
 
 /// One spawner or placed tower.
@@ -249,6 +272,7 @@ pub fn read_line(
         level_path: level_path.clone(),
         by_index,
     };
+    let bases = crystal_bases(items, &level_path)?;
     let mut spawners = Vec::new();
     let mut unknown_classes = Vec::new();
     let mut rooms = Vec::new();
@@ -283,12 +307,49 @@ pub fn read_line(
             None => {}
         }
     }
+    // K390 (3): a Five Clan crystal belongs to the base that names it (`PlayerTown_C.FiveClanCrystal`).
+    for spawner in &mut spawners {
+        if spawner.class == SpawnerClass::FiveClanCrystal
+            && let Some(base) = bases.get(&spawner.name)
+        {
+            spawner
+                .parameters
+                .insert("base_actor".to_owned(), Value::String(base.clone()));
+        }
+    }
     Ok(Some(LevelSpawners {
         level_path,
         spawners,
         unknown_classes,
         rooms,
     }))
+}
+
+/// The class of the placed bases of Titan's Arena, whose `FiveClanCrystal` names their crystal.
+const BASE_CLASS: &str = "PlayerTown_C";
+
+/// The crystal actor each base of the level names (`PlayerTown_C.FiveClanCrystal`), by crystal name: the crystal
+/// `ATeam_Kristal_C_1` of `ATeam_Kristal_C'L_ClanBoss_5v5:PersistentLevel.ATeam_Kristal_C_1'` belongs to that base.
+fn crystal_bases(items: &[Node], level_path: &str) -> Result<HashMap<String, String>, ImportError> {
+    let mut bases = HashMap::new();
+    for export in items {
+        let head = Props::new(export, "export");
+        if head.text("outerClass")? != LEVEL_CLASS || head.text("class")? != BASE_CLASS {
+            continue;
+        }
+        let base = head.text("name")?;
+        let Some(reference) = export.field("properties")?.get("FiveClanCrystal")? else {
+            continue;
+        };
+        if matches!(reference.scalar(), Ok(Scalar::Null)) {
+            continue;
+        }
+        let at = format!("{level_path}:{base}");
+        let named = object_name(reference, &at)?;
+        let crystal = named.rsplit('.').next().unwrap_or(&named).to_owned();
+        bases.insert(crystal, base);
+    }
+    Ok(bases)
 }
 
 fn read_spawner(
@@ -309,7 +370,12 @@ fn read_spawner(
         &mut dropped_members,
     )?;
     let slot = match class {
-        SpawnerClass::EventRoomActor | SpawnerClass::Tower => None,
+        SpawnerClass::EventRoomActor
+        | SpawnerClass::Tower
+        | SpawnerClass::CastleWarCrystal
+        | SpawnerClass::CastleWarDoor
+        | SpawnerClass::SevenfoldMonument
+        | SpawnerClass::FiveClanCrystal => None,
         _ => Some(slot_settings(&props, class, &name)?),
     };
     let spawns = match class {
@@ -327,6 +393,25 @@ fn read_spawner(
                 )));
             }
             Spawns::Tower { npc_id }
+        }
+        SpawnerClass::CastleWarCrystal
+        | SpawnerClass::CastleWarDoor
+        | SpawnerClass::SevenfoldMonument
+        | SpawnerClass::FiveClanCrystal => {
+            let npc_id = props.i32("SpawnSSid")?;
+            let copy = props.i32("SSid")?;
+            if copy != npc_id {
+                return Err(props.node().error(format!(
+                    "{at}: SSid {copy} differs from SpawnSSid {npc_id}; which one the pawn spawns is unresolved"
+                )));
+            }
+            let own = props.real("ActorRespawnTime")?;
+            let character = props.real("RespawnTime")?;
+            Spawns::Pawn {
+                npc_id,
+                respawn_time_seconds: if own > 0.0 { own } else { character },
+                disappear_time_seconds: props.real("OnDeathDisappearTime")?,
+            }
         }
         SpawnerClass::Wave => Spawns::Slots(
             WAVE_LISTS

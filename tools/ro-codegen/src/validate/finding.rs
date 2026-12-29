@@ -228,7 +228,7 @@ pub enum ValidationError {
     /// The catalog has no records, so nothing was checked.
     EmptyCatalog,
     /// A message record lacks a key of the implementation matrix (K112) or has an invalid one:
-    /// no `phase`, a `phase` outside 1..=9 or no `impl`; a `refusal` or `never_sent` that does not
+    /// no `phase`, a `phase` outside 1..=11 or no `impl`; a `refusal` or `never_sent` that does not
     /// hold (K219 (7)); or the matrix settings are invalid.
     MatrixKey {
         /// Record kind, or `implementation_matrix` for the settings.

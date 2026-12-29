@@ -66,8 +66,10 @@ logins are closed or the writer's last attempt failed, and World refuses every m
 seat, draws a TeleportHash or starts the channel change's cooldown (`world/travel.rs`). The player stays
 and gets the banner `outage::NOTICE_NO_TRAVEL`; a gate is also answered with s2c 0x38 `[Err-11]`, as
 World's other refusals of a gate, a channel change with nothing (no refusal message of it is known). A
-move issued before the outage began still waits at "Teleport Wait". Tests: `ro-game::transfer`
-`outage::*`; `gate` `a_gate_refused_for_a_database_outage_ends_the_wait_and_costs_nothing`;
+move issued before the outage began still waits at "Teleport Wait" until its final save is written, and is
+not undone (K387); when travel closes, its player gets the busy notice `outage::NOTICE_MOVE_WAITS` once
+(guessed). s2c 0x38 keeps reason 11. Tests: `ro-game::transfer` `outage::*` (with
+`a_move_issued_before_the_outage_waits_and_its_player_gets_the_busy_notice`); `gate` `a_gate_refused_for_a_database_outage_ends_the_wait_and_costs_nothing`;
 `channel_change` `a_refusal_for_a_database_outage_ends_the_change`; `ro_server::outage`
 `travel_closes_with_the_logins_or_a_failed_write`.
 

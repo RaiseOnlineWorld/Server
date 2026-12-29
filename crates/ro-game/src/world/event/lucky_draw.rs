@@ -34,6 +34,8 @@ use ro_util::CharacterId;
 
 use crate::fair_draw::{DrawSeed, DrawStream};
 
+pub mod details;
+
 /// How long a payment may take before the director asks the database what became of it.
 pub const HOLD_LIMIT: SignedDuration = SignedDuration::from_secs(10);
 

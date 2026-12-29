@@ -1,6 +1,6 @@
 //! The "add e-mail" form of the security page (K309 (4)): an account made in the game gives an address, a
 //! mail with a single-use link goes to it, and only the confirmed address is stored; an address of another
-//! account is refused (K309 (2)).
+//! account is never stored (K309 (2)) and is not told either: it gets a note instead of the link (K404 (7)).
 
 use super::*;
 use ro_login::panel::email::{CONFIRM_LIFETIME, CONFIRM_MAILS_PER_ACCOUNT};
@@ -90,8 +90,9 @@ async fn an_address_is_added_by_its_mailed_link() {
     assert_eq!(f.gateway.changes().len(), 1);
 }
 
-/// A bad address, a wrong account password, an address of another account and an account that has one
-/// already get no mail.
+/// A bad address, a wrong account password and an account that has one already get no mail. An address of
+/// another account gets the same answer as a free one and a note without a link instead of the confirmation
+/// (K404 (7), P9-617): the page does not tell that the address is taken.
 #[tokio::test]
 async fn the_form_sends_nothing_for_what_it_refuses() {
     let f = fixture().await;
@@ -117,13 +118,17 @@ async fn the_form_sends_nothing_for_what_it_refuses() {
         .push("ali@example.org".to_owned());
     let taken = f.add_email(&ali, NEW_MAIL, PASSWORD).await;
     assert!(
-        taken
-            .body
-            .contains("This e-mail address belongs to another account"),
-        "{}",
+        taken.body.contains("A mail with a link went"),
+        "the same answer as a free address: {}",
         taken.body
     );
-    assert_eq!(f.mails().await.len(), 0);
+    assert!(!taken.body.contains("belongs to another account"));
+    let mails = f.mails().await;
+    assert_eq!(mails.len(), 1, "a note to the taken address");
+    assert_eq!(mails[0].to, NEW_MAIL);
+    assert!(mails[0].text.contains("already belongs to a game account"));
+    assert!(!mails[0].text.contains("http"), "no link to confirm");
+    assert!(f.gateway.changes().is_empty(), "nothing stored");
 
     f.gateway.emails_in_use.lock().unwrap().clear();
     let sent = f.add_email(&ali, NEW_MAIL, PASSWORD).await;
@@ -132,7 +137,11 @@ async fn the_form_sends_nothing_for_what_it_refuses() {
         "{}",
         sent.body
     );
-    assert_eq!(f.mails().await.len(), 1, "vacuum guard: a free address");
+    assert_eq!(f.mails().await.len(), 2, "vacuum guard: a free address");
+    assert!(
+        f.mails().await[1].text.contains(LINK),
+        "the confirmation link"
+    );
 
     assert!(
         f.accounts
@@ -146,7 +155,11 @@ async fn the_form_sends_nothing_for_what_it_refuses() {
         "{}",
         has_one.body
     );
-    assert_eq!(f.mails().await.len(), 1);
+    assert_eq!(
+        f.mails().await.len(),
+        2,
+        "no mail for an account that has an address"
+    );
     assert_eq!(f.gateway.changes(), []);
 }
 

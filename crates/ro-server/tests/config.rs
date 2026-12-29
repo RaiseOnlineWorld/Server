@@ -265,7 +265,12 @@ fn committed_configs_contain_no_credentials() {
         let authority = c.db.url.expose().split("//").nth(1).unwrap_or("");
         let userinfo = authority.split('@').next().unwrap_or("");
         assert!(!userinfo.contains(':'), "{name}: password in db.url");
-        assert!(!text.contains("token ="), "{name}: token in file");
+        // No `token = …` line (a key that ends in `token`, like `loopback_without_token`, is no token).
+        let has_token = text.lines().any(|line| {
+            line.split_once('=')
+                .is_some_and(|(key, _)| key.trim() == "token")
+        });
+        assert!(!has_token, "{name}: token in file");
     }
 }
 
@@ -1356,6 +1361,21 @@ fn production_refuses_the_open_test_shop() {
     assert!(error.contains("items.test_shop_open"), "{error}");
 }
 
+/// K401 (3): the switch that turns the server's own macro captchas off is for development only: the
+/// development file turns it on, production's keeps it off and refuses it on.
+#[test]
+fn production_refuses_the_macro_captchas_off() {
+    let development = without_env(|| load_config(&repo_config("development.toml"))).unwrap();
+    assert!(development.items.macro_captchas_off);
+    let text = std::fs::read_to_string(repo_config("production.toml")).unwrap();
+    let live = without_env(|| load_config(&repo_config("production.toml"))).unwrap();
+    assert!(!live.items.macro_captchas_off);
+    let off = text.replace("macro_captchas_off = false", "macro_captchas_off = true");
+    assert_ne!(off, text, "vacuum guard");
+    let error = format!("{:#}", without_env(|| load_str(&off)).unwrap_err());
+    assert!(error.contains("items.macro_captchas_off"), "{error}");
+}
+
 /// `[panel]` (Phase 8 Task 12): optional; https exactly with a certificate, and always in production.
 #[test]
 fn the_panel_section_names_an_origin_that_fits_its_certificate() {
@@ -1387,6 +1407,67 @@ fn the_panel_section_names_an_origin_that_fits_its_certificate() {
     assert_eq!(development.panel.unwrap().origin, http);
     let live = without_env(|| load_config(&repo_config("production.toml"))).unwrap();
     assert!(live.panel.is_none(), "off until there is a domain");
+}
+
+/// P9-618: `[panel.trusted_proxy]` is off by default; when set it names at least one address, only
+/// addresses of this machine, and one of the two headers.
+#[test]
+fn the_panels_trusted_proxy_is_off_by_default_and_only_on_this_machine() {
+    use ro_login::ForwardedHeader;
+    let load = |rest: &str| {
+        without_env(|| {
+            load_str(&format!(
+                "{VALID}\n[panel]\norigin = \"http://localhost:9250\"\n{rest}"
+            ))
+        })
+    };
+    assert_eq!(load("").unwrap().panel.unwrap().trusted_proxy, None);
+    let on = load(
+        "[panel.trusted_proxy]\naddresses = [\"127.0.0.1\", \"::1\"]\nheader = \"x-forwarded-for\"",
+    )
+    .unwrap()
+    .panel
+    .unwrap()
+    .trusted_proxy
+    .unwrap();
+    assert_eq!(on.header, ForwardedHeader::XForwardedFor);
+    assert_eq!(on.addresses.len(), 2);
+    let rfc = load("[panel.trusted_proxy]\naddresses = [\"127.0.0.1\"]\nheader = \"forwarded\"")
+        .unwrap()
+        .panel
+        .unwrap()
+        .trusted_proxy
+        .unwrap();
+    assert_eq!(rfc.header, ForwardedHeader::Forwarded);
+    for (rest, names) in [
+        ("addresses = []\nheader = \"forwarded\"", "names no address"),
+        (
+            "addresses = [\"127.0.0.1\", \"203.0.113.1\"]\nheader = \"forwarded\"",
+            "203.0.113.1 is not an address of this machine",
+        ),
+        (
+            "addresses = [\"127.0.0.1\"]\nheader = \"x-real-ip\"",
+            "x-real-ip",
+        ),
+        ("addresses = [\"127.0.0.1\"]", "header"),
+        (
+            "addresses = [\"127.0.0.1\"]\nheader = \"forwarded\"\ntrust_all = true",
+            "trust_all",
+        ),
+    ] {
+        let error = format!(
+            "{:#}",
+            load(&format!("[panel.trusted_proxy]\n{rest}")).unwrap_err()
+        );
+        assert!(error.contains(names), "{rest}: {error}");
+    }
+    for file in ["development.toml", "production.toml"] {
+        let c = without_env(|| load_config(&repo_config(file))).unwrap();
+        assert!(
+            c.panel.is_none_or(|panel| panel.trusted_proxy.is_none()),
+            "{file}"
+        );
+    }
 }
 
 /// K300 (4), K308 (7), K309 (3): the registration page is open by default; the reset mails are logged by
@@ -1509,6 +1590,36 @@ fn the_debug_calls_are_off_by_default_and_refused_in_production() {
     assert!(
         !error.is_some_and(|e| e.contains("debug_calls")),
         "the refusal comes from the setting"
+    );
+}
+
+/// K397 (4), P9-607: tokenless loopback use of the admin API is a development setting: off by default, on in
+/// the development file, off in the production file and refused in production.
+#[test]
+fn the_tokenless_loopback_admin_is_a_development_setting() {
+    assert!(
+        !without_env(|| load_str(VALID))
+            .unwrap()
+            .admin
+            .loopback_without_token
+    );
+    let development = without_env(|| load_config(&repo_config("development.toml"))).unwrap();
+    assert!(
+        development.admin.loopback_without_token,
+        "the dev server keeps working"
+    );
+    let production = without_env(|| load_config(&repo_config("production.toml"))).unwrap();
+    assert!(!production.admin.loopback_without_token);
+    let on = VALID
+        .replace(
+            "allowed_cidrs = []",
+            "allowed_cidrs = []\nloopback_without_token = true",
+        )
+        .replace("\"development\"", "\"production\"");
+    let error = without_env(|| load_str(&on)).unwrap_err();
+    assert!(
+        format!("{error:#}").contains("admin.loopback_without_token is for development only"),
+        "vacuum guard: {error:#}"
     );
 }
 

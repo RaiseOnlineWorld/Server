@@ -23,6 +23,14 @@ const OTHERS: [(&str, &str); 5] = [
     ("SocialSystemComponent_C", "Server_RankReset"),
 ];
 
+/// GM requests the catalog calls implemented as written on purpose (K218 (2), K219 (7)) without a served
+/// [`GmCall`]: no path of the client calls them, so a full GM's call is logged and changes nothing (a
+/// [`GmCall::Unserved`]) and anybody else's is a violation.
+const LOGGED_ONLY: [&str; 1] = [
+    // `docs/phase-4/re-c6-zone-bonus.md`; matrix audit M2 (2026-12-28).
+    social::UpdateZoneBonusByZoneIdParams::NAME,
+];
+
 /// Parts of names that GM functions have. A request with one of them is a GM function or stands in
 /// [`EVERYBODYS`] with its reason.
 const MARKS: [&str; 24] = [
@@ -261,12 +269,14 @@ async fn nobody_but_a_full_gm_is_served() {
 }
 
 /// The same requests from a full GM: none is held against it, and what the catalog calls implemented is
-/// served.
+/// served, but for the [`LOGGED_ONLY`] ones, which are only logged. Vacuum guard: each of those is met, implemented
+/// and unserved.
 #[tokio::test]
 async fn a_full_gm_is_not_refused() {
     let all: Vec<&RpcInfo> = requests()
         .filter(|rpc| is_gm_rpc(rpc.class, rpc.name))
         .collect();
+    let mut logged = Vec::new();
     for some in all.chunks(8) {
         let mut g = gm(Authority::AuthorityGameMaster).await;
         g.panel(&[call(&social::ServerPingParams {}, component())]);
@@ -275,7 +285,15 @@ async fn a_full_gm_is_not_refused() {
                 .unwrap()
                 .unwrap();
             let record = matrix::rpc_record(rpc.class, rpc.name).unwrap();
-            if record.is_implemented() {
+            if LOGGED_ONLY.contains(&rpc.name) {
+                assert!(record.is_implemented(), "{}", rpc.name);
+                assert!(
+                    !read.is_served(),
+                    "{}: served, so no longer logged only",
+                    rpc.name
+                );
+                logged.push(rpc.name);
+            } else if record.is_implemented() {
                 assert!(read.is_served(), "{}", rpc.name);
             }
             g.sends(rpc);
@@ -283,4 +301,5 @@ async fn a_full_gm_is_not_refused() {
         assert_eq!(g.violations("unauthorized_gm"), 0.0);
         assert_eq!(g.violations("malformed_packet"), 0.0);
     }
+    assert_eq!(logged, LOGGED_ONLY, "vacuum guard");
 }

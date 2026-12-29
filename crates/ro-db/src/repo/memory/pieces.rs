@@ -116,7 +116,13 @@ pub(super) fn pour(
     else {
         return conflict(OTHER_ITEM);
     };
-    if item.item_id != given.item_id {
+    // The whole stored item, not the item number alone (P9-605); the duration and the rental time are memory's.
+    let is_same = item.item_id == given.item_id
+        && item.item_flag == given.item_flag
+        && item.is_test_shop_item == given.is_test_shop_item
+        && item.expires_at == given.expires_at
+        && item.runes == given.runes;
+    if !is_same {
         return conflict(OTHER_ITEM);
     }
     if item.container != into.at.container

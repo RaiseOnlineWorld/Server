@@ -57,7 +57,7 @@ use ro_protocol::wire_dump::WireDump;
 use ro_util::Clock;
 use ro_util::source_limit::Sources;
 use ro_util::source_places::{RepeatedLines, SourcePlaces};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io;
 use std::net::SocketAddr;
 use std::panic::AssertUnwindSafe;
@@ -155,9 +155,15 @@ impl UdpEndpoint {
             ),
             restarts: SourceRate::new(
                 shares.restarts(),
-                self.sources,
+                self.sources.clone(),
                 started,
                 self.metrics.source_restarts.clone(),
+            ),
+            handshakes: SourceRate::new(
+                shares.handshakes(),
+                self.sources,
+                started,
+                self.metrics.source_handshakes.clone(),
             ),
             strangers: ViolationLog::default(),
             lines: RepeatedLines::new(VIOLATION_LOG_INTERVAL),
@@ -176,6 +182,8 @@ impl UdpEndpoint {
             world,
             links: HashMap::new(),
             by_addr: HashMap::new(),
+            by_cookie: HashMap::new(),
+            awaited: HashSet::new(),
             next_link: 0,
             recently_closed: HashMap::new(),
             out_tx,
@@ -219,6 +227,13 @@ struct Endpoint<C> {
     world: WorldHandle,
     links: HashMap<UdpLinkId, Link>,
     by_addr: HashMap<SocketAddr, UdpLinkId>,
+    /// The links by their original cookie, which a restarted handshake names (P9-596): found without a look
+    /// at every link. Kept with `links` (`handshake.rs` inserts, `close_link` removes).
+    by_cookie: HashMap<[u8; 20], UdpLinkId>,
+    /// The client ids of the attached links whose address has been quiet for [`handshake::RESTART_QUIET`]
+    /// (P9-597): a connection packet of another address with such an id may be the client whose address
+    /// changed, so its RestartHandshake has a budget of its own. Refreshed by every poll.
+    awaited: HashSet<u8>,
     next_link: u64,
     /// Addresses of links closed recently, with the time they closed.
     recently_closed: HashMap<SocketAddr, Instant>,
@@ -228,6 +243,9 @@ struct Endpoint<C> {
     new_links: SourceRate,
     /// The RestartHandshakes of each client address.
     restarts: SourceRate,
+    /// The handshake datagrams of each client address without a link (P9-596): each costs a keyed hash and
+    /// an answer, a RestartResponse a look at every link.
+    handshakes: SourceRate,
     /// The violations of links that have not logged in, together.
     strangers: ViolationLog,
     /// The lines about refusals a stranger can repeat.
@@ -350,6 +368,9 @@ impl<C: UdpConnector> Endpoint<C> {
                     return;
                 }
                 if !handshake && !self.restarts.admit(from.ip(), now) {
+                    return;
+                }
+                if handshake && !self.handshakes.admit(from.ip(), now) {
                     return;
                 }
                 self.on_handshake(from, bytes, now).await;

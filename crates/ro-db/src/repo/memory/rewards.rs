@@ -8,11 +8,12 @@ use ro_util::CharacterId;
 
 use super::{Characters, MemCharacterRepo, locked};
 use crate::DbError;
+use crate::repo::character::CharacterRow;
 use crate::repo::event_reward::EventKey;
 use crate::repo::event_room_run::EventRoomRunId;
 use crate::repo::item::{
-    ACTION_POINTS_FULL, ENTRY_REFUSED, ItemRepoError, ItemTxnRecord, REWARD_TAKEN, RewardWrite,
-    SPIN_REFUSED, TICKET_REFUSED,
+    ACTION_POINTS_FULL, ENTRY_REFUSED, ItemRepoError, ItemTxnRecord, PRICE_REFUSED, PricePoints,
+    REWARD_TAKEN, RewardWrite, SPIN_REFUSED, TICKET_REFUSED,
 };
 use crate::repo::pending_reward::{
     PendingReward, PendingRewardRepo, RewardContent, RewardLineRow, RewardSource,
@@ -142,23 +143,19 @@ pub(super) fn check(
                 Err(ItemRepoError::Conflict(TICKET_REFUSED))
             }
         }
-        Some(RewardWrite::Spin(spin)) => {
-            let count = spun(state, txn.character, *spin).1;
-            if spin.limit.is_none_or(|limit| count <= limit) {
-                Ok(None)
-            } else {
-                Err(ItemRepoError::Conflict(SPIN_REFUSED))
+        Some(RewardWrite::Spin(spin)) => spin_allowed(state, txn.character, *spin).map(|()| None),
+        Some(RewardWrite::Points { price, spin }) => {
+            if let Some(spin) = spin {
+                spin_allowed(state, txn.character, *spin)?;
             }
-        }
-        Some(RewardWrite::Claim { key, waiting, .. }) => {
-            let (source, number) = key.source();
-            let free = !state.rewards.claims.contains(&(txn.character, *key))
-                && !waiting.iter().any(|line| {
-                    state
-                        .rewards
-                        .holds_key(txn.character, source, number, line.number)
-                });
-            if free { Ok(None) } else { Err(taken) }
+            let row = state
+                .rows
+                .iter()
+                .find(|(row, deleted)| !*deleted && row.id == txn.character)
+                .map(|(row, _)| row)
+                .ok_or(ItemRepoError::Conflict(PRICE_REFUSED))?;
+            let mut paid = row.clone();
+            pay_points(&mut paid, price).map(|()| None)
         }
         Some(RewardWrite::Deliver {
             rows,
@@ -186,11 +183,6 @@ pub(super) fn check(
 pub(super) fn write(state: &mut Characters, txn: &ItemTxnRecord) {
     match txn.reward.as_deref() {
         None => {}
-        Some(RewardWrite::Claim { key, waiting, .. }) => {
-            let (source, number) = key.source();
-            state.rewards.claims.push((txn.character, *key));
-            state.rewards.park(txn.character, source, number, waiting);
-        }
         Some(RewardWrite::Deliver { rows, .. } | RewardWrite::Settle { rows }) => {
             state.rewards.mark(txn.character, rows, |_| true);
         }
@@ -202,10 +194,20 @@ pub(super) fn write(state: &mut Characters, txn: &ItemTxnRecord) {
                 .or_default();
             *owned = owned.saturating_add(ticket.tickets);
         }
-        Some(RewardWrite::Spin(spin)) => {
-            let after = spun(state, txn.character, *spin);
-            let key = (txn.character, spin.group_type);
-            state.rewards.spins.insert(key, after);
+        Some(RewardWrite::Spin(spin)) => count_spin(state, txn.character, *spin),
+        Some(RewardWrite::Points { price, spin }) => {
+            if let Some(spin) = spin {
+                count_spin(state, txn.character, *spin);
+            }
+            let row = state
+                .rows
+                .iter_mut()
+                .find(|(row, deleted)| !*deleted && row.id == txn.character)
+                .map(|(row, _)| row);
+            // `check` found the row and the price covered.
+            if let Some(row) = row {
+                let _ = pay_points(row, price);
+            }
         }
         Some(RewardWrite::EnterRoom(batch)) => {
             for member in &batch.members {
@@ -216,6 +218,55 @@ pub(super) fn write(state: &mut Characters, txn: &ItemTxnRecord) {
 }
 
 /// The day and its count after `spin`, by the rule of Postgres.
+/// The limit of the day lets `spin` through.
+fn spin_allowed(
+    state: &Characters,
+    character: CharacterId,
+    spin: SpinCount,
+) -> Result<(), ItemRepoError> {
+    let count = spun(state, character, spin).1;
+    if spin.limit.is_none_or(|limit| count <= limit) {
+        Ok(())
+    } else {
+        Err(ItemRepoError::Conflict(SPIN_REFUSED))
+    }
+}
+
+/// Writes the day's count of `spin`.
+fn count_spin(state: &mut Characters, character: CharacterId, spin: SpinCount) {
+    let after = spun(state, character, spin);
+    state
+        .rewards
+        .spins
+        .insert((character, spin.group_type), after);
+}
+
+/// [`crate::repo::item::PricePoints`] on a stored row, like Postgres: the carried difference, then the price
+/// where the stored values cover it.
+fn pay_points(row: &mut CharacterRow, price: &PricePoints) -> Result<(), ItemRepoError> {
+    if let Some(carried) = &price.carried {
+        super::add_points(row, carried);
+    }
+    let refused = ItemRepoError::Conflict(PRICE_REFUSED);
+    if price.battle_points < 0 || price.experience < 0 {
+        return Err(refused);
+    }
+    let loyalty = row
+        .loyalty
+        .checked_sub(price.battle_points)
+        .filter(|left| *left >= 0);
+    let experience = row
+        .experience
+        .checked_sub(price.experience)
+        .filter(|left| *left >= 0);
+    let (Some(loyalty), Some(experience)) = (loyalty, experience) else {
+        return Err(refused);
+    };
+    row.loyalty = loyalty;
+    row.experience = experience;
+    Ok(())
+}
+
 fn spun(state: &Characters, character: CharacterId, spin: SpinCount) -> (i32, i16) {
     match state.rewards.spins.get(&(character, spin.group_type)) {
         Some((day, count)) if *day >= spin.day => (*day, count.saturating_add(spin.spins)),

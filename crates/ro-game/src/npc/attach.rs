@@ -380,11 +380,14 @@ impl SpawnManager {
     }
 }
 
-/// `point` with the entries `mode` can spawn; `None` when there is none. Field slots and boss points only:
-/// every other class has rules of its own (Phase 7 Tasks 11a and 21).
+/// `point` with the entries `mode` can spawn; `None` when there is none. Field slots, boss points and the placed pawns
+/// of the world events: every other class has rules of its own (Phase 7 Tasks 11a and 21).
 fn spawnable(point: &SpawnPointDef, mode: AttachMode, content: &Content) -> Option<SpawnPointDef> {
     let is_known = match point.class {
         SpawnerClass::FieldSlot | SpawnerClass::Boss => true,
+        // The pawns of the castle war, Sevenfold and the Five Clan fight stand where the level placed them (K390 (3),
+        // K394).
+        point_class if point_class.is_event_pawn() => true,
         SpawnerClass::BossHourWindow => matches!(mode, AttachMode::Window { .. }),
         _ => false,
     };

@@ -21,9 +21,10 @@ use crate::item::{
 use crate::moderation::punishment::Forbidden;
 use crate::player::Player;
 use crate::unit::PlayerId;
+use crate::world::event::lucky_draw::details::LuckyDetails;
 
 /// The shortest time between two requests of one player (`guessed`).
-const REQUEST_INTERVAL: Duration = Duration::from_millis(500);
+pub(super) const REQUEST_INTERVAL: Duration = Duration::from_millis(500);
 
 /// A payment whose transaction waits for its commit.
 #[derive(Debug)]
@@ -46,6 +47,25 @@ const fn text_of(code: LuckyDrawResultType) -> &'static str {
         Code::InvalidCharacterStatus => "You cannot buy a ticket now.",
         _ => "The ticket was not sold. Nothing was taken.",
     }
+}
+
+/// Whether the answer to a ticket request is the acknowledgement of a participation: the codes
+/// `OnLuckyDrawInterplayResult` branches on (RE 110952233, matrix-86 row 66) go as `Client_LuckyDrawInterplayResult`,
+/// every other answer (cooldown, most tickets, full, not active, coins) as `Client_LuckyDrawResult`, which has its own
+/// handler. The split by the handler's cases is ours (`guessed`).
+const fn is_interplay(code: LuckyDrawResultType) -> bool {
+    use LuckyDrawResultType as Code;
+    matches!(
+        code,
+        Code::Unknown
+            | Code::InvalidItem
+            | Code::InvalidItemAmount
+            | Code::InvalidCharacterStatus
+            | Code::Success
+            | Code::PlayerWalletNotRegistered
+            | Code::LuckyProcessError
+            | Code::RegistrationError
+    )
 }
 
 /// Whether the pieces may pay: a called-off draw gives new, plain ones back, so bound, timed, rented and test
@@ -173,6 +193,36 @@ impl Instance {
         }
     }
 
+    /// Apply phase: a player's window asks for the details of the running round. Each request costs the event
+    /// service a look, so it has the pace of the tickets, counted apart; one within it is not answered (`guessed`).
+    pub(super) fn lucky_details_request(&mut self, id: PlayerId, is_refresh: bool) {
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        let by = placed.character();
+        let now = self.tick_at;
+        let asked = &mut self.events.lucky_details_asked;
+        asked.retain(|_, at| now.saturating_duration_since(*at) < REQUEST_INTERVAL);
+        if asked.contains_key(&by) {
+            return;
+        }
+        asked.insert(by, now);
+        match &self.events.service {
+            Some(service) => service.send(EventReport::LuckyDetails { by, is_refresh }),
+            None => self.tell_lucky_details(by, None, is_refresh),
+        }
+    }
+
+    fn tell_lucky_details(
+        &mut self,
+        character: CharacterId,
+        details: Option<&LuckyDetails>,
+        is_refresh: bool,
+    ) {
+        let params = LuckyDetails::write(details, is_refresh);
+        self.tell(character, EventCall::LuckyDetails(Box::new(params)));
+    }
+
     /// Apply phase: a player asks for a ticket over the clan socket.
     fn lucky_asked(&mut self, character: CharacterId) {
         if let Some(id) = self.player_id(character) {
@@ -190,6 +240,12 @@ impl Instance {
                 code,
                 tickets,
             } => self.tell_lucky(character, code, tickets),
+            LuckyInput::Rolled(character) => self.tell(character, rolled()),
+            LuckyInput::Details {
+                character,
+                details,
+                is_refresh,
+            } => self.tell_lucky_details(character, details.as_deref(), is_refresh),
         }
     }
 
@@ -199,9 +255,17 @@ impl Instance {
         code: Option<LuckyDrawResultType>,
         tickets: Option<u32>,
     ) {
-        if code.is_some() {
-            let result = social::ClientLuckyDrawResultParams { result_type: code };
-            self.tell(character, EventCall::Lucky(result));
+        if let Some(code) = code {
+            let call = if is_interplay(code) {
+                EventCall::LuckyInterplay(social::ClientLuckyDrawInterplayResultParams {
+                    interplay_result: Some(code),
+                })
+            } else {
+                EventCall::Lucky(social::ClientLuckyDrawResultParams {
+                    result_type: Some(code),
+                })
+            };
+            self.tell(character, call);
         }
         if let (Some(code), Some(id)) = (code, self.player_id(character)) {
             self.service_line(id, text_of(code), code == LuckyDrawResultType::Success);
@@ -281,4 +345,18 @@ impl Instance {
             self.report_lucky(paying.character, &paying.payment, refused);
         }
     }
+}
+
+/// `Client_LuckyDrawRollingResult` of a drawn round (K403 (1), matrix-86 #67). The client stores the struct and reads
+/// none of it (RE: no read of `rollingResult` in the ubergraph), so: `Status` is `LuckyDrawResultType::Success`
+/// (`guessed`; the RE finds no code set), the winner list is empty, because other players' identities do not leave
+/// the server (Phase 7 Task 30a), and the reward list is empty (`guessed`).
+fn rolled() -> EventCall {
+    EventCall::LuckyRolled(Box::new(social::ClientLuckyDrawRollingResultParams {
+        rolling_result: Some(ro_protocol::structs::LuckyDrawRollResult {
+            status: i32::from(u8::from(LuckyDrawResultType::Success)),
+            winner_list: Vec::new(),
+            reward_list: Vec::new(),
+        }),
+    }))
 }

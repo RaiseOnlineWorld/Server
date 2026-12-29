@@ -1,12 +1,12 @@
 # Measured chances of the lists of client build 2026-12-17: the last run
 
-Written by `tools/drop-list-chances/generate.py`; never edited by hand. Migration: `migrations/content/9004_measured_list_chances.sql`. All chances without premium.
+Written by `tools/drop-list-chances/generate.py`; never edited by hand. Migration: `migrations/content/9011_measured_list_chances.sql`. All chances without premium.
 
 ## Per monster
 
 | Monster | Kills | Behind the level gate | Boxes | Boxes with items | Gold (boxes, min / mean / max) | Items seen | Entries | Measured | Seen once | Not seen |
 |---|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
-| 40001 | 8 | 40 | 8 | 2 | 8: 574 / 670.0 / 781 | 2 | 6 | 0 | 2 | 4 |
+| 40001 | 8 | 41 | 8 | 2 | 8: 574 / 670.0 / 781 | 2 | 6 | 0 | 2 | 4 |
 | 52001 | 36 | 0 | 33 | 12 | 33: 12 / 15.5 / 18 | 3 | 2 | 2 | 0 | 0 |
 | 52002 | 84 | 0 | 74 | 23 | 74: 16 / 23.7 / 39 | 7 | 3 | 2 | 0 | 1 |
 | 52003 | 25 | 0 | 25 | 6 | 25: 18 / 29.5 / 39 | 4 | 3 | 3 | 0 | 0 |
@@ -24,6 +24,15 @@ Written by `tools/drop-list-chances/generate.py`; never edited by hand. Migratio
 | 52022 | 21 | 0 | 21 | 4 | 21: 118 / 141.2 / 176 | 3 | 3 | 3 | 0 | 0 |
 | 52023 | 13 | 0 | 13 | 6 | 13: 135 / 154.2 / 176 | 5 | 3 | 3 | 0 | 0 |
 | 62002 | 1 | 0 | 1 | 1 | none | 2 | 7 | 0 | 1 | 6 |
+| 91001 | 0 | 5 | 0 | 0 | none | 0 | 4 | 0 | 0 | 0 |
+| 91005 | 0 | 5 | 0 | 0 | none | 0 | 4 | 0 | 0 | 0 |
+| 91009 | 5 | 0 | 0 | 0 | none | 0 | 4 | 0 | 0 | 4 |
+| 91013 | 0 | 5 | 0 | 0 | none | 0 | 4 | 0 | 0 | 0 |
+| 91017 | 5 | 0 | 2 | 0 | 2: 2590 / 2649.5 / 2709 | 0 | 4 | 1 | 0 | 3 |
+| 91021 | 5 | 0 | 3 | 3 | 3: 1821 / 1866.0 / 1949 | 2 | 4 | 1 | 0 | 3 |
+| 91025 | 5 | 0 | 5 | 2 | 5: 1567 / 1828.0 / 2174 | 2 | 4 | 1 | 0 | 3 |
+| 91029 | 5 | 0 | 5 | 2 | 5: 3142 / 3523.0 / 3790 | 2 | 4 | 1 | 0 | 3 |
+| 91033 | 1 | 0 | 1 | 0 | 1: 4901 / 4901.0 / 4901 | 0 | 7 | 1 | 0 | 6 |
 
 ## Overall
 
@@ -31,16 +40,16 @@ Written by `tools/drop-list-chances/generate.py`; never edited by hand. Migratio
 |---|---:|
 | list entries of the build | 3189 |
 | pool rows of the build | 2937 |
-| monsters with a kill | 16 of 753 with a list |
-| own kills / looted boxes | 307 / 292 |
-| entries of the monsters with a kill | 68 |
-| of these measured (good / rough) | 14 / 23 |
-| of these written | 22 |
+| monsters with a kill | 22 of 753 with a list |
+| own kills / looted boxes | 333 / 308 |
+| entries of the monsters with a kill | 107 |
+| of these measured (good / rough) | 14 / 28 |
+| of these written | 27 |
 | kept by a decision with a source | 15 |
-| seen once / not seen | 3 / 19 |
-| entries of the build never killed | 3121 |
-| groups that fired / members with a find | 4 / 29 |
-| member weights written (whole groups) | 2 |
+| seen once / not seen | 3 / 41 |
+| entries of the build never killed | 3082 |
+| groups that fired / members with a find | 5 / 31 |
+| member weights written (whole groups) | 4 |
 | items seen that no entry of the monster gives | 0 |
 
 ## Per list entry
@@ -106,6 +115,33 @@ Written by `tools/drop-list-chances/generate.py`; never edited by hand. Migratio
 | 62002 | 5 | 28 | item 650005040 | 1 | 0 |  |  | 0 % to 66.12 % | not seen | no: not seen |  |
 | 62002 | 6 | 29 | item 650008270 | 1 | 0 |  |  | 0 % to 66.12 % | not seen | no: not seen |  |
 | 62002 | 7 | 30 | item 800655000 | 1 | 1 |  | 83.33 % | 17.21 % to 83.33 % | only seen | no: only seen |  |
+| 91009 | 1 | 2103 | group 10003 | 0 | 0 |  |  | 0 % to 100 % | not seen | no: not seen |  |
+| 91009 | 2 | 2104 | group 3001 | 0 | 0 |  |  | 0 % to 100 % | not seen | no: not seen |  |
+| 91009 | 3 | 2105 | group 67004 | 0 | 0 |  |  | 0 % to 100 % | not seen | no: not seen |  |
+| 91009 | 4 | 2107 | group 8003 | 0 | 0 |  |  | 0 % to 100 % | not seen | no: not seen |  |
+| 91017 | 1 | 2143 | group 10003 | 2 | 0 | 15, 0 |  | 0 % to 16.99 % | not seen | no: not seen |  |
+| 91017 | 2 | 2144 | group 3001 | 2 | 0 | 15, 0 |  | 0 % to 16.99 % | not seen | no: not seen |  |
+| 91017 | 3 | 2145 | group 67004 | 2 | 0 | 16, 7 | 36.46 % | 19.25 % to 55.68 % | rough | yes |  |
+| 91017 | 4 | 2147 | group 8003 | 2 | 0 | 16, 0 |  | 0 % to 16.13 % | not seen | no: not seen |  |
+| 91021 | 1 | 2163 | group 10003 | 3 | 0 | 15, 0 |  | 0 % to 16.99 % | not seen | no: not seen |  |
+| 91021 | 2 | 2164 | group 3001 | 3 | 0 | 15, 0 |  | 0 % to 16.99 % | not seen | no: not seen |  |
+| 91021 | 3 | 2165 | group 67004 | 3 | 3 | 16, 7 | 36.46 % | 19.25 % to 55.68 % | rough | yes |  |
+| 91021 | 4 | 2167 | group 8003 | 3 | 0 | 16, 0 |  | 0 % to 16.13 % | not seen | no: not seen |  |
+| 91025 | 1 | 2183 | group 10003 | 5 | 0 | 15, 0 |  | 0 % to 16.99 % | not seen | no: not seen |  |
+| 91025 | 2 | 2184 | group 3001 | 5 | 0 | 15, 0 |  | 0 % to 16.99 % | not seen | no: not seen |  |
+| 91025 | 3 | 2185 | group 67004 | 5 | 2 | 16, 7 | 36.46 % | 19.25 % to 55.68 % | rough | yes |  |
+| 91025 | 4 | 2187 | group 8003 | 5 | 0 | 16, 0 |  | 0 % to 16.13 % | not seen | no: not seen |  |
+| 91029 | 1 | 2203 | group 10003 | 5 | 0 | 15, 0 |  | 0 % to 16.99 % | not seen | no: not seen |  |
+| 91029 | 2 | 2204 | group 3001 | 5 | 0 | 15, 0 |  | 0 % to 16.99 % | not seen | no: not seen |  |
+| 91029 | 3 | 2205 | group 67004 | 5 | 2 | 16, 7 | 36.46 % | 19.25 % to 55.68 % | rough | yes |  |
+| 91029 | 4 | 2207 | group 8003 | 5 | 0 | 16, 0 |  | 0 % to 16.13 % | not seen | no: not seen |  |
+| 91033 | 1 | 2223 | group 2002 | 1 | 0 |  |  | 0 % to 66.12 % | not seen | no: not seen |  |
+| 91033 | 2 | 2224 | group 3002 | 1 | 0 |  |  | 0 % to 66.12 % | not seen | no: not seen |  |
+| 91033 | 3 | 2225 | group 4008 | 1 | 0 |  |  | 0 % to 66.12 % | not seen | no: not seen |  |
+| 91033 | 4 | 2226 | group 67005 | 1 | 0 |  |  | 0 % to 66.12 % | not seen | no: not seen |  |
+| 91033 | 5 | 2228 | group 8003 | 1 | 0 | 16, 0 |  | 0 % to 16.13 % | not seen | no: not seen |  |
+| 91033 | 6 | 2229 | item 389044000 | 1 | 0 |  |  | 0 % to 66.12 % | not seen | no: not seen |  |
+| 91033 | 7 | 2230 | group 67004 | 1 | 0 | 16, 7 | 36.46 % | 19.25 % to 55.68 % | rough | yes |  |
 
 ## Group members with a find
 
@@ -140,6 +176,8 @@ Written by `tools/drop-list-chances/generate.py`; never edited by hand. Migratio
 | 5 | 2 | 110070041 | 77 | 1 | 1 | 100 % | 20.65 % to 100 % | only seen | no: not every member measured: weights listed, not written |
 | 67001 | 1 | 389017000 | 2 | 13 | 11 | 84.62 % | 57.77 % to 95.67 % | good | 8462 |
 | 67001 | 2 | 389011000 | 2 | 13 | 2 | 15.38 % | 4.33 % to 42.23 % | rough | 1538 |
+| 67004 | 1 | 389020000 | 2 | 7 | 4 | 57.14 % | 25.05 % to 84.18 % | rough | 5714 |
+| 67004 | 2 | 389014000 | 2 | 7 | 3 | 42.86 % | 15.82 % to 74.95 % | rough | 4286 |
 
 ## Items the boxes held that no entry of the monster gives (reported, not imported)
 
@@ -178,6 +216,11 @@ Entries seen but not yet good, by the boxes still needed for an interval of +/- 
 
 | Monster | Slot | Gives | Boxes counted | Found | Boxes still needed |
 |---:|---:|---|---:|---:|---:|
+| 91017 | 3 | group 67004 | 16 | 7 | 64 |
+| 91021 | 3 | group 67004 | 16 | 7 | 64 |
+| 91025 | 3 | group 67004 | 16 | 7 | 64 |
+| 91029 | 3 | group 67004 | 16 | 7 | 64 |
+| 91033 | 7 | group 67004 | 16 | 7 | 64 |
 | 52021 | 3 | group 67001 | 6 | 2 | 117 |
 | 52001 | 1 | group 1 | 187 | 19 | 357 |
 | 52002 | 1 | group 1 | 187 | 19 | 357 |

@@ -8,6 +8,12 @@ fn goes_to_market(record: &ItemTxnRecord) -> bool {
     record.counterpart.is_some_and(|c| c.kind == market)
 }
 
+/// Whether `record` is a character's side of a payment of a clan (P9-416).
+fn goes_to_clan(record: &ItemTxnRecord) -> bool {
+    let clan = u8::from(EconomyCounterpartKind::Clan);
+    record.counterpart.is_some_and(|c| c.kind == clan)
+}
+
 impl AntiDupeSim {
     // ------------------------------------------------------------ the invariant
 
@@ -58,6 +64,14 @@ impl AntiDupeSim {
                 "serial {serial} lies in the market and in a bag"
             );
         }
+        // So do the stacks of the Clan Bank (P9-416).
+        let in_the_clan: BTreeSet<i64> = self.check_clan().into_iter().collect();
+        for serial in &in_the_clan {
+            assert!(
+                !db_owner.contains_key(serial) && !on_the_market.contains(serial),
+                "serial {serial} lies in the Clan Bank and elsewhere"
+            );
+        }
 
         // 2. Memory: a character is in at most one channel, a serial in at most one place, a slot
         // within its stack maximum, and no serial a character holds in memory is stored for
@@ -70,7 +84,8 @@ impl AntiDupeSim {
             .jobs
             .iter()
             .filter(|j| {
-                let changes_hands = j.partner.is_some() || goes_to_market(&j.record);
+                let changes_hands =
+                    j.partner.is_some() || goes_to_market(&j.record) || goes_to_clan(&j.record);
                 changes_hands && j.committed && !j.delivered_by(step)
             })
             .flat_map(|j| {
@@ -116,6 +131,10 @@ impl AntiDupeSim {
                     assert!(
                         !on_the_market.contains(&serial) || handing.contains(&(character, serial)),
                         "serial {serial} is held by {character:?} and lies in the market"
+                    );
+                    assert!(
+                        !in_the_clan.contains(&serial) || handing.contains(&(character, serial)),
+                        "serial {serial} is held by {character:?} and lies in the Clan Bank"
                     );
                     if let Some(owner) = db_owner.get(&serial) {
                         assert!(
@@ -328,6 +347,7 @@ impl AntiDupeSim {
     pub(super) fn check_quiet(&mut self) {
         self.check();
         self.check_market_quiet();
+        self.check_clan_quiet();
         // Every pick-up is settled: no entry of a box still standing is claimed.
         for c in &self.channels {
             for (id, bx) in c.instance.loot_boxes() {

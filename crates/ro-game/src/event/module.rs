@@ -5,19 +5,23 @@
 //! Every function runs in the apply phase and answers with [`EventAction`]s; the instance carries them out.
 //!
 //! **Built** ([`is_built`]): the time bosses, the bosses of an hour window, the seasonal events, the team war (kills of players, the
-//! result and who is paid), the deathmatch without its windows, and the bonus events, which run in the director
-//! alone. The rest of the kinds never starts: the director refuses them until their tasks are done.
+//! result and who is paid), the deathmatch (its character choice and its board included), the mount race (K390 (3)), and
+//! the bonus events, which run in the director alone, and Sevenfold, whose machine the director runs for every channel
+//! (K390 (3)). The rest of the kinds never starts: the director refuses them until their tasks are done.
 
 use std::fmt;
 use std::num::NonZeroU32;
 use std::time::Instant;
 
+use ro_content::CharacterClass;
 use ro_content::event::config::{EventConfig, TeamWarConfig};
 use ro_content::event::definition::EventModuleKind;
 use ro_content::event::reward::{MatchResult, ResultKey};
 use ro_util::CharacterId;
 
-use super::free_for_all::death_match::{Match, MatchRules};
+use super::free_for_all::death_match::{BoardLine, ChoiceRefusal, Match, MatchPhase, MatchRules};
+use super::mount_race::RaceStep;
+use super::mount_race::racing::Racing;
 use super::run::{EventRun, Member, RunPlayer};
 use super::script::{ScriptUnit, Winner};
 use super::side::EventSide;
@@ -36,12 +40,19 @@ pub const fn is_built(module: EventModuleKind) -> bool {
         | EventModuleKind::Seasonal
         | EventModuleKind::Bonus
         | EventModuleKind::LuckyDraw
-        | EventModuleKind::HuntingRace => true,
-        // A dungeon is opened, ended and paid by the dungeon desk ([`super::dungeon::desk`]), never here.
-        EventModuleKind::Dungeon
-        | EventModuleKind::MountRace
+        | EventModuleKind::HuntingRace
+        | EventModuleKind::CollectionRace
+        // The director runs its machine for every channel; its spawn groups stand like a seasonal event's
+        // (K390 (3), `world/event/service/world_events.rs`).
         | EventModuleKind::Sevenfold
-        | EventModuleKind::CastleWar => false,
+        // K390 (3): [`super::mount_race::racing`].
+        | EventModuleKind::MountRace
+        // K390 (3): the director runs the war's machine (`world/event/service/world_events/war.rs`).
+        | EventModuleKind::CastleWar
+        // K394: the director runs its machine (`world/event/service/world_events/five_clan.rs`).
+        | EventModuleKind::FiveClan => true,
+        // A dungeon is opened, ended and paid by the dungeon desk ([`super::dungeon::desk`]), never here.
+        EventModuleKind::Dungeon => false,
     }
 }
 
@@ -61,6 +72,16 @@ pub enum EventAction {
     Finish(Winner),
     /// An attached event has nothing left to do in this instance (its boss is dead).
     Done,
+    /// A rider reached the finish sooner than the race speed allows (the mount race): a violation.
+    TooFast(CharacterId),
+    /// A rider took a check point of the mount race (its number in the content's list): it gets one of the
+    /// check point's items at random.
+    Gift {
+        /// The rider.
+        character: CharacterId,
+        /// The check point.
+        gift_box: u16,
+    },
 }
 
 /// Who died, once for each death.
@@ -115,6 +136,44 @@ pub trait EventModule: Send + fmt::Debug {
     fn participants(&self, _run: &EventRun, _winner: Winner) -> Vec<Participant> {
         Vec::new()
     }
+
+    /// Whether `character` may pick a prepared character of `class` now (`sendDeathMatchReset`); `is_dead` = it lies
+    /// dead. An event without prepared characters offers none.
+    ///
+    /// # Errors
+    /// [`ChoiceRefusal`].
+    fn may_choose(
+        &self,
+        _character: CharacterId,
+        _class: CharacterClass,
+        _is_dead: bool,
+        _now: Instant,
+    ) -> Result<(), ChoiceRefusal> {
+        Err(ChoiceRefusal::NotInside)
+    }
+
+    /// `character` plays the prepared character of `class` it picked (apply phase, after the swap).
+    fn chose(&mut self, _character: CharacterId, _class: CharacterClass) {}
+
+    /// The board to send now (`Update_DM_LeaderBoard`), with whether the match is over; `None` = none is due.
+    fn board_due(&mut self, _now: Instant) -> Option<(Vec<BoardLine>, bool)> {
+        None
+    }
+
+    /// An accepted move of a member, from `step.from` to `step.to` (the mount race judges its finish).
+    fn on_player_step(
+        &mut self,
+        _run: &EventRun,
+        _character: CharacterId,
+        _step: &RaceStep,
+    ) -> Vec<EventAction> {
+        Vec::new()
+    }
+
+    /// The riders to send now (`ClientUpdateRaceRank`), first place first; `None` = none is due.
+    fn race_rank_due(&mut self, _run: &EventRun, _now: Instant) -> Option<Vec<CharacterId>> {
+        None
+    }
 }
 
 /// The module of `run`, at the start of the run.
@@ -136,6 +195,7 @@ pub fn module_of(run: &EventRun, now: Instant) -> Box<dyn EventModule> {
             ),
             config.pool_minimum_kills,
         )),
+        (EventConfig::MountRace(config), _) => Box::new(Racing::new(config, setup.duration)),
         (_, EventModuleKind::BossTime) => Box::new(BossTime),
         _ => Box::new(Seasonal),
     }
@@ -355,6 +415,25 @@ impl EventModule for Deathmatch {
             Some(line) => Winner::Player(line.character),
             None => Winner::Nobody,
         }
+    }
+
+    fn may_choose(
+        &self,
+        character: CharacterId,
+        class: CharacterClass,
+        is_dead: bool,
+        now: Instant,
+    ) -> Result<(), ChoiceRefusal> {
+        self.0.may_choose(character, class, is_dead, now)
+    }
+
+    fn chose(&mut self, character: CharacterId, class: CharacterClass) {
+        self.0.chose(character, class);
+    }
+
+    fn board_due(&mut self, now: Instant) -> Option<(Vec<BoardLine>, bool)> {
+        let board = self.0.board_due(now)?;
+        Some((board, self.0.phase(now) == MatchPhase::Over))
     }
 
     fn participants(&self, run: &EventRun, winner: Winner) -> Vec<Participant> {

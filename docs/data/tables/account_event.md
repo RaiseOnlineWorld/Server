@@ -61,6 +61,7 @@ A number is never given out twice; a new kind is added here and in `crates/ro-db
 | 17 | GiftRefused | yes |
 | 18, 19 | CharacterGiven, CharacterTakenBack: a transfer code was made, or its character taken back (K245) | yes |
 | 20, 21 | CharacterLeft, CharacterCame: the character changed the account; one line for each side | yes |
+| 22 | KicksCleared: a GM found the account's kicks up to this time to be our fault (G-P8-53); `actor_account_id` is the GM, `detail` the reason. Those kicks stay on the GMs' list, marked, and no longer count at a start | no |
 
 `source`: 1 Policy, 2 Gm, 3 Panel, 4 Admin, 5 Game.
 
@@ -84,7 +85,7 @@ A number is never given out twice; a new kind is added here and in `crates/ro-db
 | 2 | **The reset of a forgotten protection password has no column.** The newest event of kinds 8, 9, 14, 15 and 16 is its state (`ro_db::seal_reset`) | the history the owner reads and the rule cannot disagree; no further table | K233 (3) |
 | 3 | An event that belongs to a change is written in the change's transaction, under the lock of the account's row | the number order is then the order of the events | R-ARCH-7 |
 | 4 | One row per login of the game and of the panel, written beside the login | rare compared with play (K171); the owner recognises a login that was not its own | the task |
-| 5 | The kicks of the rules (`kind` 1, `source` 1) of the last day are read once at the server's start, through the partial index `account_event_kick_occurred_at_idx` (approved by K302 (1)) | a restart must not forget them, and no login asks the database (K171); the rules are in [`violation-policy.md`](../../phase-8/violation-policy.md) | Task 19 |
+| 5 | The kicks of the rules (`kind` 1, `source` 1) of the last day are read once at the server's start, through the partial index `account_event_kick_occurred_at_idx` (approved by K302 (1)); a kick with a later kind 22 row of its account is left out (G-P8-53) | a restart must not forget them, and no login asks the database (K171); the rules are in [`violation-policy.md`](../../phase-8/violation-policy.md) | Task 19 |
 
 ## 5. Open questions
 

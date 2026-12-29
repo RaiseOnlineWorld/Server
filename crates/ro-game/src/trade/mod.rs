@@ -19,9 +19,13 @@
 //! with the offers as they are; a confirmation counts only once the client has received every trade record
 //! sent to it, so nobody confirms other offers than those shown ([`crate::zone::udp_join`]).
 //!
-//! The parts: the offers ([`offer`]), the requests and their records ([`wire`]); the instance keeps the
-//! trades and runs them (`instance::trade`).
+//! **The event windows** (K398 (4)): the same machine opens the stake windows of the 1vs1 PvP, the clan
+//! PvP and the party-versus fight ([`event`]).
+//!
+//! The parts: the offers ([`offer`]), the requests and their records ([`wire`]), the event windows
+//! ([`event`]); the instance keeps the trades and runs them (`instance::trade`).
 
+pub mod event;
 pub mod offer;
 pub mod wire;
 
@@ -38,7 +42,8 @@ pub enum TradeRpc {
     Request {
         /// The pawn of the player asked.
         target: Option<ObjectRef>,
-        /// The kind of trade; only `Normal` is served in Phase 4.
+        /// The kind of trade: `Normal`, or the event windows `PvP`, `Clan` and `Party` (K398 (4),
+        /// [`event`]).
         kind: ETradeType,
     },
     /// `ServerTradeAgree(TradeType)`: the player asked accepts.
@@ -48,6 +53,11 @@ pub enum TradeRpc {
     },
     /// `ServerTradeDecide(TradeType, PlayersCount)`: the player confirms the offers it sees.
     Decide {
+        /// The kind of trade.
+        kind: ETradeType,
+    },
+    /// `ServerTradeReady(TradeType)`: the Ready button of an event window (K398 (4), [`event`]).
+    Ready {
         /// The kind of trade.
         kind: ETradeType,
     },

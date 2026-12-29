@@ -29,6 +29,7 @@ HDKO (K40): not used.
 | `level` | `BuildLevel` | integer | the finished level | no | verified |
 | `upgrade_ends_at` | — | timestamptz | when the next level is finished; NULL = nothing is being built | yes | guessed |
 | `sped_up_seconds` | `current_speed_up` (a percent) | integer | seconds the speed-ups took off the running construction (section 7) | no | guessed |
+| `upgrade_total_seconds` | — | integer | the whole time of the running construction as it started; NULL without one (section 8) | yes | guessed |
 | `bonus_uses` | `used_buff_count` | integer | how often the bonus was activated since the last repair | no | verified |
 | `bonus_ends_at` | `time (seconds of a bonus)` | timestamptz | when the running bonus ends; NULL = never activated | yes | verified |
 | `bonus_available_at` | `couldown (seconds until the next one)` | timestamptz | when it can be activated again; NULL = at once | yes | verified |
@@ -43,6 +44,7 @@ A guessed column is ours: the client defines nothing for it.
 | `clan_building_clan_id_fkey` | FOREIGN KEY (clan_id) REFERENCES game.clan (clan_id) ON DELETE RESTRICT |
 | `clan_building_building_id_fkey` | FOREIGN KEY (building_id) REFERENCES content.clan_building_type (building_id) ON DELETE RESTRICT |
 | `clan_building_sped_up_seconds_check` | CHECK (sped_up_seconds >= 0 AND (sped_up_seconds = 0 OR upgrade_ends_at IS NOT NULL)) |
+| `clan_building_upgrade_total_seconds_check` | CHECK (upgrade_total_seconds IS NULL OR (upgrade_total_seconds >= 0 AND upgrade_ends_at IS NOT NULL)) |
 | `clan_building_bonus_uses_check` | CHECK (bonus_uses >= 0) |
 | `clan_building_level_check` | CHECK (level > 0 OR (level = 0 AND upgrade_ends_at IS NOT NULL)) |
 | `clan_building_building_id_idx` | index (building_id) |
@@ -81,3 +83,13 @@ The clan shop sells eight speed-ups (PN 17.0.0, picture 72). The client's items 
 - `ClanLogEvent` 26 `SpedUp` names the item and the pieces left.
 
 Tests: `ro-db::clan_repo` `speed_up_steps`, `ro-game::social` `a_speed_up_ends_a_construction_that_has_less_left`, `a_speed_up_has_to_be_there`.
+
+## 8. The whole time of a construction (approved 2026-12-26, K363; migration game/0900)
+
+| New name | Type | Meaning | Null | Status |
+|---|---|---|---|---|
+| `upgrade_total_seconds` | integer | the whole time of the running construction, from the price list it started under | yes | guessed |
+
+- **Why a column (P9-423):** the speed-up limit is a share of the whole time (section 7). Read from the price list, it would follow a list chosen later by the setting `ClanBuildingCostVersion` (K351), against "touches no building already started". The start writes it with `upgrade_ends_at`; the end of the construction sets it back to NULL.
+- `clan_building_upgrade_total_seconds_check`: not below 0, and set only while something is being built.
+- A construction started before this column has NULL; its limit is read from the price list, as before.

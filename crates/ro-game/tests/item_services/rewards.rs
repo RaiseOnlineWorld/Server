@@ -7,15 +7,12 @@ use std::time::Duration;
 use glam::Vec3;
 use jiff::SignedDuration;
 use ro_db::{
-    CharacterRepo, CharacterSnapshot, EconomyLogEntry, EventKey, EventRoomRunId, EventRunId,
-    ItemOpRecord, ItemRepo, LoggedCurrency, PendingReward, RewardBasis, RewardContent, RewardItem,
-    RewardLineRow, RewardSource, RewardWrite,
+    CharacterSnapshot, EconomyLogEntry, EventRoomRunId, ItemOpRecord, LoggedCurrency,
+    PendingReward, RewardContent, RewardItem, RewardSource, RewardWrite,
 };
-use ro_game::effect::Effect;
 use ro_game::instance::InstanceInput;
 use ro_game::item::ItemTxnFailure;
 use ro_game::persist::PersistJob;
-use ro_game::reward::delivery::plan_claim;
 use ro_game::unit::Life;
 use ro_game::world::{HomePlace, RoomKey, RoomPlace, RoomSeat};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
@@ -484,16 +481,6 @@ async fn a_dead_player_and_one_in_a_room_wait() {
     assert_eq!(delivered(&s.answer_item(Ok(()))), (&[11][..], 0));
 }
 
-fn numbered(contents: &[RewardContent]) -> Vec<RewardLineRow> {
-    (1..)
-        .zip(contents)
-        .map(|(number, content)| RewardLineRow {
-            number,
-            content: *content,
-        })
-        .collect()
-}
-
 impl Services {
     /// The next item transaction, past any save, answered with `answer`.
     fn answer_item(&mut self, answer: Result<(), ItemTxnFailure>) -> ro_db::ItemTxnRecord {
@@ -502,90 +489,4 @@ impl Services {
         self.h.tick();
         job.record
     }
-
-    /// The player takes the reward `lines` of `key` itself.
-    fn claim_lines(&mut self, key: EventKey, lines: &[RewardLineRow]) {
-        let txn = plan_claim(
-            self.player(),
-            key,
-            RewardBasis::default(),
-            lines,
-            &self.content.items,
-            CAP,
-            self.now(),
-        );
-        let player = self.h.viewer;
-        self.h
-            .instance
-            .apply(&mut vec![Effect::ItemTxn { player, txn }]);
-    }
-}
-
-#[tokio::test]
-async fn an_online_claim_with_a_full_bag_keeps_what_does_not_fit() {
-    let mut s = services().await;
-    s.rewards_are(&[]);
-    s.fill_the_bag();
-    let key = EventKey::Occurrence(EventRunId(4));
-    let lines = numbered(&[
-        RewardContent::Gold(500),
-        RewardContent::Item(gift(POTION, 1)),
-        RewardContent::Experience(70),
-    ]);
-    s.claim_lines(key, &lines);
-    let record = s.answer_item(Ok(()));
-    assert_eq!(record.gold.unwrap().delta.get(), 500);
-    assert_eq!(record.ops, []);
-    assert_eq!(
-        record.reward.as_deref(),
-        Some(&RewardWrite::Claim {
-            key,
-            basis: RewardBasis::default(),
-            waiting: lines[1..].to_vec(),
-        })
-    );
-    // The lines it left are read at once.
-    assert!(s.reward_queries.try_recv().is_ok());
-}
-
-/// The two ways to pay one reward against the repository's rules, in both orders.
-#[tokio::test]
-async fn a_claim_and_the_servers_own_write_pay_once() {
-    let mut s = services().await;
-    s.rewards_are(&[]);
-    let repo = std::sync::Arc::clone(&s.h.characters);
-    let id = s.h.character;
-    let lines = numbered(&[RewardContent::Gold(500), RewardContent::Loyalty(5)]);
-    let stored = repo.load(id).await.unwrap().unwrap().gold;
-    for (run, server_first) in [(1, true), (2, false)] {
-        let key = EventKey::Occurrence(EventRunId(run));
-        if server_first {
-            assert!(repo.pay_reward(id, key, &lines));
-        }
-        s.claim_lines(key, &lines);
-        let job = s.next_item_job();
-        let claimed = repo.apply_txn(&job.record).await;
-        assert_eq!(claimed.is_err(), server_first);
-        assert!(!repo.pay_reward(id, key, &lines));
-        job.done
-            .send(claimed.map_err(|_| ItemTxnFailure::Conflict))
-            .unwrap();
-        s.h.tick();
-    }
-    // One claim gave its gold into the purse, the other one left both lines waiting.
-    assert_eq!(repo.load(id).await.unwrap().unwrap().gold, stored + 500);
-    let waiting: Vec<RewardContent> = repo
-        .waiting_rewards(id)
-        .iter()
-        .map(|line| line.content)
-        .collect();
-    assert_eq!(
-        waiting,
-        [
-            RewardContent::Gold(500),
-            RewardContent::Loyalty(5),
-            RewardContent::Loyalty(5)
-        ]
-    );
-    assert_eq!(s.player().gold, Gold(PURSE.0 + 500));
 }

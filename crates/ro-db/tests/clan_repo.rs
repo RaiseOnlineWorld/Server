@@ -15,17 +15,18 @@ use std::num::NonZeroI64;
 use std::time::Duration;
 
 use jiff::civil::date;
+use ro_db::Place;
 use ro_db::clan::{
     Balances, BankGate, BankItem, ClanAuthority, ClanBuildingRow, ClanChange, ClanCurrency,
-    ClanLogEvent, ClanMaterialRow, ClanRecord, ClanState, Founding, PointSide, Recruitment,
-    RefundRule,
+    ClanLogEvent, ClanMaterialRow, ClanNation, ClanRecord, ClanState, Founding, PointSide,
+    Recruitment, RefundRule,
 };
 use ro_db::market::{ClaimContent, ClaimReason};
 use ro_db::{
-    CharacterRepo, CharacterRow, ClanRepo, EconomyLogEntry, IdentityChange, ItemOpRecord, ItemRepo,
-    ItemRepoError, ItemTxnRecord, LogCounterpart, LoggedCurrency, MarketRepo, NewItemRow,
-    PgCharacterDeletion, PgClanRepo, PgEconomyLog, PgItemRepo, PointChange, PointDelta,
-    PointPeriod, RaceMapping, ServiceChange, SocialRepoError, StoredIdentity, TxnFault,
+    AccountRepo, CharacterRepo, CharacterRow, ClanRepo, EconomyLogEntry, IdentityChange,
+    ItemOpRecord, ItemRepo, ItemRepoError, ItemTxnRecord, LogCounterpart, LoggedCurrency,
+    MarketRepo, NewItemRow, PgCharacterDeletion, PgClanRepo, PgEconomyLog, PgItemRepo, PointChange,
+    PointDelta, PointPeriod, RaceMapping, ServiceChange, SocialRepoError, StoredIdentity, TxnFault,
 };
 use ro_util::{CharacterId, ClanId};
 use social_support::*;
@@ -202,7 +203,11 @@ async fn membership_steps(clans: &impl ClanRepo, characters: &impl CharacterRepo
     // Applications: one per clan; joining any clan ends them all.
     let second = found(clans, c, "Bears").await;
     for clan in [first, second] {
-        let ask = change(ClanChange::Apply { clan, character: b });
+        let ask = change(ClanChange::Apply {
+            clan,
+            character: b,
+            replaces: None,
+        });
         clans.commit(&ask).await.unwrap();
         conflict(clans.commit(&ask).await);
     }
@@ -213,6 +218,7 @@ async fn membership_steps(clans: &impl ClanRepo, characters: &impl CharacterRepo
     let ask = ClanChange::Apply {
         clan: second,
         character: b,
+        replaces: None,
     };
     conflict(clans.commit(&change(ask)).await);
     conflict(clans.commit(&join(first, cast.foreigner.id)).await);
@@ -515,6 +521,7 @@ async fn building_steps(
             price: Balances::of(ClanCurrency::Gold, gold),
             materials: vec![(PLANK, wood)],
             ends_at: at(8),
+            total_seconds: 8,
         })
     };
     // Too little wood or gold: neither goes.
@@ -526,11 +533,13 @@ async fn building_steps(
     let loaded = state(clans, clan).await;
     assert_eq!(loaded.materials, planks(8));
     assert_eq!(loaded.clan.balances.gold, 900);
-    let hall = |level, upgrade_ends_at| ClanBuildingRow {
+    let hall = |level, upgrade_ends_at: Option<jiff::Timestamp>| ClanBuildingRow {
         building_id: HALL,
         level,
         upgrade_ends_at,
         sped_up_seconds: 0,
+        // P9-423: kept while it is built, gone with its end.
+        upgrade_total_seconds: upgrade_ends_at.map(|_| 8),
         bonus_uses: 0,
         bonus_ends_at: None,
         bonus_available_at: None,
@@ -615,6 +624,16 @@ async fn building_steps(
     let loaded = state(clans, clan).await;
     assert_eq!(loaded.clan.premium_ends_at, Some(at(200)));
     assert_eq!(loaded.clan.balances.gold, 300);
+    // K273 (4), P9-418: no gold is lost with a clan; the last 300 buy one more period first.
+    conflict(
+        clans
+            .commit(&change(ClanChange::Disband { clan, leader }))
+            .await,
+    );
+    clans
+        .commit(&premium(Some(at(200)), at(300)))
+        .await
+        .unwrap();
     // The materials and buildings end with the clan.
     clans
         .commit(&change(ClanChange::Disband { clan, leader }))
@@ -1027,10 +1046,10 @@ async fn bank_part_steps(
     assert_eq!(bank().await, [(70, 7, 10)]);
     assert_eq!(entry(characters, member).await.1, []);
 
-    let moved = |to, other| {
+    let moved = |by, to, other| {
         change(ClanChange::BankMove {
             clan,
-            by: member,
+            by,
             item: BankItem {
                 serial: 70,
                 item_id: POTION,
@@ -1043,9 +1062,11 @@ async fn bank_part_steps(
     };
     stock(items, member, vec![create(bag(4), item(21, POTION, 1))]).await;
     clans.commit(&give(21, 1, 1, 0, 0)).await.unwrap();
-    conflict(clans.commit(&moved(0, None)).await);
-    clans.commit(&moved(0, Some(21))).await.unwrap();
-    conflict(clans.commit(&moved(0, Some(21))).await);
+    // P9-418: only the leader and the assistants move a stack inside the bank (memory's MoveItemDenied).
+    conflict(clans.commit(&moved(member, 0, Some(21))).await);
+    conflict(clans.commit(&moved(leader, 0, None)).await);
+    clans.commit(&moved(leader, 0, Some(21))).await.unwrap();
+    conflict(clans.commit(&moved(leader, 0, Some(21))).await);
     assert_eq!(bank().await, [(70, 0, 10), (21, 7, 1)]);
 
     // Three out: one onto a stack of the bag, two as a stack of their own.
@@ -1220,14 +1241,40 @@ async fn a_donation_racing_a_disband_lands_on_one_side() {
     let gold = purse(&world.characters, member).await.0;
     let gifts = world.clans.log(clan, None, 100).await.unwrap();
     let gifts = gifts.iter().filter(|r| r.event == ClanLogEvent::Donated);
-    // Both committed: the donation was first and went with the clan. One: the gold stayed.
-    match committed {
-        2 => assert_eq!((gold, gifts.count()), (GOLD - 500, 1)),
-        1 => assert_eq!((gold, gifts.count()), (GOLD, 0)),
-        other => panic!("{other} committed"),
+    // K273 (4), P9-418: no gold is lost with a clan, so exactly one commits. The donation first: the clan
+    // keeps it and is not disbanded. The disband first: the gold stays with the member.
+    assert_eq!(committed, 1);
+    let read = world.clans.read(clan).await.unwrap();
+    if gifts.count() == 1 {
+        assert_eq!(gold, GOLD - 500);
+        assert_eq!(read.map(|state| state.clan.balances.gold), Some(500));
+    } else {
+        assert_eq!(gold, GOLD);
+        assert!(read.is_none());
+        assert_eq!(diary(&world.clans, clan).await, Balances::default());
     }
-    assert!(world.clans.read(clan).await.unwrap().is_none());
-    assert_eq!(diary(&world.clans, clan).await, Balances::default());
+}
+
+/// P9-418, K273 (4): the repositories refuse to disband a clan whose treasury holds gold, as memory does.
+async fn gold_keeps_a_clan_steps(clans: &impl ClanRepo, leader: CharacterId) {
+    let clan = found(clans, leader, "Wolves").await;
+    let gift = donate(clan, leader, ClanCurrency::Gold, 100, 0, 0);
+    clans.commit(&gift).await.unwrap();
+    let end = change(ClanChange::Disband { clan, leader });
+    assert!(clans.commit(&end).await.is_err());
+    assert_eq!(state(clans, clan).await.clan.balances.gold, 100);
+}
+
+#[tokio::test]
+async fn a_clan_with_gold_is_not_disbanded() {
+    let world = pg().await;
+    gold_keeps_a_clan_steps(&world.clans, world.cast.a.id).await;
+}
+
+#[tokio::test]
+async fn a_clan_with_gold_is_not_disbanded_in_memory() {
+    let world = mem().await;
+    gold_keeps_a_clan_steps(&world.clans, world.cast.a.id).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -1612,4 +1659,283 @@ async fn a_gm_nation_change_of_a_clan_leader_is_refused() {
     );
     assert_eq!(after.clan.leader, member.id);
     assert_eq!(left_rows(&world.clans, clan).await, [Some(leader.id)]);
+}
+
+/// The record of the whole clan's move to the foreigner's nation for `price` Rise Cash (K391 (2)).
+fn clan_nation(clan: ClanId, cast: &Cast, price: i64) -> ClanRecord {
+    change(ClanChange::Nation(ClanNation {
+        clan,
+        by: cast.a.id,
+        from: cast.a.nation,
+        to: cast.foreigner.nation,
+        races: vec![RaceMapping {
+            from: cast.a.race,
+            race: cast.foreigner.race,
+            class: cast.foreigner.class,
+        }],
+        trees: Vec::new(),
+        price: Balances {
+            cash: price,
+            ..Balances::default()
+        },
+        free: price == 0,
+        logins_paused_until: at(600),
+    }))
+}
+
+/// Asserts that `result` is the conflict `reason`.
+fn refused_with<T: std::fmt::Debug>(result: Result<T, SocialRepoError>, reason: &str) {
+    assert!(
+        matches!(&result, Err(SocialRepoError::Conflict(what)) if *what == reason),
+        "expected {reason:?}, got {result:?}"
+    );
+}
+
+/// K391 (2), the official forum guide: the whole clan moves to the other nation with every account of its members,
+/// alts included, or nothing moves. Refused while a character of a member account wears anything or is in another
+/// clan, and when the clan's Rise Cash does not cover the price; then the member accounts cannot log in for a while.
+async fn clan_nation_steps(
+    clans: &impl ClanRepo,
+    items: &impl ItemRepo,
+    characters: &impl CharacterRepo,
+    accounts: &impl AccountRepo,
+    cast: &Cast,
+) {
+    let (leader, member) = (cast.a.id, cast.b.id);
+    let clan = found(clans, leader, "Movers").await;
+    clans.commit(&join(clan, member)).await.unwrap();
+    clans
+        .commit(&donate(clan, leader, ClanCurrency::Cash, 500, 0, 0))
+        .await
+        .unwrap();
+    // The member's alt leads a clan of its own.
+    let alt = characters
+        .create(&new_character(cast.b.account, "SocialB2", KARUS))
+        .await
+        .unwrap()
+        .id;
+    let other = found(clans, alt, "Others").await;
+    let worn = Place {
+        container: 3,
+        slot_number: 0,
+    };
+    stock(items, member, vec![create(worn, item(41, SWORD, 1))]).await;
+    let unchanged = |stored: &CharacterRow| {
+        assert_eq!(stored.nation, KARUS, "{}", stored.name);
+        assert_eq!(stored.race, cast.a.race, "{}", stored.name);
+    };
+    refused_with(
+        clans.commit(&clan_nation(clan, cast, 300)).await,
+        ro_db::clan::NATION_WORN,
+    );
+    stock(items, member, vec![delete(worn, 41, 1)]).await;
+    refused_with(
+        clans.commit(&clan_nation(clan, cast, 300)).await,
+        ro_db::clan::NATION_OTHER_CLAN,
+    );
+    clans
+        .commit(&change(ClanChange::Disband {
+            clan: other,
+            leader: alt,
+        }))
+        .await
+        .unwrap();
+    // The price is checked after the members: 600 is more than the clan holds.
+    conflict(clans.commit(&clan_nation(clan, cast, 600)).await);
+    for who in [leader, member, alt] {
+        unchanged(&characters.load(who).await.unwrap().unwrap());
+    }
+    let before = state(clans, clan).await;
+    assert_eq!(
+        (before.clan.nation, before.clan.balances.cash),
+        (KARUS, 500)
+    );
+
+    clans.commit(&clan_nation(clan, cast, 300)).await.unwrap();
+    let after = state(clans, clan).await;
+    assert_eq!(
+        (after.clan.nation, after.clan.balances.cash),
+        (ELMORAD, 200)
+    );
+    assert_eq!(after.members.len(), 2, "nobody leaves the clan");
+    for who in [leader, member, alt] {
+        let stored = characters.load(who).await.unwrap().unwrap();
+        let identity = (stored.nation, stored.race, stored.class);
+        let foreigner = &cast.foreigner;
+        assert_eq!(
+            identity,
+            (foreigner.nation, foreigner.race, foreigner.class),
+            "{}",
+            stored.name
+        );
+    }
+    unchanged(&characters.load(cast.c.id).await.unwrap().unwrap());
+    for (login, paused) in [
+        ("SocialA", Some(at(600))),
+        ("SocialB", Some(at(600))),
+        ("SocialC", None),
+    ] {
+        let account = accounts.find_by_login(login).await.unwrap().unwrap();
+        assert_eq!(account.login_paused_until, paused, "{login}");
+        assert_eq!(
+            account.is_login_paused(at(599)),
+            paused.is_some(),
+            "{login}"
+        );
+        assert!(!account.is_login_paused(at(600)), "{login}");
+    }
+    let diary = clans.log(clan, None, 1_000).await.unwrap();
+    let moved = diary
+        .iter()
+        .filter(|row| row.event == ClanLogEvent::NationChanged)
+        .map(|row| (row.character, row.delta));
+    assert_eq!(moved.collect::<Vec<_>>(), [(Some(leader), Some(-300))]);
+    assert_eq!(diary_sum_cash(clans, clan).await, 200);
+    // A second move of the same record finds the clan of the other nation.
+    conflict(clans.commit(&clan_nation(clan, cast, 300)).await);
+
+    // PN 17.0.0 (observed): Clan Premium gives one free change; the next ones are paid.
+    let back = |free: bool| {
+        change(ClanChange::Nation(ClanNation {
+            clan,
+            by: leader,
+            from: cast.foreigner.nation,
+            to: cast.a.nation,
+            races: vec![RaceMapping {
+                from: cast.foreigner.race,
+                race: cast.a.race,
+                class: cast.a.class,
+            }],
+            trees: Vec::new(),
+            price: Balances::default(),
+            free,
+            logins_paused_until: at(700),
+        }))
+    };
+    // Without a premium there is no free change.
+    conflict(clans.commit(&back(true)).await);
+    let premium = change(ClanChange::Premium {
+        clan,
+        by: leader,
+        from: None,
+        until: at(10_000),
+        price: Balances::default(),
+    });
+    clans.commit(&premium).await.unwrap();
+    clans.commit(&back(true)).await.unwrap();
+    let home = state(clans, clan).await;
+    assert_eq!((home.clan.nation, home.clan.balances.cash), (KARUS, 200));
+    assert!(home.clan.is_premium_nation_change_used);
+    let stored = characters.load(member).await.unwrap().unwrap();
+    assert_eq!((stored.nation, stored.race), (KARUS, cast.a.race));
+    // The free change is used: another one is not free.
+    conflict(clans.commit(&clan_nation(clan, cast, 0)).await);
+}
+
+async fn diary_sum_cash(clans: &impl ClanRepo, clan: ClanId) -> i64 {
+    diary(clans, clan).await.cash
+}
+
+// covers: socketio:clan.c2s.nation_change
+#[tokio::test]
+async fn a_clan_moves_to_the_other_nation_with_every_member_account() {
+    let world = pg().await;
+    let accounts = ro_db::PgAccountRepo::new(world.db.pool().clone());
+    clan_nation_steps(
+        &world.clans,
+        &world.items,
+        &world.characters,
+        &accounts,
+        &world.cast,
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn a_clan_nation_change_in_memory_follows_the_same_steps() {
+    let world = mem().await;
+    let characters = &*world.characters;
+    clan_nation_steps(
+        &world.clans,
+        characters,
+        characters,
+        &*world.accounts,
+        &world.cast,
+    )
+    .await;
+}
+
+/// K392: a bought name waits; it is taken from then on, and it shows only once its time has come.
+async fn rename_steps(clans: &impl ClanRepo, cast: &Cast) {
+    let (leader, other) = (cast.a.id, cast.c.id);
+    let clan = found(clans, leader, "Wolves").await;
+    clans
+        .commit(&donate(clan, leader, ClanCurrency::Cash, 500, 0, 0))
+        .await
+        .unwrap();
+    let rename = |to: &str, cash: i64| {
+        change(ClanChange::Rename {
+            clan,
+            from: "Wolves".to_owned(),
+            to: to.to_owned(),
+            by: leader,
+            price: Balances {
+                cash,
+                ..Balances::default()
+            },
+            shows_at: at(900),
+        })
+    };
+    conflict(clans.commit(&rename("Foxes", 501)).await);
+    clans.commit(&rename("Foxes", 300)).await.unwrap();
+    let waiting = state(clans, clan).await;
+    assert_eq!(waiting.clan.name, "Wolves");
+    assert_eq!(waiting.clan.pending_name.as_deref(), Some("Foxes"));
+    assert_eq!(waiting.clan.pending_name_at, Some(at(900)));
+    assert_eq!(waiting.clan.balances.cash, 200);
+    // One waiting name at a time, and nobody founds a clan of it.
+    conflict(clans.commit(&rename("Bears", 10)).await);
+    let taken = clans.commit(&founding(other, "FOXES")).await;
+    assert!(
+        matches!(taken, Err(SocialRepoError::NameTaken)),
+        "{taken:?}"
+    );
+    let show = |at_s: i64| {
+        ClanRecord::of(
+            ClanChange::ShowName {
+                clan,
+                from: "Wolves".to_owned(),
+                to: "Foxes".to_owned(),
+            },
+            at(at_s),
+        )
+    };
+    conflict(clans.commit(&show(899)).await);
+    clans.commit(&show(900)).await.unwrap();
+    let shown = state(clans, clan).await;
+    assert_eq!(shown.clan.name, "Foxes");
+    assert_eq!(shown.clan.pending_name, None);
+    assert_eq!(shown.clan.name_changed_at, Some(at(900)));
+    let diary = clans.log(clan, None, 1_000).await.unwrap();
+    let events: Vec<ClanLogEvent> = diary
+        .iter()
+        .rev()
+        .map(|row| row.event)
+        .filter(|event| matches!(event, ClanLogEvent::Renamed | ClanLogEvent::NameShown))
+        .collect();
+    assert_eq!(events, [ClanLogEvent::Renamed, ClanLogEvent::NameShown]);
+    // The old name is free again.
+    found(clans, other, "Wolves").await;
+}
+
+#[tokio::test]
+async fn a_bought_clan_name_waits_and_shows() {
+    let world = pg().await;
+    rename_steps(&world.clans, &world.cast).await;
+}
+
+#[tokio::test]
+async fn a_bought_clan_name_in_memory_follows_the_same_steps() {
+    let world = mem().await;
+    rename_steps(&world.clans, &world.cast).await;
 }

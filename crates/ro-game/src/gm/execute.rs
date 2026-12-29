@@ -141,6 +141,7 @@ pub async fn execute(ctx: &GmContext, command: GmCommand) -> Result<GmOutcome, G
                         to: super::GmNoticeScope::Everyone,
                         text: text.clone(),
                         top,
+                        shout: None,
                     };
                     if tx.try_send(banner).is_err() {
                         tracing::warn!(

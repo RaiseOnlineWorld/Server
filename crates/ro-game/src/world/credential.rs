@@ -248,6 +248,14 @@ impl<K: Hash + Eq> CredentialStore<K> {
             .map(|(ticket, _)| ticket)
     }
 
+    /// The tickets of every live credential.
+    pub fn live(&self, now: Instant) -> impl Iterator<Item = &Ticket> {
+        self.entries
+            .values()
+            .filter(move |(_, issued)| self.alive(*issued, now))
+            .map(|(ticket, _)| ticket)
+    }
+
     /// Withdraws the credentials of an account for one instance.
     pub fn withdraw(&mut self, account: AccountId, instance: InstanceId) {
         self.entries

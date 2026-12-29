@@ -8,6 +8,7 @@ use glam::{EulerRot, Quat, Vec3};
 use ro_util::ItemId;
 
 use crate::Rotation;
+use crate::swept_area::SweptArea;
 
 /// Points taken from the spline per segment.
 const SAMPLES_PER_SEGMENT: u16 = 16;
@@ -64,6 +65,16 @@ pub struct SplinePoint {
 /// The most often one fish lies in the draw of its tier.
 const MAXIMUM_DROP_COUNT: u32 = 100;
 
+/// The catch lists of an area: `Level1Drop` … `Level6Drop` (tiers 5 and 6 since build 2026-12-17, K264).
+pub const FISH_TIERS: usize = 6;
+
+/// The lowest rod `ItemLevel` of each tier above the first. Tiers 2 to 4 (10, 20, 30) are read from the
+/// official tick (`0x145688E50`, `docs/phase-4/re-professions-server.md`). Tiers 5 and 6 (40, 50) are
+/// `guessed` (P9-472, `docs/phase-8/guessed-values.md`): the 17.x client holds no draw (it is server-side,
+/// `docs/phase-9/re-p9-472-fishing-tier-draw.md`), so the read steps of 10 go on. Every area of builds
+/// 2026-12-23 and 17.0.1 has empty tiers 5 and 6, so the catch is the one of the read rule.
+const TIER_FLOORS: [i32; FISH_TIERS - 1] = [10, 20, 30, 40, 50];
+
 /// One fishing area of a level (`FishArea_C`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct FishingArea {
@@ -75,10 +86,13 @@ pub struct FishingArea {
     pub maximum_players: usize,
     /// The spline in the world, as a line of points.
     pub line: Vec<Vec3>,
+    /// The area itself: the mesh `FishAreaSplineBox` swept along the spline (P9-087); `None` for a spline of
+    /// fewer than two points.
+    pub volume: Option<SweptArea>,
     /// `EquipItem`: the rods it takes, by asset, in order.
     pub rods: Vec<String>,
-    /// `Level1Drop` … `Level4Drop`: fish assets with their `DropCount`.
-    pub fish: [Vec<(String, u32)>; 4],
+    /// `Level1Drop` … `Level6Drop`: fish assets with their `DropCount`.
+    pub fish: [Vec<(String, u32)>; FISH_TIERS],
 }
 
 impl FishingArea {
@@ -106,16 +120,11 @@ impl FishingArea {
     }
 
     /// The fish a rod of `level` may catch, with how often each lies in the draw. The tick picks the
-    /// list of the rod's tier (`0x145688E50`: below 10, below 20, below 30, above), and `BeginPlay`
+    /// list of the rod's tier (`TIER_FLOORS`: below 10, 20, 30, 40, 50, above), and `BeginPlay`
     /// (`0x1456734D0`) fills the list of each tier with its own fish, `DropCount` (1 ..= 100) times each,
     /// and all of the tier below. (`LevelNShuffle` repeats a tier's own fish; every area has its default, 1.)
     pub fn catchable(&self, level: i32) -> impl Iterator<Item = (&str, u32)> {
-        let tiers = match level {
-            ..10 => 1,
-            10..20 => 2,
-            20..30 => 3,
-            30.. => 4,
-        };
+        let tiers = 1 + TIER_FLOORS.iter().filter(|floor| level >= **floor).count();
         self.fish
             .iter()
             .take(tiers)
@@ -257,8 +266,16 @@ mod tests {
             bait: None,
             maximum_players: 100,
             line,
+            volume: None,
             rods: Vec::new(),
-            fish: [tier("1"), tier("2"), tier("3"), tier("4")],
+            fish: [
+                tier("1"),
+                tier("2"),
+                tier("3"),
+                tier("4"),
+                Vec::new(),
+                Vec::new(),
+            ],
         }
     }
 
@@ -312,6 +329,15 @@ mod tests {
         // The Protean Kingdom: no fish of the fourth tier, yet its rods catch the others.
         area.fish[3].clear();
         assert_eq!(area.catchable(40).count(), 3);
+        // Tiers 5 and 6 (guessed floors 40 and 50, P9-472): empty in every shipped area, so a rod above
+        // the fourth tier catches what the read rule gives; a fish there joins from its floor on.
+        area.fish[3] = vec![("4".to_owned(), 1)];
+        area.fish[4] = vec![("5".to_owned(), 1)];
+        area.fish[5] = vec![("6".to_owned(), 1)];
+        for (level, fish) in [(39, "1234"), (40, "12345"), (49, "12345"), (50, "123456")] {
+            let caught: String = area.catchable(level).map(|(name, _)| name).collect();
+            assert_eq!(caught, fish, "{level}");
+        }
         area.fish[0] = vec![("rare".to_owned(), 0), ("common".to_owned(), 250)];
         let counts: Vec<u32> = area.catchable(1).map(|(_, count)| count).collect();
         assert_eq!(counts, [1, 100]);

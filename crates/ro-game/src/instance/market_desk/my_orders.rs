@@ -4,24 +4,19 @@
 //! market when the one before it has ended, so a full bag refuses one entry and not the rest: gold needs no
 //! place.
 
-use ro_protocol::ue::ObjectRef;
-
 use super::super::Instance;
 use super::Asked;
 use crate::moderation::punishment::Forbidden;
-use crate::npc_interaction::{NpcActorRef, NpcFunction, gate};
 use crate::social::{MarketCommand, SocialRefusal};
 use crate::stall::my_orders::{Told, box_list};
 use crate::unit::PlayerId;
 
 /// A request to take an entry, as the client sent it.
 #[derive(Debug, Clone, Copy)]
-pub(in crate::instance) struct TakeRequest<'r> {
-    pub(in crate::instance) npc: Option<&'r ObjectRef>,
+pub(in crate::instance) struct TakeRequest {
     pub(in crate::instance) place: i32,
     pub(in crate::instance) item: i32,
     pub(in crate::instance) amount: i32,
-    pub(in crate::instance) is_marketplace: bool,
 }
 
 impl Instance {
@@ -71,7 +66,7 @@ impl Instance {
     }
 
     /// `ServerGetOfflineInventorySlotItem`: the player `id` wants the entry it saw at a place of the list.
-    pub(in crate::instance) fn take_from_box(&mut self, id: PlayerId, request: TakeRequest<'_>) {
+    pub(in crate::instance) fn take_from_box(&mut self, id: PlayerId, request: TakeRequest) {
         if let Err(why) = self.try_take_from_box(id, request) {
             self.service_line(id, why, false);
         }
@@ -80,29 +75,14 @@ impl Instance {
     fn try_take_from_box(
         &mut self,
         id: PlayerId,
-        request: TakeRequest<'_>,
+        request: TakeRequest,
     ) -> Result<(), &'static str> {
         let placed = self.players.get(id).ok_or("You are not here.")?;
-        if request.is_marketplace {
-            // Only the client says which window it is; the NPC's gate asks the same.
-            let player = &placed.player;
-            if player.is_dead() || player.is_occupied() || player.trading() {
-                return Err("You cannot take this here.");
-            }
-        } else {
-            let npc = request.npc.cloned().unwrap_or_else(|| ObjectRef::new(0));
-            let mechanics = &self.session.content.mechanics;
-            let function = NpcFunction::MyOrders;
-            // A take under way makes the player busy; the requests of one burst wait for it.
-            let is_burst = self.waits_for_market(id) || placed.player.has_pending_txn();
-            let served = gate(placed, &NpcActorRef(npc), function, &self.view(), mechanics);
-            if let Err(refusal) = served {
-                let is_busy = matches!(refusal, crate::npc_interaction::InteractionRefusal::Busy);
-                if !(is_busy && is_burst) {
-                    tracing::debug!(?id, %refusal, "box not opened");
-                    return Err("You cannot take this here.");
-                }
-            }
+        // K357 (5), P9-429: the box is taken from anywhere; neither the client's window, its NPC nor its
+        // marketplace flag is asked (`guessed`, registered). Only the player's own state counts.
+        let player = &placed.player;
+        if player.is_dead() || player.is_occupied() || player.trading() {
+            return Err("You cannot take this here.");
         }
         let gone = SocialRefusal::NoClaim.text();
         let desk = self.market.desks.get_mut(&id).ok_or(gone)?;

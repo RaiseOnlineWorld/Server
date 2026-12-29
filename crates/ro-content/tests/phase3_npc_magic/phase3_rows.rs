@@ -71,6 +71,8 @@ const GUESSED_ATTACK_DELAY_MS: f32 = 1240.0;
 struct Official {
     npc_id: i32,
     column: String,
+    /// The value written (a recording's, a decided one, or a guess of the K400 calibration).
+    value: f64,
     observed: bool,
     /// The hand-written value it replaced was `observed` too (a decided value, K268: M1's fit of K267),
     /// so it does not add an observed value.
@@ -90,13 +92,14 @@ fn official() -> Vec<Official> {
         .skip(1)
         .filter_map(|line| {
             let mut cells = line.splitn(5, ',');
-            let (npc, column, _, status) =
+            let (npc, column, value, status) =
                 (cells.next()?, cells.next()?, cells.next()?, cells.next()?);
             // The last cell, hand_written_status; the basis before it may hold commas.
             let hand_written = line.rsplit(',').next()?;
             ["observed", "guessed"].contains(&status).then(|| Official {
                 npc_id: npc.parse().unwrap(),
                 column: column.to_owned(),
+                value: value.parse().unwrap(),
                 observed: status == "observed",
                 over_observed: hand_written == "observed",
             })
@@ -105,6 +108,20 @@ fn official() -> Vec<Official> {
     // vacuum guard
     assert!(written.len() > 40, "{}", written.len());
     written
+}
+
+/// The value `official` wrote over `column` of `npc`, if any.
+fn written(official: &[Official], npc: i32, column: &str) -> Option<f64> {
+    official
+        .iter()
+        .find(|o| o.npc_id == npc && o.column == column)
+        .map(|o| o.value)
+}
+
+/// [`written`] as a whole number (the integer columns).
+#[allow(clippy::cast_possible_truncation, reason = "whole numbers in the file")]
+fn written_whole(official: &[Official], npc: i32, column: &str) -> Option<i32> {
+    written(official, npc, column).map(|v| v as i32)
 }
 
 /// The column of `monster-values.csv` of the value at `index` of [`statuses`], for the columns a recording
@@ -289,7 +306,8 @@ async fn phase_three_monsters_are_combat_ready() {
         assert!(s.maximum_experience_drop_level.unwrap().value.allows(82));
         assert!(s.maximum_gold_drop_level.unwrap().value.allows(82));
     }
-    // Cunning Harpie: its base experience, calculated from the 11956 a level 82 got (K242 (5)).
+    // Cunning Harpie: its base experience, calculated from the 11956 a level 82 got (K242 (5)); a decided value
+    // (decided-values.csv, content 9013) that the K400 fit of experience does not replace.
     let harpie = c.npc_stats.get(NpcId(70003)).unwrap();
     assert_eq!(harpie.experience.unwrap().value, 11_956.0);
     assert_eq!(harpie.experience.unwrap().status, ValueStatus::Guessed);
@@ -305,20 +323,40 @@ async fn phase_three_monsters_are_combat_ready() {
     }
     // A rule row: monster 52005, never seen, level 7 + 4 from its kill quests (r1), MP of the level fit (r3),
     // resistances 233 × L / 60 (r6), money 27.55 × L (r10), experience 0.349 × the rule's HP 105 (r9); HP,
-    // attack and defence the family estimate of K355 (family None, content 9009) in place of r2, r4 and r5.
+    // attack, defence and attack delay the K400 calibration's (calibrated-values.csv) in place of r2, r4 and r5.
     let ruled = c.npc_stats.get(NpcId(52005)).unwrap();
     assert_eq!(
         (
             ruled.level.unwrap().value,
+            ruled.resistances.poison.unwrap().value,
+        ),
+        (11, 42)
+    );
+    // K400: HP, MP, attack, defence, gold and experience the calibration's (content 9010 and 9011)
+    let calibrated = |column: &str| written_whole(&official, 52005, column).unwrap();
+    assert_eq!(
+        (
             ruled.maximum_health.unwrap().value,
             ruled.maximum_mana.unwrap().value,
             ruled.damage.unwrap().value,
             ruled.defense.unwrap().value,
-            ruled.resistances.poison.unwrap().value,
             ruled.money_amount(),
-            ruled.experience.unwrap().value
         ),
-        (11, 182, 586, 34, 85, 42, Some(303), 36.0)
+        (
+            calibrated("maximum_health"),
+            calibrated("maximum_mana"),
+            calibrated("damage"),
+            calibrated("defense"),
+            Some(calibrated("money")),
+        )
+    );
+    assert_eq!(
+        f64::from(ruled.experience.unwrap().value),
+        written(&official, 52005, "experience").unwrap()
+    );
+    assert_eq!(
+        f64::from(ruled.attack_delay.unwrap().value.0),
+        written(&official, 52005, "attack_delay").unwrap()
     );
     assert_eq!(ruled.box_mode.unwrap().value, BoxMode::Shared);
     assert_eq!(ruled.level.unwrap().status, ValueStatus::Guessed);
@@ -347,6 +385,7 @@ async fn m1_defence_is_the_middle_of_theta() {
     // K362: the recording of 2026-12-26 (21200) wins over the older sourced 16480
     assert_eq!(observed(m1.maximum_health), 21_200);
     assert_eq!(observed(m1.maximum_mana), 5492);
+    // K242 (5), a decided value since content 9013: the K400 fit of experience does not replace it
     assert_eq!(m1.experience.unwrap().value, 9384.0);
     assert_eq!(m1.experience.unwrap().status, ValueStatus::Guessed);
     // K362: the recording of 2026-12-12 (1638) wins over the older sourced 1613
@@ -419,7 +458,7 @@ async fn death_valley_monsters_are_stored_and_switched_on() {
     // K161 stored Death Valley's monsters disabled; K219 switched them on. The switch is their level
     // group's `is_enabled` (content 0037 with its zone 6000 link, content 0111); the spawn seed finds
     // both "same" and fills the group's points. Every value is guessed: nothing of Death
-    // Valley was observed; the attack delay is K162's 1240 ms.
+    // Valley was observed; the attack delay is K162's 1240 ms where the K400 calibration wrote none.
     let db = migrated().await;
     let group: (String, bool, String) = sqlx::query_as(
         "SELECT level_path, is_enabled, row_status FROM content.spawn_group          WHERE spawn_group_code = 'L_IsleOfConquest_Revize/level'",
@@ -466,11 +505,10 @@ async fn death_valley_monsters_are_stored_and_switched_on() {
             };
             assert_eq!(*status, Some(wanted), "{id}: value {i}");
         }
-        assert_eq!(
-            s.attack_delay.unwrap().value.0,
-            GUESSED_ATTACK_DELAY_MS,
-            "{id}"
-        );
+        // K400: the calibration's attack delay where it wrote one, else K162's guess.
+        let delay =
+            written(&official, id, "attack_delay").unwrap_or(f64::from(GUESSED_ATTACK_DELAY_MS));
+        assert_eq!(f64::from(s.attack_delay.unwrap().value.0), delay, "{id}");
     }
     let status_rows: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM content.npc_stat_value_status WHERE npc_id = ANY($1)",
@@ -496,13 +534,47 @@ async fn death_valley_monsters_are_stored_and_switched_on() {
             s.maximum_health.unwrap().value,
             s.damage.unwrap().value,
             s.defense.unwrap().value,
-            s.experience.unwrap().value,
+            f64::from(s.experience.unwrap().value),
             s.money_amount(),
         )
     };
-    assert_eq!(row(60004), (49, 4128, 644, 377, 5858.0, Some(1763)));
-    assert_eq!(row(20007), (93, 322_978, 3089, 678, 93_933.0, Some(2562)));
-    assert_eq!(row(62001), (64, 35_583, 1386, 481, 0.0, Some(0)));
+    // K400 (content 9010 on): HP, attack, defence, experience and gold nobody measured are the calibration's
+    // (calibrated-values.csv); Santa Claus's rewards of 0 are a decision (K161) and stay.
+    let fitted = |id: i32, column: &str| written_whole(&official, id, column).unwrap();
+    let exp = |id: i32| written(&official, id, "experience").unwrap();
+    assert_eq!(
+        row(60004),
+        (
+            49,
+            4128,
+            fitted(60004, "damage"),
+            fitted(60004, "defense"),
+            exp(60004),
+            Some(fitted(60004, "money"))
+        )
+    );
+    assert_eq!(
+        row(20007),
+        (
+            93,
+            fitted(20007, "maximum_health"),
+            fitted(20007, "damage"),
+            fitted(20007, "defense"),
+            exp(20007),
+            Some(fitted(20007, "money"))
+        )
+    );
+    assert_eq!(
+        row(62001),
+        (
+            64,
+            fitted(62001, "maximum_health"),
+            fitted(62001, "damage"),
+            fitted(62001, "defense"),
+            0.0,
+            Some(0)
+        )
+    );
 }
 
 /// The 46 rows of `content.npc_swing_skill`: (monster, skill, percent of the swings).

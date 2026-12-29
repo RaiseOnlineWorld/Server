@@ -232,6 +232,56 @@ pub enum CountKey {
     HelperFreeDailyMinutes,
     /// [`MechanicKey::JobChangeMinimumLevel`].
     JobChangeMinimumLevel,
+    /// [`MechanicKey::ClanBuildingCostVersion`].
+    ClanBuildingCostVersion,
+    /// [`MechanicKey::ClanPremiumCash`].
+    ClanPremiumCash,
+    /// [`MechanicKey::ClanPremiumHours`].
+    ClanPremiumHours,
+    /// [`MechanicKey::ClanPremiumBattlePoints`].
+    ClanPremiumBattlePoints,
+    /// [`MechanicKey::ClanBankGrade`].
+    ClanBankGrade,
+    /// [`MechanicKey::ClanBankSlots`].
+    ClanBankSlots,
+    /// [`MechanicKey::MarketSellerLevelMin`].
+    MarketSellerLevelMin,
+    /// [`MechanicKey::MarketOrderHours`].
+    MarketOrderHours,
+    /// [`MechanicKey::MarketOrderLongHours`].
+    MarketOrderLongHours,
+    /// [`MechanicKey::MarketZone`].
+    MarketZone,
+    /// [`MechanicKey::MarketClosedChannel`].
+    MarketClosedChannel,
+    /// [`MechanicKey::MarketSalesLimitNone`].
+    MarketSalesLimitNone,
+    /// [`MechanicKey::MarketSalesLimitElite`].
+    MarketSalesLimitElite,
+    /// [`MechanicKey::MarketSalesLimitRoyal`].
+    MarketSalesLimitRoyal,
+    /// [`MechanicKey::MarketSalesLimitFarm`].
+    MarketSalesLimitFarm,
+    /// [`MechanicKey::MarketSalesLimitCraft`].
+    MarketSalesLimitCraft,
+    /// [`MechanicKey::MarketSalesLimitComplete`].
+    MarketSalesLimitComplete,
+    /// [`MechanicKey::MarketBuyLimitNone`].
+    MarketBuyLimitNone,
+    /// [`MechanicKey::MarketBuyLimitElite`].
+    MarketBuyLimitElite,
+    /// [`MechanicKey::MarketBuyLimitRoyal`].
+    MarketBuyLimitRoyal,
+    /// [`MechanicKey::MarketBuyLimitFarm`].
+    MarketBuyLimitFarm,
+    /// [`MechanicKey::MarketBuyLimitCraft`].
+    MarketBuyLimitCraft,
+    /// [`MechanicKey::MarketBuyLimitComplete`].
+    MarketBuyLimitComplete,
+    /// [`MechanicKey::SeasonResetDayOfMonth`].
+    SeasonResetDayOfMonth,
+    /// [`MechanicKey::ClanBossTopLevelActionPoints`].
+    ClanBossTopLevelActionPoints,
 }
 
 impl From<CountKey> for MechanicKey {
@@ -295,6 +345,31 @@ impl From<CountKey> for MechanicKey {
             CountKey::RewindablePassCouponOn => Self::RewindablePassCouponOn,
             CountKey::HelperFreeDailyMinutes => Self::HelperFreeDailyMinutes,
             CountKey::JobChangeMinimumLevel => Self::JobChangeMinimumLevel,
+            CountKey::ClanBuildingCostVersion => Self::ClanBuildingCostVersion,
+            CountKey::ClanPremiumCash => Self::ClanPremiumCash,
+            CountKey::ClanPremiumHours => Self::ClanPremiumHours,
+            CountKey::ClanPremiumBattlePoints => Self::ClanPremiumBattlePoints,
+            CountKey::ClanBankGrade => Self::ClanBankGrade,
+            CountKey::ClanBankSlots => Self::ClanBankSlots,
+            CountKey::MarketSellerLevelMin => Self::MarketSellerLevelMin,
+            CountKey::MarketOrderHours => Self::MarketOrderHours,
+            CountKey::MarketOrderLongHours => Self::MarketOrderLongHours,
+            CountKey::MarketZone => Self::MarketZone,
+            CountKey::MarketClosedChannel => Self::MarketClosedChannel,
+            CountKey::MarketSalesLimitNone => Self::MarketSalesLimitNone,
+            CountKey::MarketSalesLimitElite => Self::MarketSalesLimitElite,
+            CountKey::MarketSalesLimitRoyal => Self::MarketSalesLimitRoyal,
+            CountKey::MarketSalesLimitFarm => Self::MarketSalesLimitFarm,
+            CountKey::MarketSalesLimitCraft => Self::MarketSalesLimitCraft,
+            CountKey::MarketSalesLimitComplete => Self::MarketSalesLimitComplete,
+            CountKey::MarketBuyLimitNone => Self::MarketBuyLimitNone,
+            CountKey::MarketBuyLimitElite => Self::MarketBuyLimitElite,
+            CountKey::MarketBuyLimitRoyal => Self::MarketBuyLimitRoyal,
+            CountKey::MarketBuyLimitFarm => Self::MarketBuyLimitFarm,
+            CountKey::MarketBuyLimitCraft => Self::MarketBuyLimitCraft,
+            CountKey::MarketBuyLimitComplete => Self::MarketBuyLimitComplete,
+            CountKey::SeasonResetDayOfMonth => Self::SeasonResetDayOfMonth,
+            CountKey::ClanBossTopLevelActionPoints => Self::ClanBossTopLevelActionPoints,
         }
     }
 }
@@ -310,6 +385,8 @@ pub enum GoldKey {
     BattlePoints250Price,
     /// [`MechanicKey::BattlePoints500Price`].
     BattlePoints500Price,
+    /// [`MechanicKey::MarketTotalMax`].
+    MarketTotalMax,
 }
 
 impl From<GoldKey> for MechanicKey {
@@ -319,6 +396,7 @@ impl From<GoldKey> for MechanicKey {
             GoldKey::BattlePoints100Price => Self::BattlePoints100Price,
             GoldKey::BattlePoints250Price => Self::BattlePoints250Price,
             GoldKey::BattlePoints500Price => Self::BattlePoints500Price,
+            GoldKey::MarketTotalMax => Self::MarketTotalMax,
         }
     }
 }
@@ -352,6 +430,16 @@ pub enum PercentKey {
     MonsterRegenPercent,
     /// [`MechanicKey::MonsterTurnWaitPercent`].
     MonsterTurnWaitPercent,
+    /// [`MechanicKey::ClanPremiumExperiencePercent`].
+    ClanPremiumExperiencePercent,
+    /// [`MechanicKey::ClanPremiumGoldPercent`].
+    ClanPremiumGoldPercent,
+    /// [`MechanicKey::ClanRefundPercent`].
+    ClanRefundPercent,
+    /// [`MechanicKey::MarketTaxPercent`].
+    MarketTaxPercent,
+    /// [`MechanicKey::MarketMerchantTaxPercent`].
+    MarketMerchantTaxPercent,
 }
 
 impl From<PercentKey> for MechanicKey {
@@ -370,6 +458,11 @@ impl From<PercentKey> for MechanicKey {
             PercentKey::LootDropEventPercent => Self::LootDropEventPercent,
             PercentKey::MonsterRegenPercent => Self::MonsterRegenPercent,
             PercentKey::MonsterTurnWaitPercent => Self::MonsterTurnWaitPercent,
+            PercentKey::ClanPremiumExperiencePercent => Self::ClanPremiumExperiencePercent,
+            PercentKey::ClanPremiumGoldPercent => Self::ClanPremiumGoldPercent,
+            PercentKey::ClanRefundPercent => Self::ClanRefundPercent,
+            PercentKey::MarketTaxPercent => Self::MarketTaxPercent,
+            PercentKey::MarketMerchantTaxPercent => Self::MarketMerchantTaxPercent,
         }
     }
 }

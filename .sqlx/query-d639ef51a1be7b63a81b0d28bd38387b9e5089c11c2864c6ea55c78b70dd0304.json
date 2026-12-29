@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_name FROM content.map_level_setting WHERE is_always_spawn_town ORDER BY level_name COLLATE \"C\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_level_setting",
+            "name": "level_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d639ef51a1be7b63a81b0d28bd38387b9e5089c11c2864c6ea55c78b70dd0304"
+}

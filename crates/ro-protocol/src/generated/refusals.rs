@@ -4,17 +4,6 @@
 /// `(class, client function name, refusal)`, sorted by class and name.
 pub const RPCS: &[(&str, &str, crate::refusal::Refusal)] = &[
     (
-        "CharacterHelperComponent_C",
-        "TownForce",
-        crate::refusal::Refusal {
-            record: "rpc:CharacterHelperComponent_C.TownForce",
-            level: crate::refusal::RefusalLevel::Low,
-            answer: crate::refusal::Answer::None,
-            decision: "K219",
-            reason: "a way to town that no client uses; the town button is TCP 0x05",
-        },
-    ),
-    (
         "MMOPlayerController_C",
         "CreateNftCharter",
         crate::refusal::Refusal {
@@ -392,6 +381,17 @@ pub const RPCS: &[(&str, &str, crate::refusal::Refusal)] = &[
     ),
     (
         "ModularPlayerCharacter_C",
+        "NotifyAuctionHouseUser",
+        crate::refusal::Refusal {
+            record: "rpc:ModularPlayerCharacter_C.NotifyAuctionHouseUser",
+            level: crate::refusal::RefusalLevel::Low,
+            answer: crate::refusal::Answer::None,
+            decision: "K219",
+            reason: "the server half of the marketplace deal notice: the server runs it itself after every deal (the own orders, the line, the refresh); no shipped client sends it (docs/phase-6/re-market.md)",
+        },
+    ),
+    (
+        "ModularPlayerCharacter_C",
         "PlayerServerSetRotation",
         crate::refusal::Refusal {
             record: "rpc:ModularPlayerCharacter_C.PlayerServerSetRotation",
@@ -564,6 +564,17 @@ pub const RPCS: &[(&str, &str, crate::refusal::Refusal)] = &[
             answer: crate::refusal::Answer::None,
             decision: "K219",
             reason: "a leftover test function without parameters; nothing in the client calls it",
+        },
+    ),
+    (
+        "ModularPlayerCharacter_C",
+        "playerAt",
+        crate::refusal::Refusal {
+            record: "rpc:ModularPlayerCharacter_C.playerAt",
+            level: crate::refusal::RefusalLevel::High,
+            answer: crate::refusal::Answer::None,
+            decision: "K398",
+            reason: "K398 (1): never seen; a Blueprint-implemented server RPC without parameters and without a Blueprint caller, and the client binary of 2026-12-23 holds no `playerAt` name for a native lookup, so an unmodified client cannot send it (P9-561)",
         },
     ),
     (
@@ -1074,6 +1085,17 @@ pub const RPCS: &[(&str, &str, crate::refusal::Refusal)] = &[
     ),
     (
         "SocialSystemComponent_C",
+        "Server_CreatePrivateMessage",
+        crate::refusal::Refusal {
+            record: "rpc:SocialSystemComponent_C.Server_CreatePrivateMessage",
+            level: crate::refusal::RefusalLevel::Low,
+            answer: crate::refusal::Answer::None,
+            decision: "K384",
+            reason: "follows K384 (1): whispers travel over the chat service, where the mute, the length and the rate limits are; its zone answer Client_ReceivePMMessage is never sent, and a whisper on this way would go around them",
+        },
+    ),
+    (
+        "SocialSystemComponent_C",
         "Server_GetSpecificCommandStatus",
         crate::refusal::Refusal {
             record: "rpc:SocialSystemComponent_C.Server_GetSpecificCommandStatus",
@@ -1081,6 +1103,17 @@ pub const RPCS: &[(&str, &str, crate::refusal::Refusal)] = &[
             answer: crate::refusal::Answer::None,
             decision: "K136",
             reason: "the client never sends it, neither officially nor to our server",
+        },
+    ),
+    (
+        "SocialSystemComponent_C",
+        "Server_RaceTestCallback",
+        crate::refusal::Refusal {
+            record: "rpc:SocialSystemComponent_C.Server_RaceTestCallback",
+            level: crate::refusal::RefusalLevel::High,
+            answer: crate::refusal::Answer::None,
+            decision: "K398",
+            reason: "K398 (2): a developer test call no client flow sends, so only a modified client sends it; a recording that shows it reopens the row",
         },
     ),
     (
@@ -1320,23 +1353,95 @@ pub const NMT: &[(&str, crate::refusal::Refusal)] = &[
     ),
 ];
 /// `(service, event name on the wire, refusal)` of the Socket.IO events a client emits, sorted.
-pub const SOCKETIO: &[(&str, &str, crate::refusal::Refusal)] = &[(
-    "clan",
-    "nation-change",
-    crate::refusal::Refusal {
-        record: "socketio:clan.c2s.nation_change",
-        level: crate::refusal::RefusalLevel::Low,
-        answer: crate::refusal::Answer::None,
-        decision: "K376",
-        reason: "the keys of the official answer (the price of the change) are not known: no recording and no RE read gives them, so the request is refused for now; research row P9-470",
-    },
-)];
+pub const SOCKETIO: &[(&str, &str, crate::refusal::Refusal)] = &[
+    (
+        "subevent",
+        "Server_LuckyDrawCleanSession",
+        crate::refusal::Refusal {
+            record: "socketio:subevent.c2s.lucky_draw_clean_session",
+            level: crate::refusal::RefusalLevel::Low,
+            answer: crate::refusal::Answer::Record("socketio:subevent.s2c.lucky_draw_clean_reply"),
+            decision: "K219",
+            reason: "plan Phase 7 Task 30b and P9-499: the separate lucky draw service is a frame only (RE 7-24), so its draw requests are refused and logged and the client is told so",
+        },
+    ),
+    (
+        "subevent",
+        "Server_LuckyDrawClose",
+        crate::refusal::Refusal {
+            record: "socketio:subevent.c2s.lucky_draw_close",
+            level: crate::refusal::RefusalLevel::Low,
+            answer: crate::refusal::Answer::Record("socketio:subevent.s2c.lucky_draw_close_reply"),
+            decision: "K219",
+            reason: "plan Phase 7 Task 30b and P9-499: the separate lucky draw service is a frame only (RE 7-24), so its draw requests are refused and logged and the client is told so",
+        },
+    ),
+    (
+        "subevent",
+        "Server_LuckyDrawOpen",
+        crate::refusal::Refusal {
+            record: "socketio:subevent.c2s.lucky_draw_open",
+            level: crate::refusal::RefusalLevel::Low,
+            answer: crate::refusal::Answer::Record("socketio:subevent.s2c.lucky_draw_open_reply"),
+            decision: "K219",
+            reason: "plan Phase 7 Task 30b and P9-499: the separate lucky draw service is a frame only; the draw runs over the clan socket and the zone, no window of the client needs this service (RE 7-24), so its draw requests are refused and logged and the client is told so",
+        },
+    ),
+    (
+        "subevent",
+        "Server_LuckyDrawSession",
+        crate::refusal::Refusal {
+            record: "socketio:subevent.c2s.lucky_draw_session",
+            level: crate::refusal::RefusalLevel::Low,
+            answer: crate::refusal::Answer::Record(
+                "socketio:subevent.s2c.lucky_draw_session_reply",
+            ),
+            decision: "K219",
+            reason: "plan Phase 7 Task 30b and P9-499: the separate lucky draw service is a frame only (RE 7-24), so its draw requests are refused and logged and the client is told so",
+        },
+    ),
+];
 /// The records the server never sends, sorted by record id.
 pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
+    crate::refusal::NeverSent {
+        record: "nmt:DestructionInfo",
+        decision: "K403",
+        reason: "K403 (1): no server-side trigger here: UE 5.8 sends it only for a destroyed level-placed actor (DataChannel.cpp 2293) and this server destroys none; a recording that shows it reopens the row",
+    },
+    crate::refusal::NeverSent {
+        record: "nmt:GameSpecific",
+        decision: "K403",
+        reason: "K403 (1): no server-side trigger: UE 5.8 never sends it and nothing of Rise's is known to; a recording that shows it reopens the row",
+    },
+    crate::refusal::NeverSent {
+        record: "nmt:NetGUIDAssign",
+        decision: "K403",
+        reason: "K403 (1): no server-side trigger: UE 5.8 has no server code that sends it (only the client receives it, World.cpp 7318, PendingNetGame.cpp 409); NetGUIDs travel in the bunches; a recording that shows it reopens the row",
+    },
     crate::refusal::NeverSent {
         record: "rpc:CharacterHelperComponent_C.StartHelperClinet",
         decision: "K368",
         reason: "K368 (4): the official recording of 2026-12-22 holds a running assistant (s2c 0x83 50 times, ChangePlayerHelper 56 times) and no StartHelperClinet; the start is answered with s2c 0x83",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ChatAreaMaradon_C.ReloadZoneClinet",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ChatArea_Base_C.ReloadZoneClinet",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:MMOOnlineBeaconClientServer.ClientGetUserInfo",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:MMOOnlineBeaconClientServer.ClientGetUserInfoFailed",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
     },
     crate::refusal::NeverSent {
         record: "rpc:MMOPlayerController_C.BeginClientSetSpectatorCamera",
@@ -1374,11 +1479,6 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         reason: "K276 (1): a call of the engine's own player controller (online session) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)",
     },
     crate::refusal::NeverSent {
-        record: "rpc:MMOPlayerController_C.ClientFlushLevelStreaming",
-        decision: "K320",
-        reason: "our server leaves the floors of Narun Tower to the client: every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); the official server sent it three times in the 2026-12-22 recording, so this holds until the Phase 9 recording row P9-345 finds the moment of each send",
-    },
-    crate::refusal::NeverSent {
         record: "rpc:MMOPlayerController_C.ClientForceGarbageCollection",
         decision: "K276",
         reason: "K276 (1): a call of the engine's own player controller (memory) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)",
@@ -1397,6 +1497,11 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         record: "rpc:MMOPlayerController_C.ClientIgnoreMoveInput",
         decision: "K276",
         reason: "K276 (1): a call of the engine's own player controller (input) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:MMOPlayerController_C.ClientMessage",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
     },
     crate::refusal::NeverSent {
         record: "rpc:MMOPlayerController_C.ClientMutePlayer",
@@ -1504,6 +1609,11 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         reason: "K276 (1): a call of the engine's own player controller (force feedback) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)",
     },
     crate::refusal::NeverSent {
+        record: "rpc:MMOPlayerController_C.ClientTeamMessage",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
         record: "rpc:MMOPlayerController_C.ClientTravelInternal",
         decision: "K276",
         reason: "K276 (1): a call of the engine's own player controller (map change) that no recording holds and Rise does not use; it stays out, and Phase 9 asks again (P9-240)",
@@ -1524,14 +1634,14 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         reason: "our server leaves the floors of Narun Tower to the client: every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); no recording holds it",
     },
     crate::refusal::NeverSent {
-        record: "rpc:MMOPlayerController_C.ClientUpdateMultipleLevelsStreamingStatus",
-        decision: "K320",
-        reason: "our server leaves the floors of Narun Tower to the client: every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); the Phase 9 recording row P9-345 checks the sends its source names",
-    },
-    crate::refusal::NeverSent {
         record: "rpc:MMOPlayerController_C.ClinetSendDeleteNft",
         decision: "K206",
         reason: "NFT is not offered: no wallet, no minting, no NFT equipment; there is none to delete",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:MMOPlayerController_C.ClinetTravelZone",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
     },
     crate::refusal::NeverSent {
         record: "rpc:MMOPlayerController_C.OnServerStartedVisualLogger",
@@ -1579,9 +1689,59 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         reason: "the server puts a player back with s2c 0x05, the carrier chosen after the correction test",
     },
     crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.Client_UpdateSkillCooldownReduceOrAdd",
+        decision: "K403",
+        reason: "K403 (1): the client's implementation is an empty stub with no Blueprint override (peer RE 1e26f8aab), so nothing the server could send changes the client; a client build that reads it reopens the row",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.ClinetDeatNotice",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.ClinetMonsterLocation",
+        decision: "K403",
+        reason: "K403 (1): no request asks for it; the client calls its own handler from its quest tracker with ID 0 to draw the path to a monster (docs/phase-9/re-m1-r6-r11-r14-r18.md R18), so the server has no trigger; a recording that shows it reopens the row",
+    },
+    crate::refusal::NeverSent {
         record: "rpc:ModularPlayerCharacter_C.DebugDrawCinet",
         decision: "K278",
         reason: "not a call of the 17.0.0 client: no reflected function of this name in the live reflection (docs/phase-4/re-live-batch-20261223.md)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.LootNotificationMultiCast",
+        decision: "K401",
+        reason: "K401 (4): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there (the K398 (1) rule); a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.MoveInventoryStackClinet",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.MoveItemFailed",
+        decision: "K384",
+        reason: "K384 (3): no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.MultiCastAHPazar",
+        decision: "K384",
+        reason: "K384 (3): no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.MultiCastWeponDisable",
+        decision: "K401",
+        reason: "K401 (4): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there (the K398 (1) rule); a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.Multi_PlayMontage",
+        decision: "K401",
+        reason: "K401 (4): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there (the K398 (1) rule); a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.Multi_PlaySound",
+        decision: "K401",
+        reason: "K401 (4): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there (the K398 (1) rule); a recording that shows it reopens the row (compare_catalog.py --reopen)",
     },
     crate::refusal::NeverSent {
         record: "rpc:ModularPlayerCharacter_C.MulticastResetLocation",
@@ -1589,9 +1749,29 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         reason: "the server puts a player back with s2c 0x05, the carrier chosen after the correction test",
     },
     crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.NationChangeTest",
+        decision: "K398",
+        reason: "K398 (2): a developer test call no client flow uses; a recording that shows it reopens the row",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.RaceTest",
+        decision: "K398",
+        reason: "K398 (2): a developer test call no client flow uses; a recording that shows it reopens the row",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.ReceiveLoot",
+        decision: "K384",
+        reason: "K384 (3): no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it",
+    },
+    crate::refusal::NeverSent {
         record: "rpc:ModularPlayerCharacter_C.RootMotionDebugClientPrintOnScreen",
         decision: "K278",
         reason: "the engine root-motion debug print (Character), compiled out of a Shipping client: a no-op (docs/phase-4/re-live-batch-20261223.md)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:ModularPlayerCharacter_C.UpdateInventoryBanka",
+        decision: "K403",
+        reason: "K403 (1): the client calls it on itself at login with the 0x31 bank list (matrix-86 #57); no server-side trigger exists, the bank answers are SendClinetBankaIslem and BankaGoldIslemClinet; a recording that shows it reopens the row",
     },
     crate::refusal::NeverSent {
         record: "rpc:ModularPlayerCharacter_C.multiCastSetMovementMode",
@@ -1874,6 +2054,31 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         reason: "the decision in a trade: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it",
     },
     crate::refusal::NeverSent {
+        record: "rpc:NPC_C.Multi_PlayMontage",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:NPC_C.Multi_PlaySound",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:NPC_C.MulticastAgreeReSpawmEmit",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:NPC_C.MulticastAgreeReSpawmNiagara",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:NPC_C.MulticatCommandModeStop",
+        decision: "K207",
+        reason: "an NPC takes part in no duel; the player's own copy shows the duel's end",
+    },
+    crate::refusal::NeverSent {
         record: "rpc:NPC_C.MulticatNewGmMode",
         decision: "K207",
         reason: "an NPC has no GM mode; the player's own copy shows it",
@@ -2029,6 +2234,16 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         reason: "a leftover test function without parameters: this goes only to the owner of a character, and an NPC belongs to no connection that could receive it",
     },
     crate::refusal::NeverSent {
+        record: "rpc:NPC_C.sendPlayerDeathMatchInitPacket",
+        decision: "K207",
+        reason: "K207: the server sends the player's own copy on ModularPlayerCharacter_C; the NPC_C copy stays unsent until a recording shows it",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:SocialSystemComponent_C.Client_CreateMessage",
+        decision: "K384",
+        reason: "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it",
+    },
+    crate::refusal::NeverSent {
         record: "rpc:SocialSystemComponent_C.Client_DropTestRequest",
         decision: "K372",
         reason: "K372 (1), P8-GMT-6: its request Server_DropTestRequest is not offered (a full GM reads why, Phase 8 Task 21) and its parameters are not resolved; RE reopens it",
@@ -2069,14 +2284,84 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         reason: "NFT is not offered: no wallet, no minting, no NFT equipment; so no bonus is ever set",
     },
     crate::refusal::NeverSent {
+        record: "rpc:SocialSystemComponent_C.Client_ReceiveLocalMessage",
+        decision: "K384",
+        reason: "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:SocialSystemComponent_C.Client_ReceiveNetworkMessage",
+        decision: "K384",
+        reason: "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:SocialSystemComponent_C.Client_ReceivePMMessage",
+        decision: "K384",
+        reason: "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:SocialSystemComponent_C.Client_SpinBoardFailResult",
+        decision: "K397",
+        reason: "K397 (6): the spin is served on the clan socket and no UDP call starts a spin (RE 55d59aa46), so the UDP results never answer one; a recording that shows a UDP result reopens the row",
+    },
+    crate::refusal::NeverSent {
+        record: "rpc:SocialSystemComponent_C.Client_SpinBoardSuccessResult",
+        decision: "K397",
+        reason: "K397 (6): the spin is served on the clan socket and no UDP call starts a spin (RE 55d59aa46), so the UDP results never answer one; a recording that shows a UDP result reopens the row",
+    },
+    crate::refusal::NeverSent {
         record: "rpc:SocialSystemComponent_C.Client_UpdateFriendList",
         decision: "K308",
         reason: "K308 (4): the friend calls run over the clan socket (friends); the RPC stays socket-only until a recording shows it on official (recording item 27)",
     },
     crate::refusal::NeverSent {
+        record: "rpc:SocialSystemComponent_C.ClinetGuiInviteUI",
+        decision: "K403",
+        reason: "K403 (1): its handler opens the same clan invitation popup as Client_ClanInvite with the same two names (peer RE 2026-12-28), which the server sends; a second entry point to one popup; a recording that shows it reopens the row",
+    },
+    crate::refusal::NeverSent {
         record: "tcp:0x02:position_set_facing_yaw",
         decision: "K136",
         reason: "the server puts a player back with s2c 0x05, the carrier chosen after the correction test",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x07:hp_set",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x07:mp_set",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x13:char_state_full_init",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x15:name_message_hp_1",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x15:name_message_mp",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x17:client_mode_flag_toggle",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x27:chat_clan_receive",
+        decision: "K384",
+        reason: "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x27:chat_general_receive",
+        decision: "K384",
+        reason: "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it",
     },
     crate::refusal::NeverSent {
         record: "tcp:0x27:chat_gm_message_27",
@@ -2092,5 +2377,80 @@ pub const NEVER_SENT: &[crate::refusal::NeverSent] = &[
         record: "tcp:0x27:chat_party_message",
         decision: "K308",
         reason: "K308 (4): the party chat runs over the chat socket (chatMessage, type 4); the zone message stays unsent until a recording shows it on official (recording item 27), as a second copy would show the line twice",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x27:chat_private_receive",
+        decision: "K384",
+        reason: "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x27:chat_say_receive",
+        decision: "K384",
+        reason: "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x27:chat_yell_receive",
+        decision: "K384",
+        reason: "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x34:item_durability_update_actor",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x36:game_loading_screen",
+        decision: "K398",
+        reason: "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_ai_hp_turn_update",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_hp_update",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_hp_update_alt",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_invisibility_update",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_merchant_state_update",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_mp_update",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_mp_update_alt",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_player_helper_flag_update",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_res_hp_type_update",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
+    },
+    crate::refusal::NeverSent {
+        record: "tcp:0x84:actor_team_id_update",
+        decision: "K386",
+        reason: "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it",
     },
 ];

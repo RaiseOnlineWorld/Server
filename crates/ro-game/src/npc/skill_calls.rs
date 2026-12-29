@@ -8,8 +8,13 @@
 //!   `isTargetEffect` false).
 //!
 //! No s2c 0x19 and no s2c 0x26 belongs to a scripted skill. Which call the other modes use was never seen:
-//! every area uses the first form and every single target the second (guessed). The marks on the ground
-//! (`MultiCastAlanEmiter`, `MultiCastAlanNiagra`) were never captured and are not sent.
+//! every area uses the first form and every single target the second (guessed).
+//!
+//! **The marks on the ground** (P9-457 A3, never captured): an area whose turn row names a particle system
+//! (`trigger_effect_path`) is followed by `NPC_C.MultiCastAlanEmiter`, one whose row names a Niagara system
+//! (`trigger_niagara_path`) by `NPC_C.MultiCastAlanNiagra`, each with the asset and the area's place, right
+//! after `MultiCastAgreeAlanSkill` (the order and the one place per call are guessed, as the area's own call
+//! has one place; `docs/phase-8/guessed-values.md`).
 
 use glam::Vec3;
 use ro_content::MagicId;
@@ -27,6 +32,10 @@ pub enum NpcSkillCall {
     Montage(NpcKey, npc_c::MultiCastAgreModePlayAnimParams),
     /// It hits.
     Throw(NpcKey, npc_c::AiFlyAtackParams),
+    /// The mark of an area on the ground, a particle system.
+    Emitter(NpcKey, npc_c::MultiCastAlanEmiterParams),
+    /// The mark of an area on the ground, a Niagara system.
+    Niagara(NpcKey, npc_c::MultiCastAlanNiagraParams),
 }
 
 /// A place on the wire.
@@ -46,6 +55,28 @@ pub fn area(npc: NpcKey, montage: Option<ObjectRef>, place: Vec3, magic: MagicId
             tringer_anim: montage,
             arena_location: Some(vec![vector(place)]),
             skill_id: Some(magic.0),
+        },
+    )
+}
+
+/// The particle mark `fx` of an area at `place`.
+pub fn emitter(npc: NpcKey, fx: ObjectRef, place: Vec3) -> NpcSkillCall {
+    NpcSkillCall::Emitter(
+        npc,
+        npc_c::MultiCastAlanEmiterParams {
+            tringer_notityf_fx: Some(fx),
+            arena_location: Some(vec![vector(place)]),
+        },
+    )
+}
+
+/// The Niagara mark `fx` of an area at `place`.
+pub fn niagara(npc: NpcKey, fx: ObjectRef, place: Vec3) -> NpcSkillCall {
+    NpcSkillCall::Niagara(
+        npc,
+        npc_c::MultiCastAlanNiagraParams {
+            arena_location: Some(vec![vector(place)]),
+            tringer_notityf_fx: Some(fx),
         },
     )
 }

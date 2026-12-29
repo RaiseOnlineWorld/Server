@@ -28,3 +28,15 @@ FName + TransactionId); batch pair ServerUpdateMultipleLevelsVisibility / Client
 Engine-automatic (not game code). CORRECTS the earlier "no ack" triage of U3. Evidence: catalog
 udp/rpcs/mmo_player_controller_c.toml (17.0.0 class-net-field-tables). Game data only; no player data, no
 network addresses, no keys.
+
+## Correction (2026-12-29, wave W1): the batch form is answered per entry
+
+The engine source of UE 5.8.2 (`APlayerController::ServerUpdateMultipleLevelsVisibility_Implementation`,
+`Engine/Private/PlayerController.cpp`) calls `ServerUpdateLevelVisibility_Implementation` once per entry, and that
+body sends `ClientAckUpdateLevelVisibility(PackageName, VisibilityRequestId, bClientAckCanMakeVisible)` only for
+an entry whose request id is a client transaction. `ClientUpdateMultipleLevelsStreamingStatus` is not an answer to
+the batch: it is a server order of its own (the join's empty status, K385 section F). The server already does
+exactly this since Phase 5 Task 5c (`crates/ro-game/src/zone/streaming.rs`; tests
+`udp_join::streaming::every_request_is_acknowledged_with_its_id` and
+`udp_join::streaming::the_report_after_the_join_gets_no_answer`, whose vacuum guard acknowledges the one entry with
+a request id inside a batch).

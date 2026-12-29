@@ -59,6 +59,11 @@ pub enum ItemCall {
     /// `ClientReceiveLoot(NewItem, Picket)`: a slot that received an item (a purchase, Task 23; the
     /// loot of Task 30).
     ReceiveLoot(pawn::ClientReceiveLootParams),
+    /// `LootError(Failed)`: a refused pick-up, with its text (K404 (2), P9-504).
+    LootError(pawn::LootErrorParams),
+    /// `PartyLootNotification(ItemId, Count, Name, slot)`: a party member took an item from the box the party
+    /// shares (matrix-86 #50).
+    PartyLoot(pawn::PartyLootNotificationParams),
     /// `BuyingError(ErrorLog)`: a refused purchase (Task 23).
     BuyingError(pawn::BuyingErrorParams),
     /// `SellingError(ErrorLog)`: a refused sale (Task 23).
@@ -79,6 +84,12 @@ pub enum ItemCall {
     Upgrade(Box<crate::upgrade::wire::UpgradeCall>),
     /// `SendClinetBankaIslem(…)`: a bank operation was carried out (Phase 4 Task 8).
     BankMoved(Box<pawn::SendClinetBankaIslemParams>),
+    /// `GlobalMessageClinet(MessageLog, Color)` on the pawn: a server announcement in the chat window (K403
+    /// (4), [`crate::gm::global_message`]).
+    GlobalMessage(Box<pawn::GlobalMessageClinetParams>),
+    /// `BankaToBankaMoveClinet(…)` or `ClientBankaToInventory(…)`: the move's own record beside
+    /// [`Self::BankMoved`] (K403 (1), [`super::bank::BankMoveRecord`]).
+    BankMoveRecord(super::bank::BankMoveRecord),
     /// `BankaGoldIslemClinet(Type, NewBankaGold, NewInvGold)`: the answer of a bank gold request
     /// (Phase 4 Task 8).
     BankGold(pawn::BankaGoldIslemClinetParams),
@@ -89,6 +100,9 @@ pub enum ItemCall {
     /// `Client_ExchangeItemRunResult(ResultCode, ExchangeItemGroup)` on the controller's
     /// `SocialSystemComponent`: the answer of a chest opening ([`crate::loot::chest`], K294).
     ChestResult(Box<social::ClientExchangeItemRunResultParams>),
+    /// `Client_ClanNameChangeResult(iResultCode, NewClanName, UsedCouponSlot)` on the controller's
+    /// `SocialSystemComponent`: a clan's new name paid with the rename item (matrix-86 row 65).
+    ClanRenamed(Box<social::ClientClanNameChangeResultParams>),
     /// `ClientReciveAnimalsInfo(NewPlayerAnimals)`: the registered mounts and pets after a change of
     /// the list (Phase 4 Task 13, [`crate::animal`]).
     AnimalsInfo(pawn::ClientReciveAnimalsInfoParams),
@@ -155,6 +169,8 @@ impl ItemCall {
             }
             Self::ChangeGold(_) => pawn::ChangeGoldClinetSendParams::NAME,
             Self::ReceiveLoot(_) => pawn::ClientReceiveLootParams::NAME,
+            Self::LootError(_) => pawn::LootErrorParams::NAME,
+            Self::PartyLoot(_) => pawn::PartyLootNotificationParams::NAME,
             Self::BuyingError(_) => pawn::BuyingErrorParams::NAME,
             Self::SellingError(_) => pawn::SellingErrorParams::NAME,
             Self::NpcDistanceError => pawn::NpcMesafeErrorParams::NAME,
@@ -167,10 +183,18 @@ impl ItemCall {
             Self::BagProcess(_) => pawn::ClinetBagProcessParams::NAME,
             Self::Upgrade(call) => call.name(),
             Self::BankMoved(_) => pawn::SendClinetBankaIslemParams::NAME,
+            Self::GlobalMessage(_) => pawn::GlobalMessageClinetParams::NAME,
+            Self::BankMoveRecord(super::bank::BankMoveRecord::BankToBank(_)) => {
+                pawn::BankaToBankaMoveClinetParams::NAME
+            }
+            Self::BankMoveRecord(super::bank::BankMoveRecord::BankAndBag(_)) => {
+                pawn::ClientBankaToInventoryParams::NAME
+            }
             Self::BankGold(_) => pawn::BankaGoldIslemClinetParams::NAME,
             Self::Protection(_) => pc::ClientProtectionItemResultParams::NAME,
             Self::CrossExchange(_) => social::ClientCrossExchangeResultParams::NAME,
             Self::ChestResult(_) => social::ClientExchangeItemRunResultParams::NAME,
+            Self::ClanRenamed(_) => social::ClientClanNameChangeResultParams::NAME,
             Self::Bingo(_) => social::ClientGetBingoTicketDataParams::NAME,
             Self::AnimalsInfo(_) => pawn::ClientReciveAnimalsInfoParams::NAME,
             Self::AnimalAdded(_) => pc::ClientUpdateAnimalParams::NAME,

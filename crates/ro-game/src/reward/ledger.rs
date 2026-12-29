@@ -25,7 +25,6 @@ pub struct RewardLedger {
     experience: Vec<i64>,
     loyalty: Vec<i64>,
     delivered: Vec<Delivered>,
-    claimed: bool,
     /// The rooms whose key was paid, until the dungeon desk is told (Phase 7 Task 10).
     entered: Vec<EventRoomRunId>,
     /// The rounds of a lucky draw a ticket was paid for, until the event service is told (Task 30a).
@@ -45,15 +44,21 @@ impl RewardLedger {
         }
     }
 
-    /// The lines a save settles: the experience always, the battle points only when the save
-    /// `writes_loyalty`.
-    pub fn settled_by_a_save(&self, writes_loyalty: bool) -> Vec<i64> {
-        let loyalty = if writes_loyalty {
-            self.loyalty.as_slice()
-        } else {
-            &[]
+    /// The lines a save settles: the experience when the save `writes_experience` (not while a price in
+    /// experience waits, plan Phase 7 rules 4 and 5), the battle points when it `writes_loyalty`.
+    pub fn settled_by_a_save(&self, writes_experience: bool, writes_loyalty: bool) -> Vec<i64> {
+        let pick = |rows: &[i64], is_written: bool| {
+            if is_written {
+                rows.to_vec()
+            } else {
+                Vec::new()
+            }
         };
-        [self.experience.as_slice(), loyalty].concat()
+        [
+            pick(self.experience.as_slice(), writes_experience),
+            pick(self.loyalty.as_slice(), writes_loyalty),
+        ]
+        .concat()
     }
 
     /// Whether battle points of rewards were given in memory.
@@ -69,7 +74,6 @@ impl RewardLedger {
     /// The database committed `write`, whose transaction gave `gold` (apply phase).
     pub(crate) fn committed(&mut self, write: &RewardWrite, gold: i64) {
         match write {
-            RewardWrite::Claim { waiting, .. } => self.claimed |= !waiting.is_empty(),
             RewardWrite::Deliver {
                 rows,
                 action_points,
@@ -82,6 +86,11 @@ impl RewardLedger {
             RewardWrite::EnterRoom(entry) => self.entered.push(entry.run),
             RewardWrite::LuckyTicket(ticket) => self.tickets.push(ticket.run),
             RewardWrite::Spin(spin) => self.spins.push(spin.group_type),
+            RewardWrite::Points { spin, .. } => {
+                if let Some(spin) = spin {
+                    self.spins.push(spin.group_type);
+                }
+            }
         }
     }
 
@@ -107,15 +116,5 @@ impl RewardLedger {
     pub(crate) fn take_spin(&mut self, wheel: i16) -> bool {
         let index = self.spins.iter().position(|paid| *paid == wheel);
         index.map(|index| self.spins.swap_remove(index)).is_some()
-    }
-
-    /// Whether a claim of the player left lines waiting since the last call.
-    pub(crate) fn take_claimed(&mut self) -> bool {
-        std::mem::take(&mut self.claimed)
-    }
-
-    /// Whether [`Self::take_claimed`] has something to say.
-    pub(crate) const fn has_claimed(&self) -> bool {
-        self.claimed
     }
 }

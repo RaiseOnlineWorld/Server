@@ -310,3 +310,53 @@ fn a_direct_type_51_area_hits_each_victim_by_its_own_maximum_hp() {
     );
     assert_eq!(c.w.unit(UnitRef::Player(friend)).health, 4154, "no victim");
 }
+
+/// P9-574: a skill whose `Etc` is `TriangleAreaSkills` (102, the six Spray rows; RE fcd31dc66) hits a triangle from
+/// the caster toward the aimed point, as long as the row's radius: the monster 3 m in front of the caster is hit, an
+/// enemy 7 m behind the caster and one 13 m in front (beyond the 12 m reach) are not, though both stand within 12 m of
+/// the aimed point. Vacuum guard: the same row without the `Etc` keeps its circle around the point and hits all three.
+#[test]
+fn a_triangle_area_reaches_from_the_caster_toward_the_aimed_point() {
+    use ro_content::MagicDef;
+    use ro_game::magic::area;
+    use ro_game::magic::cast::Caster;
+    use ro_protocol::enums::EMagicEtcTypes;
+    for (etc, behind_hit) in [
+        (EMagicEtcTypes::TriangleAreaSkills, false),
+        (EMagicEtcTypes::None, true),
+    ] {
+        let mut c = Cast::new(vec![rows::arrow_shower()], 1_000_000);
+        // The caster stands 3 m east of the monster.
+        let behind = add(&mut c, 8, Nation::Elmorad, 1_000.0);
+        let beyond = add(&mut c, 9, Nation::Elmorad, -1_000.0);
+        let (mut base, effects) = rows::arrow_shower();
+        base.special_type = etc;
+        let def = MagicDef {
+            base,
+            first: effects.first().cloned(),
+            second: None,
+        };
+        let view = c.w.instance.view();
+        let placed = view.player(c.p).unwrap();
+        let fields = ro_game::combat::attack::fields_of(&view, UnitRef::Player(c.p)).unwrap();
+        let caster = Caster {
+            who: UnitRef::Player(c.p),
+            unit: &placed.player.unit,
+            owner: Some(&placed.player),
+            fields: &fields,
+        };
+        let center = c.w.monster().unit.position;
+        let hit = area::targets(&caster, &def, center, 1_200, &view);
+        assert!(hit.contains(&UnitRef::Npc(c.w.npc)), "{etc:?}: in front");
+        assert_eq!(
+            hit.contains(&UnitRef::Player(behind)),
+            behind_hit,
+            "{etc:?}: behind"
+        );
+        assert_eq!(
+            hit.contains(&UnitRef::Player(beyond)),
+            behind_hit,
+            "{etc:?}: beyond the reach"
+        );
+    }
+}

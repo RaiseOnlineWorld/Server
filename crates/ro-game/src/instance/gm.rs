@@ -12,6 +12,7 @@ use crate::teleport::town::TownPoint;
 use crate::teleport::{TeleportKind, teleport_within_zone};
 use crate::unit::{PlayerId, UnitRef};
 use crate::world::channel_change::ChannelChangeRefusal;
+use crate::zone::udp_join::KickNotice;
 use glam::Vec3;
 use ro_util::ZoneId;
 use std::time::Instant;
@@ -75,6 +76,11 @@ impl Instance {
             {
                 None => GmReply::NotHere,
                 Some(placed) => {
+                    out.push(Effect::KickNotice {
+                        character: *character,
+                        admission: placed.admission,
+                        notice: KickNotice::Administrator,
+                    });
                     out.push(Effect::Leave {
                         character: *character,
                         admission: placed.admission,
@@ -507,20 +513,30 @@ impl Instance {
     /// The notice `text` for the players of the instance with a connection; returns how many.
     /// With `banner` the clan-socket `notice-message` banner for them goes to the side services
     /// ([`Effect::GmNotice`], official session 3 S3.2; `top` picks its position). The s2c
-    /// 0x27/0x27 chat line was never seen officially and is not sent.
+    /// 0x27/0x27 chat line was never seen officially and is not sent. Each of them also gets the text as the
+    /// client's global message (`GlobalMessageClinet`, K403 (4), [`crate::gm::global_message`]).
     fn notice(&self, text: &str, top: bool, banner: bool, out: &mut Vec<Effect>) -> usize {
-        let characters: Vec<_> = self
+        let reached: Vec<_> = self
             .players
-            .values()
-            .filter(|placed| placed.conn.is_some())
-            .map(|placed| placed.player.character)
+            .iter()
+            .filter(|(_, placed)| placed.conn.is_some())
+            .map(|(id, placed)| (id, placed.player.character))
             .collect();
+        let characters: Vec<_> = reached.iter().map(|(_, character)| *character).collect();
         let players = characters.len();
+        let message = crate::gm::global_message(text);
+        for (id, _) in &reached {
+            out.push(Effect::SendItemRpc {
+                player: *id,
+                call: crate::item::ItemCall::GlobalMessage(Box::new(message.clone())),
+            });
+        }
         if banner {
             out.push(Effect::GmNotice(crate::gm::GmNotice {
                 to: crate::gm::GmNoticeScope::Characters(characters),
                 text: text.to_owned(),
                 top,
+                shout: None,
             }));
         }
         tracing::info!(players, top, banner, "GM: notice sent");
@@ -570,6 +586,10 @@ impl Instance {
             let mut effects = Vec::new();
             match &call {
                 GmCall::Unserved(_) => continue,
+                // K371: the server wiring reads the skill tables again.
+                GmCall::NotOffered(crate::gm::NotOffered::ReloadMagic) => {
+                    self.forward(character, call.clone());
+                }
                 GmCall::NotOffered(which) => {
                     self.service_line(gm, which.text(), false);
                     self.note_gm_call(gm, &call, None, "not offered");
@@ -627,6 +647,11 @@ impl Instance {
                         continue;
                     };
                     if let Some(t) = self.players.get(target) {
+                        effects.push(Effect::KickNotice {
+                            character: t.player.character,
+                            admission: t.admission,
+                            notice: KickNotice::Administrator,
+                        });
                         effects.push(Effect::Leave {
                             character: t.player.character,
                             admission: t.admission,

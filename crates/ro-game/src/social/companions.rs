@@ -184,3 +184,14 @@ impl Player {
         }
     }
 }
+
+/// `Client_GetServerList(serverList)`: the servers the player can go to, the answer of `Server_GetServerList`.
+/// **Nothing sends it:** no Blueprint of the client calls the request or shows the answer, so the request is refused
+/// by name (Phase 6 Task 18, `docs/phase-6/re-clan.md`, "`teleport-event`: the shared PvP server"); the gate asks
+/// over the clan socket instead. A server that shares no PvP zones with others has none to list, as the clan socket's
+/// `global-server` answer has none, so the list is empty and no address is written. An empty array goes on the wire as
+/// an absent parameter (the engine leaves a default parameter out, so the client reads it back as `None`): the empty
+/// list is `None` here.
+pub fn server_list() -> component::ClientGetServerListParams {
+    component::ClientGetServerListParams { server_list: None }
+}

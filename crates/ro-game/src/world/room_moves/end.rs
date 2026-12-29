@@ -273,13 +273,23 @@ impl<C: CharacterRepo + 'static> World<C> {
 
     /// The instance of a room has ended. Its members keep no place; the leave reports of the players that
     /// were inside follow, and their next login waits for them as after any lost instance.
+    ///
+    /// A room whose result was settled has written its end already, so the end takes no record with it any
+    /// more: every member's place is given up with a notice (P9-483), and a late member's held reward goes
+    /// with its record. Not while the server stops: then the keeper pays the late ones
+    /// ([`crate::world::event::RoomKeeper::pay_the_late`]).
     pub(in crate::world) fn room_ended(&mut self, instance: InstanceId, panicked: bool) {
         let Some(room) = self.rooms.open.remove(&instance) else {
             return;
         };
+        let gives_up = room.settled && !self.rooms.stopping;
         for character in self.rooms.members_of(instance) {
-            // Their records go with the room's end, in one transaction.
-            self.rooms.members.remove(&character);
+            if gives_up {
+                self.drop_member(character);
+            } else {
+                // Their records go with the room's end, in one transaction.
+                self.rooms.members.remove(&character);
+            }
         }
         if room.closing.is_none() && !self.rooms.stopping {
             tracing::error!(

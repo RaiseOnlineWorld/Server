@@ -374,6 +374,28 @@ fn freeze_end_is_clamped_like_the_client() {
     }
 }
 
+/// P9-575 (RE fcd31dc66): Toxic Dagger's `BuffType` 45 lowers the dagger defence by its one
+/// `SpecialAmount` and leaves the bow defence at its neutral 100 (HDKO's bow part is not Rise's).
+#[test]
+fn the_dagger_defence_debuff_leaves_the_bow_defence_alone() {
+    let toxic = row(1, 45, 10, |r| r.special_amount = 10);
+    let mut inputs = CombatInputs::new(RecalcTerms::neutral(true, 85));
+    let base = Unbuffed { max_health: 1000 };
+    write(
+        &amounts(set_of(BuffType::DAGGER_DEFENCE), &toxic, base),
+        &mut inputs,
+    );
+    let mut fields = CombatFields::default();
+    let before = fields.clone();
+    ro_game::buff::fields::write_player_fields(&inputs.fields, &mut fields);
+    assert_eq!(
+        fields.dagger_r_amount,
+        before.dagger_r_amount - 10,
+        "vacuum guard: the dagger defence falls by the row's 10"
+    );
+    assert_eq!(fields.bow_r_amount, before.bow_r_amount);
+}
+
 /// Porting rule 7: an OPEN field whose meaning is only "a buff writes it" keeps its neutral value:
 /// every known column set written leaves the unread inputs as they were.
 #[test]

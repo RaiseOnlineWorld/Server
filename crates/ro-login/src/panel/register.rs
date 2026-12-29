@@ -181,7 +181,9 @@ pub(super) async fn register(
         Err(throttled) => {
             tracing::info!(reason = throttled.as_str(), "panel registration refused");
             let notice = match throttled {
-                Throttled::NameWaits | Throttled::SourceWaits => Notice::PasswordWait,
+                Throttled::NameWaits | Throttled::SourceWaits | Throttled::SlowedName => {
+                    Notice::PasswordWait
+                }
                 Throttled::AtOnce => Notice::Busy,
             };
             return form_page(

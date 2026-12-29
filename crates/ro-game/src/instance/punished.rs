@@ -17,7 +17,12 @@
 //! | to sell to or buy from an NPC (kinds 15, 16) | `SendServerShopSelling`, `SendServerShopBuying` |
 //! | to earn experience or battle points (kinds 18, 19) | every gain of a kill (no line: a gain is no request); a quest's owed experience is the player's already |
 //! | the spin, event gifts, dungeons, the bank (kinds 23, 20, 25, 26, 30) | Phase 7's gates, [`Forbidden`] |
-//! | the Castle War, the Titan War, Sevenfold (kinds 27, 28, 29) | not yet: their entries are not wired into an instance (the rules take `is_punished` already, `event::castle_war`, `event::sevenfold`); no Titan War exists |
+//! | the Castle War, the Titan War (kinds 27, 28) | the seat and base requests of their zones carry the punishment (`instance::event::world`, `instance::event::five_clan`) |
+//! | Sevenfold (kind 29) | not yet: its zone entry is not wired into an instance (the rule takes `is_punished` already, `event::sevenfold`) |
+//!
+//! **Titan's Arena** forbids every teleport of a player's own wish while its fight runs in the zone, as a teleport
+//! punishment does (RE-TA-4 bffa5cb65: the official teleport-off is a server-side refusal; the client's flags are not
+//! replicated); a GM's move and the fight's own put-out pass.
 //!
 //! The clan socket's requests (founding, description, an entry of the party board) ask World ([`crate::world::WorldHandle::punishments_of`]).
 //!
@@ -92,9 +97,13 @@ impl Instance {
     }
 
     /// Whether a punishment of the player `id` forbids `action` now: a gate of Phase 8 Task 19
-    /// ([`PunishedAction`]), asked in memory like those of Phase 6 (K171).
+    /// ([`PunishedAction`]), asked in memory like those of Phase 6 (K171). A teleport is also forbidden in the zone
+    /// of a running Titan's Arena fight (the official rules: "teleport is disabled in the event"; that it goes the
+    /// punishment's way, with its refusal and the client's block flag, follows RE-TA-4 bffa5cb65: the server refuses,
+    /// and `Client_TeleportBlockStatusRep` carries only the block flag, RE-TA-5).
     pub(crate) fn forbids_action(&self, id: PlayerId, action: PunishedAction) -> bool {
         self.is_forbidden(id, action.kind())
+            || (action == PunishedAction::Teleport && self.five_clan_forbids_teleport(id))
     }
 
     /// Apply of [`crate::effect::Effect::PunishedNotice`]: the player `id` is told the client's line of the

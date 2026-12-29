@@ -204,6 +204,75 @@ async fn a_bad_withdrawal_is_refused_with_the_official_text() {
     assert_eq!(b.player().inventory.get(inv(0)).unwrap().amount, 4);
 }
 
+/// K403 (1): beside `SendClinetBankaIslem` each carried-out move sends its own record with the same two slots:
+/// `BankaToBankaMoveClinet` for a swap in the bank, `ClientBankaToInventory` for pieces between the bank and
+/// the inventory, either way. A refusal sends neither.
+// covers: rpc:ModularPlayerCharacter_C.BankaToBankaMoveClinet rpc:ModularPlayerCharacter_C.ClientBankaToInventory
+#[tokio::test]
+async fn each_move_also_sends_its_own_record() {
+    let mut b = at_the_bank().await;
+    b.set_items(&[(bank(0), potions(1, 5)), (bank(33), potions(2, 7))]);
+
+    let mark = b.mark();
+    let (_, answer) = b.carried_out((SWAP, 0, 33, 0)).await;
+    let swaps = b.calls::<pawn::BankaToBankaMoveClinetParams>(mark);
+    let [swap] = &swaps[..] else {
+        panic!("one swap record: {swaps:?}");
+    };
+    assert_eq!(
+        (swap.drop_banka_slot, swap.slot),
+        (answer.bank_slot_index, answer.target_slot)
+    );
+    assert_eq!(
+        (&swap.drop_slot_info, &swap.slot_info),
+        (&answer.bank_item, &answer.target_item)
+    );
+    assert_eq!(swap.drop_slot_info.as_ref().unwrap().item_num, POTION.0);
+    assert!(
+        b.calls::<pawn::ClientBankaToInventoryParams>(mark)
+            .is_empty(),
+        "a swap in the bank is no bank-and-bag move"
+    );
+
+    let mark = b.mark();
+    let (_, answer) = b.carried_out((WITHDRAW, 33, 6, 5)).await;
+    let moves = b.calls::<pawn::ClientBankaToInventoryParams>(mark);
+    let [taken] = &moves[..] else {
+        panic!("one bank-and-bag record: {moves:?}");
+    };
+    assert_eq!(
+        (taken.bank_slot_index, taken.inventory_slot_index),
+        (answer.bank_slot_index, answer.target_slot)
+    );
+    assert_eq!(
+        (&taken.bank_item, &taken.inventory_item),
+        (&answer.bank_item, &answer.target_item)
+    );
+    assert!(
+        b.calls::<pawn::BankaToBankaMoveClinetParams>(mark)
+            .is_empty()
+    );
+
+    let mark = b.mark();
+    b.carried_out((DEPOSIT, 33, 0, 5)).await;
+    assert_eq!(
+        b.calls::<pawn::ClientBankaToInventoryParams>(mark).len(),
+        1,
+        "a deposit too"
+    );
+
+    let mark = b.mark();
+    b.refused((SWAP, 34, 34, 0), None).await;
+    assert!(
+        b.calls::<pawn::BankaToBankaMoveClinetParams>(mark)
+            .is_empty()
+    );
+    assert!(
+        b.calls::<pawn::ClientBankaToInventoryParams>(mark)
+            .is_empty()
+    );
+}
+
 /// Two bank slots change places whatever they hold: two items, one and none; stacks never merge here.
 #[tokio::test]
 async fn two_bank_slots_change_places() {

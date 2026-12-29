@@ -342,7 +342,8 @@ pub struct WriterGone;
 pub struct PersistConfig {
     /// Jobs the queue holds before [`PersistHandle::try_enqueue`] refuses one. Default 12 000: one
     /// final save of each of 5 000 players (K13), as many item transactions, and a spare (Phase 8
-    /// Task 11).
+    /// Task 11). It bounds the channel and, as much again, the writer's own per-character queues
+    /// (G-P8-27): at most twice this many jobs wait in all.
     pub queue_capacity: NonZeroUsize,
     /// First wait after a transient database error, in milliseconds; doubled after each further
     /// failure. Default 250.

@@ -589,3 +589,56 @@ evidence = "8f3a3ff07: a thrown item deals the amount of its row (-10), not form
 ids = [30075397]
 date = "2026-12-23"
 record = "Phase 4 plan, Task 37: \"Repair Hammer confirmed in the game on 2026-12-23.\" (client 17.0.0, build 8c8741d4a)"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #0 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29961180]
+finding = "text-against-data"
+what = "engine follows the row: a thrown item's flat 100 damage and a stun of 1 s (hidden BuffType 47 row); the item text (660001290) says a freeze of 3 s, the skill text and the data a stun of 1 s; only a race item uses it"
+where = "crates/ro-game/src/magic/row_effects.rs:216-224; crates/ro-game/src/magic/type3.rs:188-191 (thrown_damage); crates/ro-game/src/magic/riders.rs:47-53,80"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #41 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30029867]
+finding = "text-against-data"
+what = "1200 HP over 10 s in steps of the dot step, one consumable heal over time at a time, cooldown 30 s as the row and the item text; the skill text says CD 1 min"
+where = "crates/ro-game/src/magic/type3.rs:352-400 (over_time); crates/ro-game/src/magic/potion.rs:92,122-127; crates/ro-game/src/magic/gates.rs:293; test only_one_heal_over_time_runs_at_a_time"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #43 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30029870]
+finding = "text-against-data"
+what = "200 HP over 10 s in steps of the dot step, one consumable heal over time at a time, cooldown 30 s as the row and the item text; the skill text says CD 1 min"
+where = "crates/ro-game/src/magic/type3.rs:352-400 (over_time); crates/ro-game/src/magic/potion.rs:92,122-127; crates/ro-game/src/magic/gates.rs:293; test only_one_heal_over_time_runs_at_a_time"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #50 (wrong, 2026-12-22)
+[[check]]
+ids = [30075619]
+finding = "correct"
+what = "a thrown Snow Ball deals the row's 10 as it is, not formula F9; the monster turns to the thrower; the skill has no text"
+where = "crates/ro-game/src/magic/row_effects.rs:216-224; crates/ro-game/src/magic/type3.rs:188-191 (thrown_damage); test a_stone_deals_the_amount_of_its_row"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #51 (wrong, 2026-12-22)
+[[check]]
+ids = [30075620]
+finding = "correct"
+what = "a thrown Stone deals the row's 10 as it is, not formula F9, and the monster turns to the thrower, as its text says"
+where = "crates/ro-game/src/magic/row_effects.rs:216-224; crates/ro-game/src/magic/type3.rs:188-191 (thrown_damage); test a_stone_deals_the_amount_of_its_row"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

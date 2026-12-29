@@ -34,6 +34,24 @@ direction = "s2c"
 phase = 8
 impl = "stub"
 source = "table"
+
+[[rpc]]
+class = "C"
+name = "Quiet"
+direction = "s2c"
+phase = 8
+impl = "implemented"
+source = "table"
+never_sent = { decision = "K370", reason = "never in a recording" }
+
+[[rpc]]
+class = "C"
+name = "Asked"
+direction = "c2s"
+phase = 8
+impl = "implemented"
+source = "table"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "no client sends it" }
 """,
     "udp/nmt.toml": '[[nmt]]\nid = 5\nname = "Login"\nimpl = "implemented"\nstatus = "verified"\nphase = 1\n',
     "builds/b/udp/rpcs.toml": """
@@ -69,7 +87,7 @@ class Compare(unittest.TestCase):
         return compare({**copy.deepcopy(TALLY), **sections}, self.catalog)
 
     def test_a_known_message_gives_no_row(self):
-        self.assertEqual(self.result(), {k: [] for k in "ABCDE"})
+        self.assertEqual(self.result(), {**{k: [] for k in "ABCDEF"}, "reopen": []})
 
     def test_an_unknown_opcode_and_an_unknown_sub_opcode_are_new(self):
         out = self.result(tcp=[
@@ -111,6 +129,91 @@ class Compare(unittest.TestCase):
             udp_control=[{"id": 5, "direction": "c2s", **SEEN}, {"id": 40, "direction": "c2s", **SEEN}],
             udp_odd_enums=[{"class": "C", "name": "Alpha", "direction": "s2c", "param": "Kind", "value": 77, **SEEN}])
         self.assertEqual([t.split(": ")[0] for _, t in out["A"]], ["nmt:40:c2s", "rpc:C.Alpha:Kind=77"])
+
+    def test_a_recorded_never_sent_or_refused_row_is_listed_for_reopening(self):
+        call = {"layout": {"reads": 3}, **SEEN}
+        out = self.result(recording="official-1.pcapng", udp_calls=[
+            {**call, "class": "C", "name": "Quiet", "index": 11, "direction": "s2c"},
+            {**call, "class": "C", "name": "Asked", "index": 12, "direction": "c2s"},
+            {**call, "class": "C", "name": "Alpha", "index": 7, "direction": "s2c"},
+        ])
+        self.assertEqual(out["F"], [
+            "rpc:C.Quiet (never_sent K370, s2c): 3 times, size 1..2, 10:00:00 to 11:00:00 in official-1.pcapng",
+            "rpc:C.Asked (refusal K219, c2s): 3 times, size 1..2, 10:00:00 to 11:00:00 in official-1.pcapng",
+        ], "a row without a mark is not listed")
+
+    def test_a_never_sent_row_seen_only_in_the_other_direction_is_not_reopened(self):
+        call = {"layout": {"reads": 3}, **SEEN}
+        out = self.result(udp_calls=[{**call, "class": "C", "name": "Quiet", "index": 11, "direction": "c2s"}])
+        self.assertEqual(out["F"], [])
+        self.assertEqual(len(out["D"]), 1, "the direction mismatch stays a layout row")
+
+    def test_a_refused_tcp_record_and_a_never_sent_control_message(self):
+        self.catalog.tcp[0x10, "s2c"][0]["refusal"] = {"decision": "K219"}
+        self.catalog.nmt[5]["never_sent"] = {"decision": "K370"}
+        self.catalog.nmt[5]["direction"] = "c2s"
+        out = self.result(udp_control=[{"id": 5, "direction": "c2s", **SEEN}])
+        self.assertEqual([r.split(":")[0] + ":" + r.split(":")[1].split(" ")[0] for r in out["F"]],
+                         ["tcp:0x10", "nmt:Login"])
+
+    def test_reopen_takes_the_marks_off_the_recorded_rows_in_the_catalog(self):
+        # K398 (1): a recording that shows a never_sent or refused record opens it again by itself.
+        (self.root / "implementation-matrix.toml").write_text("closed_phase = 8\n", "utf8")
+        (self.root / "tcp/opcodes/b.toml").write_text("""
+[[opcode]]
+id = 0x20
+name = "blocks"
+
+[[opcode.sub_opcodes]]
+sub_id = 1
+direction = "s2c"
+name = "hidden"
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "never in six sessions" }
+source = "table"
+status = "guessed"
+
+[[opcode.sub_opcodes.fields]]
+name = "value"
+""", "utf8")
+        (self.root / "udp/nmt.toml").write_text(
+            '[[nmt]]\nid = 5\nname = "Login"\nimpl = "implemented"\nstatus = "verified"\nphase = 1\n\n'
+            '[[nmt]]\nid = 6\nname = "Failure"\ndirection = "s2c"\nphase = 9\nimpl = "implemented"\n'
+            'never_sent = { decision = "K398", reason = "r" }\nsource = "engine"\n\n[[nmt.params]]\nname = "ErrorMsg"\n',
+            "utf8")
+        rpcs = self.root / "udp/rpcs/c.toml"
+        before = rpcs.read_text("utf8")
+        call = {"layout": {"reads": 3}, **SEEN}
+        tally = {**copy.deepcopy(TALLY), "recording": "official-2.pcapng",
+                 "tcp": [{"op": 0x20, "sub": 1, "direction": "s2c", "records": {"hidden": 3}, **SEEN}],
+                 "udp_control": [{"id": 6, "direction": "s2c", **SEEN}],
+                 "udp_calls": [{**call, "class": "C", "name": "Quiet", "index": 11, "direction": "s2c"},
+                               {**call, "class": "C", "name": "Asked", "index": 12, "direction": "c2s"}]}
+        path = self.root / "tally.json"
+        path.write_text(json.dumps(tally), "utf8")
+        args = ["x", str(path), "--catalog", str(self.root), "--reopen"]
+        with mock.patch.object(sys, "argv", args), redirect_stdout(io.StringIO()) as printed:
+            compare_catalog.main()
+        self.assertIn("Reopened in the catalog: 4", printed.getvalue())
+        catalog = Catalog(self.root, "b")
+        quiet, asked = catalog.rpcs["C", "Quiet"], catalog.rpcs["C", "Asked"]
+        hidden = catalog.tcp[0x20, "s2c"][0]
+        failure = catalog.nmt[6]
+        for record in (quiet, asked, hidden, failure):
+            self.assertNotIn("never_sent", record)
+            self.assertNotIn("refusal", record)
+            self.assertEqual(record["impl"], "none")
+            self.assertIn("Reopened by compare_catalog.py --reopen (K398 (1)): official-2.pcapng", record["source"])
+        self.assertEqual((quiet["phase"], asked["phase"], hidden["phase"], failure["phase"]), (9, 9, 9, 9),
+                         "a closed phase's row moves to the phase in progress")
+        self.assertEqual(len(hidden["fields"]), 1, "the sub-tables stay")
+        self.assertEqual(catalog.nmt[5]["impl"], "implemented", "an unrecorded row is not touched")
+        self.assertEqual(catalog.rpcs["C", "Alpha"]["impl"], "stub")
+        after = rpcs.read_text("utf8")
+        self.assertEqual(before.split("[[rpc]]")[1], after.split("[[rpc]]")[1], "Alpha's text is unchanged")
+        # Nothing is left to reopen.
+        self.assertEqual(compare(tally, catalog)["F"], [])
 
     def test_strict_fails_only_while_a_row_is_not_entered(self):
         def run(index):
@@ -302,6 +405,34 @@ class Marks(unittest.TestCase):
         path.write_text(json.dumps(self.tally()), "utf8")
         self.assertIn("--catalog", refusal(compare_catalog.main, path, "--catalog", self.root))
         self.assertIn("--catalog", refusal(mark_verified.main, "--catalog", self.root, "--open"))
+
+    def test_every_file_of_the_recording_is_checked_and_a_missing_one_named(self):
+        readers = self.root / "readers"
+        readers.mkdir()
+        (readers / "zone_tcp.py").write_text("", "utf8")
+        first = self.root / "part1.pcapng"
+        first.write_bytes(b"")
+        missing = self.root / "part2.pcapng"
+        args = ["x", str(first), str(missing), str(self.root / "t.json"),
+                "--readers", str(readers), "--catalog", str(self.root), "--build", "b"]
+        with mock.patch.object(sys, "argv", args), self.assertRaises(SystemExit) as end:
+            capture_tally.main()
+        self.assertIn("part2.pcapng is missing", str(end.exception))
+        self.assertNotIn("part1.pcapng", str(end.exception))
+
+    def test_a_layer_field_without_a_handle_is_counted_not_fatal(self):
+        (self.root / "udp/classes").mkdir(parents=True, exist_ok=True)
+        (self.root / "udp/classes/n.toml").write_text(
+            '[[class]]\nname = "N"\nfields = [{ name = "Hp", type = "i32" }, { name = "Gone", type = "u8" }]\n', "utf8")
+        (self.root / "builds/old/udp").mkdir(parents=True, exist_ok=True)
+        (self.root / "builds/old/udp/classes.toml").write_text(
+            '[[class]]\nname = "N"\nnet_field_count = 2\nfields = [{ name = "Hp", handle = 1 }, { name = "Gone", absent = true }]\n',
+            "utf8")
+        without = {}
+        tables = capture_tally.handle_tables(self.root, "old", without)
+        self.assertEqual(tables["N"], (2, {1: ("Hp", "i32", None)}))
+        self.assertEqual(without, {"N": 1})
+        self.assertEqual(capture_tally.handle_tables(self.root, "old")["N"][1], {1: ("Hp", "i32", None)})
 
     def test_a_tally_of_another_build_is_refused(self):
         path = self.root / "t.json"

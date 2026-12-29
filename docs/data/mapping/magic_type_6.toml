@@ -30,7 +30,7 @@ source = "Size"
 ty = "integer"
 unit = "unresolved"
 status = "guessed"
-basis = "name only"
+basis = "P9-464 RE: the transformed model's scale, 100 = unchanged (docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md); the unit `percent_x1` is not in the column name, so the mapping keeps `unresolved` (check-mappings)"
 
 [[column]]
 target = "transform_id"
@@ -45,7 +45,7 @@ source = "Duration"
 ty = "integer"
 unit = "unresolved"
 status = "guessed"
-basis = "seconds in the sibling tables, not proven here"
+basis = "P9-464 RE: the transformation's lifetime, 3600 = one hour (docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md); the unit `sec` is not in the column name, so the mapping keeps `unresolved` (check-mappings)"
 
 [[column]]
 target = "maximum_health"
@@ -172,7 +172,7 @@ source = "SkillSuccessRate"
 ty = "integer"
 unit = "unresolved"
 status = "guessed"
-basis = "only one row exists and it holds 0"
+basis = "P9-464 RE: the skill's success chance in percent (docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md); the unit `percent_x1` is not in the column name, so the mapping keeps `unresolved` (check-mappings)"
 
 [[column]]
 target = "monster_friendly"

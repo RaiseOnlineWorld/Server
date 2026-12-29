@@ -10,6 +10,9 @@ use ro_game::world::TravelClosed;
 
 /// The banner of the tests; the server's own text is `ro_server::outage::NOTICE_NO_TRAVEL`.
 const TEXT: &str = "Sunucu şu anda kayıt yapamıyor. / The server cannot save at the moment.";
+/// The busy notice of a move issued before the outage (K387); the server's own text is
+/// `ro_server::outage::NOTICE_MOVE_WAITS`.
+const WAITING: &str = "Geçişin bekliyor. / Your move waits.";
 
 impl Fixture {
     /// Closes travel as the server's outage rule does; returns where the banners land.
@@ -18,6 +21,7 @@ impl Fixture {
         self.world
             .close_travel(Some(TravelClosed {
                 notice: TEXT.to_owned(),
+                waiting_notice: WAITING.to_owned(),
                 notices: Some(tx),
             }))
             .await
@@ -57,6 +61,7 @@ fn banner(character: CharacterId) -> GmNotice {
         to: GmNoticeScope::Characters(vec![character]),
         text: TEXT.to_owned(),
         top: true,
+        shout: None,
     }
 }
 
@@ -144,6 +149,48 @@ async fn after_the_outage_ends_the_change_goes_through() {
     // Only the refused try was told of the outage.
     assert_eq!(banners.try_recv().unwrap(), banner(character));
     assert!(banners.try_recv().is_err());
+}
+
+/// K387 (G-P8-29): a zone change World issued before the outage began is not undone. Its player gets the
+/// busy notice once, when travel closes, and arrives after the outage as before; a player that does not move
+/// gets nothing, and a second closing tells nobody again.
+#[tokio::test]
+async fn a_move_issued_before_the_outage_waits_and_its_player_gets_the_busy_notice() {
+    let f = fixture(10);
+    let (mut dorion, _lunaskar) = two_zones(&f).await;
+    let (account, character) = f.account_with_character("Ali").await;
+    let key = f.session(&account).await;
+    let player = f.enter(&account, &key, character).await;
+    let (other_account, other) = f.account_with_character("Kaan").await;
+    let other_key = f.session(&other_account).await;
+    let _staying = f.enter(&other_account, &other_key, other).await;
+    let issued = f.transfer(&player, LUNASKAR, &mut dorion).await.unwrap();
+
+    let mut banners = f.close_travel().await;
+    let busy = GmNotice {
+        to: GmNoticeScope::Characters(vec![character]),
+        text: WAITING.to_owned(),
+        top: true,
+        shout: None,
+    };
+    assert_eq!(banners.try_recv().unwrap(), busy);
+    assert!(
+        banners.try_recv().is_err(),
+        "one notice, and none for the player that stays"
+    );
+    // Told once: the rule closes travel again on every change, which tells nobody again.
+    let mut again = f.close_travel().await;
+    assert!(again.try_recv().is_err(), "a second closing tells nobody");
+
+    // The move waits and is not undone: its seat stays held, and after the outage it arrives.
+    assert_eq!(f.load_of(2).await, (0, 1));
+    f.open_travel().await;
+    f.leave_for(player, LUNASKAR, 1).await;
+    let arrived = f
+        .teleport_login(&key, issued.hash.as_str(), character)
+        .await
+        .unwrap();
+    assert_eq!(arrived.instance.id, InstanceId(2));
 }
 
 #[tokio::test]

@@ -312,6 +312,16 @@ fn judge(
                     msg: TcpMessage::WriteLogFromServer(owner.buff_active_line()),
                 });
             }
+            // An item outside its levels: the client's level line names the level and the bounds.
+            if refusal == CastRefusal::ItemLevel
+                && let Some(owner) = caster.owner
+                && let Some((minimum, maximum)) = crate::buff::gains::item_levels(def, content)
+            {
+                out.push(Effect::SendTcp {
+                    unit: caster.who,
+                    msg: TcpMessage::WriteLogFromServer(owner.item_level_line(minimum, maximum)),
+                });
+            }
             if let (Some(action), UnitRef::Player(player)) = (refusal.punished(), caster.who) {
                 out.push(Effect::PunishedNotice { player, action });
             }

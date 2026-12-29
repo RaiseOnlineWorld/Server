@@ -2,8 +2,9 @@
 //! would answer: a player beside an NPC calls the player's requests on the NPC's channel (K207 (1): the
 //! `NPC_C` copies), the engine's own movement on its pawn (K136: the server puts a player back with
 //! s2c 0x05, not with the engine's corrections), the developers' test calls (K278: the debug draws and
-//! the visual logger), the NFT requests (K206: NFT is not offered) and a GM's drop test (K372 (1): its
-//! request is not offered, so `Client_DropTestRequest` never answers it). Every RPC and TCP record the
+//! the visual logger), the NFT requests (K206: NFT is not offered), a GM's drop test (K372 (1): its
+//! request is not offered, so `Client_DropTestRequest` never answers it) and the spin board's wheels asked over UDP
+//! (K397 (6): the spin itself is the clan socket's, so the two UDP spin results never come). Every RPC and TCP record the
 //! client reads is checked against the generated table (`common/never_sent.rs`).
 
 use super::groups::{beside_an_npc, client_call, violations};
@@ -54,6 +55,7 @@ const VIOLATIONS: f64 = 10.0;
 // covers: rpc:NPC_C.ClinetTradeItemSuccesTarget rpc:NPC_C.ClinetUpdateAngerGauge
 // covers: rpc:NPC_C.DebugDrawCinet rpc:NPC_C.ExchangeAgreeTradeClinetSend
 // covers: rpc:NPC_C.ExchangeCancelClinetSend rpc:NPC_C.ExchangeDecideClinetSend
+// covers: rpc:NPC_C.MulticatCommandModeStop
 // covers: rpc:NPC_C.MulticatNewGmMode rpc:NPC_C.PlayerMultiSetRotation rpc:NPC_C.PointChangeClinet
 // covers: rpc:NPC_C.PvpWaitingUI rpc:NPC_C.ReadyActivateClinetSend rpc:NPC_C.ReadyDecideClinetSend
 // covers: rpc:NPC_C.RootMotionDebugClientPrintOnScreen rpc:NPC_C.SendClientActionPointsChange
@@ -70,6 +72,7 @@ const VIOLATIONS: f64 = 10.0;
 // covers: rpc:NPC_C.UpdateExpClinet rpc:NPC_C.UpdateInventoryNativeGiveItem
 // covers: rpc:NPC_C.UpdateInventoryNativeRobItemClinet rpc:NPC_C.ahmedtest
 // covers: rpc:NPC_C.bpf__MultiCast__pf rpc:NPC_C.bpf__runOnOwnerClinet__pf
+// covers: rpc:NPC_C.sendPlayerDeathMatchInitPacket
 // covers: rpc:MMOPlayerController_C.ClientSetLocation
 // covers: rpc:ModularPlayerCharacter_C.ClientAckGoodMove
 // covers: rpc:ModularPlayerCharacter_C.ClientAdjustPosition
@@ -86,12 +89,14 @@ const VIOLATIONS: f64 = 10.0;
 // covers: rpc:SocialSystemComponent_C.Client_GetNFTBonusChangeMenu
 // covers: rpc:SocialSystemComponent_C.Client_NFTBonusSetResult
 // covers: rpc:SocialSystemComponent_C.Client_DropTestRequest
+// covers: rpc:SocialSystemComponent_C.Client_SpinBoardFailResult
+// covers: rpc:SocialSystemComponent_C.Client_SpinBoardSuccessResult
 #[tokio::test]
 async fn no_refused_request_draws_an_answer_that_is_never_sent() {
     // The groups this test proves, read from the generated table (vacuum guard: the rows of each
     // decision that `docs/phase-8/refusals.md` lists).
     let copies = rows("K207", "rpc:NPC_C.");
-    assert_eq!(copies.len(), 86, "{copies:?}");
+    assert_eq!(copies.len(), 88, "{copies:?}");
     let mut engine = rows("K136", "rpc:ModularPlayerCharacter_C.");
     engine.extend(rows("K136", "rpc:MMOPlayerController_C."));
     assert_eq!(engine.len(), 8, "{engine:?}");
@@ -103,6 +108,14 @@ async fn no_refused_request_draws_an_answer_that_is_never_sent() {
     assert_eq!(
         drop_test,
         ["rpc:SocialSystemComponent_C.Client_DropTestRequest"]
+    );
+    let spin = rows("K397", "rpc:");
+    assert_eq!(
+        spin,
+        [
+            "rpc:SocialSystemComponent_C.Client_SpinBoardFailResult",
+            "rpc:SocialSystemComponent_C.Client_SpinBoardSuccessResult"
+        ]
     );
 
     let (mut h, metrics) = beside_an_npc().await;
@@ -198,6 +211,8 @@ async fn no_refused_request_draws_an_answer_that_is_never_sent() {
             b_clear_inventory_before: true,
         },
     );
+    // The spin board's wheels over UDP (K397 (6)): answered with the wheels, never with a spin result.
+    client_call(&mut h, &social::ServerGetSpinboardGroupsParams {});
     let tick = Duration::from_millis(1000 / u64::from(crate::zone_join::TICK_HZ));
     for _ in 0..90 {
         h.clock.advance(tick);
@@ -226,6 +241,11 @@ async fn no_refused_request_draws_an_answer_that_is_never_sent() {
         "{:?}",
         seen.records
     );
+    assert!(
+        seen.has("rpc:SocialSystemComponent_C.Client_GetSpinboardGroups"),
+        "{:?}",
+        seen.records
+    );
     assert!(seen.tcp_messages > 0);
     // The drop test arrived: the GM read why it is not offered, once.
     let drop_lines = tcp
@@ -238,7 +258,8 @@ async fn no_refused_request_draws_an_answer_that_is_never_sent() {
     assert_eq!(drop_lines, 1);
     let checked = seen.assert_none_never_sent();
     assert!(
-        checked >= copies.len() + engine.len() + debug.len() + nft.len() + drop_test.len(),
+        checked
+            >= copies.len() + engine.len() + debug.len() + nft.len() + drop_test.len() + spin.len(),
         "{checked}"
     );
 }

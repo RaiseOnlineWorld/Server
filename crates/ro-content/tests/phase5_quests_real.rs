@@ -1,6 +1,17 @@
-//! The quests of the real snapshot of build 2026-12-04 (Phase 5 Task 2): the counts of the table
-//! documents, the two known mistakes of the data and nothing else broken, and the quests of Dorion
-//! whose NPC stands nowhere. `RO_TEST_DB_URL` is mandatory (heavy category, never skipped).
+//! The quests of the real snapshot of build 2026-12-23 (Phase 5 Task 2; P9-460 moved the heavy tests from
+//! 2026-12-04): the counts of the table documents, the two known mistakes of the data and nothing else
+//! broken, and the quests of Dorion whose NPC stands nowhere. `RO_TEST_DB_URL` is mandatory (heavy
+//! category, never skipped).
+//!
+//! **What 17.0.0 and 17.0.1 changed** (counted in `data/builds/2026-12-23`: the `Quest` exports of
+//! `data/quests/pak_quest_assets.jsonl` and `dump_ram_QUEST_MANAGER.jsonl`, against 2026-12-04):
+//! - 128 quests more (727 to 855): the remade Lunaskar and Protean (`LunaskarQuest2026`,
+//!   `ProteanQuest2026`, 60 each) and 8 of Haddar and Hagard (the two `HolyWeaponsI` of 17.0.1 among
+//!   them); 128 `QUEST_MANAGER` rows more (671 to 799);
+//! - 66 quests fewer offered (516 to 450): 170 registrations switched off (the old
+//!   `LunaskarQuest/NewQuest` and `ProteankQuest/NewQuest` quests, 124; Narungard's dungeon, 34; 12 of
+//!   Haddar and Hagard) and 104 switched on (94 of the new quests and the 10 New Year quests of
+//!   `DorionQuest/Chat/Xmass`, whose NPC 62019 `AgathaQuest_0` stands in `L_Dorion` from 17.0.0 on).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -24,7 +35,7 @@ use ro_import::registry::RegistrySteps;
 use ro_util::{ClientBuild, ItemId, NpcId, QuestId, ZoneId};
 use tempfile::TempDir;
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-23";
 
 /// The quest tables with what they refer to (items, skills, monsters), the placed NPCs, and the
 /// premiums that every load needs.
@@ -108,16 +119,19 @@ async fn every_quest_of_the_build_is_loaded() {
     let (_db, c) = content().await;
     let q = &c.quests;
     let n = c.counts();
-    assert_eq!((n.quests, n.quest_registrations), (727, 671));
-    assert_eq!((n.quests_offered, n.skill_quests), (516, 140));
+    assert_eq!((n.quests, n.quest_registrations), (855, 799));
+    assert_eq!((n.quests_offered, n.skill_quests), (450, 140));
     assert_eq!((q.wheel(false).len(), q.wheel(true).len()), (20, 20));
 
     let sum = |count: fn(&Quest) -> usize| q.iter().map(count).sum::<usize>();
-    assert_eq!(sum(|quest| quest.tasks.kill_tasks().count()), 626);
-    assert_eq!(sum(|quest| quest.tasks.bring_tasks().len()), 646);
-    assert_eq!(sum(|quest| quest.rewards.items.len()), 1275);
+    // 2026-12-04: 626 kill tasks, 646 bring tasks, 1275 reward items; the 128 new quests bring 88, 46 and
+    // 282 more.
+    assert_eq!(sum(|quest| quest.tasks.kill_tasks().count()), 714);
+    assert_eq!(sum(|quest| quest.tasks.bring_tasks().len()), 692);
+    assert_eq!(sum(|quest| quest.rewards.items.len()), 1557);
     let kill = |quest: &&Quest| matches!(quest.tasks, QuestTasks::Kill(_));
-    assert_eq!(q.iter().filter(kill).count(), 448);
+    // 448 in 2026-12-04; 82 of the new quests kill.
+    assert_eq!(q.iter().filter(kill).count(), 530);
     let slots = |quest: &Quest| -> usize {
         let kills: usize = quest
             .tasks
@@ -127,12 +141,13 @@ async fn every_quest_of_the_build_is_loaded() {
         let brings = quest.tasks.bring_tasks().iter();
         kills + brings.map(|task| task.slot_names.len()).sum::<usize>()
     };
-    // 1391 and 522 rows, two of them with an empty name.
-    assert_eq!(sum(slots), 1391 + 522 - 2);
+    // 1606 and 629 rows (1391 and 522 in 2026-12-04), two of them with an empty name (the bring tasks of
+    // `DorionQuest/Toplama/MysteriousWitchsNeeds` and `Skullwings`).
+    assert_eq!(sum(slots), 1606 + 629 - 2);
 
     // Every quest has its own key and path, and both find it.
     let keys: BTreeSet<&str> = q.iter().map(|quest| quest.key.as_str()).collect();
-    assert_eq!(keys.len(), 727);
+    assert_eq!(keys.len(), 855);
     for quest in q.iter() {
         assert_eq!(q.by_key(quest.key.as_str()), Some(quest.id));
         assert_eq!(q.by_path(&quest.asset_path), Some(quest.id));
@@ -152,7 +167,8 @@ async fn every_quest_of_the_build_is_loaded() {
     assert!(sample.rewards.gives_all_items && !sample.is_party);
 }
 
-/// Every delivery takes one item to an NPC; 18 of the 33 can be taken.
+/// Every delivery takes one item to an NPC; 16 of the 33 can be taken (18 in 2026-12-04: 17.0.0 switched off
+/// both `NewQuest/Chat/ForThePeaceOfTheKingdom` of Lunaskar and Protean).
 #[tokio::test]
 async fn a_delivery_has_one_item_and_ends_at_the_other_npc() {
     let (_db, c) = content().await;
@@ -164,7 +180,7 @@ async fn a_delivery_has_one_item_and_ends_at_the_other_npc() {
     assert_eq!(deliveries.len(), 33);
     assert!(deliveries.iter().all(|q| q.tasks.bring_tasks().len() == 1));
     let offered = deliveries.iter().filter(|q| c.quests.is_offered(q.id));
-    assert_eq!(offered.count(), 18);
+    assert_eq!(offered.count(), 16);
     // quest_registration.md section 6: the NPC 7102 ends ChampionsAscent.
     let quest = c
         .quests
@@ -197,8 +213,11 @@ async fn only_the_known_mistakes_are_in_the_data() {
                 npc: NpcId(900_554),
             }),
         ),
-        // Haggard/Kesme/DefeatTrollBeasts: a path that only its disabled registration names.
-        (QuestId(524), QuestNotice::RegistrationWithoutQuest(392)),
+        // Haggard/Kesme/DefeatTrollBeasts: a path that only its disabled registration names. Its id is its
+        // place in byte order among the 856 paths of the build (`quest_map.md` section 4, rule 8): 524 in
+        // 2026-12-04, 529 since five new paths sort before it (the four of `Haddar` and
+        // `Haggard/Kesme/DefeatGloomgongs`).
+        (QuestId(529), QuestNotice::RegistrationWithoutQuest(392)),
     ];
     expected.sort_by_key(|(quest, _)| *quest);
     let found: Vec<(QuestId, QuestNotice)> = q
@@ -224,8 +243,9 @@ async fn the_quests_of_dorions_two_event_npcs_are_named() {
     let (_db, c) = content().await;
     let report = c.quest_report();
     let dorion = &report.zones[&QuestZone::Zone(ZoneBase(7000))];
-    // 97 startable and 75 disabled ones.
-    assert_eq!((dorion.quests, dorion.offered), (97 + 75, 97));
+    // 107 startable and 65 disabled ones: 97 and 75 in 2026-12-04, and the 10 New Year quests of
+    // `DorionQuest/Chat/Xmass` are on in 2026-12-23 (their NPC 62019 stands in L_Dorion).
+    assert_eq!((dorion.quests, dorion.offered), (107 + 65, 107));
     let mut waiting = [0, 0];
     for finding in dorion.findings.iter().filter(|finding| finding.is_offered) {
         for notice in &finding.notices {
@@ -306,7 +326,8 @@ async fn the_decided_rows_switch_the_sponsor_quests_off() {
     assert!(seeded.contrary.iter().all(|row| !row.4));
     let c = load_content(db.pool()).await.unwrap();
     let q = &c.quests;
-    assert_eq!(q.offered_count(), 516 - 33);
+    // 450 offered by the build (516 in 2026-12-04), less the 33 sponsor quests.
+    assert_eq!(q.offered_count(), 450 - 33);
     let of_the_placed_npc = [
         126, 128, 129, 132, 134, 135, 147, 148, 149, 155, 157, 158, 181, 183, 184,
     ];
@@ -448,6 +469,13 @@ async fn every_skill_quest_has_its_counterpart_in_the_other_nation() {
         let other = other.and_then(|magic| q.skill_quest(magic));
         let other = other.unwrap_or_else(|| panic!("{} has none", skill.asset_path));
         assert_eq!(q.skill_of_other_nation(other.magic), Some(skill.magic));
+        // P9-008: the client's table names every skill quest, with this counterpart.
+        assert_eq!(
+            ro_content::quest::opposite_quested_skill(skill.magic),
+            Some(other.magic),
+            "{}",
+            skill.asset_path
+        );
         assert_ne!(skill.nation, other.nation);
         assert_eq!(skill.primary, other.primary, "{}", skill.asset_path);
         assert_eq!(skill.secondary, other.secondary, "{}", skill.asset_path);

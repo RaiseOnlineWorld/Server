@@ -16,6 +16,7 @@
 //! | [`sweep`] | ends finished constructions and sessions at a bank |
 //! | [`refund`] | the market hears of the gold in a box |
 //! | [`name`] | the texts players write |
+//! | [`nation`] | the move of the whole clan to the other nation |
 //! | [`wire`] | requests and records of the zone connection |
 //! | [`follow`] | memory after a commit, and what players hear |
 //!
@@ -33,6 +34,7 @@ mod item_bank;
 mod lists;
 mod member;
 mod name;
+mod nation;
 pub mod premium;
 mod refund;
 pub mod rights;
@@ -59,8 +61,8 @@ pub use lists::{ClanQuery, OpenApplication};
 pub use refund::BoxKeeper;
 pub use sweep::{CLAN_SWEEP_CLOCK, spawn_clan_sweep};
 pub use types::{
-    BankRules, ClanAnswer, ClanCommand, ClanDraft, ClanRules, ClanTag, MemberRef, Newcomer,
-    PremiumRules,
+    BankRules, CLAN_NAME_SCROLL, ClanAnswer, ClanCommand, ClanDraft, ClanRules, ClanTag, MemberRef,
+    Newcomer, PremiumRules,
 };
 
 use self::bank_desk::{BankTopic, BankWord};
@@ -124,6 +126,8 @@ pub enum ClanNote {
         applicant: Newcomer,
         /// When.
         at: Timestamp,
+        /// The oldest application, which went to make room (K357 (7), P9-426).
+        replaces: Option<CharacterId>,
     },
     /// Pieces go into the Clan Bank.
     Banked {
@@ -149,6 +153,12 @@ pub enum ClanNote {
     BankClosed {
         /// Who.
         holder: CharacterId,
+    },
+    /// The server tells the members of these clans that Clan Premium has ended, at the end it ended at:
+    /// nothing is written (P9-417).
+    PremiumsEnded {
+        /// The clans and the ends.
+        ended: Vec<(ClanId, Timestamp)>,
     },
     /// The server ends sessions at Clan Banks: nothing is written.
     BankEnded {
@@ -286,6 +296,9 @@ pub struct Clans<R> {
     /// [`ClanCommand::Gone`] (memory only, for the clan window's `IsOnline`; a `Gone` of an old instance that
     /// comes after the `Seen` of the next one shows the member away until it is seen again, guessed).
     playing: BTreeSet<CharacterId>,
+    /// The end of each clan's Clan Premium its members were told of (P9-417); memory only. Empty after a
+    /// start, when the first look tells only of an end since [`premium::TOLD_AFTER_A_START`].
+    premium_ends_told: BTreeMap<ClanId, Timestamp>,
     news: broadcast::Sender<ClanNews>,
     /// Who holds the boxes the refunds go into.
     boxes: Option<Arc<dyn BoxKeeper>>,
@@ -318,6 +331,7 @@ impl<R: ClanRepo + 'static> Clans<R> {
             serials: None,
             applicants: HashMap::new(),
             playing: BTreeSet::new(),
+            premium_ends_told: BTreeMap::new(),
             news: broadcast::channel(NEWS).0,
             boxes: None,
             castle_war: false,
@@ -483,6 +497,8 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             | ClanCommand::BankClose
             | ClanCommand::BankLook
             | ClanCommand::EndBankSessions
+            | ClanCommand::EndPremiums
+            | ClanCommand::NamesDue
             | ClanCommand::Due => Vec::new(),
             ClanCommand::CancelApplication(clan) => {
                 vec![ClanKey::Clan(*clan), ClanKey::Of(by)]
@@ -493,9 +509,9 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
                 let ally = self.ally(self.own(by)?).ok_or(SocialRefusal::NoAlly)?;
                 self.ally_keys(by, ally.clan.id)?
             }
-            ClanCommand::FinishUpgrade { clan, .. } | ClanCommand::LeftWithNation(clan) => {
-                vec![ClanKey::Clan(*clan)]
-            }
+            ClanCommand::FinishUpgrade { clan, .. }
+            | ClanCommand::LeftWithNation(clan)
+            | ClanCommand::ShowName(clan) => vec![ClanKey::Clan(*clan)],
             ClanCommand::Create(_) => vec![ClanKey::Of(by)],
             ClanCommand::Apply { clan, .. } => vec![ClanKey::Clan(*clan), ClanKey::Of(by)],
             // The invitation says which clan; without one there is nothing to hold.
@@ -529,6 +545,8 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             | ClanCommand::Notice(_)
             | ClanCommand::Recruit(_)
             | ClanCommand::Rename(_)
+            | ClanCommand::RenameWithItem(_)
+            | ClanCommand::ChangeNation
             | ClanCommand::Disband => vec![own()?],
         })
     }
@@ -581,6 +599,7 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
                 note: ClanNote::BankClosed { holder: by },
             }),
             ClanCommand::EndBankSessions => Ok(self.end_bank_sessions(at)),
+            ClanCommand::EndPremiums => Ok(self.end_premiums(at)),
             ClanCommand::BankDeposit { item, count, slot } => {
                 self.bank_deposit(by, *item, count, slot, at)
             }
@@ -605,6 +624,10 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             ClanCommand::Notice(notice) => self.notice(by, notice, at),
             ClanCommand::Recruit(recruitment) => self.recruit(by, recruitment, at),
             ClanCommand::Rename(to) => self.rename(by, to, at),
+            ClanCommand::RenameWithItem(to) => self.rename_with_item(by, to, at),
+            ClanCommand::NamesDue => answer(ClanAnswer::NamesDue(self.names_due(at))),
+            ClanCommand::ShowName(clan) => self.show_name(clan, at),
+            ClanCommand::ChangeNation => self.change_nation(by, at),
             ClanCommand::Seen {
                 class,
                 level,
@@ -691,6 +714,8 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             | ClanCommand::BankMove { .. }
             | ClanCommand::BankCoins(_) => Topic::Bank(BankTopic::Operation),
             ClanCommand::Members => Topic::Members,
+            ClanCommand::Notice(_) => Topic::ClanNotice,
+            ClanCommand::RenameWithItem(_) => Topic::ClanRename,
             _ => Topic::Other,
         }
     }
@@ -710,13 +735,29 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
                 };
                 Some(SocialInput::Event(crate::social::SocialEvent::Clan(event)))
             }
-            (Topic::Members | Topic::Other | Topic::Asked(_), _) => None,
+            (
+                Topic::Members
+                | Topic::Other
+                | Topic::Asked(_)
+                | Topic::ClanNotice
+                | Topic::ClanRename,
+                _,
+            ) => None,
         }
     }
 
     fn refused_about(&self, topic: Topic, reason: SocialRefusal) -> SocialInput {
         match topic {
             Topic::Bank(topic) => SocialInput::Bank(BankWord::Refused(topic, reason)),
+            Topic::ClanNotice => match wire::notice_error_code(reason) {
+                Some(code) => SocialInput::Event(crate::social::SocialEvent::Clan(
+                    ClanEvent::NoticeRefused(code),
+                )),
+                None => self.refused(reason),
+            },
+            Topic::ClanRename => SocialInput::Event(crate::social::SocialEvent::Clan(
+                ClanEvent::RenameRefused(wire::rename_error_code(reason)),
+            )),
             Topic::Members | Topic::Other | Topic::Asked(_) => self.refused(reason),
         }
     }

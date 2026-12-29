@@ -46,7 +46,7 @@ use ro_util::{ClientBuild, Gold, ItemId, ItemSerial};
 use tokio::sync::mpsc;
 use ue_client::call;
 
-const BUILD: &str = "2026-12-17";
+const BUILD: &str = "2026-12-23";
 /// The rod a character of level 1 with a new fishing profession uses.
 const COMMON_ROD: ItemId = ItemId(191_382_000);
 const PURSE: Gold = Gold(1_000_000_000);

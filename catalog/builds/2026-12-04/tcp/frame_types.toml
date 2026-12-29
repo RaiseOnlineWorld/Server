@@ -344,3 +344,33 @@ name = "TCP_FRAME_TYPE_PARTY_TARGET_SET"
 value = { str = "plain" }
 source = "Phase 6 Task 7: never captured; plain like 0x27/0x06 party_membership_set, the observed party record of the same opcode; the client accepts either kind for any opcode (0x1456C6920)"
 status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_EQUIP_DURATION"
+value = { str = "plain" }
+source = "Phase 9 (K383, G8): never captured; plain like 0x08/0x00, 0x08/0x01 and 0x08/0x03, the observed records of the same opcode (docs/phase-4/re-c3-recordings.md section 4); the client accepts either kind for any opcode (0x1456C6920)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_WEAPON_DURATIONS"
+value = { str = "plain" }
+source = "Phase 9 (K383, G8): never captured; plain like 0x08/0x00, 0x08/0x01 and 0x08/0x03, the observed records of the same opcode (docs/phase-4/re-c3-recordings.md section 4); the client accepts either kind for any opcode (0x1456C6920)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_CHARACTER_HELPER_SET_TARGET"
+value = { str = "plain" }
+source = "Phase 9 (K383, G8): never captured; plain like 0x08/0x00, 0x08/0x01 and 0x08/0x03, the observed records of the same opcode (docs/phase-4/re-c3-recordings.md section 4); the client accepts either kind for any opcode (0x1456C6920)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_TIME_DAMAGE_ACTOR"
+value = { str = "cipher" }
+source = "Phase 9 (K383, G7): never captured; the client accepts either kind for any opcode (0x1456C6920); cipher like s2c 0x25/0x01 magic_type3_time_damage_self, the record of the opcode it takes the place of for the stunned player"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_BASE"
+value = { str = "cipher" }
+source = "Phase 9 (K383, G7): never captured; the client accepts either kind for any opcode (0x1456C6920); cipher like s2c 0x81/0x03 magic_trigger_update_charge, the other record of the opcode"
+status = "guessed"

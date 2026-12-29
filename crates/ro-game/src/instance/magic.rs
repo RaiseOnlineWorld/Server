@@ -508,14 +508,15 @@ impl Instance {
     }
 
     /// A unit died or was moved by the server: its open cast closes; a death also drops its
-    /// over-time slots and its charges (`reset_charge_after_death`).
+    /// over-time slots and its charges (`reset_charge_after_death`), each told to a player as the
+    /// trigger's reset (Phase 9, G-P3-85; guessed).
     pub(super) fn magic_on_death(&mut self, unit: UnitRef) {
         self.cure_all_on_death(unit);
         if let Some(u) = self.unit_mut(unit) {
             u.combat.open_cast = None;
             u.combat.over_time.clear();
-            u.combat.charges.clear();
         }
+        self.clear_charges(unit);
         // Task 31: a death ends a stealth and a detection.
         self.stealth_on_death(unit);
     }

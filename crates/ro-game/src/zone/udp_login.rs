@@ -19,13 +19,14 @@
 
 use super::options::UrlOptions;
 use super::str_eq;
+use super::udp_join::{LOGIN_CLOSE_REASON, LOGIN_REFUSED_TEXT};
 use crate::violation::{Severity, ViolationKind};
 use crate::world::ClaimedIdentity;
 use rand::CryptoRng;
 use ro_net_ue::{ConnError, Incoming, UeConnection};
 use ro_protocol::FString;
 use ro_protocol::facts;
-use ro_protocol::nmt::{Challenge, Hello, Login, NmtMessage, Upgrade};
+use ro_protocol::nmt::{Challenge, CloseReason, Failure, Hello, Login, NmtMessage, Upgrade};
 use ro_protocol::packet::{NETWORK_FEATURES, NETWORK_VERSION};
 use ro_protocol::refusal::refused_control;
 use ro_protocol::wire_dump::{Flow, Outcome, WireTap};
@@ -104,6 +105,27 @@ impl LoginLink {
             since: now,
             _place: place,
             wire,
+        }
+    }
+
+    /// A refused login, told as the engine tells a PreLogin failure (UE 5.8 `World.cpp`; P9-509): `NMT_CloseReason`
+    /// with [`LOGIN_CLOSE_REASON`], then `NMT_Failure` with [`LOGIN_REFUSED_TEXT`], queued on the connection ahead
+    /// of the close. A connection that cannot take them closes without them.
+    pub(super) fn tell_refusal(&mut self) {
+        let messages = [
+            NmtMessage::CloseReason(CloseReason {
+                reason: FString::new(LOGIN_CLOSE_REASON),
+            }),
+            NmtMessage::Failure(Failure {
+                error_msg: FString::new(LOGIN_REFUSED_TEXT),
+            }),
+        ];
+        for message in messages {
+            if let Err(error) = self.conn.send_control(&message) {
+                tracing::debug!(%error, "the refusal of a login was not told");
+                return;
+            }
+            self.wire.nmt(Flow::Out, &message, Outcome::Sent);
         }
     }
 
@@ -277,11 +299,16 @@ pub(crate) fn conn_violation(error: &ConnError) -> (ViolationKind, &'static str)
 }
 
 /// The step for a datagram the connection refused: every [`ConnError`] closes a UE connection
-/// (the engine's `ENetCloseResult`); the client broke the protocol (R-SEC-3). The error itself is
+/// (the engine's `ENetCloseResult`); the client broke the protocol (R-SEC-3), except for bad packets
+/// faster than the quota, which anybody can send from the client's address (P9-593). The error itself is
 /// logged at debug only: it never carries a credential. A control message that did not decode goes
 /// to the wire log with its bits (G-Q-64; a record with a secret field without them).
 fn refused_datagram(error: &ConnError, wire: &WireTap) -> LoginStep {
     tracing::debug!(%error, "datagram refused during the login");
+    // Bad packets faster than the quota: their sender is not proven, so no violation (P9-593).
+    if *error == ConnError::BadPacketRate {
+        return LoginStep::Close(None);
+    }
     if let ConnError::ControlDecode { message, .. } = error {
         let bits = message.bits();
         wire.nmt_refused(bits.len(), bits.as_bytes());
@@ -375,9 +402,29 @@ mod tests {
         }
     }
 
+    /// P9-593: bad packets faster than the quota close a link in its login without a violation; their sender
+    /// is not proven.
+    #[test]
+    fn a_bad_packet_rate_closes_the_login_without_a_violation() {
+        use crate::zone::udp_join::SessionError;
+        use ro_protocol::wire_dump::{Peer, WireDump};
+        let (dump, _rx) = WireDump::channel(1);
+        let step = refused_datagram(&ConnError::BadPacketRate, &dump.tap(Peer::Link(1)));
+        assert_eq!(step, LoginStep::Close(None));
+        assert!(
+            !SessionError::Conn(ConnError::BadPacketRate).is_client_fault(),
+            "no violation on the ladder either"
+        );
+        assert!(
+            SessionError::Conn(ConnError::AckSequenceMismatch).is_client_fault(),
+            "vacuum guard: a fault of an accepted packet stays the client's"
+        );
+    }
+
     /// G-Q-64: a link in its login writes to the wire log, under its link id, a control message
     /// that did not decode (refused, with its bits) and a received message whose record is not
-    /// implemented; other refused datagrams and implemented messages write nothing.
+    /// implemented; other refused datagrams and implemented messages write nothing. Since P9-509 built
+    /// `NMT_Failure`, every control record is implemented, so no received stub is left to write.
     #[test]
     fn a_link_in_its_login_writes_to_the_wire_log() {
         use rand::SeedableRng as _;
@@ -423,21 +470,31 @@ mod tests {
         assert!(rx.try_recv().is_none(), "no control bits, no line");
 
         let mut rng = rand::rngs::StdRng::seed_from_u64(1);
-        // NMT_Failure is a stub: written as handled. NMT_Join is implemented: not written.
+        // Every control record is implemented since P9-509 built NMT_Failure (the stub this test sent
+        // before): when the catalog gains a control record that is not implemented, send it here and
+        // expect its line.
+        let controls: Vec<_> = ro_protocol::matrix::records()
+            .iter()
+            .filter(|e| e.id.starts_with("nmt:"))
+            .collect();
+        assert!(!controls.is_empty(), "vacuum guard: the control records");
+        let stubs: Vec<_> = controls
+            .iter()
+            .filter(|e| !e.is_implemented())
+            .map(|e| e.id)
+            .collect();
+        assert_eq!(stubs, Vec::<&str>::new(), "a control stub to send here");
+        // NMT_Failure and NMT_Join are implemented: not written.
         let failure = NmtMessage::Failure(Failure {
             error_msg: FString::new("x"),
         });
-        link_with(dump.tap(Peer::Link(LINK))).on_control(failure, &mut rng);
-        // The stub message is written.
-        let event = rx.try_recv().unwrap();
-        assert_eq!(event.record_id(), "nmt:Failure");
-        assert_eq!(event.outcome, Outcome::Handled);
-        assert_eq!(event.peer, Peer::Link(LINK));
-        link_with(dump.tap(Peer::Link(LINK))).on_control(NmtMessage::Join(Join {}), &mut rng);
-        assert!(
-            rx.try_recv().is_none(),
-            "an implemented record is not written"
-        );
+        for msg in [failure, NmtMessage::Join(Join {})] {
+            link_with(dump.tap(Peer::Link(LINK))).on_control(msg.clone(), &mut rng);
+            assert!(
+                rx.try_recv().is_none(),
+                "an implemented record is not written: {msg:?}"
+            );
+        }
     }
 
     /// G-P8-11 (a): the client writes its user id into every login; one without it is refused, or the

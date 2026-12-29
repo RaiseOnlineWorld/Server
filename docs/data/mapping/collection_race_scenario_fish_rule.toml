@@ -1,0 +1,27 @@
+target = "content.collection_race_scenario_fish_rule"
+kind = "server_owned"
+status = "guessed"
+basis = "K391 (1): approved as proposed in docs/data/tables/collection_race_scenario_rules.md; operator-written rows, every value guessed"
+origin = "SDK CollectionRacePlusFishRule"
+
+[[column]]
+target = "scenario_id"
+ty = "integer"
+original = "CollectionRacePlusScenario.ID"
+note = "the scenario (content.collection_race_scenario)"
+
+[[column]]
+target = "kill_id"
+ty = "integer"
+original = "KillId"
+note = "the rule number of the scenario"
+
+[[column]]
+target = "catch_count"
+ty = "integer"
+original = "CatchCount"
+
+[[column]]
+target = "escape_count"
+ty = "integer"
+original = "EscapeCount"

@@ -47,6 +47,7 @@
 | [tools/switch-build.md](tools/switch-build.md) | Moving the server and its database to another client build and back (K248): the trial of the quest reset, the switch script, going back |
 | [tools/capture-inventory.md](tools/capture-inventory.md) | Check of a recording for opcodes, sub-opcodes and calls that the catalog does not know; run it on every new recording. The client version of each matrix row (K254) and the steps at every new patch |
 | [tools/recording-pipeline.md](tools/recording-pipeline.md) | One command for a new recording: drops, monster values, unknown messages, coverage, the generator's input and a Turkish summary |
+| [tools/monster-calibration.md](tools/monster-calibration.md) | The K400 monster calibration: after every recording, refit the combat values and drop chances of every unmeasured monster and write one migration |
 
 ## Plans
 
@@ -64,7 +65,18 @@
 | [superpowers/plans/2026-12-22-phase-7-event.md](superpowers/plans/2026-12-22-phase-7-event.md) | Phase 7 (Event) plan |
 | [superpowers/plans/2026-12-22-phase-8-hardening.md](superpowers/plans/2026-12-22-phase-8-hardening.md) | Phase 8 (Hardening) plan |
 | [phase-9/open-list.md](phase-9/open-list.md) | Phase 9 (review) open list: what the other phases could not settle (K277), by kind, with counts |
+| [phase-11/open-list.md](phase-11/open-list.md) | Phase 11 open list: every row Phase 9 left open at its close (K408), done as RE answers and recordings arrive, with counts |
+| [phase-9/triage-2026-12-25.md](phase-9/triage-2026-12-25.md) | Phase 9 triage of the open rows (K345): writable now, waiting for RE or a recording, user questions, owned by another phase |
+| [phase-9/mount-race-plan.md](phase-9/mount-race-plan.md) | The mount race in the event director (K390 (3)): entry, course, event mount, ranking, end and rewards, what is guessed |
+| [phase-9/world-events-plan.md](phase-9/world-events-plan.md) | The director runs the castle war, Sevenfold and the Five Clan crystal (K390 (3)): the plan per event, the rounds and what is blocked |
+| [phase-9/mutation-checks.md](phase-9/mutation-checks.md) | Mutation checks of the market and crash-safety guards (P9-427, P9-526): the list, its runner `scripts/mutation-check.ps1`, the results |
+| [phase-9/monster-calibration.md](phase-9/monster-calibration.md) | Findings of the first K400 calibration run: fitted curves and ratios by family and level band, guessed counts, outliers, bosses against K245 |
+| [phase-9/security-review-a.md](phase-9/security-review-a.md) | Security review part A (P9-517): login API, web shop, panel, GM paths, Lua host; findings by severity and what was found sound |
+| [phase-9/security-review-b.md](phase-9/security-review-b.md) | Security review part B (P9-517): zone TCP and UDP, gameplay handlers, chat, clan, subevent, game events, market; findings by severity and what was found sound |
 | [phase-9/heavy-tests-phases-5-6.md](phase-9/heavy-tests-phases-5-6.md) | The heavy tests of Phases 5 and 6, one by one: what each checks, its vacuum guard, its result in the p6-batch3 run (P9-279) |
+| [phase-9/event-trade-windows.md](phase-9/event-trade-windows.md) | The event trade windows (K398 (4)): the flow per step, what the server does, what stays open |
+| [phase-9/re-c7-event-trade-windows.md](phase-9/re-c7-event-trade-windows.md) | RE-C7: the 17.0.1 bytecode of the event trade windows (ready states 1..5, routing, the clan dungeon window) |
+| [phase-9/re-r16-p9008-c7-6-native.md](phase-9/re-r16-p9008-c7-6-native.md) | Native RE of build 3794: the skill cooldown RPC (R16), the opposite-skill table (P9-008), the `canUse1v1Request` gate (RE-C7-6) |
 | [research/web/2026-12-22-open-rules.md](research/web/2026-12-22-open-rules.md) | Open game rules found on the public web, with source and certainty |
 | [research/web/2026-12-22-monster-skills.md](research/web/2026-12-22-monster-skills.md) | Monsters' skills on the public web and in our own data |
 | [2026-12-17-patch-17.0.0.md](research/web/2026-12-17-patch-17.0.0.md) | Official patch 17.0.0: events, new systems, changed values, effect on our server |
@@ -287,6 +299,7 @@
 | [data/tables/_template.md](data/tables/_template.md) | Template of a table design document: sources (Rise vs HDKO inspiration), columns, decisions, open questions |
 | [data/tables/character.md](data/tables/character.md) | Table group 14a (with `account`, `character_punishment`, `character_skillbar`, `character_saved_skill`, `class_start`, `class_coefficient`, `level_exp`): character, level and account tables |
 | [data/tables/character_new_value.md](data/tables/character_new_value.md) | Start template of a new character (K98 O-2, with `character_new_item`, `character_new_skillbar`): start values, items and skill bar per nation and class; approved (K101) |
+| [data/tables/collection_race_scenario_rules.md](data/tables/collection_race_scenario_rules.md) | Collection Race Plus scenario rules (plan P16, P17): seven tables, approved (K391 (1)), with the seeded first scenario |
 | [data/tables/item.md](data/tables/item.md) | Group 14b item tables (`item`, `item_base`, `item_set`, `item_set_extra`, `item_change`, `item_rune_gear_score`, `game.item_instance`, `game.inventory_slot`); start here for the item number rule |
 | [data/tables/quest.md](data/tables/quest.md) | Quest table group (14d): quest definition, source relations, extractor `quest_asset`; entry point to the 21 quest tables (id registry: `quest_map.md`) |
 | [data/tables/zone_entry_closed.md](data/tables/zone_entry_closed.md) | The zones only a GM enters until the task that owns their rules opens them (Phase 5 Task 5b) |
@@ -307,6 +320,7 @@
 | [data/tables/account_hardware.md](data/tables/account_hardware.md) | The machines an account played on, as keyed hashes (K234) |
 | [data/tables/character_export.md](data/tables/character_export.md) | Characters on their way to another account (K245) |
 | [data/tables/account_event.md](data/tables/account_event.md) | What happened to an account: logins, password changes, resets (K234) |
+| [data/tables/quest_log.md](data/tables/quest_log.md) | The quests a character accepted and abandoned, kept 90 days (P9-356, K388) |
 | [data/tables/account_premium.md](data/tables/account_premium.md) | The premiums an account owns (K189) |
 | [data/tables/character_animal.md](data/tables/character_animal.md) | The registered mounts and pets of a character (K202) |
 | [data/tables/character_auto_loot.md](data/tables/character_auto_loot.md) | The auto-loot filter of a character (K210) |
@@ -327,6 +341,7 @@
 | [data/tables/content_edit.md](data/tables/content_edit.md) | The history of the values a GM edits, for an undo (K234) |
 | [data/tables/support_ticket.md](data/tables/support_ticket.md) | Support tickets and their messages (K308 (6)) |
 | [data/tables/npc_swing_skill.md](data/tables/npc_swing_skill.md) | The skill an ordinary monster lands instead of a hit |
+| [data/tables/npc_turn_wait.md](data/tables/npc_turn_wait.md) | The measured wait of a monster's scripted turn (K407 (4)) |
 | [data/tables/upgrade_cost.md](data/tables/upgrade_cost.md) | Gold fee of an anvil attempt (K188) |
 | [data/tables/upgrade_enchant_scroll.md](data/tables/upgrade_enchant_scroll.md) | Enchant scrolls per class and kind (K188) |
 | [data/tables/upgrade_material.md](data/tables/upgrade_material.md) | Shards an anvil attempt takes (K188) |

@@ -41,6 +41,7 @@ use crate::bunch::{
     SplitError, WireBunch, split,
 };
 use crate::channel::{Channel, ChannelError, Complete, InBunch};
+use crate::fault::BadPackets;
 use crate::handshake::InitialSequences;
 use crate::nmt::{NmtError, decode_nmt, encode_nmt};
 use crate::notify::{DeliveryStatus, PacketNotify};
@@ -164,6 +165,11 @@ pub enum ConnError {
     /// A header or message could not be written.
     #[error("encode: {0}")]
     Encode(#[from] EncodeError),
+    /// Bad packets came faster than [`crate::fault::BAD_PACKETS_PER_PERIOD`] in
+    /// [`crate::fault::BAD_PERIOD_TOLERANCE`] periods (P9-593; the engine's DDoS detection and fault
+    /// recovery). Each of them was dropped; who sent them is not proven, so it is no violation of the client.
+    #[error("bad packets keep coming faster than the quota")]
+    BadPacketRate,
 }
 
 /// The bits of a received control message that did not decode ([`ConnError::ControlDecode`]),
@@ -314,6 +320,8 @@ pub struct UeConnection {
     closed: bool,
     /// Counts the client's bunches dropped while the connection stays open (G-P8-36).
     refusals: RefusalCounter,
+    /// The datagrams dropped as bad packets (P9-593).
+    bad_packets: BadPackets,
 }
 
 /// Signed distance `a - b` of two packet sequence numbers.
@@ -357,6 +365,7 @@ impl UeConnection {
             last_packet_info: None,
             closed: false,
             refusals: RefusalCounter::default(),
+            bad_packets: BadPackets::default(),
         }
     }
 
@@ -391,6 +400,22 @@ impl UeConnection {
     /// When the last packet of the client was read.
     pub fn last_receive(&self) -> Option<Instant> {
         self.last_receive
+    }
+
+    /// How many datagrams were dropped as bad packets (P9-593): unreadable, or with a header no correct
+    /// sender writes.
+    pub fn bad_packets(&self) -> u64 {
+        self.bad_packets.total()
+    }
+
+    /// Drops a bad packet (`why`) at `now`: the connection goes on unless bad packets keep coming faster
+    /// than the quota ([`ConnError::BadPacketRate`], P9-593).
+    fn bad_packet(&mut self, why: &ConnError, now: Instant) -> Result<Vec<Incoming>, ConnError> {
+        tracing::debug!(error = %why, "bad packet dropped");
+        if self.bad_packets.note(now) {
+            return Err(ConnError::BadPacketRate);
+        }
+        Ok(Vec::new())
     }
 
     /// `true` once the client closed the control channel, or a reliable bunch turned out unsendable
@@ -434,17 +459,25 @@ impl UeConnection {
     /// Reads one datagram of the client.
     ///
     /// A handshake packet is ignored here (the endpoint answers it with `StatelessHandshake`); a
-    /// packet with another session or client id is ignored, as are old and duplicate packets.
+    /// packet with another session or client id is ignored, as are old and duplicate packets. A datagram
+    /// that does not parse, or whose acknowledgement history passes its acknowledgement, is dropped and
+    /// counted as a bad packet; nothing closes the connection before the ids and the sequence window are
+    /// checked (P9-593, the engine's model).
     ///
     /// # Errors
-    /// [`ConnError`] when the connection must close: a malformed datagram or bunch, an
-    /// impossible acknowledgement, a channel rule the client broke. Never panics (R-PROTO-7).
+    /// [`ConnError`] when the connection must close: a malformed bunch or an impossible acknowledgement
+    /// of an accepted packet, a channel rule the client broke, bad packets faster than the quota
+    /// ([`ConnError::BadPacketRate`]). Never panics (R-PROTO-7).
     pub fn on_datagram(&mut self, bytes: &[u8], now: Instant) -> Result<Vec<Incoming>, ConnError> {
         let mut incoming = Vec::new();
         if self.closed {
             return Ok(incoming);
         }
-        let (header, notify, mut bunches) = match read_datagram(bytes, Dir::C2S)? {
+        let datagram = match read_datagram(bytes, Dir::C2S) {
+            Ok(datagram) => datagram,
+            Err(error) => return self.bad_packet(&ConnError::Packet(error), now),
+        };
+        let (header, notify, mut bunches) = match datagram {
             Datagram::Handshake { .. } => {
                 tracing::debug!("handshake packet on a connection, left to the endpoint");
                 return Ok(incoming);
@@ -463,10 +496,11 @@ impl UeConnection {
             );
             return Ok(incoming);
         }
-        self.last_receive = Some(now);
         if PacketNotify::is_violation(&notify) {
-            return Err(ConnError::AckSequenceMismatch);
+            // Outside every window: no correct sender writes it (the engine counts `AckSequenceMismatch`).
+            return self.bad_packet(&ConnError::AckSequenceMismatch, now);
         }
+        self.last_receive = Some(now);
         if !self.notify.accepts(&notify) {
             tracing::debug!(seq = notify.seq, "old or duplicate packet dropped");
             return Ok(incoming);

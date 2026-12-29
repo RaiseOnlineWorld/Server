@@ -12,7 +12,7 @@
 //!   (`connection_limit`)
 //! - `ro_source_refused_total{limit}`: connections and requests refused because their address holds or did
 //!   too much: `zone_connections`, `zone_new_connections`, `udp_logins`, `udp_new_logins`,
-//!   `udp_restarts` (the login's and the side services' limits count in the same series)
+//!   `udp_restarts`, `udp_handshakes` (the login's and the side services' limits count in the same series)
 //! - `ro_zone_udp_links{endpoint_id, stage}`: links in their NMT `login` or `attached`
 //! - `ro_zone_udp_dropped_total{endpoint_id, reason}`: datagrams dropped
 //! - `ro_zone_udp_recv_errors_total{endpoint_id, kind}`: receive errors survived
@@ -181,6 +181,8 @@ pub(super) struct UdpMetrics {
     pub source_new: Counter,
     /// A datagram of an unknown address that was sent enough RestartHandshakes.
     pub source_restarts: Counter,
+    /// A handshake datagram of an address without a link that sent enough of them (P9-596).
+    pub source_handshakes: Counter,
     pub outbound_depth: Histogram,
 }
 
@@ -212,6 +214,7 @@ impl UdpMetrics {
             source_logins: source_refused("udp_logins"),
             source_new: source_refused("udp_new_logins"),
             source_restarts: source_refused("udp_restarts"),
+            source_handshakes: source_refused("udp_handshakes"),
             outbound_depth: ::metrics::histogram!(UDP_OUTBOUND_DEPTH, "endpoint_id" => id),
         }
     }

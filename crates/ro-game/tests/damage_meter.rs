@@ -11,7 +11,9 @@ use std::time::{Duration, Instant};
 
 use jiff::Timestamp;
 use ro_content::MagicId;
-use ro_game::party::meter::{MAX_SKILLS, Meter, Side, applied};
+#[cfg(feature = "party-meter-skills")]
+use ro_game::party::meter::MAX_SKILLS;
+use ro_game::party::meter::{Meter, Side, applied};
 use ro_game::party::{PartyId, PartyMember, PartyView, PartyVitals};
 use ro_util::CharacterId;
 
@@ -96,6 +98,8 @@ fn the_view_adds_the_members_up() {
     assert_eq!((snapshot.monster_deaths, snapshot.player_deaths), (1, 1));
     let leader = &snapshot.members[0];
     assert_eq!((leader.character, leader.damage), (LEADER, 220));
+    // K357 (8), P9-409: the per-skill table is kept behind its build flag, off by default.
+    #[cfg(feature = "party-meter-skills")]
     assert_eq!(
         leader
             .skills
@@ -121,6 +125,7 @@ fn reset_by_a_member_resets_only_itself() {
     let member = meter.snapshot(&view(), at(10)).members.remove(1);
     assert_eq!((member.joined_at, member.counted_from), (at(0), at(10)));
     assert_eq!((member.monster_kills, member.last_damage_at), (0, None));
+    #[cfg(feature = "party-meter-skills")]
     assert!(member.skills.is_empty());
     // One that was kicked meanwhile resets nothing, the leader everybody.
     meter.reset_by(STRANGER, &view(), at(11));
@@ -130,6 +135,8 @@ fn reset_by_a_member_resets_only_itself() {
     assert_eq!(damage(&meter), [(LEADER, 0), (MEMBER, 0)]);
 }
 
+/// The per-skill table (K357 (8): kept behind its build flag, off by default; P9-409).
+#[cfg(feature = "party-meter-skills")]
 #[test]
 fn meter_is_bounded() {
     let mut meter = meter();
@@ -144,6 +151,16 @@ fn meter_is_bounded() {
     assert_eq!(leader.skills[&Some(MagicId(0))], 6);
     assert_eq!(leader.other_skills, 10);
     assert_eq!(leader.damage, i64::from(skills) + 15, "nothing is lost");
+}
+
+#[test]
+fn the_sums_hold_at_the_end_of_their_range() {
+    let mut meter = meter();
+    for skill in 0..10 {
+        meter.record(LEADER, Some(MagicId(skill)), 1, at(1));
+    }
+    let leader = meter.snapshot(&view(), at(3)).members.remove(0);
+    assert_eq!(leader.damage, 10, "every skill's damage counts");
     // The sums hold at the end of their range.
     for _ in 0..3 {
         meter.record(LEADER, None, i32::MAX, at(4));

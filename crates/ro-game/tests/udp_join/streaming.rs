@@ -156,22 +156,40 @@ async fn a_cell_of_the_own_world_partition_level_is_acknowledged() {
     assert!(h.closed.is_empty());
 }
 
-/// The client loads its floors by itself, so the join carries no streaming order.
+/// The client loads its floors by itself, so the join orders no floor: no `ClientUpdateLevelStreamingStatus`.
+/// It still carries the engine's streaming status, as every official join of 2026-12-22 to -26 does (K385
+/// section F corrects K320): `ClientUpdateMultipleLevelsStreamingStatus` with an empty list (1 bit, the
+/// official size), then `ClientFlushLevelStreaming`, once each, right after `ClientEnableNetworkVoice`.
+// covers: rpc:MMOPlayerController_C.ClientUpdateMultipleLevelsStreamingStatus rpc:MMOPlayerController_C.ClientFlushLevelStreaming
 #[tokio::test]
-async fn the_server_never_orders_a_floor() {
+async fn the_join_orders_no_floor_and_flushes_the_streaming_status() {
     let h = joined().await;
     let sent = h.rpcs_since(0);
+    let names: Vec<&str> = sent.iter().map(|(_, name, ..)| *name).collect();
     assert!(
-        sent.iter().any(|(_, name, ..)| *name == "ClientRestart"),
+        names.contains(&"ClientRestart"),
         "vacuum guard: the join is written"
     );
-    for order in [
-        "ClientUpdateLevelStreamingStatus",
-        "ClientUpdateMultipleLevelsStreamingStatus",
-        "ClientFlushLevelStreaming",
-    ] {
-        assert!(sent.iter().all(|(_, name, ..)| *name != order), "{order}");
-    }
+    assert!(!names.contains(&"ClientUpdateLevelStreamingStatus"));
+    let count = |order: &str| names.iter().filter(|name| **name == order).count();
+    assert_eq!(count("ClientUpdateMultipleLevelsStreamingStatus"), 1);
+    assert_eq!(count("ClientFlushLevelStreaming"), 1);
+    let at = |order: &str| names.iter().position(|name| *name == order).unwrap();
+    assert_eq!(
+        at("ClientUpdateMultipleLevelsStreamingStatus"),
+        at("ClientEnableNetworkVoice") + 1
+    );
+    assert_eq!(
+        at("ClientFlushLevelStreaming"),
+        at("ClientUpdateMultipleLevelsStreamingStatus") + 1
+    );
+    assert_eq!(
+        round_trip(&pc::ClientUpdateMultipleLevelsStreamingStatusParams {
+            level_statuses: None
+        }),
+        1,
+        "the size of every official send"
+    );
 }
 
 /// `rpc` comes back from its own bits, and no cut of them decodes.

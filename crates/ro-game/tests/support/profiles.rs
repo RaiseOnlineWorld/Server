@@ -1,13 +1,15 @@
 //! The inputs of the parity tests (Phase 3 Task 34): the stored rows and the recorded profiles.
 //!
 //! - **Stored rows** (the brief: "read the stored rows"): the `content.npc_stat` rows of Task 35
-//!   (migrations 0035 and 0036; K161: Mountain Harpie's defence 343, poison resistance 233, money
-//!   1613, experience 4692, as `observed`) and every `content.mechanic_setting` value come from a
-//!   migrated test database through the production loader (`load_content`).
+//!   (migrations 0035 and 0036; K161: Mountain Harpie's money 1613, experience 4692, as `observed`;
+//!   K267: its defence 377, poison resistance 147, observed by fit) and every
+//!   `content.mechanic_setting` value come from a migrated test database through the production
+//!   loader (`load_content`).
 //! - **Client rows** the ports read and the test database does not import (the real snapshot is the
 //!   `heavy` category's): the Paladin's class coefficients, the two weapons, the level maximum of
 //!   level 82 and `Superior Impact`, transcribed from build 2026-12-04 as the port tests do
-//!   (`recalc.rs`, `magic/rows.rs`).
+//!   (`recalc.rs`, `magic/rows.rs`); `Superior Impact` with its client `AddDamage` 50, which the
+//!   shared test row leaves at 0 ([`superior_impact`]).
 //! - **The attackers** are the two observation priests of `observation-offline.md` §1.1 and
 //!   `official-session-mining.md` §1, built as a production `Player` (the recalc of Task 22, the
 //!   fields of `combat::stats::player_fields`); each checks itself against its recorded 0x13/0x02
@@ -18,8 +20,8 @@
 use std::time::Instant;
 
 use ro_content::{
-    ClassCoefficient, Content, ItemDef, MagicEffect, MagicId, NpcStat, PlayerClass, Race,
-    load_content, test_support::ContentBuilder,
+    ClassCoefficient, Content, ItemDef, MagicBase, MagicEffect, MagicId, NpcStat, PlayerClass,
+    Race, load_content, test_support::ContentBuilder,
 };
 use ro_db::test_support::TestDb;
 use ro_game::buff::BuffChange;
@@ -37,6 +39,9 @@ use crate::item_rows::{club, def};
 
 /// The client build of the fixtures and the rows.
 pub const BUILD: &str = "2026-12-04";
+/// `Superior Impact`'s `AddDamage` and every `sAddFor…` of build 2026-12-04
+/// (`dump_ram_MAGIC_TYPE1.jsonl` row 30156912): the flat part of a landed hit (K224, K267).
+const SUPERIOR_IMPACT_ADD_DAMAGE: i32 = 50;
 /// M1 of the tests (protocol addendum A-1, K161): Mountain Harpie, level 60.
 pub const MOUNTAIN_HARPIE: NpcId = NpcId(70_002);
 /// The target of the existing captures' ten P57 and one P82 basic-attack kills (offline §1.2).
@@ -189,6 +194,23 @@ fn p57_gear() -> Vec<ItemDef> {
     out
 }
 
+/// `Superior Impact` as the client holds it: the shared row of `magic/rows.rs` (whose port tests
+/// set the flat part themselves) with the client's `AddDamage` 50 against a monster and `sAddFor…`
+/// 50 against every class. Without it the port's landed range of the tested P-DMG group lies 50
+/// below the recorded hits (K224: no monster explains them without the flat part; K267's stored
+/// Mountain Harpie row is the fit with it).
+fn superior_impact() -> (MagicBase, Vec<MagicEffect>) {
+    let (base, mut rows) = crate::rows::superior_impact();
+    for row in &mut rows {
+        if let MagicEffect::Melee(melee) = row {
+            melee.additional_damage = SUPERIOR_IMPACT_ADD_DAMAGE;
+            melee.additional_damage_against = crate::rows::all(SUPERIOR_IMPACT_ADD_DAMAGE);
+            melee.additional_damage_against_attacker_priests = SUPERIOR_IMPACT_ADD_DAMAGE;
+        }
+    }
+    (base, rows)
+}
+
 /// The content of the tests: the client rows above in a built table, with the stored `npc_stat`
 /// rows and mechanic settings of a migrated test database (`RO_TEST_DB_URL`; missing: red, never
 /// skipped, R-TEST-2).
@@ -202,7 +224,7 @@ pub async fn content() -> Content {
     .await
     .unwrap();
     let stored = load_content(db.pool()).await.unwrap();
-    let (base, rows) = crate::rows::superior_impact();
+    let (base, rows) = superior_impact();
     let mut builder = ContentBuilder::new(ClientBuild::new(BUILD).unwrap())
         .class_coefficient(paladin())
         .item_def(earthshaker())

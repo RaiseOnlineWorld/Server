@@ -45,7 +45,7 @@ fn monster_with_only_agree_mode_rows_is_not_aggressive() {
             maximum_trigger_count: 1,
             spawns: Vec::new(),
             animation: None,
-            marked: false,
+            mark: ro_content::GroundMark::default(),
             numbers: ro_content::AgreeNumbers::default(),
         }],
         ..beast()

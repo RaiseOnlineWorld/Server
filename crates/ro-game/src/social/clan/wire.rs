@@ -18,6 +18,7 @@
 use ro_protocol::enums::{
     ELogWindowTypeGroup, ENativeSystemMessageType, EPlayerStateMessageType, Eclanyetki,
 };
+use ro_protocol::rpcs::mmo_player_state_c as state;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::tcp::{ClanMembershipSet, WriteLogFromServer};
@@ -28,6 +29,7 @@ use ro_util::CharacterId;
 use super::MemberRef;
 use super::bank_desk::BankRequest;
 use crate::player::Player;
+use crate::social::SocialRefusal;
 use ro_db::clan::{ClanAuthority, ClanState};
 
 /// No clan, no alliance, no invitation (`tcp.player.id_none`; the last two `guessed`).
@@ -56,8 +58,13 @@ pub enum ClanRequest {
     Accept(i32),
     /// c2s 0x27/0x23, `Server_ClanInviteRejected`: who invited.
     Decline(i32),
-    /// c2s 0x27/0x24, `Server_ClanMemberRemoved`.
+    /// c2s 0x27/0x24 (by name): the member leaves the clan.
     Kick(MemberRef),
+    /// `Server_ClanMemberRemoved(RemovedPlayerId)`: the clan PvP window drops the player `RemovedPlayerId`
+    /// from its roster (R20, `docs/phase-9/re-r20-clanmemberremoved-vs-clankick.md`: only `ClanPVP_C` sends
+    /// it, from a row's checkbox). It expels nobody from the clan; the real kick and leave are the clan
+    /// socket's `kick` and `quit-clan`.
+    PvpRosterRemove(i32),
     /// c2s 0x27/0x25.
     Assistant {
         /// Who.
@@ -121,6 +128,10 @@ pub enum ClanCall {
     Donated(pawn::ClinetPlayerClanDoneteNpParams),
     /// The notice of the day, on the social component.
     Notice(social::ClientUpdateClanNoticeParams),
+    /// A new notice was refused, on the social component.
+    NoticeError(social::ClientUpdateClanNoticeErrorParams),
+    /// A rename with the rename item was refused, on the social component.
+    RenameRefused(social::ClientClanNameChangeResultParams),
     /// The clan's new name, on the social component.
     Renamed(social::ClientClanNameChangeInfoParams),
     /// The clan's cape, on the own pawn.
@@ -213,6 +224,18 @@ pub(crate) fn invite(by: CharacterId, name: &str) -> Option<ClanCall> {
     }))
 }
 
+/// `ClinetClanInvite(NameLeader, NameClan)` of an invitation by the leader called `leader` into the clan called
+/// `clan` (RE `docs/phase-9/re-g10-clan-rpcs.md`: the client's `OnClinetClanInvite` feeds the invitation popup with
+/// the two names, no ids). **Nothing sends it:** the popup is [`invite`]'s `Client_ClanInvite`, which the client's
+/// server body sends (`docs/phase-4/re-blueprint-server-bodies.md`); a second popup would show the invitation twice,
+/// and when the official server sends this record is not known.
+pub fn invite_by_names(leader: &str, clan: &str) -> state::ClinetClanInviteParams {
+    state::ClinetClanInviteParams {
+        name_leader: Some(FString::new(leader)),
+        name_clan: Some(FString::new(clan)),
+    }
+}
+
 /// What the owner of a pawn is told of its clan's cape and grade beside s2c 0x27/0x17, which every observer
 /// gets with both values: these two raise the client's own events of the pawn. Nothing for a value that is
 /// as before.
@@ -243,6 +266,70 @@ pub(crate) fn donated(done: bool, left: i64, amount: i64) -> ClanCall {
         donete: done,
         new_loyalty_total: fit(left),
         value_donete_np: fit(amount),
+    })
+}
+
+/// `Client_UpdateClanNoticeError.errCode` of a refused notice: the client's `OnUpdateClanNoticeError` switch logs
+/// 1 "There are unacceptable characters in the text!", 2 "You must be a clan leader to change the announcement.",
+/// 3 "You have entered an announcement that is the same as the active announcement." and nothing for 0
+/// (matrix-86 #71, `docs/phase-9/re-matrix86-g-ssc-leftovers.md` Q4). A refusal without a code of its own (a
+/// busy server, for example) stays a line of the chat window.
+pub(crate) fn notice_error_code(reason: SocialRefusal) -> Option<u8> {
+    match reason {
+        // `check_text`: a control character, or a text longer than the clan's limit.
+        SocialRefusal::Invalid => Some(NOTICE_BAD_TEXT),
+        SocialRefusal::NotAllowed | SocialRefusal::NoClan => Some(NOTICE_NOT_LEADER),
+        SocialRefusal::SameNotice => Some(NOTICE_SAME),
+        _ => None,
+    }
+}
+
+/// `errCode` 1: the text has characters the server does not take.
+pub(crate) const NOTICE_BAD_TEXT: u8 = 1;
+/// `errCode` 2: the player may not change the notice.
+pub(crate) const NOTICE_NOT_LEADER: u8 = 2;
+/// `errCode` 3: the notice is the one in force.
+pub(crate) const NOTICE_SAME: u8 = 3;
+
+/// A refused notice, with the client's code.
+pub(crate) fn notice_error(code: u8) -> ClanCall {
+    ClanCall::NoticeError(social::ClientUpdateClanNoticeErrorParams {
+        err_code: Some(code),
+    })
+}
+
+/// `Client_ClanNameChangeResult.iResultCode` of a refused rename. The client's `OnClanNameChangeResult` switch
+/// has the cases 1 to 4 and the texts "The clan name length must be in range 4 - 25 characters!", "This clan is not
+/// exists. Please Re-login game.", "This clan name is already using." and "Clan name change error ({err})"; which
+/// case logs which text is read from the order of the jumps, not byte-proven (matrix-86 #65,
+/// `docs/phase-9/re-matrix86-g-ssc-leftovers.md` Q4), so the binding is `guessed`.
+pub(crate) fn rename_error_code(reason: SocialRefusal) -> i32 {
+    match reason {
+        SocialRefusal::BadName => RENAME_BAD_LENGTH,
+        SocialRefusal::NoSuchClan | SocialRefusal::NoClan => RENAME_NO_CLAN,
+        SocialRefusal::NameTaken => RENAME_TAKEN,
+        _ => RENAME_OTHER,
+    }
+}
+
+/// `iResultCode` 1: the name's length (`guessed` binding).
+pub(crate) const RENAME_BAD_LENGTH: i32 = 1;
+/// `iResultCode` 2: the clan does not exist (`guessed` binding).
+pub(crate) const RENAME_NO_CLAN: i32 = 2;
+/// `iResultCode` 3: the name is taken (`guessed` binding).
+pub(crate) const RENAME_TAKEN: i32 = 3;
+/// `iResultCode` 4: any other refusal; the client shows the code (`guessed` binding).
+pub(crate) const RENAME_OTHER: i32 = 4;
+/// `UsedCouponSlot` of a refused rename: no rename item was used (`guessed`).
+pub(crate) const NO_COUPON_SLOT: i32 = -1;
+
+/// A refused rename with the client's code. The client logs only the code's text; the name is left empty
+/// (`guessed`).
+pub(crate) fn rename_refused(code: i32) -> ClanCall {
+    ClanCall::RenameRefused(social::ClientClanNameChangeResultParams {
+        i_result_code: Some(code),
+        new_clan_name: Some(FString::new("")),
+        used_coupon_slot: Some(NO_COUPON_SLOT),
     })
 }
 
@@ -520,6 +607,8 @@ mod tests {
                 is_premium_nation_change_used: false,
                 created_at: at(1_600_000_000),
                 name_changed_at: None,
+                pending_name: None,
+                pending_name_at: None,
             },
             members: vec![member(10, ClanAuthority::Leader, "Arin"), away],
             applications: Vec::new(),

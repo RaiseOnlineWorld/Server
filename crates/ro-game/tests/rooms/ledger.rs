@@ -17,6 +17,8 @@ struct State {
     records: BTreeMap<CharacterId, Record>,
     purses: BTreeMap<CharacterId, i64>,
     paid: Vec<(EventRoomRunId, CharacterId)>,
+    /// Every paid end is refused for good, as a database that rejects a stored value would (P9-484).
+    refuses_finish: bool,
 }
 
 #[derive(Debug, Default)]
@@ -45,6 +47,11 @@ impl MemLedger {
     /// The end of `run`; the outer `None` = never opened.
     pub fn end_of(&self, run: EventRoomRunId) -> Option<Option<EndReason>> {
         self.0.lock().unwrap().runs.get(&run).copied()
+    }
+
+    /// From now on every paid end is refused for good.
+    pub fn refuse_finish(&self) {
+        self.0.lock().unwrap().refuses_finish = true;
     }
 
     pub fn ends(&self) -> Vec<Option<EndReason>> {
@@ -190,6 +197,9 @@ impl RoomLedger for MemLedger {
         finish: &'a FinishRoom,
     ) -> LedgerFuture<'a, Result<RoomFinish, DbError>> {
         let mut state = self.0.lock().unwrap();
+        if state.refuses_finish {
+            return Box::pin(async { Err(DbError::StoredValue("refused by the test")) });
+        }
         let run = finish.run;
         let done = if state.runs.get(&run) == Some(&None) {
             state.runs.insert(run, Some(EndReason::Completed));

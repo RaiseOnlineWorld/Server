@@ -2,10 +2,16 @@
 //! Phase 3 Task 32 fix round 1): the authority gate's violation records, the lookup of a named
 //! player, the hand-over of a call to World and the GM mode.
 
+use tokio::sync::mpsc::error::TrySendError;
+
 use super::Instance;
 use crate::gm::{GmAudit, GmCall, GmForward};
 use crate::unit::{PlayerId, UnitRef};
 use ro_protocol::enums::EGmModeType;
+
+/// The most audit rows one instance keeps while the queue is full (P9-590). Guessed: a person clicks, so
+/// this many waiting rows means the writer has stopped; the queue itself holds 1024 (`ro-server` `gm_audit`).
+const GM_AUDIT_WAITING: usize = 4096;
 
 impl Instance {
     /// Records one violation per call of `calls` from player `gm`, `UnauthorizedGm` (High) but for a typed
@@ -18,17 +24,19 @@ impl Instance {
     }
 
     /// Notes what the full GM `gm` did in this instance itself, to `target` if it was done to somebody
-    /// (Phase 8 Task 21). What goes to World is noted there. Never waits.
+    /// (Phase 8 Task 21). What goes to World is noted there. Never waits: a row the full queue cannot take
+    /// waits in the instance (P9-590).
     pub(super) fn note_gm_call(
-        &self,
+        &mut self,
         gm: PlayerId,
         call: &GmCall,
         target: Option<PlayerId>,
         result: &str,
     ) {
-        let (Some(audit), Some(placed)) = (&self.gm_audit, self.players.get(gm)) else {
+        let (Some(_), Some(placed)) = (&self.gm_audit, self.players.get(gm)) else {
             return;
         };
+        let character = placed.player.character;
         let whom = target.and_then(|id| self.players.get(id));
         let row = GmAudit::new(
             Some(placed.player.account),
@@ -36,12 +44,61 @@ impl Instance {
             &call.audit_text(),
             result,
         );
-        if audit.try_send(row).is_err() {
-            tracing::error!(
-                character_id = placed.player.character.0,
+        self.send_waiting_gm_audit();
+        if !self.gm_audit_waiting.is_empty() {
+            self.keep_gm_audit(row, character, call.rpc());
+            return;
+        }
+        let Some(audit) = &self.gm_audit else {
+            return;
+        };
+        match audit.try_send(row) {
+            Ok(()) => {}
+            Err(TrySendError::Full(row)) => self.keep_gm_audit(row, character, call.rpc()),
+            Err(TrySendError::Closed(_)) => tracing::error!(
+                character_id = character.0,
                 rpc = call.rpc(),
-                "GM: the audit is full or closed; the call is only in the log"
+                "GM: the audit is closed; the call is only in the log"
+            ),
+        }
+    }
+
+    /// Keeps `row` until the queue takes it; beyond [`GM_AUDIT_WAITING`] rows (the writer stopped for long)
+    /// the row is only in the log.
+    fn keep_gm_audit(&mut self, row: GmAudit, character: ro_util::CharacterId, rpc: &str) {
+        if self.gm_audit_waiting.len() < GM_AUDIT_WAITING {
+            self.gm_audit_waiting.push_back(row);
+        } else {
+            tracing::error!(
+                character_id = character.0,
+                rpc,
+                waiting = self.gm_audit_waiting.len(),
+                "GM: the audit has waited too long; the call is only in the log"
             );
+        }
+    }
+
+    /// Sends the audit rows that wait, oldest first, as far as the queue takes them. Never waits.
+    pub(super) fn send_waiting_gm_audit(&mut self) {
+        let Some(audit) = &self.gm_audit else {
+            return;
+        };
+        while let Some(row) = self.gm_audit_waiting.pop_front() {
+            match audit.try_send(row) {
+                Ok(()) => {}
+                Err(TrySendError::Full(row)) => {
+                    self.gm_audit_waiting.push_front(row);
+                    return;
+                }
+                Err(TrySendError::Closed(_)) => {
+                    tracing::error!(
+                        waiting = self.gm_audit_waiting.len() + 1,
+                        "GM: the audit is closed; the waiting rows are only in the log"
+                    );
+                    self.gm_audit_waiting.clear();
+                    return;
+                }
+            }
         }
     }
 

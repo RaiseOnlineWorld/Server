@@ -79,6 +79,35 @@ pub fn refreshes(msgs: &[TcpMessage]) -> usize {
 /// 0x30/0x00 (the client moved nothing before the answer: RE-24) and recorded as a malformed packet
 /// (R-PROTO-7, R-SEC-3); nothing changes and nothing is written.
 // covers: tcp:0x30:inventory_refresh
+/// K398 (1): the official server answered every bag move of 2026-12-12 with s2c 0x30/0x01 and never with
+/// `MoveInventoryStackClinet`. A move and a swap are answered by 0x30/0x01 only; no row of the `never_sent`
+/// table reaches the client.
+// covers: rpc:ModularPlayerCharacter_C.MoveInventoryStackClinet
+#[tokio::test]
+async fn moves_send_no_never_sent_record() {
+    let unseen = crate::unsent::rows("K398", "");
+    assert_eq!(unseen.len(), 23, "{unseen:?}");
+    let mut w = wire().await;
+    let mut tcp = Vec::new();
+    for (new, old) in [(7, 1), (0, 7)] {
+        w.h.send_tcp(move_msg(new, old));
+        w.next_job().done.send(Ok(())).unwrap();
+        tcp.extend(w.h.tcp.drain().await);
+    }
+    w.h.update();
+    tcp.extend(w.h.tcp.drain().await);
+    // Vacuum guards: both moves were answered, and the client read its pawn's channel.
+    assert_eq!(move_results(&tcp).len(), 2);
+    let seen = crate::unsent::Seen::read(&w.h, &tcp);
+    assert!(
+        seen.bunches_of(&ro_protocol::udp::MODULAR_PLAYER_CHARACTER_C) > 0,
+        "{:?}",
+        seen.bunches
+    );
+    let checked = seen.assert_none_never_sent();
+    assert!(checked >= unseen.len(), "{checked}");
+}
+
 #[tokio::test]
 async fn move_to_an_out_of_range_slot_is_refused_and_recorded() {
     let mut w = wire().await;

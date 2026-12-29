@@ -22,9 +22,10 @@ async fn each_server_number_offers_the_recipes_its_clients_see() {
             .collect()
     };
     let sizes: Vec<usize> = (0..=8).map(|server| offered(server).len()).collect();
-    // The list of the number (one recipe of each is switched off) and the 903 non-career recipes, 43
-    // of them switched off; no list for a number above 7.
-    let other = 903 - 43;
+    // The list of the number (one recipe of each is switched off) and the 903 non-career recipes, 37
+    // of them switched off in build 2026-12-23 (bIsActive false in 38 recipe assets; 12-04: 43 of 44);
+    // no list for a number above 7.
+    let other = 903 - 37;
     assert_eq!(
         sizes,
         [
@@ -78,9 +79,10 @@ async fn every_recipe_rule_and_fishing_area_is_loaded() {
     let flagged = |flag| rewards().filter(|r| r.flag == flag).count();
     assert_eq!(flagged(ItemFlag::ItemFlagNotSelling), 59);
     assert_eq!(flagged(ItemFlag::ItemFlagNone), 4697 - 59);
-    // Rates that add up to 20000: the official body answers 7.
+    // Rates that add up to 20000 (the official body answers 7): Bloodstone, FuryofGoliath, LunasTear, Manastone and
+    // Soulstone in 12-04; build 2026-12-23 gives them bGiveAllReward, so none draws.
     let broken = |r: &&&CraftingRecipe| !r.rewards.rewards.is_empty() && !draws(&r.rewards);
-    assert_eq!(recipes.iter().filter(broken).count(), 5);
+    assert_eq!(recipes.iter().filter(broken).count(), 0);
     // "RareStandstone" has neither inputs nor rewards.
     let empty = |r: &&&CraftingRecipe| r.rewards.rewards.is_empty();
     assert_eq!(recipes.iter().filter(empty).count(), 1);
@@ -151,16 +153,17 @@ async fn every_gathering_node_is_loaded_and_can_be_worked() {
     let (_db, c) = content().await;
     let gathering = &c.gathering;
     assert_eq!(gathering.tools().count(), 979);
+    // the 4,519 placed nodes of build 2026-12-23 (12-04: 3,387), their 22,775 tool entries and 130,831 drops
     let nodes: Vec<_> = gathering.all_nodes().collect();
-    assert_eq!(nodes.len(), 3_387);
+    assert_eq!(nodes.len(), 4_519);
     let entries = || nodes.iter().flat_map(|(_, node)| &node.tools);
-    assert_eq!(entries().count(), 17_221);
+    assert_eq!(entries().count(), 22_775);
     assert_eq!(
         entries().map(|entry| entry.drops.len()).sum::<usize>(),
-        98_101
+        130_831
     );
-    // Level 1 trees and one boss tree take the bare hands.
-    assert_eq!(entries().filter(|entry| entry.tool.is_none()).count(), 172);
+    // Level 1 trees and one boss tree take the bare hands (262 entries in build 2026-12-23, 172 in 12-04).
+    assert_eq!(entries().filter(|entry| entry.tool.is_none()).count(), 262);
     // Trees and ore of level 50 list no tool: nobody can gather them (`InvalidDropData`).
     assert_eq!(nodes.iter().filter(|(_, n)| n.tools.is_empty()).count(), 33);
     for (level, node) in &nodes {
@@ -200,7 +203,8 @@ async fn every_gathering_node_is_loaded_and_can_be_worked() {
         homeless.into_iter().collect::<Vec<_>>(),
         ["/Game/Maps/ArdenValley/L_65LVLMap"]
     );
-    assert_eq!(gathering.points("/Game/Maps/Dorion/L_Dorion").len(), 384);
+    // the ObjetRandomPoint_C of L_Dorion in build 2026-12-23 (12-04: 384)
+    assert_eq!(gathering.points("/Game/Maps/Dorion/L_Dorion").len(), 414);
     // The items the open quests need come from nodes that list nothing else.
     for item in [
         616_100_000,

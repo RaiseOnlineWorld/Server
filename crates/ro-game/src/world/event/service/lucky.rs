@@ -26,6 +26,7 @@ use ro_util::{CharacterId, EventId, ItemId};
 
 use super::super::director::{DirectorAction, EndCause, RunOrigin, RunTicket};
 use super::super::keeper::retried;
+use super::super::lucky_draw::details::LuckyDetails;
 use super::super::lucky_draw::{
     CancelReason, HoldId, LuckyRound, Payout, RoundResult, StoredTicket, decide,
 };
@@ -51,6 +52,12 @@ impl Lucky {
         if let Some((_, round)) = self.rounds.get_mut(&ticket) {
             round.set_end(ends_at);
         }
+    }
+
+    /// The details of the round that sells tickets, for a player's window (K363); `None` = none does.
+    pub(super) fn details(&self, items: &ItemTable) -> Option<LuckyDetails> {
+        let (run, round) = self.rounds.values().next()?;
+        Some(LuckyDetails::of_round(*run, round, items))
     }
 
     fn round_of(&mut self, run: EventRunId) -> Option<&mut LuckyRound> {
@@ -361,8 +368,13 @@ impl EventService {
         let paid: Vec<CharacterId> = finish.payouts.iter().map(|(who, _)| *who).collect();
         self.spread_lucky(run);
         tell_parked(&self.deps.world, &paid).await;
+        let is_drawn = matches!(finish.result, LuckyResult::Drawn { .. });
         for ticket in &stored {
             self.tell_lucky(ticket.character, None, Some(0)).await;
+            // K403 (1): every player of a drawn round hears of the roll.
+            if is_drawn {
+                self.tell_rolled(ticket.character).await;
+            }
         }
         true
     }
@@ -485,6 +497,17 @@ impl EventService {
         if let Some(news) = &self.deps.lucky_news {
             // The listener ends with the server.
             let _ = news.send(run);
+        }
+    }
+
+    /// Tells a player of a drawn round that it was drawn; one that is not in the game hears nothing.
+    async fn tell_rolled(&mut self, character: CharacterId) {
+        if let Ok(Some(instance)) = self.deps.world.instance_of(character).await {
+            send(
+                &instance,
+                event(EventInput::Lucky(LuckyInput::Rolled(character))),
+            )
+            .await;
         }
     }
 

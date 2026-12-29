@@ -8,12 +8,14 @@
 //! [`guard::check_request`] first.
 //!
 //! [`spawn_metrics`] starts a second, read-only listener for a monitoring program: `/health` and
-//! `/metrics` only, always with a token of its own. The admin API asks a loopback peer for no token, so
-//! whoever reaches its port can run every command; the monitoring must never be given that port.
+//! `/metrics` only, always with a token of its own. The admin API asks every peer for its token, loopback
+//! ones too (K397 (4)); only the development setting `loopback_without_token` lets a loopback peer in
+//! without one. The monitoring must never be given the admin port.
 //!
 //! Operator notes:
 //! - Plain HTTP only. On a non-loopback bind the bearer token travels in clear text; put the API
-//!   behind TLS or a VPN.
+//!   behind a VPN. Production refuses such a bind at load; a development server logs a warning at
+//!   start ([`plain_http_warning`], P9-608).
 //! - Every non-loopback refusal is `401`, whichever part (network or token) was wrong.
 //! - A loopback request must name a local `Host` (IP literal or `localhost`) and carry no
 //!   `Origin`, which blocks web pages and DNS rebinding.
@@ -36,7 +38,9 @@ mod server;
 
 pub use commands::{CommandFuture, CommandHandler, CommandRegistry, View};
 pub use exposition::INSTANCE_OPEN;
-pub use guard::{AdminConfig, Denial, MetricsConfig, check_request, validate_exposure};
+pub use guard::{
+    AdminConfig, Denial, MetricsConfig, check_request, plain_http_warning, validate_exposure,
+};
 pub use logs::{DEFAULT_TAIL_LINES, LogTail, MAX_TAIL_LINES};
 pub use server::{AdminHandle, AdminLimits, spawn_admin, spawn_admin_with_limits, spawn_metrics};
 
@@ -53,6 +57,11 @@ pub enum AdminError {
         "unsafe admin exposure: a non-loopback bind needs a token and a CIDR allow-list, and no /0 CIDR"
     )]
     UnsafeBind,
+    /// No token, and the development setting that lets loopback peers in without one is off (K397 (4)).
+    #[error(
+        "the admin API needs a token (RO_ADMIN_TOKEN); tokenless loopback use only with the development setting admin.loopback_without_token"
+    )]
+    NoToken,
     /// The metrics listener was given an address outside loopback, or no token.
     #[error("unsafe metrics exposure: it needs a loopback address and a token")]
     UnsafeMetrics,

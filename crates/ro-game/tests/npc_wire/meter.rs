@@ -151,3 +151,26 @@ async fn the_meter_windows_update_is_answered_as_its_get() {
     controller_rpc(&mut w, &pc::ServerUpdateDpsMeterRequestParams {});
     assert!(answers(&w, mark).is_empty());
 }
+
+/// P9-412: meter requests go through the party requests' counter: beyond ten in a window none is served,
+/// whatever the meter's own once-a-second rule says.
+#[tokio::test]
+async fn meter_requests_count_with_the_party_requests() {
+    let mut w = Wire::new(1, 0).await;
+    let (key, _) = w.only();
+    let _ = a_party_after_a_kill(&mut w, key);
+    w.h.clock.advance(Duration::from_secs(1));
+    for _ in 0..10 {
+        pawn_rpc(&mut w, &pawn::ServerResetPartyDpsMetricsParams {});
+    }
+    let mark = w.h.client.delivered.len();
+    pawn_rpc(&mut w, &pawn::ServerGetPartyDpsMetricsParams {});
+    assert!(
+        answers(&w, mark).is_empty(),
+        "the eleventh request of the window"
+    );
+    w.h.clock.advance(Duration::from_secs(1));
+    let mark = w.h.client.delivered.len();
+    pawn_rpc(&mut w, &pawn::ServerGetPartyDpsMetricsParams {});
+    assert_eq!(answers(&w, mark).len(), 1, "a new window");
+}

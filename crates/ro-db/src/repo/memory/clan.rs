@@ -18,14 +18,17 @@ use ro_util::{CharacterId, ClanId};
 use super::items::{INJECTED_LOST_ANSWER, INJECTED_REFUSAL, TxnFault, write_log};
 use super::{Characters, MemCharacterRepo, MemMarketRepo, locked};
 use crate::DbError;
-use crate::repo::character::{CLAN_BANK_CONTAINER, CharacterItem, CharacterRow};
+use crate::repo::character::{
+    CLAN_BANK_CONTAINER, CharacterItem, CharacterRow, EQUIPMENT_CONTAINER,
+};
 use crate::repo::clan::{
     Balances, BankGate, BankItem, ClanApplicationRow, ClanAuthority, ClanBuildingRow, ClanChange,
     ClanCommitted, ClanCurrency, ClanError, ClanLogEvent, ClanLogRow, ClanMaterialRow,
-    ClanMemberRow, ClanRecord, ClanRepo, ClanRow, ClanState, Founding, PointSide, Refund,
-    RefundRule, refusal,
+    ClanMemberRow, ClanNation, ClanRecord, ClanRepo, ClanRow, ClanState, Founding, PointSide,
+    Refund, RefundRule, refusal,
 };
 use crate::repo::economy_log::{EconomyLogEntry, LogCounterpart, LoggedCurrency};
+use crate::repo::identity::IdentityChange;
 use crate::repo::item::ItemTxnRecord;
 use crate::repo::market::ClaimReason;
 use crate::repo::pieces::STACK_MISSED;
@@ -114,6 +117,8 @@ struct Effects {
     )>,
     /// Gold for the box of a removed member.
     boxed: Option<(CharacterId, i64)>,
+    /// The accounts a clan nation change moves, and the end of their logins' pause.
+    nation: Option<(Vec<IdentityChange>, Timestamp)>,
 }
 
 /// The copy a record works on, beside the characters it reads.
@@ -342,11 +347,16 @@ impl Work<'_> {
     }
 
     fn name_free(&self, name: &str, but: Option<ClanId>) -> Result<(), ClanError> {
-        let taken = self
-            .clans
-            .living
-            .iter()
-            .any(|(id, state)| Some(*id) != but && state.clan.name.eq_ignore_ascii_case(name));
+        // A waiting name is taken as a shown one is (K392).
+        let taken = self.clans.living.iter().any(|(id, state)| {
+            Some(*id) != but
+                && (state.clan.name.eq_ignore_ascii_case(name)
+                    || state
+                        .clan
+                        .pending_name
+                        .as_ref()
+                        .is_some_and(|pending| pending.eq_ignore_ascii_case(name)))
+        });
         if taken {
             Err(ClanError::NameTaken)
         } else {
@@ -383,6 +393,8 @@ impl Work<'_> {
             is_premium_nation_change_used: false,
             created_at: self.at,
             name_changed_at: None,
+            pending_name: None,
+            pending_name_at: None,
         };
         let state = ClanState {
             clan,
@@ -446,6 +458,7 @@ impl Work<'_> {
             },
             points: Some((member, points, log, Some(rule.counterpart))),
             boxed: (paid.gold > 0).then_some((member, paid.gold)),
+            nation: None,
         })
     }
 
@@ -490,6 +503,10 @@ impl Work<'_> {
         }
         if !self.clan(clan)?.bank.is_empty() || held.bank_gold != 0 {
             return conflict(refusal::BANK);
+        }
+        // K273 (4), P9-418: as Postgres.
+        if held.gold != 0 {
+            return conflict(refusal::TREASURY);
         }
         if !leads {
             return conflict(refusal::NO_MEMBER);
@@ -591,7 +608,8 @@ impl Work<'_> {
         to: i32,
         other: Option<i64>,
     ) -> Result<(), ClanError> {
-        self.member(clan, by)?;
+        // As Postgres: the leader and the assistants alone (P9-418).
+        self.may_take(clan, by)?;
         let bank = &mut self.clan(clan)?.bank;
         let there = bank.iter().find(|i| i.slot_number == to).map(|i| i.serial);
         let is_here = bank
@@ -654,6 +672,98 @@ impl Work<'_> {
         Ok(())
     }
 
+    /// [`crate::repo::clan::nation`] in memory: the checks and the clan here, the accounts by [`MemClanRepo`] after
+    /// every other check.
+    fn nation(&mut self, change: &ClanNation) -> Result<Effects, ClanError> {
+        let at = self.at;
+        let clan = change.clan;
+        let state = self.clan(clan)?;
+        let members: Vec<CharacterId> = state.members.iter().map(|m| m.character).collect();
+        let row = &state.clan;
+        let is_free =
+            row.premium_ends_at.is_some_and(|end| end > at) && !row.is_premium_nation_change_used;
+        if row.nation != change.from || (change.free && !is_free) {
+            return conflict(refusal::STALE);
+        }
+        let is_allied = state.clan.alliance_parent.is_some()
+            || self
+                .clans
+                .living
+                .values()
+                .any(|other| other.clan.alliance_parent == Some(clan));
+        if is_allied {
+            return conflict(refusal::ALLIANCE);
+        }
+        let mut accounts: Vec<ro_util::AccountId> = members
+            .iter()
+            .filter_map(|member| self.living(*member).map(|row| row.account))
+            .collect();
+        accounts.sort_by_key(|account| account.0);
+        accounts.dedup();
+        let characters: Vec<&CharacterRow> = self
+            .characters
+            .rows
+            .iter()
+            .filter(|(row, gone)| !*gone && accounts.contains(&row.account))
+            .map(|(row, _)| row)
+            .collect();
+        let wears = |who: CharacterId| {
+            self.characters.held.iter().any(|(owner, items)| {
+                *owner == who && items.iter().any(|i| i.container == EQUIPMENT_CONTAINER)
+            })
+        };
+        let elsewhere = |who: CharacterId| {
+            self.clans.living.values().any(|other| {
+                other.clan.id != clan && other.members.iter().any(|m| m.character == who)
+            })
+        };
+        let quests = |who: CharacterId| {
+            self.characters.quests.get(&who).is_some_and(|rows| {
+                rows.values()
+                    .any(|q| !q.completed && q.expires_at.is_none_or(|end| end > at))
+            })
+        };
+        if characters.iter().any(|row| wears(row.id)) {
+            return conflict(refusal::NATION_WORN);
+        }
+        if characters.iter().any(|row| elsewhere(row.id)) {
+            return conflict(refusal::NATION_OTHER_CLAN);
+        }
+        if characters.iter().any(|row| quests(row.id)) {
+            return conflict(refusal::NATION_QUESTS);
+        }
+        // Deleted characters move with their account too (the database's foreign keys bind them).
+        let without_counterpart = self.characters.rows.iter().any(|(row, _)| {
+            accounts.contains(&row.account) && !change.races.iter().any(|m| m.from == row.race)
+        });
+        if without_counterpart {
+            return conflict(refusal::NATION_NO_COUNTERPART);
+        }
+        if accounts
+            .iter()
+            .any(|account| self.repo.accounts.cash(*account).is_none())
+        {
+            return Err(DbError::NoSuchRow("account").into());
+        }
+        self.pay(clan, change.by, ClanLogEvent::NationChanged, change.price)?;
+        let row = &mut self.clan(clan)?.clan;
+        row.nation = change.to;
+        row.is_premium_nation_change_used |= change.free;
+        let moved = accounts
+            .into_iter()
+            .map(|account| IdentityChange::Nation {
+                account,
+                nation: change.to,
+                races: change.races.clone(),
+                trees: change.trees.clone(),
+            })
+            .collect();
+        Ok(Effects {
+            nation: Some((moved, change.logins_paused_until)),
+            ..Effects::default()
+        })
+    }
+
     fn change(&mut self, change: &ClanChange) -> Result<Effects, ClanError> {
         let at = self.at;
         match change {
@@ -667,23 +777,49 @@ impl Work<'_> {
                 member,
                 refund,
             } => return self.kick(*clan, *member, refund),
-            ClanChange::Rename { clan, from, to, by } => {
+            ClanChange::Rename {
+                clan,
+                from,
+                to,
+                by,
+                price,
+                shows_at,
+            } => {
+                self.clan(*clan)?;
                 self.name_free(to, Some(*clan))?;
                 let state = self.clan(*clan)?;
-                if state.clan.name != *from {
-                    return conflict(refusal::NO_CLAN);
+                if state.clan.name != *from || state.clan.pending_name.is_some() {
+                    return conflict(refusal::STALE);
                 }
-                state.clan.name.clone_from(to);
-                state.clan.name_changed_at = Some(at);
-                self.write(*clan, Some(*by), ClanLogEvent::Renamed, None);
+                state.clan.pending_name = Some(to.clone());
+                state.clan.pending_name_at = Some(*shows_at);
+                self.pay(*clan, *by, ClanLogEvent::Renamed, *price)?;
             }
+            ClanChange::ShowName { clan, from, to } => {
+                let state = self.clan(*clan)?;
+                let row = &mut state.clan;
+                let is_due = row.pending_name_at.is_some_and(|due| due <= at);
+                if row.name != *from || row.pending_name.as_ref() != Some(to) || !is_due {
+                    return conflict(refusal::STALE);
+                }
+                row.name.clone_from(to);
+                row.pending_name = None;
+                row.pending_name_at = None;
+                row.name_changed_at = Some(at);
+                self.write(*clan, None, ClanLogEvent::NameShown, None);
+            }
+            ClanChange::Nation(change) => return self.nation(change),
             ClanChange::Notice { clan, notice } => {
                 self.clan(*clan)?.clan.notice.clone_from(notice);
             }
             ClanChange::Recruit { clan, recruitment } => {
                 self.clan(*clan)?.clan.recruitment.clone_from(recruitment);
             }
-            ClanChange::Apply { clan, character } => {
+            ClanChange::Apply {
+                clan,
+                character,
+                replaces,
+            } => {
                 if self.living(*character).is_none() || self.in_a_clan(*character) {
                     return conflict(refusal::HAS_CLAN);
                 }
@@ -691,6 +827,14 @@ impl Work<'_> {
                 let state = self.clan(*clan)?;
                 if state.applications.iter().any(|a| a.character == *character) {
                     return conflict(refusal::NO_APPLICATION);
+                }
+                // K357 (7), P9-426: as Postgres, the oldest goes in the same commit.
+                if let Some(oldest) = replaces {
+                    let before = state.applications.len();
+                    state.applications.retain(|a| a.character != *oldest);
+                    if state.applications.len() == before {
+                        return conflict(refusal::NO_APPLICATION);
+                    }
                 }
                 state.applications.push(ClanApplicationRow {
                     id,
@@ -873,6 +1017,7 @@ impl Work<'_> {
                 price,
                 materials,
                 ends_at,
+                total_seconds,
             } => {
                 let event = ClanLogEvent::UpgradeStarted;
                 self.pay(*clan, *by, event, *price)?;
@@ -885,6 +1030,7 @@ impl Work<'_> {
                             level: 0,
                             upgrade_ends_at: Some(*ends_at),
                             sped_up_seconds: 0,
+                            upgrade_total_seconds: Some(*total_seconds),
                             bonus_uses: 0,
                             bonus_ends_at: None,
                             bonus_available_at: None,
@@ -897,6 +1043,7 @@ impl Work<'_> {
                             && built.upgrade_ends_at.is_none() =>
                     {
                         built.upgrade_ends_at = Some(*ends_at);
+                        built.upgrade_total_seconds = Some(*total_seconds);
                     }
                     _ => return conflict(refusal::STALE),
                 }
@@ -920,6 +1067,7 @@ impl Work<'_> {
                 built.level = built.level.saturating_add(1);
                 built.upgrade_ends_at = None;
                 built.sped_up_seconds = 0;
+                built.upgrade_total_seconds = None;
                 if let Some(grade) = grade {
                     state.clan.grade = *grade;
                 }
@@ -1038,6 +1186,25 @@ impl MemClanRepo {
         // The last thing that can fail; it checks everything before it changes anything.
         if let Some(side) = &record.character_side {
             self.characters.apply_in(&mut characters, side)?;
+        }
+        if let Some((moved, until)) = &effects.nation {
+            // Checked by the work above; a failure here undoes the characters it changed.
+            let before = characters.clone();
+            for change in moved {
+                let accounts = &self.characters.accounts;
+                if let Err(error) =
+                    MemCharacterRepo::change_identity_in(accounts, &mut characters, change)
+                {
+                    *characters = before;
+                    tracing::error!(%error, "a checked clan nation change failed in memory");
+                    return conflict(refusal::NATION_NO_COUNTERPART);
+                }
+            }
+            for change in moved {
+                if let IdentityChange::Nation { account, .. } = change {
+                    self.characters.accounts.pause_login(*account, *until);
+                }
+            }
         }
         if let Some((character, points, log, counterpart)) = effects.points {
             if let Some((row, _)) = characters.rows.iter_mut().find(|(r, _)| r.id == character) {

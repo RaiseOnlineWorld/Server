@@ -410,7 +410,8 @@ pub const EVENTS: [EventSpec; 19] = [
         code: "castle_defence_war",
         name: "Castle Defence War",
         module: "castle_war",
-        run_mode: RUN_MODE_ATTACH,
+        // K399 (1): a room of its own on its level of zone 5000 (content 0921).
+        run_mode: RUN_MODE_INSTANCE,
         room_type: Some("CastleDefenseWar"),
         level: Some("/Game/Maps/CastleDefenceWar/L_CastleDefenceWar"),
         name_source: "EEVTRoomType::CastleDefenseWar and 14f content.zone_definition -4",
@@ -572,6 +573,11 @@ fn event<'l>(
         }
         None => Map::new(),
     };
+    for later in settings.map_or(&[][..], |settings| settings.later) {
+        let added: Map<String, Value> =
+            serde_json::from_str(later.configuration).map_err(|e| format!("settings.rs: {e}"))?;
+        configuration.extend(added);
+    }
     if let Some((_, room)) = room
         && let (Some(pool), Some(draws)) = (&room.pool, room.pool_draws)
         && !pool.gifts.is_empty()
@@ -634,7 +640,10 @@ fn event<'l>(
                 } else {
                     format!("; researched (guessed): {}", spec.research_source)
                 },
-                settings.map_or_else(String::new, |s| format!("; {}", s.basis))
+                settings.map_or_else(String::new, |s| {
+                    let later: String = s.later.iter().map(|l| format!("; {}", l.basis)).collect();
+                    format!("; {}{later}", s.basis)
+                })
             ),
         ),
     };

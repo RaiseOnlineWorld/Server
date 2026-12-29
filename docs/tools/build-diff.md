@@ -176,6 +176,38 @@ Way back: stop, restore the backup, start the old program. A database with the n
 | G-K36-10 | the first new dump shows whether the dumps of 2026-12-03 and the build 2026-12-04 hold the same data |
 | G-K36-11 | record new login requests (step 7) |
 
+## Patch-day checklist from the single tools (P9-527, Phase 8 Task 10)
+
+On the day of a patch, before the full report of step 5, the two single tools (last section) show in minutes whether the patch touches the wire or the data. Each line of their output has one action; nothing is left without one. Tick the boxes in the issue or the note of the patch.
+
+**`cargo run -p ro-codegen -- diff --from <old> --to <new>`** (the catalog with the layer of each build):
+
+| Output line | Action | Step |
+|---|---|---|
+| `catalog <old> -> <new>: 0 of N records differ` | the catalog layer of `<new>` is not written yet, or the patch changed nothing on the wire: check that `catalog/builds/<new>/` exists before you believe it | 4 |
+| `<kind> <key>: added` | a new record: its owner is a catalog row with `impl = "none"` and a phase, or a line in the gap list; a field without a meaning stays out (R-PROTO-1) | 6 |
+| `<kind> <key>: removed` | the build lost it: `removed = true` in the layer of `<new>`; the code that names it compiles for both builds (K248) | 4, 6 |
+| `<kind> <key>: changed` with `  <path>: <from> -> <to>` lines | a wire change: correct the record, `ro-codegen generate --build <new>`, and let the compiler show the code | 6 |
+| `<kind> <key>: changed (our notes only)` | a source or note of ours: nothing on the wire; read it once | 6 |
+| ``matrix rows that lose `verified`: n`` and its rows | each row is checked against a recording of the new client or asked of the RE peer; until then its status is `guessed` | 6, 9 |
+| ``matrix rows `verified` for <old> and not yet checked against <new>: n`` | the same, at a lower priority: these rows did not change in the catalog, but nothing proves them for the new client | 9 |
+
+**`cargo run -p ro-import -- diff --from <old> --to <new>`** (the two snapshots):
+
+| Output line | Action | Step |
+|---|---|---|
+| ``WARNING: both snapshots took their `<origin>` files from `<root>` `` | stop: the new snapshot was made from the old files; make it again | 3 |
+| `files gone`, `files new` with `(read by <mapping>)` | a file a mapping reads is gone or new: the mapping is changed or the file is named as ignored with a reason | 6 |
+| `files new` with `(read by no mapping)` | a new client table: an owner (a mapping, a gap-list line) | 6 |
+| `not read again (old prototype files, equal in both)` | must be empty since G-K36-04 and -05; a line here means an old file came back | 3 |
+| `differs, but cannot be read by this tool: <file>` | compared by hand or with `ro-uexport`; the line goes into the patch note | 6 |
+| `written differently, same values: <file>` | nothing to do | – |
+| `client schema: <change>` | a column came, went or changed its type: `ro-import check-mappings --build <new>`, then the mapping; a new column of ours needs its table page, the user's approval and a migration | 6 |
+| `<table> (new)` or `<table> (gone)` | a new table gets an owner; a gone table that a mapping reads stops the import until the mapping changes | 6 |
+| `<table>: a added, r removed, c changed` with `+`, `-`, `~` rows | `+`: new rows (items, quests, NPCs) reach the game with the import; `-`: a row the game names is refused by the import while a player owns it (step 8); `~`: values the game counts with, compared with the patch notes | 6, 8 |
+
+**The rows of the gap list due at a patch** (the table above, "Rows of the gap list that are due on a patch"): G-K36-01 and -02 at step 3; G-K36-06 at step 3 (keep a copy of the exports); G-K36-08, -09 and -10 when the first new dump is read; G-K36-11 at step 7; G-P8-52 at step 4 (checksums and handles by hand). G-K36-04, -05 and -07 are answered and need nothing.
+
 ## This patch: 2026-12-04 to 17.0.0
 
 The patch reached the development machine on 22 December 2026. The build id is `2026-12-17`, the date of the patch and of the new files.

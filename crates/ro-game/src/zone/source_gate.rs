@@ -57,6 +57,12 @@ impl SourceShares {
     pub(super) fn restarts(self) -> u32 {
         self.players.saturating_mul(8)
     }
+
+    /// Handshake datagrams of an address without a link within the window (P9-596; guessed): a client's
+    /// handshake takes two, a restarted one two more, and a lost answer is sent again.
+    pub(super) fn handshakes(self) -> u32 {
+        self.players.saturating_mul(8)
+    }
 }
 
 /// How often each address may do something within a window of ten seconds.

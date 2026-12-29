@@ -183,6 +183,18 @@ impl MemAccountRepo {
         }
     }
 
+    /// Pauses the logins of an account until `until` (a clan nation change, K391 (2), or a test); `false` for an
+    /// unknown account.
+    pub fn pause_login(&self, id: AccountId, until: Timestamp) -> bool {
+        match locked(&self.state).rows.iter_mut().find(|r| r.id == id) {
+            Some(row) => {
+                row.login_paused_until = Some(until);
+                true
+            }
+            None => false,
+        }
+    }
+
     /// Sets the nation of an account that has none (the first character does this, like the
     /// Postgres repository).
     fn set_nation_if_none(&self, id: AccountId, nation: i32) {
@@ -301,6 +313,7 @@ impl AccountRepo for MemAccountRepo {
                     // Postgres draws a random UUID; here one derived from the id, unique per
                     // repository like the column's key.
                     sub: format!("00000000-0000-4000-8000-{:012x}", state.next_id),
+                    login_paused_until: None,
                 };
                 state.rows.push(row.clone());
                 Ok(row)
@@ -342,6 +355,19 @@ fn leave_skill_tree(
             .iter_mut()
             .for_each(|slot| slot.magic_id = tree.counterpart(slot.magic_id)),
         None => bar.clear(),
+    }
+}
+
+/// [`crate::repo::points::save`] on a stored row: the points as a difference.
+fn add_points(row: &mut CharacterRow, points: &crate::repo::points::PointDelta) {
+    row.loyalty = row.loyalty.saturating_add(points.battle_points).max(0);
+    row.loyalty_monthly = points.monthly_after(row.loyalty_monthly, row.loyalty_period);
+    row.loyalty_period = points.season_after(row.loyalty_period);
+    if points.in_month() {
+        let day = row.action_points_reset_day;
+        let (action_points, day) = points.action_points_after(row.action_points, day);
+        row.action_points = action_points;
+        row.action_points_reset_day = Some(day);
     }
 }
 
@@ -1006,11 +1032,14 @@ impl CharacterRepo for MemCharacterRepo {
                     s.hides_equipment_info.unwrap_or(row.hides_equipment_info);
                 row.position = s.position.as_ivec3();
                 row.rotation_yaw = s.rotation_yaw;
-                row.level = s.level;
-                // The experience only where the stored awake level is still the save's (Phase 4 Task 27
-                // review C1), like the Postgres save; the awake level is never written by a save.
-                if s.progress.is_none_or(|p| p.awake_level == row.awake_level) {
-                    row.experience = s.experience;
+                // Level and experience only when the save writes them (P9-481), the experience only where the
+                // stored awake level is still the save's (Phase 4 Task 27 review C1), like the Postgres save;
+                // the awake level is never written by a save.
+                if s.writes_level_and_experience {
+                    row.level = s.level;
+                    if s.progress.is_none_or(|p| p.awake_level == row.awake_level) {
+                        row.experience = s.experience;
+                    }
                 }
                 row.health = s.health;
                 row.mana = s.mana;
@@ -1031,26 +1060,17 @@ impl CharacterRepo for MemCharacterRepo {
                 }
                 // The points as a difference, like Postgres.
                 if let Some(points) = &s.points {
-                    row.loyalty = row.loyalty.saturating_add(points.battle_points).max(0);
-                    row.loyalty_monthly =
-                        points.monthly_after(row.loyalty_monthly, row.loyalty_period);
-                    row.loyalty_period = points.season_after(row.loyalty_period);
-                    if points.in_month() {
-                        let day = row.action_points_reset_day;
-                        let (action_points, day) =
-                            points.action_points_after(row.action_points, day);
-                        row.action_points = action_points;
-                        row.action_points_reset_day = Some(day);
-                    }
+                    add_points(row, points);
                 }
                 Ok(())
             }
             None => Err(DbError::NoSuchRow("character")),
         };
         if result.is_ok() && !s.settled_rewards.is_empty() {
-            let wrote_experience = state.rows.iter().any(|(row, _)| {
-                row.id == s.id && s.progress.is_none_or(|p| p.awake_level == row.awake_level)
-            });
+            let wrote_experience = s.writes_level_and_experience
+                && state.rows.iter().any(|(row, _)| {
+                    row.id == s.id && s.progress.is_none_or(|p| p.awake_level == row.awake_level)
+                });
             rewards::settle(&mut state, s.id, &s.settled_rewards, wrote_experience);
         }
         // The skill bar replaces the character's rows, like the Postgres save (the table's CHECKs

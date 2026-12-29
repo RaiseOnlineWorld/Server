@@ -83,6 +83,9 @@ pub enum EndReason {
     ServerStop,
     /// The room's instance broke down (rooms only).
     InstanceFailed,
+    /// The room ran to its result, but the database refused its paid end for good: nobody was paid (rooms
+    /// only, P9-484).
+    Unpaid,
 }
 
 impl EndReason {
@@ -95,6 +98,7 @@ impl EndReason {
             Self::Empty => "empty",
             Self::ServerStop => "server_stop",
             Self::InstanceFailed => "instance_failed",
+            Self::Unpaid => "unpaid",
         }
     }
 }

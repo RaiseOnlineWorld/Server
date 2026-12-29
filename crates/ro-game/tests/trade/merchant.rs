@@ -363,6 +363,7 @@ impl Fair {
             amount: i32::try_from(count).unwrap(),
             tax: 1,
             to: Destination::Bag,
+            reasons: ro_game::item::EconomyReason::sale_reasons().unwrap(),
         });
         self.pays(side, change);
     }
@@ -877,16 +878,15 @@ async fn the_box_is_taken_entry_by_entry() {
         itemslot: Some(3),
         ..take(1, 50)
     });
-    // No NPC, though the window is an NPC's.
-    f.t.rpc(&pawn::ServerGetOfflineInventorySlotItemParams {
-        is_action_house: false,
-        ..take(1, 50)
-    });
     assert!(f.asked().is_empty());
 
     let collect = |id| MarketCommand::Collect { claim: ClaimId(id) };
     let mark = f.t.mark();
-    f.t.rpc(&take(0, 1));
+    // K357 (5), P9-429: the box is taken from anywhere, without an NPC and whatever the client's flag says.
+    f.t.rpc(&pawn::ServerGetOfflineInventorySlotItemParams {
+        is_action_house: false,
+        ..take(0, 1)
+    });
     f.t.rpc(&take(1, 50));
     f.t.rpc(&take(1, 50));
     f.t.rpc(&take(2, 60));

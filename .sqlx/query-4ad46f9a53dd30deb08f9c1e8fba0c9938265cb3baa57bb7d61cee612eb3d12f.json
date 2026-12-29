@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT nation,\n                  alliance_parent_clan_id IS NOT NULL\n                      OR EXISTS (SELECT 1 FROM game.clan c WHERE c.alliance_parent_clan_id = $1)\n                      AS \"allied!\",\n                  COALESCE(premium_ends_at > TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond', false)\n                      AND NOT is_premium_nation_change_used AS \"free!\"\n           FROM game.clan WHERE clan_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "allied!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "free!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "4ad46f9a53dd30deb08f9c1e8fba0c9938265cb3baa57bb7d61cee612eb3d12f"
+}

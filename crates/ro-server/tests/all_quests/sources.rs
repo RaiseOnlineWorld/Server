@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use ro_content::event::SpawnAction;
 use ro_content::quest::QuestTasks;
 use ro_content::{BoxMode, ClassVerdict, Content, DropReward, SellingGroupId, SpawnPointDef};
 use ro_util::{ItemId, NpcId, ZoneId};
@@ -46,8 +47,37 @@ fn spawns(point: &SpawnPointDef) -> bool {
         && point.class.phase3_verdict() == ClassVerdict::Spawned
 }
 
+/// The spawn groups the events `running` add while they run (`content.event_spawn`, action `add`).
+fn added_by<'c>(content: &'c Content, running: &[&str]) -> BTreeSet<&'c str> {
+    let events = running.iter().map(|code| {
+        let event = content.events.by_code(code);
+        event.unwrap_or_else(|| panic!("no event {code}"))
+    });
+    events
+        .flat_map(|event| content.events.spawns(event.id))
+        .filter(|spawn| spawn.action == SpawnAction::Add)
+        .map(|spawn| spawn.spawn_group.as_str())
+        .collect()
+}
+
+/// Whether a zone server spawns the point while the groups `added` stand as well: a point of such a group spawns
+/// like a level point.
+fn spawns_with(point: &SpawnPointDef, added: &BTreeSet<&str>) -> bool {
+    spawns(point)
+        || (point.is_enabled
+            && point.group.is_enabled
+            && added.contains(point.group.code.as_str())
+            && point.class.phase3_verdict() == ClassVerdict::Spawned)
+}
+
 impl Open {
     pub fn of(content: &Content) -> Self {
+        Self::with_events(content, &[])
+    }
+
+    /// Who is in the open zones while the events `running` run: the groups they add stand too.
+    pub fn with_events(content: &Content, running: &[&str]) -> Self {
+        let added = added_by(content, running);
         let mut open = Self::default();
         for (zone, name) in OPEN_ZONES {
             let level = content.zones.default_level(zone);
@@ -57,7 +87,7 @@ impl Open {
             let npcs = actors.iter().filter_map(|actor| actor.npc_id);
             open.npcs.extend(npcs.map(|npc| (npc, zone)));
             let points = content.spawns.for_level(&level.level_path);
-            for point in points.iter().filter(|point| spawns(point)) {
+            for point in points.iter().filter(|point| spawns_with(point, &added)) {
                 for entry in &point.entries {
                     if content.npc_stats.is_combat_ready(entry.npc) {
                         open.monsters.entry(entry.npc).or_default().insert(zone);
@@ -109,11 +139,15 @@ impl Sources {
     }
 
     pub fn of(content: &Content) -> Self {
-        let open = Open::of(content);
+        Self::of_open(content, &Open::of(content))
+    }
+
+    /// Every item with a source among those that are in the open zones as `open` holds them.
+    pub fn of_open(content: &Content, open: &Open) -> Self {
         let mut sources = Self(BTreeMap::new());
-        sources.monsters(content, &open);
-        sources.shops(content, &open);
-        sources.nodes_and_fish(content, &open);
+        sources.monsters(content, open);
+        sources.shops(content, open);
+        sources.nodes_and_fish(content, open);
         // A chest, a recipe and a quest give something only to who has what they ask for.
         loop {
             let before = sources.0.len();

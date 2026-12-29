@@ -29,7 +29,7 @@ The close does not wait for the play test of Task 20, as Phase 5's did not. Afte
 | 1 | Every row of the coverage table is implemented and tested in the matrix (K112), or carried by a user decision | **partly** | 207 rows: 167 implemented (166 with a server-side marker; `Client_ResetPointCallback` codec only, P6-C13), 3 stub, 37 `none`. Section 2 of the scan gives each `none` row its reason: never sent on purpose (K308 (4), the NPC cape), fields not resolved (R-PROTO-1), the roll and loot notices (RE), the auction house's `IsClose`, the server list, five clan socket events. `closed_phase` stays 5 (P6-C1) |
 | 2 | CI `all` and `full` green | ✅ but for one environment red (K337) | `all` 6185 of 6185; `full` 30 of 31 (`ro-gamedb` client database, installed client 17.0.1) |
 | 3 | The live list passed by the user | **open** | not played; K317 closes without it (P6-C6) |
-| 4 | The simulation ran with zero findings | ✅ | `all` runs the anti-dupe simulation (`anti_dupe`, the market and the stall included): green in p6-close |
+| 4 | The simulation ran with zero findings | ✅ | `all` runs the anti-dupe simulation (`anti_dupe`, the market and the stall included): green in p6-close; the clan case `anti_dupe/clan.rs` (P9-416) came after, on Phase 9 |
 | 5 | The guessed register of the phase approved | ✅ | the 53 rows of "Social systems (Phase 6)" approved as a whole by K338 (1) |
 | 6 | G-P6-08 closed by the token, or the user decided the remaining case | ✅ | K305 (4): the address binding stays and an ambiguous address leaves the socket unbound (a24dded77, a59b5ad03); RE ba846fefe: the handshake carries no token but `session_key` and `character_id` (P6-C8, Phase 7 T1) |
 | 7 | No row of the skill matrix waits for a party or a clan | **partly** | every phase 6 kind is built except `action-255` (`Mark the Weakling`, 2 skills): K338 (2) builds it for the caster in Phase 7 T1 (P6-C4) |
@@ -39,7 +39,7 @@ The close does not wait for the play test of Task 20, as Phase 5's did not. Afte
 
 | Task | What | Evidence |
 |---|---|---|
-| T2, T3 | enums, structs, socket vocabulary; tables, migrations, repositories | `phase-6/t2-t3-tables`; migrations 0230 to 0234, 0510 to 0512 |
+| T2, T3 | enums, structs, socket vocabulary; tables, migrations, repositories | `phase-6/t2-t3-tables`; migrations game 0230 to 0236, 0510 to 0512, 0520, 0521 and content 0210, 0211, 0260 |
 | T4 | social actors, projections, wiring | `phase-6/t4-social-actors`; K298 (3) placement c4c473a08 (`tests/world/placement.rs`) |
 | T5 | chat: binding, party, clan, alliance, whisper | `phase-6/t5-chat`; audiences 849219c96; binding fixes a24dded77, a59b5ad03; tests in `ro-social/tests/chat_groups.rs` |
 | T6 | experience, gold and loot sharing | the pure part 2d38263b3; the wiring 3cc2e329f, 228a8338c (`tests/progression/party.rs`, `tests/loot/party.rs`); the rest P6-C16 |
@@ -67,7 +67,7 @@ The close does not wait for the play test of Task 20, as Phase 5's did not. Afte
 
 ## Missing, carried
 
-The [closing scan](closing-scan.md) gives each line with its owner, in section 8 (P6-C1 to P6-C14) and section 6 (P4-C12 to C14 if `phase-6-small` is not joined). In short:
+The [closing scan](closing-scan.md) gives each line with its owner, in section 8 (P6-C1 to P6-C14) and section 6 (P4-C12 to C14; `phase-6-small` and the other five closing-round branches are joined, 869bacab5). In short:
 - **Never sent on purpose:** these rows wait for the `never_sent` key (Phase 8 Task 2).
 - **Need RE or a recording:**
   - `Mark the Weakling`;

@@ -1,4 +1,4 @@
-{"behind_gate": [[40001, 40], [52011, 8], [52012, 10], [52013, 10], [52014, 6], [52015, 5]], "build": "2026-12-17", "boxes": [
+{"behind_gate": [[40001, 41], [52011, 8], [52012, 10], [52013, 10], [52014, 6], [52015, 5], [91001, 5], [91005, 5], [91013, 5]], "build": "2026-12-17", "boxes": [
 {"build": "2026-12-17", "day": "2026-12-22", "drop_percent": 20, "gold": 781, "items": [], "looted": true, "monster": 40001, "premium": 4, "unseen": []},
 {"build": "2026-12-17", "day": "2026-12-22", "drop_percent": 20, "gold": 655, "items": [[607500000, 1]], "looted": true, "monster": 40001, "premium": 4, "unseen": []},
 {"build": "2026-12-17", "day": "2026-12-22", "drop_percent": 20, "gold": 646, "items": [], "looted": true, "monster": 40001, "premium": 4, "unseen": []},
@@ -305,5 +305,31 @@
 {"build": "2026-12-17", "day": "2026-12-22", "drop_percent": 20, "gold": 138, "items": [[130250042, 1], [614200000, 1]], "looted": true, "monster": 52023, "premium": 4, "unseen": []},
 {"build": "2026-12-17", "day": "2026-12-22", "drop_percent": 20, "gold": 135, "items": [], "looted": true, "monster": 52023, "premium": 4, "unseen": []},
 {"build": "2026-12-17", "day": "2026-12-22", "drop_percent": 20, "gold": 176, "items": [], "looted": true, "monster": 52023, "premium": 4, "unseen": []},
-{"build": "2026-12-17", "day": "2026-12-22", "drop_percent": 20, "gold": null, "items": [[650005220, 1], [800655000, 1]], "looted": true, "monster": 62002, "premium": 4, "unseen": []}
+{"build": "2026-12-17", "day": "2026-12-22", "drop_percent": 20, "gold": null, "items": [[650005220, 1], [800655000, 1]], "looted": true, "monster": 62002, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91009, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91009, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91009, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91009, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91009, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91017, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91017, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91017, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 2590, "items": [], "looted": true, "monster": 91017, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 2709, "items": [], "looted": true, "monster": 91017, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91021, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": null, "items": [], "looted": false, "monster": 91021, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 1828, "items": [[389014000, 1]], "looted": true, "monster": 91021, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 1949, "items": [[389020000, 1]], "looted": true, "monster": 91021, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 1821, "items": [[389020000, 1]], "looted": true, "monster": 91021, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 2174, "items": [], "looted": true, "monster": 91025, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 1825, "items": [[389020000, 1]], "looted": true, "monster": 91025, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 1963, "items": [], "looted": true, "monster": 91025, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 1567, "items": [], "looted": true, "monster": 91025, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 1611, "items": [[389014000, 1]], "looted": true, "monster": 91025, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 3445, "items": [[389020000, 1]], "looted": true, "monster": 91029, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 3484, "items": [[389014000, 1]], "looted": true, "monster": 91029, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 3142, "items": [], "looted": true, "monster": 91029, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 3754, "items": [], "looted": true, "monster": 91029, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 3790, "items": [], "looted": true, "monster": 91029, "premium": 4, "unseen": []},
+{"build": "2026-12-17", "day": "2026-12-26", "drop_percent": 20, "gold": 4901, "items": [], "looted": true, "monster": 91033, "premium": 4, "unseen": []}
 ]}

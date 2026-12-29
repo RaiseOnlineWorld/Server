@@ -231,6 +231,24 @@ public sealed class ReplicatedActorClassTests
     }
 
     [Fact]
+    public void The_five_clan_crystals_are_mapped()
+    {
+        // K390 (3): PlayerTown_C.FiveClanCrystal of L_ClanBoss_5v5 names placed ATeam_Kristal_C actors, which v9 dropped.
+        Assert.Equal("ATeam_Kristal_C", RoUexport.Levels.LevelClasses.MatchingPattern(new[] { "ATeam_Kristal_C", "AICharacter_C", "/Script/RiseOnline.MMO_Native_Player" }));
+        Assert.Contains("ATeam_Kristal_C", RoUexport.Levels.LevelClasses.AllPatterns);
+    }
+
+    [Fact]
+    public void The_mount_race_check_points_and_the_arena_classes_are_exported()
+    {
+        // K390 (3), export v11: GiftBox_C is placed in L_MountRace; Titan's Arena's classes are spawned at run time.
+        Assert.Equal("GiftBox_C", RoUexport.Levels.LevelClasses.MatchingPattern(new[] { "GiftBox_C", "/Script/Engine.Actor" }));
+        Assert.Contains("GiftBox_C", RoUexport.Levels.LevelClasses.AllPatterns);
+        Assert.Equal("FiveClansTownArena_C", RoUexport.Levels.LevelClasses.MatchingPattern(new[] { "FiveClansTownArena_C", "/Script/Engine.Actor" }));
+        Assert.Equal(new[] { "FiveClansTownArena", "BP_FiveClansGameMode" }, RoUexport.Levels.LevelClasses.RuntimeClassAssets);
+    }
+
+    [Fact]
     public void The_way_out_of_the_jail_is_mapped()
     {
         Assert.Equal("BP_JailEscape_C", RoUexport.Levels.LevelClasses.MatchingPattern(new[] { "BP_JailEscape_C", "/Script/Engine.Actor" }));

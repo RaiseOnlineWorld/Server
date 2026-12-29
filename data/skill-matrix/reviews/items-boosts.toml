@@ -747,3 +747,56 @@ evidence = "0fb387c97: BuffType 233 (staff defence) reaches the fields (buff::ki
 ids = [30029189, 30029194, 30029195]
 date = "2026-12-22"
 evidence = "33b2cc2a4: BuffType 33 and 244 reach the calculation (buff::kinds); test every_kind_writes_the_numbers_of_its_text; the text-against-data remark stays for the re-check"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #1 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29960746]
+finding = "text-against-data"
+what = "engine follows the row: speed 60 % for 3 s (BuffType 6, Speed 60, Duration 3), a slow by 40 %, no freeze; text \"Freezes the target for 3 seconds\"; only the race item 660001150 uses it"
+where = "crates/ro-game/src/buff/kinds.rs:263-272 (BuffType 6 and 40 feed the Speed column as a percent); crates/ro-game/src/buff/plan.rs:175 (duration_of)"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #2 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29960748]
+finding = "text-against-data"
+what = "engine follows the row: speed 1 % for 3 s (BuffType 40, Speed 1), the target crawls and can still act; text \"Stuns the target for 3 seconds\"; only the race item 660001130 uses it"
+where = "crates/ro-game/src/buff/kinds.rs:263-272 (BuffType 6 and 40 feed the Speed column as a percent); crates/ro-game/src/buff/plan.rs:175 (duration_of)"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #4 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29960750]
+finding = "text-against-data"
+what = "engine follows the row: speed 80 % (-20 %) for 5 s within 7 m (Radius 700); text \"significantly\"; only the race item 660001110 uses it"
+where = "crates/ro-game/src/buff/kinds.rs:263-272 (BuffType 6 and 40 feed the Speed column as a percent); crates/ro-game/src/buff/plan.rs:175 (duration_of); crates/ro-game/src/magic/row_effects.rs:140 (area by the row's radius)"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #5 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29961179]
+finding = "text-against-data"
+what = "an older copy (item 660001290); engine follows the row: speed 60 % for 3 s, a slow by 40 %, no freeze; text \"Freezes the target for 3 seconds\""
+where = "crates/ro-game/src/buff/kinds.rs:263-272 (BuffType 6 and 40 feed the Speed column as a percent); crates/ro-game/src/buff/plan.rs:175 (duration_of)"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #36 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30028519]
+finding = "text-against-data"
+what = "speed 150 % for 3600 s as the row says; text 50 % for 30 minutes; a second BuffType 6 on the target is refused before any charge; item 379129000 names 30028284 as its Effect1, not this skill"
+where = "crates/ro-game/src/buff/kinds.rs:263-267; crates/ro-game/src/magic/gates.rs:258-291 (gate 8, active_buff)"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

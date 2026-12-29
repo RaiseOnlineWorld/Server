@@ -110,6 +110,16 @@ pub struct BankNotice {
     pub other: SlotRef,
 }
 
+/// The move's own record of a carried-out bank operation ([`Player::bank_move_record`]).
+#[derive(Debug, Clone, PartialEq)]
+pub enum BankMoveRecord {
+    /// `BankaToBankaMoveClinet(DropBankaSlot, slot, DropSlotInfo, SlotInfo)`: two bank slots changed places.
+    BankToBank(Box<pawn::BankaToBankaMoveClinetParams>),
+    /// `ClientBankaToInventory(BankItem, BankSlotIndex, InventoryItem, InventorySlotIndex)`: pieces moved
+    /// between the bank and the inventory.
+    BankAndBag(Box<pawn::ClientBankaToInventoryParams>),
+}
+
 /// Why a bank request is not carried out (module table).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Refusal {
@@ -304,6 +314,39 @@ impl Player {
             target_slot: Some(i32::from(notice.other.index())),
             bank_item: Some(slot_info(&self.slot_record(notice.bank)?)),
             target_item: Some(slot_info(&self.slot_record(notice.other)?)),
+        })
+    }
+
+    /// The move's own record beside `SendClinetBankaIslem` (K403 (1); matrix-86 #31 and #33,
+    /// `docs/phase-9/re-matrix86-modularplayer-31-45.md`): `BankaToBankaMoveClinet` for two bank slots that
+    /// changed places, `ClientBankaToInventory` for pieces between the bank and the inventory. Both write the
+    /// same two slots as `SendClinetBankaIslem` into the client's arrays, so the second write changes nothing
+    /// the first did not. The official bank handler (`ServerBankaIslem_Impl`) answers with
+    /// `SendClinetBankaIslem` alone; that this server sends both is `guessed` (K403: a record hard to catch
+    /// in a recording is sent where its trigger is sensible).
+    ///
+    /// # Errors
+    /// [`PlayerError::OutOfRange`] when a value does not fit its field.
+    pub fn bank_move_record(&self, notice: &BankNotice) -> Result<BankMoveRecord, PlayerError> {
+        let bank_slot = i32::from(notice.bank.index());
+        let other_slot = i32::from(notice.other.index());
+        let bank_item = slot_info(&self.slot_record(notice.bank)?);
+        let other_item = slot_info(&self.slot_record(notice.other)?);
+        Ok(match notice.operation {
+            EBankaServer::BankaToBanka => {
+                BankMoveRecord::BankToBank(Box::new(pawn::BankaToBankaMoveClinetParams {
+                    drop_banka_slot: Some(bank_slot),
+                    slot: Some(other_slot),
+                    drop_slot_info: Some(bank_item),
+                    slot_info: Some(other_item),
+                }))
+            }
+            _ => BankMoveRecord::BankAndBag(Box::new(pawn::ClientBankaToInventoryParams {
+                bank_item: Some(bank_item),
+                bank_slot_index: Some(bank_slot),
+                inventory_item: Some(other_item),
+                inventory_slot_index: Some(other_slot),
+            })),
         })
     }
 

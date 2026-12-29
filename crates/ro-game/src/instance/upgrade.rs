@@ -124,7 +124,10 @@ impl Instance {
         // One owed after the upgrades but not open (the player left with it, or its time ran out) is
         // opened again (K324).
         let owed = placed.upgrade_tally.is_due(self.upgrade_captcha_every);
-        let planned = if self.open_captcha(id) == Some(ECaptchaType::UpgradeCount) {
+        // A detected macro (K363, P9-450): "Item upgrade disabled." for the rest of the stay.
+        let planned = if self.macro_detected(id)
+            || self.open_captcha(id) == Some(ECaptchaType::UpgradeCount)
+        {
             Err(UpgradeRefusal::Captcha)
         } else if owed {
             self.open_upgrade_captcha(id);
@@ -384,10 +387,18 @@ impl Instance {
         else {
             return;
         };
-        let Some(banner) = crate::upgrade::announce::upgrade_notice(&placed.player.name, from, to)
+        let Some(mut banner) =
+            crate::upgrade::announce::upgrade_notice(&placed.player.name, from, to)
         else {
             return;
         };
+        // The blacksmith's card of a success (RE K384.1: `shout_type` 5 with `BlackSmith`).
+        banner.shout = Some(self.item_shout(
+            &placed.player.name,
+            to.item.item_id,
+            ro_protocol::enums::EShoutItemInfoType::ItemUpgradeSuccess,
+            crate::gm::UPGRADE_TARGET,
+        ));
         tracing::info!(
             character_id = placed.player.character.0,
             from = from.item.item_id.0,

@@ -155,7 +155,8 @@ impl<'c> PremiumModifiers<'c> {
             .map_or(0, |(_, row)| row.auction_house_expiration_hours)
     }
 
-    /// The daily assistant gift (Phase 6), hours; 0 in every row of the build.
+    /// The daily ROW Assistant gift, hours: the free time of each daily period of the helper
+    /// ([`crate::helper::free_time_s`], P9-573); 0 in every row of the build.
     pub fn daily_assistant_hours(&self) -> u32 {
         self.active
             .map_or(0, |(_, row)| row.daily_row_assistant_gift_hours)

@@ -412,8 +412,8 @@ note = "Evidence (captured values removed): 0x1456422A0 -> 0x14BEEB6E4; readers 
 [[opcode.sub_opcodes.fields]]
 name = "is_snow_war_mode_active"
 type = "bool8"
-meaning = "Server-wide Snow War event mode flag"
-value_source = "server event state: snow war running"
+meaning = "Snow War event mode flag of this zone server: set only in the Snowball War room's own zone (18501), 0 on every other zone (RE P9-143)"
+value_source = "server event state: a Snowball War room (ro_game::player::tcp_out::ServerEvents::with_room)"
 note = "Evidence (captured values removed): 0x1456422A0 -> 0x14C48DF8C; readers: FUN_145776F20 stat reset blocked \"<text>\"; QuestGiveRewardPlusPlayer_Log02 \"<text>\"; FUN_145764170 deathmatch preset rebuild; 17 read sites total."
 
 [[opcode.sub_opcodes.fields]]
@@ -425,6 +425,17 @@ const_policy = "reject"
 meaning = "four zero bytes at the end; what the client reads them as is not known"
 value_source = "constant"
 note = "only from client build 2026-12-17 on (the layer of 2026-12-04 removes it): 198 and 208 bytes before, 202 and 211 now with another text length; zero in all 6 zone infos of the recordings of 2026-12-22 (docs/phase-4/build-17-report.md section 3, docs/phase-4/re-c3-recordings.md section 2)"
+status = "observed"
+
+[[opcode.sub_opcodes.fields]]
+name = "trailing_one"
+type = "bytes"
+len = { fixed = 4 }
+const = { hex = "01000000" }
+const_policy = "reject"
+meaning = "four bytes after the trailing zeros, the little-endian 1 on every zone; what the client reads them as is not known"
+value_source = "constant"
+note = "only from client build 2026-12-23 on (the layers of 2026-12-17 and 2026-12-04 remove it): every 0x35 of the recordings of 2026-12-25 and 2026-12-26 ends with the four zeros and then these bytes, the same on every zone and in the Snowball War room (RE P9-143, peer 421fb9914, docs/phase-9/re-p9-143-snowwar-deathmatch-0x35.md); the recordings of 2026-12-22 (build 2026-12-17) end with the zeros"
 status = "observed"
 
 [[opcode]]
@@ -495,9 +506,9 @@ status = "verified"
 [[opcode.sub_opcodes]]
 direction = "s2c"
 name = "login_push_tunnel_resume"
-phase = 9
+phase = 11
 impl = "none"
-source = "tcp-field-matrix.json: LOGIN_PUSH_TUNNEL_RESUME (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x14563BAA0. Status: never captured (D1); client disassembly at the handler address, 2/3 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): never captured; the meaning of the tunnel resume is unresolved and no Phase 2 flow uses it; to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "tcp-field-matrix.json: LOGIN_PUSH_TUNNEL_RESUME (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x14563BAA0. Status: never captured (D1); client disassembly at the handler address, 2/3 fields cite client code in their evidence; no layout rests on Node code alone. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): never captured; the meaning of the tunnel resume is unresolved and no Phase 2 flow uses it; to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]

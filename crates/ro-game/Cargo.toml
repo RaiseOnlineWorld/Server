@@ -14,6 +14,11 @@ tick-spans = []
 # experience (`experience_gain`). Only this crate's own tests turn it on (the dev-dependency below); no release
 # build does (`scripts/build.*` and `scripts/release.sh` build without features).
 test-hooks = []
+# K357 (8): code kept, switched off. The damage meter's table by skill, which the client's record has no field
+# for (P9-409).
+party-meter-skills = []
+# K357 (8): the party gold outcome codes and the list of gold bonuses, which no record sends (P9-410).
+party-gold-outcome = []
 
 [dependencies]
 ro-util = { workspace = true }

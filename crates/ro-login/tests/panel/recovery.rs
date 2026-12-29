@@ -101,6 +101,26 @@ async fn a_mailed_link_sets_a_new_password_at_once() {
     assert_eq!(f.gateway.changes().len(), 2);
 }
 
+/// K397 (5): a password reset by mail warns the address by a second, plain mail without a link.
+#[tokio::test]
+async fn a_reset_by_mail_warns_the_address_afterwards() {
+    let f = fixture().await;
+    f.give_ali_an_address();
+    f.ask(&Browser::new(), "Ali", ALI_MAIL).await;
+    let token = f.token().await;
+    f.set_password(&Browser::new(), &token, FRESH, "other")
+        .await;
+    assert_eq!(f.mails().await.len(), 1, "a refused form sends nothing");
+    let done = f.set_password(&Browser::new(), &token, FRESH, FRESH).await;
+    assert_eq!(done.status, StatusCode::OK, "{}", done.body);
+    let mails = f.mails().await;
+    assert_eq!(mails.len(), 2, "vacuum guard: the link, then the warning");
+    assert_eq!(mails[1].to, ALI_MAIL);
+    assert_eq!(mails[1].subject, "Your account password was changed");
+    assert!(mails[1].text.contains("link sent to this address"));
+    assert!(!mails[1].text.contains("http"), "no link");
+}
+
 /// The same page whether the name and the address fit an account or not; a mail only when they do.
 #[tokio::test]
 async fn a_reset_request_tells_nothing_about_the_account() {

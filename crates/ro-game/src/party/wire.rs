@@ -30,7 +30,8 @@ use ro_protocol::rpcs::mmo_player_state_c as ps;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::structs::MmoPartyFrame;
 use ro_protocol::tcp::{
-    PartyMemberHpUpdate, PartyMemberMpUpdate, PartyMembershipSet, WriteLogFromServer,
+    CharacterHelperSetTarget, PartyMemberHpUpdate, PartyMemberMpUpdate, PartyMembershipSet,
+    WriteLogFromServer,
 };
 use ro_protocol::{FString, TcpMessage};
 
@@ -269,6 +270,16 @@ pub fn vitals_changes(player_id: i32, old: &PartyVitals, new: &PartyVitals) -> V
         out.push(mana(player_id, new));
     }
     out
+}
+
+/// s2c 0x08/0x07 to the member `player_id`: its assistant takes the monster whose IRep is `target_irep` as its
+/// target (the leader's `SetParytTargetServer`, catalog `tcp/opcodes/other.toml`). The record's `character_id`
+/// carries the receiver's own id (`guessed`: the sub-7 path of the client does not read it).
+pub fn helper_target(player_id: i32, target_irep: u64) -> TcpMessage {
+    TcpMessage::CharacterHelperSetTarget(CharacterHelperSetTarget {
+        character_id: amount(player_id),
+        actor_id: target_irep,
+    })
 }
 
 /// An `int32` of the client that is never negative, as the record's `u32`.

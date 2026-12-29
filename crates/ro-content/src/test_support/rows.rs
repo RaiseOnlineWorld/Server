@@ -58,6 +58,12 @@ impl ContentBuilder {
         self
     }
 
+    /// Names the base of the Five Clan crystal at `point`: its `PlayerTown_C` actor (`parameters.base_actor`).
+    pub fn base_actor(mut self, point: crate::SpawnPointId, base: &str) -> Self {
+        self.base_actors.push((point, base.to_owned()));
+        self
+    }
+
     /// Sets which zone and channel spawns which group (default: every level group, everywhere).
     pub fn spawn_rules(mut self, rules: crate::SpawnRules) -> Self {
         self.spawn_rules = Some(rules);
@@ -293,6 +299,18 @@ impl ContentBuilder {
         self
     }
 
+    /// Adds a row of `content.rank_reward`.
+    pub fn rank_reward(mut self, row: crate::rank_reward::RankRewardRow) -> Self {
+        self.rank_rewards.push(row);
+        self
+    }
+
+    /// Sets the rows of the Collection Race Plus scenarios (K391 (1)).
+    pub fn collection_races(mut self, rows: crate::collection_race::ScenarioRows) -> Self {
+        self.collection_races = rows;
+        self
+    }
+
     /// Adds a `content.bonus_clamp_limit` row.
     pub fn bonus_clamp(mut self, kind: EExternalBonusTypes, clamp: BonusClamp) -> Self {
         self.bonus_clamps.push((kind, clamp));
@@ -359,14 +377,24 @@ impl ContentBuilder {
         self
     }
 
-    /// Adds the rows of the event tables.
+    /// Adds the rows of the event tables. Every table is named, so a new one cannot be dropped here unseen.
     pub fn events(mut self, rows: EventRows) -> Self {
-        self.events.definitions.extend(rows.definitions);
-        self.events.schedules.extend(rows.schedules);
-        self.events.stages.extend(rows.stages);
-        self.events.spawns.extend(rows.spawns);
-        self.events.rewards.extend(rows.rewards);
-        self.events.calendar_rewards.extend(rows.calendar_rewards);
+        let EventRows {
+            definitions,
+            schedules,
+            stages,
+            spawns,
+            rewards,
+            calendar_rewards,
+            default_skills,
+        } = rows;
+        self.events.definitions.extend(definitions);
+        self.events.schedules.extend(schedules);
+        self.events.stages.extend(stages);
+        self.events.spawns.extend(spawns);
+        self.events.rewards.extend(rewards);
+        self.events.calendar_rewards.extend(calendar_rewards);
+        self.events.default_skills.extend(default_skills);
         self
     }
 
@@ -536,6 +564,19 @@ impl ContentBuilder {
     /// Adds a `content.map_level_setting` row of the level `level_name` whose `isTeleportSkill` is false.
     pub fn level_without_teleport_skills(mut self, level_name: &str) -> Self {
         self.levels_without_teleport_skills
+            .push(level_name.to_owned());
+        self
+    }
+
+    /// Adds a `content.map_level_setting` row of the level `level_name` whose `IsResetPosition` is true.
+    pub fn level_resetting_position(mut self, level_name: &str) -> Self {
+        self.levels_resetting_position.push(level_name.to_owned());
+        self
+    }
+
+    /// Adds a `content.map_level_setting` row of the level `level_name` whose `IsAlwaysSpawnTown` is true.
+    pub fn level_reviving_in_town_only(mut self, level_name: &str) -> Self {
+        self.levels_reviving_in_town_only
             .push(level_name.to_owned());
         self
     }

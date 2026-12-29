@@ -381,6 +381,8 @@ async fn a_teleport_punished_player_changes_channel() {
     let mut c = Channels::new(2).await;
     let id = c.z.instance.player_id(c.z.character).unwrap();
     let rows = [PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner: PunishmentOwner::Character(c.z.character),
         kind: i16::from(u8::from(Kind::TeleportPunishment)),

@@ -4,12 +4,12 @@
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "AntiCheatMessageToClient"
-phase = 9
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.AntiCheatMessageToClient, flags 0x1020CC0, net NetReliable|NetClient; rpc-value-matrix.json: UE AntiCheat relay (PlayerControllerNative): carries one EOS Anti-Cheat server→client protocol message. Client handler: exec thunk 0x14550A4F0 → vtable+0x1238 = 0x1456731E0, which calls IOnlineSubsystem::Get(\"EOS\") (string at 0x149CFD960) and, if non-null, its anti-cheat interface (vtable+0x210) → ReceiveMessage (vtable+0x50) with the TArray. OnlineSubsystemEOS is not linked into this client (memory eac-gate-structural), so the subsystem is null and the bytes are dropped unread. Owning phase 8 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 does not send it (G-P1-29); anti-cheat messages are hardening (Phase 8).; recorded on 2026-12-22 (official, build 2026-12-17): 611 times, 209..4113 bits, first at 20:11:32. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: PlayerControllerNative.AntiCheatMessageToClient, flags 0x1020CC0, net NetReliable|NetClient; rpc-value-matrix.json: UE AntiCheat relay (PlayerControllerNative): carries one EOS Anti-Cheat server→client protocol message. Client handler: exec thunk 0x14550A4F0 → vtable+0x1238 = 0x1456731E0, which calls IOnlineSubsystem::Get(\"EOS\") (string at 0x149CFD960) and, if non-null, its anti-cheat interface (vtable+0x210) → ReceiveMessage (vtable+0x50) with the TArray. OnlineSubsystemEOS is not linked into this client (memory eac-gate-structural), so the subsystem is null and the bytes are dropped unread. Owning phase 8 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 does not send it (G-P1-29); anti-cheat messages are hardening (Phase 8).; recorded on 2026-12-22 (official, build 2026-12-17): 611 times, 209..4113 bits, first at 20:11:32. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
@@ -250,13 +250,12 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientFlushLevelStreaming"
-phase = 8
+phase = 9
 impl = "implemented"
-never_sent = { decision = "K320", reason = "our server leaves the floors of Narun Tower to the client: every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); the official server sent it three times in the 2026-12-22 recording, so this holds until the Phase 9 recording row P9-345 finds the moment of each send" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345"
+source = "class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345. K385 section F (2026-12-27, docs/phase-9/re-k385-section-f-reopens.md) corrects K320: the official server sends it s2c in every session of 2026-12-22, -25 and -26 (1 to 5 times a session, 0 bits), at the moment of ClientEnableNetworkVoice; a recording reopens the row (K370 (1)). Owning phase 9: sent at every join, after ClientUpdateMultipleLevelsStreamingStatus, as AGameModeBase::ReplicateStreamingStatus ends (UE 5.8.2 GameModeBase.cpp, called by GenericPlayerInitialization after ClientEnableNetworkVoice and before ClientCapBandwidth)."
 status = "verified"
 
 [[rpc]]
@@ -358,28 +357,29 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientMessage"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: PlayerController.ClientMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
 name = "S"
 type = "fstring"
-meaning = ""
+meaning = "the message text; the engine passes it on to ClientTeamMessage without a sender (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known)"
 
 [[rpc.params]]
 name = "TypeValue"
 client_name = "Type"
 type = "fname"
-meaning = ""
+meaning = "the message kind as an engine name; None is replaced by Event; only the kind Say with a sender puts the sender name before the text (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known)"
 
 [[rpc.params]]
 name = "MsgLifeTime"
 type = "f32"
-meaning = ""
+meaning = "how long the message should stay, in seconds; the stock body does not read it (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -541,59 +541,67 @@ meaning = ""
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientReceiveLocalizedMessage"
-phase = 8
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientReceiveLocalizedMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log.; recorded on 2026-12-22 (official, build 2026-12-17): 746 times, 69..77 bits, first at 20:11:35"
+source = "class-net-field-tables.json: PlayerController.ClientReceiveLocalizedMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log.; recorded on 2026-12-22 (official, build 2026-12-17): 746 times, 69..77 bits, first at 20:11:35 Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). The 746 official calls of 2026-12-22 all carry Switch 4, Message = the class ModularPlayerCharacter_C (728) or EngineMessage (18), and follow gameplay events, not player entries (docs/phase-9/re-clientreceivelocalizedmessage-switch.md); this server sends the first pair after a loot pick-up and an experience change (P9-509 group G12, guessed)."
 status = "verified"
 
 [[rpc.params]]
 name = "Message"
 type = "object"
-meaning = ""
+meaning = "the ULocalMessage class whose string the client shows: the class ModularPlayerCharacter_C (Rise's own provider, 728 of the 746 official calls) or the engine's EngineMessage (18)"
+value_source = "static:class/ModularPlayerCharacter_C"
+note = "docs/phase-9/re-clientreceivelocalizedmessage-switch.md: resolved from the recording's NetGUID exports; the catalog's first parameter is the Message slot (the engine signature of APlayerController::ClientReceiveLocalizedMessage, and Switch reads 4 in all 746 calls with this layout)"
 
 [[rpc.params]]
 name = "Switch"
 type = "i32"
-meaning = ""
+meaning = "the selector of the message class's string; always 4 in the official calls"
+range = "4"
+value_source = "fact: udp.localized_message.switch"
+note = "docs/phase-9/re-clientreceivelocalizedmessage-switch.md: 746 of 746 calls"
 
 [[rpc.params]]
 name = "RelatedPlayerState_1"
 type = "object"
-meaning = ""
+meaning = "the PlayerState of the first player the string names (the player who entered or left, or the old name of a name change); null for the strings without a name"
+note = "docs/phase-9/re-r-proto-1-clientreceivelocalizedmessage.md"
 
 [[rpc.params]]
 name = "RelatedPlayerState_2"
 type = "object"
-meaning = ""
+meaning = "the PlayerState of the second player the string names (the new name of a name change); null otherwise"
+note = "docs/phase-9/re-r-proto-1-clientreceivelocalizedmessage.md"
 
 [[rpc.params]]
 name = "OptionalObject"
 type = "object"
-meaning = ""
+meaning = "the engine's optional context object of a local message; null for the EngineMessage strings"
+note = "docs/phase-9/re-r-proto-1-clientreceivelocalizedmessage.md"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientReceiveMacroReporting"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerController_C.ClientReceiveMacroReporting, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MMOPlayerController_C.ClientReceiveMacroReporting, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Matrix-86 #18 (docs/phase-9/re-matrix86-mmoplayercontroller.md, the MMOPlayerController_C event graph, tokens 857 to 879): a report about the player passed on to its own client; the client adds ReporterId to MMOInstance.PlayersThatReportedMe (a new reporter, or any GM report) and opens the MacroProtection captcha of kind 2 once the list holds 5 reporters, at once for a GM report. The server sends it for each report it takes (ServerReportingPlayer) and keeps the same list to wait for the answer."
 status = "verified"
 
 [[rpc.params]]
 name = "ReporterId"
 type = "i32"
-meaning = ""
+meaning = "the reporter: the reporting character's id (K404 (1)); the client only keys its list of reporters with it and never shows it (matrix-86 #18)"
 
 [[rpc.params]]
 name = "IsGMReporter"
 type = "bool"
-meaning = ""
+meaning = "whether a GM reports: true opens the captcha at once (threshold 0) and counts also a reporter already on the list; false needs 5 different reporters (matrix-86 #18)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -661,20 +669,20 @@ value_source = "session:pawn"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientReturnToMainMenuWithTextReason"
-phase = 8
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientReturnToMainMenuWithTextReason, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: PlayerController.ClientReturnToMainMenuWithTextReason, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). K403 (1): sent when the instance shuts down, before the close reason, with our own text (guessed); the stock engine body sends the client back to its main menu and does not read the text (UE 5.8.2 PlayerController.cpp; docs/phase-9/re-matrix86-mmoplayercontroller.md #19)."
 status = "verified"
 
 [[rpc.params]]
 name = "ReturnReason"
-type = "unresolved:TextProperty"
-meaning = ""
+type = "ftext_source"
+meaning = "why the client goes back to the main menu, as a text"
 status = "guessed"
-note = "FText is replicated by its own serializer, which the catalog has no type for"
+note = "an FText of the stock Engine.PlayerController RPC (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); in a record the server sends it chooses the form, and a source text (history Base) is the form the official server is recorded sending; that the official server sends it at all is not recorded (P9-504), so it is not sent"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1060,33 +1068,34 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "ClientTeamMessage"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientTeamMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: PlayerController.ClientTeamMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
 name = "SenderPlayerState"
 type = "object"
-meaning = ""
+meaning = "the PlayerState of the sender; with the kind Say the stock body writes its player name before the text (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known)"
 
 [[rpc.params]]
 name = "S"
 type = "fstring"
-meaning = ""
+meaning = "the message text (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known)"
 
 [[rpc.params]]
 name = "TypeValue"
 client_name = "Type"
 type = "fname"
-meaning = ""
+meaning = "the message kind as an engine name (Say adds the sender name) (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known)"
 
 [[rpc.params]]
 name = "MsgLifeTime"
 type = "f32"
-meaning = ""
+meaning = "how long the message should stay, in seconds; the stock body does not read it (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1240,22 +1249,21 @@ value_source = "server: the floor the player may see"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientUpdateMultipleLevelsStreamingStatus"
-phase = 8
+phase = 9
 impl = "implemented"
-never_sent = { decision = "K320", reason = "our server leaves the floors of Narun Tower to the client: every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); the Phase 9 recording row P9-345 checks the sends its source names" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345"
+source = "class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345. K385 section F (2026-12-27, docs/phase-9/re-k385-section-f-reopens.md) corrects K320: the official server sends it s2c in every session of 2026-12-22, -25 and -26 (1 to 5 times a session, 1 bit: the parameter left at its default, an empty list), at the moment of ClientEnableNetworkVoice; a recording reopens the row (K370 (1)). Owning phase 9: sent at every join with an empty list, right after ClientEnableNetworkVoice and before ClientFlushLevelStreaming, as AGameModeBase::ReplicateStreamingStatus sends it (UE 5.8.2 GameModeBase.cpp)."
 status = "verified"
 
 [[rpc.params]]
 name = "LevelStatuses"
 type = "array:struct:UpdateLevelStreamingLevelStatus"
-meaning = "the new state of several sublevels at once"
-value_source = "server: the floors the player may see"
+meaning = "the new state of several sublevels at once: one entry per streaming sublevel of the world (AGameModeBase::ReplicateStreamingStatus)"
+value_source = "server: empty (not sent): every official send of 2026-12-22 to -26 carries 1 bit, the parameter at its default; no level of ours streams a sublevel from the server"
 status = "guessed"
-note = "element type: the engine declaration (UE 5.8.2 PlayerController.h:1446); the dump names the property only as an array"
+note = "element type: the engine declaration (UE 5.8.2 PlayerController.h:1446); the dump names the property only as an array. The empty list is read from the size of the official sends (1 bit, K385 section F)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1282,20 +1290,20 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientWasKicked"
-phase = 8
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientWasKicked, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: PlayerController.ClientWasKicked, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). K393: sent just before the close reason of a GM's or the admin API's kick (Server_GmDisconnectPlayer, the admin API's Disconnect), with our own text (ro-game zone::udp_join::KickNotice); no recording shows the official server sending it."
 status = "verified"
 
 [[rpc.params]]
 name = "KickReason"
-type = "unresolved:TextProperty"
-meaning = ""
+type = "ftext_source"
+meaning = "why the player is kicked, as a text"
 status = "guessed"
-note = "FText is replicated by its own serializer, which the catalog has no type for"
+note = "an FText of the stock Engine.PlayerController RPC (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); in a record the server sends it chooses the form, and a source text (history Base) is the form the official server is recorded sending; that the official server sends it before a kick is not recorded (P9-504); K393: we send it before a GM's or the admin API's kick with our own text (KickNotice::Administrator: \"You were removed from the game by an administrator.\", key KickedByAdministrator, no namespace), guessed"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1347,29 +1355,35 @@ value_source = "server: the wheel conditions (K227 (4))"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "Client_CastleDefenseWarStatusUpdate"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.Client_CastleDefenseWarStatusUpdate, flags 0x1820CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerControllerNative.Client_CastleDefenseWarStatusUpdate, flags 0x1820CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K383: the meanings come from the RE notes named on each param; the writer (`ro_game::event::status_wire`) is built and tested; K390 (3): the director runs the castle war and its status reaches every player (`ro_game::world::event::service::world_events::war`, `ro_game::instance::event::world`)."
 status = "verified"
 
 [[rpc.params]]
 name = "NewStatement"
 type = "enum:ECastleDefenseWarStatement"
 bits = 4
-meaning = ""
+meaning = "the state of the castle war (WaitingEventTime 0 to WaitingNextEvent 11)"
+value_source = "server: the state of the war the director runs (ro_game::event::castle_war::WarStatus)"
+note = "meaning from docs/phase-4/re-rpc-enums.md (item 12, live read of the UFunction params), docs/phase-7/re-events.md 7-18"
 
 [[rpc.params]]
 name = "NextDate"
 type = "date_time"
-meaning = ""
+meaning = "when the state changes next, FDateTime ticks of the server's local time; 0 = nothing planned"
+value_source = "server: the next change of the war's state"
+note = "meaning from docs/phase-4/re-rpc-enums.md (item 12, live read of the UFunction params), docs/phase-7/re-events.md 7-18"
 
 [[rpc.params]]
 name = "OwnerClanName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the clan that owns the castle; empty = none"
+value_source = "server: the owner clan of the castle"
+note = "meaning from docs/phase-4/re-rpc-enums.md (item 12, live read of the UFunction params), docs/phase-7/re-events.md 7-18"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1385,12 +1399,19 @@ status = "verified"
 [[rpc.params]]
 name = "bState"
 type = "bool"
-meaning = ""
+meaning = "1 = the player has not chosen yet and may vote; 0 = it has voted"
+value_source = "server: whether the player's choice is still open"
+status = "guessed"
+note = "docs/phase-7/re-events.md 7-12 (P9-496) gives no reading of this flag; the polarity is ours"
 
 [[rpc.params]]
 name = "SelectedChoice"
 type = "i32"
-meaning = ""
+meaning = "the player's own choice: 1 = Yes, 0 = No, -1 = none yet"
+range = "-1..=1"
+value_source = "server: the player's voice in the team's surrender vote"
+status = "guessed"
+note = "docs/phase-7/re-events.md 7-12 (P9-496): the 1 for Yes follows Server_ApplySurrenderVote.Choice; the -1 is ours"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1586,34 +1607,43 @@ value_source = "character:autoLootSettings"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "Client_SevenFoldStatusUpdate"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.Client_SevenFoldStatusUpdate, flags 0x1820CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerControllerNative.Client_SevenFoldStatusUpdate, flags 0x1820CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K383: the meanings come from the RE notes named on each param. K390 (3): the director runs Sevenfold and its status reaches every player (`ro_game::world::event::service::world_events`, `ro_game::instance::event::world`)."
 status = "verified"
 
 [[rpc.params]]
 name = "NewStatement"
 type = "enum:ESevenFoldState"
 bits = 4
-meaning = ""
+meaning = "the state of the Sevenfold occurrence (None 0 to WaitingNextEvent 9): who may enter zone 7500"
+value_source = "server: the state of the occurrence (ro_game::event::sevenfold::SevenfoldStatus)"
+note = "meaning from docs/phase-7/re-daily.md (correction of 2026-12-22), docs/phase-7/re-events.md 7-17 (SevenFoldOptions)"
 
 [[rpc.params]]
 name = "NextDate"
 type = "date_time"
-meaning = ""
+meaning = "when the state changes next (dtNextStateChange), FDateTime ticks of the server's local time; 0 = nothing planned"
+value_source = "server: the next change of the occurrence's state"
+note = "meaning from docs/phase-7/re-daily.md (correction of 2026-12-22), docs/phase-7/re-events.md 7-17 (SevenFoldOptions)"
 
 [[rpc.params]]
 name = "OwnerClanName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the clan that won the zone (OwnerClanId of SevenFoldOptions); empty = none"
+value_source = "server: the clan of the last hit on the monument"
+note = "meaning from docs/phase-7/re-daily.md (correction of 2026-12-22), docs/phase-7/re-events.md 7-17 (SevenFoldOptions)"
 
 [[rpc.params]]
 name = "OwnerNation"
 type = "i32"
-meaning = ""
+meaning = "the nation that won the zone (OwnerNation of SevenFoldOptions), 1 Karus or 2 Elmorad; 0 = none"
+value_source = "server: the nation of the last hit on the monument"
+status = "guessed"
+note = "meaning from docs/phase-7/re-daily.md (correction of 2026-12-22), docs/phase-7/re-events.md 7-17 (SevenFoldOptions); 0 without an owner is ours: no source gives the value the official server sends then"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1629,27 +1659,47 @@ status = "verified"
 [[rpc.params]]
 name = "bIsStart"
 type = "bool"
-meaning = ""
+meaning = "1 = a vote to give up begins and the window opens; 0 = the voices of the running vote changed"
+value_source = "server: the team's surrender vote (event/vote/surrender.rs)"
+status = "guessed"
+note = "docs/phase-7/re-events.md 7-12 (P9-496): the name only; what the window does with a 0 is not read"
 
 [[rpc.params]]
 name = "YesChoiceCount"
 type = "i32"
-meaning = ""
+meaning = "the Yes voices of the vote so far"
+unit = "voices"
+range = "0..=CompleteChoiceCount"
+value_source = "server: the team's surrender vote, its tally"
+note = "docs/phase-7/re-events.md 7-12 (P9-496): the window shows Yes and No out of CompleteChoiceCount"
 
 [[rpc.params]]
 name = "NoChoiceCount"
 type = "i32"
-meaning = ""
+meaning = "the No voices of the vote so far"
+unit = "voices"
+range = "0..=CompleteChoiceCount"
+value_source = "server: the team's surrender vote, its tally"
+note = "docs/phase-7/re-events.md 7-12 (P9-496)"
 
 [[rpc.params]]
 name = "CompleteChoiceCount"
 type = "i32"
-meaning = ""
+meaning = "the Yes voices the vote needs to pass"
+unit = "voices"
+range = ">= 1"
+value_source = "server: the team's surrender vote (the members of the team inside the room)"
+note = "docs/phase-7/re-events.md 7-12 (P9-496): the voters needed; the pass threshold lives in the server (NativeEVTRoomBase), not in the client"
 
 [[rpc.params]]
 name = "DurationTime"
 type = "i32"
-meaning = ""
+meaning = "the time of the vote: the seconds left until it closes"
+unit = "s"
+range = ">= 0"
+value_source = "server: the end of the vote minus now"
+status = "guessed"
+note = "docs/phase-7/re-events.md 7-12 (P9-496): seconds, server-supplied; whether the window reads the whole time or the rest is not read (needs a recording)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1665,22 +1715,36 @@ status = "verified"
 [[rpc.params]]
 name = "bIsSurrendered"
 type = "bool"
-meaning = ""
+meaning = "1 = the vote passed and the team gave up; 0 = it failed"
+value_source = "server: the result of the team's surrender vote"
+note = "docs/phase-7/re-events.md 7-12 (P9-496)"
 
 [[rpc.params]]
 name = "SurrenderedTeamId"
 type = "i32"
-meaning = ""
+meaning = "the team whose vote ended (the one that gave up when bIsSurrendered)"
+range = "1..=2"
+value_source = "event: the team number of the room seat"
+status = "guessed"
+note = "docs/phase-7/re-events.md 7-12 (P9-496): the name; the numbering 1 and 2 is the room seat's"
 
 [[rpc.params]]
 name = "YesChoiceCount"
 type = "i32"
-meaning = ""
+meaning = "the Yes voices at the end of the vote"
+unit = "voices"
+range = ">= 0"
+value_source = "server: the team's surrender vote, its tally"
+note = "docs/phase-7/re-events.md 7-12 (P9-496)"
 
 [[rpc.params]]
 name = "NoChoiceCount"
 type = "i32"
-meaning = ""
+meaning = "the No voices at the end of the vote"
+unit = "voices"
+range = ">= 0"
+value_source = "server: the team's surrender vote, its tally"
+note = "docs/phase-7/re-events.md 7-12 (P9-496)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1787,23 +1851,33 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetCommandModePvpTradeOkey"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandModePvpTradeOkey, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetCommandModePvpTradeOkey, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Implemented in Phase 9 (K383, group G11): sent to the partner when a player confirms its stake, before the window step (order guessed)."
 status = "verified"
 
 [[rpc.params]]
 name = "ItemId"
 type = "i32"
-meaning = ""
+meaning = "the item number of the partner's staked item, shown in the duel window (PvpDuel_C.DuelTargetPlayerInfo)"
+unit = "item id"
+range = "an item id of the content"
+value_source = "server: the partner's confirmed stake (ServerCommandModePvpTradeOkey)"
+status = "observed"
+note = "static read of PvpDuel_C (docs/phase-7/re-duel.md, 'partner's stake'); 0 while no item is staked (RE fbb9c637e, docs/phase-9/re-g11-market-loot-fishing-rpcs.md: nothing staked is 0, 0). Stakes are not built (P9-199), so the server sends 0, 0 at the partner's confirm of the empty stake"
 
 [[rpc.params]]
 name = "TradeGold"
 type = "i64"
-meaning = ""
+meaning = "the partner's staked gold, shown in the duel window (PvpDuel_C.DuelTargetPlayerInfo)"
+unit = "gold"
+range = "0..=2100000000"
+value_source = "server: the partner's confirmed stake (ServerCommandModePvpTradeOkey)"
+status = "observed"
+note = "static read of PvpDuel_C (docs/phase-7/re-duel.md, 'partner's stake'); the range is that of the stake the client sends"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1901,49 +1975,49 @@ value_source = "character:pcSpawn.rotation"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetOpenServerRemovePlayer"
-phase = 9
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerRemovePlayer, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerRemovePlayer, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "PlayerName"
 type = "fstring"
-meaning = ""
+meaning = "the player who left the waiting list (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc.params]]
 name = "PlayerCount"
 type = "i32"
-meaning = ""
+meaning = "the players still waiting (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetOpenServerState"
-phase = 9
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerState, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerState, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "NewTrunIndex"
 type = "i32"
-meaning = ""
+meaning = "the player's place in the waiting list of a full instance (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc.params]]
 name = "NewRegisterMapName"
 type = "fstring"
-meaning = ""
+meaning = "the map of the instance waited for (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc.params]]
 name = "PlayerCount"
 type = "i32"
-meaning = ""
+meaning = "the players waiting (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -2077,43 +2151,44 @@ status = "observed"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClinetTravelZone"
-phase = 9
-impl = "none"
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ClinetTravelZone, flags 0x5020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 2 Task 27 review R1-I-2, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ClinetTravelZone in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: PlayerControllerNative.ClinetTravelZone, flags 0x5020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 2 Task 27 review R1-I-2, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ClinetTravelZone in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
 name = "ZoneNumber"
 type = "i32"
-meaning = ""
+meaning = "the zone to enter (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc.params]]
 name = "ZonePort"
 type = "i32"
-meaning = ""
+meaning = "the port of the zone server to connect to (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc.params]]
 name = "ZoneHost"
 type = "fstring"
-meaning = ""
+meaning = "the host of the zone server to connect to (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc.params]]
 name = "TravelMyUserId"
 type = "i32"
-meaning = ""
+meaning = "the player's user id, for the authentication at the new zone server (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc.params]]
 name = "TravelMyCharacterId"
 type = "i32"
-meaning = ""
+meaning = "the player's character id, for the authentication at the new zone server (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc.params]]
 name = "TravelSessionKey"
 type = "fstring"
-meaning = ""
+meaning = "the session key, for the authentication at the new zone server (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 secret = true
 
 [[rpc]]
@@ -2811,25 +2886,27 @@ note = "8 bits: a plain ByteProperty. Its registration record in the client (FBy
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerPlayerRocoItem"
-phase = 8
+phase = 11
 impl = "none"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.ServerPlayerRocoItem, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (5): pending evidence: the client sends it from the confirm button of its \"use coin\" dialog, which a right-click on an item of kind 114 opens (Inventoryv2_C.IsRocoItem, dialog_C.FuncRocoItemAcceptButton); what the server gives for the coin is not known. Until then it is logged and nothing changes. Take-back: a capture of the call with its answers, or an item text or server rule that says what the coin gives."
+source = "class-net-field-tables.json: PlayerControllerNative.ServerPlayerRocoItem, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (5): pending evidence: the client sends it from the confirm button of its \"use coin\" dialog, which a right-click on an item of kind 114 opens (Inventoryv2_C.IsRocoItem, dialog_C.FuncRocoItemAcceptButton); what the server gives for the coin is not known. Until then it is logged and nothing changes. Take-back: a capture of the call with its answers, or an item text or server rule that says what the coin gives. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "itemslot"
 type = "u8"
-meaning = ""
+meaning = "the inventory slot of the coin item (kind 114) the player uses"
 status = "verified"
-note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.Enum null) in client 17.0.0, live read_class calibrated on Server_JoinChannelID.ChannelType (docs/phase-4/re-c2-enum-widths.md); the parameter is the same in 2026-12-04"
+note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.Enum null) in client 17.0.0, live read_class calibrated on Server_JoinChannelID.ChannelType (docs/phase-4/re-c2-enum-widths.md), again in the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); the parameter is the same in 2026-12-04; the meaning follows from the dialog that sends it (Inventoryv2_C.IsRocoItem, K210 (5))"
 
 [[rpc.params]]
 name = "ItemNum"
 type = "i32"
 meaning = ""
+status = "guessed"
+note = "an int32 (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); whether it is a count or an item id is open (RE-BATCH-2026-12-27b B10), so the call is logged and changes nothing (R-PROTO-1)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -3266,7 +3343,11 @@ status = "verified"
 [[rpc.params]]
 name = "Choice"
 type = "i32"
-meaning = ""
+meaning = "the player's voice: 1 = Yes; every other value counts as No"
+range = "0..=1; anything else is a No"
+value_source = "client: the Yes or No button of WBP_DialogSurrender"
+status = "guessed"
+note = "docs/phase-7/re-events.md 7-12 (P9-496): the button value is cast to an int; that 1 is Yes is our reading"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -3313,34 +3394,34 @@ value_source = "the wheel window: always 2"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "Server_CollectionRacePlusAcceptRequest"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "Server_CollectionRacePlusComplete"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "Server_CollectionRacePlusGetStatusAll"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc]]
@@ -3714,13 +3795,13 @@ sensitive = true
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "autoParty"
-phase = 6
+phase = 11
 impl = "stub"
 direction = "c2s"
 kind = "server"
 reliable = true
 implemented_in_node = true
-source = "class-net-field-tables.json: PlayerControllerNative.autoParty, flags 0x4220CC0, net NetReliable|NetServer; c2s-rpc-registry.json: PlayerControllerNative server RPC: client toggles/requests automatic party matching; rpc-value-matrix.json: PlayerControllerNative server RPC: client toggles/requests automatic party matching; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:35"
+source = "class-net-field-tables.json: PlayerControllerNative.autoParty, flags 0x4220CC0, net NetReliable|NetServer; c2s-rpc-registry.json: PlayerControllerNative server RPC: client toggles/requests automatic party matching; rpc-value-matrix.json: PlayerControllerNative server RPC: client toggles/requests automatic party matching; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:35 Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc]]
@@ -3737,12 +3818,12 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "sendDeathMatchReset"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.sendDeathMatchReset, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: PlayerControllerNative.sendDeathMatchReset, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
@@ -3755,7 +3836,11 @@ note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md 
 [[rpc.params]]
 name = "gender"
 type = "i32"
-meaning = ""
+meaning = "the sex of the prepared character the player picked: 0 = male, 1 = female"
+range = "0..=1"
+value_source = "client: the character choice window of the death match"
+status = "guessed"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q7: an int; 0/1 = male/female is the RE reading (DeathMatchCharacterData has no gender column)"
 
 [[rpc]]
 class = "MMOPlayerController_C"

@@ -5,8 +5,9 @@
 
 use ro_content::upgrade::{CostRow, RateRow, UpgradeRows};
 use ro_content::{Content, Item, ItemDef, ItemGear, UpgradeRate};
-use ro_game::gm::{GmNotice, GmNoticeScope};
+use ro_game::gm::{GmNotice, GmNoticeScope, UPGRADE_TARGET};
 use ro_game::item::{ItemInstance, ItemTxnFailure};
+use ro_protocol::enums::EShoutItemInfoType;
 use ro_util::{Gold, ItemId, ItemSerial};
 use tokio::sync::mpsc;
 
@@ -116,8 +117,26 @@ async fn a_success_to_nine_is_announced_to_everyone_after_its_commit() {
     assert_eq!(s.player().gold.0, GOLD - FEE_8);
     let character = s.player().name.clone();
     assert!(!character.is_empty(), "vacuum guard: the player has a name");
+    let mut notice = banners.try_recv().unwrap();
+    // K384 (6), RE K384.1: the blacksmith's card of a success carries the result.
+    let shout = notice.shout.take().expect("the shout-iteminfo card");
     assert_eq!(
-        banners.try_recv().unwrap(),
+        (
+            shout.player_name.as_str(),
+            shout.item,
+            shout.kind,
+            shout.target_name.as_str()
+        ),
+        (
+            character.as_str(),
+            BRACERS_9,
+            EShoutItemInfoType::ItemUpgradeSuccess,
+            UPGRADE_TARGET
+        )
+    );
+    assert!(shout.zone_number.0 >= shout.zone.0, "the channel's number");
+    assert_eq!(
+        notice,
         GmNotice {
             to: GmNoticeScope::Everyone,
             text: format!(
@@ -125,6 +144,7 @@ async fn a_success_to_nine_is_announced_to_everyone_after_its_commit() {
                  upgraded an item to +9: {BRACERS_9_NAME}"
             ),
             top: true,
+            shout: None,
         }
     );
     assert!(banners.try_recv().is_err(), "one banner");

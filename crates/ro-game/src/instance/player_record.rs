@@ -102,6 +102,11 @@ pub struct InstancePlayer {
     /// The upgrade attempts since the last solved upgrade captcha, an earlier stay's included (K324,
     /// [`crate::upgrade::tally`]).
     pub(super) upgrade_tally: crate::upgrade::tally::UpgradeTally,
+    /// The captcha the player owes from an earlier stay and that is not asked again yet (G-P8-60): the
+    /// instance asks it once the client has joined.
+    pub(super) captcha_owed: Option<ro_protocol::enums::ECaptchaType>,
+    /// Why a GM or the admin API kicks the player (K393): told by `ClientWasKicked` just before the link closes.
+    pub(super) kick_notice: Option<crate::zone::udp_join::KickNotice>,
     /// When the account last switched its premium, in an earlier stay of its login session too
     /// (Phase 4 Task 14): the cooldown of the next switch (`PremiumSwitchCooldownMs`).
     pub(super) last_premium_switch_at: Option<Instant>,
@@ -231,6 +236,8 @@ impl InstancePlayer {
             seal_check: None,
             last_upgrade_s: None,
             upgrade_tally: crate::upgrade::tally::UpgradeTally::default(),
+            captcha_owed: None,
+            kick_notice: None,
             last_premium_switch_at: None,
             last_job_change_at: None,
             gathering: crate::gathering::rules::GatherMemory::default(),

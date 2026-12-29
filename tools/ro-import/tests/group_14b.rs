@@ -40,12 +40,15 @@ const GROUP: [&str; 8] = [
 ];
 
 /// The imported tables and their rows in the snapshot (table documents, field "Rows").
+/// The rows of build 2026-12-23 (P9-460): the item rows of its 45 `dump_ram_ITEMEXT_*` dumps (27,711; 12-04
+/// had 27,682: 29 added, in ITEMEXT 0, 5, 6, 8, 9, 10, 12 and 18 to 22), ITEMBASE 2,834 (2 added) and
+/// SET_ITEM 6,045 (50 added); the other three dumps are unchanged.
 const IMPORTED: [(&str, i64); 6] = [
-    ("content.item", 27682),
-    ("content.item_base", 2832),
+    ("content.item", 27711),
+    ("content.item_base", 2834),
     ("content.item_change", 2681),
     ("content.item_rune_gear_score", 273),
-    ("content.item_set", 5995),
+    ("content.item_set", 6045),
     ("content.item_set_extra", 1976),
 ];
 

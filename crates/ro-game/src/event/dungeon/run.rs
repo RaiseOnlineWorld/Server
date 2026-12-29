@@ -3,8 +3,14 @@
 //! counts one point. When the points equal the sum of all counts, the final boss appears; its death
 //! finishes the run. The user's official play confirms it for Land of Despair (K354 (1): the dragon at 100 %
 //! of the progress). The room counts the kills itself, by slot name (`BP_KillPawn(IsSwampMonster, SlotName)`,
-//! verified, `docs/phase-7/re-partA-events.md` A9); a slot with `EnableSlot` false never spawns by itself, and
-//! who switches it on is not in the Blueprint tree, so such slots stay out of the sum.
+//! verified, `docs/phase-7/re-partA-events.md` A9); a slot with `EnableSlot` false never spawns by itself: the
+//! room brings the held ones (below), the others stay out of the sum.
+//!
+//! Held slots (RE P9-015, `docs/phase-9/re-p9-015-dungeon-2ndboss-slots.md`): the switched-off `2ndBoss`
+//! slots are brought by the room itself (`ForceSpawn`) when the boss before them is dead, counted by slot.
+//! Here each held slot comes once, when every point before it is gone, and its bodies join the sum; the
+//! final boss waits for the last of them. That the stage before a held slot is all the points before it, and
+//! the order of the held slots, are `guessed` (the bytecode that picks the slot is not traced).
 //!
 //! The Darkness Cavern counts its swamp monsters (`IsSwampMonster`) a second time: each of their slots is a
 //! source of the poison. A slot whose bodies are all dead is marked on the map; with the last one the
@@ -12,7 +18,7 @@
 //!
 //! Pure: the instance spawns, tells and reports.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 
 use ro_content::SpawnPointId;
 
@@ -47,6 +53,8 @@ pub struct Killed {
     pub calls_boss: bool,
     /// The run is finished.
     pub is_finished: bool,
+    /// The held slot that the room brings now (each once).
+    pub calls_held: Option<SpawnPointId>,
 }
 
 /// A run of a dungeon.
@@ -54,6 +62,10 @@ pub struct Killed {
 pub struct DungeonRun {
     slots: BTreeMap<SpawnPointId, Slot>,
     boss: FinalBoss,
+    /// The held slots still to come, in their order.
+    held: VecDeque<SpawnPointId>,
+    /// A held slot was called and its bodies are not counted yet.
+    awaits_held: bool,
     is_finished: bool,
     /// Percent of the normal experience inside.
     pub exp_percent: u32,
@@ -99,10 +111,63 @@ impl DungeonRun {
             } else {
                 FinalBoss::None
             },
+            held: VecDeque::new(),
+            awaits_held: false,
             is_finished: false,
             exp_percent,
             gold_percent,
         }
+    }
+
+    /// The run with the held slots of its level, in the order they come.
+    #[must_use]
+    pub fn with_held(mut self, held: Vec<SpawnPointId>) -> Self {
+        self.held = held.into();
+        self
+    }
+
+    /// The bodies of the held slot `slot` that came; none = the next stage comes at once.
+    pub fn held_came(&mut self, slot: SpawnPointId, bodies: u32) -> Killed {
+        if !self.awaits_held {
+            return Killed::default();
+        }
+        self.awaits_held = false;
+        if bodies > 0 {
+            self.slots.insert(
+                slot,
+                Slot {
+                    left: bodies,
+                    source: None,
+                },
+            );
+            return Killed::default();
+        }
+        self.next_stage()
+    }
+
+    /// What comes when every point is gone: the next held slot, else the final boss, else the end.
+    fn next_stage(&mut self) -> Killed {
+        let mut killed = Killed::default();
+        if self.is_finished || self.awaits_held {
+            return killed;
+        }
+        if let Some(slot) = self.held.pop_front() {
+            self.awaits_held = true;
+            killed.calls_held = Some(slot);
+            return killed;
+        }
+        match self.boss {
+            FinalBoss::Waiting => {
+                self.boss = FinalBoss::Called;
+                killed.calls_boss = true;
+            }
+            FinalBoss::None => {
+                self.is_finished = true;
+                killed.is_finished = true;
+            }
+            FinalBoss::Called => {}
+        }
+        killed
     }
 
     /// The points that are missing.
@@ -124,13 +189,13 @@ impl DungeonRun {
             .any(|slot| slot.left > 0 && slot.source.is_some())
     }
 
-    /// A run without a single monster beside its boss calls it at once.
-    pub fn starts_with_the_boss(&mut self) -> bool {
-        if self.points_left() > 0 || self.boss != FinalBoss::Waiting {
-            return false;
+    /// A run without a single monster at its start calls its first held slot or its boss at once. A run with
+    /// neither ends with its time.
+    pub fn opens(&mut self) -> Killed {
+        if self.points_left() > 0 || (self.held.is_empty() && self.boss != FinalBoss::Waiting) {
+            return Killed::default();
         }
-        self.boss = FinalBoss::Called;
-        true
+        self.next_stage()
     }
 
     /// A body of `slot` died; `is_final_boss` = the slot is the final boss's.
@@ -157,17 +222,10 @@ impl DungeonRun {
         }
         killed.poison_ends = was_poisoned && !self.is_poisoned();
         if self.points_left() == 0 {
-            match self.boss {
-                FinalBoss::Waiting => {
-                    self.boss = FinalBoss::Called;
-                    killed.calls_boss = true;
-                }
-                FinalBoss::None => {
-                    self.is_finished = true;
-                    killed.is_finished = true;
-                }
-                FinalBoss::Called => {}
-            }
+            let next = self.next_stage();
+            killed.calls_boss = next.calls_boss;
+            killed.is_finished = next.is_finished;
+            killed.calls_held = next.calls_held;
         }
         killed
     }
@@ -195,7 +253,7 @@ mod tests {
     #[test]
     fn final_boss_appears_once() {
         let mut run = DungeonRun::new(vec![slot("A", 2, None), slot("B", 1, None)], true, 160, 100);
-        assert!(!run.starts_with_the_boss());
+        assert_eq!(run.opens(), Killed::default());
         assert_eq!(run.points_left(), 3);
         assert_eq!(run.killed(&id("A"), false), Killed::default());
         // A body that is not of the dungeon.
@@ -229,9 +287,51 @@ mod tests {
     #[test]
     fn a_dungeon_with_nothing_but_a_boss_starts_with_it() {
         let mut run = DungeonRun::new(vec![slot("A", 0, None)], true, 100, 100);
-        assert!(run.starts_with_the_boss());
-        assert!(!run.starts_with_the_boss());
+        assert!(run.opens().calls_boss);
+        assert_eq!(run.opens(), Killed::default());
         assert!(run.killed(&id("Boss"), true).is_finished);
+    }
+
+    #[test]
+    fn a_dungeon_with_nothing_at_all_waits_for_its_time() {
+        let mut run = DungeonRun::new(Vec::new(), false, 100, 100);
+        assert_eq!(run.opens(), Killed::default());
+        assert!(!run.is_finished());
+    }
+
+    /// RE P9-015: each held slot comes once, after every point before it; the final boss after the last one.
+    #[test]
+    fn held_slots_come_one_by_one_and_once() {
+        let mut run = DungeonRun::new(vec![slot("A", 1, None)], true, 100, 100)
+            .with_held(vec![id("2ndBoss"), id("2ndBoss2")]);
+        assert_eq!(run.opens(), Killed::default());
+        let first = run.killed(&id("A"), false);
+        assert_eq!(first.calls_held, Some(id("2ndBoss")));
+        assert!(!first.calls_boss);
+        // Nothing more while its bodies are on the way.
+        assert_eq!(run.opens(), Killed::default());
+        assert_eq!(run.held_came(id("2ndBoss"), 2), Killed::default());
+        assert_eq!(run.held_came(id("2ndBoss"), 2), Killed::default());
+        assert_eq!(run.points_left(), 2);
+        // The final boss's slot does not count before it is called.
+        assert_eq!(run.killed(&id("Boss"), true), Killed::default());
+        assert_eq!(run.killed(&id("2ndBoss"), false), Killed::default());
+        let second = run.killed(&id("2ndBoss"), false);
+        assert_eq!(second.calls_held, Some(id("2ndBoss2")));
+        assert_eq!(run.killed(&id("2ndBoss"), false), Killed::default());
+        // A held slot whose bodies cannot come passes on at once.
+        let boss = run.held_came(id("2ndBoss2"), 0);
+        assert!(boss.calls_boss && boss.calls_held.is_none());
+        assert!(run.killed(&id("Boss"), true).is_finished);
+    }
+
+    #[test]
+    fn a_run_that_starts_empty_calls_its_first_held_slot() {
+        let mut run = DungeonRun::new(Vec::new(), false, 100, 100).with_held(vec![id("2ndBoss")]);
+        assert_eq!(run.opens().calls_held, Some(id("2ndBoss")));
+        assert_eq!(run.held_came(id("2ndBoss"), 1), Killed::default());
+        // Without a final boss, the last held body ends the run.
+        assert!(run.killed(&id("2ndBoss"), false).is_finished);
     }
 
     #[test]

@@ -14,9 +14,12 @@ use ro_util::EventId;
 use super::super::director::EndCause;
 use super::{EventService, Live};
 use crate::event::castle_war::owner::CastleOwner;
+use crate::event::castle_war::war::CastleWarView;
 use crate::event::collection_race::hunt::HuntRules;
+use crate::event::collection_race::race::RaceWatch;
 use crate::event::message::{Announcement, Attach, EventInput, NewScripts, StatusLine};
 use crate::event::run::{RunKey, RunSetup};
+use crate::event::sevenfold::SevenfoldView;
 use crate::instance::{InstanceHandle, InstanceId, InstanceInput};
 use crate::world::InstancePlace;
 
@@ -54,8 +57,16 @@ struct Told {
     attached: BTreeSet<EventRunId>,
     /// The rules of the hunting race; `None` = no race, as an instance starts.
     hunt: Option<HuntRules>,
+    /// What the Collection Race Plus counts; `None` = no race, as an instance starts.
+    race: Option<Arc<RaceWatch>>,
     /// The owner of the castle; nobody, as an instance starts.
     castle: CastleOwner,
+    /// The status of Sevenfold; none, as an instance starts (K390 (3)).
+    sevenfold: Option<SevenfoldView>,
+    /// The status of the castle war; none, as an instance starts.
+    castle_war: Option<CastleWarView>,
+    /// The Five Clan fight; none, as an instance starts (K394).
+    five_clan: Option<crate::event::five_clan::FiveClanView>,
 }
 
 /// Sends `input`; `false` = the instance took it not in time, or it is gone.
@@ -108,9 +119,31 @@ impl EventService {
         if told.hunt != hunt && send(to, event(EventInput::Hunt(hunt))).await {
             told.hunt = hunt;
         }
+        let race = self.racing.watch();
+        if told.race != race && send(to, event(EventInput::Race(race.clone()))).await {
+            told.race = race;
+        }
         let castle = self.castle;
         if told.castle != castle && send(to, event(EventInput::Castle(castle))).await {
             told.castle = castle;
+        }
+        let sevenfold = self.world_events.sevenfold();
+        if told.sevenfold != sevenfold
+            && send(to, event(EventInput::Sevenfold(sevenfold.clone()))).await
+        {
+            told.sevenfold = sevenfold;
+        }
+        let castle_war = self.world_events.castle_war();
+        if told.castle_war != castle_war
+            && send(to, event(EventInput::CastleWar(castle_war.clone()))).await
+        {
+            told.castle_war = castle_war;
+        }
+        let five_clan = self.world_events.five_clan(self.wall());
+        if told.five_clan != five_clan
+            && send(to, event(EventInput::FiveClan(five_clan.clone()))).await
+        {
+            told.five_clan = five_clan;
         }
         let status = Arc::clone(&self.known.status);
         let is_told = match &told.status {
@@ -206,6 +239,7 @@ impl EventService {
                             EventConfig::Bonus(_)
                                 | EventConfig::LuckyDraw
                                 | EventConfig::HuntingRace(_)
+                                | EventConfig::CollectionRace(_)
                         )
                 })
     }
@@ -213,7 +247,7 @@ impl EventService {
     /// The running events for the status map of the client. A bonus event is not one of them: its players
     /// read a line of their own ([`crate::event::bonus`]). A season goes along unlisted: the official map was empty
     /// during New Year (recording of 2026-12-22), and the instances need it for the bingo card (Task 29). The
-    /// hunting race is our own: the client has no number for it.
+    /// hunting race is our own: the client has no number for it. A Collection Race Plus shows in its own window.
     fn status_lines(&self) -> Vec<StatusLine> {
         self.live
             .values()
@@ -221,7 +255,9 @@ impl EventService {
                 let definition = self.deps.content.events.definition(live.event)?;
                 if matches!(
                     definition.config,
-                    EventConfig::Bonus(_) | EventConfig::HuntingRace(_)
+                    EventConfig::Bonus(_)
+                        | EventConfig::HuntingRace(_)
+                        | EventConfig::CollectionRace(_)
                 ) {
                     return None;
                 }

@@ -44,7 +44,7 @@ None.
 | `item_kind`, `item_quality`, `item_grade` | same column name as in GATHERING_TOOLS, where it is proven. For the same tool the values differ from `gathering_tool` in 11 rows (kind) and 22 rows (quality) |
 | `speed_bonus_percent`, `experience_bonus_percent` | K265 (1): these bonuses apply to gathering until a recording decides |
 
-The two tables contradict each other. For the same 704 tools, `GATHERING_TOOLS` (the table the client loads and shows in the tool's window) has another speed bonus for 315 tools and another experience bonus for 497 tools. For 280 of them `GATHERING_TOOLS` says 0, while this table gives up to 156 % speed and 60 % experience. Which table the official server applies is known only from a recording of gathering with an upgraded tool. Until then, `GATHERING_TOOLBONUS` applies (K265 (1)). The server-side use belongs to the Phase 5 gathering code.
+The two tables contradict each other. For the same 704 tools, `GATHERING_TOOLS` (the table the client loads and shows in the tool's window) has another speed bonus for 315 tools and another experience bonus for 497 tools. For 280 of them `GATHERING_TOOLS` says 0, while this table gives up to 156 % speed and 60 % experience. K401 (1) (P9-264) settles the use: a tool gives its own `GATHERING_TOOLS` bonus where that names one, else this table's row, never the sum (each alone equals the official legendary tool table, forum F 30895). `ro_content::gathering::GatheringTable::bonus_of`.
 
 ### 2b. Source columns not imported
 

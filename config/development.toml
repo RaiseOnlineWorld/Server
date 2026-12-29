@@ -44,11 +44,16 @@ daily_reset_minute_utc = 1140
 url = "postgres://postgres@127.0.0.1:5432/rizeonline_dev"
 # Days the economy log keeps its rows; older ones are removed once a day (K276).
 economy_log_keep_days = 30
+# Days the quest log keeps its rows; older ones are removed once a day (K388).
+quest_log_keep_days = 90
 
 [admin]
 bind = "127.0.0.1:9130"
 allowed_cidrs = ["127.0.0.0/8", "::1/128"]
 # The admin token comes from the environment variable RO_ADMIN_TOKEN.
+# K397 (4): with a token every caller bears it, local ones too. This development setting lets a caller on
+# this machine in without the token, as before; it is refused in production, which needs RO_ADMIN_TOKEN.
+loopback_without_token = true
 # K278: `debug_call` sends a call no recording shows to a full GM's own client (docs/tools/debug-calls.md).
 # Off unless set here; refused in production.
 debug_calls = false
@@ -120,6 +125,11 @@ registration = true
 # RO_MAIL_FROM in .env.
 mail = "files"
 mail_dir = "tmp/panel-mail"
+# Behind a reverse proxy on this machine (P9-618, off by default): the proxy's addresses (loopback only) and the
+# header it writes the visitor's address into, "x-forwarded-for" or "forwarded" (docs/phase-8/web-panel.md).
+# [panel.trusted_proxy]
+# addresses = ["127.0.0.1"]
+# header = "x-forwarded-for"
 
 # The content editor of the GMs (Phase 8 Task 22, docs/phase-8/content-editor.md): full GMs change items, skills,
 # monsters and drops while the server runs. It listens on this machine only (loopback) and has no certificate; its login
@@ -131,6 +141,9 @@ origin = "http://localhost:9132"
 [social]
 # Open connections per listener (guessed).
 max_connections = 1024
+# Seconds before a clan's bought name shows (K392): the official forum guide says 15 to 20 minutes, the exact
+# delay is guessed. 1 to 86400.
+clan_rename_delay_s = 900
 
 [social_tls]
 cert_path = "certs/server-cert.pem"
@@ -275,6 +288,10 @@ announce_rare_drops = true
 # K324 (patch notes 2.0.8, 3.0.0): the upgrade captcha comes after this many upgrade attempts (any window,
 # success or failure; K328); while it waits, upgrades are refused. 0 turns it off.
 upgrade_captcha_every = 50
+# K401 (3): the server's own macro captchas (the key-press check after a stretch of play and the
+# macro-report captcha) are off on this development server, so that a character left standing during a
+# live RE session is not Z-blocked. A GM's captcha and the upgrade captcha still come. Production refuses true.
+macro_captchas_off = true
 
 [npc]
 # Phase 3 Task 18 (docs/phase-3/guessed-values.md): the boot warns when an instance's level schedules

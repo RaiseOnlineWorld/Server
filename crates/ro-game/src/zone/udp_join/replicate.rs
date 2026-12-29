@@ -67,6 +67,7 @@ impl UdpSession {
             for call in calls {
                 self.write_death_call(call, zone)?;
             }
+            self.write_localized_messages(zone)?;
         }
         if self.stage == Stage::Joined
             && let Some(params) = self.teleport_success.take()
@@ -299,24 +300,30 @@ impl UdpSession {
 
     /// Opens the channel of the dynamic actor `unit` (Phase 3 Task 20): a dynamic actor with its spawn
     /// information (its class's archetype, the level, where it stands, its facing, and its velocity
-    /// while it moves; never a scale), then its full state. Nothing while its actor does not exist.
+    /// while it moves; never a scale), then its full state; a castle gate's placed door by its path. Nothing while its
+    /// actor does not exist.
     fn write_dynamic_open(&mut self, unit: UnitRef, zone: &ZoneNet) -> Result<(), SessionError> {
         let Some(actor) = zone.dynamic.get(unit) else {
             return Ok(());
         };
-        let Some(archetype) = zone.dynamic.archetype(actor.kind) else {
-            return Ok(());
+        // A castle gate's door is placed in the level the client loaded: opened by its path (CW-DOOR).
+        let spawn = if actor.is_placed {
+            None
+        } else {
+            let Some(archetype) = zone.dynamic.archetype(actor.kind) else {
+                return Ok(());
+            };
+            let at = |v: glam::Vec3| [f64::from(v.x), f64::from(v.y), f64::from(v.z)];
+            Some(SpawnInfo::from_transform(
+                archetype,
+                zone.level,
+                at(actor.location),
+                [0.0, f64::from(actor.yaw_deg), 0.0],
+                [1.0; 3],
+                actor.velocity.map_or([0.0; 3], at),
+            ))
         };
-        let at = |v: glam::Vec3| [f64::from(v.x), f64::from(v.y), f64::from(v.z)];
-        let spawn = SpawnInfo::from_transform(
-            archetype,
-            zone.level,
-            at(actor.location),
-            [0.0, f64::from(actor.yaw_deg), 0.0],
-            [1.0; 3],
-            actor.velocity.map_or([0.0; 3], at),
-        );
-        let mut open = Open::actor(actor.guid, Some(spawn));
+        let mut open = Open::actor(actor.guid, spawn);
         open.sub_objects.clone_from(&actor.sub_objects);
         self.write_open(
             ActorKey::Dynamic(unit),

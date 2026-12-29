@@ -12,12 +12,21 @@
 
 #[path = "../common/mod.rs"]
 mod common;
+#[path = "../common/item_rows.rs"]
+mod item_rows;
+#[path = "../common/prepared.rs"]
+mod prepared;
 #[path = "../common/remote.rs"]
 mod remote;
 #[path = "../common/ue_client.rs"]
 mod ue_client;
 #[path = "../common/zone_join.rs"]
 mod zone_join;
+
+mod arena;
+mod death_match;
+mod wire;
+mod world_seats;
 
 use std::collections::BTreeMap;
 use std::num::NonZeroU8;
@@ -146,10 +155,38 @@ struct Scene {
 
 /// An instance with one player and `script`, in which `setup` starts.
 async fn scene(script: Script, in_room: bool, setup: RunSetup) -> Scene {
-    let mut h = Harness::new_using(empty_setup(), &tuning(128, 0), None, move |deps| {
-        deps.session.content = Arc::new(content());
-    })
+    scene_with(script, in_room, setup, Stage::default()).await
+}
+
+/// What a scene stands on besides its run.
+#[derive(Default)]
+struct Stage<'r> {
+    /// The content; [`content`] when `None`.
+    content: Option<Content>,
+    /// Where the instance counts its violations.
+    recorder: Option<&'r metrics_exporter_prometheus::PrometheusRecorder>,
+    /// The instance draws serials (the items of prepared characters).
+    serials: bool,
+}
+
+/// [`scene`] on `stage`. The seats of a room are seats of `setup`'s event.
+async fn scene_with(script: Script, in_room: bool, setup: RunSetup, stage: Stage<'_>) -> Scene {
+    let content = stage.content.unwrap_or_else(content);
+    let serials = stage.serials;
+    let mut h = Harness::new_using(
+        empty_setup(),
+        &tuning(128, 0),
+        stage.recorder,
+        move |deps| {
+            deps.session.content = Arc::new(content);
+            if serials {
+                deps.items.serials =
+                    Some(Box::new(ro_game::item::CountingSerials::starting_at(5_000)));
+            }
+        },
+    )
     .await;
+    let event = setup.event;
     if in_room {
         let place = RoomPlace {
             position: Vec3::ZERO,
@@ -162,7 +199,7 @@ async fn scene(script: Script, in_room: bool, setup: RunSetup) -> Scene {
                 zone: ZoneId(17_000),
                 room: 1,
             },
-            event: WAR,
+            event,
             room_type: None,
             team: NonZeroU8::new(team),
             home: HomePlace {
@@ -370,6 +407,199 @@ async fn a_member_is_told_the_start_once_and_the_end_once_it_is_paid() {
         s.h.controller_calls_since::<pc::ClientGameEndedParams>(mark);
     assert_eq!(ended.len(), 1);
     assert!(ended[0].b_is_winner, "team 1 won");
+}
+
+/// A member's client wipes its party-tournament registrations when the round begins (with the start notice)
+/// and when it ends (with the paid result): `removeAllPartyTournement` on its PlayerState (RE p9-051).
+// covers: rpc:MMOPlayerState_C.removeAllPartyTournement
+#[tokio::test]
+async fn the_registrations_are_cleared_at_the_start_and_at_the_end() {
+    use ro_protocol::rpcs::mmo_player_state_c::RemoveAllPartyTournementParams as Cleared;
+    let script = Script::default()
+        .with(
+            EventHook::Started,
+            [Ok(vec![EventRequest::Finish(Winner::Team(1))])],
+        )
+        .with(EventHook::Ended, [Ok(Vec::new())]);
+    let mut s = scene(script, true, war()).await;
+    s.later(Duration::from_secs(1));
+    assert_eq!(
+        s.h.state_calls_since::<Cleared>(0),
+        [Cleared {}],
+        "with the start notice"
+    );
+    let mark = s.h.client.delivered.len();
+    s.h.input(InstanceInput::Event(EventInput::Paid { run: ROOM }));
+    s.h.ack();
+    assert_eq!(
+        s.h.state_calls_since::<Cleared>(mark),
+        [Cleared {}],
+        "with the result"
+    );
+}
+
+/// The gift window of the result (`GiftWidget` on the PlayerState): once the result is paid, a member paid items
+/// sees them with the winning team's name and the event's name; a character that is no member sees nothing.
+// covers: rpc:MMOPlayerState_C.GiftWidget
+#[tokio::test]
+async fn a_member_paid_items_sees_its_gift_window() {
+    use ro_db::RewardItem;
+    use ro_protocol::rpcs::mmo_player_state_c::GiftWidgetParams;
+    let script = Script::default()
+        .with(
+            EventHook::Started,
+            [Ok(vec![EventRequest::Finish(Winner::Team(1))])],
+        )
+        .with(EventHook::Ended, [Ok(Vec::new())]);
+    // Named teams: an empty text is a zero parameter, which the engine's send rules leave out.
+    let mut room = war();
+    room.team_names = ["Red".to_owned(), "Blue".to_owned()];
+    let mut s = scene(script, true, room).await;
+    s.later(Duration::from_secs(1));
+    s.h.input(InstanceInput::Event(EventInput::Paid { run: ROOM }));
+    s.h.ack();
+    let mark = s.h.client.delivered.len();
+    let chest = RewardItem {
+        item: ro_util::ItemId(385_166_000),
+        count: 2,
+        duration: 1,
+        remaining_rental_time: 0,
+        expiration_time: 0,
+        flag: 0,
+    };
+    let stranger = ro_util::CharacterId(s.h.character.0 + 1_000);
+    s.h.input(InstanceInput::Event(EventInput::Gifts {
+        run: ROOM,
+        gifts: vec![(s.h.character, vec![chest]), (stranger, vec![chest])],
+    }));
+    s.h.ack();
+    let shown = s.h.state_calls_since::<GiftWidgetParams>(mark);
+    assert_eq!(shown.len(), 1, "one window, to the member: {shown:?}");
+    let gifts = shown[0].gift.as_ref().unwrap();
+    assert_eq!(gifts.len(), 1);
+    assert_eq!((gifts[0].item_id, gifts[0].count), (385_166_000, 2));
+    assert_eq!(
+        shown[0].winner_text,
+        Some(ro_protocol::FString::new("Red")),
+        "team 1 won"
+    );
+}
+
+/// P9-556: the winners of the room's pool go to the members with `Client_GiveResultEventCompeteMatchReward` on the
+/// pawn, each named with the line it won; a winner that is no member is left out, and a list of strangers only is
+/// not sent.
+// covers: rpc:ModularPlayerCharacter_C.Client_GiveResultEventCompeteMatchReward
+#[tokio::test]
+async fn the_members_hear_the_winners_of_the_pool() {
+    use ro_content::event::reward::{PoolLine, RewardLine};
+    use ro_protocol::enums::ItemFlag;
+    use ro_protocol::rpcs::modular_player_character_c::ClientGiveResultEventCompeteMatchRewardParams as Winners;
+    let script = Script::default()
+        .with(
+            EventHook::Started,
+            [Ok(vec![EventRequest::Finish(Winner::Team(1))])],
+        )
+        .with(EventHook::Ended, [Ok(Vec::new())]);
+    let mut s = scene(script, true, war()).await;
+    s.later(Duration::from_secs(1));
+    s.h.input(InstanceInput::Event(EventInput::Paid { run: ROOM }));
+    s.h.ack();
+    let line = PoolLine {
+        line: RewardLine {
+            number: 6,
+            item: ro_util::ItemId(385_166_000),
+            amount: 1,
+            duration: 1,
+            remaining_rental_time: 0,
+            expiration_time: 0,
+            flag: ItemFlag::ItemFlagNone,
+            row_status: ValueStatus::Verified,
+        },
+        drop_rate: 2_000,
+    };
+    let stranger = ro_util::CharacterId(s.h.character.0 + 1_000);
+    let mark = s.h.client.delivered.len();
+    s.h.input(InstanceInput::Event(EventInput::PoolWinners {
+        run: ROOM,
+        winners: vec![(stranger, line)],
+    }));
+    s.h.ack();
+    assert_eq!(
+        s.h.calls_since::<Winners>(mark, s.h.pawn_channel()),
+        [],
+        "no member won"
+    );
+    let mark = s.h.client.delivered.len();
+    s.h.input(InstanceInput::Event(EventInput::PoolWinners {
+        run: ROOM,
+        winners: vec![(s.h.character, line), (stranger, line)],
+    }));
+    s.h.ack();
+    let heard = s.h.calls_since::<Winners>(mark, s.h.pawn_channel());
+    assert_eq!(heard.len(), 1, "one record to the member: {heard:?}");
+    let list = heard[0].reward_list.as_ref().unwrap();
+    assert_eq!(list.len(), 1, "the stranger is left out");
+    assert!(!list[0].player_name.source.is_empty(), "the winner's name");
+    assert_eq!(
+        (
+            list[0].reward_list[0].item_num,
+            list[0].reward_list[0].droprate
+        ),
+        (385_166_000, 2_000)
+    );
+}
+
+/// A member of a mount race room gets the race's own start notice with the race's seconds left: the seconds its
+/// general start notice carries (RE g1-mr: the race grants no mount). A room of another kind does not get it.
+// covers: rpc:MMOPlayerState_C.ClientEventStartNotifyMount
+#[tokio::test]
+async fn a_mount_race_starts_the_event_mount_for_the_seconds_left() {
+    use ro_protocol::rpcs::mmo_player_state_c::{
+        ClientEventStartNotifyMountParams as Mount, ClientEventStartNotifyParams as Start,
+    };
+    let mut race = war();
+    race.room_type = Some(ro_protocol::enums::EevtRoomType::MountRace);
+    let mut s = scene(Script::default(), true, race).await;
+    s.later(Duration::from_secs(1));
+    let starts = s.h.state_calls_since::<Start>(0);
+    let mounts = s.h.state_calls_since::<Mount>(0);
+    assert_eq!((starts.len(), mounts.len()), (1, 1), "{mounts:?}");
+    assert_eq!(mounts[0].event_duration_sec, starts[0].event_duration_sec);
+    let mut s = scene(Script::default(), true, war()).await;
+    s.later(Duration::from_secs(1));
+    assert_eq!(
+        s.h.state_calls_since::<Mount>(0),
+        [],
+        "a war has no mount race notice"
+    );
+}
+
+/// K390 (3): in a mount race the riders' order goes out as `ClientUpdateRaceRank`, each named by its character id.
+// covers: rpc:MMOPlayerState_C.ClientUpdateRaceRank
+#[tokio::test]
+async fn a_mount_race_sends_the_order_of_its_riders() {
+    use ro_content::event::config::{MountRaceConfig, RaceBox};
+    use ro_protocol::rpcs::mmo_player_state_c::ClientUpdateRaceRankParams as Rank;
+    let half = std::num::NonZeroU16::new(32).unwrap();
+    let mut race = war();
+    race.module = ro_content::event::definition::EventModuleKind::MountRace;
+    race.room_type = Some(ro_protocol::enums::EevtRoomType::MountRace);
+    race.config = ro_content::event::config::EventConfig::MountRace(MountRaceConfig {
+        finish: Some(RaceBox {
+            center_cm: [90_000, 0, 0],
+            half_extent_cm: [half; 3],
+        }),
+        ..MountRaceConfig::default()
+    });
+    let mut s = scene(Script::default(), true, race).await;
+    s.later(Duration::from_secs(1));
+    let viewer = s.h.instance.player(s.h.viewer).unwrap();
+    let own = i32::try_from(viewer.player.character.0).unwrap();
+    let ranks = s.h.state_calls_since::<Rank>(0);
+    let last = ranks.last().expect("the riders' order");
+    let riders = last.players_rank_tablosu.clone().unwrap_or_default();
+    assert_eq!(riders.len(), 2, "{riders:?}");
+    assert!(riders.contains(&own), "{riders:?}");
 }
 
 /// A change of the score reaches every member as `OnClientScoreUpdate` on its PlayerState, with the scores as
@@ -771,10 +1001,12 @@ async fn the_queue_window_withdraws_the_registration() {
     assert_eq!(asked, [(s.h.character, RegistrationRpc::Unregister)]);
 }
 
-/// The lucky draw: a ticket request (`Server_RegisterLuckyDrawEvent`) goes to the event service; its answer reaches
-/// the client as `Client_LuckyDrawResult` with the code and `Client_UpdateClientTicketCount` with the tickets now
-/// held; a second request within the pace is answered at once with the cooldown code.
-// covers: rpc:SocialSystemComponent_C.Server_RegisterLuckyDrawEvent rpc:SocialSystemComponent_C.Client_LuckyDrawResult
+/// The lucky draw: a ticket request (`Server_RegisterLuckyDrawEvent`) goes to the event service; its success reaches
+/// the client as the acknowledgement of the participation, `Client_LuckyDrawInterplayResult` (matrix-86 row 66, RE
+/// 110952233), and `Client_UpdateClientTicketCount` with the tickets now held; a second request within the pace is
+/// answered at once with the cooldown code, which the Interplay handler has no case for, as `Client_LuckyDrawResult`.
+// covers: rpc:SocialSystemComponent_C.Client_LuckyDrawResult
+// covers: rpc:SocialSystemComponent_C.Client_LuckyDrawInterplayResult
 // covers: rpc:SocialSystemComponent_C.Client_UpdateClientTicketCount
 #[tokio::test]
 async fn a_lucky_draw_ticket_is_asked_for_and_answered() {
@@ -811,12 +1043,17 @@ async fn a_lucky_draw_ticket_is_asked_for_and_answered() {
         },
     )));
     s.h.ack();
-    let codes: Vec<_> =
-        s.h.social_calls_since::<social::ClientLuckyDrawResultParams>(mark)
+    let acknowledged: Vec<_> =
+        s.h.social_calls_since::<social::ClientLuckyDrawInterplayResultParams>(mark)
             .iter()
-            .map(|r| r.result_type)
+            .map(|r| r.interplay_result)
             .collect();
-    assert_eq!(codes, [Some(LuckyDrawResultType::Success)]);
+    assert_eq!(acknowledged, [Some(LuckyDrawResultType::Success)]);
+    assert!(
+        s.h.social_calls_since::<social::ClientLuckyDrawResultParams>(mark)
+            .is_empty(),
+        "the success is no outcome of the draw"
+    );
     let counts: Vec<_> =
         s.h.social_calls_since::<social::ClientUpdateClientTicketCountParams>(mark)
             .iter()
@@ -831,14 +1068,130 @@ async fn a_lucky_draw_ticket_is_asked_for_and_answered() {
             .iter()
             .map(|r| r.result_type)
             .collect();
+    assert_eq!(codes, [Some(LuckyDrawResultType::InvalidRegisterCooldown)]);
     assert_eq!(
-        codes,
-        [
-            Some(LuckyDrawResultType::Success),
-            Some(LuckyDrawResultType::InvalidRegisterCooldown)
-        ]
+        s.h.social_calls_since::<social::ClientLuckyDrawInterplayResultParams>(mark)
+            .len(),
+        1,
+        "no second acknowledgement"
     );
     assert!(heard.try_recv().is_err());
+}
+
+/// K403 (1), matrix-86 #67: the event service tells every ticket holder of a drawn round, and the client gets
+/// `Client_LuckyDrawRollingResult` with the status Success and both lists empty (the winners stay on the server).
+// covers: rpc:SocialSystemComponent_C.Client_LuckyDrawRollingResult
+#[tokio::test]
+async fn a_drawn_round_is_told_to_its_players() {
+    use ro_game::event::message::LuckyInput;
+    use ro_protocol::enums::LuckyDrawResultType;
+    use ro_protocol::rpcs::social_system_component_c as social;
+    let mut s = scene(
+        Script::default(),
+        false,
+        festival(None, RunMemory::default()),
+    )
+    .await;
+    s.h.authorize_enter_game();
+    let character = s.h.character;
+    let mark = s.h.client.delivered.len();
+    s.h.input(InstanceInput::Event(EventInput::Lucky(LuckyInput::Rolled(
+        character,
+    ))));
+    s.h.ack();
+    let told =
+        s.h.social_calls_since::<social::ClientLuckyDrawRollingResultParams>(mark);
+    assert_eq!(told.len(), 1);
+    let result = told[0].rolling_result.as_ref().unwrap();
+    assert_eq!(
+        result.status,
+        i32::from(u8::from(LuckyDrawResultType::Success))
+    );
+    assert!(result.winner_list.is_empty() && result.reward_list.is_empty());
+}
+
+/// K363: the details window of the lucky draw (`GetLuckyDrawDetails`) asks the event service with its `IsRefresh`;
+/// the service's answer reaches the client as `Client_SetLuckyDrawDetails` with the same `IsRefresh`. Without a
+/// service the empty settings answer at once.
+// covers: rpc:SocialSystemComponent_C.GetLuckyDrawDetails rpc:SocialSystemComponent_C.Client_SetLuckyDrawDetails
+#[tokio::test]
+async fn the_lucky_draw_details_are_asked_for_and_answered() {
+    use ro_game::event::message::LuckyInput;
+    use ro_protocol::rpcs::social_system_component_c as social;
+    let mut s = scene(
+        Script::default(),
+        false,
+        festival(None, RunMemory::default()),
+    )
+    .await;
+    s.h.authorize_enter_game();
+    let viewer = s.h.viewer;
+    let character = s.h.character;
+    let mark = s.h.client.delivered.len();
+    // No service yet: the empty settings.
+    s.h.instance
+        .event_rpc(viewer, EventRpc::LuckyDetails { is_refresh: false });
+    s.h.ack();
+    let shown =
+        s.h.social_calls_since::<social::ClientSetLuckyDrawDetailsParams>(mark);
+    assert_eq!(shown.len(), 1);
+    assert_eq!(shown[0].ld_settings.as_ref().unwrap().max_participants, 0);
+    assert!(!shown[0].is_refresh);
+    let (service, mut heard) = EventReporter::channel();
+    // Past the pace of the first request: the tick of the connection takes the new time.
+    s.h.clock.advance(std::time::Duration::from_secs(1));
+    s.h.input(InstanceInput::Event(EventInput::Connect(service)));
+    s.h.instance
+        .event_rpc(viewer, EventRpc::LuckyDetails { is_refresh: true });
+    s.h.ack();
+    let mut asked = Vec::new();
+    while let Ok(report) = heard.try_recv() {
+        if let EventReport::LuckyDetails { by, is_refresh } = report {
+            asked.push((by, is_refresh));
+        }
+    }
+    assert_eq!(asked, [(character, true)]);
+    let details = ro_game::world::event::lucky_draw::details::LuckyDetails::write(None, true);
+    assert!(details.ld_settings.is_some());
+    s.h.input(InstanceInput::Event(EventInput::Lucky(
+        LuckyInput::Details {
+            character,
+            details: None,
+            is_refresh: true,
+        },
+    )));
+    s.h.ack();
+    let shown =
+        s.h.social_calls_since::<social::ClientSetLuckyDrawDetailsParams>(mark);
+    assert_eq!(shown.len(), 2);
+    assert!(shown[1].is_refresh);
+}
+
+/// The GameRAP self page asks for the wheels of the spin board (`Server_GetSpinboardGroups`): the answer comes from
+/// the content at once, as `Client_GetSpinboardGroups` with one entry per offered wheel; a second request within
+/// the pace is not answered.
+// covers: rpc:SocialSystemComponent_C.Server_GetSpinboardGroups rpc:SocialSystemComponent_C.Client_GetSpinboardGroups
+#[tokio::test]
+async fn the_spin_board_groups_are_asked_for_and_answered() {
+    use ro_protocol::rpcs::social_system_component_c as social;
+    let mut s = scene(
+        Script::default(),
+        false,
+        festival(None, RunMemory::default()),
+    )
+    .await;
+    s.h.authorize_enter_game();
+    let viewer = s.h.viewer;
+    let mark = s.h.client.delivered.len();
+    s.h.instance.event_rpc(viewer, EventRpc::SpinGroups);
+    s.h.ack();
+    s.h.instance.event_rpc(viewer, EventRpc::SpinGroups);
+    s.h.ack();
+    let shown =
+        s.h.social_calls_since::<social::ClientGetSpinboardGroupsParams>(mark);
+    assert_eq!(shown.len(), 1, "the second request is within the pace");
+    let offered = s.h.instance.content().spin_board.offered().count();
+    assert_eq!(shown[0].group_details.as_ref().map_or(0, Vec::len), offered);
 }
 
 // covers: rpc:MMOPlayerState_C.EventJoinButtonCallback rpc:ModularPlayerCharacter_C.PvpWaitingUI
@@ -927,7 +1280,6 @@ impl Scene {
 // covers: rpc:MMOPlayerController_C.Client_StartSurrenderVote
 // covers: rpc:MMOPlayerController_C.Client_ChangeStateSurrenderVoteEnable
 // covers: rpc:MMOPlayerController_C.Client_SurrenderVoteComplete
-// covers: rpc:MMOPlayerController_C.Server_StartSurrenderVote rpc:MMOPlayerController_C.Server_ApplySurrenderVote
 #[tokio::test]
 async fn a_team_that_gives_up_loses() {
     let mut s = scene(Script::default(), true, war_with_surrender()).await;
@@ -966,8 +1318,8 @@ async fn a_war_without_surrender_takes_no_vote() {
     assert_eq!(s.results(), []);
 }
 
-/// The voices alone do not remove anybody: the player has to do nothing until the end of the vote.
-// covers: rpc:MMOPlayerState_C.Receive_Team_AFK_Vote
+/// The voices alone do not remove anybody: the player has to do nothing until the end of the vote. The request
+/// from the wire is `wire.rs`.
 #[tokio::test]
 async fn a_silent_player_is_voted_out_and_one_that_moves_is_not() {
     let rules = InactivityRules::default();
@@ -1099,6 +1451,8 @@ async fn a_player_whose_gifts_are_forbidden_is_not_paid() {
         let id = s.h.instance.player_id(opponent).unwrap();
         if is_punished {
             let row = PunishmentRow {
+                affect_ip: false,
+                affect_hardware: false,
                 id: 1,
                 owner: PunishmentOwner::Character(opponent),
                 kind: i16::from(u8::from(Kind::EarnEventGiftPunishment)),

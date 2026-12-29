@@ -18,6 +18,10 @@ pub struct AdminConfig {
     pub token: Option<String>,
     /// Source ranges allowed to reach a non-loopback-exposed API.
     pub allowed_cidrs: Vec<IpNet>,
+    /// A loopback peer needs no token (K397 (4)): only the explicit development setting
+    /// `admin.loopback_without_token`, refused in production. Without it every peer bears the token,
+    /// loopback ones too, and a configuration without a token does not start.
+    pub loopback_without_token: bool,
 }
 
 impl AdminConfig {
@@ -34,6 +38,7 @@ impl fmt::Debug for AdminConfig {
             .field("bind", &self.bind)
             .field("token", &self.effective_token().map(|_| "<redacted>"))
             .field("allowed_cidrs", &self.allowed_cidrs)
+            .field("loopback_without_token", &self.loopback_without_token)
             .finish()
     }
 }
@@ -67,6 +72,7 @@ impl MetricsConfig {
             bind: self.bind,
             token: Some(self.token),
             allowed_cidrs: Vec::new(),
+            loopback_without_token: false,
         })
     }
 }
@@ -135,11 +141,15 @@ pub fn accept_allowed(peer: IpAddr, cfg: &AdminConfig) -> bool {
             .any(|n| normalize_cidr(*n).contains(&peer))
 }
 
-/// Refuses unsafe exposure (R-SEC-2): a `/0` CIDR is never accepted, and a bind outside loopback
-/// (127.0.0.0/8, `::1`, and their IPv4-mapped forms) needs a non-blank token and at least one CIDR.
+/// Refuses unsafe exposure (R-SEC-2): a `/0` CIDR is never accepted, a configuration without a token
+/// needs the development setting [`AdminConfig::loopback_without_token`] (K397 (4)), and a bind outside
+/// loopback (127.0.0.0/8, `::1`, and their IPv4-mapped forms) needs a non-blank token and at least one CIDR.
 pub fn validate_exposure(cfg: &AdminConfig) -> Result<(), AdminError> {
     if covers_everything(&cfg.allowed_cidrs) {
         return Err(AdminError::UnsafeBind);
+    }
+    if cfg.effective_token().is_none() && !cfg.loopback_without_token {
+        return Err(AdminError::NoToken);
     }
     if normalize_ip(cfg.bind.ip()).is_loopback() {
         return Ok(());
@@ -148,6 +158,16 @@ pub fn validate_exposure(cfg: &AdminConfig) -> Result<(), AdminError> {
         return Err(AdminError::UnsafeBind);
     }
     Ok(())
+}
+
+/// The startup warning of a bind outside loopback (P9-608): the API speaks plain HTTP, so its bearer token
+/// travels in clear text. Production refuses such a bind at load; a development server is the operator's own,
+/// inside a VPN or a private network. `None` on loopback.
+pub fn plain_http_warning(cfg: &AdminConfig) -> Option<&'static str> {
+    (!normalize_ip(cfg.bind.ip()).is_loopback()).then_some(
+        "the admin API listens beyond loopback over plain HTTP: its token travels in clear text; use it only \
+         inside a VPN or a private network (production refuses this bind)",
+    )
 }
 
 /// Why a request was refused.
@@ -182,10 +202,11 @@ impl Denial {
 ///
 /// 1. Any `Origin` header: [`Denial::Forbidden`] (browser pages must not drive the API, also on
 ///    loopback; the check includes the WebSocket handshake).
-/// 2. Loopback peer: allowed without a token, but only if the request names a local host (DNS
-///    rebinding protection): exactly one `Host` header (HTTP/1.1) and/or the URI authority
-///    (HTTP/2), at least one of them present, each an IP literal or `localhost`, any port.
-///    Anything else is [`Denial::Forbidden`].
+/// 2. Loopback peer: the request must name a local host (DNS rebinding protection): exactly one
+///    `Host` header (HTTP/1.1) and/or the URI authority (HTTP/2), at least one of them present, each
+///    an IP literal or `localhost`, any port; anything else is [`Denial::Forbidden`]. Then it bears
+///    the token (constant time), or [`Denial::Unauthorized`], unless the development setting
+///    [`AdminConfig::loopback_without_token`] is on (K397 (4)).
 /// 3. Otherwise the peer must be inside an allowed CIDR **and** present the bearer token;
 ///    anything else is [`Denial::Unauthorized`]. Both checks always run, and the token is
 ///    compared in constant time.
@@ -200,10 +221,13 @@ pub fn check_request(
     }
     let peer = normalize_ip(peer);
     if peer.is_loopback() {
-        return if local_host(headers, uri_authority) {
+        if !local_host(headers, uri_authority) {
+            return Err(Denial::Forbidden);
+        }
+        return if cfg.loopback_without_token || has_token(headers, cfg) {
             Ok(())
         } else {
-            Err(Denial::Forbidden)
+            Err(Denial::Unauthorized)
         };
     }
     let in_cidr = cfg
@@ -283,11 +307,13 @@ mod tests {
     use super::*;
     use axum::http::HeaderValue;
 
+    /// A configuration; without a token it runs with the development setting, as before K397 (4).
     fn cfg(bind: &str, token: Option<&str>, cidrs: &[&str]) -> AdminConfig {
         AdminConfig {
             bind: bind.parse().unwrap(),
             token: token.map(str::to_owned),
             allowed_cidrs: cidrs.iter().map(|c| c.parse().unwrap()).collect(),
+            loopback_without_token: token.is_none_or(|t| t.trim().is_empty()),
         }
     }
 
@@ -549,16 +575,62 @@ mod tests {
         assert_eq!(check_request(ip("10.1.2.3"), &h, None, &c), Ok(()));
     }
 
+    /// K397 (4), P9-607: with a token set, a loopback peer bears it too, mapped forms included; only the
+    /// development setting lets it in without.
     #[test]
-    fn loopback_peers_need_no_token_including_mapped() {
-        let c = cfg("0.0.0.0:1", Some("t"), &["10.0.0.0/8"]);
+    fn loopback_peers_bear_the_token_unless_the_development_setting_is_on() {
+        let mut c = cfg("0.0.0.0:1", Some("t"), &["10.0.0.0/8"]);
+        let bare = headers(&[("host", "localhost")]);
+        let borne = headers(&[("host", "localhost"), ("authorization", "Bearer t")]);
+        let wrong = headers(&[("host", "localhost"), ("authorization", "Bearer x")]);
         for p in ["127.0.0.1", "127.5.5.5", "::1", "::ffff:127.0.0.1"] {
             assert_eq!(
-                check_request(ip(p), &headers(&[("host", "localhost")]), None, &c),
-                Ok(()),
+                check_request(ip(p), &bare, None, &c),
+                Err(Denial::Unauthorized),
                 "{p}"
             );
+            assert_eq!(
+                check_request(ip(p), &wrong, None, &c),
+                Err(Denial::Unauthorized),
+                "{p}"
+            );
+            assert_eq!(
+                check_request(ip(p), &borne, None, &c),
+                Ok(()),
+                "vacuum guard: {p}"
+            );
         }
+        c.loopback_without_token = true;
+        assert_eq!(check_request(ip("127.0.0.1"), &bare, None, &c), Ok(()));
+        // A foreign host stays refused, token or not.
+        let foreign = headers(&[("host", "evil.example"), ("authorization", "Bearer t")]);
+        assert_eq!(
+            check_request(ip("127.0.0.1"), &foreign, None, &c),
+            Err(Denial::Forbidden)
+        );
+    }
+
+    /// K397 (4): a configuration without a token starts only with the development setting.
+    #[test]
+    fn no_token_starts_only_with_the_development_setting() {
+        let mut c = cfg("127.0.0.1:1", None, &[]);
+        assert!(
+            validate_exposure(&c).is_ok(),
+            "vacuum guard: the setting is on"
+        );
+        c.loopback_without_token = false;
+        assert!(matches!(validate_exposure(&c), Err(AdminError::NoToken)));
+        assert!(validate_exposure(&cfg("127.0.0.1:1", Some("t"), &[])).is_ok());
+    }
+
+    /// P9-608: a bind beyond loopback is warned of at start; loopback is not.
+    #[test]
+    fn a_bind_beyond_loopback_is_warned_of() {
+        assert!(plain_http_warning(&cfg("0.0.0.0:1", Some("t"), &["10.0.0.0/8"])).is_some());
+        assert!(
+            plain_http_warning(&cfg("[::ffff:10.0.0.5]:1", Some("t"), &["10.0.0.0/8"])).is_some()
+        );
+        assert_eq!(plain_http_warning(&cfg("127.0.0.1:1", None, &[])), None);
     }
 
     #[test]

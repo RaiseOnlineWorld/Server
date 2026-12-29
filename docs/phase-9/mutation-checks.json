@@ -1,0 +1,238 @@
+[
+  {
+    "id": "P9-427-M1",
+    "row": "P9-427",
+    "guard": "Postgres purchase check: no more pieces than the listing has left (rows.rs `amount_left < price.amount`)",
+    "file": "crates/ro-db/src/repo/market/rows.rs",
+    "find": "self.unit_price != price.unit_price || self.amount_left < price.amount",
+    "replace": "self.unit_price != price.unit_price",
+    "sqlx_online": false,
+    "runs": [{ "crate": "ro-db", "test": "market_repo", "filter": "" }]
+  },
+  {
+    "id": "P9-427-M2",
+    "row": "P9-427",
+    "guard": "In-memory purchase check: no more pieces than the listing has left (memory/market.rs)",
+    "file": "crates/ro-db/src/repo/memory/market.rs",
+    "find": "row.unit_price != unit_price || row.amount_left < amount",
+    "replace": "row.unit_price != unit_price",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-db", "test": "market_repo", "filter": "in_memory" },
+      { "crate": "ro-game", "test": "anti_dupe", "filter": "market" },
+      { "crate": "ro-game", "test": "social", "filter": "market" }
+    ]
+  },
+  {
+    "id": "P9-427-M3",
+    "row": "P9-427",
+    "guard": "Postgres: the last piece deletes the listing only while it still holds exactly that many (rows.rs DELETE ... AND amount_left = $2)",
+    "file": "crates/ro-db/src/repo/market/rows.rs",
+    "find": "\"DELETE FROM game.market_listing WHERE market_listing_id = $1 AND amount_left = $2\",",
+    "replace": "\"DELETE FROM game.market_listing WHERE market_listing_id = $1 AND $2::integer IS NOT NULL\",",
+    "sqlx_online": true,
+    "runs": [{ "crate": "ro-db", "test": "market_repo", "filter": "" }]
+  },
+  {
+    "id": "P9-427-M4",
+    "row": "P9-427",
+    "guard": "Postgres: a part sale lowers the listing only while more than the part is left (rows.rs UPDATE ... AND amount_left > $2)",
+    "file": "crates/ro-db/src/repo/market/rows.rs",
+    "find": "WHERE market_listing_id = $1 AND amount_left > $2\",",
+    "replace": "WHERE market_listing_id = $1\",",
+    "sqlx_online": true,
+    "runs": [{ "crate": "ro-db", "test": "market_repo", "filter": "" }]
+  },
+  {
+    "id": "P9-427-M5",
+    "row": "P9-427",
+    "guard": "Settle on failure: a payment whose outcome is unknown makes the owner read its objects again (actor.rs `is_surprise`)",
+    "file": "crates/ro-game/src/social/actor.rs",
+    "find": "let is_known = !reason.is_surprise();",
+    "replace": "let is_known = true;",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-game", "test": "anti_dupe", "filter": "market" },
+      { "crate": "ro-game", "test": "social", "filter": "" }
+    ]
+  },
+  {
+    "id": "P9-427-M6",
+    "row": "P9-427",
+    "guard": "Box capacity at a purchase into the box (judge.rs `box_room >= 1`)",
+    "file": "crates/ro-game/src/social/market/judge.rs",
+    "find": "            .filter(|_| own.box_room(&self.content.items) >= 1)\n",
+    "replace": "",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-game", "test": "social", "filter": "" },
+      { "crate": "ro-game", "test": "trade", "filter": "" }
+    ]
+  },
+  {
+    "id": "P9-427-M7",
+    "row": "P9-427",
+    "guard": "Slot booking: listed goods and open orders book their box slots (shelf.rs `box_room`)",
+    "file": "crates/ro-game/src/social/market/shelf.rs",
+    "find": "        size.saturating_sub(booked)\n",
+    "replace": "        size.saturating_sub(booked.min(0))\n",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-game", "test": "social", "filter": "" },
+      { "crate": "ro-game", "test": "trade", "filter": "" },
+      { "crate": "ro-game", "test": "anti_dupe", "filter": "market" }
+    ]
+  },
+  {
+    "id": "P9-427-M8",
+    "row": "P9-427",
+    "guard": "A purchase holds both the buyer and the owner (mod.rs `keys`), not the buyer alone",
+    "file": "crates/ro-game/src/social/market/mod.rs",
+    "find": "                    vec![by.min(owner), by.max(owner)]\n",
+    "replace": "                    vec![by]\n",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-game", "test": "anti_dupe", "filter": "market" },
+      { "crate": "ro-game", "test": "social", "filter": "market" }
+    ]
+  },
+  {
+    "id": "P9-427-M9",
+    "row": "P9-427",
+    "guard": "Postgres listing writes the duration memory knows first (commit.rs `set_duration`)",
+    "file": "crates/ro-db/src/repo/market/commit.rs",
+    "find": "                pieces::set_duration(tx, stack, duration).await?;\n                pieces::send(tx, stack, pieces, serial, owner, escrow(slot)).await?;\n",
+    "replace": "                let _ = duration;\n                pieces::send(tx, stack, pieces, serial, owner, escrow(slot)).await?;\n",
+    "sqlx_online": false,
+    "runs": [{ "crate": "ro-db", "test": "market_repo", "filter": "duration" }]
+  },
+  {
+    "id": "P9-427-M10",
+    "row": "P9-427",
+    "guard": "In-memory listing writes the duration memory knows first (memory/market.rs `set_duration`)",
+    "file": "crates/ro-db/src/repo/memory/market.rs",
+    "find": "                    self.set_duration(stack, duration)?;\n                    send(&mut self.characters, stack, pieces, serial, owner, to)?;\n",
+    "replace": "                    let _ = duration;\n                    send(&mut self.characters, stack, pieces, serial, owner, to)?;\n",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-db", "test": "market_repo", "filter": "duration" },
+      { "crate": "ro-game", "test": "social", "filter": "a_used_item_does_not_come_back_as_new" }
+    ]
+  },
+  {
+    "id": "P9-427-M11",
+    "row": "P9-427",
+    "guard": "A stall purchase needs the stall list the client acknowledged (sale.rs `stall_list_seen`)",
+    "file": "crates/ro-game/src/instance/stall/sale.rs",
+    "find": "            .is_none_or(|session| session.stall_list_seen());\n",
+    "replace": "            .is_none_or(|_| true);\n",
+    "sqlx_online": false,
+    "runs": [{ "crate": "ro-game", "test": "trade", "filter": "" }]
+  },
+  {
+    "id": "P9-427-M12",
+    "row": "P9-427",
+    "guard": "A committed sale changes only the stall it was made at (sale.rs `sale_done`: `stall.id == sale.stall`)",
+    "file": "crates/ro-game/src/instance/stall/sale.rs",
+    "find": "            .filter(|stall| stall.id == sale.stall)\n        else {\n            // Closed meanwhile: the rest of the stack is free.\n",
+    "replace": "        else {\n            // Closed meanwhile: the rest of the stack is free.\n",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-game", "test": "trade", "filter": "" },
+      { "crate": "ro-game", "test": "anti_dupe", "filter": "stall" }
+    ]
+  },
+  {
+    "id": "P9-526-C1",
+    "row": "P9-526",
+    "guard": "Two panics over one character hold it back (world/hold.rs `HeldBack::panicked`)",
+    "file": "crates/ro-game/src/world/hold.rs",
+    "find": "        self.panics.remove(&character);\n        self.held.insert(character)\n    }\n",
+    "replace": "        self.panics.remove(&character);\n        false\n    }\n",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-game", "test": "world", "filter": "held_back" },
+      { "crate": "ro-game", "test": "save", "filter": "crash" }
+    ]
+  },
+  {
+    "id": "P9-526-C2",
+    "row": "P9-526",
+    "guard": "A character held back is refused at its entry (world/hold.rs `may_enter`)",
+    "file": "crates/ro-game/src/world/hold.rs",
+    "find": "        if self.held_back.held.contains(&character) {\n",
+    "replace": "        if false && self.held_back.held.contains(&character) {\n",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-game", "test": "world", "filter": "held_back" },
+      { "crate": "ro-game", "test": "save", "filter": "crash" }
+    ]
+  },
+  {
+    "id": "P9-526-C3",
+    "row": "P9-526",
+    "guard": "Exchanges are refused while the writer's last attempt failed (persist/writer.rs `is_degraded`)",
+    "file": "crates/ro-game/src/persist/writer.rs",
+    "find": "        self.shared.outage.load(Ordering::Relaxed)\n",
+    "replace": "        self.shared.outage.load(Ordering::Relaxed) && false\n",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-game", "test": "save", "filter": "crash" },
+      { "crate": "ro-game", "test": "persist", "filter": "" }
+    ]
+  },
+  {
+    "id": "P9-526-C4",
+    "row": "P9-526",
+    "guard": "A fence never ends an outage (persist/writer/task.rs `kind != JobKind::Barrier`)",
+    "file": "crates/ro-game/src/persist/writer/task.rs",
+    "find": "                if kind != JobKind::Barrier {\n                    self.reachable();\n",
+    "replace": "                if kind == kind {\n                    self.reachable();\n",
+    "sqlx_online": false,
+    "runs": [{ "crate": "ro-game", "test": "persist", "filter": "outage" }]
+  },
+  {
+    "id": "P9-526-C5",
+    "row": "P9-526",
+    "guard": "A job without an answer ends at `save_limit_s` (G-P8-26, persist/writer.rs)",
+    "file": "crates/ro-game/src/persist/writer.rs",
+    "find": "        save_limit: Duration::from_secs(cfg.save_limit_s.get()),\n",
+    "replace": "        save_limit: Duration::from_secs(cfg.save_limit_s.get()).saturating_mul(1_000),\n",
+    "sqlx_online": false,
+    "runs": [{ "crate": "ro-game", "test": "persist", "filter": "outage" }]
+  },
+  {
+    "id": "P9-526-C6",
+    "row": "P9-526",
+    "guard": "A stored item the content does not know is kept aside (G-P4-16, item/mod.rs `from_stored`)",
+    "file": "crates/ro-game/src/item/mod.rs",
+    "find": "                    \"a stored item the content does not know is kept aside; its owner plays without it\"\n                );\n                continue;\n",
+    "replace": "                    \"a stored item the content does not know is kept aside; its owner plays without it\"\n                );\n                panic!(\"mutation P9-526-C6\");\n",
+    "sqlx_online": false,
+    "runs": [{ "crate": "ro-game", "test": "save", "filter": "an_unknown_stored_item" }]
+  },
+  {
+    "id": "P9-526-C7",
+    "row": "P9-526",
+    "guard": "Zone and channel changes are refused in an outage (G-P8-29, world/travel.rs `travel_refused`)",
+    "file": "crates/ro-game/src/world/travel.rs",
+    "find": "    pub(super) fn travel_refused(&self, character: CharacterId) -> bool {\n",
+    "replace": "    pub(super) fn travel_refused(&self, character: CharacterId) -> bool {\n        if self.travel_closed.is_some() {\n            return false;\n        }\n",
+    "sqlx_online": false,
+    "runs": [
+      { "crate": "ro-game", "test": "transfer", "filter": "outage" },
+      { "crate": "ro-game", "test": "gate", "filter": "outage" },
+      { "crate": "ro-game", "test": "channel_change", "filter": "outage" }
+    ]
+  },
+  {
+    "id": "P9-526-C8",
+    "row": "P9-526",
+    "guard": "`queue_capacity` bounds the writer's own queues (G-P8-27, persist/writer/task.rs `has_room`)",
+    "file": "crates/ro-game/src/persist/writer/task.rs",
+    "find": "        self.queues.len() < self.capacity\n",
+    "replace": "        self.queues.len() < usize::MAX\n",
+    "sqlx_online": false,
+    "runs": [{ "crate": "ro-game", "test": "persist", "filter": "queue_capacity" }]
+  }
+]

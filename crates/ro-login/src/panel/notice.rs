@@ -45,8 +45,6 @@ pub(super) enum Notice {
     BadEmail,
     /// The account has an e-mail address already.
     HasEmail,
-    /// Another account has the address (K309 (2)).
-    EmailTaken,
     /// Too many confirmation mails for the account.
     EmailMailsWait,
     /// The confirmation mail is on its way.
@@ -162,10 +160,6 @@ impl Notice {
             Self::HasEmail => fixed(
                 "This account has an e-mail address already. It cannot be changed here.",
                 "Bu hesabın zaten bir e-posta adresi var. Burada değiştirilemez.",
-            ),
-            Self::EmailTaken => fixed(
-                "This e-mail address belongs to another account. An address belongs to one account only: give another one.",
-                "Bu e-posta adresi başka bir hesaba ait. Bir adres yalnızca bir hesaba ait olabilir: başka bir adres ver.",
             ),
             Self::EmailMailsWait => fixed(
                 "Too many confirmation mails for this account. Try again in an hour.",

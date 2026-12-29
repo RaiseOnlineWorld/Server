@@ -25,8 +25,8 @@ pub(super) fn decode_item(payload: &Bits) -> Result<HelperRpc, DecodeError> {
     Ok(HelperRpc::UseItem(slot.unwrap_or(0)))
 }
 
-/// A call on the component; `None` for one the server does not serve (`TownForce`, sent once
-/// in all recordings and without effect, G-P4-197).
+/// A call on the component; `None` for one the server does not serve. `TownForce` (K385 section F) is
+/// served as the town return.
 fn decode_component(name: &str, payload: &Bits) -> Result<Option<HelperRpc>, DecodeError> {
     Ok(Some(match name {
         component::StartHelperServerParams::NAME => {
@@ -36,9 +36,15 @@ fn decode_component(name: &str, payload: &Bits) -> Result<Option<HelperRpc>, Dec
             params::<component::ServerGetStatusParams>(payload)?;
             HelperRpc::Status
         }
+        component::TownForceParams::NAME => {
+            params::<component::TownForceParams>(payload)?;
+            HelperRpc::TownForce
+        }
         component::SetParytTargetServerParams::NAME => {
-            params::<component::SetParytTargetServerParams>(payload)?;
-            HelperRpc::PartyTarget
+            let target = params::<component::SetParytTargetServerParams>(payload)?.rowtaget;
+            HelperRpc::PartyTarget {
+                net_guid: target.map_or(0, |object| object.net_guid),
+            }
         }
         _ => return Ok(None),
     }))

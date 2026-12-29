@@ -47,7 +47,7 @@ Not stored: `PetName`, `NameShow`, `Star`, the pictures (the window's) and `Stat
 
 | # | Question | Who |
 |---|---|---|
-| 2 | 26 pet items (`Kind` 221) have no row here. 20 of them share their summon skill with an item that has one and take its NPC (guessed); for the 6 others (508149410 to 508149460, "Otto") no actor comes out. Which NPC are they? | user, RE peer |
+| 2 | 26 pet items (`Kind` 221) have no row here. 20 of them share their summon skill with an item that has one and take its NPC (guessed); for the 6 others (508149410 to 508149460, "Otto") no actor comes out. Which NPC are they? Researched for K407 (1) (2026-12-29): no source names one. `DT_PetInfoDB` has no row for them in builds 2026-12-04, 2026-12-17 and 2026-12-23 nor in the prototype's copies; each has its own summon skill (MAGIC_TYPE18 skillID 491032 to 491036 and 491136), which no other table names; the client's asset list (prototype `assets_catalog.csv`, build 2026-12-04) holds neither their item icons (50814941 to 50814946) nor their skill icons, while those of the real Otto (50817900, skill 491031) are there. The client spawns its pet by the `DT_PetInfoDB` row of the item (`re-mount-pet.md` section 22), so these six could not bring out a pet before the server spawned pets either. No guess is made (K407 (1)); test `loot::pet::an_item_without_a_row_takes_the_pet_of_its_skill`. Left: what the client does on a missing row (W1-RE1) | RE peer |
 | 3 | What `Status` says of a pet (true for the 12 NFT items). | RE peer (the reader in `Mount_Pets`) |
 
 ## 6. Verification

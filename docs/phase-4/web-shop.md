@@ -94,7 +94,7 @@ The shop shares the login's listener, so what a browser does there must never co
 
 At a stop of the server the open connections finish their request within 3 s and are then closed; none answers after that.
 
-A page token ends with its session: World's refusal removes it, and a new session of the account replaces it. A character that is only away for a moment (a zone change) keeps its page: the call answers "Your character is not in the game right now".
+A page token ends with its session: World's refusal removes it, and a new session of the account replaces it. The session and its token answer only at the address of the login (K407 (3); a GM's at every door, K309 (6)): a request from another address is refused, and that refusal keeps the token for the page at home; a new login from the new address makes a new session. A character that is only away for a moment (a zone change) keeps its page: the call answers "Your character is not in the game right now".
 
 ## 8. Database connections
 

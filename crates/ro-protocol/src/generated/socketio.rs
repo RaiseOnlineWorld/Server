@@ -629,6 +629,46 @@ impl ClanDescribed {
         }
     }
 }
+/// The `clan` object of `message` (s2c, service `clan`): The clan boss of the own clan.
+/// catalog: socketio_event `clan_dungeon_reply`, key `clan`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanDungeonReplyClan {
+    /// `guild_status`: The room of the clan boss, one of the values of guild_boss_state.guild_status: below 0 it is being opened (the window shows "Please wait"), 0 there is none ("START (Grade n)" for the leader, "CLOSED (Grade n)" for the others), above 0 members may enter ("Join").
+    pub guild_status: i32,
+    /// `guild_boss`: Whether the clan has an entry to the clan boss: 0 none, and the leader's window then asks the store for the price of one (`store` `type` `guild_boss`, `only_price` 1). The server always writes the fact socketio.clan.dungeon.guild_boss (1: every clan has its free entry of the day; no source, guessed, P9-502, docs/phase-8/guessed-values.md). Status: guessed.
+    pub guild_boss: i64,
+}
+/// `message` (s2c, service `clan`). Reply to get-clan with `self` `dungeon` (get_clan, the dungeon window's form): the clan boss of the own clan, inside `clan`.
+/// Source: client Blueprint bytecode of UserInterface/Dungeon/Dungeon: the window reads clan.guild_status and clan.guild_boss of the get-clan answer (docs/phase-7/re-dungeons.md, The clan boss). P9-342, P9-502 (K383). (verified).
+/// catalog: socketio_event `clan_dungeon_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanDungeonReply {
+    /// `event`: The request this message answers. Always `get-clan`.
+    pub event: String,
+    /// `self`: Echo of the `self` key of the request: the dungeon window. Always `dungeon`.
+    #[serde(rename = "self")]
+    pub window: String,
+    /// `clan`: The clan boss of the own clan.
+    pub clan: ClanDungeonReplyClan,
+}
+impl ClanDungeonReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(clan: ClanDungeonReplyClan) -> Self {
+        Self {
+            event: "get-clan".to_owned(),
+            window: "dungeon".to_owned(),
+            clan,
+        }
+    }
+}
 /// `message` (s2c, service `clan`). A player is invited to a clan.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `clan_invitation`
@@ -728,6 +768,40 @@ impl ClanLogsReply {
         Self {
             event: "clan-logs".to_owned(),
             results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to clan-name-change with `action` `price`: what a new name costs. The shape is a guess (K384 (5)): the keys of the clan window's other price answer (the clan boss store's `price` and `currency`, docs/phase-7/re-dungeons.md), with the request's `self` echoed.
+/// Source: no recording and no RE read of the answer: built by best guess, K384 (5); docs/phase-8/guessed-values.md (Clan name and nation change) (guessed).
+/// catalog: socketio_event `clan_name_change_price`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanNameChangePrice {
+    /// `event`: The request this message answers. Always `clan-name-change`.
+    pub event: String,
+    /// `self`: Echo of the `self` key of the request. Always `clanname`.
+    #[serde(rename = "self")]
+    pub window: String,
+    /// `price`: How many of `currency` a new name costs: the fact socketio.clan.name_change.price (2,750 Rise Cash, official forum guide). Status: guessed.
+    pub price: i64,
+    /// `currency`: What pays: `cash`, the clan's donated Rise Cash (the price is official, the text of the key is guessed). Always `cash`. Status: guessed.
+    pub currency: String,
+}
+impl ClanNameChangePrice {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(price: i64) -> Self {
+        Self {
+            event: "clan-name-change".to_owned(),
+            window: "clanname".to_owned(),
+            price,
+            currency: "cash".to_owned(),
         }
     }
 }
@@ -1070,6 +1144,39 @@ impl GlobalServerReply {
         }
     }
 }
+/// `message` (s2c, service `clan`). The room of the clan boss changed: pushed to the clan's members, and so the answer to guild-boss and guild-boss-control. The state is at the top level, not in `clan`.
+/// Source: client Blueprint bytecode of UserInterface/Dungeon/Dungeon: the window reads guild_status at the top level of the `guild-boss` push (docs/phase-7/re-dungeons.md, The clan boss, which corrects 7-26). P9-342 (K383). (verified).
+/// catalog: socketio_event `guild_boss_state`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct GuildBossState {
+    /// `event`: The part of the clan state this message is about: the clan boss. Always `guild-boss`.
+    pub event: String,
+    /// `guild_status`: The room of the clan boss. The window reads only the sign (below 0, 0, above 0); the numbers the official server writes were never recorded, so -1 and 1 are ours. Status: guessed.
+    pub guild_status: i32,
+}
+impl GuildBossState {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// `guild_status` = -1: The room is being opened: the window shows "Please wait" (any value below 0; -1 is ours).
+    pub const GUILD_STATUS_STARTING: i32 = -1;
+    /// `guild_status` = 0: There is no room: "START (Grade n)" for the leader, "CLOSED (Grade n)" for the others.
+    pub const GUILD_STATUS_CLOSED: i32 = 0;
+    /// `guild_status` = 1: Members may enter: "Join" (any value above 0; 1 is ours).
+    pub const GUILD_STATUS_OPEN: i32 = 1;
+    /// A reply with the fixed keys set.
+    pub fn new(guild_status: i32) -> Self {
+        Self {
+            event: "guild-boss".to_owned(),
+            guild_status,
+        }
+    }
+}
 /// The `character` object of `message` (s2c, service `clan`): The acting character, its 12 captured keys in the captured order (G-P6-07).
 /// catalog: socketio_event `handshake_login`, key `character`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
@@ -1257,6 +1364,104 @@ impl KickedFromClan {
         }
     }
 }
+/// `king-message` (s2c, service `clan`). P9-495: The kings or the open election in the kingdom window; `action` and `self` repeat the request and choose the page that takes it.
+/// Source: client window code of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code); no official socket shows it; ro-social clan/king.rs (guessed).
+/// catalog: socketio_event `king_current`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct KingCurrent {
+    /// `action`: The action of the request.
+    pub action: String,
+    /// `self`: The `self` of the request when it is one of the client's, else empty.
+    #[serde(rename = "self")]
+    pub marker: String,
+    /// `current`: `current`: the kings by nation (lunaskar, protean, old_lunaskar, old_protean, each an object with name; absent without a king) and lunaskar_note, protean_note; `next`: the open election (status, created_at, join_at, vote_at, end_at, selected_at, vote {level, bp, lbp, premium, premium_text}); absent without one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current: Option<::serde_json::Value>,
+}
+impl KingCurrent {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "king-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(action: String, marker: String, current: Option<::serde_json::Value>) -> Self {
+        Self {
+            action,
+            marker,
+            current,
+        }
+    }
+}
+/// `king-message` (s2c, service `clan`). P9-495: A line the window shows as a popup, with the action and `self` of the request. Our own texts (guessed).
+/// Source: client window code of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code); no official socket shows it; ro-social clan/king.rs (guessed).
+/// catalog: socketio_event `king_line`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct KingLine {
+    /// `action`: The action of the request.
+    pub action: String,
+    /// `self`: The `self` of the request when it is one of the client's, else empty.
+    #[serde(rename = "self")]
+    pub marker: String,
+    /// `type`: Title of the text: `success` or `error`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `message`: The text the client shows.
+    pub message: String,
+}
+impl KingLine {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "king-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(action: String, marker: String, kind: String, message: String) -> Self {
+        Self {
+            action,
+            marker,
+            kind,
+            message,
+        }
+    }
+}
+/// `king-message` (s2c, service `clan`). P9-495: A list of the kingdom window; `action` and `self` repeat the request and choose the page that takes it.
+/// Source: client window code of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code); no official socket shows it; ro-social clan/king.rs (guessed).
+/// catalog: socketio_event `king_list`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct KingList {
+    /// `action`: The action of the request.
+    pub action: String,
+    /// `self`: The `self` of the request when it is one of the client's, else empty.
+    #[serde(rename = "self")]
+    pub marker: String,
+    /// `results`: `applicant`: the candidates (id, name, level, class, clan_name, note, vote_percent, is_online); `kingdoms`: the past kings (end_at and an object protean or lunaskar with name); `titles`: the titles (id, title, slug, description, text, characters: the holder as a candidate row with title_id); `logs` and `buffs`: empty.
+    pub results: Vec<::serde_json::Value>,
+}
+impl KingList {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "king-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(action: String, marker: String, results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            action,
+            marker,
+            results,
+        }
+    }
+}
 /// `message` (s2c, service `clan`). The player is in no clan any more.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
 /// catalog: socketio_event `left_clan`
@@ -1288,6 +1493,229 @@ impl LeftClan {
             message,
             sub_type: "information".to_owned(),
             clan,
+        }
+    }
+}
+/// `lucky-message` (s2c, service `clan`). P9-495: One draw: the answer to `detail`.
+/// Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (observed).
+/// catalog: socketio_event `lucky_detail`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct LuckyDetail {
+    /// `action`: What the message answers. Always `detail`.
+    pub action: String,
+    /// `event`: Always `lucky`. Always `lucky`.
+    pub event: String,
+    /// `results`: The draw, one draw: id (the running draw), lucky_id (the kind), title, requirements (type GOLD or ITEM, item_id, quantity), rewards (each a list `reward` of ITEM_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text), current_joiner, min_joiner, max_joiner, max_unique_user (tickets a player, guessed), expiration (Unix seconds), remaining_time (seconds, not below 0), status (`active`), is_complete (0).
+    pub results: ::serde_json::Value,
+    /// `total_ticket`: Every ticket the draw has sold.
+    pub total_ticket: i64,
+}
+impl LuckyDetail {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "lucky-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: ::serde_json::Value, total_ticket: i64) -> Self {
+        Self {
+            action: "detail".to_owned(),
+            event: "lucky".to_owned(),
+            results,
+            total_ticket,
+        }
+    }
+}
+/// `lucky-message` (s2c, service `clan`). P9-495: The draws the player is in: the answer to `joined`. Only the empty list was recorded; that a full one holds draws is guessed.
+/// Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (guessed).
+/// catalog: socketio_event `lucky_joined_list`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct LuckyJoinedList {
+    /// `action`: What the message answers. Always `joined`.
+    pub action: String,
+    /// `event`: Always `lucky`. Always `lucky`.
+    pub event: String,
+    /// `results`: One object per draw the player holds a ticket of, one draw: id (the running draw), lucky_id (the kind), title, requirements (type GOLD or ITEM, item_id, quantity), rewards (each a list `reward` of ITEM_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text), current_joiner, min_joiner, max_joiner, max_unique_user (tickets a player, guessed), expiration (Unix seconds), remaining_time (seconds, not below 0), status (`active`), is_complete (0).
+    pub results: Vec<::serde_json::Value>,
+}
+impl LuckyJoinedList {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "lucky-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            action: "joined".to_owned(),
+            event: "lucky".to_owned(),
+            results,
+        }
+    }
+}
+/// `lucky-message` (s2c, service `clan`). P9-495: Sent to every verified clan socket when a ticket was sold, at most once a second per draw.
+/// Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (observed).
+/// catalog: socketio_event `lucky_joined_news`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct LuckyJoinedNews {
+    /// `action`: What the message is about. Always `lucky_joined`.
+    pub action: String,
+    /// `event`: Always `lucky`. Always `lucky`.
+    pub event: String,
+    /// `max_joiner`: The most players of the draw.
+    pub max_joiner: i64,
+    /// `active_lucky_id`: The running draw.
+    pub active_lucky_id: i64,
+    /// `current_joiner`: The players in it.
+    pub current_joiner: i64,
+    /// `results`: At most 50 players, most tickets first: name, character_id, total (the tickets).
+    pub results: Vec<::serde_json::Value>,
+}
+impl LuckyJoinedNews {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "lucky-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(
+        max_joiner: i64,
+        active_lucky_id: i64,
+        current_joiner: i64,
+        results: Vec<::serde_json::Value>,
+    ) -> Self {
+        Self {
+            action: "lucky_joined".to_owned(),
+            event: "lucky".to_owned(),
+            max_joiner,
+            active_lucky_id,
+            current_joiner,
+            results,
+        }
+    }
+}
+/// `lucky-message` (s2c, service `clan`). P9-495: A line the window shows as a popup, whatever the action: a refused `join`. Our own texts (guessed).
+/// Source: client window code WBP_LuckyDraw_Wnd_RollResult (docs/phase-7/re-events.md 7-39, docs/phase-9/re-c3-p9-131-luckydraw-join-winners.md); no record shows the answer (guessed).
+/// catalog: socketio_event `lucky_line`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct LuckyLine {
+    /// `type`: Title of the text: `success` or `error`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `message`: The text the client shows.
+    pub message: String,
+}
+impl LuckyLine {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "lucky-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(kind: String, message: String) -> Self {
+        Self { kind, message }
+    }
+}
+/// `lucky-message` (s2c, service `clan`). P9-495: The running draws: the answer to `list`.
+/// Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (observed).
+/// catalog: socketio_event `lucky_list`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct LuckyList {
+    /// `action`: What the message answers. Always `list`.
+    pub action: String,
+    /// `event`: Always `lucky`. Always `lucky`.
+    pub event: String,
+    /// `results`: One object per draw, one draw: id (the running draw), lucky_id (the kind), title, requirements (type GOLD or ITEM, item_id, quantity), rewards (each a list `reward` of ITEM_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text), current_joiner, min_joiner, max_joiner, max_unique_user (tickets a player, guessed), expiration (Unix seconds), remaining_time (seconds, not below 0), status (`active`), is_complete (0).
+    pub results: Vec<::serde_json::Value>,
+}
+impl LuckyList {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "lucky-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            action: "list".to_owned(),
+            event: "lucky".to_owned(),
+            results,
+        }
+    }
+}
+/// `lucky-message` (s2c, service `clan`). P9-495: The players of a draw: the answer to `participants`.
+/// Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (observed).
+/// catalog: socketio_event `lucky_participants`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct LuckyParticipants {
+    /// `action`: What the message answers. Always `participants`.
+    pub action: String,
+    /// `event`: Always `lucky`. Always `lucky`.
+    pub event: String,
+    /// `results`: At most 50 players, most tickets first: name, character_id, total (the tickets). No account data.
+    pub results: Vec<::serde_json::Value>,
+}
+impl LuckyParticipants {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "lucky-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            action: "participants".to_owned(),
+            event: "lucky".to_owned(),
+            results,
+        }
+    }
+}
+/// `lucky-message` (s2c, service `clan`). P9-495: The winners of a finished draw: the answer to `winners`, prize 1 first.
+/// Source: client window code WBP_LuckyDraw_Wnd_RollResult (docs/phase-7/re-events.md 7-39, docs/phase-9/re-c3-p9-131-luckydraw-join-winners.md); no record shows the answer (guessed).
+/// catalog: socketio_event `lucky_winners`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct LuckyWinners {
+    /// `action`: What the message answers. Always `winners`.
+    pub action: String,
+    /// `event`: Always `lucky`. Always `lucky`.
+    pub event: String,
+    /// `winnersData`: One object per winner: name, deposit (the tickets it had), rewards (the lines of what it won: ITEM_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text).
+    #[serde(rename = "winnersData")]
+    pub winners_data: Vec<::serde_json::Value>,
+}
+impl LuckyWinners {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "lucky-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(winners_data: Vec<::serde_json::Value>) -> Self {
+        Self {
+            action: "winners".to_owned(),
+            event: "lucky".to_owned(),
+            winners_data,
         }
     }
 }
@@ -1327,6 +1755,36 @@ impl MembersReply {
             event: "get-members".to_owned(),
             request_params: "{}".to_owned(),
             self_marker: "".to_owned(),
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to nation-change with `action` `price`: what the change costs in the clan's donated Rise Cash and how much the clan holds. The shape is a guess (K384 (5), K384.2: "the current Rise Cash cost + the clan's current donation balance").
+/// Source: no recording and no RE read of the answer: built by best guess from docs/phase-9/re-k384-2-clan-nation-name-change.md (K384.2); docs/phase-8/guessed-values.md (Clan name and nation change) (guessed).
+/// catalog: socketio_event `nation_change_price`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct NationChangePrice {
+    /// `event`: The request this message answers. Always `nation-change`.
+    pub event: String,
+    /// `price`: The Rise Cash the clan must hold as donation for the change: the fact socketio.clan.nation_change.price (no official number is published, guessed). Status: guessed.
+    pub price: i64,
+    /// `balance`: The Rise Cash the clan holds now (its donated balance). Status: guessed.
+    pub balance: i64,
+}
+impl NationChangePrice {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(price: i64, balance: i64) -> Self {
+        Self {
+            event: "nation-change".to_owned(),
+            price,
+            balance,
         }
     }
 }
@@ -1512,13 +1970,13 @@ impl RoleChanged {
     }
 }
 /// `message` (s2c, service `clan`). Reply to get-server: the name of the shard.
-/// Source: prototype docs/auxiliary-sockets.md 6.2 (captured); Node social-model.js:281-283; the spike answered it and the client accepted it (observed).
+/// Source: prototype docs/auxiliary-sockets.md 6.2 (captured); Node social-model.js:281-283; the spike answered it and the client accepted it Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). (observed).
 /// catalog: socketio_event `server_info`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ServerInfo {
     /// `event`: Which part of the clan state the message is about. Always `server`.
     pub event: String,
-    /// `server`: Name of the shard. The value is ours (K22), see docs/phase-1/guessed-values.md. Status: guessed.
+    /// `server`: Name of the shard: the `shard_name` of the server's own row of game.game_server (K116), which the operator sets. The development seed's name is ours (K22, K91 (8)), see docs/phase-1/guessed-values.md. Status: guessed.
     pub server: String,
 }
 impl ServerInfo {
@@ -1538,30 +1996,30 @@ impl ServerInfo {
         }
     }
 }
-/// `shout-iteminfo` (s2c, service `clan`). Tells every player that somebody got a rare item.
-/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// `shout-iteminfo` (s2c, service `clan`). Tells every player that somebody got a notable item: who, which item, how (shout_type) and where. K384 (6): the server sends it for its rare-drop and high-upgrade announcements instead of the notice-message banner.
+/// Source: recorded clan sockets of the official client (shapes, 2026-12-22; 30 cards with values, RE K384.1 docs/phase-9/re-k384-1-chat-itemshare-clan-shout-iteminfo.md: names are personal and are not kept); the enum of shout_type: EShoutItemInfoType (docs/phase-4/RE-live-results.md A7). Owning phase 9 (K383: moved from phase 6, open at its close; P9-533); built K384 (6). (observed).
 /// catalog: socketio_event `shout_item`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ShoutItem {
-    /// `player_name`: Name of the player.
+    /// `player_name`: Name of the player who got the item.
     pub player_name: String,
-    /// `target_name`: What the item came from. Status: guessed.
+    /// `target_name`: The station where it happened: `BlackSmith` (an upgrade; seen with shout_type 4 and 5), `Exchange` (an item exchange) or `Crafting` (a craft; both seen with 2). A box's drop was never recorded: the server writes `Drop` (guessed, K384 (6)).
     pub target_name: String,
-    /// `item_num`: The item.
+    /// `item_num`: The number of the item (content.item item_id) as text: the result of the upgrade, exchange or craft.
     #[serde(rename = "item_num")]
     pub item_id: String,
-    /// `shout_type`: Why it is told; 2, 4 and 5 were seen. Status: guessed.
+    /// `shout_type`: How the item was got, a value of the client's EShoutItemInfoType as text: 1 to 3 a drop (bad, good, perfect), 4 to 6 an upgrade (fail, success, draw), 7 to 9 a dismantle. Seen: 2 (Exchange, Crafting), 4 and 5 (BlackSmith). The server writes 5 for a high upgrade and 2 for a rare drop (the drop's own value never recorded, guessed).
     pub shout_type: String,
-    /// `base_zoneid`: The main zone it happened in.
+    /// `base_zoneid`: The zone it happened in, without the channel (7000 Dorion in every record), as text.
     #[serde(rename = "base_zoneid")]
     pub base_zone_id: String,
-    /// `zone_id`: The zone it happened in, with the channel.
+    /// `zone_id`: The wire zone number of the channel it happened in (zone + channel - 1: 7006 is Dorion 7), as text.
     pub zone_id: String,
-    /// `zone_name`: Display name of the zone.
+    /// `zone_name`: Display name of the channel, "<Zone> n" ("Dorion 7").
     pub zone_name: String,
-    /// `room_type`: The kind of room; 5 in every record. Status: guessed.
+    /// `room_type`: The kind of room of the card: 5 in all 30 recorded cards, written as recorded (its enum is not named by the client). Always `5`. Status: observed.
     pub room_type: String,
-    /// `proc_idx`: A number of the server that sent it. Status: guessed.
+    /// `proc_idx`: The announcement's process index: 1 in all 30 recorded cards, written as recorded. Always `1`. Status: observed.
     #[serde(rename = "proc_idx")]
     pub proc_index: String,
 }
@@ -1575,10 +2033,6 @@ impl ShoutItem {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
     /// A reply with the fixed keys set.
-    #[allow(
-        clippy::too_many_arguments,
-        reason = "one argument per key the client reads"
-    )]
     pub fn new(
         player_name: String,
         target_name: String,
@@ -1587,8 +2041,6 @@ impl ShoutItem {
         base_zone_id: String,
         zone_id: String,
         zone_name: String,
-        room_type: String,
-        proc_index: String,
     ) -> Self {
         Self {
             player_name,
@@ -1598,13 +2050,13 @@ impl ShoutItem {
             base_zone_id,
             zone_id,
             zone_name,
-            room_type,
-            proc_index,
+            room_type: "5".to_owned(),
+            proc_index: "1".to_owned(),
         }
     }
 }
 /// `shout-monsterinfo` (s2c, service `clan`). Tells every player that a special monster appeared or was killed.
-/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (observed).
 /// catalog: socketio_event `shout_monster`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ShoutMonster {
@@ -1670,6 +2122,151 @@ impl ShoutMonster {
             respawn_type,
             room_type,
             proc_index,
+        }
+    }
+}
+/// `spin-message` (s2c, service `clan`). P9-495: What the player can pay with: the answer to `balance`, and sent after a won spin.
+/// Source: client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (guessed).
+/// catalog: socketio_event `spin_balance`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct SpinBalance {
+    /// `action`: What the message answers. Always `balance`.
+    pub action: String,
+    /// `coin`: The player's gold, for the wheel 5.
+    pub coin: i64,
+    /// `free`: Keys of the wheel 1; always 0: its wheel is off.
+    pub free: i64,
+    /// `bronze`: Keys of the wheel 2; always 0: its wheel is off.
+    pub bronze: i64,
+    /// `gold`: Keys of the wheel 3, which the window reads under this name; always 0: its wheel is off.
+    pub gold: i64,
+    /// `platinum`: Keys of the wheel 4, which the window reads under this name; always 0: its wheel is off.
+    pub platinum: i64,
+}
+impl SpinBalance {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "spin-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(coin: i64, free: i64, bronze: i64, gold: i64, platinum: i64) -> Self {
+        Self {
+            action: "balance".to_owned(),
+            coin,
+            free,
+            bronze,
+            gold,
+            platinum,
+        }
+    }
+}
+/// `spin-message` (s2c, service `clan`). P9-495: The wheels: the answer to `games`.
+/// Source: client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (guessed).
+/// catalog: socketio_event `spin_games`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct SpinGames {
+    /// `action`: What the message answers. Always `games`.
+    pub action: String,
+    /// `games`: One object per wheel: id (its number; 5 is the wheel paid with coins), pool (its items: icon_id the item number, reward_qty, DURATION, EXP, RENTAL, FLAG, all text).
+    pub games: Vec<::serde_json::Value>,
+}
+impl SpinGames {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "spin-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(games: Vec<::serde_json::Value>) -> Self {
+        Self {
+            action: "games".to_owned(),
+            games,
+        }
+    }
+}
+/// `spin-message` (s2c, service `clan`). P9-495: The player's last results, newest first: the answer to `history`.
+/// Source: client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (guessed).
+/// catalog: socketio_event `spin_history`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct SpinHistory {
+    /// `action`: What the message answers. Always `history`.
+    pub action: String,
+    /// `results`: One object per result: item_id (text), reward_qty (a number), DURATION, EXP, RENTAL, FLAG (text).
+    pub results: Vec<::serde_json::Value>,
+}
+impl SpinHistory {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "spin-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            action: "history".to_owned(),
+            results,
+        }
+    }
+}
+/// `spin-message` (s2c, service `clan`). P9-495: A line the window shows as a popup: why there is no spin; nothing was taken. Our own texts (guessed).
+/// Source: client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (guessed).
+/// catalog: socketio_event `spin_line`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct SpinLine {
+    /// `type`: Title of the text: always `error`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `message`: The text the client shows.
+    pub message: String,
+}
+impl SpinLine {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "spin-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(kind: String, message: String) -> Self {
+        Self { kind, message }
+    }
+}
+/// `spin-message` (s2c, service `clan`). P9-495: The result of a spin, which is in the bag: the answer to `play`.
+/// Source: client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (guessed).
+/// catalog: socketio_event `spin_won`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct SpinWon {
+    /// `action`: What the message answers. Always `play`.
+    pub action: String,
+    /// `reward`: The item won: icon_id (the item number), reward_qty, DURATION, EXP, RENTAL, FLAG, all text.
+    pub reward: ::serde_json::Value,
+}
+impl SpinWon {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "spin-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(reward: ::serde_json::Value) -> Self {
+        Self {
+            action: "play".to_owned(),
+            reward,
         }
     }
 }
@@ -2053,7 +2650,7 @@ impl BuyMarketBlacklist {
     pub const BINDS_SESSION: bool = false;
 }
 /// `character-shortcuts` (c2s, service `clan`). Shortcuts of the character; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
-/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (guessed).
+/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (guessed).
 /// catalog: socketio_event `character_shortcuts`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CharacterShortcuts;
@@ -2200,20 +2797,49 @@ impl ClanLogs {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `clan-name-change` (c2s, service `clan`). The clan gets another name. Keys: name, or action (`price`) with self (`clanname`) for the price. What it costs is not known: not modeled yet, logged by name. With the name-change item the client sends the event clan-name-change-item {name}.
-/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows) (verified).
+/// `clan-name-change` (c2s, service `clan`). The clan gets another name: `{action: "price", self: "clanname"}` asks what it costs (answered with clan_name_change_price), `{name}` asks for the new name. It costs 2,750 Rise Cash from the clan's donations and no scroll (official forum guide, K391 (3), K392); the new name shows 15 to 20 minutes later (official; the server's delay is the setting social.clan_rename_delay_s, guessed), it is reserved at once. The leader and the ranks with the right to change the clan's look may ask (ClanRight::Look, guessed).
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes; the item: docs/phase-9/re-p9-041-052-053-060.md (P9-041). Owning phase 9 (K383: moved from phase 6, open at its close; P9-533); built by guess, K384 (5). (guessed).
 /// catalog: socketio_event `clan_name_change`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ClanNameChange;
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct ClanNameChange {
+    /// `action`: `price`: the window asks what a new name costs; absent with `name`. Status: verified.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    /// `self`: `clanname` with `action` `price`: the window that asks (the literal of the client's emit). Status: verified.
+    #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+    pub window: Option<String>,
+    /// `name`: The new name of the clan; the server checks it as a founding name (length, characters, free). Status: verified.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
 impl<'de> ::serde::Deserialize<'de> for ClanNameChange {
     fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
-    }
-}
-impl ::serde::Serialize for ClanNameChange {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            action: Option<String>,
+            #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+            window: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            name: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ClanNameChange`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            window: repr.window,
+            name: repr.name,
+        })
     }
 }
 impl ClanNameChange {
@@ -2223,6 +2849,45 @@ impl ClanNameChange {
     pub const DIRECTION: EventDirection = EventDirection::C2S;
     /// The Socket.IO event name on the wire.
     pub const EVENT: &str = "clan-name-change";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `clan-name-change-item` (c2s, service `clan`). The clan gets another name with the Clan Name Change Scroll (810410300), which the change uses up (K384 (5)); the same checks and the same delay before the name shows as clan-name-change (the delay for the scroll is guessed).
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the key the client writes; the item: docs/phase-9/re-p9-041-052-053-060.md (P9-041). K384 (5). (verified).
+/// catalog: socketio_event `clan_name_change_item`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct ClanNameChangeItem {
+    /// `name`: The new name of the clan.
+    pub name: String,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for ClanNameChangeItem {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            name: String,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ClanNameChangeItem`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self { name: repr.name })
+    }
+}
+impl ClanNameChangeItem {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "clan-name-change-item";
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
@@ -2528,14 +3193,17 @@ impl GetBuildingLevels {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `get-clan` (c2s, service `clan`). The client asks for one clan with its members.
-/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// `get-clan` (c2s, service `clan`). The client asks for one clan with its members (ClanOverview_C, `id` and `hash`), or the dungeon window asks for the clan boss of the own clan (Dungeon_C, `self` `dungeon` without `id`, answered with clan_dungeon_reply).
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads; the dungeon window's form: Dungeon_C.FuncDungeonEmit (docs/phase-7/re-dungeons.md, The clan boss; docs/phase-9/re-p9-342-clan-party-socket-requests.md, P9-342, K383) (verified).
 /// catalog: socketio_event `get_clan`
 #[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct GetClan {
-    /// `id`: Number of the clan.
-    #[serde(rename = "id")]
-    pub clan_id: crate::sio::StringOrNumber,
+    /// `id`: Number of the clan. Absent in the dungeon window's form.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub clan_id: Option<crate::sio::StringOrNumber>,
+    /// `self`: Which window asks: `dungeon` (the literal of the client's emit) for the clan boss of the own clan; absent when a clan is named.
+    #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+    pub window: Option<String>,
     /// `hash`: An MD5 text over the number with a constant of the client. Not judged: what it asks for is no secret. Secret: never logged, Debug prints it redacted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hash: Option<::serde_json::Value>,
@@ -2544,6 +3212,7 @@ impl ::std::fmt::Debug for GetClan {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.debug_struct("GetClan")
             .field("clan_id", &self.clan_id)
+            .field("window", &self.window)
             .field("hash", &"<redacted>")
             .finish()
     }
@@ -2554,8 +3223,10 @@ impl<'de> ::serde::Deserialize<'de> for GetClan {
     fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         #[derive(::serde::Deserialize)]
         struct Repr {
-            #[serde(rename = "id")]
-            clan_id: crate::sio::StringOrNumber,
+            #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+            clan_id: Option<crate::sio::StringOrNumber>,
+            #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+            window: Option<String>,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             hash: Option<::serde_json::Value>,
         }
@@ -2571,6 +3242,7 @@ impl<'de> ::serde::Deserialize<'de> for GetClan {
             .map_err(<D::Error as ::serde::de::Error>::custom)?;
         Ok(Self {
             clan_id: repr.clan_id,
+            window: repr.window,
             hash: repr.hash,
         })
     }
@@ -2646,6 +3318,9 @@ pub struct GetClans {
     /// `min_point`: Battle points of the clan's join rule.
     #[serde(rename = "min_point", default, skip_serializing_if = "Option::is_none")]
     pub minimum_points: Option<crate::sio::StringOrNumber>,
+    /// `order`: `rand` asks for the clans in a random order (the clan browser's own list, `ClanRequestList_C.ClanGetRequest`, docs/phase-9/re-p9-342-clan-party-socket-requests.md); absent from the other windows' requests.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order: Option<String>,
 }
 /// Reads a JSON object only: serde's derived form would also read a JSON array of the
 /// values in field order, which is not a form of the event (R-PROTO-7).
@@ -2663,6 +3338,8 @@ impl<'de> ::serde::Deserialize<'de> for GetClans {
             minimum_level: Option<crate::sio::StringOrNumber>,
             #[serde(rename = "min_point", default, skip_serializing_if = "Option::is_none")]
             minimum_points: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            order: Option<String>,
         }
         let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
             ::serde_json::Value::Object(map) => map,
@@ -2680,6 +3357,7 @@ impl<'de> ::serde::Deserialize<'de> for GetClans {
             minimum_grade: repr.minimum_grade,
             minimum_level: repr.minimum_level,
             minimum_points: repr.minimum_points,
+            order: repr.order,
         })
     }
 }
@@ -2793,7 +3471,7 @@ impl GetRequests {
     pub const BINDS_SESSION: bool = false;
 }
 /// `get-server` (c2s, service `clan`). The client asks for the name of the shard; the payload is an empty object.
-/// Source: docs/phase-0/socketio-spike.md (payload {} seen once from a real client); prototype docs/auxiliary-sockets.md 6.2 (observed).
+/// Source: docs/phase-0/socketio-spike.md (payload {} seen once from a real client); prototype docs/auxiliary-sockets.md 6.2 Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). (observed).
 /// catalog: socketio_event `get_server`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GetServer;
@@ -2868,19 +3546,34 @@ impl GetWarehouse {
     pub const BINDS_SESSION: bool = false;
 }
 /// `guild-boss` (c2s, service `clan`). The clan boss: `action` `open` (the leader) or `join`. The answer is the state of the room in a `message` with `event` `guild-boss` and `guild_status` (ro-social clan/boss.rs).
-/// Source: client Blueprint bytecode of UserInterface/Dungeon/Dungeon (docs/phase-7/re-dungeons.md, The clan boss) (guessed).
+/// Source: client Blueprint bytecode of UserInterface/Dungeon/Dungeon (docs/phase-7/re-dungeons.md, The clan boss); the request keys: Dungeon_C.FuncGuildOpenEmit and FuncJoin (docs/phase-9/re-p9-342-clan-party-socket-requests.md, P9-342) (guessed).
 /// catalog: socketio_event `guild_boss`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GuildBoss;
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct GuildBoss {
+    /// `action`: `open`: the leader opens the room of the clan boss (Dungeon_C.FuncGuildOpenEmit); `join`: a member enters the open room (Dungeon_C.FuncJoin). Any other value is refused as malformed. Status: verified.
+    pub action: String,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
 impl<'de> ::serde::Deserialize<'de> for GuildBoss {
     fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
-    }
-}
-impl ::serde::Serialize for GuildBoss {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `GuildBoss`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+        })
     }
 }
 impl GuildBoss {
@@ -2896,17 +3589,34 @@ impl GuildBoss {
 /// `guild-boss-control` (c2s, service `clan`). The START button of the clan boss window: `controltype` `START` opens the room as `guild-boss` `action` `open` does (the leader alone; guessed: what the official server does beside it is not known); any other control is refused. The answer is the `guild-boss` push of the room's state (ro-social clan/boss.rs).
 /// Source: client Blueprint bytecode of Dungeon_C, the emit with the key `controltype` and the literal `START` (docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U11) (guessed).
 /// catalog: socketio_event `guild_boss_control`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GuildBossControl;
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct GuildBossControl {
+    /// `controltype`: The button of the window: `START` (the literal of the client's emit) opens the room as `guild-boss` `action` `open` does. Any other value is refused as malformed. Status: verified.
+    #[serde(rename = "controltype")]
+    pub control_type: String,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
 impl<'de> ::serde::Deserialize<'de> for GuildBossControl {
     fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
-    }
-}
-impl ::serde::Serialize for GuildBossControl {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            #[serde(rename = "controltype")]
+            control_type: String,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `GuildBossControl`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            control_type: repr.control_type,
+        })
     }
 }
 impl GuildBossControl {
@@ -3099,17 +3809,68 @@ impl JoinClan {
 /// `kingdom` (c2s, service `clan`). The king, the election and the titles of the king: `action` and `self` choose the page, the answer is `king-message` (ro-social clan/king.rs). A candidate's `note` comes with `join` and `applicant_note` and is kept (K258 (1)). The treasury, the tax, the notices and the bonus events are refused.
 /// Source: client Blueprint bytecode of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code) (guessed).
 /// catalog: socketio_event `kingdom`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Kingdom;
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct Kingdom {
+    /// `action`: The page or the deed: `current`, `next`, `applicant`, `kingdoms`, `titles`, `logs`, `buffs`, `options`, `applicant_note`, `join`, `vote` or `manage`; another is refused.
+    pub action: String,
+    /// `self`: The window part that sends it (`activite`, `voting`, `allvoting`, `titles` and the rest); the answer repeats it when it is one of the client's, else an empty text. Read as JSON: only a known text is repeated.
+    #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+    pub marker: Option<::serde_json::Value>,
+    /// `member_id`: `join` and `vote`: the character named as candidate or voted for; text of digits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub member_id: Option<crate::sio::StringOrNumber>,
+    /// `note`: `join`: the leader's note for the candidate; `applicant_note`: the candidate's or the king's own note. Absent or null = empty; at most 1,020 bytes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    /// `do`: `manage`: `add_title` or `remove_title`; `buff_active`, `send_gold`, `notice` and `tax` are refused.
+    #[serde(rename = "do", default, skip_serializing_if = "Option::is_none")]
+    pub operation: Option<String>,
+    /// `id`: `manage`: the title (`EExternalTitleTag`); text of digits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<crate::sio::StringOrNumber>,
+    /// `nick`: `manage` with `add_title`: the name of the character that gets the title; at most 64 bytes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nick: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
 impl<'de> ::serde::Deserialize<'de> for Kingdom {
     fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
-    }
-}
-impl ::serde::Serialize for Kingdom {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+            marker: Option<::serde_json::Value>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            member_id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            note: Option<String>,
+            #[serde(rename = "do", default, skip_serializing_if = "Option::is_none")]
+            operation: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            nick: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `Kingdom`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            marker: repr.marker,
+            member_id: repr.member_id,
+            note: repr.note,
+            operation: repr.operation,
+            id: repr.id,
+            nick: repr.nick,
+        })
     }
 }
 impl Kingdom {
@@ -3125,17 +3886,50 @@ impl Kingdom {
 /// `lucky` (c2s, service `clan`). The lucky draw window: `action` asks for the list, one draw's details, its participants and the own tickets, or buys tickets (`join`); the answer is `lucky-message` (ro-social clan/lucky.rs, Phase 7 Task 30a).
 /// Source: client Blueprint bytecode of the lucky draw widgets (docs/phase-7/re-daily.md) (guessed).
 /// catalog: socketio_event `lucky`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Lucky;
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct Lucky {
+    /// `action`: `list`, `detail`, `participants`, `winners`, `joined` or `join`; another is refused.
+    pub action: String,
+    /// `status`: `list`: `active`, the running draws (no other value is served).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    /// `id`: `detail`, `participants`, `winners` and `join`: the running draw (the `id` of a draw); text of at most 19 digits, above 0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<crate::sio::StringOrNumber>,
+    /// `items`: `join`: the items the client lists for the price; never read, the price is the server's own (R-PROTO-7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub items: Option<::serde_json::Value>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
 impl<'de> ::serde::Deserialize<'de> for Lucky {
     fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
-    }
-}
-impl ::serde::Serialize for Lucky {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            status: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            items: Option<::serde_json::Value>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `Lucky`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            status: repr.status,
+            id: repr.id,
+            items: repr.items,
+        })
     }
 }
 impl Lucky {
@@ -3148,12 +3942,12 @@ impl Lucky {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `nation-change` (c2s, service `clan`). The client asks for the price of a change of the faction.
-/// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes (verified).
+/// `nation-change` (c2s, service `clan`). The Clan Faction Change window (ClanNation / Nation_ChangingWD): the whole clan moves to the other nation, paid with the clan's donated Rise Cash. `{action: "price"}` is answered with the cost and the clan's Rise Cash (nation_change_price). Any other action (`confirm` by the research's guess) asks the leader's change (K391 (2)): every member account with all of its characters goes through the character nation change, offline members included, without the scroll, all or nothing in one transaction. It is refused with a named reason when a character of a member account wears anything (cosmetics and gathering tools included), is in another clan, or has an accepted quest (the last guessed), and while the clan has an ally or a castle war runs (guessed). The member accounts cannot log in for 10 minutes (official) and the online members are disconnected. While the clan's Clan Premium runs, one change is free (PN 17.0.0, observed); later ones are paid. The skills unlocked in the old race have to be unlocked again; those of the other race unlocked earlier stay (official forum guide).
+/// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; the flow and its requirements: the official forum, read in docs/phase-9/re-k384-2-clan-nation-name-change.md (K384.2, on phase-4-item). Built by guess, K384 (5). (guessed).
 /// catalog: socketio_event `nation_change`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
 pub struct NationChange {
-    /// `action`: `price`.
+    /// `action`: `price`: the window asks what the change costs (the client's literal). Any other value asks for the change (the research guesses `confirm`).
     pub action: String,
 }
 /// Reads a JSON object only: serde's derived form would also read a JSON array of the
@@ -3348,17 +4142,44 @@ impl QuitClan {
 /// `spin` (c2s, service `clan`). The spin board window: `action` asks for the wheels, the balance and the history, or spins one wheel (`play`); the answer is `spin-message` (ro-social clan/spin, Phase 7 Task 28).
 /// Source: client Blueprint bytecode of the Spin widget (docs/phase-7/re-events.md, docs/phase-7/re-daily.md) (guessed).
 /// catalog: socketio_event `spin`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Spin;
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct Spin {
+    /// `action`: `games`, `balance`, `play` or `history`; another is refused.
+    pub action: String,
+    /// `id`: `play`: the wheel (1 to 5 in the window); text of digits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<crate::sio::StringOrNumber>,
+    /// `game_id`: `history`: the wheel; text of digits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub game_id: Option<crate::sio::StringOrNumber>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
 impl<'de> ::serde::Deserialize<'de> for Spin {
     fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
-    }
-}
-impl ::serde::Serialize for Spin {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            id: Option<crate::sio::StringOrNumber>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            game_id: Option<crate::sio::StringOrNumber>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `Spin`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            id: repr.id,
+            game_id: repr.game_id,
+        })
     }
 }
 impl Spin {
@@ -3854,9 +4675,8 @@ pub struct PazarItems {
     pub character_id: crate::sio::StringOrNumber,
     /// `session_key`: Session key of the login session of the client. Secret: never logged, Debug prints it redacted. The key is observed; its meaning follows from its name and Node's use of session keys, the prototype binds by character_id only. Status: guessed.
     pub session_key: String,
-    /// `hash`: not read by the server (an MD5 the client makes of a fixed text, the character id and the session key (client bytecode); the session key itself decides, so it adds nothing). Secret: never logged, Debug prints it redacted.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub hash: Option<::serde_json::Value>,
+    /// `hash`: The registration's check: the MD5 (32 hex digits) of the client salt, the character id as a decimal number and the session key, joined without a separator in that order. The server computes it again and binds nothing when it differs (R-PROTO-7, P9-592); the salt is a constant every client holds, so it proves a well-formed claim, not a secret. Secret: never logged, Debug prints it redacted. RE MMOPlayerController_C 'Socket Connected Auction_contller': hash = MMOUtility::GetMD5Sum(Text.Format("<salt>{1}{2}", {1} = character_id, {2} = MMOInstance.MySessionKey)) (docs/phase-9/re-p9-592-chat-socket-identity-token.md, peer 34e599ac0) Status: verified.
+    pub hash: String,
 }
 impl ::std::fmt::Debug for PazarItems {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -3875,8 +4695,7 @@ impl<'de> ::serde::Deserialize<'de> for PazarItems {
         struct Repr {
             character_id: crate::sio::StringOrNumber,
             session_key: String,
-            #[serde(default, skip_serializing_if = "Option::is_none")]
-            hash: Option<::serde_json::Value>,
+            hash: String,
         }
         let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
             ::serde_json::Value::Object(map) => map,
@@ -4082,12 +4901,12 @@ impl PmBlock {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `Client_LuckyDrawResult` (s2c, service `subevent`). Reply to the clean event: the session was removed.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:106-108 (guessed).
+/// `Client_LuckyDrawResult` (s2c, service `subevent`). Reply to the clean event, sent as its refusal: no draw session of the socket was removed.
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:106-108 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `lucky_draw_clean_reply`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct LuckyDrawCleanReply {
-    /// `cleaned`: Whether the session was removed.
+    /// `cleaned`: Whether the session was removed: always false, the request is refused.
     pub cleaned: bool,
 }
 impl LuckyDrawCleanReply {
@@ -4104,12 +4923,12 @@ impl LuckyDrawCleanReply {
         Self { cleaned }
     }
 }
-/// `Client_LuckyDrawRollingResult` (s2c, service `subevent`). Reply to the close event: the session ended.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:99-102 (guessed).
+/// `Client_LuckyDrawRollingResult` (s2c, service `subevent`). Reply to the close event, sent as its refusal: no draw session of the socket ended.
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:99-102 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `lucky_draw_close_reply`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct LuckyDrawCloseReply {
-    /// `ended`: Whether the draw session ended.
+    /// `ended`: Whether the draw session ended: always false, the request is refused.
     pub ended: bool,
 }
 impl LuckyDrawCloseReply {
@@ -4126,32 +4945,16 @@ impl LuckyDrawCloseReply {
         Self { ended }
     }
 }
-/// `Client_LuckyDrawInterplayResult` (s2c, service `subevent`). Reply to the open event: success and a session id, then every key of the request, which wins over them.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:94-98 (the request is spread last) (guessed).
-/// The server copies the content of `lucky_draw_open` into the reply (see `to_json`).
+/// `Client_LuckyDrawInterplayResult` (s2c, service `subevent`). Reply to the open event, sent as its refusal: no draw session was opened. The request is not echoed (P9-499).
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:94-98 (the request is spread last) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `lucky_draw_open_reply`
-#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct LuckyDrawOpenReply {
-    /// `success`: Whether the draw was opened.
+    /// `success`: Whether the draw was opened: always false, the request is refused.
     pub success: bool,
-    /// `sessionId`: Id of the draw session the server created.
+    /// `sessionId`: Id of the draw session the server created: empty, as none is created.
     #[serde(rename = "sessionId")]
     pub session_id: String,
-    /// The content of the request `lucky_draw_open`, copied into the reply by `to_json`.
-    #[serde(skip)]
-    pub echoed_request: ::serde_json::Map<String, ::serde_json::Value>,
-}
-impl ::std::fmt::Debug for LuckyDrawOpenReply {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("LuckyDrawOpenReply")
-            .field("success", &self.success)
-            .field("session_id", &self.session_id)
-            .field(
-                "echoed_request",
-                &self.echoed_request.keys().collect::<::std::vec::Vec<_>>(),
-            )
-            .finish()
-    }
 }
 impl LuckyDrawOpenReply {
     /// The service of the event.
@@ -4163,54 +4966,22 @@ impl LuckyDrawOpenReply {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
     /// A reply with the fixed keys set.
-    pub fn new(
-        success: bool,
-        session_id: String,
-        echoed_request: ::serde_json::Map<String, ::serde_json::Value>,
-    ) -> Self {
+    pub fn new(success: bool, session_id: String) -> Self {
         Self {
             success,
             session_id,
-            echoed_request,
         }
-    }
-    /// The reply as JSON: the own keys first, then every key of the request, which
-    /// replaces an own key of the same name.
-    pub fn to_json(&self) -> Result<::serde_json::Value, ::serde_json::Error> {
-        let mut value = ::serde_json::to_value(self)?;
-        if let ::serde_json::Value::Object(map) = &mut value {
-            for (key, echoed) in &self.echoed_request {
-                map.insert(key.clone(), echoed.clone());
-            }
-        }
-        Ok(value)
     }
 }
-/// `Client_LuckyDrawResult` (s2c, service `subevent`). Reply to the session event: success and the rewards (none in the stub), then every key of the request, which wins over them.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:103-105 (the request is spread last) (guessed).
-/// The server copies the content of `lucky_draw_session` into the reply (see `to_json`).
+/// `Client_LuckyDrawResult` (s2c, service `subevent`). Reply to the session event, sent as its refusal: no result and no reward. The request is not echoed (P9-499).
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:103-105 (the request is spread last) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `lucky_draw_session_reply`
-#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct LuckyDrawSessionReply {
-    /// `success`: Whether the session result is valid.
+    /// `success`: Whether the session result is valid: always false, the request is refused.
     pub success: bool,
-    /// `rewards`: The rewards of the draw.
+    /// `rewards`: The rewards of the draw: always empty, the request is refused.
     pub rewards: Vec<::serde_json::Value>,
-    /// The content of the request `lucky_draw_session`, copied into the reply by `to_json`.
-    #[serde(skip)]
-    pub echoed_request: ::serde_json::Map<String, ::serde_json::Value>,
-}
-impl ::std::fmt::Debug for LuckyDrawSessionReply {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.debug_struct("LuckyDrawSessionReply")
-            .field("success", &self.success)
-            .field("rewards", &self.rewards)
-            .field(
-                "echoed_request",
-                &self.echoed_request.keys().collect::<::std::vec::Vec<_>>(),
-            )
-            .finish()
-    }
 }
 impl LuckyDrawSessionReply {
     /// The service of the event.
@@ -4222,35 +4993,16 @@ impl LuckyDrawSessionReply {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
     /// A reply with the fixed keys set.
-    pub fn new(
-        success: bool,
-        rewards: Vec<::serde_json::Value>,
-        echoed_request: ::serde_json::Map<String, ::serde_json::Value>,
-    ) -> Self {
-        Self {
-            success,
-            rewards,
-            echoed_request,
-        }
-    }
-    /// The reply as JSON: the own keys first, then every key of the request, which
-    /// replaces an own key of the same name.
-    pub fn to_json(&self) -> Result<::serde_json::Value, ::serde_json::Error> {
-        let mut value = ::serde_json::to_value(self)?;
-        if let ::serde_json::Value::Object(map) = &mut value {
-            for (key, echoed) in &self.echoed_request {
-                map.insert(key.clone(), echoed.clone());
-            }
-        }
-        Ok(value)
+    pub fn new(success: bool, rewards: Vec<::serde_json::Value>) -> Self {
+        Self { success, rewards }
     }
 }
-/// `Client_SubEventAuthResult` (s2c, service `subevent`). Sent on connect and as the answer to the auth event: whether the client is accepted.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) (guessed).
+/// `Client_SubEventAuthResult` (s2c, service `subevent`). The answer to the auth event: whether the session key names a live session that selected a character. Nothing is sent on connect (P9-499).
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `sub_event_auth_result`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct SubEventAuthResult {
-    /// `success`: Whether the authentication succeeded.
+    /// `success`: Whether the authentication succeeded: true for a live session, false for every other key.
     pub success: bool,
 }
 impl SubEventAuthResult {
@@ -4267,8 +5019,8 @@ impl SubEventAuthResult {
         Self { success }
     }
 }
-/// `Client_SubEventList` (s2c, service `subevent`). Sent on connect and as the answer to the auth event: the running sub events. The stub has none.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) (guessed).
+/// `Client_SubEventList` (s2c, service `subevent`). Sent after a successful auth event only: the running sub events. The server runs none (no window of the client needs the list, RE 7-24).
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `sub_event_list`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct SubEventList {
@@ -4290,7 +5042,7 @@ impl SubEventList {
     }
 }
 /// `Server_LuckyDrawCleanSession` (c2s, service `subevent`). The client discards its lucky draw session; the payload is not read.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:106-108 (guessed).
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:106-108 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `lucky_draw_clean_session`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LuckyDrawCleanSession;
@@ -4316,7 +5068,7 @@ impl LuckyDrawCleanSession {
     pub const BINDS_SESSION: bool = false;
 }
 /// `Server_LuckyDrawClose` (c2s, service `subevent`). The client closes the lucky draw; the payload is not read.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:99-102 (guessed).
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:99-102 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `lucky_draw_close`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LuckyDrawClose;
@@ -4341,8 +5093,8 @@ impl LuckyDrawClose {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `Server_LuckyDrawOpen` (c2s, service `subevent`). The client opens a lucky draw. The content is kept because the reply copies it.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:94-98 (guessed).
+/// `Server_LuckyDrawOpen` (c2s, service `subevent`). The client opens a lucky draw. Its keys are not known, so it is kept as any object and never read; nothing of it goes back to the client (P9-499).
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:94-98 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `lucky_draw_open`
 #[derive(Clone, PartialEq, Eq)]
 pub struct LuckyDrawOpen(pub ::serde_json::Map<String, ::serde_json::Value>);
@@ -4380,8 +5132,8 @@ impl LuckyDrawOpen {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `Server_LuckyDrawSession` (c2s, service `subevent`). The client asks for the result of its lucky draw session. The content is kept because the reply copies it.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:103-105 (guessed).
+/// `Server_LuckyDrawSession` (c2s, service `subevent`). The client asks for the result of its lucky draw session. Its keys are not known, so it is kept as any object and never read; nothing of it goes back to the client (P9-499).
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:103-105 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// catalog: socketio_event `lucky_draw_session`
 #[derive(Clone, PartialEq, Eq)]
 pub struct LuckyDrawSession(pub ::serde_json::Map<String, ::serde_json::Value>);
@@ -4419,8 +5171,8 @@ impl LuckyDrawSession {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `Server_SubEventAuth` (c2s, service `subevent`). The client authenticates the subevent socket with its session key; the server binds the socket to that session.
-/// Source: client binary string (event name); Node luckydraw-socket-server.js:86-93 (payload and binding) (guessed).
+/// `Server_SubEventAuth` (c2s, service `subevent`). The client authenticates the subevent socket with its session key; the server looks the session up and binds the socket to its character (P9-499).
+/// Source: client binary string (event name); Node luckydraw-socket-server.js:86-93 (payload and binding) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (guessed).
 /// The server binds the socket to the session of `session_key`.
 /// catalog: socketio_event `sub_event_auth`
 #[derive(Clone, PartialEq, Eq, ::serde::Serialize)]
@@ -4535,6 +5287,12 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "clan_dungeon_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "clan_invitation",
         event: "message",
     },
@@ -4548,6 +5306,12 @@ pub const EVENTS: &[EventInfo] = &[
         service: Service::Clan,
         direction: EventDirection::S2C,
         name: "clan_logs_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_name_change_price",
         event: "message",
     },
     EventInfo {
@@ -4613,6 +5377,12 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "guild_boss_state",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "handshake_login",
         event: "message",
     },
@@ -4643,13 +5413,79 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "king_current",
+        event: "king-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "king_line",
+        event: "king-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "king_list",
+        event: "king-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "left_clan",
         event: "message",
     },
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "lucky_detail",
+        event: "lucky-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "lucky_joined_list",
+        event: "lucky-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "lucky_joined_news",
+        event: "lucky-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "lucky_line",
+        event: "lucky-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "lucky_list",
+        event: "lucky-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "lucky_participants",
+        event: "lucky-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "lucky_winners",
+        event: "lucky-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "members_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "nation_change_price",
         event: "message",
     },
     EventInfo {
@@ -4705,6 +5541,36 @@ pub const EVENTS: &[EventInfo] = &[
         direction: EventDirection::S2C,
         name: "shout_monster",
         event: "shout-monsterinfo",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "spin_balance",
+        event: "spin-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "spin_games",
+        event: "spin-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "spin_history",
+        event: "spin-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "spin_line",
+        event: "spin-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "spin_won",
+        event: "spin-message",
     },
     EventInfo {
         service: Service::Clan,
@@ -4789,6 +5655,12 @@ pub const EVENTS: &[EventInfo] = &[
         direction: EventDirection::C2S,
         name: "clan_name_change",
         event: "clan-name-change",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "clan_name_change_item",
+        event: "clan-name-change-item",
     },
     EventInfo {
         service: Service::Clan,

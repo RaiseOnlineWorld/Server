@@ -25,7 +25,7 @@ pub const MAX_STAGE_CASTS: usize = 8;
 /// The most areas or victims one row may name (the largest of the build is 20).
 const MAX_PLACES: i32 = 32;
 
-/// The number columns of an `npc_agree_mode` row a cast reads, as stored.
+/// The number columns of an `npc_agree_mode` row a cast reads, as stored, and the row's measured wait.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct AgreeNumbers {
     /// `is_debuff_agree_mode`: not resolved; a row that sets it is held.
@@ -48,6 +48,9 @@ pub struct AgreeNumbers {
     pub places: i32,
     /// `trigger_radius`, cm.
     pub radius_cm: f32,
+    /// Not a column: the measured wait of the row (`content.npc_turn_wait`, K407 (4)), shortest and
+    /// longest; where set it replaces the pair the row's trigger reads. `None` for every unmeasured row.
+    pub measured_waits: Option<(Duration, Duration)>,
 }
 
 /// At whom or where a turn casts.
@@ -248,13 +251,14 @@ impl AgreeTurn {
                 }
                 (pair(n.health_waits_s), Some(window))
             }
-            _ => (None, None),
+            _ => return Err(HeldTurn::NoWait),
         };
-        let (wait_min, wait_max) = waits.ok_or(HeldTurn::NoWait)?;
+        // A measured wait wins over the columns (K407 (4)).
+        let (wait_min, wait_max) = n.measured_waits.or(waits).ok_or(HeldTurn::NoWait)?;
         Ok(TurnCast {
             stage: self.turn_index,
             mode_index: self.mode_index,
-            marked: self.marked,
+            marked: self.mark.is_some(),
             magic,
             aim,
             wait_min,
@@ -296,7 +300,7 @@ mod tests {
             maximum_trigger_count: 1000,
             spawns: Vec::new(),
             animation: None,
-            marked: false,
+            mark: crate::ai::GroundMark::default(),
             numbers: AgreeNumbers {
                 random_waits_s: (15.0, 30.0),
                 places: 1,
@@ -368,6 +372,47 @@ mod tests {
         assert_eq!(
             with(|t| t.numbers.random_waits_s = (10.0, 0.0)),
             Err(HeldTurn::NoWait)
+        );
+    }
+
+    /// K407 (4), P9-258 (guessed): a measured wait (`content.npc_turn_wait`, the Snowman's) replaces the pair
+    /// the row's trigger reads, for a health, a random-time and a time row alike, and keeps the health window.
+    #[test]
+    fn a_measured_wait_replaces_the_pair_of_the_rows_trigger() {
+        let (low, high) = (Duration::from_millis(3548), Duration::from_millis(4216));
+        let snowman = |t: &mut AgreeTurn| {
+            t.trigger = AgreeTringerInfo::HpTringer;
+            t.numbers.health_waits_s = (10.0, 20.0);
+            t.numbers.health_low = 0.1;
+            t.numbers.health_high = 0.9;
+        };
+        let columns = with(snowman).unwrap();
+        assert_eq!(
+            (columns.wait_min, columns.wait_max),
+            (Duration::from_secs(10), Duration::from_secs(20)),
+            "vacuum guard: without a measurement the columns count"
+        );
+        let measured = |change: &dyn Fn(&mut AgreeTurn)| {
+            with(|t| {
+                change(t);
+                t.numbers.measured_waits = Some((low, high));
+            })
+        };
+        let cast = measured(&snowman).unwrap();
+        assert_eq!((cast.wait_min, cast.wait_max), (low, high));
+        assert_eq!(cast.window, columns.window, "the health window stays");
+        let random = measured(&|_: &mut AgreeTurn| {}).unwrap();
+        assert_eq!((random.wait_min, random.wait_max), (low, high));
+        let time = measured(&|t: &mut AgreeTurn| {
+            t.trigger = AgreeTringerInfo::TimeTringer;
+            t.numbers.wait_s = 120.0;
+        })
+        .unwrap();
+        assert_eq!((time.wait_min, time.wait_max), (low, high));
+        // A measurement makes no cast of a row that is held for another reason.
+        assert_eq!(
+            measured(&|t: &mut AgreeTurn| t.numbers.debuff_mode = true),
+            Err(HeldTurn::DebuffMode)
         );
     }
 

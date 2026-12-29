@@ -4,6 +4,8 @@
 # source:  where the rule comes from: re (the client's code), capture (the official server), online, hdko
 #          (its values stay guessed, K138) or guessed. For a kind that is not built: what is known of it.
 # phase:   the phase that owns what is missing (or that built it).
+#          Since the close of Phase 9 (K408 (2)) every kind with an open skill (none or stub) belongs to
+#          Phase 11, which builds it as RE answers and official recordings arrive.
 # proposal: what to do about the skills of this kind that are open.
 # ask_re, ask_online: the open question, for the RE session and for online research.
 # played:  the user confirmed the kind in the game, and the record names no skill.
@@ -13,7 +15,7 @@ open_zones = [2000, 1000, 6000, 7000]
 
 # The client version that counts today (K254). Raise it with every patch: every check and every `verified` made on
 # another version then shows as "to check again".
-client = "17.0.0"
+client = "17.0.1"
 
 # Questions that belong to no kind.
 ask_re = [
@@ -29,25 +31,25 @@ ask_online = [
 [refusals.no_monster_casts_it]
 what = "the scripted turns of the monsters (`npc_agree_mode`) do not run, and no stat row names a skill"
 source = "capture"
-phase = 4
+phase = 11
 proposal = "Built on branch phase-4/p4-monster-skills"
 
 [refusals.set_proc_not_built]
 what = "the procs of worn sets: at low HP, when hit, when hitting"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "Phase 7, with the chances and the targets the RE session is asked for under `buff-238`"
 
 [refusals.nobody_casts_it]
 what = "no table names a user"
 source = "guessed"
-phase = 8
+phase = 11
 proposal = "Nothing to build until a user turns up"
 
 [refusals.no_effect]
 what = "the skill names no effect type"
 source = "re"
-phase = 4
+phase = 11
 proposal = "The trails, the mushroom and the auras belong to a placed actor; the rest are empty rows"
 
 [kinds."melee-hit"]
@@ -144,7 +146,7 @@ phase = 8
 [kinds."direct-type-201"]
 what = "the explosion of `Explosive Bolt`"
 source = "guessed"
-phase = 4
+phase = 11
 proposal = "Build now once the RE answer is there"
 ask_re = "Direct type 201 (`Explosive Bolt`, 30161146 and 30326298): how does the explosion spread to the enemies around the target?"
 
@@ -272,8 +274,8 @@ source = "re"
 phase = 3
 
 [kinds."buff-45"]
-what = "dagger and bow defence down"
-source = "hdko"
+what = "dagger defence down (RE fcd31dc66: the tooltip and the one SpecialAmount; no bow part, P9-575)"
+source = "re"
 phase = 3
 
 [kinds."buff-47"]
@@ -326,7 +328,7 @@ ask_re = "`BuffType` 180: which field makes the target immortal, against players
 what = "resistances down"
 source = "guessed"
 phase = 4
-proposal = "Build now: the resistances have their input"
+proposal = "Built: fire, cold and lightning at the row's percent of what the holder has (test `combat_buffs::a_resistance_curse_lowers_fire_cold_and_lightning_by_its_percent`); the audit probes a holder with resistances since the S1 sweep (2026-12-28)"
 ask_re = "`BuffType` 181: a percent of the resistance from items and buffs only, as the text says?"
 
 [kinds."buff-182"]
@@ -498,7 +500,7 @@ proposal = "Build now: the damage body has the input (`block_magic`)"
 [kinds."buff-220"]
 what = "wider area damage (`Warrior's Surge`)"
 source = "guessed"
-phase = 4
+phase = 11
 proposal = "After RE"
 ask_re = "`BuffType` 220: what does `special_amount` raise: the radius or the damage of area skills?"
 
@@ -591,26 +593,26 @@ proposal = "Built (K318): a debuff of another caster keeps `special_amount` perc
 [kinds."buff-237"]
 what = "a random weapon defence"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 
 [kinds."buff-238"]
 what = "healing doubled (set proc)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 ask_re = "The procs of the worn sets: which chance do `receive_damage_success_rate_*` and `cause_damage_success_rate_*` give (of 100 or 10000), who is the target of the skill, and what are the `trigger_extras_id` 1001 to 1041, which name no skill and no pool?"
 
 [kinds."buff-240"]
 what = "reflects damage taken (set proc)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 
 [kinds."buff-241"]
 what = "clears the cooldowns (`Red Dragon Claw`) (set proc)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 
 [kinds."buff-242"]
@@ -634,44 +636,44 @@ proposal = "Build now"
 [kinds."buff-245"]
 what = "healing doubled with `Minor Sacrifice` and potions (set proc)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 
 [kinds."buff-246"]
 what = "5% HP when hit (set proc)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 
 [kinds."buff-247"]
 what = "blocks a basic attack (set proc)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 
 [kinds."buff-248"]
 what = "absorbs the first hit (`Last Bastion`)"
 source = "guessed"
-phase = 4
+phase = 11
 proposal = "Build now"
 ask_re = "`BuffType` 248: is the absorb counter `+0x14D8` the first hit it swallows (G-P3-75)?"
 
 [kinds."buff-249"]
 what = "5% HP when hit (set proc)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 
 [kinds."buff-250"]
 what = "cures the party when a debuff lands (set proc)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 
 [kinds."buff-251"]
 what = "half the damage at full HP (set proc)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the set procs"
 
 [kinds."buff-252"]
@@ -683,12 +685,7 @@ proposal = "Build now"
 [kinds."buff-215-monster"]
 what = "`Confuse` on a monster: the entry lands, but a monster has no skill bar to shuffle"
 source = "guessed"
-phase = 4
-
-[kinds."buff-252-monster"]
-what = "weapon defences halved (`Fragility`) on a monster, whose weapon-kind defences are its own fields"
-source = "guessed"
-phase = 4
+phase = 11
 
 [kinds."buff-253"]
 what = "the next hit burns MP (`Mana Judgment`)"
@@ -707,7 +704,7 @@ ask_online = "How often do `Lightning`-type mage skills stun, on monsters and on
 [kinds."unnamed-buff-5"]
 what = "a curse of monsters whose row the skill does not name"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the monster skills"
 ask_re = "`BuffType` 5 (`Curse I` to `Curse IX`): what does `maximum_mana` in these five rows take? The curse's damage over time and its records are observed (docs/phase-4/re-monster-skills.md)."
 
@@ -727,7 +724,7 @@ ask_re = "Eight type-1 skills (`Marauder` …) own a type-4 row of `BuffType` 7 
 [kinds."missing-row-type-25"]
 what = "an effect type without a table"
 source = "guessed"
-phase = 4
+phase = 11
 proposal = "After RE"
 ask_re = "Effect type 25: `Blood Sacrifice` (30158949, 30324613) names it as its second effect and no `MAGIC_TYPE25` exists. What does the client do with it?"
 
@@ -745,7 +742,7 @@ phase = 3
 [kinds."self-revive"]
 what = "revives the dead caster (Resurrection Scroll)"
 source = "re"
-phase = 4
+phase = 11
 proposal = "Needs its carrier (G-P3-134): the client's path is stripped"
 ask_re = "G-P3-134: which request does the dead dialog's scroll button send?"
 
@@ -809,7 +806,7 @@ proposal = "Phase 6 Task 7 (party casts)"
 [kinds."warp-59"]
 what = "the jump of an event"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With its event"
 
 [kinds."stealth-1"]
@@ -836,7 +833,7 @@ ask_re = "The radius of `Sharp Eye`: `magic_type_9.radius` 25 with an open unit.
 [kinds."placed-actor"]
 what = "an actor on the ground: trap, aura, shield, portal, healing circle"
 source = "guessed"
-phase = 4
+phase = 11
 proposal = "Needs the capture of one official placed skill (G-P3-135)"
 ask_re = "G-P3-135: the s2c 0x03 record of a skill actor, its class and its kind; what the actor casts, how often and on whom (`action_id` is the skill's own plain number)."
 
@@ -865,9 +862,16 @@ phase = 3
 [kinds."monster-summon"]
 what = "summons random bosses (`Sigil of Monster Summon`)"
 source = "guessed"
-phase = 7
+phase = 11
 proposal = "With the bosses of Phase 7; the list of monsters is in no table (G-P3-136)"
 ask_online = "Which monsters does the `Sigil of Monster Summon` call, and where may it be used?"
+
+[kinds."action-254"]
+what = "`Provoke`, new in client 17.0.1 (MAGIC 30318808 to 30318810, Moral 26, type 18 skill type 254): by its name a taunt that turns the target on the caster"
+source = "guessed"
+phase = 11
+proposal = "Nothing to build while no table names a user and the action is not known; P9-460 found it with the snapshot of 2026-12-23"
+ask_re = "Type-18 action 254 (`Provoke`, client 17.0.1): what does the client do with it, which record carries it, and who casts it?"
 
 [kinds."action-255"]
 what = "`Mark the Weakling`: marks the player with the lowest defence near"
@@ -900,33 +904,33 @@ source = "re"
 phase = 4
 
 [kinds."passive"]
-what = "a passive that nothing reads"
+what = "a passive without a point body: an event (a kill, low HP) puts its row on the player, `Deadly Touch` is read learned; the others nothing reads"
 source = "re"
-phase = 4
-proposal = "Build now: the warrior's 14 shield passives are built on branch phase-4/skills-warrior-rogue (`write_passives`); the low-HP and after-a-kill passives need RE"
+phase = 11
+proposal = "Built: the low-HP and after-a-kill passives (`magic::passive`, Phase 4 Task 38c, conditions guessed from the texts) and `Deadly Touch` (`magic::critical`); the rest (`Higher Magic` 29951236, no effect type) has no source"
 ask_re = "The passives that no body reads by points: +20% defence below 30% HP (`BuffType` 176), critical chance below 20% HP, after a kill (175, 177, 180) and `Deadly Touch` (178): who sets them, when, and which inputs do they fill?"
 
 [kinds."unnamed-buff-40"]
 what = "the slow of a placed actor's own skill (`Icy Trail`, `Poisonous Mushroom`, `Freezing Aura`)"
 source = "guessed"
-phase = 4
+phase = 11
 proposal = "With the placed actors"
 
 [kinds."missing-row-type-1"]
 what = "a weapon skill without its row (`Transformation Skill`)"
 source = "guessed"
-phase = 4
+phase = 11
 proposal = "Transformations have no working row either: leave refused"
 
 [kinds."missing-row-type-4"]
 what = "a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns"
 source = "guessed"
-phase = 4
+phase = 11
 proposal = "Decided (K241 (4), K244 (2)): the row is copied from a twin skill, marked guessed, through one content table; the beginner `Dash` since K318 (content/0186)"
 ask_re = "`Dash` 30154405 and 30311877 name `MAGIC_TYPE4`, which has no row for them: is it there in the running client, and what happens when a beginner Rogue casts it?"
 
 [kinds."missing-row-type-18"]
 what = "a pet or mount without its row (26 times `Otto`)"
 source = "guessed"
-phase = 4
+phase = 11
 proposal = "Nothing uses them: leave refused"

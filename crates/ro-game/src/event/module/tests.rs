@@ -19,6 +19,7 @@ fn setup(module: EventModuleKind, config: EventConfig) -> RunSetup {
     RunSetup {
         key: RunKey::Room(EventRoomRunId(1)),
         occurrence: None,
+        schedule: None,
         event: EventId(-6),
         code: "test".to_owned(),
         name: "Test".to_owned(),
@@ -239,6 +240,7 @@ fn a_deathmatch_places_its_players_by_kills() {
         maximum_players: None,
         character_level: None,
         schedule_levels: Vec::new(),
+        snow_war: false,
         expelled_after_leaves: None,
         pool_minimum_kills: None,
     };
@@ -276,15 +278,7 @@ fn kinds_without_their_rules_are_not_built() {
         .into_iter()
         .filter(|module| !is_built(*module))
         .collect();
-    assert_eq!(
-        closed,
-        [
-            EventModuleKind::MountRace,
-            EventModuleKind::Sevenfold,
-            EventModuleKind::Dungeon,
-            EventModuleKind::CastleWar,
-        ]
-    );
+    assert_eq!(closed, [EventModuleKind::Dungeon]);
 }
 
 #[test]
@@ -311,6 +305,7 @@ fn only_a_deathmatch_player_with_the_kills_draws_from_the_pool() {
         maximum_players: None,
         character_level: None,
         schedule_levels: Vec::new(),
+        snow_war: false,
         expelled_after_leaves: None,
         pool_minimum_kills: std::num::NonZeroU32::new(2),
     };
@@ -348,5 +343,168 @@ fn only_a_deathmatch_player_with_the_kills_draws_from_the_pool() {
             (3, ResultKey::Placement(2), Some(2)),
             (1, ResultKey::Placement(3), Some(3)),
         ]
+    );
+}
+
+// ---------------------------------------------------------------------- mount race (K390 (3))
+
+/// A race whose finish box stands 100 m east of the gate (2 m on each side); every rider's own mount runs 10 m/s.
+fn mount_race(with_course: bool) -> RunSetup {
+    use ro_content::event::config::{MountRaceConfig, RaceBox};
+    let half = std::num::NonZeroU16::new(200).unwrap();
+    let config = MountRaceConfig {
+        finish: with_course.then_some(RaceBox {
+            center_cm: [10_000, 0, 0],
+            half_extent_cm: [half; 3],
+        }),
+        ..MountRaceConfig::default()
+    };
+    setup(EventModuleKind::MountRace, EventConfig::MountRace(config))
+}
+
+/// A step east from `from` to `to` metres, ending `ended` seconds after the gate opened.
+fn ride(start: Instant, from: f32, to: f32, began: u64, ended: u64) -> RaceStep {
+    RaceStep {
+        from: glam::Vec3::new(from * 100.0, 0.0, 0.0),
+        to: glam::Vec3::new(to * 100.0, 0.0, 0.0),
+        began: start + Duration::from_secs(began),
+        ended: start + Duration::from_secs(ended),
+        speed_cm_per_s: Some(1_000.0),
+    }
+}
+
+#[test]
+fn the_first_rider_through_the_finish_wins_and_the_race_ends_when_everybody_is_through() {
+    let members = [player(1, None), player(2, None)];
+    let (run, mut module, start) = fight(mount_race(true), &members);
+    assert_eq!(module.on_start(&run, start), []);
+    let (one, two) = (CharacterId(1), CharacterId(2));
+    assert_eq!(
+        module.on_player_step(&run, one, &ride(start, 0.0, 50.0, 0, 5)),
+        []
+    );
+    assert_eq!(
+        module.on_player_step(&run, one, &ride(start, 50.0, 101.0, 5, 12)),
+        []
+    );
+    assert_eq!(
+        module.on_tick(&run, start + Duration::from_secs(12)),
+        [],
+        "two rides on"
+    );
+    assert_eq!(
+        module.on_player_step(&run, two, &ride(start, 0.0, 101.0, 0, 15)),
+        []
+    );
+    assert_eq!(
+        module.on_tick(&run, start + Duration::from_secs(15)),
+        [EventAction::Finish(Winner::Player(one))]
+    );
+    assert_eq!(
+        module.on_tick(&run, start + Duration::from_secs(16)),
+        [],
+        "once"
+    );
+    let places: Vec<(i64, ResultKey)> = module
+        .participants(&run, Winner::Player(one))
+        .into_iter()
+        .map(|who| (who.character.0, who.reached))
+        .collect();
+    assert_eq!(
+        places,
+        [(1, ResultKey::Placement(1)), (2, ResultKey::Placement(2))]
+    );
+}
+
+#[test]
+fn a_finish_sooner_than_the_own_mount_allows_is_a_violation_and_no_place() {
+    let members = [player(1, None)];
+    let (run, mut module, start) = fight(mount_race(true), &members);
+    module.on_start(&run, start);
+    // 98 m to the box at 10 m/s take 9.8 s at least.
+    assert_eq!(
+        module.on_player_step(&run, CharacterId(1), &ride(start, 0.0, 101.0, 0, 3)),
+        [EventAction::TooFast(CharacterId(1))]
+    );
+    assert_eq!(module.participants(&run, Winner::Nobody), []);
+    assert_eq!(module.decide(&run), Winner::Nobody);
+    assert_eq!(
+        module.on_player_step(&run, CharacterId(9), &ride(start, 0.0, 101.0, 0, 30)),
+        [],
+        "nobody of the room"
+    );
+}
+
+#[test]
+fn a_race_without_a_course_does_not_take_place() {
+    let (run, mut module, start) = fight(mount_race(false), &[player(1, None)]);
+    assert_eq!(
+        module.on_start(&run, start),
+        [EventAction::Finish(Winner::Nobody)]
+    );
+}
+
+#[test]
+fn the_ranking_goes_out_when_its_order_changes_at_most_once_a_second() {
+    let members = [player(1, None), player(2, None)];
+    let (run, mut module, start) = fight(mount_race(true), &members);
+    module.on_start(&run, start);
+    let (one, two) = (CharacterId(1), CharacterId(2));
+    assert_eq!(module.race_rank_due(&run, start), Some(vec![one, two]));
+    assert_eq!(module.race_rank_due(&run, start), None, "unchanged");
+    module.on_player_step(&run, two, &ride(start, 0.0, 40.0, 0, 5));
+    let soon = start + Duration::from_millis(500);
+    assert_eq!(module.race_rank_due(&run, soon), None, "within the second");
+    let later = start + Duration::from_secs(1);
+    assert_eq!(module.race_rank_due(&run, later), Some(vec![two, one]));
+}
+
+/// RE c1cc5c485 / fcd31dc66: a check point (`GiftBox_C`) gives a rider that comes within its radius one gift, once
+/// per box and rider in a race (guessed); a box that is passed far away gives nothing.
+#[test]
+fn a_check_point_gives_each_rider_one_gift() {
+    use ro_content::event::config::{GiftBox, MountRaceConfig, RaceBox};
+    let half = std::num::NonZeroU16::new(200).unwrap();
+    let config = MountRaceConfig {
+        finish: Some(RaceBox {
+            center_cm: [10_000, 0, 0],
+            half_extent_cm: [half; 3],
+        }),
+        gift_boxes: vec![
+            GiftBox {
+                center_cm: [3_000, 50, 0],
+                radius_cm: std::num::NonZeroU16::new(100).unwrap(),
+            },
+            GiftBox {
+                center_cm: [6_000, 5_000, 0],
+                radius_cm: std::num::NonZeroU16::new(100).unwrap(),
+            },
+        ],
+        gift_items: vec![660_001_110, 660_001_120],
+        ..MountRaceConfig::default()
+    };
+    let members = [player(1, None), player(2, None)];
+    let race = setup(EventModuleKind::MountRace, EventConfig::MountRace(config));
+    let (run, mut module, start) = fight(race, &members);
+    module.on_start(&run, start);
+    let (one, two) = (CharacterId(1), CharacterId(2));
+    let gift = |character, gift_box| EventAction::Gift {
+        character,
+        gift_box,
+    };
+    // Through the first box (50 cm beside its middle), far from the second.
+    assert_eq!(
+        module.on_player_step(&run, one, &ride(start, 0.0, 70.0, 0, 7)),
+        [gift(one, 0)]
+    );
+    assert_eq!(
+        module.on_player_step(&run, one, &ride(start, 70.0, 20.0, 7, 12)),
+        [],
+        "once per rider"
+    );
+    assert_eq!(
+        module.on_player_step(&run, two, &ride(start, 0.0, 40.0, 0, 4)),
+        [gift(two, 0)],
+        "every rider takes its own"
     );
 }

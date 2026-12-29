@@ -30,6 +30,8 @@ None.
 | `line_number` | — | smallint | number of the line, from 1 | — | — | no | guessed | server: new |
 | `item_id` | `item_id` | integer | item; 900000000 (Coin) = gold | — | — | no | observed | clan socket record |
 | `item_count` | `quantity` | bigint | pieces, or the gold | — | — | no | observed | clan socket record |
+| `row_status` | — | text | status of the row's values: `verified`, `observed` or `guessed`; observed for the recorded 21:00 price, guessed for the other hours | — | — | no | verified | P9-490, content/0564 |
+| `row_basis` | — | text | source of the row's values, and which of them are guessed | — | — | no | verified | P9-490, content/0564 |
 
 ### 2a. Guessed columns
 
@@ -51,6 +53,7 @@ none
 | Foreign key | `lucky_draw_cost_lucky_draw_id_fkey` | `(lucky_draw_id)` -> `content.lucky_draw(lucky_draw_id)` ON DELETE RESTRICT | |
 | Check | `lucky_draw_cost_line_number_check` | `line_number > 0` | |
 | Check | `lucky_draw_cost_item_count_check` | `item_count > 0` | |
+| Check | `lucky_draw_cost_row_status_check` | `row_status` verified, observed or guessed, and `row_basis` not empty | no value without a source (R-PROTO-10, P9-490) |
 | Checked reference | none (no database key) | `item_id` -> `content.item(item_id)`: checked by the loader (ruling P70) | |
 
 ## 4. Decisions

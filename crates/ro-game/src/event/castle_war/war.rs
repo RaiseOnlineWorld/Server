@@ -9,8 +9,8 @@
 //! - **The preparation** is part of the length. When it ends without a clan that attacks, the war is cancelled.
 //! - **The monument** belongs to the owner's side at the start. The clan that takes it last holds it; whoever holds it
 //!   for [`CastleWarConfig::hold_minutes`] without a capture wins the castle (official, PN 12.0.1). Taken by the
-//!   owner's side, nobody attacks with a clock. When the time is up the owner keeps the castle, also when an attacker
-//!   holds the monument then.
+//!   owner's side, nobody attacks with a clock. When the time is up the clan that destroyed the crystal last wins
+//!   (official: forum thread 20959, PN 10.0.0; `docs/phase-9/world-events-plan.md`), else the owner keeps it.
 //! - **A castle without an owner** has no side to defend it: every clan attacks, and nobody owns it if none holds the
 //!   monument long enough.
 //!
@@ -92,6 +92,38 @@ pub struct WarStatus {
     pub next_change: Option<Timestamp>,
     /// The attacker at the monument, else the owner.
     pub holder: Option<ClanId>,
+}
+
+/// What every client is told of the war (`Client_CastleDefenseWarStatusUpdate`, K390 (3)), with the zone it is fought
+/// in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CastleWarView {
+    /// The status.
+    pub status: WarStatus,
+    /// The name of the clan the status names (the holder, else the owner); empty when it is not known.
+    pub owner_clan_name: String,
+    /// The zone of the war (zone 5000, K399 (1)); `None` = the definition names none.
+    pub zone: Option<ro_util::ZoneId>,
+    /// The level of the zone it is fought on (`L_CastleDefenceWar`, in a room of its own); `None` = every level of the
+    /// zone.
+    pub level_path: Option<String>,
+}
+
+impl CastleWarView {
+    /// Whether the war runs (its preparation or its fight) in an instance of `zone` on the level `level_path`: Narungard's
+    /// channels share the zone number with the war's room, not its level (K399 (1)).
+    pub fn runs_on(&self, zone: ro_util::ZoneId, level_path: &str) -> bool {
+        let is_running = matches!(
+            self.status.statement,
+            ECastleDefenseWarStatement::WaitingPrepare | ECastleDefenseWarStatement::Running
+        );
+        is_running
+            && self.zone == Some(zone)
+            && self
+                .level_path
+                .as_deref()
+                .is_none_or(|level| level == level_path)
+    }
 }
 
 /// One war.
@@ -242,7 +274,9 @@ impl CastleWar {
             if let Some(holder) = won {
                 self.phase = Phase::Over(WarEnd::Decided(Some(holder.clan)));
             } else if self.ends_at <= now {
-                self.phase = Phase::Over(WarEnd::Decided(self.owner));
+                // The last destroyer wins when the time is up; without one the owner keeps the castle.
+                let last = self.holder.map(|holder| holder.clan).or(self.owner);
+                self.phase = Phase::Over(WarEnd::Decided(last));
             }
         }
         self.phase != before
@@ -300,6 +334,7 @@ mod tests {
             maximum_players: NonZeroU16::new(5).unwrap(),
             tax_share_percent: 3,
             maximum_tax_balance: None,
+            level_path: None,
         }
     }
 
@@ -403,14 +438,14 @@ mod tests {
     }
 
     #[test]
-    fn defender_wins_at_the_end() {
+    fn the_last_destroyer_wins_when_the_time_is_up() {
         let mut war = fight();
         // Too late to hold it for half an hour.
         assert!(war.captured(WOLVES, at(31)));
         assert_eq!(war.status().next_change, Some(at(60)));
         // Looked at late: the end counts, not the look.
         assert!(war.advance(at(90)));
-        assert_eq!(war.end(), Some(WarEnd::Decided(Some(OWNER))));
+        assert_eq!(war.end(), Some(WarEnd::Decided(Some(WOLVES))));
         assert!(!war.captured(BEARS, at(91)));
         // The last moment is in time.
         let mut war = fight();
@@ -427,6 +462,11 @@ mod tests {
         assert_eq!(war.status().holder, None);
         assert!(war.captured(ALLY, at(12)), "the former ally is alone");
         assert!(war.captured(WOLVES, at(40)));
+        war.advance(at(60));
+        assert_eq!(war.end(), Some(WarEnd::Decided(Some(WOLVES))));
+        // Nobody destroyed it: the castle stays free.
+        let mut war = fight();
+        war.owner_disbanded();
         war.advance(at(60));
         assert_eq!(war.end(), Some(WarEnd::Decided(None)));
     }
@@ -449,5 +489,37 @@ mod tests {
         war.advance(at(10));
         without.advance(at(10));
         assert_eq!((war.end(), without.end()), (Some(WarEnd::Cancelled), None));
+    }
+
+    /// K399 (1): the war runs on its own level of zone 5000, not on Narungard's channels of the same number; a view
+    /// without a level runs on every level of its zone, and a war that is over runs nowhere.
+    #[test]
+    fn a_war_runs_on_its_level_of_its_zone() {
+        const CASTLE: &str = "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar";
+        const NARUNGARD: &str = "/Game/Maps/Narungard/L_Narungard";
+        let zone = ro_util::ZoneId(5000);
+        let view = |statement, level: Option<&str>| CastleWarView {
+            status: WarStatus {
+                statement,
+                next_change: None,
+                holder: None,
+            },
+            owner_clan_name: String::new(),
+            zone: Some(zone),
+            level_path: level.map(str::to_owned),
+        };
+        let running = view(ECastleDefenseWarStatement::Running, Some(CASTLE));
+        assert!(running.runs_on(zone, CASTLE));
+        assert!(!running.runs_on(zone, NARUNGARD), "Narungard's channels");
+        assert!(
+            !running.runs_on(ro_util::ZoneId(7000), CASTLE),
+            "another zone"
+        );
+        let preparing = view(ECastleDefenseWarStatement::WaitingPrepare, Some(CASTLE));
+        assert!(preparing.runs_on(zone, CASTLE), "the preparation");
+        let anywhere = view(ECastleDefenseWarStatement::Running, None);
+        assert!(anywhere.runs_on(zone, NARUNGARD), "no level: every level");
+        let over = view(ECastleDefenseWarStatement::Finished, Some(CASTLE));
+        assert!(!over.runs_on(zone, CASTLE), "the war is over");
     }
 }

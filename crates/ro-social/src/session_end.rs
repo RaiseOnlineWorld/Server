@@ -7,11 +7,13 @@
 //!   windows ride on them, so they close with them.
 //! - **Auction sockets** join the same room on the chat+auction listener once their `pazarItems` named the
 //!   session's own character.
+//! - **Subevent sockets** join the same room on the subevent listener once their `Server_SubEventAuth` was
+//!   accepted (P9-499).
 //! - **The chat socket** bound to the character closes in the chat task's turn ([`crate::chat::EndSink`]).
 //!
 //! A socket that never proved its session (an unverified clan socket, an auction socket without
-//! `pazarItems`, a chat socket not bound yet) names nobody and stays open; the subevent and game-event
-//! sockets bind no session at all. Each closed connection ends with its disconnect handler, as when the client
+//! `pazarItems`, a subevent socket without an accepted sign-in, a chat socket not bound yet) names nobody and
+//! stays open; the game-event sockets bind no session at all. Each closed connection ends with its disconnect handler, as when the client
 //! leaves.
 //!
 //! ro-social knows no game crate (R-ARCH-5): the server wiring hands World's announcements to
@@ -29,6 +31,7 @@ const SERVICE: &str = "social";
 pub struct SessionSockets {
     clan: SocketIo,
     chat_auction: SocketIo,
+    subevent: SocketIo,
     chat: EndSink,
 }
 
@@ -39,20 +42,27 @@ impl std::fmt::Debug for SessionSockets {
 }
 
 impl SessionSockets {
-    pub(crate) fn new(clan: SocketIo, chat_auction: SocketIo, chat: EndSink) -> Self {
+    pub(crate) fn new(
+        clan: SocketIo,
+        chat_auction: SocketIo,
+        subevent: SocketIo,
+        chat: EndSink,
+    ) -> Self {
         Self {
             clan,
             chat_auction,
+            subevent,
             chat,
         }
     }
 
-    /// Closes every side-service connection bound to `character`: its verified clan sockets and its bound
-    /// auction sockets here, its bound chat socket in the chat task's turn. Returns how many clan and auction
-    /// connections were closed here. Waits only for room in the chat task's queue.
+    /// Closes every side-service connection bound to `character`: its verified clan sockets, its bound
+    /// auction sockets and its signed-in subevent sockets (P9-499) here, its bound chat socket in the chat task's
+    /// turn. Returns how many clan, auction and subevent connections were closed here. Waits only for room in the
+    /// chat task's queue.
     pub async fn close(&self, character: i64) -> usize {
         let mut closed = 0_usize;
-        for io in [&self.clan, &self.chat_auction] {
+        for io in [&self.clan, &self.chat_auction, &self.subevent] {
             for socket in io.within(room(character)).sockets() {
                 if socket.connected() {
                     socket.close_connection();

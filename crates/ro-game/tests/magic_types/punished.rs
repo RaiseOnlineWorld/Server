@@ -48,6 +48,8 @@ fn rows_of(t: &mut Types, who: PlayerId, version: u64, kind: Option<Kind>) {
     let rows: Vec<PunishmentRow> = kind
         .into_iter()
         .map(|kind| PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
             id: 1,
             owner: PunishmentOwner::Character(character),
             kind: i16::from(u8::from(kind)),

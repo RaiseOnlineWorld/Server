@@ -1,0 +1,303 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT clan_id, name, nation, type_flag, grade, notice, description, symbol,\n                  application_type, minimum_level, minimum_points, leader_character_id, cape_id,\n                  alliance_parent_clan_id, gold, battle_points, cash, action_points, bank_gold,\n                  is_premium_nation_change_used,\n                  (extract(epoch FROM alliance_left_at) * 1000000)::bigint AS left_us,\n                  (extract(epoch FROM premium_ends_at) * 1000000)::bigint AS premium_us,\n                  (extract(epoch FROM created_at) * 1000000)::bigint AS \"created_us!\",\n                  (extract(epoch FROM name_changed_at) * 1000000)::bigint AS renamed_us,\n                  pending_name,\n                  (extract(epoch FROM pending_name_at) * 1000000)::bigint AS pending_us\n           FROM game.clan\n           WHERE disbanded_at IS NULL AND ($1::int4 IS NULL OR clan_id = $1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "clan_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "clan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "type_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "type_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "grade",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "grade"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "notice",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "notice"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "symbol",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "symbol"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "application_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "application_type"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "minimum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "minimum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "minimum_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "minimum_points"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "leader_character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "leader_character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "cape_id",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "cape_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "alliance_parent_clan_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "alliance_parent_clan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "gold"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "battle_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "battle_points"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "cash",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "cash"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "action_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "bank_gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "bank_gold"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "is_premium_nation_change_used",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "is_premium_nation_change_used"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "left_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
+        "name": "premium_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 22,
+        "name": "created_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 23,
+        "name": "renamed_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 24,
+        "name": "pending_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "pending_name"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "pending_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      true,
+      null
+    ]
+  },
+  "hash": "ea60f9307ea1d28290bdb6a9f1f21decf5b075fb1d2358fa2191b33f4ec8542d"
+}

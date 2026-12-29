@@ -643,12 +643,21 @@ pub(super) async fn password(
         id,
         login_name,
         password_hash: old,
+        email,
         ..
     } = account;
     let changed = replace_password(&state, id, old, new).await;
     Ok(match changed {
         Ok(()) => {
             tracing::info!(account_id = id.0, "account password changed in the panel");
+            super::recovery::warn_of_password_change(
+                &state,
+                visit.lang,
+                id,
+                email,
+                &login_name,
+                super::recovery::PasswordChange::OnThePanel,
+            );
             state
                 .enter(
                     id,
@@ -742,12 +751,17 @@ pub(super) async fn request_reset(
     form: Posted<PresentForm>,
 ) -> Result<Response, Away> {
     let (visit, form) = posted(&state, &headers, form)?;
-    let account = match proven(&state, &visit, peer, &form.present).await {
-        Ok(account) => account.id,
+    let owner = match proven(&state, &visit, peer, &form.present).await {
+        Ok(account) => account,
         Err(notice) => return Ok(visit.back(&state, paths::SECURITY, notice)),
     };
+    let account = owner.id;
     let changing = Arc::clone(&state);
     let asked = to_its_end(async move { changing.gateway.request_reset(account).await }).await;
+    if asked.is_ok() {
+        // K395: an owner with an e-mail address is warned by mail too.
+        super::recovery::warn_of_seal_reset(&state, Lang::of_request(&headers), &owner);
+    }
     Ok(visit.back(&state, paths::SECURITY, outcome(asked, Notice::ResetAsked)))
 }
 

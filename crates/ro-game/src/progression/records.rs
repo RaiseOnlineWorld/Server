@@ -13,6 +13,8 @@
 //! | `SkillPointChangeClinet(succes, TypeValue, FreeSkillPoint, newTypeValue)` | 1 or 0, the category, the free points and the category's points after the request | verified (body `0x1457C24B0` → `0x145505640`, K184) |
 //! | `AllSkillPointChangeClinet(succes, NewSkillPoint)` | the reset's code ([`SkillResetCode`]), free skill points | verified (body `0x145777380` → `0x1454EFCF0`, K184) |
 //! | `Client_SkillPointPresetResult(bSuccess, UseablePoints, Cat1 … CatMaster)` | the result, free points, the four categories | guessed (names only) |
+//! | `SendMyInfo(StatSta … StatInt, exp, MaxExp, StatPoint)` | the five stats, the counter and the level's maximum as decimal texts, the free stat points; sent after a stat change (K403 (2)) | layout and handler verified (matrix-86 #54); the moment and the decimal text `guessed` |
+//! | `SendSkillPoint(SkillPoint[], Class)` | every `skill_point` column in order as one byte each, the class; sent after a skill point change (K403 (2)) | layout and handler verified (matrix-86 #55: `SetSkillPoint(index, value)` per element); the moment and the column order `guessed` |
 
 use ro_protocol::enums::{PlayerStatType, SkillPointCategory};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
@@ -55,6 +57,10 @@ pub enum ProgressionCall {
     AllSkillPointChange(pawn::AllSkillPointChangeClinetParams),
     /// `Client_SkillPointPresetResult` on the own pawn.
     SkillPresetResult(pawn::ClientSkillPointPresetResultParams),
+    /// `SendMyInfo` on the own pawn.
+    MyInfo(pawn::SendMyInfoParams),
+    /// `SendSkillPoint` on the own pawn.
+    SkillPoints(pawn::SendSkillPointParams),
 }
 
 impl ProgressionCall {
@@ -71,6 +77,8 @@ impl ProgressionCall {
             Self::SkillPointChange(_) => pawn::SkillPointChangeClinetParams::NAME,
             Self::AllSkillPointChange(_) => pawn::AllSkillPointChangeClinetParams::NAME,
             Self::SkillPresetResult(_) => pawn::ClientSkillPointPresetResultParams::NAME,
+            Self::MyInfo(_) => pawn::SendMyInfoParams::NAME,
+            Self::SkillPoints(_) => pawn::SendSkillPointParams::NAME,
         }
     }
 }
@@ -92,6 +100,44 @@ impl Player {
             .get(FREE_SKILL_POINTS)
             .copied()
             .unwrap_or(0)
+    }
+
+    /// `SendMyInfo`: the five stats, the counter and `maximum` (the experience the level needs) as decimal
+    /// texts, and the free stat points. The client writes them into its own stat fields and calls
+    /// `SetExpValue` / `SetMaxExpValue` with the texts (matrix-86 #54; the decimal form is `guessed`).
+    ///
+    /// # Errors
+    /// [`PlayerError::OutOfRange`] when a stat does not fit its byte.
+    pub fn my_info(&self, maximum: Exp) -> Result<pawn::SendMyInfoParams, PlayerError> {
+        let stats = &self.stats;
+        Ok(pawn::SendMyInfoParams {
+            stat_sta: Some(byte(stats.stamina, "StatSta")?),
+            stat_str: Some(byte(stats.strength, "StatStr")?),
+            stat_cha: Some(byte(stats.charisma, "StatCha")?),
+            stat_dex: Some(byte(stats.dexterity, "StatDex")?),
+            stat_int: Some(byte(stats.intelligence, "StatInt")?),
+            exp: Some(ro_protocol::FString::new(&self.exp.0.to_string())),
+            max_exp: Some(ro_protocol::FString::new(&maximum.0.to_string())),
+            stat_point: Some(self.stat_points),
+        })
+    }
+
+    /// `SendSkillPoint(SkillPoint, Class)`: every `skill_point` column in order (the free points first, then one
+    /// per tree), one byte each, and the class. The client sets its class, then calls `SetSkillPoint(index, value)`
+    /// for each element (matrix-86 #55; that its indexes are the columns' order is `guessed`).
+    ///
+    /// # Errors
+    /// [`PlayerError::OutOfRange`] when a column does not fit its byte.
+    pub fn skill_point_info(&self) -> Result<pawn::SendSkillPointParams, PlayerError> {
+        let points = self
+            .skill_points
+            .iter()
+            .map(|value| byte(*value, "SkillPoint"))
+            .collect::<Result<Vec<u8>, _>>()?;
+        Ok(pawn::SendSkillPointParams {
+            skill_point: Some(points),
+            class: Some(u8::from(self.class)),
+        })
     }
 
     /// `UpdateExpClinet(iExp)`: the counter as it is now.

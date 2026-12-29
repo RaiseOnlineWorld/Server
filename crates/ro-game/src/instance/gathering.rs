@@ -529,5 +529,11 @@ impl Instance {
             count = event.count,
             "item gathered"
         );
+        // The Collection Race Plus counts the node's object (K391 (1); that `ObjectDropID` is the scenario's
+        // `gathering_object_id` is guessed).
+        self.race_did(
+            event.player,
+            crate::event::collection_race::progress::RaceEvent::Gather(event.object),
+        );
     }
 }

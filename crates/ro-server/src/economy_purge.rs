@@ -8,12 +8,16 @@
 //!   its last login, then deleted ([`ro_db::PgAccountHardware::forget_unseen`]).
 //! - **The logins in the accounts' history** (K300 (3), 2026-12-24): kept [`ro_db::LOGIN_KEEP_DAYS`] days
 //!   ([`ro_db::PgAccountEvents::purge_logins`], through `game.purge_login_events`).
+//! - **The quest log** (K388, 2026-12-27): its rows are kept `db.quest_log_keep_days` days (default 90)
+//!   ([`ro_db::PgQuestLog::purge`], through `game.purge_quest_log`).
 
 use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 
-use ro_db::{DbError, LOGIN_KEEP_DAYS, PgAccountEvents, PgAccountHardware, PgEconomyLog};
+use ro_db::{
+    DbError, LOGIN_KEEP_DAYS, PgAccountEvents, PgAccountHardware, PgEconomyLog, PgQuestLog,
+};
 use ro_util::Clock;
 use tokio::task::JoinHandle;
 
@@ -43,6 +47,24 @@ pub struct EconomyLogPurge {
 impl DailyPurge for EconomyLogPurge {
     fn what(&self) -> &'static str {
         "economy log rows"
+    }
+
+    fn purge(&self) -> impl Future<Output = Result<u64, DbError>> + Send {
+        self.log.purge(self.keep_days)
+    }
+}
+
+/// The quest log's rows older than `keep_days` days (K388).
+pub struct QuestLogPurge {
+    /// The log.
+    pub log: PgQuestLog,
+    /// Its period.
+    pub keep_days: u16,
+}
+
+impl DailyPurge for QuestLogPurge {
+    fn what(&self) -> &'static str {
+        "quest log rows"
     }
 
     fn purge(&self) -> impl Future<Output = Result<u64, DbError>> + Send {

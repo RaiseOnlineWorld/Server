@@ -316,17 +316,28 @@ impl Instance {
 
     /// A stun of `magic` landed on `to`: s2c 0x25/0x02 to a stunned player and its observers, after the 0x23
     /// (receivers and order guessed: never captured). A monster's stun is the server's alone: the event
-    /// behind the record is a player's (`ModularPlayerCharacter_C`).
+    /// behind the record is a player's (`ModularPlayerCharacter_C`). When the same landing gave the player a
+    /// damage over time of `magic` (its s2c 0x25/0x01 still waits in the outbox), the player gets one s2c
+    /// 0x25/0x03 in their place, which raises both events (Phase 9, G-P3-87; guessed: never captured); the
+    /// observers still get the 0x02.
     fn stun_landed(&mut self, to: UnitRef, magic: MagicId) {
-        let UnitRef::Player(_) = to else {
+        let UnitRef::Player(stunned) = to else {
             return;
         };
         let Some(actor) = self.actor_of(to) else {
             return;
         };
+        let over_time = self.unqueue_tcp(stunned, |msg| {
+            matches!(msg, ro_protocol::TcpMessage::MagicType3TimeDamageSelf(r) if r.skill_id == magic.0)
+        });
         let msg = crate::magic::records::stunned(actor, magic);
         for receiver in self.it_and_observers(to) {
-            self.queue_tcp(receiver, msg.clone());
+            let record = if over_time && receiver == stunned {
+                crate::magic::records::stunned_over_time(actor, magic)
+            } else {
+                msg.clone()
+            };
+            self.queue_tcp(receiver, record);
         }
     }
 

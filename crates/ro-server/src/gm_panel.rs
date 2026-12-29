@@ -61,8 +61,14 @@ where
             jail,
             moderation,
         } = desks;
+        let reload_desk = content.clone();
         let window = content.map(|desk| crate::gm_window::spawn(gm.clone(), desk));
         while let Some(forward) = rx.recv().await {
+            // K371: `/ReLoadMagic` and the panel's reload read the skill tables again, off this task.
+            if ro_game::gm::reload_magic_asked(forward.gm, &forward.call) {
+                tokio::spawn(reload_magic(gm.clone(), reload_desk.clone(), forward));
+                continue;
+            }
             // An edit loads the whole content; the other calls do not wait for it.
             if matches!(forward.call, GmCall::Window(_))
                 && let Some(window) = &window
@@ -80,6 +86,32 @@ where
         }
     });
     tx
+}
+
+/// `/ReLoadMagic` and `Server_SocialCommand_ReloadMagic` (K371): for a full GM, checked now, the content is read
+/// again from the database ([`crate::content_reload::reload`]); every instance takes it at its next tick and
+/// tells its clients `ReloadMagicClinet`. The GM reads the outcome.
+async fn reload_magic(ctx: GmContext, desk: Option<ContentDesk>, forward: GmForward) {
+    let (gm, rpc, what) = (forward.gm, forward.call.rpc(), forward.call.audit_text());
+    let caller = match caller(&ctx, gm).await {
+        Ok(caller) => caller,
+        Err(why) => {
+            tracing::warn!(target: subsystem::ADMIN, gm_character_id = gm.0, rpc, refused = why.kind(), "GM reload refused");
+            return;
+        }
+    };
+    let result = match desk {
+        Some(desk) => crate::content_reload::reload(&desk).await,
+        None => Err("this server has no content desk".to_owned()),
+    };
+    let (line, came_to) = match &result {
+        Ok(_) => ("Done: the skill tables are read again.".to_owned(), "done"),
+        Err(why) => (format!("Not done: {why}."), "refused"),
+    };
+    tracing::info!(target: subsystem::ADMIN, gm_character_id = gm.0, rpc, outcome = came_to, "GM reload of the skill tables");
+    ctx.note(GmAudit::new(Some(caller.account), None, &what, came_to))
+        .await;
+    tell(&ctx, gm, line).await;
 }
 
 async fn handle<A: GmAuthority>(

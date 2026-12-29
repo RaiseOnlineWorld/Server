@@ -1,0 +1,109 @@
+//! The castle war's side of the service (K390 (3), `docs/phase-9/world-events-plan.md`): who may stay in its zone,
+//! who holds the crystal, and the owner written at its end. The machine is the director's ([`super::WorldEvents`]).
+
+use ro_db::{EventStateKey, OwnerChange};
+use ro_protocol::enums::ECastleDefenseWarStatement;
+use ro_util::{CharacterId, ClanId, EventId, ZoneId};
+
+use super::super::director::EndCause;
+use super::super::keeper::retried;
+use super::instances::{event, send};
+use super::{EventService, WHOLE_ZONE};
+use crate::event::castle_war::owner::CastleOwner;
+use crate::event::castle_war::war::{WarClan, WarEnd};
+use crate::event::message::EventInput;
+use crate::instance::InstanceId;
+
+impl EventService {
+    /// A war that is over ends its run; its winner owns the castle, written before the run ends.
+    pub(super) async fn end_war_when_over(&mut self) {
+        let Some((ticket, war_event, zone, end)) = self.world_events.war_over() else {
+            return;
+        };
+        if !self.live.contains_key(&ticket) {
+            return;
+        }
+        let cause = match end {
+            WarEnd::Cancelled => EndCause::Cancelled,
+            WarEnd::Decided(winner) => {
+                self.write_owner(war_event, zone, winner).await;
+                EndCause::Completed
+            }
+        };
+        let actions = self.director.stop(ticket, cause);
+        self.carry_out(actions).await;
+    }
+
+    /// The castle of `war_event` belongs to `winner` now. Its alliance is not known here (`guessed`: none until
+    /// the clans tell it).
+    async fn write_owner(
+        &mut self,
+        war_event: EventId,
+        zone: Option<ZoneId>,
+        winner: Option<ClanId>,
+    ) {
+        if winner == self.castle.clan {
+            return;
+        }
+        let key = EventStateKey {
+            event: war_event,
+            zone,
+            channel_number: WHOLE_ZONE,
+        };
+        let change = OwnerChange {
+            from: self.castle.clan,
+            to: winner,
+            alliance: None,
+        };
+        let finished = i16::from(u8::from(ECastleDefenseWarStatement::Finished));
+        let at = self.wall();
+        let runs = std::sync::Arc::clone(&self.deps.runs);
+        let written = retried("owner of the castle", || {
+            runs.change_owner(key, finished, &change, at)
+        })
+        .await;
+        match written {
+            Some(true) => {
+                tracing::info!(
+                    event_id = war_event.0,
+                    clan_id = winner.map(|clan| clan.0),
+                    "the castle has a new owner"
+                );
+                self.castle = CastleOwner {
+                    clan: winner,
+                    alliance: None,
+                };
+                // From now on the winner gets the share of the tax (Task 23b, P9-491).
+                self.tax_owner_changed(war_event, key, winner);
+            }
+            Some(false) => {
+                tracing::warn!(
+                    event_id = war_event.0,
+                    "the castle's owner changed meanwhile: not written"
+                );
+            }
+            None => {}
+        }
+    }
+
+    /// A player of `instance` entered the war's zone: a refusal puts it out.
+    pub(super) async fn war_entry(
+        &mut self,
+        character: CharacterId,
+        instance: InstanceId,
+        clan: Option<(WarClan, String)>,
+        is_punished: bool,
+    ) {
+        let now = self.wall();
+        let Err(refusal) = self.world_events.war_entry(clan, is_punished, now) else {
+            return;
+        };
+        tracing::info!(character_id = character.0, %refusal, "put out of the castle war");
+        let Ok(places) = self.deps.world.places().await else {
+            return;
+        };
+        if let Some(place) = places.iter().find(|place| place.handle.id == instance) {
+            send(&place.handle, event(EventInput::PutOut { character })).await;
+        }
+    }
+}

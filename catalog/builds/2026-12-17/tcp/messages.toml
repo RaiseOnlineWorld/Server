@@ -1,0 +1,14 @@
+# TCP records of client build 2026-12-17 that differ from the base (the served build 2026-12-23).
+
+[[opcode]]
+id = 0x35
+source = "a later build's field is removed below"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+sub_id = 0x01
+direction = "s2c"
+name = "zone_info"
+source = "every zone info of the recordings of 2026-12-22 ends with the four trailing zeros (docs/phase-4/re-c3-recordings.md section 2); the trailing 1 comes with build 2026-12-23 (RE P9-143)"
+status = "observed"
+fields = [{ name = "trailing_one", removed = true }]

@@ -11,6 +11,8 @@ mod economy_purge;
 mod export;
 #[path = "repo_character/jail.rs"]
 mod jail;
+#[path = "repo_character/quest_log.rs"]
+mod quest_log;
 #[path = "repo_character/start_gift.rs"]
 mod start_gift;
 
@@ -387,6 +389,7 @@ async fn snapshot_roundtrips_zone_position_and_appearance() {
         rotation_yaw: -106.0,
         level: 82,
         experience: 4_133_225_673,
+        writes_level_and_experience: true,
         health: 6231,
         mana: 1774,
         appearance: app.clone(),
@@ -492,6 +495,7 @@ async fn deleted_character_frees_its_name() {
             rotation_yaw: 0.0,
             level: 1,
             experience: 0,
+            writes_level_and_experience: true,
             health: 1,
             mana: 1,
             appearance: appearance(),
@@ -1024,6 +1028,7 @@ async fn the_channel_is_stored_and_loaded() {
         rotation_yaw: 0.0,
         level: hero.level,
         experience: hero.experience,
+        writes_level_and_experience: true,
         health: hero.health,
         mana: hero.mana,
         appearance: hero.appearance.clone(),

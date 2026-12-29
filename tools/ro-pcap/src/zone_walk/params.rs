@@ -7,7 +7,7 @@
 //!   text value is shown as its character count, never as text ([`crate::mask`]): a player's
 //!   name does not reach the report (K125);
 //! - an RPC without a parameter codec (a parameter type is unresolved in the catalog, such as the
-//!   `FText` of `LootError.Failed`, G-X-01): marked `open`, with the bit length of its
+//!   `FText` of `ServerPartyListTarget.Level`): marked `open`, with the bit length of its
 //!   parameters only. No parameter is named and no value is guessed (R-PROTO-1).
 
 use ro_bitstream::{BitReader, BitWriter};
@@ -155,27 +155,35 @@ mod tests {
 
     #[test]
     fn unresolved_parameter_type_prints_only_its_length() {
-        // LootError.Failed is an FText the catalog has no type for (G-X-01): the RPC has no
-        // parameter codec, so the line holds the bit length and no parameter, no value.
+        // ServerPartyListTarget.Level is an FText the catalog has no type for (`unresolved:TextProperty`:
+        // which text history the client sends is not known): the RPC has no parameter codec, so the
+        // line holds the bit length and no parameter, no value. LootError.Failed, the FText this test
+        // used before, is typed `ftext_source` since.
         let class = "ModularPlayerCharacter_C";
+        let name = "ServerPartyListTarget";
+        let info = RPCS.iter().find(|r| r.class == class && r.name == name);
+        assert!(
+            info.is_some_and(|r| !r.has_codec),
+            "the test needs an RPC without a parameter codec: {info:?}"
+        );
         let mut params = BitWriter::new();
         params.write_bits(0xAB_CDEF, 40);
         let line = parameter_line(
-            "s2c",
+            "c2s",
             9,
             (class, class),
-            "LootError",
-            index_of(class, "LootError"),
+            name,
+            index_of(class, name),
             params,
         );
         assert_eq!(
             line,
             format!(
-                "frame 9: s2c {class}.LootError (field {}, 40 parameter bits): open, a parameter type is unresolved in the catalog: bit length only",
-                index_of(class, "LootError")
+                "frame 9: c2s {class}.{name} (field {}, 40 parameter bits): open, a parameter type is unresolved in the catalog: bit length only",
+                index_of(class, name)
             )
         );
-        assert!(!line.contains("Failed") && !line.contains('='), "{line}");
+        assert!(!line.contains("Level") && !line.contains('='), "{line}");
     }
 
     #[test]

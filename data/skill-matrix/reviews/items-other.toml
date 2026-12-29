@@ -553,3 +553,33 @@ evidence = "6a7ede5b5, 0189b4b99: ServerPlayerAnimalExchange registers an emote 
 ids = [30075549]
 date = "2026-12-25"
 evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"
+
+# The plays of 2026-12-23 on 17.0.0 (K224, K254, K256): the play list names the pet and the mount rows, not the
+# item; the server log of that day names the items summoned (pet 508149330, mounts 800450350 and 800450100).
+[[played]]
+ids = [30076585]
+date = "2026-12-23"
+record = "Phase 4 play list rows 26 to 28, results of 2026-12-23 14:20 and 23:10 (17.0.0, build 8c8741d4a): the pet comes out behind the owner, follows, loots the boxes in turn, comes along to town and goes with a second cast of its skill; the server log names pet item 508149330 Flamion"
+
+[[played]]
+ids = [30076824]
+date = "2026-12-23"
+record = "Phase 4 play list row 29, result of 2026-12-23 ~20:00 (17.0.0, build 8c8741d4a): mount + Dash; the server log names mount item 800450350 Levia (ridden that evening and on 2026-12-21, build d70957b1: registration, the skill on the bar, mounting and dismounting with the mount's speed)"
+
+[[played]]
+ids = [30076916]
+date = "2026-12-23"
+record = "Phase 4 play list row 29, result of 2026-12-23 ~20:00 (17.0.0, build 8c8741d4a): mount + Dash; the server log names mount item 800450100 Sacred horse, ridden at 19:51 in that session"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #32 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30075636]
+finding = "text-against-data"
+what = "30 s from the row (Duration 30), cooldown 60 s (ReCastTime 60), state 2 broken by an attack and by damage, as the item text and the client body say; the skill text says 15 s"
+where = "crates/ro-game/src/magic/type9.rs:38,176-178; test the_state_number_decides_what_breaks_it"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

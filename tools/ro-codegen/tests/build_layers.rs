@@ -194,6 +194,25 @@ fn only_the_new_build_has_the_added_tcp_fields() {
     }
 }
 
+/// The zone info of build 2026-12-23 ends with four more constant bytes, the little-endian 1 after the zeros (RE
+/// P9-143, the recordings of 2026-12-25); the builds before end with the zeros, 2026-12-04 with the snow war flag.
+#[test]
+fn the_zone_info_of_2026_12_23_ends_with_the_trailing_one() {
+    let tail = |build: &str| {
+        let c = catalog(build);
+        let mut all = c.tcp.iter().flat_map(|o| &o.sub_opcodes);
+        let message = all.find(|m| m.name == "zone_info").unwrap();
+        let names: Vec<String> = message.fields.iter().map(|f| f.name.clone()).collect();
+        names[names.len().saturating_sub(2)..].to_vec()
+    };
+    assert_eq!(tail("2026-12-23"), ["trailing_zeros", "trailing_one"]);
+    assert_eq!(tail(NEW), ["is_snow_war_mode_active", "trailing_zeros"]);
+    assert_eq!(
+        tail(OLD),
+        ["castle_war_owner_alliance_only", "is_snow_war_mode_active"]
+    );
+}
+
 /// Going back is one setting and a new build (K248), so the server's source compiles against both:
 /// every struct member and every call of one build's code exists in the other's.
 #[test]

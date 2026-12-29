@@ -1,7 +1,7 @@
 //! Zones (`content.zone_definition`), the levels they load (`content.zone_map`) and the player start
 //! points placed in the levels (`content.map_start_point`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use glam::Vec3;
 use ro_protocol::enums::{EDungeonType, EevtRoomType, RoomType, ZoneAbilityType};
@@ -146,8 +146,8 @@ pub const CAMP_GATES: [(Nation, &str); 2] =
     [(Nation::Karus, "OrcCamp"), (Nation::Elmorad, "HumanCamp")];
 
 /// A player start, respawn or gate arrival point placed in a level (`content.map_start_point`,
-/// `PlayerTown_C : MMOPlayerStart`). `IsZoneOwnerArea` is not loaded: its meaning is inferred from the name only
-/// (map_start_point.md 2a). `PlayerLevelCap` is, for the level rule of K343.
+/// `PlayerTown_C : MMOPlayerStart`). `IsZoneOwnerArea` is kept by the table ([`ZoneTable::zone_owner_points`], RE
+/// G5E-Q2). `PlayerLevelCap` is loaded for the level rule of K343.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StartPoint {
     /// Package of the level the point is placed in.
@@ -208,6 +208,8 @@ pub struct ZoneTable {
     default_levels: BTreeMap<ZoneId, usize>,
     start_points: BTreeMap<String, LevelStartPoints>,
     closed: BTreeMap<ZoneId, ClosedZone>,
+    /// The points with `MMOPlayerStart.IsZoneOwnerArea` set, by level path and actor name (RE G5E-Q2, K390 (3)).
+    zone_owner_areas: BTreeSet<(String, String)>,
 }
 
 impl ZoneTable {
@@ -241,6 +243,7 @@ impl ZoneTable {
             default_levels,
             start_points: by_level,
             closed: BTreeMap::new(),
+            zone_owner_areas: BTreeSet::new(),
         }
     }
 
@@ -306,6 +309,29 @@ impl ZoneTable {
             .iter()
             .find(|(n, _)| *n == nation)
             .and_then(|&(_, index)| entry.points.get(index))
+    }
+
+    /// The points of the level with `MMOPlayerStart.IsZoneOwnerArea` set: the castle war's two points inside the castle,
+    /// where the clan that holds the crystal comes back (RE G5E-Q2, `docs/phase-9/re-g5e-q2-cw-door-respawn.md` on
+    /// phase-4-item; K390 (3)).
+    pub fn zone_owner_points(&self, level_path: &str) -> Vec<&StartPoint> {
+        self.start_points(level_path)
+            .iter()
+            .filter(|p| {
+                self.zone_owner_areas
+                    .contains(&(p.level_path.clone(), p.actor_name.clone()))
+            })
+            .collect()
+    }
+
+    /// The table with the points `areas` (level path, actor name) marked `IsZoneOwnerArea`.
+    #[must_use]
+    pub fn with_zone_owner_areas(
+        mut self,
+        areas: impl IntoIterator<Item = (String, String)>,
+    ) -> Self {
+        self.zone_owner_areas = areas.into_iter().collect();
+        self
     }
 
     /// Every town point of `nation` in the level: the points whose `town_nation` is the nation or 0 (both
@@ -506,6 +532,29 @@ mod tests {
 
     fn names(points: Vec<&StartPoint>) -> Vec<String> {
         points.into_iter().map(|p| p.actor_name.clone()).collect()
+    }
+
+    // RE G5E-Q2: the castle war's inside points are those with IsZoneOwnerArea; the others are not.
+    #[test]
+    fn the_zone_owner_points_are_those_marked_in_the_level() {
+        let table = arden(Some(21));
+        assert!(
+            table.zone_owner_points(LEVEL).is_empty(),
+            "vacuum guard: none marked"
+        );
+        let table = table.with_zone_owner_areas([
+            (LEVEL.to_owned(), "PlayerTown5".to_owned()),
+            (
+                "/Game/Maps/Other/L_Other".to_owned(),
+                "PlayerTown6_1".to_owned(),
+            ),
+        ]);
+        assert_eq!(names(table.zone_owner_points(LEVEL)), ["PlayerTown5"]);
+        assert!(
+            table
+                .zone_owner_points("/Game/Maps/Other/L_Other")
+                .is_empty()
+        );
     }
 
     #[test]

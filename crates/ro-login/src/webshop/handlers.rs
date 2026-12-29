@@ -23,6 +23,7 @@ use serde_json::json;
 use super::assets::{AssetKind, CACHE_CONTROL};
 use super::calls::RunningCall;
 use super::page::{FAVOURITES, MAX_QUERY_CHARS, PageView, listed, page_of, render};
+use super::requests::{MALFORMED_TEXT, Outcome, Repeat, STILL_RUNNING_TEXT};
 use super::texts::Lang;
 use super::{ShopFailure, ShopSession, ShopState, refuse};
 
@@ -121,7 +122,7 @@ pub(super) async fn page_session(
             .await?;
         // Counted once World knows the account: a forged `user_id` must not use up another's calls.
         let running = state.begin_call(user_id)?;
-        let token = state.issue_page(session.session.clone(), user_id);
+        let token = state.issue_page(session.session.clone(), user_id, peer);
         let call = ShopCall {
             session,
             _running: running,
@@ -139,7 +140,8 @@ pub(super) async fn page_session(
 
 /// The call of a page of ours from `peer`: counted before World is asked. A token whose session is over is
 /// forgotten (area review M-7). Every call names its address, so the session of a GM answers only at the
-/// address of the GM's login (K309 (6)).
+/// address of the GM's login (K309 (6)), and a player's shop session only at its login's (K407 (3)); a refusal
+/// from another address than the token's keeps the token for the page at home.
 pub(super) async fn token_call(
     state: &ShopState,
     token: &str,
@@ -155,7 +157,7 @@ pub(super) async fn token_call(
         }),
         Err(failure) => {
             if failure == ShopFailure::SessionRejected {
-                super::locked(&state.pages).remove(token);
+                super::locked(&state.pages).forget_after_refusal(token, peer);
             }
             Err(failure)
         }
@@ -246,7 +248,7 @@ async fn render_page(
         Ok(marked) => marked.into_iter().collect(),
         Err(failure) => return failure_page(lang, &failure),
     };
-    let content = &state.content;
+    let content = state.content();
     let mut products = listed(&content.cash_shop, category);
     if path == FAVOURITES {
         products.retain(|product| favourites.contains(&product.id));
@@ -353,10 +355,48 @@ pub(super) fn failure_json(lang: Lang, failure: &ShopFailure) -> Response {
     answer
 }
 
-/// The body of `/ajax/buy`.
+/// The body of `/ajax/buy`; `request` is the page's key of this purchase (P9-614, [`super::requests`]).
 #[derive(Debug, Deserialize)]
 pub(super) struct BuyBody {
     id: i32,
+    #[serde(default)]
+    request: Option<String>,
+}
+
+/// The answer to a purchase that was bought.
+const BOUGHT_TEXT: &str = "Bought. Your order waits in your orders box.";
+
+/// The success answer of a purchase or a gift, with the balance after it.
+pub(super) async fn bought_json(
+    state: &ShopState,
+    session: &ShopSession,
+    lang: Lang,
+    text: &'static str,
+) -> Response {
+    let balance = state.gateway.balance(session).await.ok();
+    Json(json!({
+        "type": "success",
+        "message": lang.say(text),
+        "balance": balance,
+    }))
+    .into_response()
+}
+
+/// The answer to a request whose key ran already ([`super::requests`]): the first one's success again,
+/// that it still runs, or that it was not confirmed; nothing is asked for again.
+pub(super) async fn repeat_json(
+    state: &ShopState,
+    session: &ShopSession,
+    lang: Lang,
+    repeat: Repeat,
+    bought: &'static str,
+) -> Response {
+    match repeat {
+        Repeat::Malformed => refusal_json(lang, MALFORMED_TEXT),
+        Repeat::Running => refusal_json(lang, STILL_RUNNING_TEXT),
+        Repeat::Finished(Outcome::Bought) => bought_json(state, session, lang, bought).await,
+        Repeat::Finished(Outcome::Unconfirmed) => failure_json(lang, &ShopFailure::OutcomeUnknown),
+    }
 }
 
 async fn buy(
@@ -373,24 +413,23 @@ async fn buy(
     let Ok(Json(body)) = body else {
         return failure_json(lang, &ShopFailure::Refused("no such product"));
     };
-    match state
+    let pending = match state.begin_request(session.account.0, body.request.as_deref()) {
+        Ok(pending) => pending,
+        Err(repeat) => return repeat_json(&state, &session, lang, repeat, BOUGHT_TEXT).await,
+    };
+    let answer = state
         .gateway
         .buy(&session, CashShopProductId(body.id))
-        .await
-    {
+        .await;
+    pending.finish(&answer);
+    match answer {
         Ok(()) => {
-            let balance = state.gateway.balance(&session).await.ok();
             tracing::info!(
                 account_id = session.account.0,
                 product = body.id,
                 "web shop purchase"
             );
-            Json(json!({
-                "type": "success",
-                "message": lang.say("Bought. Your order waits in your orders box."),
-                "balance": balance,
-            }))
-            .into_response()
+            bought_json(&state, &session, lang, BOUGHT_TEXT).await
         }
         Err(failure) => failure_json(lang, &failure),
     }
@@ -417,7 +456,7 @@ async fn favourite(
     let known = body.ok().map(|Json(body)| body);
     let Some(body) = known.filter(|b| {
         state
-            .content
+            .content()
             .cash_shop
             .get(CashShopProductId(b.id))
             .is_some()

@@ -7,6 +7,8 @@ use super::*;
 pub(super) struct Whole {
     pub f: Fixture,
     pub stage: Stage,
+    /// Every clan event the owner sent, to whom, in order (P9-425).
+    pub heard: Vec<(CharacterId, ClanEvent)>,
 }
 
 impl Whole {
@@ -30,7 +32,11 @@ impl Whole {
         );
         let who = who(&f);
         let stage = Stage::new(persist, f.clock.clone(), who, items, Arc::new(NoTransfers));
-        Self { f, stage }
+        Self {
+            f,
+            stage,
+            heard: Vec::new(),
+        }
     }
 
     /// Lets everything happen that can.
@@ -38,6 +44,9 @@ impl Whole {
         for _ in 0..8 {
             tokio::time::sleep(SETTLED).await;
             while let Ok(sent) = self.f.wire.try_recv() {
+                if let SocialInput::Event(SocialEvent::Clan(event)) = &sent.input {
+                    self.heard.push((sent.to, event.clone()));
+                }
                 if sent.to == self.stage.who {
                     self.stage
                         .give(sent.admission.unwrap_or(ADMISSION), sent.input);
@@ -144,7 +153,6 @@ fn draft(name: &str) -> ClanCommand {
         name: name.to_owned(),
         symbol: 1,
         recruitment: Recruitment::default(),
-        level: 1,
     })
 }
 

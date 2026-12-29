@@ -425,10 +425,10 @@ pub fn is_disturbed(player: &Player) -> bool {
 /// How long one turn of `work` takes, seconds: the entry's time, twice as long without a premium
 /// ([`WITHOUT_PREMIUM`]), divided by 1 + every speed percent, within [`TURN_BOUNDS_S`]. Observed for a tomato
 /// with a tool of 20 %: 8 s × 2 / 1.2 = 13.3 s (`docs/phase-5/re-gathering.md` section 1d). The speed foods
-/// and scrolls join the sum (`guessed`, [`crate::buff::profession`]); the tool's percent is its own and its
-/// row of `GATHERING_TOOLBONUS` added (K265 (1), K269 (2),
-/// [`ro_content::gathering::GatheringTable::bonus_of`]), which gives that tomato's +6 sickle 40 %, 11.4 s:
-/// the recording contradicts the sum, kept by K322 until more recordings (register, audit C-2).
+/// and scrolls join the sum (`guessed`, [`crate::buff::profession`]); the tool's percent is its own row's,
+/// else its row of `GATHERING_TOOLBONUS`, never both (K401 (1),
+/// [`ro_content::gathering::GatheringTable::bonus_of`]), which gives that tomato's +6 sickle its 20 %, 13.3 s,
+/// as recorded.
 pub fn turn_s(player: &Player, kind: CraftSytemType, work: &Work<'_>, content: &Content) -> f64 {
     let by_class = content
         .professions

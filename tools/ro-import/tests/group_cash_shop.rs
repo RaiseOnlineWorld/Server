@@ -26,7 +26,8 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 /// The imported tables the seeded rows refer to.
-const IMPORTED: [(&str, i64); 2] = [("item", 27682), ("premium_type", 9)];
+// the item rows of build 2026-12-23 (its ITEMEXT dumps; 29 more than 12-04, P9-460)
+const IMPORTED: [(&str, i64); 2] = [("item", 27711), ("premium_type", 9)];
 
 /// The five tables and their rows (table documents, field "Rows").
 const TABLES: [(&str, i64); 5] = [
@@ -433,20 +434,12 @@ async fn every_item_and_premium_exists(group: &ImportedGroup) {
             (r.table.as_str(), r.violations, r.expected, values)
         })
         .collect();
-    // The one item row without its item is of this snapshot, not of the served build: the Watcher's
-    // (content/0292, G-P8-71) names item 508220001, which build 2026-12-04 does not have (no row of its
-    // dump_ram_ITEMEXT_*.jsonl); builds 2026-12-17 and 2026-12-23 (K360) have it in dump_ram_ITEMEXT_22,
-    // so the mapping's expected 0 stays the served build's.
-    let watcher_item = WATCHER_ITEM.to_string();
+    // Every item row has its item: the served build 2026-12-23 has the Watcher's item 508220001
+    // (content/0292, G-P8-71; P9-460 moved this test off build 2026-12-04, which lacked it).
     assert_eq!(
         counted,
         [
-            (
-                "content.cash_shop_product_item",
-                1,
-                Some(0),
-                vec![watcher_item.as_str()]
-            ),
+            ("content.cash_shop_product_item", 0, Some(0), vec![]),
             ("content.cash_shop_product_premium", 0, Some(0), vec![])
         ]
     );

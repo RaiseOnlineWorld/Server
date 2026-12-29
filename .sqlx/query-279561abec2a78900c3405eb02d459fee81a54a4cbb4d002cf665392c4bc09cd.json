@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.collection_race_run SET completed_total = completed_total + $2\n             WHERE event_serial = $1 AND completed_total + $2 <= maximum_completions\n             RETURNING completed_total",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "completed_total",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.collection_race_run",
+            "name": "completed_total"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "279561abec2a78900c3405eb02d459fee81a54a4cbb4d002cf665392c4bc09cd"
+}

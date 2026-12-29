@@ -16,6 +16,7 @@ impl Instance {
         self.show_waiting_invites();
         self.show_rosters();
         self.report_members();
+        self.report_durations();
     }
 
     fn ask_for_entered(&mut self) {

@@ -21,6 +21,8 @@
 
 #[path = "common/mod.rs"]
 mod common;
+#[path = "support/dealt.rs"]
+mod dealt;
 #[path = "support/drop.rs"]
 mod drop;
 #[path = "common/item_rows.rs"]

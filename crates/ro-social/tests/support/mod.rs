@@ -227,9 +227,27 @@ pub fn end_session(key: &str) {
     ENDED.lock().unwrap().push(key.to_owned());
 }
 
+/// The keys whose whole character was looked up ([`ActorDirectory::session_character`] and its address form),
+/// once per lookup.
+static LOADED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// How often the whole character of the session `key` was looked up: in the server a database read each time.
+pub fn character_loads(key: &str) -> usize {
+    LOADED.lock().unwrap().iter().filter(|k| *k == key).count()
+}
+
+impl OneCharacter {
+    /// Whether `key` names the live session of [`KNOWN_CHARACTER`].
+    fn is_live(key: &str) -> bool {
+        let has_ended = ENDED.lock().unwrap().iter().any(|ended| ended == key);
+        key.starts_with(KNOWN_SESSION) && !has_ended
+    }
+}
+
 impl ActorDirectory for OneCharacter {
     fn session_character(&self, key: &SessionKey) -> BoxFuture<'static, Option<ClanCharacter>> {
         let key = key.expose();
+        LOADED.lock().unwrap().push(key.to_owned());
         let has_ended = ENDED.lock().unwrap().iter().any(|ended| ended == key);
         let known = key.starts_with(KNOWN_SESSION) && !has_ended;
         Box::pin(async move { known.then(tester) })
@@ -241,10 +259,24 @@ impl ActorDirectory for OneCharacter {
         from: IpAddr,
     ) -> BoxFuture<'static, Option<ClanCharacter>> {
         if key.expose() == ADDRESSED_SESSION {
+            LOADED.lock().unwrap().push(key.expose().to_owned());
             let here = from.to_canonical().is_loopback();
             return Box::pin(async move { here.then(tester) });
         }
         self.session_character(key)
+    }
+
+    fn session_plays(
+        &self,
+        key: &SessionKey,
+        from: Option<IpAddr>,
+    ) -> BoxFuture<'static, Option<i64>> {
+        let plays = if key.expose() == ADDRESSED_SESSION {
+            from.is_some_and(|from| from.to_canonical().is_loopback())
+        } else {
+            Self::is_live(key.expose())
+        };
+        Box::pin(async move { plays.then_some(KNOWN_CHARACTER) })
     }
 }
 

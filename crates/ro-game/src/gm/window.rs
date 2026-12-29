@@ -35,7 +35,7 @@ pub enum WindowCall {
 }
 
 /// The calls of the pages.
-pub const WINDOW_RPCS: [&str; 17] = [
+pub const WINDOW_RPCS: [&str; 18] = [
     ssc::ServerGetItemDataOnServerParams::NAME,
     ssc::ServerSetItemDataOnServerParams::NAME,
     ssc::ServerGetSetItemDataOnServerParams::NAME,
@@ -49,6 +49,7 @@ pub const WINDOW_RPCS: [&str; 17] = [
     ssc::ServerUpdateSkillType3Params::NAME,
     ssc::ServerUpdateSkillType4Params::NAME,
     ssc::ServerUpdateSkillType5Params::NAME,
+    ssc::ServerUpdateSkillType6Params::NAME,
     ssc::ServerUpdateSkillType7Params::NAME,
     ssc::ServerUpdateSkillType8Params::NAME,
     ssc::ServerUpdateSkillType9Params::NAME,
@@ -87,6 +88,7 @@ impl WindowCall {
                 WindowRow::Type3(_) => ssc::ServerUpdateSkillType3Params::NAME,
                 WindowRow::Type4(_) => ssc::ServerUpdateSkillType4Params::NAME,
                 WindowRow::Type5(_) => ssc::ServerUpdateSkillType5Params::NAME,
+                WindowRow::Type6(_) => ssc::ServerUpdateSkillType6Params::NAME,
                 WindowRow::Type7(_) => ssc::ServerUpdateSkillType7Params::NAME,
                 WindowRow::Type8(_) => ssc::ServerUpdateSkillType8Params::NAME,
                 WindowRow::Type9(_) => ssc::ServerUpdateSkillType9Params::NAME,
@@ -139,6 +141,7 @@ impl WindowCall {
             }
             ssc::ServerSetSetItemDataOnServerParams::NAME => {
                 let p = params::<ssc::ServerSetSetItemDataOnServerParams>(payload)?;
+                // As [`row!`]: the client leaves the row out only when all of it is 0, and there is no set 0.
                 let set = p
                     .new_set_item_table
                     .map(Box::new)
@@ -174,6 +177,9 @@ impl WindowCall {
             }
             ssc::ServerUpdateSkillType5Params::NAME => {
                 row!(payload, ServerUpdateSkillType5Params, p_type5_info, Type5)
+            }
+            ssc::ServerUpdateSkillType6Params::NAME => {
+                row!(payload, ServerUpdateSkillType6Params, p_type6_info, Type6)
             }
             ssc::ServerUpdateSkillType7Params::NAME => {
                 row!(payload, ServerUpdateSkillType7Params, p_type7_info, Type7)

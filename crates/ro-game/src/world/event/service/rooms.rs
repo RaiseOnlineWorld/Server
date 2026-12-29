@@ -6,7 +6,8 @@
 //!
 //! **The end of a room** (plan rule 11, [`super::super::finish`]): the instance reports its result; World says
 //! who is inside and who lost the connection a moment ago; the gifts are chosen; the end and the payments are
-//! written in one transaction; only then do the players see the result. Then the room stays open for as long
+//! written in one transaction; only then do the players see the result. A paid end the database refuses for
+//! good shows no result: the room stops (P9-484). Then the room stays open for as long
 //! as a late player may still come back ([`LATE_GRACE`]), and for the time the result is shown.
 //!
 //! **The instance decides who won, World who is there.** What the instance reports of a player counts only
@@ -22,11 +23,12 @@ use ro_protocol::enums::{EDungeonDifficulty, EEventRoomWinnerType};
 use ro_util::{CharacterId, EventId};
 
 use super::super::director::RunTicket;
-use super::super::finish::{self, LATE_GRACE};
+use super::super::finish::{self, LATE_GRACE, RoomPayment};
 use super::super::keeper::{OpenedRoom, RoomMember, RoomPlan};
 use super::EventService;
 use super::instances::{event, send};
 use crate::deadline::lock_until;
+use crate::event::gifts::gifts_of;
 use crate::event::message::{Attach, EventInput, EventReport, RoomResult};
 use crate::event::run::{RoomFacts, RunKey, RunSetup};
 use crate::event::script::Winner;
@@ -86,6 +88,53 @@ pub(super) fn counted(reported: &[Participant], roll: &RoomRoll) -> Vec<Particip
 impl EventService {
     pub(super) async fn take_report(&mut self, report: EventReport) {
         match report {
+            EventReport::MonumentFell {
+                owner,
+                owner_clan_name,
+            } => {
+                let now = self.wall();
+                if self.world_events.monument_fell(owner, owner_clan_name, now) {
+                    tracing::info!(nation = ?owner.nation, clan_id = owner.clan.map(|clan| clan.0), "the sevenfold monument fell");
+                }
+            }
+            EventReport::WarEntry {
+                character,
+                instance,
+                clan,
+                is_punished,
+            } => self.war_entry(character, instance, clan, is_punished).await,
+            EventReport::WarLeft { clan } => self.world_events.war_left(clan),
+            EventReport::FiveClanEntry {
+                character,
+                instance,
+                clan,
+                is_punished,
+            } => {
+                self.five_clan_entry(character, instance, clan, is_punished)
+                    .await;
+            }
+            EventReport::FiveClanLeft { clan } => self.world_events.five_clan_left(clan),
+            EventReport::FiveClanCrystal { base } => self.five_clan_crystal(base).await,
+            EventReport::FiveClanDeath {
+                character,
+                instance,
+            } => self.five_clan_death(character, instance).await,
+            EventReport::FiveClanBoss { percent } => self.five_clan_boss(percent),
+            EventReport::FiveClanBossDied { clan } => {
+                let now = self.wall();
+                if self.world_events.five_clan_boss_died(clan, now) {
+                    tracing::info!(
+                        clan_id = clan.map(|clan| clan.0),
+                        "the titan's arena boss died"
+                    );
+                }
+            }
+            EventReport::CrystalDestroyed { clan } => {
+                let now = self.wall();
+                if self.world_events.crystal_destroyed(clan, now) {
+                    tracing::info!(clan_id = clan.0, "the castle's crystal changed its holder");
+                }
+            }
             EventReport::Finished(result) => self.finish_room(*result).await,
             EventReport::Done {
                 run: RunKey::Occurrence(run),
@@ -113,6 +162,9 @@ impl EventService {
                 by,
                 has_free_ticket,
             } => self.lucky_asked(by, has_free_ticket).await,
+            EventReport::LuckyDetails { by, is_refresh } => {
+                self.lucky_details(by, is_refresh).await;
+            }
             EventReport::LuckyPaid {
                 run,
                 hold,
@@ -120,6 +172,7 @@ impl EventService {
                 refused,
             } => self.lucky_paid(run, hold, character, refused).await,
             EventReport::Hunted { points, at } => self.hunted(&points, at),
+            EventReport::Race(report) => self.race_report(report).await,
             // A room ends with its result and keeps nothing over a restart.
             EventReport::Done { .. } | EventReport::Memory { .. } => {}
         }
@@ -190,7 +243,8 @@ impl EventService {
         event_id: EventId,
         matched: &MatchedRoom,
     ) -> Option<(OpenedRoom, InstanceHandle)> {
-        let occurrence = self.live.get(&ticket)?.run;
+        let live = self.live.get(&ticket)?;
+        let (occurrence, schedule) = (live.run, live.schedule);
         let definition = self.deps.content.events.definition(event_id)?;
         let Some(zone) = definition.zone else {
             tracing::error!(event_id = event_id.0, "an event with rooms has no zone");
@@ -229,6 +283,7 @@ impl EventService {
         };
         let facts = RoomFacts {
             occurrence: Some(occurrence),
+            schedule,
             expected,
             difficulty: matched.difficulty,
             team_names: matched.team_names.clone(),
@@ -318,7 +373,15 @@ impl EventService {
                 (score(one), score(two))
             }),
         };
-        self.deps.rooms.pay(run, &roll, written, gifts).await;
+        // The gift windows show the item lines of who is paid now (`GiftWidget`).
+        let gift_lines = gifts_of(&gifts.now);
+        // The winners of the pool are shown to the room (P9-556).
+        let winners = gifts.drawn.clone();
+        if self.deps.rooms.pay(run, &roll, written, gifts).await == RoomPayment::Unpaid {
+            // Nothing was written: the room shows no result and closes now (P9-484).
+            self.stop_room(run, EndReason::Unpaid).await;
+            return;
+        }
         let shown = self
             .deps
             .content
@@ -331,6 +394,26 @@ impl EventService {
         let key = RunKey::Room(run);
         if !self.tell_room(run, EventInput::Paid { run: key }).await {
             tracing::warn!(room_run = run.0, "room not told that its result is paid");
+        }
+        if !gift_lines.is_empty()
+            && !self
+                .tell_room(
+                    run,
+                    EventInput::Gifts {
+                        run: key,
+                        gifts: gift_lines,
+                    },
+                )
+                .await
+        {
+            tracing::debug!(room_run = run.0, "room not told its gifts");
+        }
+        if !winners.is_empty()
+            && !self
+                .tell_room(run, EventInput::PoolWinners { run: key, winners })
+                .await
+        {
+            tracing::debug!(room_run = run.0, "room not told the winners of its pool");
         }
     }
 
@@ -354,7 +437,10 @@ impl EventService {
             })
             .collect();
         for (run, is_gone) in over {
-            if !is_gone {
+            if is_gone {
+                // World closed it: nobody of it is paid any more (P9-483).
+                self.deps.rooms.instance_ended(run);
+            } else {
                 self.deps.rooms.close(run, EndReason::Completed).await;
             }
             self.forget_room(run);
@@ -382,11 +468,16 @@ impl EventService {
             .map(|(run, _)| *run)
             .collect();
         for run in stopping {
-            let key = RunKey::Room(run);
-            self.tell_room(run, EventInput::Stop { run: key }).await;
-            self.deps.rooms.close(run, reason).await;
-            self.forget_room(run);
+            self.stop_room(run, reason).await;
         }
+    }
+
+    /// Stops one room without paying it: the instance ends its event, the room closes, the service forgets it.
+    async fn stop_room(&mut self, run: EventRoomRunId, reason: EndReason) {
+        let key = RunKey::Room(run);
+        self.tell_room(run, EventInput::Stop { run: key }).await;
+        self.deps.rooms.close(run, reason).await;
+        self.forget_room(run);
     }
 
     /// Tells an open room of an event; `false` = there is none, or it did not take it.

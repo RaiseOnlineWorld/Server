@@ -4,7 +4,7 @@
 
 Part of the [skill matrix](../skill-matrix.md). Every item of a product with its uses, as the functions that carry them out answer (`ro_game::audit::item_uses`). The state is that of the use: a skill's own, `implemented` for a use outside the magic engine, `none` for an item nothing uses. An item can still have a purpose no use shows: a material, or the price of a service.
 
-490 items; 8 have no use or one that does nothing, 8 of them on sale.
+491 items; 9 have no use or one that does nothing, 9 of them on sale.
 
 ## Without a use, or with one that does nothing
 
@@ -12,6 +12,7 @@ Part of the [skill matrix](../skill-matrix.md). Every item of a product with its
 | --- | --- | --- | --- | --- |
 | 389041000 | Redemption Scroll | 321 | **none found** | none |
 | 391010101 | Quiver of Eternity | 287 | **none found** | none |
+| 508220001 | Watcher | 548 | **none found** | none |
 | 620011001 | Relic (+1) | 330 | **none found** | none |
 | 810412000 | Export Character Scroll | 263, 500 | **none found** | none |
 | 810413100 | Regalia of Apex Predator | 308, 492 | **none found** | none |

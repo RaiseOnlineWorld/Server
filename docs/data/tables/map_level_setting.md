@@ -38,11 +38,11 @@ none.
 | `is_random_weather_season` | `RandomWeatherSezon` | boolean | random season | — | — | no | verified |  |
 | `is_start_random_weather_a` | `StartRandomWeatherA` | boolean | StartRandomWeatherA | — | — | no | guessed | meaning unresolved |
 | `is_sky_setting` | `IsSkySetting` | boolean | sky settings active (client) | — | — | no | verified |  |
-| `is_reset_position` | `IsResetPosition` | boolean | position is reset on login (false in L_ClanDungeon and L_Dorion) | — | — | no | guessed | name; behaviour not observed |
+| `is_reset_position` | `IsResetPosition` | boolean | position is reset on login (false in L_ClanDungeon and L_Dorion) | — | — | no | guessed | name; behaviour not observed; not the login place (K406: a player continues where it left); loaded, unused, meaning open |
 | `is_mount_skill` | `IsMountSkill` | boolean | mount skill level (true only in L_MountRace) | — | — | no | guessed | name |
 | `is_castle_defense_war_map` | `IsCDWMap` | boolean | castle defense war map | — | — | no | verified |  |
 | `is_skill_level_check` | `IsSkillLevelCheck` | boolean | IsSkillLevelCheck (false in all rows) | — | — | no | guessed | meaning not traced |
-| `is_always_spawn_town` | `IsAlwaysSpawnTown` | boolean | players always (re)spawn in town (true only in L_RiseOfChampions) | — | — | no | guessed | name |
+| `is_always_spawn_town` | `IsAlwaysSpawnTown` | boolean | players always (re)spawn in town (true only in L_RiseOfChampions) | — | — | no | guessed | name; used by its name (K404 (3)): no skill revive offer there |
 | `is_snow_war_skill` | `IsSnowWarSkill` | boolean | snow war skill set | — | — | no | verified |  |
 | `is_roba_skill` | `IsRobaSkill` | boolean | Roba skill set | — | — | no | verified |  |
 | `level_global_type` | `LevelGlobalType` | smallint | level type (DefaultLevel, MountRaceLevel, DeathMatchLevel, ExileIslandLevel, CastleDefenseWarLevel, ...) | — | ELevelGlobalType | no | verified |  |

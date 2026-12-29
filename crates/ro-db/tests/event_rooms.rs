@@ -11,6 +11,8 @@
     reason = "test code"
 )]
 
+#[path = "event_rooms/collection_race.rs"]
+mod collection_race;
 #[path = "event_rooms/dungeon_entries.rs"]
 mod dungeon_entries;
 #[path = "event_rooms/elections.rs"]
@@ -229,7 +231,9 @@ impl World {
                 guessed_fields: vec![],
             })
             .await
-            .unwrap()
+            .expect(
+                "the test character is created: its name is within the 20 bytes of the name rule",
+            )
             .id;
         // runtime: test support (K81)
         sqlx::query("UPDATE game.character SET gold = $2 WHERE character_id = $1")

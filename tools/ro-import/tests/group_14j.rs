@@ -27,18 +27,19 @@ const MAPPINGS: [&str; 5] = [
     "map",
     "map_poi",
 ];
-/// Rows of the level export (map_replicated_actor.md "Rows"): 394 NPC_C, 65 WorldSettings, 33
-/// replicating chat areas.
-const ROWS: i64 = 492;
+/// Rows of the level export of build 2026-12-23 (map_replicated_actor.md "Rows"; P9-460): 403 NPC_C, 65
+/// WorldSettings, 34 replicating chat areas and the jail's BP_JailEscape_C (12-04: 394, 65, 33, none).
+const ROWS: i64 = 503;
 const DORION: &str = "/Game/Maps/Dorion/L_Dorion";
 
 /// Every placed `NPC_C` of L_Dorion and the NPC its `InitNpcClinet` reply named (reference capture
 /// zone-20261204-141121-multi; NpcName joined to `npc_template.name`, Gordo = 8029 by the captured
 /// `SpawnSSid`): the level's `SSid` must give the same id.
-const DORION_NPCS: [(&str, i32); 47] = [
+const DORION_NPCS: [(&str, i32); 48] = [
     ("AdrianWeaponMerchant", 7110),         // frame 1917 chSeq 855
     ("AdrianWeaponMerchant2", 7110),        // frame 1917 chSeq 857
     ("AgathaQuest", 7114),                  // frame 1917 chSeq 859
+    ("AgathaQuest_0", 62019),               // Ayaz Ata, placed in L_Dorion by build 2026-12-23
     ("AkashathePeacemaker", 7108),          // frame 1917 chSeq 861
     ("AltheaPotionMerchant", 7111),         // frame 1917 chSeq 863
     ("AltheaPotionMerchant2", 8003),        // frame 1917 chSeq 865
@@ -125,9 +126,10 @@ async fn the_table_imports_from_the_real_level_export_with_parity(group: &Import
     assert_eq!(
         classes,
         [
-            "ChatAreaMaradon_C=32",
+            "BP_JailEscape_C=1",
+            "ChatAreaMaradon_C=33",
             "ChatArea_Base_C=1",
-            "NPC_C=394",
+            "NPC_C=403",
             "WorldSettings=65"
         ]
     );
@@ -146,7 +148,7 @@ async fn every_class_the_capture_opens_in_dorion_has_its_rows(group: &ImportedGr
     .await;
     assert_eq!(
         classes,
-        ["ChatAreaMaradon_C=1", "NPC_C=47", "WorldSettings=1"]
+        ["ChatAreaMaradon_C=1", "NPC_C=48", "WorldSettings=1"]
     );
     let mut stored = texts(
         group.db.pool(),
@@ -188,7 +190,9 @@ async fn dorion_npcs_stand_on_the_world_map_pois_of_their_id(group: &ImportedGro
         ),
     )
     .await;
-    assert!(matches.is_empty(), "{matches:?}");
+    // Ayaz Ata (62019), whom build 2026-12-23 places in L_Dorion as AgathaQuest_0, has no POI: the world map of
+    // the build draws no NPC of that id
+    assert_eq!(matches, ["AgathaQuest_0=0"]);
     let used_twice = one(
         group,
         &format!(
@@ -211,8 +215,9 @@ async fn dorion_npcs_stand_on_the_world_map_pois_of_their_id(group: &ImportedGro
         ),
     )
     .await;
-    assert!(counts.is_empty(), "{counts:?}");
-    // vacuum guard: the 47 NPCs were compared
+    // Ayaz Ata again: one actor, no POI
+    assert_eq!(counts, ["62019=1/0"]);
+    // vacuum guard: the 48 NPCs were compared (47 and Ayaz Ata of build 2026-12-23)
     let compared = one(
         group,
         &format!(
@@ -221,7 +226,7 @@ async fn dorion_npcs_stand_on_the_world_map_pois_of_their_id(group: &ImportedGro
         ),
     )
     .await;
-    assert_eq!(compared, "47");
+    assert_eq!(compared, "48");
 }
 
 async fn every_npc_id_is_a_template_and_only_npcs_have_one(group: &ImportedGroup) {
@@ -307,7 +312,7 @@ async fn every_seeded_value_has_its_source(group: &ImportedGroup) {
             "observed=457".to_owned()
         ]
     );
-    // every placed NPC of every level has its seed row (K187)
+    // every placed NPC of every level has its seed row (K187): the 403 of build 2026-12-23 (12-04: 394)
     assert_eq!(
         one(
             group,
@@ -316,7 +321,7 @@ async fn every_seeded_value_has_its_source(group: &ImportedGroup) {
              WHERE a.actor_class = 'NPC_C'"
         )
         .await,
-        "394/394"
+        "403/403"
     );
 }
 
@@ -387,9 +392,10 @@ async fn the_table_matches_its_mapping_and_document(group: &ImportedGroup) {
 }
 
 /// Phase 4 Task 26 (K197, `map_anvil.md`): the anvils of the level export v6: one, `DorionAnvil_2` of
-/// L_Dorion (the name the capture's `ShowAnvilFx` gives), in the level's own package (no cell, K297:
-/// build 2026-12-04 has no World Partition level), and exactly the actors of the export whose class
-/// chain holds `Bp_Anvil_C`, so a new subclass the part does not own fails here.
+/// L_Dorion (the name the capture's `ShowAnvilFx` gives), stored in the World Partition cell
+/// 98OUC5TDS8UFDI6LFQR0XU8E9 of build 2026-12-23 (K297; build 2026-12-04 had no World Partition level and
+/// no cell), and exactly the actors of the export whose class chain holds `Bp_Anvil_C`, so a new subclass
+/// the part does not own fails here.
 async fn the_anvils_are_the_export_s_and_the_capture_s(group: &ImportedGroup) {
     let rows = texts(
         group.db.pool(),
@@ -401,11 +407,13 @@ async fn the_anvils_are_the_export_s_and_the_capture_s(group: &ImportedGroup) {
     assert_eq!(
         rows,
         [format!(
-            "{DORION} DorionAnvil_2 -89691.74 -3446.0503 -308.03873 no-cell"
+            "{DORION} DorionAnvil_2 -89691.74 -3446.0503 -308.03873 98OUC5TDS8UFDI6LFQR0XU8E9"
         )]
     );
-    let export =
-        common::repository_root().join("data/builds/2026-12-04/data/levels/level-actors.jsonl");
+    let export = common::repository_root().join(format!(
+        "data/builds/{}/data/levels/level-actors.jsonl",
+        common::BUILD
+    ));
     let mut exported = Vec::new();
     for line in std::fs::read_to_string(export).unwrap().lines() {
         let level: serde_json::Value = serde_json::from_str(line).unwrap();

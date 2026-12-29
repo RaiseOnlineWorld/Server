@@ -6218,7 +6218,6 @@ udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_Get
 udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_GetPlayerRanking" "c2s"]/params["rankType"] | meaning | 373f8f47
 udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientUpdateRaceRank" "s2c"]/params["PlayersRankTablosu"] | meaning | 373f8f47
 udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientUpdateRaceRank" "s2c"]/params["PlayersRankTablosu"] | note | 373f8f47
-udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientUpdateRaceRank" "s2c"]/params["PlayersRankTablosu"] | status | 373f8f47
 udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientUpdateRaceRank" "s2c"]/params["PlayersRankTablosu"] | type | 373f8f47
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetPlayerRank" "s2c"]/params["NextRankRefreshTime"] | meaning | 373f8f47
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetPlayerRank" "s2c"]/params["NextRankRefreshTime"] | unit | 373f8f47
@@ -6366,7 +6365,6 @@ udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetSend
 udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetSendMessageType" "s2c"]/params["MessageClass"] | status | fcf87afd
 udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientEventStartNotify" "s2c"]/params["MyTeamId"] | note | fcf87afd
 udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_KingTitleChange" "s2c"]/params["nTitleID"] | note | fcf87afd
-udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_KingTitleChange" "s2c"]/params["nTitleID"] | status | fcf87afd
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "NationChangeTest" "s2c"]/params["Nation"] | note | fcf87afd
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "NationChangeTest" "s2c"]/params["Nation"] | status | fcf87afd
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PlayerMultiSetRotation" "s2c"]/params["Value"] | note | fcf87afd
@@ -7443,9 +7441,7 @@ udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server
 # commit 73da300d: Phase 8 Task 19, the jail: JailEscape, Client_UpdatePunishment and PunishmentDetails by RE8-18, P6-R6 and character_punishment.md
 udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "JailEscape" "c2s"]/params["EscapeObje"] | meaning | 73da300d
 udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "JailEscape" "c2s"]/params["EscapeObje"] | value_source | 73da300d
-udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentType"] | meaning | 73da300d
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentType"] | value_source | 73da300d
-udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentDetails"] | meaning | 73da300d
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentDetails"] | value_source | 73da300d
 udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentGroup"] | meaning | 73da300d
 udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentGroup"] | value_source | 73da300d
@@ -7685,7 +7681,8 @@ udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Clin
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPlayerClanDoneteNP" "s2c"]/params["ValueDoneteNP"] | meaning | 2f979327
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_ClanInviteAccepted" "c2s"]/params["ClanAtanPlayerId"] | meaning | 2f979327
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_ClanInviteRejected" "c2s"]/params["ClanAtanPlayerId"] | meaning | 2f979327
-udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_ClanMemberRemoved" "c2s"]/params["RemovedPlayerId"] | meaning | 2f979327
+# commit c457529ea: fix(clan): Server_ClanMemberRemoved is a clan PvP roster removal and expels nobody (R20)
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_ClanMemberRemoved" "c2s"]/params["RemovedPlayerId"] | meaning | c457529ea
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_InviteClanMember" "c2s"]/params["TargetId"] | meaning | 2f979327
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeInfo" "s2c"]/params["NewClanName"] | meaning | 2f979327
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateClanNotice" "s2c"]/params["NewNotice"] | meaning | 2f979327
@@ -8193,3 +8190,1215 @@ udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandUnBan" "s2c"]/params["CharacterName"] | meaning | e77161f6d
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandUnBan" "s2c"]/params["CharacterName"] | status | e77161f6d
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandUnBan" "s2c"]/params["CharacterName"] | value_source | e77161f6d
+# P9-534 / P9-535 (2026-12-27): the differences of the 17.0.1 package and of Phases 7 to 9 the p7-close rerun found unlisted, and those since
+# commit f2fc6ccb5: 17.0.1 package, posture width and the crafting start parameter per build: PlayerResHpType grows to _MAX 24 in the base, so the import writes its width note and status on the 4-bit m_bResHpType fields; Server_CraftingStart.CraftingExchangeInfo in the base, removed in the 2026-12-04 layer
+# commit 8918aa839: 17.0.1 package: the two new calls of SocialSystemComponent_C (Client_PossesRiverMessage, Server_PossesRiverSlot)
+# commit f22d87ab9: 17.0.1 package: the FText of the fish and river messages (Client_PossesFishMessage.MessageFish note)
+# commit 46e61a0a4: Phase 7, the meanings RE 9536cc823 settles (LuckyDrawSettings units, CollectionRacePlusScenario, the death match JobID)
+# commit 590b838d7: Phase 8 (K368, P9-456): the 0x84 byte after the actor id is is_npc, not the replication type, in all ten subs
+# commit a0f53de3b: Phase 8 (K363 RE): the meanings of ClinetTravelZone, the dungeon waiting list, ClientSpyMod, the area bonus echo, the bank moves and Multi_PlaySound
+# commit 1294020bf: Phase 8 Task 21: the GM cheat moves (ClientCheatFly/Ghost/Walk) implemented, their sources
+# commit 59ad82b12: Phase 9 G13 (P9-535): ClientExternalBonusInfo implemented; the meanings, units, ranges, value sources and notes of ExternalTitleBonuses and ExtraBonusInfo
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_ai_hp_turn_update" 0x09 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_ai_hp_turn_update" 0x09 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_hp_update" 0x00 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_hp_update" 0x00 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_hp_update_alt" 0x01 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_hp_update_alt" 0x01 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_invisibility_update" 0x05 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_invisibility_update" 0x05 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_merchant_state_update" 0x06 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_merchant_state_update" 0x06 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_mp_update" 0x03 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_mp_update" 0x03 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_mp_update_alt" 0x04 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_mp_update_alt" 0x04 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_player_helper_flag_update" 0x07 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_player_helper_flag_update" 0x07 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_res_hp_type_update" 0x02 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_res_hp_type_update" 0x02 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_team_id_update" 0x08 "s2c"]/fields["is_npc"] | <record> | 590b838d7
+tcp/opcodes/actor.toml | /opcode["actor_value_update" 0x84]/sub_opcodes["actor_team_id_update" 0x08 "s2c"]/fields["replication_type"] | <record> | 590b838d7
+udp-build/rpcs.toml | /rpc["SocialSystemComponent_C" "Server_CraftingStart"] | params | f2fc6ccb5
+udp/classes/modular_player_character_c.toml | /class["ModularPlayerCharacter_C"]/fields["m_bResHpType"] | note | f2fc6ccb5
+udp/classes/modular_player_character_c.toml | /class["ModularPlayerCharacter_C"]/fields["m_bResHpType"] | status | f2fc6ccb5
+udp/classes/npc_c.toml | /class["NPC_C"]/fields["m_bResHpType"] | note | f2fc6ccb5
+udp/classes/npc_c.toml | /class["NPC_C"]/fields["m_bResHpType"] | status | f2fc6ccb5
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetOpenServerRemovePlayer" "s2c"]/params["PlayerCount"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetOpenServerRemovePlayer" "s2c"]/params["PlayerName"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetOpenServerState" "s2c"]/params["NewRegisterMapName"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetOpenServerState" "s2c"]/params["NewTrunIndex"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetOpenServerState" "s2c"]/params["PlayerCount"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetTravelZone" "s2c"]/params["TravelMyCharacterId"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetTravelZone" "s2c"]/params["TravelMyUserId"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetTravelZone" "s2c"]/params["TravelSessionKey"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetTravelZone" "s2c"]/params["ZoneHost"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetTravelZone" "s2c"]/params["ZoneNumber"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetTravelZone" "s2c"]/params["ZonePort"] | meaning | a0f53de3b
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "sendDeathMatchReset" "c2s"]/params["JobID"] | meaning | 46e61a0a4
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "sendDeathMatchReset" "c2s"]/params["JobID"] | note | 46e61a0a4
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "sendDeathMatchReset" "c2s"]/params["JobID"] | status | 46e61a0a4
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "BankaToBankaMoveClinet" "s2c"]/params["DropBankaSlot"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "BankaToBankaMoveClinet" "s2c"]/params["DropSlotInfo"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "BankaToBankaMoveClinet" "s2c"]/params["SlotInfo"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "BankaToBankaMoveClinet" "s2c"]/params["slot"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientBankaToInventory" "s2c"]/params["BankItem"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientBankaToInventory" "s2c"]/params["BankSlotIndex"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientBankaToInventory" "s2c"]/params["InventoryItem"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientBankaToInventory" "s2c"]/params["InventorySlotIndex"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientCheatFly" "s2c"] | source | 1294020bf
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientCheatGhost" "s2c"] | source | 1294020bf
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientCheatWalk" "s2c"] | source | 1294020bf
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientSpyMod" "s2c"]/params["GMID"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_SetAreaMaxHPBonusResult" "s2c"]/params["BonusValue"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Multi_PlaySound" "s2c"]/params["Sound"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "UpdateInventoryBanka" "s2c"]/params["BankaGold"] | meaning | a0f53de3b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["JobID"] | meaning | 46e61a0a4
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["JobID"] | note | 46e61a0a4
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["JobID"] | status | 46e61a0a4
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ClientBankaToInventory" "s2c"]/params["BankItem"] | meaning | a0f53de3b
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ClientBankaToInventory" "s2c"]/params["BankSlotIndex"] | meaning | a0f53de3b
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ClientBankaToInventory" "s2c"]/params["InventoryItem"] | meaning | a0f53de3b
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ClientBankaToInventory" "s2c"]/params["InventorySlotIndex"] | meaning | a0f53de3b
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ClientSpyMod" "s2c"]/params["GMID"] | meaning | a0f53de3b
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "Client_SetAreaMaxHPBonusResult" "s2c"]/params["BonusValue"] | meaning | a0f53de3b
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["JobID"] | meaning | 46e61a0a4
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["JobID"] | note | 46e61a0a4
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["JobID"] | status | 46e61a0a4
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_PossesFishMessage" "s2c"]/params["MessageFish"] | note | f22d87ab9
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_PossesRiverMessage" "s2c"] | <record> | 8918aa839
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_PossesRiverMessage" "s2c"]/params["MessageRiver"] | <record> | 8918aa839
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_CraftingStart" "c2s"]/params["CraftingExchangeInfo"] | <record> | f2fc6ccb5
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PossesRiverSlot" "c2s"] | <record> | 8918aa839
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PossesRiverSlot" "c2s"]/params["PossesObject"] | <record> | 8918aa839
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CompletionNotice"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CompletionNotice"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CompletionNotice"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["ConsumeRules"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["ConsumeRules"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["ConsumeRules"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CountPerCompletion"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CountPerCompletion"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CountPerCompletion"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["DurationSec"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["DurationSec"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["DurationSec"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["FishRules"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["FishRules"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["FishRules"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["GatherRules"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["GatherRules"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["GatherRules"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["ID"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["ID"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["ID"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["KillRules"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["KillRules"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["KillRules"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxAwakeLevel"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxAwakeLevel"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxAwakeLevel"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxCompletions"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxCompletions"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxCompletions"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxGMLevel"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxGMLevel"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxGMLevel"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxGearScore"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxGearScore"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxGearScore"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxLevel"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxLevel"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MaxLevel"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinAwakeLevel"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinAwakeLevel"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinAwakeLevel"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinGMLevel"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinGMLevel"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinGMLevel"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinGearScore"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinGearScore"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinGearScore"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinLevel"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinLevel"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["MinLevel"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["PerUserLimit"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["PerUserLimit"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["PerUserLimit"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["ReqProfessions"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["ReqProfessions"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["ReqProfessions"] | status | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["Title"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["Title"] | note | 46e61a0a4
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["Title"] | status | 46e61a0a4
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstAllMonstersPhyAP"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstAllMonstersPhyAP"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstAllMonstersPhyAP"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstAllMonstersPhyDef"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstAllMonstersPhyDef"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstAllMonstersPhyDef"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstMagePhyAP"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstMagePhyAP"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstMagePhyAP"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstMagePhyDef"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstMagePhyDef"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstMagePhyDef"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstPriestPhyAP"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstPriestPhyAP"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstPriestPhyAP"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstPriestPhyDef"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstPriestPhyDef"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstPriestPhyDef"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstRoguePhyAP"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstRoguePhyAP"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstRoguePhyAP"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstRoguePhyDef"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstRoguePhyDef"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstRoguePhyDef"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstWarriorPhyAP"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstWarriorPhyAP"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstWarriorPhyAP"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstWarriorPhyDef"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstWarriorPhyDef"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["AgainstWarriorPhyDef"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["BattlePointBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["BattlePointBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["BattlePointBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["ColdResistance"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["ColdResistance"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["ColdResistance"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingCooldownReduce"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingCooldownReduce"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingCooldownReduce"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingCostPriceReduce"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingCostPriceReduce"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingCostPriceReduce"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingDoubleXPRateBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingDoubleXPRateBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingDoubleXPRateBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingProcessTimeBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingProcessTimeBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingProcessTimeBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingXPBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingXPBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["CraftingXPBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["DifferentGatheringReduceBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["DifferentGatheringReduceBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["DifferentGatheringReduceBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["DiseaseResistance"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["DiseaseResistance"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["DiseaseResistance"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FireDamage"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FireDamage"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FireDamage"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FireResistance"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FireResistance"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FireResistance"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAhTax"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAhTax"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAhTax"] | range | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAhTax"] | unit | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAhTax"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAllTax"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAllTax"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAllTax"] | range | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAllTax"] | unit | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeAllTax"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeMerchantTax"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeMerchantTax"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeMerchantTax"] | range | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeMerchantTax"] | unit | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["FreeMerchantTax"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringDoubleDropRateBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringDoubleDropRateBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringDoubleDropRateBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringDoubleXPRateBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringDoubleXPRateBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringDoubleXPRateBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringTurnSpeedBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringTurnSpeedBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringTurnSpeedBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringXPBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringXPBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GatheringXPBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GoldBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GoldBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["GoldBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["HealingBooster"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["HealingBooster"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["HealingBooster"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["IceDamage"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["IceDamage"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["IceDamage"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["LightResistance"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["LightResistance"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["LightResistance"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["LightningDamage"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["LightningDamage"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["LightningDamage"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["MagicResistance"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["MagicResistance"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["MagicResistance"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["MaxHp"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["MaxHp"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["MaxHp"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["MaxMP"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["MaxMP"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["MaxMP"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PhysicalAP"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PhysicalAP"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PhysicalAP"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PhysicalDefense"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PhysicalDefense"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PhysicalDefense"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PoisonDamage"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PoisonDamage"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PoisonDamage"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PoisonResistance"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PoisonResistance"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["PoisonResistance"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Dex"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Dex"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Dex"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Hp"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Hp"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Hp"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Int"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Int"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Int"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Mp"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Mp"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Mp"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Str"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Str"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["Stat_Str"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["TitleTag"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["TitleTag"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["TitleTag"] | range | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["TitleTag"] | unit | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["TitleTag"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["WeightBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["WeightBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["WeightBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["XpBonus"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["XpBonus"] | note | 59ad82b12
+udp/structs.toml | /struct["ExternalTitleBonuses"]/fields["XpBonus"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["IsPercent"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["IsPercent"] | note | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["IsPercent"] | range | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["IsPercent"] | unit | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["IsPercent"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Tag"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Tag"] | note | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Tag"] | range | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Tag"] | unit | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Tag"] | value_source | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Value"] | meaning | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Value"] | note | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Value"] | range | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Value"] | unit | 59ad82b12
+udp/structs.toml | /struct["ExtraBonusInfo"]/fields["Value"] | value_source | 59ad82b12
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["ActiveParticipants"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["ActiveParticipants"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["ActiveParticipants"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["DurationTime"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["DurationTime"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["DurationTime"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["EventEndTime"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["EventEndTime"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["EventEndTime"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["EventSerial"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["EventSerial"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["EventSerial"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["EventStartTime"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["EventStartTime"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["EventStartTime"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["MaxParticipants"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["MaxParticipants"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["MaxParticipants"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["MaxWinnerCount"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["MaxWinnerCount"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["MaxWinnerCount"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["Participants"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["Participants"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["Participants"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["PerPlayerMaxTicket"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["PerPlayerMaxTicket"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["PerPlayerMaxTicket"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["RequiredItems"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["RequiredItems"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["RequiredItems"] | status | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["WinnerRewardsArray"] | meaning | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["WinnerRewardsArray"] | note | 46e61a0a4
+udp/structs.toml | /struct["LuckyDrawSettings"]/fields["WinnerRewardsArray"] | status | 46e61a0a4
+# commit de8cfe6c6: Phase 9 (P9-342, P9-502): the clan boss window records; the value source of Client_GetServerList.serverList (get-server served)
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerList" "s2c"]/params["serverList"] | value_source | de8cfe6c6
+# commit 764d70b6f: feat(event): castle war and Sevenfold status writers; P9 markers that name no record removed
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CastleDefenseWarStatusUpdate" "s2c"]/params["NewStatement"] | meaning | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CastleDefenseWarStatusUpdate" "s2c"]/params["NewStatement"] | value_source | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CastleDefenseWarStatusUpdate" "s2c"]/params["NextDate"] | meaning | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CastleDefenseWarStatusUpdate" "s2c"]/params["NextDate"] | value_source | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CastleDefenseWarStatusUpdate" "s2c"]/params["OwnerClanName"] | meaning | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CastleDefenseWarStatusUpdate" "s2c"]/params["OwnerClanName"] | value_source | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["NewStatement"] | meaning | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["NewStatement"] | value_source | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["NextDate"] | meaning | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["NextDate"] | value_source | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["OwnerClanName"] | meaning | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["OwnerClanName"] | value_source | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["OwnerNation"] | meaning | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["OwnerNation"] | status | 764d70b6f
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["OwnerNation"] | value_source | 764d70b6f
+# commit af42fc954: fix(catalog): the RE sources of the status params go into note (params have no source key)
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CastleDefenseWarStatusUpdate" "s2c"]/params["NewStatement"] | note | af42fc954
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CastleDefenseWarStatusUpdate" "s2c"]/params["NextDate"] | note | af42fc954
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CastleDefenseWarStatusUpdate" "s2c"]/params["OwnerClanName"] | note | af42fc954
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["NewStatement"] | note | af42fc954
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["NextDate"] | note | af42fc954
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["OwnerClanName"] | note | af42fc954
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SevenFoldStatusUpdate" "s2c"]/params["OwnerNation"] | note | af42fc954
+# commit dc85ac6cb: feat(events): P9-496, P9-501, Collection Race Plus window and death match choice and board (K383 G2)
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ChangeStateSurrenderVoteEnable" "s2c"]/params["SelectedChoice"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ChangeStateSurrenderVoteEnable" "s2c"]/params["SelectedChoice"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ChangeStateSurrenderVoteEnable" "s2c"]/params["SelectedChoice"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ChangeStateSurrenderVoteEnable" "s2c"]/params["SelectedChoice"] | status | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ChangeStateSurrenderVoteEnable" "s2c"]/params["SelectedChoice"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ChangeStateSurrenderVoteEnable" "s2c"]/params["bState"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ChangeStateSurrenderVoteEnable" "s2c"]/params["bState"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ChangeStateSurrenderVoteEnable" "s2c"]/params["bState"] | status | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_ChangeStateSurrenderVoteEnable" "s2c"]/params["bState"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["CompleteChoiceCount"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["CompleteChoiceCount"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["CompleteChoiceCount"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["CompleteChoiceCount"] | unit | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["CompleteChoiceCount"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["DurationTime"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["DurationTime"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["DurationTime"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["DurationTime"] | status | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["DurationTime"] | unit | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["DurationTime"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["NoChoiceCount"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["NoChoiceCount"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["NoChoiceCount"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["NoChoiceCount"] | unit | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["NoChoiceCount"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["YesChoiceCount"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["YesChoiceCount"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["YesChoiceCount"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["YesChoiceCount"] | unit | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["YesChoiceCount"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["bIsStart"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["bIsStart"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["bIsStart"] | status | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_StartSurrenderVote" "s2c"]/params["bIsStart"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["NoChoiceCount"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["NoChoiceCount"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["NoChoiceCount"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["NoChoiceCount"] | unit | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["NoChoiceCount"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["SurrenderedTeamId"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["SurrenderedTeamId"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["SurrenderedTeamId"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["SurrenderedTeamId"] | status | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["SurrenderedTeamId"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["YesChoiceCount"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["YesChoiceCount"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["YesChoiceCount"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["YesChoiceCount"] | unit | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["YesChoiceCount"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["bIsSurrendered"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["bIsSurrendered"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_SurrenderVoteComplete" "s2c"]/params["bIsSurrendered"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_ApplySurrenderVote" "c2s"]/params["Choice"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_ApplySurrenderVote" "c2s"]/params["Choice"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_ApplySurrenderVote" "c2s"]/params["Choice"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_ApplySurrenderVote" "c2s"]/params["Choice"] | status | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_ApplySurrenderVote" "c2s"]/params["Choice"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "sendDeathMatchReset" "c2s"]/params["gender"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "sendDeathMatchReset" "c2s"]/params["gender"] | note | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "sendDeathMatchReset" "c2s"]/params["gender"] | range | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "sendDeathMatchReset" "c2s"]/params["gender"] | status | dc85ac6cb
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "sendDeathMatchReset" "c2s"]/params["gender"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["IsYes"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["IsYes"] | note | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["IsYes"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["RequiredVoters"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["RequiredVoters"] | note | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["RequiredVoters"] | unit | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["RequiredVoters"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["targetPlayerID"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["targetPlayerID"] | note | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Receive_Team_AFK_Vote" "c2s"]/params["targetPlayerID"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["RequiredVoters"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["RequiredVoters"] | note | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["RequiredVoters"] | range | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["RequiredVoters"] | unit | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["RequiredVoters"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["TargetPlayerName"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["TargetPlayerName"] | note | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["TargetPlayerName"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["targetPlayerID"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["targetPlayerID"] | note | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["targetPlayerID"] | status | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Team_AFK_Vote" "s2c"]/params["targetPlayerID"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Update_DM_LeaderBoard" "s2c"]/params["IsEventFinished"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Update_DM_LeaderBoard" "s2c"]/params["IsEventFinished"] | note | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Update_DM_LeaderBoard" "s2c"]/params["IsEventFinished"] | status | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Update_DM_LeaderBoard" "s2c"]/params["IsEventFinished"] | value_source | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Update_DM_LeaderBoard" "s2c"]/params["LeaderBoard"] | meaning | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Update_DM_LeaderBoard" "s2c"]/params["LeaderBoard"] | note | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Update_DM_LeaderBoard" "s2c"]/params["LeaderBoard"] | type | dc85ac6cb
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Update_DM_LeaderBoard" "s2c"]/params["LeaderBoard"] | value_source | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ResultCode"] | meaning | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ResultCode"] | note | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ResultCode"] | range | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ResultCode"] | unit | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ResultCode"] | value_source | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ScenarioId"] | meaning | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ScenarioId"] | note | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ScenarioId"] | range | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ScenarioId"] | status | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusAcceptResult" "s2c"]/params["ScenarioId"] | value_source | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ResultCode"] | meaning | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ResultCode"] | note | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ResultCode"] | range | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ResultCode"] | unit | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ResultCode"] | value_source | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ScenarioId"] | meaning | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ScenarioId"] | note | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ScenarioId"] | range | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ScenarioId"] | status | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["ScenarioId"] | value_source | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["rewards"] | meaning | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["rewards"] | note | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["rewards"] | status | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["rewards"] | type | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusCompleteResult" "s2c"]/params["rewards"] | value_source | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["JobID"] | value_source | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | meaning | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | note | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | range | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | status | dc85ac6cb
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | value_source | dc85ac6cb
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | meaning | dc85ac6cb
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | note | dc85ac6cb
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | range | dc85ac6cb
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | status | dc85ac6cb
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "sendPlayerDeathMatchInitPacket" "s2c"]/params["gender"] | value_source | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Count"] | meaning | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Count"] | note | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Count"] | range | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Count"] | unit | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Count"] | value_source | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Duration"] | meaning | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Duration"] | note | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Duration"] | status | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Duration"] | unit | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Duration"] | value_source | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Expiration"] | meaning | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Expiration"] | note | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Expiration"] | status | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Expiration"] | unit | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Expiration"] | value_source | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["ItemFlag"] | meaning | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["ItemFlag"] | value_source | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Num"] | meaning | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Num"] | note | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Num"] | value_source | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Rate"] | meaning | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Rate"] | note | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Rate"] | status | dc85ac6cb
+udp/structs.toml | /struct["CollectionRacePlusRewardItem"]/fields["Rate"] | value_source | dc85ac6cb
+udp/structs.toml | /struct["LeaderBoard"] | <record> | dc85ac6cb
+udp/structs.toml | /struct["LeaderBoard"]/fields["BattlePoints"] | <record> | dc85ac6cb
+udp/structs.toml | /struct["LeaderBoard"]/fields["ClanID"] | <record> | dc85ac6cb
+udp/structs.toml | /struct["LeaderBoard"]/fields["Deaths"] | <record> | dc85ac6cb
+udp/structs.toml | /struct["LeaderBoard"]/fields["Kills"] | <record> | dc85ac6cb
+udp/structs.toml | /struct["LeaderBoard"]/fields["PlayerClass"] | <record> | dc85ac6cb
+udp/structs.toml | /struct["LeaderBoard"]/fields["PlayerID"] | <record> | dc85ac6cb
+udp/structs.toml | /struct["LeaderBoard"]/fields["PlayerNation"] | <record> | dc85ac6cb
+udp/structs.toml | /struct["LeaderBoard"]/fields["RealPlayerName"] | <record> | dc85ac6cb
+# commit bf2450ea6: feat(catalog): K383 G11: three market and trade rows decided, the duel stake echo resolved
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["ItemId"] | meaning | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["ItemId"] | note | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["ItemId"] | range | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["ItemId"] | status | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["ItemId"] | unit | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["ItemId"] | value_source | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["TradeGold"] | meaning | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["TradeGold"] | note | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["TradeGold"] | range | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["TradeGold"] | status | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["TradeGold"] | unit | bf2450ea6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClinetCommandModePvpTradeOkey" "s2c"]/params["TradeGold"] | value_source | bf2450ea6
+# commit 720bf6a4e: fix(game,db): p9-g4-c1 errors; feat(game): spin board groups over UDP
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSpinboardGroups" "s2c"]/params["GroupDetails"] | meaning | 720bf6a4e
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSpinboardGroups" "s2c"]/params["GroupDetails"] | note | 720bf6a4e
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSpinboardGroups" "s2c"]/params["GroupDetails"] | status | 720bf6a4e
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetSpinboardGroups" "s2c"]/params["GroupDetails"] | type | 720bf6a4e
+udp/structs.toml | /struct["SpinBoardSpinGroupInfo"] | <record> | 720bf6a4e
+udp/structs.toml | /struct["SpinBoardSpinGroupInfo"]/fields["GroupName"] | <record> | 720bf6a4e
+udp/structs.toml | /struct["SpinBoardSpinGroupInfo"]/fields["GroupType"] | <record> | 720bf6a4e
+udp/structs.toml | /struct["SpinBoardSpinGroupInfo"]/fields["ReqPrice"] | <record> | 720bf6a4e
+udp/structs.toml | /struct["SpinBoardSpinGroupInfo"]/fields["ReqPriceType"] | <record> | 720bf6a4e
+# commit 7375e780c: feat(social,game): P9-495: lucky, spin and kingdom payloads catalogued; GetLuckyDrawDetails answered (K363)
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SetLuckyDrawDetails" "s2c"]/params["IsRefresh"] | meaning | 7375e780c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SetLuckyDrawDetails" "s2c"]/params["IsRefresh"] | note | 7375e780c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SetLuckyDrawDetails" "s2c"]/params["IsRefresh"] | status | 7375e780c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SetLuckyDrawDetails" "s2c"]/params["ldSettings"] | meaning | 7375e780c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "GetLuckyDrawDetails" "c2s"]/params["IsRefresh"] | meaning | 7375e780c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "GetLuckyDrawDetails" "c2s"]/params["IsRefresh"] | note | 7375e780c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "GetLuckyDrawDetails" "c2s"]/params["IsRefresh"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["AccountID"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["AccountID"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["AccountID"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["PlayerWalletAddress"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["PlayerWalletAddress"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["PlayerWalletAddress"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["TicketCount"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["TicketCount"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["TicketCount"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["UserId"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["UserId"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["UserId"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["UserName"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["UserName"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipantInfo"]/fields["UserName"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemGroupInfo"]/fields["RewardID"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemGroupInfo"]/fields["RewardID"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemGroupInfo"]/fields["RewardID"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemGroupInfo"]/fields["procItemArray"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["IsNFTItem"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["IsNFTItem"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["IsNFTItem"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemCount"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemCount"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemDuration"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemDuration"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemDuration"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemExpiration"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemExpiration"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemExpiration"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemFlag"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemFlag"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemFlag"] | status | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemNum"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemNum"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemRental"] | meaning | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemRental"] | note | 7375e780c
+udp/structs.toml | /struct["LuckyDrawParticipateItemInfo"]/fields["ItemRental"] | status | 7375e780c
+# commit bbfaba135: feat(game): P9-509: NMT_CloseReason at every session the server ends; the RE of the NMT set and of ClientReceiveLocalizedMessage in the catalog
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["Message"] | meaning | bbfaba135
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["Message"] | note | bbfaba135
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["OptionalObject"] | meaning | bbfaba135
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["OptionalObject"] | note | bbfaba135
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["RelatedPlayerState_1"] | meaning | bbfaba135
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["RelatedPlayerState_1"] | note | bbfaba135
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["RelatedPlayerState_2"] | meaning | bbfaba135
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["RelatedPlayerState_2"] | note | bbfaba135
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["Switch"] | meaning | bbfaba135
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["Switch"] | note | bbfaba135
+# commit 1655c7478: feat(ranking): Client_KingTitleChange tells a player its changed king's title
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_KingTitleChange" "s2c"]/params["nTitleID"] | meaning | 1655c7478
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_KingTitleChange" "s2c"]/params["nTitleID"] | range | 1655c7478
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_KingTitleChange" "s2c"]/params["nTitleID"] | value_source | 1655c7478
+# commit 5f26ae9fd: feat(catalog): K383 G8 round 2: the meanings of ClinetroomTargetMaster and ClinetSendGameMasterParty
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendGameMasterParty" "s2c"]/params["TeamID"] | meaning | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendGameMasterParty" "s2c"]/params["TeamID"] | note | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendGameMasterParty" "s2c"]/params["TeamName"] | meaning | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendGameMasterParty" "s2c"]/params["TeamName"] | note | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["AIName"] | meaning | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["AIName"] | note | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["DefenseString"] | meaning | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["DefenseString"] | note | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["Mage_SSID"] | meaning | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["Mage_SSID"] | note | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["MaxHp"] | meaning | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["MaxHp"] | note | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["hp"] | meaning | 5f26ae9fd
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetroomTargetMaster" "s2c"]/params["hp"] | note | 5f26ae9fd
+# commit dfeacb66c: docs(catalog): K383 G9: the parameter meanings of MMOPlayerState_C.ClinetSendUserStatusUpdate
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendUserStatusUpdate" "s2c"]/params["ID"] | meaning | dfeacb66c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendUserStatusUpdate" "s2c"]/params["Status"] | meaning | dfeacb66c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendUserStatusUpdate" "s2c"]/params["UserStatus"] | meaning | dfeacb66c
+# commit d413758d5: feat(gm): the transformation page of the GM window (P9-464, K371 (2), K383 G7)
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastWeponDisable" "s2c"]/params["IsDisable"] | meaning | d413758d5
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastWeponDisable" "s2c"]/params["IsDisable"] | note | d413758d5
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastWeponDisable" "s2c"]/params["IsDisable"] | unit | d413758d5
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastWeponDisable" "s2c"]/params["IsDisable"] | value_source | d413758d5
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType6" "s2c"]/params["pType6Info"] | meaning | d413758d5
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateSkillType6" "s2c"]/params["pType6Info"] | value_source | d413758d5
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType6" "c2s"]/params["pType6Info"] | meaning | d413758d5
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateSkillType6" "c2s"]/params["pType6Info"] | value_source | d413758d5
+# commit 6db37fc23: feat(catalog): SetFiveClanCrystalClass names its crystal actor (RE phase-4-item fbb9c637e); generated output brought up to the catalog
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SetFiveClanCrystalClass" "s2c"]/params["CrystalClass"] | meaning | 6db37fc23
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SetFiveClanCrystalClass" "s2c"]/params["CrystalClass"] | note | 6db37fc23
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SetFiveClanCrystalClass" "s2c"]/params["CrystalClass"] | value_source | 6db37fc23
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "SetFiveClanCrystalClass" "s2c"]/params["CrystalClass"] | meaning | 6db37fc23
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "SetFiveClanCrystalClass" "s2c"]/params["CrystalClass"] | note | 6db37fc23
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "SetFiveClanCrystalClass" "s2c"]/params["CrystalClass"] | value_source | 6db37fc23
+# commit 369747bf3: feat(rewards): pay in battle points and experience (P9-481); mount race start notice
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientEventStartNotifyMount" "s2c"]/params["EventDurationSec"] | meaning | 369747bf3
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientEventStartNotifyMount" "s2c"]/params["EventDurationSec"] | range | 369747bf3
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientEventStartNotifyMount" "s2c"]/params["EventDurationSec"] | unit | 369747bf3
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientEventStartNotifyMount" "s2c"]/params["EventDurationSec"] | value_source | 369747bf3
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticastAgreeReSpawmEmit" "s2c"]/params["ArenaLocation"] | meaning | 369747bf3
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticastAgreeReSpawmEmit" "s2c"]/params["ArenaLocation"] | unit | 369747bf3
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticastAgreeReSpawmEmit" "s2c"]/params["Tringer Notityf Fx"] | meaning | 369747bf3
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticastAgreeReSpawmNiagara" "s2c"]/params["ArenaLocation"] | meaning | 369747bf3
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticastAgreeReSpawmNiagara" "s2c"]/params["ArenaLocation"] | unit | 369747bf3
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticastAgreeReSpawmNiagara" "s2c"]/params["Tringer Notityf Fx"] | meaning | 369747bf3
+# commit 1417d731d: feat(clan): ClinetClanInvite's two names resolved (RE G10), built and never sent
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetClanInvite" "s2c"]/params["NameClan"] | meaning | 1417d731d
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetClanInvite" "s2c"]/params["NameClan"] | value_source | 1417d731d
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetClanInvite" "s2c"]/params["NameLeader"] | meaning | 1417d731d
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetClanInvite" "s2c"]/params["NameLeader"] | note | 1417d731d
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetClanInvite" "s2c"]/params["NameLeader"] | value_source | 1417d731d
+# commit 7c1c5ffa9: docs(phase-9): P9-481 answered; AgreeReSpawm RE notes in the catalog (rows stay blocked)
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticastAgreeReSpawmEmit" "s2c"]/params["Tringer Notityf Fx"] | note | 7c1c5ffa9
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticastAgreeReSpawmNiagara" "s2c"]/params["Tringer Notityf Fx"] | note | 7c1c5ffa9
+# commit 025b28c5a: feat(game): ClientReceiveLocalizedMessage (Switch 4, class ModularPlayerCharacter_C) after a loot pick-up and an experience change
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["Message"] | value_source | 025b28c5a
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["Switch"] | range | 025b28c5a
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveLocalizedMessage" "s2c"]/params["Switch"] | value_source | 025b28c5a
+# commit e7e07429c: feat(catalog): G4 gift widgets: EventGift, the RoomType enum and the meanings
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["Description"] | meaning | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["Description"] | note | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["Description"] | status | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["GiftsArray"] | meaning | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["GiftsArray"] | note | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["GiftsArray"] | type | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["MyRoomType"] | meaning | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["WinnerText"] | meaning | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["WinnerText"] | note | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientGiftsWidget" "s2c"]/params["WinnerText"] | status | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["Description"] | meaning | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["Description"] | note | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["Description"] | status | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["Gift"] | meaning | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["Gift"] | note | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["Gift"] | status | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["Gift"] | type | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["RoomType"] | bits | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["RoomType"] | meaning | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["RoomType"] | note | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["RoomType"] | status | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["RoomType"] | type | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["WinnerText"] | meaning | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["WinnerText"] | note | e7e07429c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "GiftWidget" "s2c"]/params["WinnerText"] | status | e7e07429c
+udp/structs.toml | /struct["EventGift"] | <record> | e7e07429c
+udp/structs.toml | /struct["EventGift"]/fields["Count"] | <record> | e7e07429c
+udp/structs.toml | /struct["EventGift"]/fields["Duration"] | <record> | e7e07429c
+udp/structs.toml | /struct["EventGift"]/fields["ExpirationTime"] | <record> | e7e07429c
+udp/structs.toml | /struct["EventGift"]/fields["ItemId"] | <record> | e7e07429c
+udp/structs.toml | /struct["EventGift"]/fields["ItemName"] | <record> | e7e07429c
+udp/structs.toml | /struct["EventGift"]/fields["bFlag"] | <record> | e7e07429c
+# commit 026492a09: catalog: Client_KingTitleChange nTitleID verified as the EExternalTitleTag value; P9-503 note; G4/G12 hand edits
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_KingTitleChange" "s2c"]/params["nTitleID"] | status | 026492a09
+# commit 4fa4f5b32: docs(catalog): K383 G9: the ZoneInfo struct and the ReloadZoneClinet parameter meanings
+udp/rpcs/chat_area_base_c.toml | /rpc["ChatArea_Base_C" "ReloadZoneClinet" "s2c"]/params["Zone Info"] | meaning | 4fa4f5b32
+udp/rpcs/chat_area_maradon_c.toml | /rpc["ChatAreaMaradon_C" "ReloadZoneClinet" "s2c"]/params["Zone Info"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"] | source | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_AtackOtherNation"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_AtackSameNation"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_BlinkEnabled"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_BlockPawn"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_ClanUpdate"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_EventZone"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_FriendlyNpc"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_PkEventZone"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_PkZone"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_TalkOtherNation"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_TalkSameNation"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_TradeOtherNation"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_TradePlayerMercant"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_TradeSameNation"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZF_WarZone"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["ZoneName"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["bIsAddLoyaltyMonthly"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_GenaralChatID"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_LoyaltySource"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_LoyaltyTarget"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_PvpCoinDrop"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_TradeChatIDChatID"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_byMaxLevel"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_byMinLevel"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_byTariff"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_nZoneNumber"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_zoneFlags"] | meaning | 4fa4f5b32
+udp/structs.toml | /struct["ZoneInfo"]/fields["m_zoneType"] | meaning | 4fa4f5b32
+# commit 912f83c03: feat(catalog): live-reflection parameters of build 3794 (lucky, party, combat, chat, market, river, zone bonus), EventCompleteMatchReward, LuckyDrawRollResult.Status
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReturnToMainMenuWithTextReason" "s2c"]/params["ReturnReason"] | meaning | 912f83c03
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReturnToMainMenuWithTextReason" "s2c"]/params["ReturnReason"] | note | 912f83c03
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReturnToMainMenuWithTextReason" "s2c"]/params["ReturnReason"] | type | 912f83c03
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientWasKicked" "s2c"]/params["KickReason"] | meaning | 912f83c03
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientWasKicked" "s2c"]/params["KickReason"] | note | 912f83c03
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientWasKicked" "s2c"]/params["KickReason"] | type | 912f83c03
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlayerRocoItem" "c2s"]/params["ItemNum"] | note | 912f83c03
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlayerRocoItem" "c2s"]/params["ItemNum"] | status | 912f83c03
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlayerRocoItem" "c2s"]/params["itemslot"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ChatWhoResponse" "s2c"]/params["NumberOfPlayers"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ChatWhoResponse" "s2c"]/params["NumberOfPlayers"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ChatWhoResponse" "s2c"]/params["NumberOfPlayers"] | range | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ChatWhoResponse" "s2c"]/params["NumberOfPlayers"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ChatWhoResponse" "s2c"]/params["NumberOfPlayers"] | unit | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientPartyListTarget" "s2c"]/params["Level"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientPartyListTarget" "s2c"]/params["Level"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientPartyListTarget" "s2c"]/params["Level"] | type | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientPartyListTarget" "s2c"]/params["PlayerName"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientPartyListTarget" "s2c"]/params["PlayerName"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientPartyListTarget" "s2c"]/params["PlayerName"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientPartyListTarget" "s2c"]/params["Texture"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientPartyListTarget" "s2c"]/params["Texture"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientPartyListTarget" "s2c"]/params["Texture"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_GiveResultEventCompeteMatchReward" "s2c"]/params["rewardList"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_GiveResultEventCompeteMatchReward" "s2c"]/params["rewardList"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_GiveResultEventCompeteMatchReward" "s2c"]/params["rewardList"] | type | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["IsRemoved?"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["IsRemoved?"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["IsRemoved?"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerID"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerID"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerID"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerID"] | unit | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerLvl"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerLvl"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerLvl"] | unit | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetMonsterLocation" "s2c"]/params["ID"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetMonsterLocation" "s2c"]/params["ID"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetMonsterLocation" "s2c"]/params["ID"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetMonsterLocation" "s2c"]/params["ID"] | unit | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetMonsterLocation" "s2c"]/params["MonsterLocation"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetMonsterLocation" "s2c"]/params["MonsterLocation"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetMonsterLocation" "s2c"]/params["MonsterLocation"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetMonsterLocation" "s2c"]/params["MonsterLocation"] | unit | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GlobalMessageClinet" "s2c"]/params["Color"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GlobalMessageClinet" "s2c"]/params["Color"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GlobalMessageClinet" "s2c"]/params["Color"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GlobalMessageClinet" "s2c"]/params["MessageLog"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GlobalMessageClinet" "s2c"]/params["MessageLog"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GlobalMessageClinet" "s2c"]/params["MessageLog"] | type | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["Count"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["Count"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["Count"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["Count"] | unit | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["ItemId"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["ItemId"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["ItemId"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["ItemId"] | unit | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["Name"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["Name"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["Name"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["slot"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPartyListTarget" "c2s"]/params["Level"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPartyListTarget" "c2s"]/params["Level"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPartyListTarget" "c2s"]/params["PlayerName"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPartyListTarget" "c2s"]/params["PlayerName"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPartyListTarget" "c2s"]/params["PlayerName"] | status | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPartyListTarget" "c2s"]/params["Texture"] | meaning | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPartyListTarget" "c2s"]/params["Texture"] | note | 912f83c03
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPartyListTarget" "c2s"]/params["Texture"] | status | 912f83c03
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "Client_GiveResultEventCompeteMatchReward" "s2c"]/params["rewardList"] | meaning | 912f83c03
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "Client_GiveResultEventCompeteMatchReward" "s2c"]/params["rewardList"] | note | 912f83c03
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "Client_GiveResultEventCompeteMatchReward" "s2c"]/params["rewardList"] | type | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawClose" "c2s"]/params["IsRollAndClose"] | meaning | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawClose" "c2s"]/params["IsRollAndClose"] | note | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawClose" "c2s"]/params["IsRollAndClose"] | status | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawClose" "c2s"]/params["IsRollAndClose"] | value_source | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawSession" "c2s"]/params["LuckyDrawID"] | meaning | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawSession" "c2s"]/params["LuckyDrawID"] | note | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawSession" "c2s"]/params["LuckyDrawID"] | status | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawSession" "c2s"]/params["LuckyDrawID"] | value_source | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawSession" "c2s"]/params["LuckySessionID"] | meaning | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawSession" "c2s"]/params["LuckySessionID"] | note | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawSession" "c2s"]/params["LuckySessionID"] | type | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_LuckyDrawSession" "c2s"]/params["LuckySessionID"] | value_source | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PartyLeaderGetRoll" "c2s"]/params["MaxValue"] | meaning | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PartyLeaderGetRoll" "c2s"]/params["MaxValue"] | note | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PartyLeaderGetRoll" "c2s"]/params["MaxValue"] | status | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PartyLeaderGetRoll" "c2s"]/params["MaxValue"] | value_source | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PartyLeaderGetRoll" "c2s"]/params["MinValue"] | meaning | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PartyLeaderGetRoll" "c2s"]/params["MinValue"] | note | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PartyLeaderGetRoll" "c2s"]/params["MinValue"] | status | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_PartyLeaderGetRoll" "c2s"]/params["MinValue"] | value_source | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["eBonusType"] | meaning | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["eBonusType"] | note | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["eBonusType"] | status | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["eBonusType"] | value_source | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["iBonusRate"] | meaning | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["iBonusRate"] | note | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["iBonusRate"] | range | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["iBonusRate"] | status | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["iBonusRate"] | unit | 912f83c03
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "UpdateZoneBonusByZoneID" "c2s"]/params["iBonusRate"] | value_source | 912f83c03
+udp/structs.toml | /struct["EventCompleteMatchReward"] | <record> | 912f83c03
+udp/structs.toml | /struct["EventCompleteMatchReward"]/fields["PlayerName"] | <record> | 912f83c03
+udp/structs.toml | /struct["EventCompleteMatchReward"]/fields["rewardList"] | <record> | 912f83c03
+udp/structs.toml | /struct["LuckyDrawRollResult"]/fields["Status"] | meaning | 912f83c03
+udp/structs.toml | /struct["LuckyDrawRollResult"]/fields["Status"] | note | 912f83c03
+udp/structs.toml | /struct["LuckyDrawRollResult"]/fields["Status"] | status | 912f83c03
+# commit da521f47c: feat(events): the event director runs the mount race (K390 (3))
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientUpdateRaceRank" "s2c"]/params["PlayersRankTablosu"] | value_source | da521f47c
+# commit 22e922694: feat(events): K391 (1) the Collection Race Plus runs in the event flow
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["KillProgress"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["KillProgress"] | note | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["KillProgress"] | status | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["KillProgress"] | type | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["KillProgress"] | value_source | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["PartySize"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["PartySize"] | range | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["PartySize"] | unit | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["PartySize"] | value_source | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["ScenarioId"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetCollectionRacePlusPartyCountChange" "s2c"]/params["ScenarioId"] | value_source | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusAll" "s2c"]/params["UpdateStatus"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusAll" "s2c"]/params["UpdateStatus"] | value_source | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusFish" "s2c"]/params["ScenarioId"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusFish" "s2c"]/params["ScenarioId"] | value_source | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusFish" "s2c"]/params["UpdateCounter"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusFish" "s2c"]/params["UpdateCounter"] | value_source | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusGather" "s2c"]/params["ScenarioId"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusGather" "s2c"]/params["ScenarioId"] | value_source | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusGather" "s2c"]/params["UpdateCounter"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusGather" "s2c"]/params["UpdateCounter"] | value_source | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusTask" "s2c"]/params["ScenarioId"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusTask" "s2c"]/params["ScenarioId"] | value_source | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusTask" "s2c"]/params["UpdateCounter"] | meaning | 22e922694
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateCollectionRacePlusTask" "s2c"]/params["UpdateCounter"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["AcceptUnixTimeUTC"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["AcceptUnixTimeUTC"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["AcceptUnixTimeUTC"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["CompletedCount"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["CompletedCount"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["CompletedCount"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["CompletedCount"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventCompletedTotal"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventCompletedTotal"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventCompletedTotal"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventCompletedTotal"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventExpireUnixTimeUTC"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventExpireUnixTimeUTC"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventExpireUnixTimeUTC"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventStartUnixTimeUTC"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventStartUnixTimeUTC"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventStartUnixTimeUTC"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["EventStartUnixTimeUTC"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["FishCounters"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["FishCounters"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["GatherCounters"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["GatherCounters"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["KillCounters"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["KillCounters"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["KillId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["KillId"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["KillId"] | status | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["KillId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["Scenario"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["Scenario"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["ScenarioId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["ScenarioId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["bAccepted"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusClientStatus"]/fields["bAccepted"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeRule"]/fields["KillId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeRule"]/fields["KillId"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeRule"]/fields["KillId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeRule"]/fields["Targets"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeRule"]/fields["Targets"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeRule"]/fields["Targets"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Num"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Num"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Num"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party2"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party2"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party2"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party2"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party3"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party3"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party3"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party3"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party4"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party4"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party4"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party4"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party5"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party5"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party5"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party5"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party6"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party6"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party6"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party6"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party7"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party7"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party7"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party7"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party8"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party8"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party8"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Party8"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Solo"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Solo"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Solo"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusConsumeTarget"]/fields["Solo"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["CatchCount"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["CatchCount"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["CatchCount"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["CatchCount"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["EscapeCount"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["EscapeCount"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["EscapeCount"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["EscapeCount"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["KillId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishCounter"]/fields["KillId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["CatchCount"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["CatchCount"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["CatchCount"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["CatchCount"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["EscapeCount"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["EscapeCount"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["EscapeCount"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["EscapeCount"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["KillId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["KillId"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusFishRule"]/fields["KillId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherCounter"]/fields["Count"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherCounter"]/fields["Count"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherCounter"]/fields["Count"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherCounter"]/fields["Count"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherCounter"]/fields["KillId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherCounter"]/fields["KillId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherCounter"]/fields["ObjectId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherCounter"]/fields["ObjectId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherRule"]/fields["KillId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherRule"]/fields["KillId"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherRule"]/fields["KillId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherRule"]/fields["Targets"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherRule"]/fields["Targets"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherRule"]/fields["Targets"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherTarget"]/fields["Count"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherTarget"]/fields["Count"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherTarget"]/fields["Count"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherTarget"]/fields["Count"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherTarget"]/fields["ObjectId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherTarget"]/fields["ObjectId"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusGatherTarget"]/fields["ObjectId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["KillId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["KillId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party2"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party2"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party2"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party2"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party3"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party3"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party3"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party3"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party4"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party4"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party4"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party4"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party5"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party5"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party5"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party5"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party6"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party6"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party6"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party6"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party7"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party7"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party7"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party7"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party8"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party8"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party8"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Party8"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Solo"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Solo"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Solo"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Solo"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Ssid"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillCounter"]/fields["Ssid"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillProgress"] | <record> | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillProgress"]/fields["BowlOnly"] | <record> | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillProgress"]/fields["CurrentKills"] | <record> | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillProgress"]/fields["RequiredKills"] | <record> | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillProgress"]/fields["Ssid"] | <record> | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillRule"]/fields["KillId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillRule"]/fields["KillId"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillRule"]/fields["KillId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillRule"]/fields["Targets"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillRule"]/fields["Targets"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillRule"]/fields["Targets"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["BowlOnly"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["BowlOnly"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["BowlOnly"] | status | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["BowlOnly"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party2"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party2"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party2"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party2"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party3"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party3"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party3"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party3"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party4"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party4"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party4"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party4"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party5"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party5"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party5"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party5"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party6"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party6"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party6"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party6"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party7"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party7"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party7"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party7"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party8"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party8"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party8"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Party8"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Solo"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Solo"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Solo"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Solo"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Ssid"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Ssid"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusKillTarget"]/fields["Ssid"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReqProfession"]/fields["MaxLevel"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReqProfession"]/fields["MaxLevel"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReqProfession"]/fields["MinLevel"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReqProfession"]/fields["MinLevel"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReqProfession"]/fields["Profession"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReqProfession"]/fields["Profession"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReqProfession"]/fields["Profession"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReqProfession"]/fields["Profession"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["CollectionRacePlusRewardType"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["CollectionRacePlusRewardType"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["CollectionRacePlusRewardType"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Item"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Item"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Items"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Items"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Rate"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Rate"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Rate"] | range | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Rate"] | status | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Rate"] | unit | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusReward"]/fields["Rate"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusRewardRule"]/fields["KillId"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusRewardRule"]/fields["KillId"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusRewardRule"]/fields["KillId"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusRewardRule"]/fields["rewards"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusRewardRule"]/fields["rewards"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CreatedAt"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CreatedAt"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CreatedBy"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CreatedBy"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CreatedBy"] | status | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["CreatedBy"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["RewardRules"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["RewardRules"] | note | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["RewardRules"] | value_source | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["UpdatedAt"] | meaning | 22e922694
+udp/structs.toml | /struct["CollectionRacePlusScenario"]/fields["UpdatedAt"] | value_source | 22e922694
+# commit a034feeb9: docs(events): the race rank ids are the client's local PlayerId = character id (RE ca60ee7d1); P9-543 answered
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClientUpdateRaceRank" "s2c"]/params["PlayersRankTablosu"] | status | a034feeb9
+# commit c082723c7: Matrix-86 SSC rows 65 and 66: the clan rename's result and the lucky draw's acknowledgement
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["NewClanName"] | meaning | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["NewClanName"] | value_source | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["UsedCouponSlot"] | meaning | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["UsedCouponSlot"] | range | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["UsedCouponSlot"] | value_source | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["iResultCode"] | meaning | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["iResultCode"] | note | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["iResultCode"] | range | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["iResultCode"] | value_source | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_LuckyDrawInterplayResult" "s2c"]/params["InterplayResult"] | meaning | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_LuckyDrawInterplayResult" "s2c"]/params["InterplayResult"] | note | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_LuckyDrawInterplayResult" "s2c"]/params["InterplayResult"] | status | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_LuckyDrawInterplayResult" "s2c"]/params["InterplayResult"] | value_source | c082723c7
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_LuckyDrawResult" "s2c"]/params["resultType"] | note | c082723c7
+# commit 90060de30: feat(events): Titan's Arena firewall on the wire: FiveClansTownArena_C (RE-TA-6) spawned per base
+udp-build/classes.toml | /class["FiveClansTownArena_C"] | <record> | 90060de30
+# commit 5014693f6: Matrix audit M1: fill the ClientMessage and ClientTeamMessage parameter meanings from the UE 5.8.2 stock bodies (R-PROTO-1)
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientMessage" "s2c"]/params["S"] | meaning | 5014693f6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientMessage" "s2c"]/params["TypeValue"] | meaning | 5014693f6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientMessage" "s2c"]/params["MsgLifeTime"] | meaning | 5014693f6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientTeamMessage" "s2c"]/params["SenderPlayerState"] | meaning | 5014693f6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientTeamMessage" "s2c"]/params["S"] | meaning | 5014693f6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientTeamMessage" "s2c"]/params["TypeValue"] | meaning | 5014693f6
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientTeamMessage" "s2c"]/params["MsgLifeTime"] | meaning | 5014693f6
+# commit 420c29359: Matrix audit M1: ClientReceiveMacroReporting passes each report on (P9-450, matrix-86 #18)
+# commit 8491fb4ba: Matrix audit M1: ReporterId carries the reporting character's id (K404 (1), guessed)
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveMacroReporting" "s2c"]/params["ReporterId"] | meaning | 8491fb4ba
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientReceiveMacroReporting" "s2c"]/params["IsGMReporter"] | meaning | 420c29359
+# commit bf2dcd92c: Matrix audit M1, K403 (1): Client_UpdateAcceptedListTarget tells a trade partner of a clan member removal (R15)
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerName"] | meaning | bf2dcd92c
+# commit 3cf18921c: K403: SendMyInfo and SendSkillPoint after a stat or skill point change, NMT_SecurityViolation before a violation close, UpdateInventoryBanka never sent (client-only)
+udp/nmt.toml | /nmt["SecurityViolation" 19 "s2c"]/params["Reason"] | meaning | 3cf18921c
+udp/nmt.toml | /nmt["SecurityViolation" 19 "s2c"]/params["Reason"] | value_source | 3cf18921c
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "UpdateInventoryBanka" "s2c"]/params["ItemsArray"] | meaning | 3cf18921c
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "UpdateInventoryBanka" "s2c"]/params["ItemsArray"] | note | 3cf18921c
+# commit 007871987: K403/K404: LootError on a refused pick-up (P9-504), Client_LuckyDrawRollingResult to a drawn round's ticket holders, ClinetGuiInviteUI never sent
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "LootError" "s2c"]/params["Failed"] | type | 007871987
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_LuckyDrawRollingResult" "s2c"]/params["rollingResult"] | meaning | 007871987
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_LuckyDrawRollingResult" "s2c"]/params["rollingResult"] | value_source | 007871987
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGuiInviteUI" "s2c"]/params["ClanName"] | meaning | 007871987
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGuiInviteUI" "s2c"]/params["LeaderName"] | meaning | 007871987
+udp/structs.toml | /struct["LuckyDrawRollResult"]/fields["rewardList"] | meaning | 007871987
+udp/structs.toml | /struct["LuckyDrawRollResult"]/fields["winnerList"] | meaning | 007871987
+# commit b90666b74: Matrix-86 #50 and #65: PartyLootNotification to the party on a shared-box item pick-up; a refused clan rename with the item answered Client_ClanNameChangeResult 1 to 4 (binding guessed)
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["slot"] | meaning | b90666b74
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["slot"] | range | b90666b74
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PartyLootNotification" "s2c"]/params["slot"] | value_source | b90666b74
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeResult" "s2c"]/params["iResultCode"] | status | b90666b74
+# commit 7fb13bc1a: feat(trade): the event trade windows of K398 (4): PvP, clan and party windows, stakes held, decide and Ready of PvP and clan, ReadyActivateClinetSend
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyActivateClinetSend" "s2c"]/params["TradeType"] | meaning | 7fb13bc1a
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyActivateClinetSend" "s2c"]/params["TradeType"] | note | 7fb13bc1a
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyActivateClinetSend" "s2c"]/params["TradeType"] | range | 7fb13bc1a
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyActivateClinetSend" "s2c"]/params["TradeType"] | status | 7fb13bc1a
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyActivateClinetSend" "s2c"]/params["TradeType"] | unit | 7fb13bc1a
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyDecideClinetSend" "s2c"]/params["TradeType"] | meaning | 7fb13bc1a
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyDecideClinetSend" "s2c"]/params["TradeType"] | note | 7fb13bc1a
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyDecideClinetSend" "s2c"]/params["TradeType"] | range | 7fb13bc1a
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyDecideClinetSend" "s2c"]/params["TradeType"] | status | 7fb13bc1a
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyDecideClinetSend" "s2c"]/params["TradeType"] | unit | 7fb13bc1a
+# commit 5118d554b: feat(trade): event windows tell OK and Ready as ReadyDecideClinetSend 1..4 (RE-C7, peer 0c3e79b80)
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyDecideClinetSend" "s2c"]/params["TypeValue"] | meaning | 5118d554b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyDecideClinetSend" "s2c"]/params["TypeValue"] | range | 5118d554b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ReadyDecideClinetSend" "s2c"]/params["TypeValue"] | unit | 5118d554b
+# commit eccd719ad: Matrix audit M2 batch 1: spin board UDP results never sent (K397 (6)), NPC_C duel result never sent (K207), UDP whisper refused (K384), class damage switch not offered (K371 (3))
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticatCommandModeStop" "s2c"]/params["LostPlayer"] | meaning | eccd719ad
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticatCommandModeStop" "s2c"]/params["WinnerMode"] | meaning | eccd719ad
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "MulticatCommandModeStop" "s2c"]/params["WinnerPlayer"] | meaning | eccd719ad
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_CreatePrivateMessage" "c2s"]/params["Message"] | meaning | eccd719ad
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_CreatePrivateMessage" "c2s"]/params["ToPlayerID"] | meaning | eccd719ad
+# commit 782b9766a: Matrix-86 #71: a refused clan notice is told with Client_UpdateClanNoticeError (1 bad text, 2 not the leader, 3 the notice in force)
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateClanNoticeError" "s2c"]/params["errCode"] | meaning | 782b9766a
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateClanNoticeError" "s2c"]/params["errCode"] | note | 782b9766a
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateClanNoticeError" "s2c"]/params["errCode"] | range | 782b9766a
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateClanNoticeError" "s2c"]/params["errCode"] | status | 782b9766a
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateClanNoticeError" "s2c"]/params["errCode"] | value_source | 782b9766a
+# commit e31d9ace6: P9-008, P9-140: the client's quest-skill table decides the nation counterpart; punishments carry AffectIP and AffectHardware
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentParameters"] | meaning | e31d9ace6
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentParameters"] | note | e31d9ace6
+udp/structs.toml | /struct["PunishmentDetails"]/fields["PunishmentParameters"] | value_source | e31d9ace6
+# commit 2dac1109a: 0x35: the Snowball War values are observed (RE P9-143); the zone info of build 2026-12-23 ends with a constant 1 after the zeros
+tcp/opcodes/login.toml | /opcode["zone_info" 0x35]/sub_opcodes["zone_info" 0x01 "s2c"]/fields["is_snow_war_mode_active"] | meaning | 2dac1109a
+tcp/opcodes/login.toml | /opcode["zone_info" 0x35]/sub_opcodes["zone_info" 0x01 "s2c"]/fields["is_snow_war_mode_active"] | value_source | 2dac1109a
+tcp/opcodes/login.toml | /opcode["zone_info" 0x35]/sub_opcodes["zone_info" 0x01 "s2c"]/fields["trailing_one"] | <record> | 2dac1109a
+# commit df3472094: feat(events): castle gates replicate on their placed doors (CW-DOOR): the door's class with DoorStatus, closed at the war's start, back closed when the crystal falls, the holder's toggle behind a seam
+udp-build/classes.toml | /class["BP_CastleDefenseWarInteractableDoor_C"] | <record> | df3472094
+# commit ab6db7eeb: catalog: P9-115 the 0x02 SmoothSync angular velocity wire form is verified (RE-live-results A3)
+tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_smoothsync_broadcast" 0x02 "s2c"]/fields["smooth_sync_state"]/fields["angular_velocity_x"] | status | ab6db7eeb
+tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_smoothsync_broadcast" 0x02 "s2c"]/fields["smooth_sync_state"]/fields["angular_velocity_y"] | status | ab6db7eeb
+tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_smoothsync_broadcast" 0x02 "s2c"]/fields["smooth_sync_state"]/fields["angular_velocity_z"] | status | ab6db7eeb
+tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_smoothsync_state" "c2s"]/fields["smooth_sync_state"]/fields["angular_velocity_x"] | status | ab6db7eeb
+tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_smoothsync_state" "c2s"]/fields["smooth_sync_state"]/fields["angular_velocity_y"] | status | ab6db7eeb
+tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_smoothsync_state" "c2s"]/fields["smooth_sync_state"]/fields["angular_velocity_z"] | status | ab6db7eeb

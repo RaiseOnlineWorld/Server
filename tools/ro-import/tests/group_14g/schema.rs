@@ -476,7 +476,8 @@ async fn refused(pool: &PgPool, sql: &str, constraint: &str) {
 }
 
 /// One event (-1, a collection race of the 14h `content.event_definition`), its event runs 1 and 2
-/// (`game.event_run`, 14h), one scenario and one race run (serial 5, event run 1).
+/// (`game.event_run`, 14h), one scenario (901: content 0910 seeds scenario 1 with its rules) and one race run
+/// (serial 5, event run 1).
 async fn race_rows(pool: &PgPool) {
     exec(
         pool,
@@ -485,8 +486,8 @@ async fn race_rows(pool: &PgPool) {
          (-1, 'collection_race_test', 'Collection Race', 'collection_race', 'attach', 0, '{}', '{}', 1, 'guessed', 'test'); \
          INSERT INTO game.event_run (event_run_id, event_id, trigger, state, updated_at) OVERRIDING SYSTEM VALUE \
          VALUES (1, -1, 'admin', 0, now()), (2, -1, 'admin', 0, now()); \
-         INSERT INTO content.collection_race_scenario VALUES (1, 'Dorion', 3600, 10, 1, true, 1, 1, 85, 0, 10, 0, 0, 0, 0, 1, now(), now()); \
-         INSERT INTO game.collection_race_run VALUES (5, 1, 1, 'Dorion', 0, 10, 1, 1);",
+         INSERT INTO content.collection_race_scenario VALUES (901, 'Dorion', 3600, 10, 1, true, 1, 1, 85, 0, 10, 0, 0, 0, 0, 1, now(), now()); \
+         INSERT INTO game.collection_race_run VALUES (5, 1, 901, 'Dorion', 0, 10, 1, 1);",
     )
     .await;
 }
@@ -553,25 +554,25 @@ async fn the_operator_and_game_tables_refuse_rows_that_break_their_rules() {
     .await;
     refused(
         pool,
-        "INSERT INTO game.collection_race_run VALUES (6, 1, 1, 'x', 0, 1, 1, 1)",
+        "INSERT INTO game.collection_race_run VALUES (6, 1, 901, 'x', 0, 1, 1, 1)",
         "collection_race_run_event_run_id_key",
     )
     .await;
     refused(
         pool,
-        "INSERT INTO game.collection_race_run VALUES (6, 2, 1, 'x', -1, 1, 1, 1)",
+        "INSERT INTO game.collection_race_run VALUES (6, 2, 901, 'x', -1, 1, 1, 1)",
         "collection_race_run_completed_total_check",
     )
     .await;
     refused(
         pool,
-        "DELETE FROM content.collection_race_scenario WHERE scenario_id = 1",
+        "DELETE FROM content.collection_race_scenario WHERE scenario_id = 901",
         "collection_race_run_scenario_id_fkey",
     )
     .await;
     refused(
         pool,
-        "INSERT INTO game.collection_race_run VALUES (6, 99, 1, 'x', 0, 1, 1, 1)",
+        "INSERT INTO game.collection_race_run VALUES (6, 99, 901, 'x', 0, 1, 1, 1)",
         "collection_race_run_event_run_id_fkey",
     )
     .await;

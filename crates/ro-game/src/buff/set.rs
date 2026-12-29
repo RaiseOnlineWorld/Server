@@ -44,7 +44,7 @@ pub struct AppliedAmounts {
     pub armour_defence_percent: i32,
     /// The six resistances added (fire, cold, lightning, magic, disease, poison; `guessed (HDKO)`).
     pub resistances: [i32; 6],
-    /// The delta of `m_byDaggerRAmount` and `m_byBowRAmount` (neutral 100; `guessed (HDKO)`).
+    /// The delta of `m_byDaggerRAmount` (neutral 100; dagger only, RE fcd31dc66, P9-575).
     pub weapon_kind_percent: i32,
     /// The percent added to the experience of a monster's kill ([`super::gains`]; no input of the recalc).
     pub experience_percent: i32,

@@ -19,6 +19,8 @@ Extraction script (POC repo, reads `data/database/monster-info.jsonl`, read-only
 Each data row: `id`, `rowKey`, `name`, `npcRank`, `class`, `V_melee`, `melee_mode`, `RandomAnim`, `AscendingOrderAnim`, `V_ranged`, `melee_montages` (the montage asset names, e.g. `HARPY_attack1_Montage`).
 
 ## Results (all 1104 monster types)
+
+Build 2026-12-23 (P9-460) adds one row to the `.jsonl`: Hexcaller 70037, two melee montages, random (read from the snapshot's `monster-info.jsonl` the same way).
 **V_melee distribution:** `0→230, 1→94, 2→512, 3→214, 4→43, 5→7, 10→4`.
 
 **Selection mode:** `random → 780` (every V≥2 monster), `single → 94` (V=1), `none → 230` (V=0).

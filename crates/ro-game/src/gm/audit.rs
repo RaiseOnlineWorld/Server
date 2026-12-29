@@ -88,7 +88,8 @@ impl GmCommand {
             | Self::Quests { character, .. }
             | Self::UserInventory { character }
             | Self::DestroyItem { character, .. }
-            | Self::Hide { character, .. } => Some(*character),
+            | Self::Hide { character, .. }
+            | Self::Spy { character, .. } => Some(*character),
             Self::SpawnMonster { near, .. }
             | Self::KillNpc { near, .. }
             | Self::KillNearest { near, .. } => Some(*near),

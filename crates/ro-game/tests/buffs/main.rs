@@ -43,4 +43,5 @@ mod model;
 mod skills;
 mod speed_overlap;
 mod stun_race;
+mod type3_and_trigger_wire;
 mod wire;

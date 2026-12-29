@@ -11,6 +11,10 @@ use sqlx::PgPool;
 use super::timestamp;
 use crate::DbError;
 
+mod kicks;
+
+pub use kicks::{KickEntry, KickToClear};
+
 /// `account_event.kind`. A new kind is added here and in the table document; a number is never given
 /// out twice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -58,11 +62,14 @@ pub enum AccountEventKind {
     CharacterLeft = 20,
     /// It came from another account.
     CharacterCame = 21,
+    /// A GM found the account's kicks up to this time to be our fault (G-P8-53): they no longer count, neither
+    /// on the GMs' list nor after a restart.
+    KicksCleared = 22,
 }
 
 impl AccountEventKind {
     /// Every kind.
-    pub const ALL: [Self; 21] = [
+    pub const ALL: [Self; 22] = [
         Self::Kick,
         Self::PunishmentGiven,
         Self::PunishmentLifted,
@@ -84,6 +91,7 @@ impl AccountEventKind {
         Self::CharacterTakenBack,
         Self::CharacterLeft,
         Self::CharacterCame,
+        Self::KicksCleared,
     ];
 
     /// The kinds the owner of the account may read: its logins and what was done with its passwords and
@@ -438,8 +446,9 @@ impl PgAccountEvents {
         Ok(())
     }
 
-    /// The kicks the rules gave since `since`, the oldest first. Read once at the server's start, through
-    /// the partial index `account_event_kick_occurred_at_idx` (K302 (1)).
+    /// The kicks the rules gave since `since`, the oldest first, without those a GM cleared later
+    /// ([`AccountEventKind::KicksCleared`], G-P8-53). Read once at the server's start, through the partial
+    /// index `account_event_kick_occurred_at_idx` (K302 (1)); a clearing is found through the account's index.
     ///
     /// # Errors
     /// [`DbError`].
@@ -447,13 +456,18 @@ impl PgAccountEvents {
         let rows = sqlx::query!(
             r#"SELECT account_id, violation_kind AS "violation_kind!",
                       (extract(epoch FROM occurred_at) * 1000000)::bigint AS "at_micros!"
-               FROM game.account_event
+               FROM game.account_event kick
                WHERE kind = $1 AND source = $2 AND violation_kind IS NOT NULL
                  AND occurred_at >= TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'
+                 AND NOT EXISTS (
+                     SELECT 1 FROM game.account_event cleared
+                     WHERE cleared.account_id = kick.account_id AND cleared.kind = $4
+                       AND cleared.occurred_at >= kick.occurred_at)
                ORDER BY occurred_at, account_event_id"#,
             AccountEventKind::Kick.code(),
             AccountEventSource::Policy.code(),
             since.as_microsecond(),
+            AccountEventKind::KicksCleared.code(),
         )
         .fetch_all(&self.pool)
         .await?;
@@ -535,14 +549,14 @@ mod tests {
     #[test]
     fn every_kind_has_a_number_of_its_own() {
         let mut codes: Vec<i16> = AccountEventKind::ALL.iter().map(|k| k.code()).collect();
-        assert_eq!(codes, (1..=21).collect::<Vec<i16>>(), "the table document");
+        assert_eq!(codes, (1..=22).collect::<Vec<i16>>(), "the table document");
         codes.dedup();
-        assert_eq!(codes.len(), 21);
+        assert_eq!(codes.len(), 22);
         for kind in AccountEventKind::ALL {
             assert_eq!(AccountEventKind::from_code(kind.code()), Some(kind));
         }
         assert_eq!(AccountEventKind::from_code(0), None);
-        assert_eq!(AccountEventKind::from_code(22), None);
+        assert_eq!(AccountEventKind::from_code(23), None);
     }
 
     #[test]
@@ -551,6 +565,7 @@ mod tests {
             AccountEventKind::PlayerReport,
             AccountEventKind::CaptchaFailed,
             AccountEventKind::GmCommand,
+            AccountEventKind::KicksCleared,
         ] {
             assert!(!AccountEventKind::FOR_OWNER.contains(&kind), "{kind:?}");
         }

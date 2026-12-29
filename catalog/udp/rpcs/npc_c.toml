@@ -850,22 +850,22 @@ status = "verified"
 [[rpc.params]]
 name = "BankItem"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the item of the bank slot after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc.params]]
 name = "BankSlotIndex"
 type = "i32"
-meaning = ""
+meaning = "the bank slot (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc.params]]
 name = "InventoryItem"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the item of the bag slot after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc.params]]
 name = "InventorySlotIndex"
 type = "i32"
-meaning = ""
+meaning = "the bag slot (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc]]
 class = "NPC_C"
@@ -1038,7 +1038,7 @@ status = "verified"
 [[rpc.params]]
 name = "GMID"
 type = "i32"
-meaning = ""
+meaning = "the id of the GM who started the macro check of the player, to whom the result goes back (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc]]
 class = "NPC_C"
@@ -1187,10 +1187,10 @@ status = "verified"
 
 [[rpc.params]]
 name = "rewardList"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:EventCompleteMatchReward"
+meaning = "the rewards of the match, one entry per winner: the winner's name and the items given"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "the element type is verified by the live reflection of client build 3794 (docs/phase-9/re-g1-2-competematchreward-eventgift.md, correction banner); never sent for an NPC (K207)"
 
 [[rpc]]
 class = "NPC_C"
@@ -1309,7 +1309,7 @@ status = "verified"
 [[rpc.params]]
 name = "BonusValue"
 type = "i32"
-meaning = ""
+meaning = "the flat maximum HP bonus of the area, the value the client asked for, echoed (K363, R3-10, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc]]
 class = "NPC_C"
@@ -1873,12 +1873,12 @@ note = "captured: official recording of 2026-12-22, 33 calls"
 [[rpc]]
 class = "NPC_C"
 name = "MultiCastAlanEmiter"
-phase = 8
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: BP_NPC_Base_C.MultiCastAlanEmiter, flags 0xC404040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress."
+source = "class-net-field-tables.json: BP_NPC_Base_C.MultiCastAlanEmiter, flags 0xC404040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
@@ -1900,12 +1900,12 @@ note = "element type verified (static pak export: Inner Struct Vector, element s
 [[rpc]]
 class = "NPC_C"
 name = "MultiCastAlanNiagra"
-phase = 8
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: BP_NPC_Base_C.MultiCastAlanNiagra, flags 0xC404040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress."
+source = "class-net-field-tables.json: BP_NPC_Base_C.MultiCastAlanNiagra, flags 0xC404040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
@@ -1928,11 +1928,12 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "NPC_C"
 name = "Multi_PlayMontage"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05); a monster's swing is announced by s2c 0x26 `ai_play_montage` (G-P3-70). Take-back: a capture of a call on a monster channel moves it to the phase then in progress."
+source = "class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05); a monster's swing is announced by s2c 0x26 `ai_play_montage` (G-P3-70). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
@@ -1947,11 +1948,12 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "NPC_C"
 name = "Multi_PlaySound"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 3 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast of an NPC: NPC and monster behaviour is Phase 3; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress."
+source = "class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 3 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast of an NPC: NPC and monster behaviour is Phase 3; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
@@ -1966,70 +1968,77 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "NPC_C"
 name = "MulticastAgreeReSpawmEmit"
 phase = 7
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: BP_NPC_Base_C.MulticastAgreeReSpawmEmit, flags 0xC004040, net NetMulticast Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): its name ties it to the agree modes (npc_agree_mode), the scripted boss turns, which are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); an own multicast of BP_NPC_Base_C, not decoded yet (offline section 9 T4-G3); the task that implements the scripted turns takes it."
+source = "class-net-field-tables.json: BP_NPC_Base_C.MulticastAgreeReSpawmEmit, flags 0xC004040, net NetMulticast Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): its name ties it to the agree modes (npc_agree_mode), the scripted boss turns, which are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); an own multicast of BP_NPC_Base_C, not decoded yet (offline section 9 T4-G3); the task that implements the scripted turns takes it. Owning phase 7 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
 name = "Tringer Notityf Fx"
 type = "object"
-meaning = ""
+meaning = "the effect the clients play for a respawn agreement: a Cascade particle system (`ParticleSystem*`) (the name is the client's misspelling of Trigger Notify Fx; RE g1 2026-12-27, docs/phase-9/re-g1-events-rooms-rpcs.md)"
+note = "which asset the server names, and when, is not resolved; the row stays unbuilt. RE g1 refine (peer 131485408): the one Particle asset BP_NPC_Base hard-imports is ParticleSystem P_Lullaby_ (no package path given), the call sits in the NPC respawn flow (ReSpawn / Respawn Server / RespawnTime); peer 4fbdd0127: the asset is passed dynamically, so a recording settles it, and which NPCs and which point ArenaLocation is stay open"
 
 [[rpc.params]]
 name = "ArenaLocation"
 type = "vector"
-meaning = ""
+meaning = "the world position where the clients play the effect (RE g1 2026-12-27)"
+unit = "cm (world units)"
 
 [[rpc]]
 class = "NPC_C"
 name = "MulticastAgreeReSpawmNiagara"
 phase = 7
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: BP_NPC_Base_C.MulticastAgreeReSpawmNiagara, flags 0xC004040, net NetMulticast Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): its name ties it to the agree modes (npc_agree_mode), the scripted boss turns, which are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); an own multicast of BP_NPC_Base_C, not decoded yet (offline section 9 T4-G3); the task that implements the scripted turns takes it."
+source = "class-net-field-tables.json: BP_NPC_Base_C.MulticastAgreeReSpawmNiagara, flags 0xC004040, net NetMulticast Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): its name ties it to the agree modes (npc_agree_mode), the scripted boss turns, which are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); an own multicast of BP_NPC_Base_C, not decoded yet (offline section 9 T4-G3); the task that implements the scripted turns takes it. Owning phase 7 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
 name = "Tringer Notityf Fx"
 type = "object"
-meaning = ""
+meaning = "the effect the clients play for a respawn agreement: a Niagara system (`NiagaraSystem*`) (the name is the client's misspelling of Trigger Notify Fx; RE g1 2026-12-27, docs/phase-9/re-g1-events-rooms-rpcs.md)"
+note = "which asset the server names, and when, is not resolved; the row stays unbuilt. RE g1 refine (peer 131485408): the Niagara asset is passed dynamically (no hard import in BP_NPC_Base), the call sits in the NPC respawn flow (ReSpawn / Respawn Server / RespawnTime); peer 4fbdd0127: a recording settles it"
 
 [[rpc.params]]
 name = "ArenaLocation"
 type = "vector"
-meaning = ""
+meaning = "the world position where the clients play the effect (RE g1 2026-12-27)"
+unit = "cm (world units)"
 
 [[rpc]]
 class = "NPC_C"
 name = "MulticatCommandModeStop"
 phase = 7
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "an NPC takes part in no duel; the player's own copy shows the duel's end" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: MMO_Native_Player.MulticatCommandModeStop, flags 0x24C40, net NetMulticast"
+source = "class-net-field-tables.json: MMO_Native_Player.MulticatCommandModeStop, flags 0x24C40, net NetMulticast Owning phase 7 (K207: never_sent, the NPC copy of a player multicast; matrix audit M2, 2026-12-28). The duel's result (docs/phase-7/re-duel.md: the controller's RecvDualWin plays P_Win over the winner and P_Lose over the loser); a duel is between two players only, so the server sends it on the winner's pawn (ModularPlayerCharacter_C, Phase 7 Task 19) and never on an NPC's channel (matrix audit M2, 2026-12-28)."
 status = "verified"
 
 [[rpc.params]]
 name = "WinnerPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn of the winner"
 
 [[rpc.params]]
 name = "LostPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn of the loser"
 
 [[rpc.params]]
 name = "WinnerMode"
 type = "enum:DualWinnerMode"
 bits = 2
-meaning = ""
+meaning = "how the duel was decided"
 
 [[rpc]]
 class = "NPC_C"
@@ -3556,7 +3565,9 @@ status = "verified"
 [[rpc.params]]
 name = "CrystalClass"
 type = "object"
-meaning = ""
+meaning = "the class of the Five Clan crystal the player's team fights for: a TSubclassOf<MMO_Native_Player> (ClassProperty), on the wire an object reference to the UClass, not an actor: ATeam_Kristal_C, the game mode's default CrystalClass and the class of the five crystals placed in L_ClanBoss_5v5 (level export v10)"
+value_source = "server: the class of the arena's crystals, at the fight's set-up once the player's clan has a base (guessed: the official trigger, BeginPlay or the match start, is not read)"
+note = "RE FC-CLASS e4c3a5d56 (phase-4-item 7ca5e9432, docs/phase-9/re-g2-fc-class-setfiveclancrystalclass.md): handle 170 on the native MMO_Native_Player; the SDK's FiveClanGameMode.CrystalClass is TSubclassOf<MMO_Native_Player>; it is not FiveClanCrystalVisability (a separate int32, handle 60). Corrects the earlier reading as the crystal actor (re-g5-castlewar-king-zone-rpcs.md). Which field the client writes needs the native body"
 
 [[rpc]]
 class = "NPC_C"
@@ -3799,11 +3810,12 @@ status = "verified"
 class = "NPC_C"
 name = "sendPlayerDeathMatchInitPacket"
 phase = 7
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K207", reason = "K207: the server sends the player's own copy on ModularPlayerCharacter_C; the NPC_C copy stays unsent until a recording shows it" }
 direction = "s2c"
 kind = "multicast"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.sendPlayerDeathMatchInitPacket, flags 0x24CC0, net NetReliable|NetMulticast"
+source = "class-net-field-tables.json: MMO_Native_Player.sendPlayerDeathMatchInitPacket, flags 0x24CC0, net NetReliable|NetMulticast Owning phase 7 (K207: never_sent, the NPC copy of a pawn call; controller ruling of 2026-12-27)."
 status = "verified"
 
 [[rpc.params]]
@@ -3816,4 +3828,8 @@ note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md 
 [[rpc.params]]
 name = "gender"
 type = "i32"
-meaning = ""
+meaning = "the sex of the prepared character the player plays: 0 = male, 1 = female"
+range = "0..=1"
+value_source = "server: the choice of sendDeathMatchReset, as accepted"
+status = "guessed"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q7: as sendDeathMatchReset.gender"

@@ -64,24 +64,6 @@ date = "2026-12-22"
 by = "Task 38b, monsters-buffs"
 
 [[check]]
-ids = [29951060]
-finding = "wrong"
-what = "wrong: official casts 2.7 to 13.8 s apart (median 4.3), ours never below 16.5 s, because the cooldown of 18.3 s less 10 % stops the turn; and the columns are read as 10 to 20 s; wrong: official casts at 95 % and at 5 % of the health, ours only from 10 to 90 %; text against data: the text promises a stun, the data holds none (its twin 29951061 did not stun on the official server); note: the first step of its damage over time came 0.3 to 0.7 s after the hit, ours after 2 s; note: its success_rate is 0, yet 4 of 4 official casts hit: the column is no chance to hit"
-where = "p4-mobs crates/ro-game/src/ai/turns.rs:325 (cooldown), :175 (health share); migrations/content/0130:8"
-client = "build 2026-12-04"
-date = "2026-12-22"
-by = "Task 38b, monsters-buffs"
-
-[[check]]
-ids = [29951061]
-finding = "wrong"
-what = "wrong: official casts 1.9 to 7.3 s apart (median 3.8), ours 10 to 20 s, and the cooldown (2.25 s) is longer than the shortest official gap; wrong: official casts at 95 % and at 5 % of the health, ours only from 10 to 90 %; text against data: the text promises a stun, the data holds none and the official recording shows none (2 casts); note: the first step of its damage over time came 0.3 to 0.7 s after the hit, ours after 2 s"
-where = "p4-mobs crates/ro-game/src/ai/turns.rs:325 (cooldown), :175 (health share); migrations/content/0130:8"
-client = "build 2026-12-04"
-date = "2026-12-22"
-by = "Task 38b, monsters-buffs"
-
-[[check]]
 ids = [29951064]
 finding = "missing"
 what = "missing: the victim is held by the server, but the client is told by s2c 0x23 only; its stun event (ClinetType3Stun) is not triggered, so a stunned player sees no stun; note: the text is only a name: checked against the data alone; note: the stun always lands: no resistance roll without an operator rate, while the official chance falls with lightning resistance (PN 10.0.4)"
@@ -301,3 +283,56 @@ evidence = "92778e8dd: a scripted turn no longer asks the skill's cooldown, only
 ids = [29951106]
 date = "2026-12-22"
 evidence = "14a05d350: the swing-skill row of Seer is switched on (migration 0131, K241); test every_swing_skill_is_on"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #1 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29951040, 29951042, 29951043, 29951097, 29951098, 29951100, 29951101, 29951103]
+finding = "text-against-data"
+what = "the text says poison or venom; the row's element is 1 (fire), so the damage over time shows as burning and fire resistance counts, not poison resistance; the engine follows the row"
+where = "crates/ro-game/src/magic/type3.rs:457-461 (the resistance of the row's element); data build 2026-12-23: MAGIC_TYPE3 Attribute 1"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #2 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29951041, 29951096, 29951099, 29951102]
+finding = "text-against-data"
+what = "the text says venom; the row's element is 1 (fire); the engine follows the row"
+where = "crates/ro-game/src/magic/type3.rs:457-461 (the resistance of the row's element); data build 2026-12-23: MAGIC_TYPE3 Attribute 1"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #11 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29951069, 29951070, 29951083, 29951084, 29951088, 29951089, 29951093, 29951094]
+finding = "text-against-data"
+what = "the text says lightning; the row's element is 1 (fire): fire resistance protects, not lightning; the engine follows the row"
+where = "crates/ro-game/src/magic/type3.rs:457-461 (the resistance of the row's element); data build 2026-12-23: MAGIC_TYPE3 Attribute 1"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #16 (wrong, 2026-12-22)
+[[check]]
+ids = [29951095, 29951406]
+finding = "correct"
+what = "a scripted turn no longer asks the skill's cooldown: the rows' own waits (from 5 s) set the pace; the text is only a name"
+where = "crates/ro-game/src/ai/turns.rs:316-325 (castable asks no cooldown); test only_a_swings_skill_has_a_cooldown"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #17 (wrong, 2026-12-22)
+[[check]]
+ids = [29951434, 29951435, 29951436, 29951437, 29951438]
+finding = "correct"
+what = "a scripted turn no longer asks the skill's cooldown: the rows' own waits (from 10 s) set the pace; the text is only a name, checked against the data alone"
+where = "crates/ro-game/src/ai/turns.rs:316-325 (castable asks no cooldown); test only_a_swings_skill_has_a_cooldown"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

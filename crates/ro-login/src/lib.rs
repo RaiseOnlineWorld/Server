@@ -12,10 +12,12 @@
 
 pub mod config;
 mod error;
+pub mod forwarded;
 pub mod gateway;
 mod gm_networks;
 mod handlers;
 pub mod jwt;
+pub mod kicks;
 pub mod panel;
 mod password_changes;
 mod places;
@@ -31,6 +33,7 @@ pub mod webshop;
 
 pub use config::{ListedServer, LoginConfig, LoginLimits, PanelConfig};
 pub use error::{LoginError, Refusal};
+pub use forwarded::{ForwardedHeader, TrustedProxy};
 pub use gateway::{GatewayError, WorldGateway, ZoneTicket};
 pub use handlers::select_character::select_character_response;
 pub use pre_login_secret::PreLoginSalt;

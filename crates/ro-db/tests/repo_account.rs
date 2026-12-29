@@ -201,3 +201,32 @@ async fn every_account_gets_its_own_subject_and_an_optional_email() {
         );
     }
 }
+
+/// P9-620: the stored authority of the named active accounts, in one query; a closed or unknown account is
+/// not named, so the server ends its GM session too.
+#[tokio::test]
+async fn authorities_name_the_active_accounts_with_their_stored_authority() {
+    let db = TestDb::pooled().await;
+    let repo = PgAccountRepo::new(db.pool().clone());
+    let boss = repo.create("Boss", &fixture_hash()).await.unwrap();
+    let helper = repo.create("Helper", &fixture_hash()).await.unwrap();
+    let gone = repo.create("Gone", &fixture_hash()).await.unwrap();
+    repo.set_authority("Boss", 0).await.unwrap();
+    repo.set_authority("Helper", 250).await.unwrap();
+    sqlx::query("UPDATE game.account SET status = 'closed' WHERE account_id = $1")
+        .bind(gone.id.0)
+        .execute(db.pool())
+        .await
+        .unwrap();
+    let mut found = repo
+        .authorities(&[boss.id, helper.id, gone.id, AccountId(i64::MAX)])
+        .await
+        .unwrap();
+    found.sort();
+    assert_eq!(
+        found,
+        vec![(boss.id, 0), (helper.id, 250)],
+        "vacuum guard: two active accounts"
+    );
+    assert!(repo.authorities(&[]).await.unwrap().is_empty());
+}

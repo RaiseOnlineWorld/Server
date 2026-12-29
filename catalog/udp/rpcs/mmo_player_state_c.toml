@@ -86,52 +86,59 @@ note = "width verified: the 17.0.0 export declares the parameter as EnumProperty
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClientEventStartNotifyMount"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerState_C.ClientEventStartNotifyMount, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerState_C.ClientEventStartNotifyMount, flags 0xD0000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "EventDurationSec"
 type = "i32"
-meaning = ""
+meaning = "how long the mount race still runs, in seconds, when its start notice goes out: the race grants no mount, everybody rides its own (RE g1-mr, peer fbebe6d0e: EventRoom_Mount_C is a timed event of EventEndTime 30; the earlier reading of a timed event mount, RE g1 2026-12-27, is corrected)"
+unit = "s"
+range = "0 and above: no more than the race's planned length"
+value_source = "room event run: seconds left (EventRun::seconds_left)"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClientGiftsWidget"
-phase = 7
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClientGiftsWidget, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: NativePlayerState.ClientGiftsWidget, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Not seen in any official recording (docs/phase-9/re-k385-capture-inventory.md): blocked on a recording. Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "GiftsArray"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:EventGift"
+meaning = "the items the player is given"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "the element type as GiftWidget.Gift, which this native call carries to the same window (docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md); its own inner type is not in the dump"
 
 [[rpc.params]]
 name = "WinnerText"
 type = "fstring"
-meaning = ""
+meaning = "the title line of the gift window: who won the room"
+status = "guessed"
+note = "read from the name"
 
 [[rpc.params]]
 name = "Description"
 type = "fstring"
-meaning = ""
+meaning = "the text under the title"
+status = "guessed"
+note = "read from the name"
 
 [[rpc.params]]
 name = "MyRoomType"
 type = "enum:RoomType"
 bits = 3
-meaning = ""
+meaning = "the kind of room the gifts come from"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -192,12 +199,12 @@ value_source = "computed:the running events of the event director"
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClientShowMatchMakingWidget"
-phase = 7
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClientShowMatchMakingWidget, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: NativePlayerState.ClientShowMatchMakingWidget, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
@@ -208,19 +215,20 @@ meaning = ""
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClientUpdateRaceRank"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerState_C.ClientUpdateRaceRank, flags 0xD4000C0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (2): the rankings and the king title stay in phase 7 (K132 Q1)."
+source = "class-net-field-tables.json: MMOPlayerState_C.ClientUpdateRaceRank, flags 0xD4000C0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (2): the rankings and the king title stay in phase 7 (K132 Q1). Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "PlayersRankTablosu"
 type = "array:i32"
 meaning = "the ids of the riders (PlayerState.GetPlayerId), first place first"
-note = "element type: inner property of the array in MMOPlayerState.uasset; LapProgress compares each number with PlayerState.GetPlayerId, docs/phase-7/re-events.md 7-13"
+value_source = "the room's riders: the character id of each, which the client matches with its own local PlayerId (RE ca60ee7d1: Rise never replicates PlayerId; the client sets it from the character data, so it equals the character id)"
+note = "element type: inner property of the array in MMOPlayerState.uasset; LapProgress compares each number with PlayerState.GetPlayerId, docs/phase-7/re-events.md 7-13; GetPlayerId is the local PlayerId = character id (RE ca60ee7d1, docs/phase-9/re-g1-mr-mount-race.md)"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -245,20 +253,22 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "Client_KingTitleChange"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.Client_KingTitleChange, flags 0x5020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (2): the rankings and the king title stay in phase 7 (K132 Q1)."
+source = "class-net-field-tables.json: NativePlayerState.Client_KingTitleChange, flags 0x5020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (2): the rankings and the king title stay in phase 7 (K132 Q1). Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "nTitleID"
 type = "u8"
-meaning = ""
-status = "observed"
-note = "8 bits: the same parameter of the native event this RPC raises is a ByteProperty without an enum in the cooked MMOPlayerState (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
+meaning = "the king's title of the player whose holder changed: the EExternalTitleTag value, 1 KingTitle_King to 16 Foolish (King, Queen, Prince, General, Warlord, Archmage, Healer, Guard_Captain, Bounty_Hunter, Gatherer, Crafter, Gambler, Trader, Greedy, Scholar, Foolish); 0 = None, the player lost its title"
+range = "0..=16"
+value_source = "server: the king's title the ranking service names for the player (ro_game::player::titles::king_title_change)"
+status = "verified"
+note = "docs/phase-9/re-g5-2-kingtitle-ntitleid-enum.md (phase-4-item df9f2e767): the build-17 SDK sets PlayerKingTitleID (a ByteProperty) from it, KingTitleIdDB keys ExternalTitleBonuses by EExternalTitleTag TitleTag, and TitleSystemInfo lists its sixteen titles in the enum's order; a value of 17 or more has no enum entry and shows as None. First read: docs/phase-9/re-g5-castlewar-king-zone-rpcs.md. 8 bits: the same parameter of the native event this RPC raises is a ByteProperty without an enum in the cooked MMOPlayerState (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -387,23 +397,26 @@ note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (2): the same add-or-remove s
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetClanInvite"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClinetClanInvite, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: NativePlayerState.ClinetClanInvite, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "NameLeader"
 type = "fstring"
-meaning = ""
+meaning = "the display name of the clan leader who invites"
+value_source = "server: the inviter's character name"
+note = "RE docs/phase-9/re-g10-clan-rpcs.md (OnClinetClanInvite feeds the invitation popup; no ids on the wire). Built and never sent: the popup is ModularPlayerCharacter_C.Client_ClanInvite (ro_game::social::clan::wire::invite_by_names)"
 
 [[rpc.params]]
 name = "NameClan"
 type = "fstring"
-meaning = ""
+meaning = "the display name of the clan the player is invited into"
+value_source = "server: the inviter's clan name"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -488,25 +501,26 @@ value_source = "character id of the member"
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetSendGameMasterParty"
-phase = 6
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClinetSendGameMasterParty, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: NativePlayerState.ClinetSendGameMasterParty, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "TeamID"
 type = "u8"
-meaning = ""
+meaning = "the id of the team (a party a GM made) the member frames belong to"
 status = "guessed"
-note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): with an enum the wire width is smaller than 8 bits"
+note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): with an enum the wire width is smaller than 8 bits. RE docs/phase-9/re-g8-party-rpcs.md (branch phase-4-item, fbb9c637e): the BlueprintEvent OnClinetSendGameMasterParty takes it as a plain byte (TeamId), which points to 8 bits; the width stays guessed until a live read of the native RPC's FProperty"
 
 [[rpc.params]]
 name = "TeamName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the team (a party a GM made)"
+note = "RE docs/phase-9/re-g8-party-rpcs.md (branch phase-4-item, fbb9c637e): the BlueprintEvent OnClinetSendGameMasterParty (TeamName). Which GM action sends it is not known"
 
 [[rpc.params]]
 name = "PartyFrame"
@@ -645,31 +659,31 @@ note = "Phase 6 Task 8: the element type is that of the parameter AllZoneArray o
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetSendUserStatusUpdate"
-phase = 6
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClinetSendUserStatusUpdate, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: NativePlayerState.ClinetSendUserStatusUpdate, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Parameter meanings (K383 G9): docs/phase-9/re-g9-chat-message-rpcs.md (commit fbb9c637e, bulk bp-dump: the BlueprintEvent OnClinetSendUserStatusUpdate(Id, type UserStatus, status UserStatusBehaviour)), the same three parameters as the TCP twin tcp:0x08:party_member_status_update. Not built: the official server carries this update with s2c TCP 0x08/0x03 in the frame of each buff end (31 captured), and no recording shows this RPC; when the server sends the RPC instead of, or beside, the TCP record is not known (the RE routes the sender side to live reflection), and a second copy would apply the update twice. Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "ID"
 type = "i32"
-meaning = ""
+meaning = "OnClinetSendUserStatusUpdate.Id: the character id of the player whose status changes (a party member, or the player itself)"
 
 [[rpc.params]]
 name = "UserStatus"
 client_name = "Type"
 type = "enum:UserStatus"
 bits = 3
-meaning = ""
+meaning = "OnClinetSendUserStatusUpdate.type: which status effect changed, a UserStatus value (0 DOT, 1 POISON, 2 SPEED, 3 BLIND, 4 BLACK)"
 
 [[rpc.params]]
 name = "Status"
 type = "enum:UserStatusBehaviour"
 bits = 3
-meaning = ""
+meaning = "OnClinetSendUserStatusUpdate.status: what happens to that status, a UserStatusBehaviour value (0 CURE, 1 CURE_ALL, 2 CURE_TYPE4, 3 INFLICT)"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -699,38 +713,43 @@ value_source = "server party id"
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetroomTargetMaster"
-phase = 6
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClinetroomTargetMaster, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: NativePlayerState.ClinetroomTargetMaster, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "AIName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the event room's boss or crystal the banner shows"
+note = "RE docs/phase-9/re-g8-party-rpcs.md (branch phase-4-item, fbb9c637e): the BlueprintEvent OnClinetroomTargetMaster: the health banner of an event room's boss or crystal (P6-R5 (a)); which room sends it, and the text of DefenseString, are not known"
 
 [[rpc.params]]
 name = "DefenseString"
 type = "fstring"
-meaning = ""
+meaning = "the label of the defended object the banner shows"
+note = "RE docs/phase-9/re-g8-party-rpcs.md (branch phase-4-item, fbb9c637e): the BlueprintEvent OnClinetroomTargetMaster: the health banner of an event room's boss or crystal (P6-R5 (a)); which room sends it, and the text of DefenseString, are not known"
 
 [[rpc.params]]
 name = "MaxHp"
 type = "i32"
-meaning = ""
+meaning = "the maximum health of the banner's unit"
+note = "RE docs/phase-9/re-g8-party-rpcs.md (branch phase-4-item, fbb9c637e): the BlueprintEvent OnClinetroomTargetMaster: the health banner of an event room's boss or crystal (P6-R5 (a)); which room sends it, and the text of DefenseString, are not known"
 
 [[rpc.params]]
 name = "hp"
 type = "i32"
-meaning = ""
+meaning = "the health of the banner's unit now"
+note = "RE docs/phase-9/re-g8-party-rpcs.md (branch phase-4-item, fbb9c637e): the BlueprintEvent OnClinetroomTargetMaster: the health banner of an event room's boss or crystal (P6-R5 (a)); which room sends it, and the text of DefenseString, are not known"
 
 [[rpc.params]]
 name = "Mage_SSID"
 type = "i32"
-meaning = ""
+meaning = "the spawn id (SSID) of the boss or crystal unit the banner follows"
+note = "RE docs/phase-9/re-g8-party-rpcs.md (branch phase-4-item, fbb9c637e): the BlueprintEvent OnClinetroomTargetMaster: the health banner of an event room's boss or crystal (P6-R5 (a)); which room sends it, and the text of DefenseString, are not known"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -763,37 +782,40 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "GiftWidget"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerState_C.GiftWidget, flags 0xD4000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerState_C.GiftWidget, flags 0xD4000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Seen once on the official wire (775 B, docs/phase-9/re-k385-capture-inventory.md); it is the gift window of an event room's result, sent at the end of the LandOfDespair event before the teleport out (official-session-20261226-021003 02:27:20, docs/phase-9/re-g4-giftwidget-when-sent.md): sent to each member paid items, after the result (ro-game event/gifts.rs)."
 status = "verified"
 
 [[rpc.params]]
 name = "WinnerText"
 type = "fstring"
-meaning = ""
+meaning = "the title line of the gift window: who won the room"
+status = "guessed"
+note = "read from the name; the window of the win, loss and draw gifts of an event room (EventGift, docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md)"
 
 [[rpc.params]]
 name = "Description"
 type = "fstring"
-meaning = ""
+meaning = "the text under the title"
+status = "guessed"
+note = "read from the name"
 
 [[rpc.params]]
 name = "Gift"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:EventGift"
+meaning = "the items the player is given"
+note = "the element type from the bp-dump of MMOPlayerState_C (docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md)"
 
 [[rpc.params]]
 name = "RoomType"
-type = "unresolved:EnumProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not name the enum of this EnumProperty"
+type = "enum:RoomType"
+bits = 3
+meaning = "the kind of room the gifts come from"
+note = "the enum from the bp-dump (docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md); 3 bits as ClientGiftsWidget.MyRoomType (enumMax 6)"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -852,17 +874,24 @@ status = "verified"
 [[rpc.params]]
 name = "targetPlayerID"
 type = "i32"
-meaning = ""
+meaning = "the player the vote is about, as Team_AFK_Vote named it"
+value_source = "client: echoes Team_AFK_Vote.targetPlayerID"
+note = "docs/phase-7/re-events.md 7-33 (P9-496)"
 
 [[rpc.params]]
 name = "RequiredVoters"
 type = "i32"
-meaning = ""
+meaning = "the voices needed, as Team_AFK_Vote said; the server keeps its own number and does not read it"
+unit = "voices"
+value_source = "client: echoes Team_AFK_Vote.RequiredVoters"
+note = "docs/phase-7/re-events.md 7-33 (P9-496)"
 
 [[rpc.params]]
 name = "IsYes"
 type = "bool"
-meaning = ""
+meaning = "the voice: 1 = the player is inactive"
+value_source = "client: AFK_YES or AFK_NO of the question; both buttons send 1"
+note = "docs/phase-7/re-events.md 7-33 (P9-496): byte-verified, both call sites pass true"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -994,17 +1023,26 @@ status = "verified"
 [[rpc.params]]
 name = "targetPlayerID"
 type = "i32"
-meaning = ""
+meaning = "the number of the player the question is about; the client sends it back with its voice"
+value_source = "server: the character id of that player (PartyMember::wire_id)"
+status = "guessed"
+note = "docs/phase-7/re-events.md 7-33 (P9-496): the client only echoes it; which id the official server uses is not read"
 
 [[rpc.params]]
 name = "RequiredVoters"
 type = "i32"
-meaning = ""
+meaning = "the voices the vote needs"
+unit = "voices"
+range = ">= 1"
+value_source = "server: the inactivity vote of the team (event/vote/inactivity.rs)"
+note = "docs/phase-7/re-events.md 7-33 (P9-496)"
 
 [[rpc.params]]
 name = "TargetPlayerName"
 type = "fstring"
-meaning = ""
+meaning = "the name the question shows: Do you think that <name> is AFK player?"
+value_source = "character: name of the player the vote is about"
+note = "docs/phase-7/re-events.md 7-33 (P9-496)"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -1054,25 +1092,29 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "Update_DM_LeaderBoard"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerState_C.Update_DM_LeaderBoard, flags 0xD4000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerState_C.Update_DM_LeaderBoard, flags 0xD4000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "IsEventFinished"
 type = "bool"
-meaning = ""
+meaning = "1 = the match is over and this is its last board"
+value_source = "server: the death match's phase (the board of the end)"
+status = "guessed"
+note = "the name; the SDK gives no reading (MMOPlayerState_C.Update_DM_LeaderBoard)"
 
 [[rpc.params]]
 name = "LeaderBoard"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:LeaderBoard"
+meaning = "the players inside the match, first place first"
+value_source = "server: the death match board (event/free_for_all/death_match.rs Match::board)"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "element type: docs/phase-7/re-events.md 7-20 (inner property of the array: struct LeaderBoard); the order is ours"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -1115,10 +1157,10 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "removeAllPartyTournement"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerState_C.removeAllPartyTournement, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerState_C.removeAllPartyTournement, flags 0xD0000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"

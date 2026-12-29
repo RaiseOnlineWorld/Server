@@ -21,11 +21,13 @@ use tokio_tungstenite::tungstenite::Error as WsError;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::protocol::Message;
 
+/// A configuration; without a token it runs with the development setting, as before K397 (4).
 fn cfg(bind: &str, token: Option<&str>, cidrs: &[&str]) -> AdminConfig {
     AdminConfig {
         bind: bind.parse().unwrap(),
         token: token.map(str::to_owned),
         allowed_cidrs: cidrs.iter().map(|c| c.parse().unwrap()).collect(),
+        loopback_without_token: token.is_none_or(|t| t.trim().is_empty()),
     }
 }
 

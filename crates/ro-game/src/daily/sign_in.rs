@@ -40,6 +40,7 @@ use crate::item::{
     TxnLimits, TxnRequest, plan,
 };
 use crate::player::RuneSlot;
+use crate::server_zone::ServerZone;
 
 /// Why a gift is received, for the economy log.
 pub const REASON: EconomyReason = EconomyReason::ItemGain(EGiveItemType::DailySignInReward);
@@ -320,20 +321,25 @@ pub fn plan_claim(
     })
 }
 
-/// `at` as `FDateTime` ticks (UTC, `guessed`; the craft's records use the same clock).
-fn ticks(at: Timestamp) -> i64 {
-    at.as_millisecond()
+/// `at` as `FDateTime` ticks of the server's wall clock (`zone`, UTC+3 officially): the official window shows
+/// the last claim as "Obtained last : 02/02/2024 - 04:14:41 [UTC +3]" (the Game Master's answer post, forum
+/// F 19233, 2024-02-03; P9-275), so the time travels as the local clock read as if it were UTC, as the item ends
+/// do ([`crate::server_zone`]).
+fn ticks(at: Timestamp, zone: ServerZone) -> i64 {
+    zone.wire_ms(at.as_millisecond())
         .checked_mul(facts::UDP_DATE_TIME_TICKS_PER_MS)
         .and_then(|ticks| ticks.checked_add(facts::UDP_DATE_TIME_UNIX_EPOCH_TICKS))
         .unwrap_or(NEVER)
 }
 
-/// The list of `event` as a character at `held` sees it at `now` (R-PROTO-6). For a character
-/// without a gift it equals the captured record bit for bit (`tests/sign_in_golden.rs`).
+/// The list of `event` as a character at `held` sees it at `now`, its last claim in the server's zone `zone`
+/// (R-PROTO-6). For a character without a gift it equals the captured record bit for bit
+/// (`tests/sign_in_golden.rs`).
 pub fn details(
     event: &SignInEvent,
     held: Option<&AccountSignIn>,
     now: Timestamp,
+    zone: ServerZone,
 ) -> social::ClientUpdateSequentialDetailsParams {
     let next = received(held);
     let status = |index: usize| match index.cmp(&next) {
@@ -363,7 +369,7 @@ pub fn details(
             // Not read by the client (RE 7-30); 0 as captured.
             transaction_code: 0,
             daily_reward_index: held.map_or(0, |held| i32::from(held.claimed_count)),
-            last_daily_reward_time: held.map_or(NEVER, |held| ticks(held.last_claimed_at)),
+            last_daily_reward_time: held.map_or(NEVER, |held| ticks(held.last_claimed_at, zone)),
             event_hash: event.event_hash,
             reward_details: event.rewards().iter().enumerate().map(entry).collect(),
         }),

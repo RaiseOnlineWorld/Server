@@ -7,7 +7,10 @@ use ro_util::ItemId;
 use sqlx::PgConnection;
 
 use super::{unsigned, vector};
-use crate::fishing::{Fish, FishingArea, FishingRod, FishingTable, SplinePoint, spline_line};
+use crate::fishing::{
+    FISH_TIERS, Fish, FishingArea, FishingRod, FishingTable, SplinePoint, spline_line,
+};
+use crate::swept_area::SweptArea;
 use crate::{ContentError, InvalidValue, Rotation};
 
 /// A level and an actor name.
@@ -84,7 +87,7 @@ async fn read_areas(conn: &mut PgConnection) -> Result<Vec<(String, FishingArea)
             .or_default()
             .push(r.fishing_rod_asset);
     }
-    let mut fish: BTreeMap<Place, [Vec<(String, u32)>; 4]> = BTreeMap::new();
+    let mut fish: BTreeMap<Place, [Vec<(String, u32)>; FISH_TIERS]> = BTreeMap::new();
     for r in sqlx::query!(
         "SELECT level_path, actor_name, tier, fish_asset, drop_count \
          FROM content.map_fishing_area_fish ORDER BY level_path, actor_name, tier, position"
@@ -120,12 +123,13 @@ async fn read_areas(conn: &mut PgConnection) -> Result<Vec<(String, FishingArea)
             yaw_deg: angles.y,
             roll_deg: angles.z,
         };
-        let line = spline_line(
-            points.get(&place).map_or(&[], Vec::as_slice),
-            vector(r.location_x, r.location_y, r.location_z),
-            rotation,
-            vector(r.scale_x, r.scale_y, r.scale_z),
-        );
+        let path = points.get(&place).map_or(&[][..], Vec::as_slice);
+        let location = vector(r.location_x, r.location_y, r.location_z);
+        let scale = vector(r.scale_x, r.scale_y, r.scale_z);
+        let line = spline_line(path, location, rotation, scale);
+        // A fishing area has no scale curve: the mesh keeps its own width along the spline.
+        let volume =
+            (path.len() >= 2).then(|| SweptArea::new((location, rotation, scale), path, &[]));
         let maximum = unsigned(
             "map_fishing_area",
             "maximum_player_count",
@@ -135,6 +139,7 @@ async fn read_areas(conn: &mut PgConnection) -> Result<Vec<(String, FishingArea)
             bait: (r.use_item_id > 0).then_some(ItemId(r.use_item_id)),
             maximum_players: usize::try_from(maximum).unwrap_or(usize::MAX),
             line,
+            volume,
             rods: rods.remove(&place).unwrap_or_default(),
             fish: fish.remove(&place).unwrap_or_default(),
             actor_name: place.1,

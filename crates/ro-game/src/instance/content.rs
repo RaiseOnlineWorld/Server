@@ -20,8 +20,8 @@
 //! they enter (`UdpSession::queue_client_row`), so they show and use what the server counts with; for an item,
 //! a set or a drop a player's client has no such message and goes on showing its own values.
 //!
-//! What was read once at the start stays until a restart: the level's actors, its spawn points and the web
-//! shop's products (which [`ro_content::ReplaceRefused`] keeps from changing).
+//! What was read once at the start stays until a restart: the level's actors and its spawn points. The web
+//! shop's products follow a reload like every other row (P9-527).
 
 use super::Instance;
 use crate::unit::PlayerId;
@@ -61,6 +61,7 @@ impl Instance {
         }
         let players: Vec<PlayerId> = self.players.keys().collect();
         self.tell_new_client_rows(&old, &content);
+        self.tell_reload_magic();
         let mut changed = 0usize;
         for player in players {
             let moved = self.recount_player(player, &content);
@@ -94,6 +95,16 @@ impl Instance {
                 for row in &told {
                     session.queue_client_row(row);
                 }
+            }
+        }
+    }
+
+    /// `ReloadMagicClinet()` to every joined client (K371): the server read its skill tables again. What the
+    /// client reloads on it is an open RE question; it is told after every reload, guessed.
+    fn tell_reload_magic(&mut self) {
+        for placed in self.players.values_mut() {
+            if let Some(session) = placed.conn.as_mut().and_then(|c| c.udp.as_mut()) {
+                session.reload_magic();
             }
         }
     }

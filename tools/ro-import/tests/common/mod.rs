@@ -19,7 +19,7 @@ use tempfile::TempDir;
 
 pub mod shared;
 
-pub const BUILD: &str = "2026-12-04";
+pub const BUILD: &str = "2026-12-23";
 
 pub fn build(id: &str) -> ClientBuild {
     ClientBuild::new(id).unwrap()

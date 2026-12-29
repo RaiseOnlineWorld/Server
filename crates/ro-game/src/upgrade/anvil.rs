@@ -23,10 +23,12 @@
 //!
 //! **The paid chance** (`PriceType`, `PriceValue`): `maximum_bonus × price / maximum_price` percent of
 //! the base chance, as the window's slider maps both, computed exactly in integers (P9-327). Gold is
-//! taken in the attempt's own Exchange. The client also offers experience and battle points: no item
-//! transaction can take them together with the item, so they are refused (gap list).
+//! taken in the attempt's own Exchange; experience and battle points travel in the same transaction as its
+//! price ([`ro_db::PricePoints`], P9-481, G-P4-61), only when the player has them: the experience within
+//! its level, so the price never lowers the level. Rise Cash is not sold here.
 
 use ro_content::{AnvilOperation, AnvilUpgrade, Content, ItemDef, NoUpgrade, UpgradeRate};
+use ro_db::PricePoints;
 use ro_protocol::enums::SpinBoardPriceType;
 use ro_protocol::facts;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
@@ -197,33 +199,94 @@ fn boosted(
     }
 }
 
-/// The paid chance in percent of the base chance (an exact fraction, P9-327), and the gold it costs.
+/// What the paid chance costs: gold, or experience and battle points.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct PaidPrice {
+    gold: Gold,
+    points: Option<PricePoints>,
+}
+
+impl PaidPrice {
+    /// Nothing is paid.
+    const NONE: Self = Self {
+        gold: Gold(0),
+        points: None,
+    };
+
+    fn is_paid(&self) -> bool {
+        self.gold.0 > 0 || self.points.is_some()
+    }
+}
+
+/// The paid chance in percent of the base chance (an exact fraction, P9-327), and what it costs.
 fn paid_chance(
     def: &ItemDef,
     kind: Option<SpinBoardPriceType>,
     price: i32,
     content: &Content,
-) -> Result<(PaidPercent, Gold), UpgradeRefusal> {
+) -> Result<(PaidPercent, PaidPrice), UpgradeRefusal> {
     let kind = kind.unwrap_or(SpinBoardPriceType::PriceNone);
     if price < 0 {
         return Err(UpgradeRefusal::BadPrice(price));
     }
     // The window names the currency of its slider also while the slider is at zero.
     if price == 0 {
-        return Ok((PaidPercent::NONE, Gold(0)));
+        return Ok((PaidPercent::NONE, PaidPrice::NONE));
     }
     let booster = content
         .upgrades
         .external_booster(def.gear.quality, kind)
-        .filter(|_| kind == SpinBoardPriceType::PriceGold)
+        .filter(|_| kind != SpinBoardPriceType::PriceRiseCash)
         .ok_or(UpgradeRefusal::PaidChance(kind))?;
     if price > booster.maximum_price {
         return Err(UpgradeRefusal::BadPrice(price));
     }
+    let amount = i64::from(price);
+    let points = |battle_points, experience| PricePoints {
+        carried: None,
+        battle_points,
+        experience,
+    };
+    let paid = match kind {
+        SpinBoardPriceType::PriceGold => PaidPrice {
+            gold: Gold(amount),
+            points: None,
+        },
+        SpinBoardPriceType::PriceBattlePoint => PaidPrice {
+            gold: Gold(0),
+            points: Some(points(amount, 0)),
+        },
+        SpinBoardPriceType::PriceExperience => PaidPrice {
+            gold: Gold(0),
+            points: Some(points(0, amount)),
+        },
+        SpinBoardPriceType::PriceNone | SpinBoardPriceType::PriceRiseCash => {
+            return Err(UpgradeRefusal::PaidChance(kind));
+        }
+    };
     Ok((
         PaidPercent::of_price(price, booster.maximum_price, booster.maximum_bonus),
-        Gold(i64::from(price)),
+        paid,
     ))
+}
+
+/// Refuses points the player does not have: the battle points it holds, the experience within its level that
+/// no other price holds already.
+fn check_points(
+    player: &crate::player::Player,
+    points: Option<&PricePoints>,
+    kind: Option<SpinBoardPriceType>,
+) -> Result<(), UpgradeRefusal> {
+    let Some(points) = points else {
+        return Ok(());
+    };
+    if player.covers_price(points) {
+        Ok(())
+    } else {
+        Err(UpgradeRefusal::NoPoints(
+            kind.unwrap_or(SpinBoardPriceType::PriceNone),
+        ))
+    }
 }
 
 /// Refuses a booster that does not raise the chance of `rate` from `without` to more `with` it.
@@ -298,7 +361,7 @@ pub fn plan(
         laid.booster.as_ref(),
     )?;
     let chance = Chance::of(rate, &all);
-    if price.0 > 0 && chance <= Chance::of(rate, &with_booster) {
+    if price.is_paid() && chance <= Chance::of(rate, &with_booster) {
         return Err(UpgradeRefusal::UselessPrice(
             params.price_value.unwrap_or(0),
         ));
@@ -306,10 +369,11 @@ pub fn plan(
     let fee = fee_of(player, content, laid.upgrade.gold);
     let gold = fee
         .0
-        .checked_add(price.0)
+        .checked_add(price.gold.0)
         .map(Gold)
         .ok_or(UpgradeRefusal::NoGold)?;
     check_means(player, content, gold)?;
+    check_points(player, price.points.as_ref(), params.price_type)?;
     let mut take = vec![Give {
         at: laid.scroll,
         count: 1,
@@ -325,5 +389,6 @@ pub fn plan(
         take,
         shards,
         gold,
+        points: price.points,
     }))
 }

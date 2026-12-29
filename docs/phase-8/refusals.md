@@ -30,7 +30,7 @@ group has in the table. It also checks that the activity did send messages.
 
 | Rows | Decision | Activity | Test (`ro-game` binary) |
 |---|---|---|---|
-| 86 `NPC_C` copies, 8 engine corrections, 4 debug rows, 3 NFT rows, `SocialSystemComponent_C.Client_DropTestRequest` | K207, K136, K278, K206, K372 | requests on an NPC's channel, the engine's moves, test calls of a GM, NFT requests, a full GM's drop test (not offered: the GM reads why, once) | `no_refused_request_draws_an_answer_that_is_never_sent` (`refusals`) |
+| 86 `NPC_C` copies, 8 engine corrections, 4 debug rows, 3 NFT rows, `SocialSystemComponent_C.Client_DropTestRequest`, the 2 UDP spin board results | K207, K136, K278, K206, K372, K397 (6) | requests on an NPC's channel, the engine's moves, test calls of a GM, NFT requests, a full GM's drop test (not offered: the GM reads why, once), the spin board's wheels asked over UDP (the spin is the clan socket's) | `no_refused_request_draws_an_answer_that_is_never_sent` (`refusals`) |
 | 86 `NPC_C` copies, 9 ways of putting a player back | K207, K136 | a monster kills the viewer, another player kills the monster, a town revive | `a_fight_a_death_and_a_revive_send_no_never_sent_record` (`death`) |
 | 6 friend, board and clan message RPCs | K308 | the party board, a leader's question, a whisper, the friend calls of the zone | `what_the_sockets_carry_is_never_sent_on_the_zone` (`companions_wire`) |
 | `tcp:0x27:chat_party_message` | K308 | a party: a join, a member who joins and leaves | `a_party_gets_no_zone_chat_record` (`party_wire`) |
@@ -82,7 +82,11 @@ emote typed in the chat arrives this way, the call must be served through the ch
 
 - `ServerPlayerRocoItem`: our own wire log holds one (2026-12-19). The client sends it from a dialogue that a
   right-click on an item of kind 114 opens, so an honest player causes it. What the server does with the item is not known.
-- `Server_CreatePrivateMessage`: Phase 6 builds on its server body.
+
+**Added by the Phase 9 matrix audit (M2, 2026-12-28):** `Server_CreatePrivateMessage` is refused, `low` (follows K384 (1), which does not name it; to be confirmed): its Blueprint
+server body answers with `Client_ReceivePMMessage`, which K384 (1) makes never sent, since whispers run over the chat socket only.
+
+**Added by K398 (2026-12-28):** `Server_RaceTestCallback` is refused, `high` (a developer test call no client flow sends); `NationChangeTest`, `RaceTest` and the records the official sessions never held although their triggers happened are never sent (K398 (1) and (2)); `compare_catalog.py --reopen` reopens one a recording shows.
 
 **Added by the matrix gate (2026-12-26):** `ServerPremiumReloadShop` is refused, `low` (Task 27, G-P4-94: the shop
 page of this server reads its orders again by itself). Never sent: the GM lines 0x27 and 0x28 of s2c TCP 0x27 and
@@ -96,6 +100,7 @@ page of this server reads its orders again by itself). Never sent: the GM lines 
   It ends at the dispatch point like the other silent RPC refusals (the former "ignored" handler of the character
   services is gone). Tests: `the_engines_rename_changes_no_name` (`ro-game` `item_services`, kept: no name, no
   scroll, no job, one `warn` refusal line) and the walk `every_refused_call_is_counted_and_changes_nothing`.
+- *(K384 (5), 2026-12-27: no longer refused. The window is built by best guess, `ro-social` `clan/nation.rs`; the text below is the history.)*
 - `socketio:clan.c2s.nation_change` (K376 (3)): the clan socket's `nation-change {action: "price"}`. The keys of the
   official answer are not known, so it is refused for now, `low`, without an answer; P9-470 researches the answer.
   It is the first Socket.IO row of the table: the catalog key `refusal` of a `socketio_event`, the generated table
@@ -166,7 +171,9 @@ All 63 rows have **0 lines** in the wire logs. **Task 14 has put the treatment i
   `Abort`; nothing in Rise sends it.) `ActorChannelFailure` is counted once for each class and connection
   (`ro_actor_channel_failures_total{class}`) and logged as an error of ours; for the controller the link ends, as in
   the engine. `CloseReason` from a client is noted; the control channel's close, which follows, ends the link.
-- `Failure`, `SecurityViolation` and `CloseReason` stay `stub`: the server does not send them yet (kick: Task 19).
+- `Failure` and `SecurityViolation` stay `stub`: the server does not send them. `CloseReason` is sent at a logout, a zone or
+  channel change and a kick, just before the link closes, as the official server does at a session's end (P9-509,
+  `zone/udp_join/close.rs`, `docs/phase-9/re-nmt-closereason.md`; its text `HostClosedConnection` is guessed).
 - **Refused:** the rows with a level. Before the welcome a refused message also ends the login, because the engine
   takes only the message it waits for.
 

@@ -73,6 +73,13 @@ pub const NOTICE_NO_TRAVEL: &str = concat!(
     "Sunucu şu anda kayıt yapamıyor. Bölge ve kanal değişimi şimdilik kapalı. / ",
     "The server cannot save at the moment. Changing zone or channel is closed for now."
 );
+/// The busy notice of a player whose zone or channel change was issued before the outage began: the move
+/// waits at "Teleport Wait" until its final save is written (K387; guessed: our text, no official one is
+/// known).
+pub const NOTICE_MOVE_WAITS: &str = concat!(
+    "Sunucu şu anda kayıt yapamıyor. Geçişin, kayıt yeniden yapılınca tamamlanacak; lütfen bekle. / ",
+    "The server cannot save at the moment. Your move completes once saving works again; please wait."
+);
 /// The notice when saving works again.
 pub const NOTICE_REOPENED: &str = concat!(
     "Sunucu yeniden kayıt yapıyor. Her şey açık. / ",
@@ -288,6 +295,7 @@ async fn carry_out(
 async fn tell_travel(gm: &GmContext, closed: bool) {
     let closure = closed.then(|| TravelClosed {
         notice: NOTICE_NO_TRAVEL.to_owned(),
+        waiting_notice: NOTICE_MOVE_WAITS.to_owned(),
         notices: gm.notices.clone(),
     });
     if let Err(error) = gm.world.close_travel(closure).await {
@@ -436,6 +444,7 @@ mod tests {
             NOTICE_MOVE_OUT,
             NOTICE_REOPENED,
             NOTICE_NO_TRAVEL,
+            NOTICE_MOVE_WAITS,
         ] {
             assert!(ro_game::gm::notice_in_bounds(text), "{text}");
             // K300 (1): both languages, Turkish first.

@@ -10,7 +10,9 @@
 //! names when it accepts is looked up here, never believed.
 
 use jiff::Timestamp;
-use ro_db::clan::{ClanAuthority, ClanChange, ClanMemberRow, ClanState, Founding, Recruitment};
+use ro_db::clan::{
+    Balances, ClanAuthority, ClanChange, ClanMemberRow, ClanRow, ClanState, Founding, Recruitment,
+};
 use ro_util::{CharacterId, ClanId};
 
 use super::name::{check_name, check_text, folded};
@@ -34,10 +36,9 @@ impl<R> Clans<R> {
         if self.clan_of.contains_key(&by) {
             return Err(SocialRefusal::HasClan);
         }
+        // No level is asked of a founder (K401 (2), P9-267): the client, the official clan guide (forum
+        // F 16730) and the guide copy name none.
         let rules = &self.rules;
-        if draft.level < rules.create_level {
-            return Err(SocialRefusal::BelowRequirements);
-        }
         check_name(rules, &draft.name)?;
         check_recruitment(rules, &draft.recruitment)?;
         self.name_is_free(&draft.name, None)?;
@@ -65,10 +66,16 @@ impl<R> Clans<R> {
     /// Whether no other living clan has `name`. Two at once are told apart by the database's unique name.
     fn name_is_free(&self, name: &str, but: Option<ClanId>) -> Result<(), SocialRefusal> {
         let name = folded(name);
-        let is_taken = self
-            .clans
-            .values()
-            .any(|state| Some(state.clan.id) != but && folded(&state.clan.name) == name);
+        // A bought name that does not show yet is taken too (K392).
+        let is_taken = self.clans.values().any(|state| {
+            let row = &state.clan;
+            Some(row.id) != but
+                && (folded(&row.name) == name
+                    || row
+                        .pending_name
+                        .as_deref()
+                        .is_some_and(|p| folded(p) == name))
+        });
         if is_taken {
             Err(SocialRefusal::NameTaken)
         } else {
@@ -232,19 +239,29 @@ impl<R> Clans<R> {
         if state.applications.iter().any(|a| a.character == by) {
             return Err(SocialRefusal::AppliedAlready);
         }
-        let open = state.applications.len();
-        if open >= self.rules.application_limit {
-            return Err(SocialRefusal::ClanFull);
-        }
+        // K357 (7), P9-426: a full list drops its oldest application for the new one; the clan is not
+        // reported full while it has places.
+        let replaces = if state.applications.len() >= self.rules.application_limit {
+            let oldest = state
+                .applications
+                .iter()
+                .min_by_key(|a| (a.created_at, a.id))
+                .map(|a| a.character);
+            Some(oldest.ok_or(SocialRefusal::ClanFull)?)
+        } else {
+            None
+        };
         Ok(commit(
             ClanChange::Apply {
                 clan,
                 character: by,
+                replaces,
             },
             ClanNote::Applied {
                 clan,
                 applicant,
                 at,
+                replaces,
             },
         ))
     }
@@ -406,8 +423,13 @@ impl<R> Clans<R> {
         notice: String,
         at: Timestamp,
     ) -> Result<Judged, SocialRefusal> {
-        let clan = self.with_right(by, ClanRight::Notice)?.clan.id;
+        let row = &self.with_right(by, ClanRight::Notice)?.clan;
         check_text(&self.rules, &notice)?;
+        // The client has its own refusal for it (`Client_UpdateClanNoticeError` 3, matrix-86 #71).
+        if row.notice == notice {
+            return Err(SocialRefusal::SameNotice);
+        }
+        let clan = row.id;
         Ok(alone(ClanChange::Notice { clan, notice }, at))
     }
 
@@ -422,7 +444,8 @@ impl<R> Clans<R> {
         Ok(alone(ClanChange::Recruit { clan, recruitment }, at))
     }
 
-    /// Another name, for one item of the kind that allows it: both go in one record.
+    /// Another name for the clan's Rise Cash (2,750, official forum guide, K392): it is reserved and paid at once
+    /// and shows after [`super::ClanRules::rename_delay`] ([`Self::show_name`]).
     pub(super) fn rename(
         &self,
         by: CharacterId,
@@ -430,17 +453,86 @@ impl<R> Clans<R> {
         at: Timestamp,
     ) -> Result<Judged, SocialRefusal> {
         let clan = &self.with_right(by, ClanRight::Look)?.clan;
-        let item = self.rules.rename_item.ok_or(SocialRefusal::NotYet)?;
-        check_name(&self.rules, &to)?;
-        if to == clan.name {
-            return Err(SocialRefusal::NameTaken);
-        }
-        self.name_is_free(&to, Some(clan.id))?;
+        self.check_rename(clan, &to)?;
+        let price = Balances {
+            cash: self.rules.rename_cash,
+            ..Balances::default()
+        };
+        super::building::covers(clan.balances, price)?;
         let change = ClanChange::Rename {
             clan: clan.id,
             from: clan.name.clone(),
             to,
             by,
+            price,
+            shows_at: self.name_shows_at(at)?,
+        };
+        Ok(alone(change, at))
+    }
+
+    /// Whether `clan` may take `to` as its next name.
+    fn check_rename(&self, clan: &ClanRow, to: &str) -> Result<(), SocialRefusal> {
+        // One bought name waits at a time (guessed).
+        if clan.pending_name.is_some() {
+            return Err(SocialRefusal::NameWaits);
+        }
+        check_name(&self.rules, to)?;
+        if to == clan.name {
+            return Err(SocialRefusal::NameTaken);
+        }
+        self.name_is_free(to, Some(clan.id))
+    }
+
+    /// When a name bought at `at` shows.
+    fn name_shows_at(&self, at: Timestamp) -> Result<Timestamp, SocialRefusal> {
+        at.checked_add(self.rules.rename_delay)
+            .map_err(|_| SocialRefusal::Invalid)
+    }
+
+    /// The clans whose bought name is due at `at`.
+    pub(super) fn names_due(&self, at: Timestamp) -> Vec<ClanId> {
+        let is_due = |row: &ClanRow| row.pending_name_at.is_some_and(|due| due <= at);
+        self.clans
+            .values()
+            .filter(|state| is_due(&state.clan))
+            .map(|state| state.clan.id)
+            .collect()
+    }
+
+    /// The server shows the bought name of `clan`.
+    pub(super) fn show_name(&self, clan: ClanId, at: Timestamp) -> Result<Judged, SocialRefusal> {
+        let row = &self.clans.get(&clan).ok_or(SocialRefusal::NoSuchClan)?.clan;
+        let to = row
+            .pending_name
+            .clone()
+            .filter(|_| row.pending_name_at.is_some_and(|due| due <= at))
+            .ok_or(SocialRefusal::Invalid)?;
+        let change = ClanChange::ShowName {
+            clan,
+            from: row.name.clone(),
+            to,
+        };
+        Ok(alone(change, at))
+    }
+
+    /// Another name, for one item of the kind that allows it: both go in one record; it shows after the delay of
+    /// a bought name (guessed).
+    pub(super) fn rename_with_item(
+        &self,
+        by: CharacterId,
+        to: String,
+        at: Timestamp,
+    ) -> Result<Judged, SocialRefusal> {
+        let clan = &self.with_right(by, ClanRight::Look)?.clan;
+        let item = self.rules.rename_item.ok_or(SocialRefusal::NotYet)?;
+        self.check_rename(clan, &to)?;
+        let change = ClanChange::Rename {
+            clan: clan.id,
+            from: clan.name.clone(),
+            to,
+            by,
+            price: Balances::default(),
+            shows_at: self.name_shows_at(at)?,
         };
         Ok(Step::Pay {
             side: CharacterSide {

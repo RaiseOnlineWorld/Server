@@ -7,8 +7,9 @@
 //! **What the instance does with it (Task 18).** A player's move off the mesh is only counted, never
 //! refused (`zone::tcp_session::movement`); a monster whose straight walk is blocked follows a way
 //! ([`steer`]); the aggro triggers and attack rows that ask for line of sight ask
-//! [`NavValidator::line_of_sight`]; a town return and a spawn draw are put on the mesh
-//! ([`NavValidator::project`]). A level without a navmesh accepts every position and every line.
+//! [`NavValidator::line_of_sight`]; a town return, a spawn draw, a wander point (P9-467) and an
+//! arrival from another zone (P9-466, at entry) are put on the mesh ([`NavValidator::project`]). A
+//! level without a navmesh accepts every position and every line.
 
 mod mesh;
 pub mod path;

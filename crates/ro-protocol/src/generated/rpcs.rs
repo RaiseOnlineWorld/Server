@@ -501,7 +501,7 @@ pub mod character_helper_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `CharacterHelperComponent_C.TownForce` (c2s). Source: class-net-field-tables.json: CharacterHelperSystem.TownForce, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 1, 2026-12-14): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none (docs/phase-3/row-triage.md); the town button sends c2s TCP 0x05/0x01 town_return_request (official session 2: 3 of 3 town returns; 2026-12-12: 7 accepted returns) and the dead dialog's town revive is RegeneServer (2026-12-12, frame 186269). Taken back by the task whose capture shows it sent.; recorded on 2026-12-22 (official, build 2026-12-17): 1 time, 0 bits, first at 21:37:04 (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `CharacterHelperComponent_C.TownForce` (c2s). Source: class-net-field-tables.json: CharacterHelperSystem.TownForce, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 1, 2026-12-14): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none (docs/phase-3/row-triage.md); the town button sends c2s TCP 0x05/0x01 town_return_request (official session 2: 3 of 3 town returns; 2026-12-12: 7 accepted returns) and the dead dialog's town revive is RegeneServer (2026-12-12, frame 186269). Taken back by the task whose capture shows it sent.; recorded on 2026-12-22 (official, build 2026-12-17): 1 time, 0 bits, first at 21:37:04. K385 section F (docs/phase-9/re-k385-section-f-reopens.md, phase-4-item 8d9409824): the client does send it (the assistant's forced return to town, a native RPC of CharacterHelperSystem), so the K219 refusal is lifted; by the controller's ruling of 2026-12-27 (reversible, guessed) it is the town return of c2s 0x05/0x01 with the same checks and refusals (crate::instance::Instance::helper_town_force). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `CharacterHelperComponent_C.TownForce`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct TownForceParams {}
@@ -564,11 +564,11 @@ pub mod character_helper_component_c {
 }
 pub mod chat_area_maradon_c {
     //! RPC parameters of `ChatAreaMaradon_C`.
-    /// Parameters of `ChatAreaMaradon_C.ReloadZoneClinet` (s2c). Source: class-net-field-tables.json: ChatArea_Base_C.ReloadZoneClinet, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 2 Task 27, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ReloadZoneClinet (s2c) in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ChatAreaMaradon_C.ReloadZoneClinet` (s2c). Source: class-net-field-tables.json: ChatArea_Base_C.ReloadZoneClinet, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 2 Task 27, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ReloadZoneClinet (s2c) in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K383 G9 (docs/phase-9/re-g9-2-reloadzoneclinet-zoneinfo.md, phase-4-item 1b4d68da8): the parameter is the struct ZoneInfo, the zone-rules row (exact name match in the build-17 SDK; a bp-dump of the ChatArea Blueprints would confirm it). Not built: the RE reads the call as a push on zone (re)load, but the official recordings show none in their zone changes (above), and the same row reaches the client field for field in TCP s2c 0x35/0x01 zone_info at every zone entry; when the official server sends this multicast, if ever, needs a recording. K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ChatAreaMaradon_C.ReloadZoneClinet`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ReloadZoneClinetParams {
-        /// Client name: `Zone Info`, type `struct:ZoneInfo`.
+        /// the zone-rules row of the zone the chat area belongs to (chat channel ids, level range, tariff, PvP, trade and talk permissions); the client adopts it for that zone (docs/phase-9/re-g9-2-reloadzoneclinet-zoneinfo.md) Client name: `Zone Info`, type `struct:ZoneInfo`.
         pub zone_info: Option<crate::generated::structs::ZoneInfo>,
     }
     impl ReloadZoneClinetParams {
@@ -657,11 +657,11 @@ pub mod chat_area_maradon_c {
 }
 pub mod chat_area_base_c {
     //! RPC parameters of `ChatArea_Base_C`.
-    /// Parameters of `ChatArea_Base_C.ReloadZoneClinet` (s2c). Source: class-net-field-tables.json: ChatArea_Base_C.ReloadZoneClinet, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 2 Task 27, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ReloadZoneClinet (s2c) in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ChatArea_Base_C.ReloadZoneClinet` (s2c). Source: class-net-field-tables.json: ChatArea_Base_C.ReloadZoneClinet, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 2 Task 27, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ReloadZoneClinet (s2c) in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K383 G9 (docs/phase-9/re-g9-2-reloadzoneclinet-zoneinfo.md, phase-4-item 1b4d68da8): the parameter is the struct ZoneInfo, the zone-rules row (exact name match in the build-17 SDK; a bp-dump of the ChatArea Blueprints would confirm it). Not built: the RE reads the call as a push on zone (re)load, but the official recordings show none in their zone changes (above), and the same row reaches the client field for field in TCP s2c 0x35/0x01 zone_info at every zone entry; when the official server sends this multicast, if ever, needs a recording. K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ChatArea_Base_C.ReloadZoneClinet`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ReloadZoneClinetParams {
-        /// Client name: `Zone Info`, type `struct:ZoneInfo`.
+        /// the zone-rules row of the zone the chat area belongs to (chat channel ids, level range, tariff, PvP, trade and talk permissions); the client adopts it for that zone (docs/phase-9/re-g9-2-reloadzoneclinet-zoneinfo.md) Client name: `Zone Info`, type `struct:ZoneInfo`.
         pub zone_info: Option<crate::generated::structs::ZoneInfo>,
     }
     impl ReloadZoneClinetParams {
@@ -750,7 +750,7 @@ pub mod chat_area_base_c {
 }
 pub mod mmo_online_beacon_client_server {
     //! RPC parameters of `MMOOnlineBeaconClientServer`.
-    /// Parameters of `MMOOnlineBeaconClientServer.ClientGetUserInfo` (s2c). Source: dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfo (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, UserInfo StructProperty BeaconRegisterUser); peer UE5CEDumper read of the parameter structs and Ghidra (the reply of Server_GmGetUserInfo through the portal), docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5: a server-to-portal beacon call, not the GM client's reply); Phase 2 Task 16b. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified).
+    /// Parameters of `MMOOnlineBeaconClientServer.ClientGetUserInfo` (s2c). Source: dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfo (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, UserInfo StructProperty BeaconRegisterUser); peer UE5CEDumper read of the parameter structs and Ghidra (the reply of Server_GmGetUserInfo through the portal), docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5: a server-to-portal beacon call, not the GM client's reply); Phase 2 Task 16b. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified).
     /// catalog: rpc `MMOOnlineBeaconClientServer.ClientGetUserInfo`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientGetUserInfoParams {
@@ -889,7 +889,7 @@ pub mod mmo_online_beacon_client_server {
             Ok(value)
         }
     }
-    /// Parameters of `MMOOnlineBeaconClientServer.ClientGetUserInfoFailed` (s2c). Source: dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfoFailed (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, Name StrProperty); docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5); Phase 2 Task 16b. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified).
+    /// Parameters of `MMOOnlineBeaconClientServer.ClientGetUserInfoFailed` (s2c). Source: dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfoFailed (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, Name StrProperty); docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5); Phase 2 Task 16b. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified).
     /// catalog: rpc `MMOOnlineBeaconClientServer.ClientGetUserInfoFailed`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientGetUserInfoFailedParams {
@@ -1033,7 +1033,7 @@ pub mod mmo_online_beacon_client_server {
 }
 pub mod mmo_player_controller_c {
     //! RPC parameters of `MMOPlayerController_C`.
-    /// Parameters of `MMOPlayerController_C.AntiCheatMessageToClient` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.AntiCheatMessageToClient, flags 0x1020CC0, net NetReliable|NetClient; rpc-value-matrix.json: UE AntiCheat relay (PlayerControllerNative): carries one EOS Anti-Cheat server→client protocol message. Client handler: exec thunk 0x14550A4F0 → vtable+0x1238 = 0x1456731E0, which calls IOnlineSubsystem::Get("EOS") (string at 0x149CFD960) and, if non-null, its anti-cheat interface (vtable+0x210) → ReceiveMessage (vtable+0x50) with the TArray. OnlineSubsystemEOS is not linked into this client (memory eac-gate-structural), so the subsystem is null and the bytes are dropped unread. Owning phase 8 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 does not send it (G-P1-29); anti-cheat messages are hardening (Phase 8).; recorded on 2026-12-22 (official, build 2026-12-17): 611 times, 209..4113 bits, first at 20:11:32. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.AntiCheatMessageToClient` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.AntiCheatMessageToClient, flags 0x1020CC0, net NetReliable|NetClient; rpc-value-matrix.json: UE AntiCheat relay (PlayerControllerNative): carries one EOS Anti-Cheat server→client protocol message. Client handler: exec thunk 0x14550A4F0 → vtable+0x1238 = 0x1456731E0, which calls IOnlineSubsystem::Get("EOS") (string at 0x149CFD960) and, if non-null, its anti-cheat interface (vtable+0x210) → ReceiveMessage (vtable+0x50) with the TArray. OnlineSubsystemEOS is not linked into this client (memory eac-gate-structural), so the subsystem is null and the bytes are dropped unread. Owning phase 8 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 does not send it (G-P1-29); anti-cheat messages are hardening (Phase 8).; recorded on 2026-12-22 (official, build 2026-12-17): 611 times, 209..4113 bits, first at 20:11:32. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.AntiCheatMessageToClient`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct AntiCheatMessageToClientParams {
@@ -2268,7 +2268,7 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClientFlushLevelStreaming` (s2c). Source: class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345 (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClientFlushLevelStreaming` (s2c). Source: class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345. K385 section F (2026-12-27, docs/phase-9/re-k385-section-f-reopens.md) corrects K320: the official server sends it s2c in every session of 2026-12-22, -25 and -26 (1 to 5 times a session, 0 bits), at the moment of ClientEnableNetworkVoice; a recording reopens the row (K370 (1)). Owning phase 9: sent at every join, after ClientUpdateMultipleLevelsStreamingStatus, as AGameModeBase::ReplicateStreamingStatus ends (UE 5.8.2 GameModeBase.cpp, called by GenericPlayerInitialization after ClientEnableNetworkVoice and before ClientCapBandwidth). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientFlushLevelStreaming`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientFlushLevelStreamingParams {}
@@ -2767,15 +2767,15 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClientMessage` (s2c). Source: class-net-field-tables.json: PlayerController.ClientMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClientMessage` (s2c). Source: class-net-field-tables.json: PlayerController.ClientMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientMessageParams {
-        /// Client name: `S`, type `fstring`.
+        /// the message text; the engine passes it on to ClientTeamMessage without a sender (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known) Client name: `S`, type `fstring`.
         pub s: Option<crate::FString>,
-        /// Client name: `Type`, type `fname`.
+        /// the message kind as an engine name; None is replaced by Event; only the kind Say with a sender puts the sender name before the text (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known) Client name: `Type`, type `fname`.
         pub type_value: Option<crate::ue::Name>,
-        /// Client name: `MsgLifeTime`, type `f32`.
+        /// how long the message should stay, in seconds; the stock body does not read it (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known) Client name: `MsgLifeTime`, type `f32`.
         pub msg_life_time: Option<f32>,
     }
     impl ClientMessageParams {
@@ -3687,19 +3687,19 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClientReceiveLocalizedMessage` (s2c). Source: class-net-field-tables.json: PlayerController.ClientReceiveLocalizedMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log.; recorded on 2026-12-22 (official, build 2026-12-17): 746 times, 69..77 bits, first at 20:11:35 (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClientReceiveLocalizedMessage` (s2c). Source: class-net-field-tables.json: PlayerController.ClientReceiveLocalizedMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log.; recorded on 2026-12-22 (official, build 2026-12-17): 746 times, 69..77 bits, first at 20:11:35 Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). The 746 official calls of 2026-12-22 all carry Switch 4, Message = the class ModularPlayerCharacter_C (728) or EngineMessage (18), and follow gameplay events, not player entries (docs/phase-9/re-clientreceivelocalizedmessage-switch.md); this server sends the first pair after a loot pick-up and an experience change (P9-509 group G12, guessed). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientReceiveLocalizedMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientReceiveLocalizedMessageParams {
-        /// Client name: `Message`, type `object`.
+        /// the ULocalMessage class whose string the client shows: the class ModularPlayerCharacter_C (Rise's own provider, 728 of the 746 official calls) or the engine's EngineMessage (18) Client name: `Message`, type `object`. Value source: static:class/ModularPlayerCharacter_C.
         pub message: Option<crate::ue::ObjectRef>,
-        /// Client name: `Switch`, type `i32`.
+        /// the selector of the message class's string; always 4 in the official calls Client name: `Switch`, type `i32`. Range: 4. Value source: fact: udp.localized_message.switch.
         pub switch: Option<i32>,
-        /// Client name: `RelatedPlayerState_1`, type `object`.
+        /// the PlayerState of the first player the string names (the player who entered or left, or the old name of a name change); null for the strings without a name Client name: `RelatedPlayerState_1`, type `object`.
         pub related_player_state_1: Option<crate::ue::ObjectRef>,
-        /// Client name: `RelatedPlayerState_2`, type `object`.
+        /// the PlayerState of the second player the string names (the new name of a name change); null otherwise Client name: `RelatedPlayerState_2`, type `object`.
         pub related_player_state_2: Option<crate::ue::ObjectRef>,
-        /// Client name: `OptionalObject`, type `object`.
+        /// the engine's optional context object of a local message; null for the EngineMessage strings Client name: `OptionalObject`, type `object`.
         pub optional_object: Option<crate::ue::ObjectRef>,
     }
     impl ClientReceiveLocalizedMessageParams {
@@ -3922,13 +3922,13 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClientReceiveMacroReporting` (s2c). Source: class-net-field-tables.json: MMOPlayerController_C.ClientReceiveMacroReporting, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClientReceiveMacroReporting` (s2c). Source: class-net-field-tables.json: MMOPlayerController_C.ClientReceiveMacroReporting, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Matrix-86 #18 (docs/phase-9/re-matrix86-mmoplayercontroller.md, the MMOPlayerController_C event graph, tokens 857 to 879): a report about the player passed on to its own client; the client adds ReporterId to MMOInstance.PlayersThatReportedMe (a new reporter, or any GM report) and opens the MacroProtection captcha of kind 2 once the list holds 5 reporters, at once for a GM report. The server sends it for each report it takes (ServerReportingPlayer) and keeps the same list to wait for the answer. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientReceiveMacroReporting`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientReceiveMacroReportingParams {
-        /// Client name: `ReporterId`, type `i32`.
+        /// the reporter: the reporting character's id (K404 (1)); the client only keys its list of reporters with it and never shows it (matrix-86 #18) Client name: `ReporterId`, type `i32`.
         pub reporter_id: Option<i32>,
-        /// Client name: `IsGMReporter`, type `bool`.
+        /// whether a GM reports: true opens the captcha at once (threshold 0) and counts also a reporter already on the list; false needs 5 different reporters (matrix-86 #18) Client name: `IsGMReporter`, type `bool`.
         pub is_gm_reporter: bool,
     }
     impl ClientReceiveMacroReportingParams {
@@ -4350,6 +4350,101 @@ pub mod mmo_player_controller_c {
             if let Some(x) = &value.new_pawn {
                 ctx.object_read(x, "ClientRetryClientRestart.NewPawn")?;
             }
+            Ok(value)
+        }
+    }
+    /// Parameters of `MMOPlayerController_C.ClientReturnToMainMenuWithTextReason` (s2c). Source: class-net-field-tables.json: PlayerController.ClientReturnToMainMenuWithTextReason, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). K403 (1): sent when the instance shuts down, before the close reason, with our own text (guessed); the stock engine body sends the client back to its main menu and does not read the text (UE 5.8.2 PlayerController.cpp; docs/phase-9/re-matrix86-mmoplayercontroller.md #19). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `MMOPlayerController_C.ClientReturnToMainMenuWithTextReason`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct ClientReturnToMainMenuWithTextReasonParams {
+        /// why the client goes back to the main menu, as a text Client name: `ReturnReason`, type `ftext_source`. Status: guessed.
+        pub return_reason: Option<crate::ue::SourceText>,
+    }
+    impl ClientReturnToMainMenuWithTextReasonParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerController_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClientReturnToMainMenuWithTextReason";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                return_reason: if crate::bits::read_present(
+                    r,
+                    "ClientReturnToMainMenuWithTextReason.ReturnReason",
+                )? {
+                    Some(<crate::ue::SourceText as crate::bits::BitCodec>::read(
+                        r,
+                        "ClientReturnToMainMenuWithTextReason.ReturnReason",
+                    )?)
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.return_reason.is_some());
+            if let Some(x) = &self.return_reason {
+                crate::bits::BitCodec::write(
+                    x,
+                    w,
+                    "ClientReturnToMainMenuWithTextReason.ReturnReason",
+                )?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientReturnToMainMenuWithTextReasonParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerController_C",
+            name: "ClientReturnToMainMenuWithTextReason",
+            index: Some(43),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.return_reason {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(
+                            x,
+                            w,
+                            "ClientReturnToMainMenuWithTextReason.ReturnReason",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
             Ok(value)
         }
     }
@@ -6189,17 +6284,17 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClientTeamMessage` (s2c). Source: class-net-field-tables.json: PlayerController.ClientTeamMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClientTeamMessage` (s2c). Source: class-net-field-tables.json: PlayerController.ClientTeamMessage, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientTeamMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientTeamMessageParams {
-        /// Client name: `SenderPlayerState`, type `object`.
+        /// the PlayerState of the sender; with the kind Say the stock body writes its player name before the text (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known) Client name: `SenderPlayerState`, type `object`.
         pub sender_player_state: Option<crate::ue::ObjectRef>,
-        /// Client name: `S`, type `fstring`.
+        /// the message text (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known) Client name: `S`, type `fstring`.
         pub s: Option<crate::FString>,
-        /// Client name: `Type`, type `fname`.
+        /// the message kind as an engine name (Say adds the sender name) (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known) Client name: `Type`, type `fname`.
         pub type_value: Option<crate::ue::Name>,
-        /// Client name: `MsgLifeTime`, type `f32`.
+        /// how long the message should stay, in seconds; the stock body does not read it (stock engine body, UnrealEngine 5.8.2 Engine/Source/Runtime/Engine/Private/PlayerController.cpp, APlayerController::ClientTeamMessage_Implementation: the text goes only to the viewport console, ViewportConsole->OutputText; no Rise Blueprint override is known) Client name: `MsgLifeTime`, type `f32`.
         pub msg_life_time: Option<f32>,
     }
     impl ClientTeamMessageParams {
@@ -6894,11 +6989,11 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClientUpdateMultipleLevelsStreamingStatus` (s2c). Source: class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345 (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClientUpdateMultipleLevelsStreamingStatus` (s2c). Source: class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); owning phase 8 (K320, 2026-12-25): moved from Phase 5 to Phase 8, where the never_sent key lives, and marked never_sent; the recording half is the Phase 9 row P9-345. K385 section F (2026-12-27, docs/phase-9/re-k385-section-f-reopens.md) corrects K320: the official server sends it s2c in every session of 2026-12-22, -25 and -26 (1 to 5 times a session, 1 bit: the parameter left at its default, an empty list), at the moment of ClientEnableNetworkVoice; a recording reopens the row (K370 (1)). Owning phase 9: sent at every join with an empty list, right after ClientEnableNetworkVoice and before ClientFlushLevelStreaming, as AGameModeBase::ReplicateStreamingStatus sends it (UE 5.8.2 GameModeBase.cpp). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientUpdateMultipleLevelsStreamingStatus`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientUpdateMultipleLevelsStreamingStatusParams {
-        /// the new state of several sublevels at once Client name: `LevelStatuses`, type `array:struct:UpdateLevelStreamingLevelStatus`. Value source: server: the floors the player may see. Status: guessed.
+        /// the new state of several sublevels at once: one entry per streaming sublevel of the world (AGameModeBase::ReplicateStreamingStatus) Client name: `LevelStatuses`, type `array:struct:UpdateLevelStreamingLevelStatus`. Value source: server: empty (not sent): every official send of 2026-12-22 to -26 carries 1 bit, the parameter at its default; no level of ours streams a sublevel from the server. Status: guessed.
         pub level_statuses: Option<Vec<crate::generated::structs::UpdateLevelStreamingLevelStatus>>,
     }
     impl ClientUpdateMultipleLevelsStreamingStatusParams {
@@ -7137,6 +7232,90 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
+    /// Parameters of `MMOPlayerController_C.ClientWasKicked` (s2c). Source: class-net-field-tables.json: PlayerController.ClientWasKicked, flags 0x1020CC2, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); no Rise system uses it; to be confirmed by Task 36's wire log. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). K393: sent just before the close reason of a GM's or the admin API's kick (Server_GmDisconnectPlayer, the admin API's Disconnect), with our own text (ro-game zone::udp_join::KickNotice); no recording shows the official server sending it. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `MMOPlayerController_C.ClientWasKicked`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct ClientWasKickedParams {
+        /// why the player is kicked, as a text Client name: `KickReason`, type `ftext_source`. Status: guessed.
+        pub kick_reason: Option<crate::ue::SourceText>,
+    }
+    impl ClientWasKickedParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerController_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClientWasKicked";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                kick_reason: if crate::bits::read_present(r, "ClientWasKicked.KickReason")? {
+                    Some(<crate::ue::SourceText as crate::bits::BitCodec>::read(
+                        r,
+                        "ClientWasKicked.KickReason",
+                    )?)
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.kick_reason.is_some());
+            if let Some(x) = &self.kick_reason {
+                crate::bits::BitCodec::write(x, w, "ClientWasKicked.KickReason")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientWasKickedParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerController_C",
+            name: "ClientWasKicked",
+            index: Some(66),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.kick_reason {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "ClientWasKicked.KickReason")?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `MMOPlayerController_C.Client_CanAwakeLevelcHange` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.Client_CanAwakeLevelcHange, flags 0x1020CC0, net NetReliable|NetClient Owning phase 4 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the awake level belongs with the upgrade systems of Phase 4 (rpc:MMOPlayerController_C.Server_UpgradeAwakeLevel is a Phase 4 row; K129 keeps upgrade in Phase 4); 0 calls in the RPC counts of the 15 sessions. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.Client_CanAwakeLevelcHange`
     #[derive(Debug, Clone, Default, PartialEq)]
@@ -7344,15 +7523,15 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.Client_CastleDefenseWarStatusUpdate` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.Client_CastleDefenseWarStatusUpdate, flags 0x1820CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.Client_CastleDefenseWarStatusUpdate` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.Client_CastleDefenseWarStatusUpdate, flags 0x1820CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K383: the meanings come from the RE notes named on each param; the writer (`ro_game::event::status_wire`) is built and tested; K390 (3): the director runs the castle war and its status reaches every player (`ro_game::world::event::service::world_events::war`, `ro_game::instance::event::world`). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.Client_CastleDefenseWarStatusUpdate`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientCastleDefenseWarStatusUpdateParams {
-        /// Client name: `NewStatement`, type `enum:ECastleDefenseWarStatement`.
+        /// the state of the castle war (WaitingEventTime 0 to WaitingNextEvent 11) Client name: `NewStatement`, type `enum:ECastleDefenseWarStatement`. Value source: server: the state of the war the director runs (ro_game::event::castle_war::WarStatus).
         pub new_statement: Option<crate::generated::enums::ECastleDefenseWarStatement>,
-        /// Client name: `NextDate`, type `date_time`.
+        /// when the state changes next, FDateTime ticks of the server's local time; 0 = nothing planned Client name: `NextDate`, type `date_time`. Value source: server: the next change of the war's state.
         pub next_date: Option<crate::ue::DateTime>,
-        /// Client name: `OwnerClanName`, type `fstring`.
+        /// the name of the clan that owns the castle; empty = none Client name: `OwnerClanName`, type `fstring`. Value source: server: the owner clan of the castle.
         pub owner_clan_name: Option<crate::FString>,
     }
     impl ClientCastleDefenseWarStatusUpdateParams {
@@ -7520,9 +7699,9 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.Client_ChangeStateSurrenderVoteEnable`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientChangeStateSurrenderVoteEnableParams {
-        /// Client name: `bState`, type `bool`.
+        /// 1 = the player has not chosen yet and may vote; 0 = it has voted Client name: `bState`, type `bool`. Value source: server: whether the player's choice is still open. Status: guessed.
         pub b_state: bool,
-        /// Client name: `SelectedChoice`, type `i32`.
+        /// the player's own choice: 1 = Yes, 0 = No, -1 = none yet Client name: `SelectedChoice`, type `i32`. Range: -1..=1. Value source: server: the player's voice in the team's surrender vote. Status: guessed.
         pub selected_choice: Option<i32>,
     }
     impl ClientChangeStateSurrenderVoteEnableParams {
@@ -8843,17 +9022,17 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.Client_SevenFoldStatusUpdate` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.Client_SevenFoldStatusUpdate, flags 0x1820CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.Client_SevenFoldStatusUpdate` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.Client_SevenFoldStatusUpdate, flags 0x1820CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K383: the meanings come from the RE notes named on each param. K390 (3): the director runs Sevenfold and its status reaches every player (`ro_game::world::event::service::world_events`, `ro_game::instance::event::world`). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.Client_SevenFoldStatusUpdate`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSevenFoldStatusUpdateParams {
-        /// Client name: `NewStatement`, type `enum:ESevenFoldState`.
+        /// the state of the Sevenfold occurrence (None 0 to WaitingNextEvent 9): who may enter zone 7500 Client name: `NewStatement`, type `enum:ESevenFoldState`. Value source: server: the state of the occurrence (ro_game::event::sevenfold::SevenfoldStatus).
         pub new_statement: Option<crate::generated::enums::ESevenFoldState>,
-        /// Client name: `NextDate`, type `date_time`.
+        /// when the state changes next (dtNextStateChange), FDateTime ticks of the server's local time; 0 = nothing planned Client name: `NextDate`, type `date_time`. Value source: server: the next change of the occurrence's state.
         pub next_date: Option<crate::ue::DateTime>,
-        /// Client name: `OwnerClanName`, type `fstring`.
+        /// the name of the clan that won the zone (OwnerClanId of SevenFoldOptions); empty = none Client name: `OwnerClanName`, type `fstring`. Value source: server: the clan of the last hit on the monument.
         pub owner_clan_name: Option<crate::FString>,
-        /// Client name: `OwnerNation`, type `i32`.
+        /// the nation that won the zone (OwnerNation of SevenFoldOptions), 1 Karus or 2 Elmorad; 0 = none Client name: `OwnerNation`, type `i32`. Value source: server: the nation of the last hit on the monument. Status: guessed.
         pub owner_nation: Option<i32>,
     }
     impl ClientSevenFoldStatusUpdateParams {
@@ -9040,15 +9219,15 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.Client_StartSurrenderVote`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientStartSurrenderVoteParams {
-        /// Client name: `bIsStart`, type `bool`.
+        /// 1 = a vote to give up begins and the window opens; 0 = the voices of the running vote changed Client name: `bIsStart`, type `bool`. Value source: server: the team's surrender vote (event/vote/surrender.rs). Status: guessed.
         pub b_is_start: bool,
-        /// Client name: `YesChoiceCount`, type `i32`.
+        /// the Yes voices of the vote so far Client name: `YesChoiceCount`, type `i32`. Unit: voices. Range: 0..=CompleteChoiceCount. Value source: server: the team's surrender vote, its tally.
         pub yes_choice_count: Option<i32>,
-        /// Client name: `NoChoiceCount`, type `i32`.
+        /// the No voices of the vote so far Client name: `NoChoiceCount`, type `i32`. Unit: voices. Range: 0..=CompleteChoiceCount. Value source: server: the team's surrender vote, its tally.
         pub no_choice_count: Option<i32>,
-        /// Client name: `CompleteChoiceCount`, type `i32`.
+        /// the Yes voices the vote needs to pass Client name: `CompleteChoiceCount`, type `i32`. Unit: voices. Range: >= 1. Value source: server: the team's surrender vote (the members of the team inside the room).
         pub complete_choice_count: Option<i32>,
-        /// Client name: `DurationTime`, type `i32`.
+        /// the time of the vote: the seconds left until it closes Client name: `DurationTime`, type `i32`. Unit: s. Range: >= 0. Value source: server: the end of the vote minus now. Status: guessed.
         pub duration_time: Option<i32>,
     }
     impl ClientStartSurrenderVoteParams {
@@ -9309,13 +9488,13 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.Client_SurrenderVoteComplete`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSurrenderVoteCompleteParams {
-        /// Client name: `bIsSurrendered`, type `bool`.
+        /// 1 = the vote passed and the team gave up; 0 = it failed Client name: `bIsSurrendered`, type `bool`. Value source: server: the result of the team's surrender vote.
         pub b_is_surrendered: bool,
-        /// Client name: `SurrenderedTeamId`, type `i32`.
+        /// the team whose vote ended (the one that gave up when bIsSurrendered) Client name: `SurrenderedTeamId`, type `i32`. Range: 1..=2. Value source: event: the team number of the room seat. Status: guessed.
         pub surrendered_team_id: Option<i32>,
-        /// Client name: `YesChoiceCount`, type `i32`.
+        /// the Yes voices at the end of the vote Client name: `YesChoiceCount`, type `i32`. Unit: voices. Range: >= 0. Value source: server: the team's surrender vote, its tally.
         pub yes_choice_count: Option<i32>,
-        /// Client name: `NoChoiceCount`, type `i32`.
+        /// the No voices at the end of the vote Client name: `NoChoiceCount`, type `i32`. Unit: voices. Range: >= 0. Value source: server: the team's surrender vote, its tally.
         pub no_choice_count: Option<i32>,
     }
     impl ClientSurrenderVoteCompleteParams {
@@ -9976,13 +10155,13 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClinetCommandModePvpTradeOkey` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.ClinetCommandModePvpTradeOkey, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClinetCommandModePvpTradeOkey` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.ClinetCommandModePvpTradeOkey, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Implemented in Phase 9 (K383, group G11): sent to the partner when a player confirms its stake, before the window step (order guessed). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClinetCommandModePvpTradeOkey`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetCommandModePvpTradeOkeyParams {
-        /// Client name: `ItemId`, type `i32`.
+        /// the item number of the partner's staked item, shown in the duel window (PvpDuel_C.DuelTargetPlayerInfo) Client name: `ItemId`, type `i32`. Unit: item id. Range: an item id of the content. Value source: server: the partner's confirmed stake (ServerCommandModePvpTradeOkey). Status: observed.
         pub item_id: Option<i32>,
-        /// Client name: `TradeGold`, type `i64`.
+        /// the partner's staked gold, shown in the duel window (PvpDuel_C.DuelTargetPlayerInfo) Client name: `TradeGold`, type `i64`. Unit: gold. Range: 0..=2100000000. Value source: server: the partner's confirmed stake (ServerCommandModePvpTradeOkey). Status: observed.
         pub trade_gold: Option<i64>,
     }
     impl ClinetCommandModePvpTradeOkeyParams {
@@ -10567,13 +10746,13 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClinetOpenServerRemovePlayer` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerRemovePlayer, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClinetOpenServerRemovePlayer` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerRemovePlayer, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClinetOpenServerRemovePlayer`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetOpenServerRemovePlayerParams {
-        /// Client name: `PlayerName`, type `fstring`.
+        /// the player who left the waiting list (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `PlayerName`, type `fstring`.
         pub player_name: Option<crate::FString>,
-        /// Client name: `PlayerCount`, type `i32`.
+        /// the players still waiting (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `PlayerCount`, type `i32`.
         pub player_count: Option<i32>,
     }
     impl ClinetOpenServerRemovePlayerParams {
@@ -10689,15 +10868,15 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClinetOpenServerState` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerState, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClinetOpenServerState` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.ClinetOpenServerState, flags 0x1020CC0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Rise 'open server' system whose meaning (turn index, removal) is unresolved; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClinetOpenServerState`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetOpenServerStateParams {
-        /// Client name: `NewTrunIndex`, type `i32`.
+        /// the player's place in the waiting list of a full instance (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `NewTrunIndex`, type `i32`.
         pub new_trun_index: Option<i32>,
-        /// Client name: `NewRegisterMapName`, type `fstring`.
+        /// the map of the instance waited for (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `NewRegisterMapName`, type `fstring`.
         pub new_register_map_name: Option<crate::FString>,
-        /// Client name: `PlayerCount`, type `i32`.
+        /// the players waiting (K363, RE8-16, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `PlayerCount`, type `i32`.
         pub player_count: Option<i32>,
     }
     impl ClinetOpenServerStateParams {
@@ -11444,21 +11623,21 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClinetTravelZone` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.ClinetTravelZone, flags 0x5020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 2 Task 27 review R1-I-2, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ClinetTravelZone in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ClinetTravelZone` (s2c). Source: class-net-field-tables.json: PlayerControllerNative.ClinetTravelZone, flags 0x5020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 2 Task 27 review R1-I-2, docs/phase-2/row-triage.md): never sent in a zone change: the official session 2 walker (Task 16b, blockers R-05 #4/#5) shows no ClinetTravelZone in the three sessions and the two changes (Dorion 1 to Dorion 2, Dorion 2 to Lunaskar Kingdom 1); the completion is TeleportUserSucces, then the old connection's close and the new login. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ClinetTravelZone`
     #[derive(Clone, Default, PartialEq)]
     pub struct ClinetTravelZoneParams {
-        /// Client name: `ZoneNumber`, type `i32`.
+        /// the zone to enter (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `ZoneNumber`, type `i32`.
         pub zone_number: Option<i32>,
-        /// Client name: `ZonePort`, type `i32`.
+        /// the port of the zone server to connect to (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `ZonePort`, type `i32`.
         pub zone_port: Option<i32>,
-        /// Client name: `ZoneHost`, type `fstring`.
+        /// the host of the zone server to connect to (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `ZoneHost`, type `fstring`.
         pub zone_host: Option<crate::FString>,
-        /// Client name: `TravelMyUserId`, type `i32`.
+        /// the player's user id, for the authentication at the new zone server (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `TravelMyUserId`, type `i32`.
         pub travel_my_user_id: Option<i32>,
-        /// Client name: `TravelMyCharacterId`, type `i32`.
+        /// the player's character id, for the authentication at the new zone server (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `TravelMyCharacterId`, type `i32`.
         pub travel_my_character_id: Option<i32>,
-        /// Client name: `TravelSessionKey`, type `fstring`. Secret: never logged, Debug prints it redacted.
+        /// the session key, for the authentication at the new zone server (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `TravelSessionKey`, type `fstring`. Secret: never logged, Debug prints it redacted.
         pub travel_session_key: Option<crate::FString>,
     }
     impl ::std::fmt::Debug for ClinetTravelZoneParams {
@@ -14855,13 +15034,13 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ServerPlayerRocoItem` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.ServerPlayerRocoItem, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (5): pending evidence: the client sends it from the confirm button of its "use coin" dialog, which a right-click on an item of kind 114 opens (Inventoryv2_C.IsRocoItem, dialog_C.FuncRocoItemAcceptButton); what the server gives for the coin is not known. Until then it is logged and nothing changes. Take-back: a capture of the call with its answers, or an item text or server rule that says what the coin gives. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.ServerPlayerRocoItem` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.ServerPlayerRocoItem, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (5): pending evidence: the client sends it from the confirm button of its "use coin" dialog, which a right-click on an item of kind 114 opens (Inventoryv2_C.IsRocoItem, dialog_C.FuncRocoItemAcceptButton); what the server gives for the coin is not known. Until then it is logged and nothing changes. Take-back: a capture of the call with its answers, or an item text or server rule that says what the coin gives. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.ServerPlayerRocoItem`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerPlayerRocoItemParams {
-        /// Client name: `itemslot`, type `u8`. Status: verified.
+        /// the inventory slot of the coin item (kind 114) the player uses Client name: `itemslot`, type `u8`. Status: verified.
         pub itemslot: Option<u8>,
-        /// Client name: `ItemNum`, type `i32`.
+        /// Client name: `ItemNum`, type `i32`. Status: guessed.
         pub item_num: Option<i32>,
     }
     impl ServerPlayerRocoItemParams {
@@ -17021,7 +17200,7 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.Server_ApplySurrenderVote`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerApplySurrenderVoteParams {
-        /// Client name: `Choice`, type `i32`.
+        /// the player's voice: 1 = Yes; every other value counts as No Client name: `Choice`, type `i32`. Range: 0..=1; anything else is a No. Value source: client: the Yes or No button of WBP_DialogSurrender. Status: guessed.
         pub choice: Option<i32>,
     }
     impl ServerApplySurrenderVoteParams {
@@ -17328,7 +17507,7 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusAcceptRequest` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusAcceptRequest` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.Server_CollectionRacePlusAcceptRequest`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerCollectionRacePlusAcceptRequestParams {}
@@ -17388,7 +17567,7 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusComplete` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusComplete` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.Server_CollectionRacePlusComplete`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerCollectionRacePlusCompleteParams {}
@@ -17448,7 +17627,7 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusGetStatusAll` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusGetStatusAll` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.Server_CollectionRacePlusGetStatusAll`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerCollectionRacePlusGetStatusAllParams {}
@@ -19464,7 +19643,7 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.autoParty` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.autoParty, flags 0x4220CC0, net NetReliable|NetServer; c2s-rpc-registry.json: PlayerControllerNative server RPC: client toggles/requests automatic party matching; rpc-value-matrix.json: PlayerControllerNative server RPC: client toggles/requests automatic party matching; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:35 (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.autoParty` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.autoParty, flags 0x4220CC0, net NetReliable|NetServer; c2s-rpc-registry.json: PlayerControllerNative server RPC: client toggles/requests automatic party matching; rpc-value-matrix.json: PlayerControllerNative server RPC: client toggles/requests automatic party matching; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:35 Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.autoParty`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct AutoPartyParams {}
@@ -19584,13 +19763,13 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.sendDeathMatchReset` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.sendDeathMatchReset, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerController_C.sendDeathMatchReset` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.sendDeathMatchReset, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerController_C.sendDeathMatchReset`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendDeathMatchResetParams {
         /// the job of the prepared character (DeathMatchCharacterData.JobID, content.deathmatch_character_data.job_id) Client name: `JobID`, type `i32`. Status: guessed.
         pub job_id: Option<i32>,
-        /// Client name: `gender`, type `i32`.
+        /// the sex of the prepared character the player picked: 0 = male, 1 = female Client name: `gender`, type `i32`. Range: 0..=1. Value source: client: the character choice window of the death match. Status: guessed.
         pub gender: Option<i32>,
     }
     impl SendDeathMatchResetParams {
@@ -20039,11 +20218,11 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.ClientEventStartNotifyMount` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.ClientEventStartNotifyMount, flags 0xD0000C0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerState_C.ClientEventStartNotifyMount` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.ClientEventStartNotifyMount, flags 0xD0000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.ClientEventStartNotifyMount`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientEventStartNotifyMountParams {
-        /// Client name: `EventDurationSec`, type `i32`.
+        /// how long the mount race still runs, in seconds, when its start notice goes out: the race grants no mount, everybody rides its own (RE g1-mr, peer fbebe6d0e: EventRoom_Mount_C is a timed event of EventEndTime 30; the earlier reading of a timed event mount, RE g1 2026-12-27, is corrected) Client name: `EventDurationSec`, type `i32`. Unit: s. Range: 0 and above: no more than the race's planned length. Value source: room event run: seconds left (EventRun::seconds_left).
         pub event_duration_sec: Option<i32>,
     }
     impl ClientEventStartNotifyMountParams {
@@ -20121,6 +20300,187 @@ pub mod mmo_player_state_c {
                             *x,
                             None,
                             "ClientEventStartNotifyMount.EventDurationSec",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `MMOPlayerState_C.ClientGiftsWidget` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClientGiftsWidget, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Not seen in any official recording (docs/phase-9/re-k385-capture-inventory.md): blocked on a recording. Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `MMOPlayerState_C.ClientGiftsWidget`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct ClientGiftsWidgetParams {
+        /// the items the player is given Client name: `GiftsArray`, type `array:struct:EventGift`. Status: guessed.
+        pub gifts_array: Option<Vec<crate::generated::structs::EventGift>>,
+        /// the title line of the gift window: who won the room Client name: `WinnerText`, type `fstring`. Status: guessed.
+        pub winner_text: Option<crate::FString>,
+        /// the text under the title Client name: `Description`, type `fstring`. Status: guessed.
+        pub description: Option<crate::FString>,
+        /// the kind of room the gifts come from Client name: `MyRoomType`, type `enum:RoomType`.
+        pub my_room_type: Option<crate::generated::enums::RoomType>,
+    }
+    impl ClientGiftsWidgetParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerState_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClientGiftsWidget";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                gifts_array: if crate::bits::read_present(r, "ClientGiftsWidget.GiftsArray")? {
+                    Some({
+                        let count =
+                            crate::bits::read_array_len(r, 137, "ClientGiftsWidget.GiftsArray")?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::EventGift as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClientGiftsWidget.GiftsArray",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+                winner_text: if crate::bits::read_present(r, "ClientGiftsWidget.WinnerText")? {
+                    Some(<crate::FString as crate::bits::BitCodec>::read(
+                        r,
+                        "ClientGiftsWidget.WinnerText",
+                    )?)
+                } else {
+                    None
+                },
+                description: if crate::bits::read_present(r, "ClientGiftsWidget.Description")? {
+                    Some(<crate::FString as crate::bits::BitCodec>::read(
+                        r,
+                        "ClientGiftsWidget.Description",
+                    )?)
+                } else {
+                    None
+                },
+                my_room_type: if crate::bits::read_present(r, "ClientGiftsWidget.MyRoomType")? {
+                    Some({
+                        let raw = crate::bits::read_int::<u64>(
+                            r,
+                            Some(3),
+                            "ClientGiftsWidget.MyRoomType",
+                        )?;
+                        crate::generated::enums::RoomType::try_from(raw).map_err(|value| {
+                            crate::DecodeError::InvalidEnum {
+                                field: "ClientGiftsWidget.MyRoomType",
+                                value: i128::from(value),
+                            }
+                        })?
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.gifts_array.is_some());
+            if let Some(x) = &self.gifts_array {
+                crate::bits::write_array_len(w, x.len(), "ClientGiftsWidget.GiftsArray")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "ClientGiftsWidget.GiftsArray")?;
+                }
+            }
+            w.write_bit(self.winner_text.is_some());
+            if let Some(x) = &self.winner_text {
+                crate::bits::BitCodec::write(x, w, "ClientGiftsWidget.WinnerText")?;
+            }
+            w.write_bit(self.description.is_some());
+            if let Some(x) = &self.description {
+                crate::bits::BitCodec::write(x, w, "ClientGiftsWidget.Description")?;
+            }
+            w.write_bit(self.my_room_type.is_some());
+            if let Some(x) = &self.my_room_type {
+                crate::bits::write_int(w, u64::from(*x), Some(3), "ClientGiftsWidget.MyRoomType")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientGiftsWidgetParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerState_C",
+            name: "ClientGiftsWidget",
+            index: Some(25),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.gifts_array {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(w, x.len(), "ClientGiftsWidget.GiftsArray")?;
+                        for item in x {
+                            crate::bits::BitCodec::write(item, w, "ClientGiftsWidget.GiftsArray")?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.winner_text {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "ClientGiftsWidget.WinnerText")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.description {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "ClientGiftsWidget.Description")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.my_room_type {
+                    Some(x) if u64::from(*x) == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            u64::from(*x),
+                            Some(3),
+                            "ClientGiftsWidget.MyRoomType",
                         )?;
                     }
                     None => w.write_bit(false),
@@ -20426,7 +20786,7 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.ClientShowMatchMakingWidget` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClientShowMatchMakingWidget, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerState_C.ClientShowMatchMakingWidget` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClientShowMatchMakingWidget, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.ClientShowMatchMakingWidget`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientShowMatchMakingWidgetParams {
@@ -20510,11 +20870,11 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.ClientUpdateRaceRank` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.ClientUpdateRaceRank, flags 0xD4000C0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (2): the rankings and the king title stay in phase 7 (K132 Q1). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerState_C.ClientUpdateRaceRank` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.ClientUpdateRaceRank, flags 0xD4000C0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (2): the rankings and the king title stay in phase 7 (K132 Q1). Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.ClientUpdateRaceRank`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientUpdateRaceRankParams {
-        /// the ids of the riders (PlayerState.GetPlayerId), first place first Client name: `PlayersRankTablosu`, type `array:i32`.
+        /// the ids of the riders (PlayerState.GetPlayerId), first place first Client name: `PlayersRankTablosu`, type `array:i32`. Value source: the room's riders: the character id of each, which the client matches with its own local PlayerId (RE ca60ee7d1: Rise never replicates PlayerId; the client sets it from the character data, so it equals the character id).
         pub players_rank_tablosu: Option<Vec<i32>>,
     }
     impl ClientUpdateRaceRankParams {
@@ -20700,11 +21060,11 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.Client_KingTitleChange` (s2c). Source: class-net-field-tables.json: NativePlayerState.Client_KingTitleChange, flags 0x5020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (2): the rankings and the king title stay in phase 7 (K132 Q1). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerState_C.Client_KingTitleChange` (s2c). Source: class-net-field-tables.json: NativePlayerState.Client_KingTitleChange, flags 0x5020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (2): the rankings and the king title stay in phase 7 (K132 Q1). Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.Client_KingTitleChange`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientKingTitleChangeParams {
-        /// Client name: `nTitleID`, type `u8`. Status: observed.
+        /// the king's title of the player whose holder changed: the EExternalTitleTag value, 1 KingTitle_King to 16 Foolish (King, Queen, Prince, General, Warlord, Archmage, Healer, Guard_Captain, Bounty_Hunter, Gatherer, Crafter, Gambler, Trader, Greedy, Scholar, Foolish); 0 = None, the player lost its title Client name: `nTitleID`, type `u8`. Range: 0..=16. Value source: server: the king's title the ranking service names for the player (ro_game::player::titles::king_title_change). Status: verified.
         pub n_title_id: Option<u8>,
     }
     impl ClientKingTitleChangeParams {
@@ -21412,13 +21772,13 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.ClinetClanInvite` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetClanInvite, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerState_C.ClinetClanInvite` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetClanInvite, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.ClinetClanInvite`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetClanInviteParams {
-        /// Client name: `NameLeader`, type `fstring`.
+        /// the display name of the clan leader who invites Client name: `NameLeader`, type `fstring`. Value source: server: the inviter's character name.
         pub name_leader: Option<crate::FString>,
-        /// Client name: `NameClan`, type `fstring`.
+        /// the display name of the clan the player is invited into Client name: `NameClan`, type `fstring`. Value source: server: the inviter's clan name.
         pub name_clan: Option<crate::FString>,
     }
     impl ClinetClanInviteParams {
@@ -21894,13 +22254,13 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.ClinetSendGameMasterParty` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetSendGameMasterParty, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerState_C.ClinetSendGameMasterParty` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetSendGameMasterParty, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.ClinetSendGameMasterParty`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetSendGameMasterPartyParams {
-        /// Client name: `TeamID`, type `u8`. Status: guessed.
+        /// the id of the team (a party a GM made) the member frames belong to Client name: `TeamID`, type `u8`. Status: guessed.
         pub team_id: Option<u8>,
-        /// Client name: `TeamName`, type `fstring`.
+        /// the name of the team (a party a GM made) Client name: `TeamName`, type `fstring`.
         pub team_name: Option<crate::FString>,
         /// the members of the team Client name: `PartyFrame`, type `array:struct:MMOPartyFrame`. Status: verified.
         pub party_frame: Option<Vec<crate::generated::structs::MmoPartyFrame>>,
@@ -22647,15 +23007,15 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.ClinetSendUserStatusUpdate` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetSendUserStatusUpdate, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerState_C.ClinetSendUserStatusUpdate` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetSendUserStatusUpdate, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Parameter meanings (K383 G9): docs/phase-9/re-g9-chat-message-rpcs.md (commit fbb9c637e, bulk bp-dump: the BlueprintEvent OnClinetSendUserStatusUpdate(Id, type UserStatus, status UserStatusBehaviour)), the same three parameters as the TCP twin tcp:0x08:party_member_status_update. Not built: the official server carries this update with s2c TCP 0x08/0x03 in the frame of each buff end (31 captured), and no recording shows this RPC; when the server sends the RPC instead of, or beside, the TCP record is not known (the RE routes the sender side to live reflection), and a second copy would apply the update twice. Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.ClinetSendUserStatusUpdate`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetSendUserStatusUpdateParams {
-        /// Client name: `ID`, type `i32`.
+        /// OnClinetSendUserStatusUpdate.Id: the character id of the player whose status changes (a party member, or the player itself) Client name: `ID`, type `i32`.
         pub id: Option<i32>,
-        /// Client name: `Type`, type `enum:UserStatus`.
+        /// OnClinetSendUserStatusUpdate.type: which status effect changed, a UserStatus value (0 DOT, 1 POISON, 2 SPEED, 3 BLIND, 4 BLACK) Client name: `Type`, type `enum:UserStatus`.
         pub user_status: Option<crate::generated::enums::UserStatus>,
-        /// Client name: `Status`, type `enum:UserStatusBehaviour`.
+        /// OnClinetSendUserStatusUpdate.status: what happens to that status, a UserStatusBehaviour value (0 CURE, 1 CURE_ALL, 2 CURE_TYPE4, 3 INFLICT) Client name: `Status`, type `enum:UserStatusBehaviour`.
         pub status: Option<crate::generated::enums::UserStatusBehaviour>,
     }
     impl ClinetSendUserStatusUpdateParams {
@@ -22924,19 +23284,19 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.ClinetroomTargetMaster` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetroomTargetMaster, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerState_C.ClinetroomTargetMaster` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetroomTargetMaster, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.ClinetroomTargetMaster`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetroomTargetMasterParams {
-        /// Client name: `AIName`, type `fstring`.
+        /// the name of the event room's boss or crystal the banner shows Client name: `AIName`, type `fstring`.
         pub ai_name: Option<crate::FString>,
-        /// Client name: `DefenseString`, type `fstring`.
+        /// the label of the defended object the banner shows Client name: `DefenseString`, type `fstring`.
         pub defense_string: Option<crate::FString>,
-        /// Client name: `MaxHp`, type `i32`.
+        /// the maximum health of the banner's unit Client name: `MaxHp`, type `i32`.
         pub max_hp: Option<i32>,
-        /// Client name: `hp`, type `i32`.
+        /// the health of the banner's unit now Client name: `hp`, type `i32`.
         pub hp: Option<i32>,
-        /// Client name: `Mage_SSID`, type `i32`.
+        /// the spawn id (SSID) of the boss or crystal unit the banner follows Client name: `Mage_SSID`, type `i32`.
         pub mage_ssid: Option<i32>,
     }
     impl ClinetroomTargetMasterParams {
@@ -23232,6 +23592,177 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
+    /// Parameters of `MMOPlayerState_C.GiftWidget` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.GiftWidget, flags 0xD4000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Seen once on the official wire (775 B, docs/phase-9/re-k385-capture-inventory.md); it is the gift window of an event room's result, sent at the end of the LandOfDespair event before the teleport out (official-session-20261226-021003 02:27:20, docs/phase-9/re-g4-giftwidget-when-sent.md): sent to each member paid items, after the result (ro-game event/gifts.rs). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `MMOPlayerState_C.GiftWidget`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct GiftWidgetParams {
+        /// the title line of the gift window: who won the room Client name: `WinnerText`, type `fstring`. Status: guessed.
+        pub winner_text: Option<crate::FString>,
+        /// the text under the title Client name: `Description`, type `fstring`. Status: guessed.
+        pub description: Option<crate::FString>,
+        /// the items the player is given Client name: `Gift`, type `array:struct:EventGift`.
+        pub gift: Option<Vec<crate::generated::structs::EventGift>>,
+        /// the kind of room the gifts come from Client name: `RoomType`, type `enum:RoomType`.
+        pub room_type: Option<crate::generated::enums::RoomType>,
+    }
+    impl GiftWidgetParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerState_C";
+        /// The function name.
+        pub const NAME: &'static str = "GiftWidget";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                winner_text: if crate::bits::read_present(r, "GiftWidget.WinnerText")? {
+                    Some(<crate::FString as crate::bits::BitCodec>::read(
+                        r,
+                        "GiftWidget.WinnerText",
+                    )?)
+                } else {
+                    None
+                },
+                description: if crate::bits::read_present(r, "GiftWidget.Description")? {
+                    Some(<crate::FString as crate::bits::BitCodec>::read(
+                        r,
+                        "GiftWidget.Description",
+                    )?)
+                } else {
+                    None
+                },
+                gift: if crate::bits::read_present(r, "GiftWidget.Gift")? {
+                    Some({
+                        let count = crate::bits::read_array_len(r, 137, "GiftWidget.Gift")?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::EventGift as crate::bits::BitCodec>::read(
+                                        r,
+                                        "GiftWidget.Gift",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+                room_type: if crate::bits::read_present(r, "GiftWidget.RoomType")? {
+                    Some({
+                        let raw = crate::bits::read_int::<u64>(r, Some(3), "GiftWidget.RoomType")?;
+                        crate::generated::enums::RoomType::try_from(raw).map_err(|value| {
+                            crate::DecodeError::InvalidEnum {
+                                field: "GiftWidget.RoomType",
+                                value: i128::from(value),
+                            }
+                        })?
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.winner_text.is_some());
+            if let Some(x) = &self.winner_text {
+                crate::bits::BitCodec::write(x, w, "GiftWidget.WinnerText")?;
+            }
+            w.write_bit(self.description.is_some());
+            if let Some(x) = &self.description {
+                crate::bits::BitCodec::write(x, w, "GiftWidget.Description")?;
+            }
+            w.write_bit(self.gift.is_some());
+            if let Some(x) = &self.gift {
+                crate::bits::write_array_len(w, x.len(), "GiftWidget.Gift")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "GiftWidget.Gift")?;
+                }
+            }
+            w.write_bit(self.room_type.is_some());
+            if let Some(x) = &self.room_type {
+                crate::bits::write_int(w, u64::from(*x), Some(3), "GiftWidget.RoomType")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for GiftWidgetParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerState_C",
+            name: "GiftWidget",
+            index: Some(56),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.winner_text {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "GiftWidget.WinnerText")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.description {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "GiftWidget.Description")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.gift {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(w, x.len(), "GiftWidget.Gift")?;
+                        for item in x {
+                            crate::bits::BitCodec::write(item, w, "GiftWidget.Gift")?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.room_type {
+                    Some(x) if u64::from(*x) == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(w, u64::from(*x), Some(3), "GiftWidget.RoomType")?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `MMOPlayerState_C.OnClientScoreUpdate` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.OnClientScoreUpdate, flags 0xD0000C0, net NetReliable|NetClient Phase 7 Task 6: Phase 7 Task 6 (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.OnClientScoreUpdate`
     #[derive(Debug, Clone, Default, PartialEq)]
@@ -23427,11 +23958,11 @@ pub mod mmo_player_state_c {
     /// catalog: rpc `MMOPlayerState_C.Receive_Team_AFK_Vote`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ReceiveTeamAfkVoteParams {
-        /// Client name: `targetPlayerID`, type `i32`.
+        /// the player the vote is about, as Team_AFK_Vote named it Client name: `targetPlayerID`, type `i32`. Value source: client: echoes Team_AFK_Vote.targetPlayerID.
         pub target_player_id: Option<i32>,
-        /// Client name: `RequiredVoters`, type `i32`.
+        /// the voices needed, as Team_AFK_Vote said; the server keeps its own number and does not read it Client name: `RequiredVoters`, type `i32`. Unit: voices. Value source: client: echoes Team_AFK_Vote.RequiredVoters.
         pub required_voters: Option<i32>,
-        /// Client name: `IsYes`, type `bool`.
+        /// the voice: 1 = the player is inactive Client name: `IsYes`, type `bool`. Value source: client: AFK_YES or AFK_NO of the question; both buttons send 1.
         pub is_yes: bool,
     }
     impl ReceiveTeamAfkVoteParams {
@@ -24095,11 +24626,11 @@ pub mod mmo_player_state_c {
     /// catalog: rpc `MMOPlayerState_C.Team_AFK_Vote`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct TeamAfkVoteParams {
-        /// Client name: `targetPlayerID`, type `i32`.
+        /// the number of the player the question is about; the client sends it back with its voice Client name: `targetPlayerID`, type `i32`. Value source: server: the character id of that player (PartyMember::wire_id). Status: guessed.
         pub target_player_id: Option<i32>,
-        /// Client name: `RequiredVoters`, type `i32`.
+        /// the voices the vote needs Client name: `RequiredVoters`, type `i32`. Unit: voices. Range: >= 1. Value source: server: the inactivity vote of the team (event/vote/inactivity.rs).
         pub required_voters: Option<i32>,
-        /// Client name: `TargetPlayerName`, type `fstring`.
+        /// the name the question shows: Do you think that <name> is AFK player? Client name: `TargetPlayerName`, type `fstring`. Value source: character: name of the player the vote is about.
         pub target_player_name: Option<crate::FString>,
     }
     impl TeamAfkVoteParams {
@@ -24426,6 +24957,127 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
+    /// Parameters of `MMOPlayerState_C.Update_DM_LeaderBoard` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.Update_DM_LeaderBoard, flags 0xD4000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `MMOPlayerState_C.Update_DM_LeaderBoard`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct UpdateDmLeaderBoardParams {
+        /// 1 = the match is over and this is its last board Client name: `IsEventFinished`, type `bool`. Value source: server: the death match's phase (the board of the end). Status: guessed.
+        pub is_event_finished: bool,
+        /// the players inside the match, first place first Client name: `LeaderBoard`, type `array:struct:LeaderBoard`. Value source: server: the death match board (event/free_for_all/death_match.rs Match::board). Status: guessed.
+        pub leader_board: Option<Vec<crate::generated::structs::LeaderBoard>>,
+    }
+    impl UpdateDmLeaderBoardParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerState_C";
+        /// The function name.
+        pub const NAME: &'static str = "Update_DM_LeaderBoard";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                is_event_finished: <bool as crate::bits::BitCodec>::read(
+                    r,
+                    "Update_DM_LeaderBoard.IsEventFinished",
+                )?,
+                leader_board: if crate::bits::read_present(r, "Update_DM_LeaderBoard.LeaderBoard")?
+                {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            172,
+                            "Update_DM_LeaderBoard.LeaderBoard",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::LeaderBoard as crate::bits::BitCodec>::read(
+                                        r,
+                                        "Update_DM_LeaderBoard.LeaderBoard",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.is_event_finished);
+            w.write_bit(self.leader_board.is_some());
+            if let Some(x) = &self.leader_board {
+                crate::bits::write_array_len(w, x.len(), "Update_DM_LeaderBoard.LeaderBoard")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "Update_DM_LeaderBoard.LeaderBoard")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for UpdateDmLeaderBoardParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerState_C",
+            name: "Update_DM_LeaderBoard",
+            index: Some(63),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                w.write_bit(self.is_event_finished);
+                match &self.leader_board {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "Update_DM_LeaderBoard.LeaderBoard",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "Update_DM_LeaderBoard.LeaderBoard",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `MMOPlayerState_C.kalebWidget` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.kalebWidget, flags 0xD4000C0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.kalebWidget`
     #[derive(Debug, Clone, Default, PartialEq)]
@@ -24642,7 +25294,7 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.removeAllPartyTournement` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.removeAllPartyTournement, flags 0xD0000C0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `MMOPlayerState_C.removeAllPartyTournement` (s2c). Source: class-net-field-tables.json: MMOPlayerState_C.removeAllPartyTournement, flags 0xD0000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `MMOPlayerState_C.removeAllPartyTournement`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct RemoveAllPartyTournementParams {}
@@ -26893,17 +27545,17 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.BankaToBankaMoveClinet` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.BankaToBankaMoveClinet, flags 0xD000040, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.BankaToBankaMoveClinet` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.BankaToBankaMoveClinet, flags 0xD000040, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (1): sent beside SendClinetBankaIslem for every carried-out swap of two bank slots, with the same two slots (guessed: the official bank handler sends SendClinetBankaIslem alone); the client writes both bank slots (docs/phase-9/re-matrix86-modularplayer-31-45.md #31). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.BankaToBankaMoveClinet`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct BankaToBankaMoveClinetParams {
-        /// Client name: `DropBankaSlot`, type `i32`.
+        /// the bank slot moved from (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `DropBankaSlot`, type `i32`.
         pub drop_banka_slot: Option<i32>,
-        /// Client name: `slot`, type `i32`.
+        /// the bank slot moved to (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `slot`, type `i32`.
         pub slot: Option<i32>,
-        /// Client name: `DropSlotInfo`, type `struct:InventorySlotInfo`.
+        /// the item of the slot moved from, after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `DropSlotInfo`, type `struct:InventorySlotInfo`.
         pub drop_slot_info: Option<crate::generated::structs::InventorySlotInfo>,
-        /// Client name: `SlotInfo`, type `struct:InventorySlotInfo`.
+        /// the item of the slot moved to, after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `SlotInfo`, type `struct:InventorySlotInfo`.
         pub slot_info: Option<crate::generated::structs::InventorySlotInfo>,
     }
     impl BankaToBankaMoveClinetParams {
@@ -28160,11 +28812,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ChatWhoResponse` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ChatWhoResponse, flags 0xD000040, net NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): the request that triggers this player-count answer is unknown (no capture, no RE); the Phase 2 chat service has no who command; player lists go with the social phase. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ChatWhoResponse` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ChatWhoResponse, flags 0xD000040, net NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): the request that triggers this player-count answer is unknown (no capture, no RE); the Phase 2 chat service has no who command; player lists go with the social phase. Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ChatWhoResponse`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ChatWhoResponseParams {
-        /// Client name: `NumberOfPlayers`, type `i32`.
+        /// how many players are online: the whole /who answer Client name: `NumberOfPlayers`, type `i32`. Unit: players. Range: 0..=i32::MAX. Status: guessed.
         pub number_of_players: Option<i32>,
     }
     impl ChatWhoResponseParams {
@@ -29421,17 +30073,17 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ClientBankaToInventory` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ClientBankaToInventory, flags 0x1020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ClientBankaToInventory` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ClientBankaToInventory, flags 0x1020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (1): sent beside SendClinetBankaIslem for every carried-out move between the bank and the inventory, with the same two slots (guessed); the client writes the bag slot and the bank slot (docs/phase-9/re-matrix86-modularplayer-31-45.md #33). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ClientBankaToInventory`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientBankaToInventoryParams {
-        /// Client name: `BankItem`, type `struct:InventorySlotInfo`.
+        /// the item of the bank slot after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `BankItem`, type `struct:InventorySlotInfo`.
         pub bank_item: Option<crate::generated::structs::InventorySlotInfo>,
-        /// Client name: `BankSlotIndex`, type `i32`.
+        /// the bank slot (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `BankSlotIndex`, type `i32`.
         pub bank_slot_index: Option<i32>,
-        /// Client name: `InventoryItem`, type `struct:InventorySlotInfo`.
+        /// the item of the bag slot after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `InventoryItem`, type `struct:InventorySlotInfo`.
         pub inventory_item: Option<crate::generated::structs::InventorySlotInfo>,
-        /// Client name: `InventorySlotIndex`, type `i32`.
+        /// the bag slot (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `InventorySlotIndex`, type `i32`.
         pub inventory_slot_index: Option<i32>,
     }
     impl ClientBankaToInventoryParams {
@@ -29787,7 +30439,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ClientExternalBonusInfo` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ClientExternalBonusInfo, flags 0xD000040, net NetClient; rpc-value-matrix.json: Stat bonuses granted by external titles (king title, achievement title). Owning phase 4 (K112 implementation matrix, Phase 1 Task 39b fix round 1): K115: Phase 1 sends it with empty or placeholder content, which is a stub owned by its system's phase (title and external bonuses, empty). Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the external title bonuses (king title and achievement title, ExternalTitleBonuses) go with the titles of phase 7 (G-P4-27, G-P7-10; K207 (2) keeps the king title there); the join keeps sending the empty stub.; recorded on 2026-12-22 (official, build 2026-12-17): 1 time, 3450 bits, first at 20:11:33 (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ClientExternalBonusInfo` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ClientExternalBonusInfo, flags 0xD000040, net NetClient; rpc-value-matrix.json: Stat bonuses granted by external titles (king title, achievement title). Owning phase 4 (K112 implementation matrix, Phase 1 Task 39b fix round 1): K115: Phase 1 sends it with empty or placeholder content, which is a stub owned by its system's phase (title and external bonuses, empty). Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the external title bonuses (king title and achievement title, ExternalTitleBonuses) go with the titles of phase 7 (G-P4-27, G-P7-10; K207 (2) keeps the king title there); the join keeps sending the empty stub.; recorded on 2026-12-22 (official, build 2026-12-17): 1 time, 3450 bits, first at 20:11:33 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ClientExternalBonusInfo`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientExternalBonusInfoParams {
@@ -30022,7 +30674,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ClientGetTargetPlayer` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ClientGetTargetPlayer, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ClientGetTargetPlayer` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ClientGetTargetPlayer, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ClientGetTargetPlayer`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientGetTargetPlayerParams {
@@ -30485,6 +31137,140 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
+    /// Parameters of `ModularPlayerCharacter_C.ClientPartyListTarget` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ClientPartyListTarget, flags 0xD000040, net NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). The relay of ServerPartyListTarget to the trade partner (docs/phase-4/re-blueprint-server-bodies.md); not sent while the request it relays cannot be decoded (its Level, see ServerPartyListTarget). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.ClientPartyListTarget`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct ClientPartyListTargetParams {
+        /// the portrait texture of the row, an asset object Client name: `Texture`, type `object`. Status: guessed.
+        pub texture: Option<crate::ue::ObjectRef>,
+        /// the level shown in the row, as a text Client name: `Level`, type `ftext_source`. Status: guessed.
+        pub level: Option<crate::ue::SourceText>,
+        /// the name shown in the row Client name: `PlayerName`, type `fstring`. Status: guessed.
+        pub player_name: Option<crate::FString>,
+    }
+    impl ClientPartyListTargetParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClientPartyListTarget";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                texture: if crate::bits::read_present(r, "ClientPartyListTarget.Texture")? {
+                    Some(<crate::ue::ObjectRef as crate::bits::BitCodec>::read(
+                        r,
+                        "ClientPartyListTarget.Texture",
+                    )?)
+                } else {
+                    None
+                },
+                level: if crate::bits::read_present(r, "ClientPartyListTarget.Level")? {
+                    Some(<crate::ue::SourceText as crate::bits::BitCodec>::read(
+                        r,
+                        "ClientPartyListTarget.Level",
+                    )?)
+                } else {
+                    None
+                },
+                player_name: if crate::bits::read_present(r, "ClientPartyListTarget.PlayerName")? {
+                    Some(<crate::FString as crate::bits::BitCodec>::read(
+                        r,
+                        "ClientPartyListTarget.PlayerName",
+                    )?)
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.texture.is_some());
+            if let Some(x) = &self.texture {
+                crate::bits::BitCodec::write(x, w, "ClientPartyListTarget.Texture")?;
+            }
+            w.write_bit(self.level.is_some());
+            if let Some(x) = &self.level {
+                crate::bits::BitCodec::write(x, w, "ClientPartyListTarget.Level")?;
+            }
+            w.write_bit(self.player_name.is_some());
+            if let Some(x) = &self.player_name {
+                crate::bits::BitCodec::write(x, w, "ClientPartyListTarget.PlayerName")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientPartyListTargetParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "ClientPartyListTarget",
+            index: Some(200),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(false),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            if let Some(x) = &self.texture {
+                ctx.object_written(x, "ClientPartyListTarget.Texture")?;
+            }
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.texture {
+                    Some(x) if x.net_guid == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "ClientPartyListTarget.Texture")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.level {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "ClientPartyListTarget.Level")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.player_name {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "ClientPartyListTarget.PlayerName")?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            if let Some(x) = &value.texture {
+                ctx.object_read(x, "ClientPartyListTarget.Texture")?;
+            }
+            Ok(value)
+        }
+    }
     /// Parameters of `ModularPlayerCharacter_C.ClientPazarCreationNotAllowed` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.ClientPazarCreationNotAllowed, flags 0xD0000C0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ClientPazarCreationNotAllowed`
     #[derive(Debug, Clone, Default, PartialEq)]
@@ -30545,7 +31331,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ClientRandomMacroCaptcha` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.ClientRandomMacroCaptcha, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ClientRandomMacroCaptcha` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.ClientRandomMacroCaptcha, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (1): the server's own check of the keys after a stretch of play goes through this pawn twin, a GM's captcha of kind 5 keeps the controller's OnClientRandomMacroCaptcha (the split is guessed); the client opens MacroProtection with captchaType 5 (docs/phase-9/re-matrix86-modularplayer-31-45.md #36). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ClientRandomMacroCaptcha`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientRandomMacroCaptchaParams {}
@@ -31137,7 +31923,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ClientSpyMod`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSpyModParams {
-        /// Client name: `GMID`, type `i32`.
+        /// the id of the GM who started the macro check of the player, to whom the result goes back (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `GMID`, type `i32`.
         pub gmid: Option<i32>,
     }
     impl ClientSpyModParams {
@@ -32622,6 +33408,129 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
+    /// Parameters of `ModularPlayerCharacter_C.Client_GiveResultEventCompeteMatchReward` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_GiveResultEventCompeteMatchReward, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). P9-556: the server sends it at the end of an event room, after the result is paid, to every member inside, naming the winners of the room's pool (PN 11.0.0: 0 to 3 random players), each with the line it won; that the list is the pool's winners and who receives it are guessed (crates/ro-game/src/event/gifts.rs). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.Client_GiveResultEventCompeteMatchReward`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct ClientGiveResultEventCompeteMatchRewardParams {
+        /// the rewards of the match, one entry per winner: the winner's name and the items given Client name: `rewardList`, type `array:struct:EventCompleteMatchReward`. Status: guessed.
+        pub reward_list: Option<Vec<crate::generated::structs::EventCompleteMatchReward>>,
+    }
+    impl ClientGiveResultEventCompeteMatchRewardParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "Client_GiveResultEventCompeteMatchReward";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                reward_list: if crate::bits::read_present(
+                    r,
+                    "Client_GiveResultEventCompeteMatchReward.rewardList",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            17,
+                            "Client_GiveResultEventCompeteMatchReward.rewardList",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::EventCompleteMatchReward as crate::bits::BitCodec>::read(
+                                        r,
+                                        "Client_GiveResultEventCompeteMatchReward.rewardList",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.reward_list.is_some());
+            if let Some(x) = &self.reward_list {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "Client_GiveResultEventCompeteMatchReward.rewardList",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "Client_GiveResultEventCompeteMatchReward.rewardList",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientGiveResultEventCompeteMatchRewardParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "Client_GiveResultEventCompeteMatchReward",
+            index: Some(91),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.reward_list {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "Client_GiveResultEventCompeteMatchReward.rewardList",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "Client_GiveResultEventCompeteMatchReward.rewardList",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `ModularPlayerCharacter_C.Client_JewelryUpgradeResult` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_JewelryUpgradeResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 4 (Phase 4 Task 11b): the answer of Server_JewelryUpgradeRequest; its native handler 0x14577E5D0 (pawn vtable +0xAE8) and AccessoryUprageUI_C (ubergraph 0x1682) read it. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Client_JewelryUpgradeResult`
     #[derive(Debug, Clone, Default, PartialEq)]
@@ -33807,11 +34716,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.Client_SetAreaMaxHPBonusResult` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_SetAreaMaxHPBonusResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: an area's flat maximum-HP bonus, requested by the client and answered with the same value (read live, R3-10); which areas use it is not known, the RPC counts of the 15 sessions hold none (Dorion, Lunaskar Kingdom and Death Valley) and the plan lists it only as if kept; Task 29 found no new evidence; a capture in a served zone that shows it moves it to the phase then in progress (final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.Client_SetAreaMaxHPBonusResult` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_SetAreaMaxHPBonusResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: an area's flat maximum-HP bonus, requested by the client and answered with the same value (read live, R3-10); which areas use it is not known, the RPC counts of the 15 sessions hold none (Dorion, Lunaskar Kingdom and Death Valley) and the plan lists it only as if kept; Task 29 found no new evidence; a capture in a served zone that shows it moves it to the phase then in progress (final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Client_SetAreaMaxHPBonusResult`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSetAreaMaxHpBonusResultParams {
-        /// Client name: `BonusValue`, type `i32`.
+        /// the flat maximum HP bonus of the area, the value the client asked for, echoed (K363, R3-10, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `BonusValue`, type `i32`.
         pub bonus_value: Option<i32>,
     }
     impl ClientSetAreaMaxHpBonusResultParams {
@@ -34200,19 +35109,19 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.Client_UpdateAcceptedListTarget` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.Client_UpdateAcceptedListTarget, flags 0xD0000C0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.Client_UpdateAcceptedListTarget` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.Client_UpdateAcceptedListTarget, flags 0xD0000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). K403 (1), R15 (docs/phase-9/re-m1-r8-r12-r15.md): the official Server_ClanMemberRemoved body sends ('', 101, 0, RemovedPlayerId, true) to the caller's trade target when it has one; the client's ClanPVP_C list drops the row. Sent so to the partner of a trade window; the add path of the trade-target flow is not built. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Client_UpdateAcceptedListTarget`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientUpdateAcceptedListTargetParams {
-        /// Client name: `PlayerName`, type `fstring`.
+        /// the name of the player's row in the clan PvP list (ClanPVP_C); empty in a removal (R15) Client name: `PlayerName`, type `fstring`.
         pub player_name: Option<crate::FString>,
         /// class of the player Client name: `PlayerJob`, type `enum:EPlayerClass`. Status: guessed.
         pub player_job: Option<crate::generated::enums::EPlayerClass>,
-        /// Client name: `PlayerLvl`, type `u8`. Status: guessed.
+        /// the player's level Client name: `PlayerLvl`, type `u8`. Unit: level. Status: guessed.
         pub player_lvl: Option<u8>,
-        /// Client name: `PlayerID`, type `i32`.
+        /// the player added to or removed from the accepted list Client name: `PlayerID`, type `i32`. Unit: id. Status: guessed.
         pub player_id: Option<i32>,
-        /// Client name: `IsRemoved?`, type `bool`.
+        /// whether the player leaves the accepted list (true) or joins it (false) Client name: `IsRemoved?`, type `bool`. Status: guessed.
         pub is_removed: bool,
     }
     impl ClientUpdateAcceptedListTargetParams {
@@ -34639,7 +35548,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.Client_UpdateSkillCooldownReduceOrAdd` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_UpdateSkillCooldownReduceOrAdd, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and its parameters' use is open (R3-06, G-P3-87). Take-back: a capture of a call, or the peer's read of its sender that gives the parameters a use, moves it to the phase then in progress. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.Client_UpdateSkillCooldownReduceOrAdd` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_UpdateSkillCooldownReduceOrAdd, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and its parameters' use is open (R3-06, G-P3-87). Take-back: a capture of a call, or the peer's read of its sender that gives the parameters a use, moves it to the phase then in progress. Owning phase 8 (K403: never_sent; an empty client stub, peer RE 1e26f8aab). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Client_UpdateSkillCooldownReduceOrAdd`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientUpdateSkillCooldownReduceOrAddParams {
@@ -35261,7 +36170,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ClinetDeatNotice` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.ClinetDeatNotice, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 2, 2026-12-14, gap row G-P3-97): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none; where its trigger was exercised, the 14 PvP death notices of D6A (Death Valley), the server sent every one through its native twin ClinetNativeDeatNotice, and the death by a monster of 2026-12-12 sent neither. What this reliable Blueprint twin serves is not observed: EDeathNoticeType has three kinds never seen (DeathNotice, DeathNoticeRival, DeathNoticeNone). Taken back by the task whose capture shows it sent (another notice kind, e.g. a rival kill). Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ClinetDeatNotice` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.ClinetDeatNotice, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 2, 2026-12-14, gap row G-P3-97): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none; where its trigger was exercised, the 14 PvP death notices of D6A (Death Valley), the server sent every one through its native twin ClinetNativeDeatNotice, and the death by a monster of 2026-12-12 sent neither. What this reliable Blueprint twin serves is not observed: EDeathNoticeType has three kinds never seen (DeathNotice, DeathNoticeRival, DeathNoticeNone). Taken back by the task whose capture shows it sent (another notice kind, e.g. a rival kill). Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ClinetDeatNotice`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetDeatNoticeParams {
@@ -35597,13 +36506,13 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ClinetMonsterLocation` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ClinetMonsterLocation, flags 0xD0000C0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: no Phase 3 task lists it and the request it answers is not known (it carries an id and a location; the quest slot teleport Server_TeleportQuestSlot carries a monster id and is a Phase 5 row); 0 calls in the RPC counts of the 15 sessions; the phase whose RE finds its request takes it (controller ruling 2026-12-12). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ClinetMonsterLocation` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ClinetMonsterLocation, flags 0xD0000C0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: no Phase 3 task lists it and the request it answers is not known (it carries an id and a location; the quest slot teleport Server_TeleportQuestSlot carries a monster id and is a Phase 5 row); 0 calls in the RPC counts of the 15 sessions; the phase whose RE finds its request takes it (controller ruling 2026-12-12). Owning phase 8 (K403: never_sent; a client-local call of the quest tracker, no server trigger). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ClinetMonsterLocation`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetMonsterLocationParams {
-        /// Client name: `ID`, type `i32`.
+        /// the monster whose location is given Client name: `ID`, type `i32`. Unit: id. Status: guessed.
         pub id: Option<i32>,
-        /// Client name: `MonsterLocation`, type `vector`.
+        /// the monster's world location Client name: `MonsterLocation`, type `vector`. Unit: uu. Status: guessed.
         pub monster_location: Option<crate::ue::Vector>,
     }
     impl ClinetMonsterLocationParams {
@@ -38604,7 +39513,7 @@ pub mod modular_player_character_c {
     pub struct ExchangeAgreeTradeClinetSendParams {
         /// the pawn of the other player Client name: `TargetTrader`, type `object`. Value source: the partner's pawn. Status: verified.
         pub target_trader: Option<crate::ue::ObjectRef>,
-        /// the kind of trade; Phase 4 serves Normal (0) only Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Value source: Normal. Status: verified.
+        /// the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Value source: the kind of the trade. Status: verified.
         pub trade_type: Option<crate::generated::enums::ETradeType>,
         /// the free inventory slots of the other player Client name: `TargetEmptyInventorySlot`, type `i32`. Unit: slots. Range: 0..=32. Value source: the partner's free inventory slots. Status: verified.
         pub target_empty_inventory_slot: Option<i32>,
@@ -39000,7 +39909,7 @@ pub mod modular_player_character_c {
     pub struct ExchangeDecideClinetSendParams {
         /// whose confirmation it is: 1 the player's own, any other value the partner's Client name: `Type`, type `u8`. Unit: code. Range: udp.trade.side.own or udp.trade.side.partner. Status: guessed.
         pub type_value: Option<u8>,
-        /// the kind of trade; Phase 4 serves Normal (0) only Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Value source: Normal. Status: verified.
+        /// the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Value source: the kind of the trade. Status: verified.
         pub trade_type: Option<crate::generated::enums::ETradeType>,
     }
     impl ExchangeDecideClinetSendParams {
@@ -39616,6 +40525,118 @@ pub mod modular_player_character_c {
             let mut scratch = ::ro_bitstream::BitWriter::new();
             {
                 let _w = &mut scratch;
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.GlobalMessageClinet` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.GlobalMessageClinet, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): global message with a TextProperty parameter (no codec); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); R-14 or a capture that shows it carrying GM notices moves it to the phase then in progress (Phase 2 closed, K136; final review, K171 (5)). Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). K403 (4): every GM notice also goes to each player of the instance as this record, the text as a source text with our key and a warm yellow (guessed); the client prints it in its chat window in that colour (docs/phase-9/re-matrix86-modularplayer-31-45.md #43). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.GlobalMessageClinet`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct GlobalMessageClinetParams {
+        /// the text of the global message Client name: `MessageLog`, type `ftext_source`. Status: guessed.
+        pub message_log: Option<crate::ue::SourceText>,
+        /// the colour the message is shown in Client name: `Color`, type `struct:LinearColor`. Status: guessed.
+        pub color: Option<crate::generated::structs::LinearColor>,
+    }
+    impl GlobalMessageClinetParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "GlobalMessageClinet";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                message_log: if crate::bits::read_present(r, "GlobalMessageClinet.MessageLog")? {
+                    Some(<crate::ue::SourceText as crate::bits::BitCodec>::read(
+                        r,
+                        "GlobalMessageClinet.MessageLog",
+                    )?)
+                } else {
+                    None
+                },
+                color: if crate::bits::read_present(r, "GlobalMessageClinet.Color")? {
+                    Some(
+                        <crate::generated::structs::LinearColor as crate::bits::BitCodec>::read(
+                            r,
+                            "GlobalMessageClinet.Color",
+                        )?,
+                    )
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.message_log.is_some());
+            if let Some(x) = &self.message_log {
+                crate::bits::BitCodec::write(x, w, "GlobalMessageClinet.MessageLog")?;
+            }
+            w.write_bit(self.color.is_some());
+            if let Some(x) = &self.color {
+                crate::bits::BitCodec::write(x, w, "GlobalMessageClinet.Color")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for GlobalMessageClinetParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "GlobalMessageClinet",
+            index: Some(216),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            if self.color.is_none() {
+                return Err(crate::EncodeError::Unset {
+                    field: "GlobalMessageClinet.Color",
+                });
+            }
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.message_log {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "GlobalMessageClinet.MessageLog")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                {
+                    let x = self.color.as_ref().ok_or(crate::EncodeError::Unset {
+                        field: "GlobalMessageClinet.Color",
+                    })?;
+                    w.write_bit(true);
+                    crate::bits::BitCodec::write(x, w, "GlobalMessageClinet.Color")?;
+                }
             }
             out.append(&scratch);
             Ok(())
@@ -40258,6 +41279,90 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
+    /// Parameters of `ModularPlayerCharacter_C.LootError` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.LootError, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its only parameter `Failed` is an `FText` whose sent form is not resolved (G-X-01, G-P3-35), it was never captured, and `ELootErrorCodes` belongs to a Blueprint function that never travels (G-P3-38, G-P3-120); a refused loot request is logged with its code and answered with nothing. Take-back: a capture of a refused loot, or the `FText` net form resolved (G-X-01), moves it to the phase then in progress. Owning phase 8 (K384: never_sent; no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it). K404 (2) (2026-12-28, P9-504; replaces K384 (3) for this record): a refused pick-up (LootItem, the Magical Looter) is told with it, in our own short text as a source text (history Base, as ClientWasKicked, K393), guessed (crates/ro-game/src/loot/pickup.rs LootRefusal::text). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.LootError`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct LootErrorParams {
+        /// the refusal text of a loot attempt (an FText) Client name: `Failed`, type `ftext_source`. Value source: server: the refusal's short text (LootRefusal::text, guessed). Status: guessed.
+        pub failed: Option<crate::ue::SourceText>,
+    }
+    impl LootErrorParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "LootError";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                failed: if crate::bits::read_present(r, "LootError.Failed")? {
+                    Some(<crate::ue::SourceText as crate::bits::BitCodec>::read(
+                        r,
+                        "LootError.Failed",
+                    )?)
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.failed.is_some());
+            if let Some(x) = &self.failed {
+                crate::bits::BitCodec::write(x, w, "LootError.Failed")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for LootErrorParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "LootError",
+            index: Some(220),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.failed {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "LootError.Failed")?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `ModularPlayerCharacter_C.LootItem` (c2s). Source: class-net-field-tables.json: MMOPlayerCharacter_C.LootItem, flags 0xC2000C0, net NetReliable|NetServer Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence (controller ruling 2026-12-12): never sent in the two sessions where an item was received (0 calls in the RPC counts of the 15 sessions); ServerLootItemGet, whose OpenBox parameter names the opened DropBox_C, does its job (read live, R3-04; Task 17 adds it); Task 30 takes it back to phase 3 if session B (#b9) shows the client sending it. Owning phase 3 (K121 U-1, Phase 3 Task 17, docs/phase-3/row-triage.md): taken back for Task 30 with the evidence: the client sends it, 21 calls in the official session 2026-12-12 (18 in one zone session, official-session-mining.md 12; ro-pcap walk-zone), each answered by DropItemSucces with the same slot. It is the loot request on the wire: ServerLootItemGet, which R3-04 read live, has no FUNC_Net flag (dump flags 0xC820000: a Blueprint function), so it never travels.; recorded on 2026-12-22 (official, build 2026-12-17): 8 times, 1..33 bits, first at 20:29:01 (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.LootItem`
     #[derive(Debug, Clone, Default, PartialEq)]
@@ -40424,7 +41529,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.LootNotificationMultiCast` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.LootNotificationMultiCast, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 6 (K121 U-1, Phase 3 Task 30, docs/phase-3/row-triage.md): moved to phase 6 (G-P3-121, controller ruling 2026-12-14; its rationale corrected by fix round 1 of the task review, m-1): ro-pcap walk-zone finds 0 calls of it in the official session 2026-12-12, although boxes not of a party were looted near the observer; it carries the looter's name and goes to every observer (NetMulticast), while the party has its own notice, PartyLootNotification (NetClient, phase 6), so its audience is unknown; any captured LootNotificationMultiCast takes it back. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.LootNotificationMultiCast` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.LootNotificationMultiCast, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 6 (K121 U-1, Phase 3 Task 30, docs/phase-3/row-triage.md): moved to phase 6 (G-P3-121, controller ruling 2026-12-14; its rationale corrected by fix round 1 of the task review, m-1): ro-pcap walk-zone finds 0 calls of it in the official session 2026-12-12, although boxes not of a party were looted near the observer; it carries the looter's name and goes to every observer (NetMulticast), while the party has its own notice, PartyLootNotification (NetClient, phase 6), so its audience is unknown; any captured LootNotificationMultiCast takes it back. Owning phase 6 (K401 (4): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K401 (4) (2026-12-28): never sent; the matrix-86 RE (913ddb918) reads its client handler, but its trigger is only inferred. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.LootNotificationMultiCast`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct LootNotificationMultiCastParams {
@@ -40554,7 +41659,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.MoveInventoryStackClinet` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.MoveInventoryStackClinet, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): never sent by the official server: Task 17's walk-zone RPC counts of the official session 2026-12-12, whose zone streams hold the five c2s 0x30 moves (frames 206492..207059), show 0 calls of it; each move was answered by s2c 0x30/0x01 inventory_move_stack_result, whose client handler (0x14563D760) calls the native twin OnClientMoveInventoryStack. Only moves into empty slots were observed; a captured swap or merge that carries this RPC moves it to the phase then in progress (G-P3-44, controller ruling 2026-12-13; final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.MoveInventoryStackClinet` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.MoveInventoryStackClinet, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): never sent by the official server: Task 17's walk-zone RPC counts of the official session 2026-12-12, whose zone streams hold the five c2s 0x30 moves (frames 206492..207059), show 0 calls of it; each move was answered by s2c 0x30/0x01 inventory_move_stack_result, whose client handler (0x14563D760) calls the native twin OnClientMoveInventoryStack. Only moves into empty slots were observed; a captured swap or merge that carries this RPC moves it to the phase then in progress (G-P3-44, controller ruling 2026-12-13; final review, K171 (5)). Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.MoveInventoryStackClinet`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MoveInventoryStackClinetParams {
@@ -40730,7 +41835,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.MoveItemFailed` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.MoveItemFailed, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): moved by Phase 4 Task 23: no Blueprint and no native code of the build calls it and its handler only logs "Item couldn't move"; the client never moves an item before the answer, so there is nothing to revert (docs/phase-4/re-combat.md RE-24). Not sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.MoveItemFailed` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.MoveItemFailed, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): moved by Phase 4 Task 23: no Blueprint and no native code of the build calls it and its handler only logs "Item couldn't move"; the client never moves an item before the answer, so there is nothing to revert (docs/phase-4/re-combat.md RE-24). Not sent. Owning phase 8 (K384: never_sent; no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.MoveItemFailed`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MoveItemFailedParams {}
@@ -40790,7 +41895,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.MultiCastAHPazar` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastAHPazar, flags 0xC0040C0, net NetReliable|NetMulticast (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.MultiCastAHPazar` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastAHPazar, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 6 (K384: never_sent; no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.MultiCastAHPazar`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MultiCastAhPazarParams {
@@ -41332,11 +42437,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.MultiCastWeponDisable` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastWeponDisable, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: the weapon-disabled visual multicast (one bool, read live, R3-02); what makes the official server send it is not known, the RPC counts of the 15 sessions hold none (12 equipment changes included) and the plan lists it only as if kept; Task 22 takes it back to phase 3 if session B (#b4, #b7) shows it at an equipment or durability change. Owning phase 8 (K121 U-1, Phase 3 Task 22, docs/phase-3/row-triage.md): kept moved pending evidence: the official session 2026-12-12 (session B) holds none in the RPC counts of its six zone sessions, its unequips and equips of frames 207258-207363 included. A capture that shows it with the state that disables the weapons (m_bWeaponsDisabled, a recalc term) moves it to the phase then in progress (final review, K171 (5)). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.MultiCastWeponDisable` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastWeponDisable, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: the weapon-disabled visual multicast (one bool, read live, R3-02); what makes the official server send it is not known, the RPC counts of the 15 sessions hold none (12 equipment changes included) and the plan lists it only as if kept; Task 22 takes it back to phase 3 if session B (#b4, #b7) shows it at an equipment or durability change. Owning phase 8 (K121 U-1, Phase 3 Task 22, docs/phase-3/row-triage.md): kept moved pending evidence: the official session 2026-12-12 (session B) holds none in the RPC counts of its six zone sessions, its unequips and equips of frames 207258-207363 included. A capture that shows it with the state that disables the weapons (m_bWeaponsDisabled, a recalc term) moves it to the phase then in progress (final review, K171 (5)). Owning phase 8 (K401 (4): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K401 (4) (2026-12-28): never sent; the matrix-86 RE (913ddb918) reads its client handler, but its trigger is only inferred. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.MultiCastWeponDisable`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MultiCastWeponDisableParams {
-        /// Client name: `IsDisable`, type `bool`.
+        /// whether the pawn's weapons are disabled: true disables them, false gives them back (the multicast carries the resulting flag, no cause) Client name: `IsDisable`, type `bool`. Unit: flag. Value source: server: the weapons-disabled state of the pawn (m_bWeaponsDisabled); this server has no such state yet.
         pub is_disable: bool,
     }
     impl MultiCastWeponDisableParams {
@@ -41505,7 +42610,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.Multi_PlayMontage` (s2c). Source: class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.Multi_PlayMontage` (s2c). Source: class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 8 (K401 (4): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K401 (4) (2026-12-28): never sent; the matrix-86 RE (913ddb918) reads its client handler, but its trigger is only inferred. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Multi_PlayMontage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MultiPlayMontageParams {
@@ -41595,11 +42700,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.Multi_PlaySound` (s2c). Source: class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.Multi_PlaySound` (s2c). Source: class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K401 (4): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K401 (4) (2026-12-28): never sent; the matrix-86 RE (913ddb918) reads its client handler, but its trigger is only inferred. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Multi_PlaySound`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MultiPlaySoundParams {
-        /// Client name: `Sound`, type `object`.
+        /// the sound the observers play (K363, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `Sound`, type `object`.
         pub sound: Option<crate::ue::ObjectRef>,
     }
     impl MultiPlaySoundParams {
@@ -42041,7 +43146,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.NationChangeTest` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.NationChangeTest, flags 0xC004040, net NetMulticast (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.NationChangeTest` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.NationChangeTest, flags 0xC004040, net NetMulticast Owning phase 8 (K398 (2): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (2) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.NationChangeTest`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct NationChangeTestParams {
@@ -42126,7 +43231,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.NotifyAuctionHouseUser` (c2s). Source: class-net-field-tables.json: ModularPlayerCharacter_C.NotifyAuctionHouseUser, flags 0xC2000C0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.NotifyAuctionHouseUser` (c2s). Source: class-net-field-tables.json: ModularPlayerCharacter_C.NotifyAuctionHouseUser, flags 0xC2000C0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.NotifyAuctionHouseUser`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct NotifyAuctionHouseUserParams {}
@@ -42403,17 +43508,17 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.PartyLootNotification` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.PartyLootNotification, flags 0xD0000C0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.PartyLootNotification` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.PartyLootNotification, flags 0xD0000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533)). Matrix-86 #50 (docs/phase-9/re-matrix86-parentclass-wire-items.md): the handler removes the box row of slot from the loot popup (NpcInvDropItemDelete) and writes the party loot line (GameLogsLogLootPartyItem); sent to the other members of a shared party box when one takes an item (crates/ro-game/src/instance/loot/announce.rs tell_party_loot). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.PartyLootNotification`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct PartyLootNotificationParams {
-        /// Client name: `ItemId`, type `i32`.
+        /// the item looted in the party Client name: `ItemId`, type `i32`. Unit: item_id. Status: guessed.
         pub item_id: Option<i32>,
-        /// Client name: `Count`, type `i32`.
+        /// how many pieces were looted Client name: `Count`, type `i32`. Unit: count. Status: guessed.
         pub count: Option<i32>,
-        /// Client name: `Name`, type `fstring`.
+        /// the party member who got the item Client name: `Name`, type `fstring`. Status: guessed.
         pub name: Option<crate::FString>,
-        /// Client name: `slot`, type `i32`.
+        /// the slot of the taken entry in the loot box (the client removes that row from its loot popup) Client name: `slot`, type `i32`. Range: 0 to the box's entries minus one. Value source: server: the LootItem slot of the pick-up.
         pub slot: Option<i32>,
     }
     impl PartyLootNotificationParams {
@@ -43604,7 +44709,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.RaceTest` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.RaceTest, flags 0xC004040, net NetMulticast (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.RaceTest` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.RaceTest, flags 0xC004040, net NetMulticast Owning phase 8 (K398 (2): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (2) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.RaceTest`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct RaceTestParams {
@@ -43782,11 +44887,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ReadyActivateClinetSend` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ReadyActivateClinetSend, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ReadyActivateClinetSend` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ReadyActivateClinetSend, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade. Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K398 (4) (2026-12-28): sent to both sides of an event window once both confirmed (OK). The pawn passes the constant 5 to the window's TradeDecideUI: both OK buttons hide and both Ready boxes show, which the window keeps hidden until then (docs/phase-9/re-c7-event-trade-windows.md RE-C7-2, RE-C7-3); that it waits for both OKs is guessed (TradeStatus OKEY 4 before PVPREADY 5). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ReadyActivateClinetSend`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ReadyActivateClinetSendParams {
-        /// Client name: `TradeType`, type `enum:ETradeType`.
+        /// the kind of the event window whose ready step opens Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
         pub trade_type: Option<crate::generated::enums::ETradeType>,
     }
     impl ReadyActivateClinetSendParams {
@@ -43885,13 +44990,13 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ReadyDecideClinetSend` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ReadyDecideClinetSend, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ReadyDecideClinetSend` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ReadyDecideClinetSend, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade. Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K398 (4) (2026-12-28): each side of an event window hears its own OK (1) and Ready (3) and the partner's (2, 4); the pawn routes it by TradeType to the PvP, clan or party window (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ReadyDecideClinetSend`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ReadyDecideClinetSendParams {
-        /// Client name: `Type`, type `u8`. Status: observed.
+        /// the state the event window shows: 1 own OK, 2 partner's OK, 3 own Ready, 4 partner's Ready (5, the ready phase, comes as ReadyActivateClinetSend) Client name: `Type`, type `u8`. Unit: code. Range: udp.trade.ready.own_ok, udp.trade.ready.partner_ok, udp.trade.ready.own_ready or udp.trade.ready.partner_ready. Status: observed.
         pub type_value: Option<u8>,
-        /// Client name: `TradeType`, type `enum:ETradeType`.
+        /// the kind of the event window whose ready state is told Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
         pub trade_type: Option<crate::generated::enums::ETradeType>,
     }
     impl ReadyDecideClinetSendParams {
@@ -44011,7 +45116,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ReceiveLoot` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ReceiveLoot, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence (controller ruling 2026-12-12): the Blueprint twin of ClientReceiveLoot, which carried both captured item pick-ups and does its job (R3-04; offline section 2); 0 calls of its own in the RPC counts of the 15 sessions; session B (the official session 2026-12-12) holds no call of it; a capture that shows the official server sending it moves it to the phase then in progress (final review, K171 (5)). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ReceiveLoot` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ReceiveLoot, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence (controller ruling 2026-12-12): the Blueprint twin of ClientReceiveLoot, which carried both captured item pick-ups and does its job (R3-04; offline section 2); 0 calls of its own in the RPC counts of the 15 sessions; session B (the official session 2026-12-12) holds no call of it; a capture that shows the official server sending it moves it to the phase then in progress (final review, K171 (5)). Owning phase 8 (K384: never_sent; no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ReceiveLoot`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ReceiveLootParams {
@@ -44803,13 +45908,13 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetCollectionRacePlusAcceptResult` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetCollectionRacePlusAcceptResult` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetCollectionRacePlusAcceptResult`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendClinetCollectionRacePlusAcceptResultParams {
-        /// Client name: `ScenarioId`, type `i32`.
+        /// the Collection Race Plus scenario the answer is about; 0 = no race runs Client name: `ScenarioId`, type `i32`. Range: >= 0. Value source: server: the running race's scenario (CollectionRacePlusScenario.ID); 0 without a race. Status: guessed.
         pub scenario_id: Option<i32>,
-        /// Client name: `ResultCode`, type `enum:ECollectionRacePlusResultCode`.
+        /// the result of the request: 0 = success, 1 to 14 who may take part and in which state, 15 to 20 what is missing Client name: `ResultCode`, type `enum:ECollectionRacePlusResultCode`. Unit: enum. Range: an ECollectionRacePlusResultCode value. Value source: server: the checks of the request (NotRunning while no race runs).
         pub result_code: Option<crate::generated::enums::ECollectionRacePlusResultCode>,
     }
     impl SendClinetCollectionRacePlusAcceptResultParams {
@@ -44929,6 +46034,403 @@ pub mod modular_player_character_c {
                             Some(8),
                             "SendClinetCollectionRacePlusAcceptResult.ResultCode",
                         )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetCollectionRacePlusCompleteResult` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusCompleteResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.SendClinetCollectionRacePlusCompleteResult`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct SendClinetCollectionRacePlusCompleteResultParams {
+        /// the Collection Race Plus scenario the answer is about; 0 = no race runs Client name: `ScenarioId`, type `i32`. Range: >= 0. Value source: server: the running race's scenario (CollectionRacePlusScenario.ID); 0 without a race. Status: guessed.
+        pub scenario_id: Option<i32>,
+        /// the result of the request: 0 = success, 1 to 14 who may take part and in which state, 15 to 20 what is missing Client name: `ResultCode`, type `enum:ECollectionRacePlusResultCode`. Unit: enum. Range: an ECollectionRacePlusResultCode value. Value source: server: the checks of the request (NotRunning while no race runs).
+        pub result_code: Option<crate::generated::enums::ECollectionRacePlusResultCode>,
+        /// the items the completion paid; empty when it was refused Client name: `rewards`, type `array:struct:CollectionRacePlusRewardItem`. Value source: server: the reward rules of the scenario, as drawn.
+        pub rewards: Option<Vec<crate::generated::structs::CollectionRacePlusRewardItem>>,
+    }
+    impl SendClinetCollectionRacePlusCompleteResultParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "SendClinetCollectionRacePlusCompleteResult";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                scenario_id: if crate::bits::read_present(
+                    r,
+                    "SendClinetCollectionRacePlusCompleteResult.ScenarioId",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "SendClinetCollectionRacePlusCompleteResult.ScenarioId",
+                    )?)
+                } else {
+                    None
+                },
+                result_code: if crate::bits::read_present(
+                    r,
+                    "SendClinetCollectionRacePlusCompleteResult.ResultCode",
+                )? {
+                    Some({
+                        let raw = crate::bits::read_int::<u64>(
+                            r,
+                            Some(8),
+                            "SendClinetCollectionRacePlusCompleteResult.ResultCode",
+                        )?;
+                        crate::generated::enums::ECollectionRacePlusResultCode::try_from(raw)
+                            .map_err(|value| crate::DecodeError::InvalidEnum {
+                                field: "SendClinetCollectionRacePlusCompleteResult.ResultCode",
+                                value: i128::from(value),
+                            })?
+                    })
+                } else {
+                    None
+                },
+                rewards: if crate::bits::read_present(
+                    r,
+                    "SendClinetCollectionRacePlusCompleteResult.rewards",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            192,
+                            "SendClinetCollectionRacePlusCompleteResult.rewards",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::CollectionRacePlusRewardItem as crate::bits::BitCodec>::read(
+                                        r,
+                                        "SendClinetCollectionRacePlusCompleteResult.rewards",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.scenario_id.is_some());
+            if let Some(x) = &self.scenario_id {
+                crate::bits::write_int(
+                    w,
+                    *x,
+                    None,
+                    "SendClinetCollectionRacePlusCompleteResult.ScenarioId",
+                )?;
+            }
+            w.write_bit(self.result_code.is_some());
+            if let Some(x) = &self.result_code {
+                crate::bits::write_int(
+                    w,
+                    u64::from(*x),
+                    Some(8),
+                    "SendClinetCollectionRacePlusCompleteResult.ResultCode",
+                )?;
+            }
+            w.write_bit(self.rewards.is_some());
+            if let Some(x) = &self.rewards {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "SendClinetCollectionRacePlusCompleteResult.rewards",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "SendClinetCollectionRacePlusCompleteResult.rewards",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for SendClinetCollectionRacePlusCompleteResultParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "SendClinetCollectionRacePlusCompleteResult",
+            index: Some(134),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.scenario_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "SendClinetCollectionRacePlusCompleteResult.ScenarioId",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.result_code {
+                    Some(x) if u64::from(*x) == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            u64::from(*x),
+                            Some(8),
+                            "SendClinetCollectionRacePlusCompleteResult.ResultCode",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.rewards {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "SendClinetCollectionRacePlusCompleteResult.rewards",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "SendClinetCollectionRacePlusCompleteResult.rewards",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetCollectionRacePlusPartyCountChange` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusPartyCountChange, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.SendClinetCollectionRacePlusPartyCountChange`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct SendClinetCollectionRacePlusPartyCountChangeParams {
+        /// the scenario of the running race Client name: `ScenarioId`, type `i32`. Value source: server: the race.
+        pub scenario_id: Option<i32>,
+        /// the size of the player's party now; 1 = alone Client name: `PartySize`, type `i32`. Unit: players. Range: 1..=8. Value source: server: the party of the player.
+        pub party_size: Option<i32>,
+        /// the kill targets with the needed and counted kills of the party size now Client name: `KillProgress`, type `array:struct:CollectionRacePlusKillProgress`. Value source: server: the player of the race.
+        pub kill_progress: Option<Vec<crate::generated::structs::CollectionRacePlusKillProgress>>,
+    }
+    impl SendClinetCollectionRacePlusPartyCountChangeParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "SendClinetCollectionRacePlusPartyCountChange";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                scenario_id: if crate::bits::read_present(
+                    r,
+                    "SendClinetCollectionRacePlusPartyCountChange.ScenarioId",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "SendClinetCollectionRacePlusPartyCountChange.ScenarioId",
+                    )?)
+                } else {
+                    None
+                },
+                party_size: if crate::bits::read_present(
+                    r,
+                    "SendClinetCollectionRacePlusPartyCountChange.PartySize",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "SendClinetCollectionRacePlusPartyCountChange.PartySize",
+                    )?)
+                } else {
+                    None
+                },
+                kill_progress: if crate::bits::read_present(
+                    r,
+                    "SendClinetCollectionRacePlusPartyCountChange.KillProgress",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            97,
+                            "SendClinetCollectionRacePlusPartyCountChange.KillProgress",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::CollectionRacePlusKillProgress as crate::bits::BitCodec>::read(
+                                        r,
+                                        "SendClinetCollectionRacePlusPartyCountChange.KillProgress",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.scenario_id.is_some());
+            if let Some(x) = &self.scenario_id {
+                crate::bits::write_int(
+                    w,
+                    *x,
+                    None,
+                    "SendClinetCollectionRacePlusPartyCountChange.ScenarioId",
+                )?;
+            }
+            w.write_bit(self.party_size.is_some());
+            if let Some(x) = &self.party_size {
+                crate::bits::write_int(
+                    w,
+                    *x,
+                    None,
+                    "SendClinetCollectionRacePlusPartyCountChange.PartySize",
+                )?;
+            }
+            w.write_bit(self.kill_progress.is_some());
+            if let Some(x) = &self.kill_progress {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "SendClinetCollectionRacePlusPartyCountChange.KillProgress",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "SendClinetCollectionRacePlusPartyCountChange.KillProgress",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for SendClinetCollectionRacePlusPartyCountChangeParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "SendClinetCollectionRacePlusPartyCountChange",
+            index: Some(135),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.scenario_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "SendClinetCollectionRacePlusPartyCountChange.ScenarioId",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.party_size {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "SendClinetCollectionRacePlusPartyCountChange.PartySize",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.kill_progress {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "SendClinetCollectionRacePlusPartyCountChange.KillProgress",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "SendClinetCollectionRacePlusPartyCountChange.KillProgress",
+                            )?;
+                        }
                     }
                     None => w.write_bit(false),
                 }
@@ -45097,11 +46599,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusAll` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusAll` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusAll`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendClinetUpdateCollectionRacePlusAllParams {
-        /// Client name: `UpdateStatus`, type `struct:CollectionRacePlusClientStatus`.
+        /// the race and the player's state in it, for the window Client name: `UpdateStatus`, type `struct:CollectionRacePlusClientStatus`. Value source: server: the race and its player.
         pub update_status: Option<crate::generated::structs::CollectionRacePlusClientStatus>,
     }
     impl SendClinetUpdateCollectionRacePlusAllParams {
@@ -45201,13 +46703,13 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusFish` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusFish` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusFish`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendClinetUpdateCollectionRacePlusFishParams {
-        /// Client name: `ScenarioId`, type `i32`.
+        /// the scenario of the running race Client name: `ScenarioId`, type `i32`. Value source: server: the race.
         pub scenario_id: Option<i32>,
-        /// Client name: `UpdateCounter`, type `struct:CollectionRacePlusFishCounter`.
+        /// the fish counter that changed Client name: `UpdateCounter`, type `struct:CollectionRacePlusFishCounter`. Value source: server: the player of the race.
         pub update_counter: Option<crate::generated::structs::CollectionRacePlusFishCounter>,
     }
     impl SendClinetUpdateCollectionRacePlusFishParams {
@@ -45341,13 +46843,13 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusGather` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusGather` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusGather`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendClinetUpdateCollectionRacePlusGatherParams {
-        /// Client name: `ScenarioId`, type `i32`.
+        /// the scenario of the running race Client name: `ScenarioId`, type `i32`. Value source: server: the race.
         pub scenario_id: Option<i32>,
-        /// Client name: `UpdateCounter`, type `struct:CollectionRacePlusGatherCounter`.
+        /// the gather counter that changed Client name: `UpdateCounter`, type `struct:CollectionRacePlusGatherCounter`. Value source: server: the player of the race.
         pub update_counter: Option<crate::generated::structs::CollectionRacePlusGatherCounter>,
     }
     impl SendClinetUpdateCollectionRacePlusGatherParams {
@@ -45481,13 +46983,13 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusTask` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusTask` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusTask`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendClinetUpdateCollectionRacePlusTaskParams {
-        /// Client name: `ScenarioId`, type `i32`.
+        /// the scenario of the running race Client name: `ScenarioId`, type `i32`. Value source: server: the race.
         pub scenario_id: Option<i32>,
-        /// Client name: `UpdateCounter`, type `struct:CollectionRacePlusKillCounter`.
+        /// the kill counter that changed Client name: `UpdateCounter`, type `struct:CollectionRacePlusKillCounter`. Value source: server: the player of the race.
         pub update_counter: Option<crate::generated::structs::CollectionRacePlusKillCounter>,
     }
     impl SendClinetUpdateCollectionRacePlusTaskParams {
@@ -45752,7 +47254,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendMyInfo` (s2c). Source: class-net-field-tables.json: MMOCharacter_C.SendMyInfo, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendMyInfo` (s2c). Source: class-net-field-tables.json: MMOCharacter_C.SendMyInfo, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its stats (a spent point, a preset, a reset; crates/ro-game/src/instance/points.rs tell_points); the moment and the decimal text of exp and MaxExp are guessed; matrix-86 #54 reads the handler (a flat writer of the stat fields, SetExpValue, SetMaxExpValue). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendMyInfo`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendMyInfoParams {
@@ -46336,7 +47838,7 @@ pub mod modular_player_character_c {
     pub struct SendServerTradeTargetParams {
         /// the pawn of the player asked Client name: `TradeTargetPlayer`, type `object`. Value source: the pawn of a player of the instance. Status: verified.
         pub trade_target_player: Option<crate::ue::ObjectRef>,
-        /// the kind of trade; Phase 4 serves Normal (0) only Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
+        /// the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
         pub trade_type: Option<crate::generated::enums::ETradeType>,
     }
     impl SendServerTradeTargetParams {
@@ -46468,7 +47970,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendSkillPoint` (s2c). Source: class-net-field-tables.json: MMOCharacter_C.SendSkillPoint, flags 0xD4000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendSkillPoint` (s2c). Source: class-net-field-tables.json: MMOCharacter_C.SendSkillPoint, flags 0xD4000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its skill points (a spent point, a preset, a reset; tell_points); the moment and the order of the columns are guessed; matrix-86 #55 reads the handler (PlayerClass from Class, then SetSkillPoint(index, value) per element). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendSkillPoint`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendSkillPointParams {
@@ -51056,7 +52558,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ServerTradeAgree`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerTradeAgreeParams {
-        /// the kind of trade; Phase 4 serves Normal (0) only Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
+        /// the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
         pub trade_type: Option<crate::generated::enums::ETradeType>,
     }
     impl ServerTradeAgreeParams {
@@ -51271,7 +52773,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ServerTradeDecide`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerTradeDecideParams {
-        /// the kind of trade; Phase 4 serves Normal (0) only Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
+        /// the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
         pub trade_type: Option<crate::generated::enums::ETradeType>,
         /// the number of players of a party or dungeon trade; not read for a normal trade Client name: `PlayersCount`, type `i32`. Unit: count. Status: verified.
         pub players_count: Option<i32>,
@@ -51644,11 +53146,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.ServerTradeReady` (c2s). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ServerTradeReady, flags 0xC2000C0, net NetReliable|NetServer Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.ServerTradeReady` (c2s). Source: class-net-field-tables.json: MMOPlayerCharacter_C.ServerTradeReady, flags 0xC2000C0, net NetReliable|NetServer Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade. Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K398 (4) (2026-12-28): served; the Ready button of the PvP, clan and party windows (shown only after ReadyActivateClinetSend) counts once both sides confirmed and is answered with ReadyDecideClinetSend 3 and 4; anything else is ignored; the fight after both Ready is native and open (RE-C7-5; docs/phase-9/re-c7-event-trade-windows.md; ro_game::trade::event). The clan dungeon window sends kind 2 without a decide: without an open clan window it is ignored. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ServerTradeReady`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerTradeReadyParams {
-        /// the kind of trade; Phase 4 serves Normal (0) only Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
+        /// the kind of the event window whose Ready button was pressed: PvP (1), Clan (2) and Party (3) are served, other kinds are ignored Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Status: verified.
         pub trade_type: Option<crate::generated::enums::ETradeType>,
     }
     impl ServerTradeReadyParams {
@@ -52604,11 +54106,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.Server_ClanMemberRemoved` (c2s). Source: class-net-field-tables.json: MMOPlayerCharacter_C.Server_ClanMemberRemoved, flags 0xC2000C0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.Server_ClanMemberRemoved` (c2s). Source: class-net-field-tables.json: MMOPlayerCharacter_C.Server_ClanMemberRemoved, flags 0xC2000C0, net NetReliable|NetServer Owning phase 6 (R20, docs/phase-9/re-r20-clanmemberremoved-vs-clankick.md: only ClanPVP_C sends it, from a roster row's checkbox; it drops the player from the clan PvP window's roster and expels nobody from the clan, the clan socket's kick and quit-clan do that; the server tells the trade partner, R15). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Server_ClanMemberRemoved`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerClanMemberRemovedParams {
-        /// character id of the member that is removed Client name: `RemovedPlayerId`, type `i32`.
+        /// the PlayerId of the clan PvP roster row whose checkbox was clicked: the player leaves the clan PvP window's roster, not the clan (R20) Client name: `RemovedPlayerId`, type `i32`.
         pub removed_player_id: Option<i32>,
     }
     impl ServerClanMemberRemovedParams {
@@ -54375,11 +55877,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SetFiveClanCrystalClass` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SetFiveClanCrystalClass, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SetFiveClanCrystalClass` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SetFiveClanCrystalClass, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SetFiveClanCrystalClass`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SetFiveClanCrystalClassParams {
-        /// Client name: `CrystalClass`, type `object`.
+        /// the class of the Five Clan crystal the player's team fights for: a TSubclassOf<MMO_Native_Player> (ClassProperty), on the wire an object reference to the UClass, not an actor: ATeam_Kristal_C, the game mode's default CrystalClass and the class of the five crystals placed in L_ClanBoss_5v5 (level export v10) Client name: `CrystalClass`, type `object`. Value source: server: the class of the arena's crystals, at the fight's set-up once the player's clan has a base (guessed: the official trigger, BeginPlay or the match start, is not read).
         pub crystal_class: Option<crate::ue::ObjectRef>,
     }
     impl SetFiveClanCrystalClassParams {
@@ -55459,7 +56961,7 @@ pub mod modular_player_character_c {
     pub struct TradeKabulPencereParams {
         /// the pawn of the player who asks Client name: `TradeAtanPlayer`, type `object`. Value source: the asking player's pawn. Status: verified.
         pub trade_atan_player: Option<crate::ue::ObjectRef>,
-        /// the kind of trade; Phase 4 serves Normal (0) only Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Value source: the request's TradeType. Status: verified.
+        /// the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served Client name: `TradeType`, type `enum:ETradeType`. Unit: code. Range: ETradeType. Value source: the request's TradeType. Status: verified.
         pub trade_type: Option<crate::generated::enums::ETradeType>,
     }
     impl TradeKabulPencereParams {
@@ -57693,7 +59195,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.playerAt` (c2s). Source: class-net-field-tables.json: ModularPlayerCharacter_C.playerAt, flags 0xC2000C0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.playerAt` (c2s). Source: class-net-field-tables.json: ModularPlayerCharacter_C.playerAt, flags 0xC2000C0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). P9-561 (RE-BATCH-2026-12-27b B13, sweep 2026-12-28): BlueprintEvent and NetServer, no Blueprint caller, and no `playerAt` string (UTF-16 or ASCII) in the binary of 2026-12-23; refused by K398 (1). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.playerAt`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct PlayerAtParams {}
@@ -57753,13 +59255,13 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.sendPlayerDeathMatchInitPacket` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.sendPlayerDeathMatchInitPacket, flags 0x24CC0, net NetReliable|NetMulticast (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `ModularPlayerCharacter_C.sendPlayerDeathMatchInitPacket` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.sendPlayerDeathMatchInitPacket, flags 0x24CC0, net NetReliable|NetMulticast Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.sendPlayerDeathMatchInitPacket`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendPlayerDeathMatchInitPacketParams {
-        /// the job of the prepared character (DeathMatchCharacterData.JobID, content.deathmatch_character_data.job_id) Client name: `JobID`, type `i32`. Status: guessed.
+        /// the job of the prepared character the player plays now (DeathMatchCharacterData.JobID, content.deathmatch_character_data.job_id) Client name: `JobID`, type `i32`. Value source: server: the choice of sendDeathMatchReset, as accepted. Status: guessed.
         pub job_id: Option<i32>,
-        /// Client name: `gender`, type `i32`.
+        /// the sex of the prepared character the player plays: 0 = male, 1 = female Client name: `gender`, type `i32`. Range: 0..=1. Value source: server: the choice of sendDeathMatchReset, as accepted. Status: guessed.
         pub gender: Option<i32>,
     }
     impl SendPlayerDeathMatchInitPacketParams {
@@ -62050,13 +63552,13 @@ pub mod npc_c {
     /// catalog: rpc `NPC_C.ClientBankaToInventory`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientBankaToInventoryParams {
-        /// Client name: `BankItem`, type `struct:InventorySlotInfo`.
+        /// the item of the bank slot after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `BankItem`, type `struct:InventorySlotInfo`.
         pub bank_item: Option<crate::generated::structs::InventorySlotInfo>,
-        /// Client name: `BankSlotIndex`, type `i32`.
+        /// the bank slot (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `BankSlotIndex`, type `i32`.
         pub bank_slot_index: Option<i32>,
-        /// Client name: `InventoryItem`, type `struct:InventorySlotInfo`.
+        /// the item of the bag slot after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `InventoryItem`, type `struct:InventorySlotInfo`.
         pub inventory_item: Option<crate::generated::structs::InventorySlotInfo>,
-        /// Client name: `InventorySlotIndex`, type `i32`.
+        /// the bag slot (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `InventorySlotIndex`, type `i32`.
         pub inventory_slot_index: Option<i32>,
     }
     impl ClientBankaToInventoryParams {
@@ -63076,7 +64578,7 @@ pub mod npc_c {
     /// catalog: rpc `NPC_C.ClientSpyMod`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSpyModParams {
-        /// Client name: `GMID`, type `i32`.
+        /// the id of the GM who started the macro check of the player, to whom the result goes back (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md) Client name: `GMID`, type `i32`.
         pub gmid: Option<i32>,
     }
     impl ClientSpyModParams {
@@ -63818,6 +65320,129 @@ pub mod npc_c {
             Ok(value)
         }
     }
+    /// Parameters of `NPC_C.Client_GiveResultEventCompeteMatchReward` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_GiveResultEventCompeteMatchReward, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `NPC_C.Client_GiveResultEventCompeteMatchReward`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct ClientGiveResultEventCompeteMatchRewardParams {
+        /// the rewards of the match, one entry per winner: the winner's name and the items given Client name: `rewardList`, type `array:struct:EventCompleteMatchReward`. Status: guessed.
+        pub reward_list: Option<Vec<crate::generated::structs::EventCompleteMatchReward>>,
+    }
+    impl ClientGiveResultEventCompeteMatchRewardParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "NPC_C";
+        /// The function name.
+        pub const NAME: &'static str = "Client_GiveResultEventCompeteMatchReward";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                reward_list: if crate::bits::read_present(
+                    r,
+                    "Client_GiveResultEventCompeteMatchReward.rewardList",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            17,
+                            "Client_GiveResultEventCompeteMatchReward.rewardList",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::EventCompleteMatchReward as crate::bits::BitCodec>::read(
+                                        r,
+                                        "Client_GiveResultEventCompeteMatchReward.rewardList",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.reward_list.is_some());
+            if let Some(x) = &self.reward_list {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "Client_GiveResultEventCompeteMatchReward.rewardList",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "Client_GiveResultEventCompeteMatchReward.rewardList",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientGiveResultEventCompeteMatchRewardParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "NPC_C",
+            name: "Client_GiveResultEventCompeteMatchReward",
+            index: Some(91),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.reward_list {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "Client_GiveResultEventCompeteMatchReward.rewardList",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "Client_GiveResultEventCompeteMatchReward.rewardList",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `NPC_C.Client_JewelryUpgradeResult` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_JewelryUpgradeResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): never sent for an NPC: an owner-only client RPC inherited from the shared pawn base (MMO_Native_Player); an NPC has no owning connection, so the server cannot send it on an NPC channel (the player's copy is the ModularPlayerCharacter_C row; rule 3 of docs/phase-3/row-triage.md). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `NPC_C.Client_JewelryUpgradeResult`
     #[derive(Debug, Clone, Default, PartialEq)]
@@ -64424,7 +66049,7 @@ pub mod npc_c {
     /// catalog: rpc `NPC_C.Client_SetAreaMaxHPBonusResult`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSetAreaMaxHpBonusResultParams {
-        /// Client name: `BonusValue`, type `i32`.
+        /// the flat maximum HP bonus of the area, the value the client asked for, echoed (K363, R3-10, docs/phase-9/re-k363e-mgate-closeout.md) Client name: `BonusValue`, type `i32`.
         pub bonus_value: Option<i32>,
     }
     impl ClientSetAreaMaxHpBonusResultParams {
@@ -67392,7 +69017,7 @@ pub mod npc_c {
             Ok(value)
         }
     }
-    /// Parameters of `NPC_C.MultiCastAlanEmiter` (s2c). Source: class-net-field-tables.json: BP_NPC_Base_C.MultiCastAlanEmiter, flags 0xC404040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `NPC_C.MultiCastAlanEmiter` (s2c). Source: class-net-field-tables.json: BP_NPC_Base_C.MultiCastAlanEmiter, flags 0xC404040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `NPC_C.MultiCastAlanEmiter`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MultiCastAlanEmiterParams {
@@ -67536,7 +69161,7 @@ pub mod npc_c {
             Ok(value)
         }
     }
-    /// Parameters of `NPC_C.MultiCastAlanNiagra` (s2c). Source: class-net-field-tables.json: BP_NPC_Base_C.MultiCastAlanNiagra, flags 0xC404040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `NPC_C.MultiCastAlanNiagra` (s2c). Source: class-net-field-tables.json: BP_NPC_Base_C.MultiCastAlanNiagra, flags 0xC404040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `NPC_C.MultiCastAlanNiagra`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MultiCastAlanNiagraParams {
@@ -67680,7 +69305,7 @@ pub mod npc_c {
             Ok(value)
         }
     }
-    /// Parameters of `NPC_C.Multi_PlayMontage` (s2c). Source: class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05); a monster's swing is announced by s2c 0x26 `ai_play_montage` (G-P3-70). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `NPC_C.Multi_PlayMontage` (s2c). Source: class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05); a monster's swing is announced by s2c 0x26 `ai_play_montage` (G-P3-70). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `NPC_C.Multi_PlayMontage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MultiPlayMontageParams {
@@ -67770,7 +69395,7 @@ pub mod npc_c {
             Ok(value)
         }
     }
-    /// Parameters of `NPC_C.Multi_PlaySound` (s2c). Source: class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 3 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast of an NPC: NPC and monster behaviour is Phase 3; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `NPC_C.Multi_PlaySound` (s2c). Source: class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 3 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast of an NPC: NPC and monster behaviour is Phase 3; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: 0 calls on the 681 captured monster channel opens and 666 property updates of three captures (the official session 2026-12-12, S3, D6B): `DeathNotify` is the only RPC a monster channel carried (`official-session-mining.md` section 14), so which multicasts the official server sends is not in the evidence (R3-05). Take-back: a capture of a call on a monster channel moves it to the phase then in progress. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `NPC_C.Multi_PlaySound`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MultiPlaySoundParams {
@@ -67860,13 +69485,13 @@ pub mod npc_c {
             Ok(value)
         }
     }
-    /// Parameters of `NPC_C.MulticastAgreeReSpawmEmit` (s2c). Source: class-net-field-tables.json: BP_NPC_Base_C.MulticastAgreeReSpawmEmit, flags 0xC004040, net NetMulticast Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): its name ties it to the agree modes (npc_agree_mode), the scripted boss turns, which are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); an own multicast of BP_NPC_Base_C, not decoded yet (offline section 9 T4-G3); the task that implements the scripted turns takes it. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `NPC_C.MulticastAgreeReSpawmEmit` (s2c). Source: class-net-field-tables.json: BP_NPC_Base_C.MulticastAgreeReSpawmEmit, flags 0xC004040, net NetMulticast Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): its name ties it to the agree modes (npc_agree_mode), the scripted boss turns, which are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); an own multicast of BP_NPC_Base_C, not decoded yet (offline section 9 T4-G3); the task that implements the scripted turns takes it. Owning phase 7 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `NPC_C.MulticastAgreeReSpawmEmit`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MulticastAgreeReSpawmEmitParams {
-        /// Client name: `Tringer Notityf Fx`, type `object`.
+        /// the effect the clients play for a respawn agreement: a Cascade particle system (`ParticleSystem*`) (the name is the client's misspelling of Trigger Notify Fx; RE g1 2026-12-27, docs/phase-9/re-g1-events-rooms-rpcs.md) Client name: `Tringer Notityf Fx`, type `object`.
         pub tringer_notityf_fx: Option<crate::ue::ObjectRef>,
-        /// Client name: `ArenaLocation`, type `vector`.
+        /// the world position where the clients play the effect (RE g1 2026-12-27) Client name: `ArenaLocation`, type `vector`. Unit: cm (world units).
         pub arena_location: Option<crate::ue::Vector>,
     }
     impl MulticastAgreeReSpawmEmitParams {
@@ -67989,13 +69614,13 @@ pub mod npc_c {
             Ok(value)
         }
     }
-    /// Parameters of `NPC_C.MulticastAgreeReSpawmNiagara` (s2c). Source: class-net-field-tables.json: BP_NPC_Base_C.MulticastAgreeReSpawmNiagara, flags 0xC004040, net NetMulticast Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): its name ties it to the agree modes (npc_agree_mode), the scripted boss turns, which are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); an own multicast of BP_NPC_Base_C, not decoded yet (offline section 9 T4-G3); the task that implements the scripted turns takes it. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `NPC_C.MulticastAgreeReSpawmNiagara` (s2c). Source: class-net-field-tables.json: BP_NPC_Base_C.MulticastAgreeReSpawmNiagara, flags 0xC004040, net NetMulticast Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): its name ties it to the agree modes (npc_agree_mode), the scripted boss turns, which are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); an own multicast of BP_NPC_Base_C, not decoded yet (offline section 9 T4-G3); the task that implements the scripted turns takes it. Owning phase 7 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `NPC_C.MulticastAgreeReSpawmNiagara`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MulticastAgreeReSpawmNiagaraParams {
-        /// Client name: `Tringer Notityf Fx`, type `object`.
+        /// the effect the clients play for a respawn agreement: a Niagara system (`NiagaraSystem*`) (the name is the client's misspelling of Trigger Notify Fx; RE g1 2026-12-27, docs/phase-9/re-g1-events-rooms-rpcs.md) Client name: `Tringer Notityf Fx`, type `object`.
         pub tringer_notityf_fx: Option<crate::ue::ObjectRef>,
-        /// Client name: `ArenaLocation`, type `vector`.
+        /// the world position where the clients play the effect (RE g1 2026-12-27) Client name: `ArenaLocation`, type `vector`. Unit: cm (world units).
         pub arena_location: Option<crate::ue::Vector>,
     }
     impl MulticastAgreeReSpawmNiagaraParams {
@@ -68126,15 +69751,15 @@ pub mod npc_c {
             Ok(value)
         }
     }
-    /// Parameters of `NPC_C.MulticatCommandModeStop` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.MulticatCommandModeStop, flags 0x24C40, net NetMulticast (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `NPC_C.MulticatCommandModeStop` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.MulticatCommandModeStop, flags 0x24C40, net NetMulticast Owning phase 7 (K207: never_sent, the NPC copy of a player multicast; matrix audit M2, 2026-12-28). The duel's result (docs/phase-7/re-duel.md: the controller's RecvDualWin plays P_Win over the winner and P_Lose over the loser); a duel is between two players only, so the server sends it on the winner's pawn (ModularPlayerCharacter_C, Phase 7 Task 19) and never on an NPC's channel (matrix audit M2, 2026-12-28). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `NPC_C.MulticatCommandModeStop`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct MulticatCommandModeStopParams {
-        /// Client name: `WinnerPlayer`, type `object`.
+        /// the pawn of the winner Client name: `WinnerPlayer`, type `object`.
         pub winner_player: Option<crate::ue::ObjectRef>,
-        /// Client name: `LostPlayer`, type `object`.
+        /// the pawn of the loser Client name: `LostPlayer`, type `object`.
         pub lost_player: Option<crate::ue::ObjectRef>,
-        /// Client name: `WinnerMode`, type `enum:DualWinnerMode`.
+        /// how the duel was decided Client name: `WinnerMode`, type `enum:DualWinnerMode`.
         pub winner_mode: Option<crate::generated::enums::DualWinnerMode>,
     }
     impl MulticatCommandModeStopParams {
@@ -74999,7 +76624,7 @@ pub mod npc_c {
     /// catalog: rpc `NPC_C.SetFiveClanCrystalClass`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SetFiveClanCrystalClassParams {
-        /// Client name: `CrystalClass`, type `object`.
+        /// the class of the Five Clan crystal the player's team fights for: a TSubclassOf<MMO_Native_Player> (ClassProperty), on the wire an object reference to the UClass, not an actor: ATeam_Kristal_C, the game mode's default CrystalClass and the class of the five crystals placed in L_ClanBoss_5v5 (level export v10) Client name: `CrystalClass`, type `object`. Value source: server: the class of the arena's crystals, at the fight's set-up once the player's clan has a base (guessed: the official trigger, BeginPlay or the match start, is not read).
         pub crystal_class: Option<crate::ue::ObjectRef>,
     }
     impl SetFiveClanCrystalClassParams {
@@ -76234,13 +77859,13 @@ pub mod npc_c {
             Ok(value)
         }
     }
-    /// Parameters of `NPC_C.sendPlayerDeathMatchInitPacket` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.sendPlayerDeathMatchInitPacket, flags 0x24CC0, net NetReliable|NetMulticast (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `NPC_C.sendPlayerDeathMatchInitPacket` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.sendPlayerDeathMatchInitPacket, flags 0x24CC0, net NetReliable|NetMulticast Owning phase 7 (K207: never_sent, the NPC copy of a pawn call; controller ruling of 2026-12-27). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `NPC_C.sendPlayerDeathMatchInitPacket`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct SendPlayerDeathMatchInitPacketParams {
         /// the job of the prepared character (DeathMatchCharacterData.JobID, content.deathmatch_character_data.job_id) Client name: `JobID`, type `i32`. Status: guessed.
         pub job_id: Option<i32>,
-        /// Client name: `gender`, type `i32`.
+        /// the sex of the prepared character the player plays: 0 = male, 1 = female Client name: `gender`, type `i32`. Range: 0..=1. Value source: server: the choice of sendDeathMatchReset, as accepted. Status: guessed.
         pub gender: Option<i32>,
     }
     impl SendPlayerDeathMatchInitPacketParams {
@@ -77772,15 +79397,15 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_ClanNameChangeResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_ClanNameChangeResult, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_ClanNameChangeResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_ClanNameChangeResult, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). RE 978889eb7 and 110952233 (docs/phase-9/re-matrix86-g-socialsystemcomponent.md, matrix-86 row 65): the answer to the requester of a clan rename paid with the rename item, after the server processed it; OnClanNameChangeResult switches iResultCode over 0 to 4. The server sends the success (0) after the payment's commit; matrix-86 #65 (docs/phase-9/re-matrix86-g-ssc-leftovers.md Q4) reads the four refusal texts (BP-inline, not locres), and a refused rename with the item is told with 1 to 4 (crates/ro-game/src/social/clan/wire.rs rename_error_code; the binding of the codes to the texts is read from the jump order, guessed). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_ClanNameChangeResult`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientClanNameChangeResultParams {
-        /// Client name: `iResultCode`, type `i32`.
+        /// the result of the rename: 0 done (no line); 1 the name's length is out of 4 to 25; 2 the clan does not exist; 3 the name is taken; 4 another error, shown with its code Client name: `iResultCode`, type `i32`. Range: 0 to 4. Value source: server: 0 after the commit of the rename's payment; a refusal by its reason (BadName 1, NoClan or NoSuchClan 2, NameTaken 3, else 4). Status: guessed.
         pub i_result_code: Option<i32>,
-        /// Client name: `NewClanName`, type `fstring`.
+        /// the clan's new name Client name: `NewClanName`, type `fstring`. Value source: request: the name the rename asked for.
         pub new_clan_name: Option<crate::FString>,
-        /// Client name: `UsedCouponSlot`, type `i32`.
+        /// the inventory slot of the rename item the change used up Client name: `UsedCouponSlot`, type `i32`. Range: an inventory slot index, from 0. Value source: server: the slot the payment took the item from.
         pub used_coupon_slot: Option<i32>,
     }
     impl ClientClanNameChangeResultParams {
@@ -79092,7 +80717,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_CreateMessage` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_CreateMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_CreateMessage` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_CreateMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_CreateMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientCreateMessageParams {
@@ -81149,11 +82774,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_GetServerList` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_GetServerList, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): server list for the in-game travel window, which K121 U-6 puts in Phase 6 with the clan service; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_GetServerList` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_GetServerList, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): server list for the in-game travel window, which K121 U-6 puts in Phase 6 with the clan service; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_GetServerList`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientGetServerListParams {
-        /// the servers the player can go to Client name: `serverList`, type `array:struct:ServerListInfo`. Status: guessed.
+        /// the servers the player can go to Client name: `serverList`, type `array:struct:ServerListInfo`. Value source: server: none; a server that shares no PvP zones with others lists nothing (ro_game::social::companions::server_list). Status: guessed.
         pub server_list: Option<Vec<crate::generated::structs::ServerListInfo>>,
     }
     impl ClientGetServerListParams {
@@ -81633,6 +83258,125 @@ pub mod social_system_component_c {
                 w.write_bit(self.all_drop_disabled);
                 w.write_bit(self.item_drop_disabled);
                 w.write_bit(self.gold_drop_disabled);
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `SocialSystemComponent_C.Client_GetSpinboardGroups` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_GetSpinboardGroups, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). The answer to Server_GetSpinboardGroups: every offered wheel (ro-game daily/spin_board/groups.rs); GroupDetails per docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `SocialSystemComponent_C.Client_GetSpinboardGroups`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct ClientGetSpinboardGroupsParams {
+        /// the offered wheels of the spin board, by number: number, name, currency and price of one spin Client name: `GroupDetails`, type `array:struct:SpinBoardSpinGroupInfo`.
+        pub group_details: Option<Vec<crate::generated::structs::SpinBoardSpinGroupInfo>>,
+    }
+    impl ClientGetSpinboardGroupsParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "SocialSystemComponent_C";
+        /// The function name.
+        pub const NAME: &'static str = "Client_GetSpinboardGroups";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                group_details: if crate::bits::read_present(
+                    r,
+                    "Client_GetSpinboardGroups.GroupDetails",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            68,
+                            "Client_GetSpinboardGroups.GroupDetails",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::SpinBoardSpinGroupInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "Client_GetSpinboardGroups.GroupDetails",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.group_details.is_some());
+            if let Some(x) = &self.group_details {
+                crate::bits::write_array_len(w, x.len(), "Client_GetSpinboardGroups.GroupDetails")?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "Client_GetSpinboardGroups.GroupDetails",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientGetSpinboardGroupsParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "SocialSystemComponent_C",
+            name: "Client_GetSpinboardGroups",
+            index: Some(34),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.group_details {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "Client_GetSpinboardGroups.GroupDetails",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "Client_GetSpinboardGroups.GroupDetails",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
             }
             out.append(&scratch);
             Ok(())
@@ -82151,11 +83895,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_LuckyDrawInterplayResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_LuckyDrawInterplayResult, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_LuckyDrawInterplayResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_LuckyDrawInterplayResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). RE 978889eb7 and 110952233 (docs/phase-9/re-matrix86-g-socialsystemcomponent.md, matrix-86 row 66): the acknowledgement of a participate action (a ticket of the lucky draw) to the participant; Client_LuckyDrawResult is the outcome. OnLuckyDrawInterplayResult branches over 0, 1, 2, 3, 10, 14, 15 and 16 (ro-game instance/event/lucky.rs). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_LuckyDrawInterplayResult`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientLuckyDrawInterplayResultParams {
-        /// Client name: `InterplayResult`, type `enum:LuckyDrawResultType`.
+        /// what became of the player's participation (a ticket): Success, or why it was refused (names of LuckyDrawResultType) Client name: `InterplayResult`, type `enum:LuckyDrawResultType`. Value source: server: the answer to the ticket request, for the codes the handler branches on. Status: guessed.
         pub interplay_result: Option<crate::generated::enums::LuckyDrawResultType>,
     }
     impl ClientLuckyDrawInterplayResultParams {
@@ -82360,11 +84104,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_LuckyDrawRollingResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_LuckyDrawRollingResult, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_LuckyDrawRollingResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_LuckyDrawRollingResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K403 (1) (2026-12-28): sent to every ticket holder of a drawn round (crates/ro-game/src/world/event/service/lucky.rs tell_rolled); matrix-86 #67: the client stores the struct and reads none of it, so Status is Success and both lists are empty (guessed; the winners stay on the server, Phase 7 Task 30a). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_LuckyDrawRollingResult`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientLuckyDrawRollingResultParams {
-        /// Client name: `rollingResult`, type `struct:LuckyDrawRollResult`.
+        /// the outcome of the draw: a status, the winners and the rewards Client name: `rollingResult`, type `struct:LuckyDrawRollResult`. Value source: server: Status LuckyDrawResultType::Success, both lists empty (guessed).
         pub rolling_result: Option<crate::generated::structs::LuckyDrawRollResult>,
     }
     impl ClientLuckyDrawRollingResultParams {
@@ -82664,7 +84408,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_ObjectEventLogMessage` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); why a player does not gather, or that it began or ended (docs/phase-5/re-gathering.md); its other senders belong to phase 7 (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_ObjectEventLogMessage` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); why a player does not gather, or that it began or ended (docs/phase-5/re-gathering.md); its other senders belong to phase 7 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Implemented in Phase 9 (K383, group G11): the gathering sends it at every begin, end and refusal (`instance/gathering.rs`), the dungeon objects at theirs (`instance/dungeon.rs`); the lucky-draw and bingo refusals go with their own rows. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_ObjectEventLogMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientObjectEventLogMessageParams {
@@ -83317,11 +85061,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_PossesRiverMessage` (s2c). Source: object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Client_PossesRiverMessage, flags 0x5020CC0, net NetReliable|NetClient; new in 17.0.1 (river fishing, beside the non-net OnPossesRiverMessage); not in 17.0.0; never recorded (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_PossesRiverMessage` (s2c). Source: object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Client_PossesRiverMessage, flags 0x5020CC0, net NetReliable|NetClient; new in 17.0.1 (river fishing, beside the non-net OnPossesRiverMessage); not in 17.0.0; never recorded Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_PossesRiverMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientPossesRiverMessageParams {
-        /// Client name: `MessageRiver`, type `ftext_source`. Status: guessed.
+        /// the river fishing message the player reads Client name: `MessageRiver`, type `ftext_source`. Status: guessed.
         pub message_river: Option<crate::ue::SourceText>,
     }
     impl ClientPossesRiverMessageParams {
@@ -83627,7 +85371,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_ReceiveLocalMessage` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_ReceiveLocalMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_ReceiveLocalMessage` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_ReceiveLocalMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_ReceiveLocalMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientReceiveLocalMessageParams {
@@ -83753,7 +85497,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_ReceiveNetworkMessage` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_ReceiveNetworkMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_ReceiveNetworkMessage` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_ReceiveNetworkMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_ReceiveNetworkMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientReceiveNetworkMessageParams {
@@ -83853,7 +85597,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_ReceivePMMessage` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_ReceivePMMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_ReceivePMMessage` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_ReceivePMMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_ReceivePMMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientReceivePmMessageParams {
@@ -84515,13 +86259,13 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_SetLuckyDrawDetails` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_SetLuckyDrawDetails, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_SetLuckyDrawDetails` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_SetLuckyDrawDetails, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K363: built as far as the wire and meaning allow; no recording holds it (docs/phase-9/re-k359-luckydraw-capture-sweep.md): the answer to GetLuckyDrawDetails (ro-game world/event/lucky_draw/details.rs). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_SetLuckyDrawDetails`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSetLuckyDrawDetailsParams {
-        /// Client name: `ldSettings`, type `struct:LuckyDrawSettings`.
+        /// the round that sells tickets: its limits, times, price and prizes (the 17.0.1 SDK, docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md); all 0 and empty without one (guessed) Client name: `ldSettings`, type `struct:LuckyDrawSettings`.
         pub ld_settings: Option<crate::generated::structs::LuckyDrawSettings>,
-        /// Client name: `IsRefresh`, type `bool`.
+        /// the IsRefresh of the GetLuckyDrawDetails it answers, repeated Client name: `IsRefresh`, type `bool`. Status: guessed.
         pub is_refresh: bool,
     }
     impl ClientSetLuckyDrawDetailsParams {
@@ -84616,7 +86360,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_SpinBoardFailResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_SpinBoardFailResult, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_SpinBoardFailResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_SpinBoardFailResult, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K397 (6): never_sent, the spin is the clan socket's; moved back from phase 9). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_SpinBoardFailResult`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSpinBoardFailResultParams {
@@ -84722,7 +86466,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_SpinBoardSuccessResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_SpinBoardSuccessResult, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_SpinBoardSuccessResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_SpinBoardSuccessResult, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K397 (6): never_sent, the spin is the clan socket's; moved back from phase 9). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_SpinBoardSuccessResult`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientSpinBoardSuccessResultParams {
@@ -84910,11 +86654,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_UpdateClanNoticeError` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateClanNoticeError, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_UpdateClanNoticeError` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateClanNoticeError, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Matrix-86 #71 (docs/phase-9/re-matrix86-g-ssc-leftovers.md Q4): OnUpdateClanNoticeError logs a text per errCode by an EX_SwitchValue; sent to the requester of a refused Server_UpdateClanNotice (crates/ro-game/src/social/clan/wire.rs notice_error_code). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_UpdateClanNoticeError`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientUpdateClanNoticeErrorParams {
-        /// Client name: `errCode`, type `u8`. Status: guessed.
+        /// why the new notice was refused: 0 no text, 1 unacceptable characters in the text, 2 not the clan leader, 3 the same as the notice in force (the client's own texts) Client name: `errCode`, type `u8`. Range: 0 to 3. Value source: server: the refusal of the notice (1 a control character or a text over the clan's limit, 2 no right to the notice, 3 the notice in force).
         pub err_code: Option<u8>,
     }
     impl ClientUpdateClanNoticeErrorParams {
@@ -86179,11 +87923,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_UpdateSkillType6` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateSkillType6, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: the answer of Server_UpdateSkillType6, which is not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_UpdateSkillType6` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateSkillType6, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: the answer of Server_UpdateSkillType6, which is not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465). Built in phase 9 (K383 G7, P9-464): the RE (docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md) resolves the units the edit needs: Size the model scale in percent, Duration seconds, SkillSuccessRate percent; the page edits these three columns like the other effect pages. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_UpdateSkillType6`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClientUpdateSkillType6Params {
-        /// Client name: `pType6Info`, type `struct:MAGIC_TYPE6`.
+        /// the row of the transformation of the skill in force Client name: `pType6Info`, type `struct:MAGIC_TYPE6`. Value source: server: content with the edits over it.
         pub p_type6_info: Option<crate::generated::structs::MagicType6>,
     }
     impl ClientUpdateSkillType6Params {
@@ -87098,13 +88842,13 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.ClinetGuiInviteUI` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.ClinetGuiInviteUI, flags 0xD000040, net NetClient (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.ClinetGuiInviteUI` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.ClinetGuiInviteUI, flags 0xD000040, net NetClient Owning phase 6 (K403 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.ClinetGuiInviteUI`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ClinetGuiInviteUiParams {
-        /// Client name: `LeaderName`, type `fstring`.
+        /// the name of the clan leader who invites Client name: `LeaderName`, type `fstring`.
         pub leader_name: Option<crate::FString>,
-        /// Client name: `ClanName`, type `fstring`.
+        /// the name of the clan the player is invited into Client name: `ClanName`, type `fstring`.
         pub clan_name: Option<crate::FString>,
     }
     impl ClinetGuiInviteUiParams {
@@ -87493,11 +89237,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.GetLuckyDrawDetails` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.GetLuckyDrawDetails, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.GetLuckyDrawDetails` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.GetLuckyDrawDetails, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K363: built as far as the wire and meaning allow; no recording holds it (docs/phase-9/re-k359-luckydraw-capture-sweep.md): answered with Client_SetLuckyDrawDetails, paced like a ticket request (ro-game instance/event/lucky.rs). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.GetLuckyDrawDetails`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct GetLuckyDrawDetailsParams {
-        /// Client name: `IsRefresh`, type `bool`.
+        /// whether the window asks again for details it already shows; repeated in the answer Client name: `IsRefresh`, type `bool`. Status: guessed.
         pub is_refresh: bool,
     }
     impl GetLuckyDrawDetailsParams {
@@ -87957,7 +89701,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.ReloadMagicClinet` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.ReloadMagicClinet, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and whether the official server sends or answers the saved-magic calls is open (G-P3-110); K158 replays the saved item buffs on the server, each with its time left in s2c 0x23. Take-back: a capture of a logout with a skill buff and a scroll buff and the login after a pause that holds a call of it moves it to the phase then in progress. Owning phase 9 (K371: not never_sent; Phase 9 builds /ReLoadMagic, which reloads the skill tables from the content database and then sends this call to the clients; what the client reloads on it is an RE question; Phase 9 rows P9-462..465). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.ReloadMagicClinet` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.ReloadMagicClinet, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and whether the official server sends or answers the saved-magic calls is open (G-P3-110); K158 replays the saved item buffs on the server, each with its time left in s2c 0x23. Take-back: a capture of a logout with a skill buff and a scroll buff and the login after a pause that holds a call of it moves it to the phase then in progress. Owning phase 9 (K371: not never_sent; Phase 9 builds /ReLoadMagic, which reloads the skill tables from the content database and then sends this call to the clients; what the client reloads on it is an RE question; Phase 9 rows P9-462..465). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.ReloadMagicClinet`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ReloadMagicClinetParams {}
@@ -88498,7 +90242,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_ChangeDamageOverrideByClassToClass` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_ChangeDamageOverrideByClassToClass, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): GM content editor: a call of the GM panel's skill editor page (WBP_RAP SkillEditor, poc/docs/gm-features.md §5), the class-to-class damage override switch whose effect on the damage is read from the name only and has no term in the ported GetDamage body (fad, K141) (K132 Q9: the GM content editors are Phase 8). Taken back by the task whose capture or handler read shows its effect. Owning phase 9 (K371: not offered; a Phase 9 RE row for the official class-to-class damage rule; Phase 9 rows P9-462..465). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_ChangeDamageOverrideByClassToClass` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_ChangeDamageOverrideByClassToClass, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): GM content editor: a call of the GM panel's skill editor page (WBP_RAP SkillEditor, poc/docs/gm-features.md §5), the class-to-class damage override switch whose effect on the damage is read from the name only and has no term in the ported GetDamage body (fad, K141) (K132 Q9: the GM content editors are Phase 8). Taken back by the task whose capture or handler read shows its effect. Owning phase 9 (K371: not offered; a Phase 9 RE row for the official class-to-class damage rule; Phase 9 rows P9-462..465). Not offered like the other GM buttons of crates/ro-game/src/gm/not_offered.rs (K371 (3)): a full GM reads a line that says so, anybody else is an UnauthorizedGm violation; the official rule stays the RE row P9-465 (matrix audit M2, 2026-12-28). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_ChangeDamageOverrideByClassToClass`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerChangeDamageOverrideByClassToClassParams {
@@ -89603,13 +91347,13 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_CreatePrivateMessage` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_CreatePrivateMessage, flags 0xC2000C0, net NetReliable|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_CreatePrivateMessage` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_CreatePrivateMessage, flags 0xC2000C0, net NetReliable|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). The Blueprint server body (docs/phase-4/re-blueprint-server-bodies.md) answers with Client_ReceivePMMessage, which K384 (1) makes never sent: whispers run over the chat socket only (K308 (4)), so the request is refused like Server_CreateEmoteMessage; the refusal follows K384 (1), which does not name this request (matrix audit M2, 2026-12-28; to be confirmed by the user). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_CreatePrivateMessage`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerCreatePrivateMessageParams {
-        /// Client name: `ToPlayerID`, type `i32`.
+        /// the player the whisper is for, by id: the Blueprint server body resolves the recipient by it Client name: `ToPlayerID`, type `i32`.
         pub to_player_id: Option<i32>,
-        /// Client name: `Message`, type `fstring`.
+        /// the text of the whisper Client name: `Message`, type `fstring`.
         pub message: Option<crate::FString>,
     }
     impl ServerCreatePrivateMessageParams {
@@ -90181,7 +91925,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_ExecutePartyCommand` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_ExecutePartyCommand, flags 0xC2000C0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_ExecutePartyCommand` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_ExecutePartyCommand, flags 0xC2000C0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_ExecutePartyCommand`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerExecutePartyCommandParams {
@@ -91147,7 +92891,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_GetSpinboardGroups` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_GetSpinboardGroups, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_GetSpinboardGroups` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_GetSpinboardGroups, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Sent by WBP_RAP_SelfPage when the GameRAP self page opens (RE 7-32, docs/phase-7/re-events.md); answered with Client_GetSpinboardGroups, paced (ro-game instance/event/spin_groups.rs). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_GetSpinboardGroups`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerGetSpinboardGroupsParams {}
@@ -93832,7 +95576,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_GmSummonParty` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_GmSummonParty, flags 0x4220CC0, net NetReliable|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 #3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 #1) (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_GmSummonParty` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_GmSummonParty, flags 0x4220CC0, net NetReliable|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 #3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 #1) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Built by Phase 9 (K383, G8): the panel's call is the typed /PartyTeleport (G-P8-56, docs/phase-8/gm-chat-commands.md row 17): every member of the named player's party that plays comes to the GM by the GM's summon; a full GM only, checked at every call. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_GmSummonParty`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerGmSummonPartyParams {
@@ -94489,7 +96233,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_LuckyDrawCleanSession` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawCleanSession, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_LuckyDrawCleanSession` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawCleanSession, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). A button of the GM event manager page (WBP_RAP_EventManagerPage SubLucky, docs/phase-8/re-gm.md) for the separate lucky draw service, a frame only (plan Phase 7 Task 30b, P9-499): a full GM reads that it does nothing, anybody else is an UnauthorizedGm violation (ro-game gm::NotOffered). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_LuckyDrawCleanSession`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerLuckyDrawCleanSessionParams {}
@@ -94549,11 +96293,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_LuckyDrawClose` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawClose, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_LuckyDrawClose` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawClose, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). A button of the GM event manager page (WBP_RAP_EventManagerPage SubLucky, docs/phase-8/re-gm.md) for the separate lucky draw service, a frame only (plan Phase 7 Task 30b, P9-499): a full GM reads that it does nothing, anybody else is an UnauthorizedGm violation (ro-game gm::NotOffered). Parameter read in the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_LuckyDrawClose`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerLuckyDrawCloseParams {
-        /// Client name: `IsRollAndClose`, type `bool`.
+        /// whether the draw is rolled before it closes (true) or only closed (false) Client name: `IsRollAndClose`, type `bool`. Value source: client: the GM event manager page. Status: guessed.
         pub is_roll_and_close: bool,
     }
     impl ServerLuckyDrawCloseParams {
@@ -94619,7 +96363,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_LuckyDrawOpen` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawOpen, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_LuckyDrawOpen` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawOpen, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). A button of the GM event manager page (WBP_RAP_EventManagerPage SubLucky, docs/phase-8/re-gm.md) for the separate lucky draw service, a frame only (plan Phase 7 Task 30b, P9-499): a full GM reads that it does nothing, anybody else is an UnauthorizedGm violation (ro-game gm::NotOffered). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_LuckyDrawOpen`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerLuckyDrawOpenParams {}
@@ -94679,13 +96423,158 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_PartyLeaderGetRoll` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_PartyLeaderGetRoll, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_LuckyDrawSession` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawSession, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). A button of the GM event manager page (WBP_RAP_EventManagerPage SubLucky, docs/phase-8/re-gm.md) for the separate lucky draw service, a frame only (plan Phase 7 Task 30b, P9-499): a full GM reads that it does nothing, anybody else is an UnauthorizedGm violation (ro-game gm::NotOffered). Parameters read in the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// catalog: rpc `SocialSystemComponent_C.Server_LuckyDrawSession`
+    #[derive(Debug, Clone, Default, PartialEq)]
+    pub struct ServerLuckyDrawSessionParams {
+        /// the draw sessions the call names, one int64 session id each Client name: `LuckySessionID`, type `array:i64`. Value source: client: the GM event manager page. Status: guessed.
+        pub lucky_session_id: Option<Vec<i64>>,
+        /// the lucky draw the sessions belong to Client name: `LuckyDrawID`, type `i32`. Value source: client: the GM event manager page. Status: guessed.
+        pub lucky_draw_id: Option<i32>,
+    }
+    impl ServerLuckyDrawSessionParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "SocialSystemComponent_C";
+        /// The function name.
+        pub const NAME: &'static str = "Server_LuckyDrawSession";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                lucky_session_id: if crate::bits::read_present(
+                    r,
+                    "Server_LuckyDrawSession.LuckySessionID",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            64,
+                            "Server_LuckyDrawSession.LuckySessionID",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items.push(crate::bits::read_int::<i64>(
+                                r,
+                                None,
+                                "Server_LuckyDrawSession.LuckySessionID",
+                            )?);
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+                lucky_draw_id: if crate::bits::read_present(
+                    r,
+                    "Server_LuckyDrawSession.LuckyDrawID",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "Server_LuckyDrawSession.LuckyDrawID",
+                    )?)
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.lucky_session_id.is_some());
+            if let Some(x) = &self.lucky_session_id {
+                crate::bits::write_array_len(w, x.len(), "Server_LuckyDrawSession.LuckySessionID")?;
+                for item in x {
+                    crate::bits::write_int(
+                        w,
+                        *item,
+                        None,
+                        "Server_LuckyDrawSession.LuckySessionID",
+                    )?;
+                }
+            }
+            w.write_bit(self.lucky_draw_id.is_some());
+            if let Some(x) = &self.lucky_draw_id {
+                crate::bits::write_int(w, *x, None, "Server_LuckyDrawSession.LuckyDrawID")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ServerLuckyDrawSessionParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "SocialSystemComponent_C",
+            name: "Server_LuckyDrawSession",
+            index: Some(133),
+            direction: crate::Dir::C2S,
+            kind: Some(crate::tables::RpcKind::Server),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.lucky_session_id {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "Server_LuckyDrawSession.LuckySessionID",
+                        )?;
+                        for item in x {
+                            crate::bits::write_int(
+                                w,
+                                *item,
+                                None,
+                                "Server_LuckyDrawSession.LuckySessionID",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.lucky_draw_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(w, *x, None, "Server_LuckyDrawSession.LuckyDrawID")?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `SocialSystemComponent_C.Server_PartyLeaderGetRoll` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_PartyLeaderGetRoll, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Parameters read in the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md): the request carries the roll range; which s2c record carries the result is open (.superpowers RE-BATCH-2026-12-27b B9), so it is not served. Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_PartyLeaderGetRoll`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerPartyLeaderGetRollParams {
-        /// Client name: `MinValue`, type `i32`.
+        /// the lowest value the party leader's roll may give Client name: `MinValue`, type `i32`. Value source: client. Status: guessed.
         pub min_value: Option<i32>,
-        /// Client name: `MaxValue`, type `i32`.
+        /// the highest value the party leader's roll may give Client name: `MaxValue`, type `i32`. Value source: client. Status: guessed.
         pub max_value: Option<i32>,
     }
     impl ServerPartyLeaderGetRollParams {
@@ -94971,11 +96860,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_PossesRiverSlot` (c2s). Source: object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Server_PossesRiverSlot, flags 0x4220CC0, net NetReliable|NetServer; new in 17.0.1 (river fishing, the counterpart of Server_PossesFishSlot); not in 17.0.0; never recorded (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_PossesRiverSlot` (c2s). Source: object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Server_PossesRiverSlot, flags 0x4220CC0, net NetReliable|NetServer; new in 17.0.1 (river fishing, the counterpart of Server_PossesFishSlot); not in 17.0.0; never recorded Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_PossesRiverSlot`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerPossesRiverSlotParams {
-        /// Client name: `PossesObject`, type `object`. Status: guessed.
+        /// the river fishing area the player takes, an MMORiverArea of the level Client name: `PossesObject`, type `object`. Unit: actor. Status: guessed.
         pub posses_object: Option<crate::ue::ObjectRef>,
     }
     impl ServerPossesRiverSlotParams {
@@ -95064,7 +96953,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_RaceTestCallback` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_RaceTestCallback, flags 0xC200040, net NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_RaceTestCallback` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_RaceTestCallback, flags 0xC200040, net NetServer Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). K398 (2) (2026-12-28): refused high, without an answer. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_RaceTestCallback`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerRaceTestCallbackParams {
@@ -98461,11 +100350,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_UpdateSkillType6` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_UpdateSkillType6, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_UpdateSkillType6` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_UpdateSkillType6, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465). Built in phase 9 (K383 G7, P9-464): the RE (docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md) resolves the units the edit needs: Size the model scale in percent, Duration seconds, SkillSuccessRate percent; the page edits these three columns like the other effect pages. (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_UpdateSkillType6`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerUpdateSkillType6Params {
-        /// Client name: `pType6Info`, type `struct:MAGIC_TYPE6`.
+        /// the row of the transformation of the skill, as the page holds it Client name: `pType6Info`, type `struct:MAGIC_TYPE6`. Value source: client: the GM panel.
         pub p_type6_info: Option<crate::generated::structs::MagicType6>,
     }
     impl ServerUpdateSkillType6Params {
@@ -99921,15 +101810,15 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.UpdateZoneBonusByZoneID` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.UpdateZoneBonusByZoneID, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
+    /// Parameters of `SocialSystemComponent_C.UpdateZoneBonusByZoneID` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.UpdateZoneBonusByZoneID, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). No path of the client calls it (docs/phase-4/re-c6-zone-bonus.md; the GM panel's bonus page sends Server_GmActiveGameBonusEvent and Server_GmGlobalActiveGameBonusEvent), so by K218 (2) and K219 (7) it counts as implemented as written on purpose, logged and tested: a full GM's call is logged and changes nothing, anybody else's is an UnauthorizedGm violation (ro-game gm tests a_bonus_event_of_the_panel_goes_to_world_within_its_bounds, bonus_calls_are_refused; matrix audit M2, 2026-12-28). (verified). Build layer: class net cache from the object dump of the client (tools/build-layer/make_cache.py) (verified).
     /// catalog: rpc `SocialSystemComponent_C.UpdateZoneBonusByZoneID`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct UpdateZoneBonusByZoneIdParams {
         /// the zone whose bonus changes; no caller in the client Client name: `ZoneID`, type `i32`. Value source: client: no caller found. Status: guessed.
         pub zone_id: Option<i32>,
-        /// Client name: `eBonusType`, type `enum:GMBonusEventTypes`.
+        /// the bonus event type the zone gets (GMBonusEventTypes: experience, coin, battle point, gathering or crafting experience) Client name: `eBonusType`, type `enum:GMBonusEventTypes`. Value source: client: no caller found. Status: guessed.
         pub e_bonus_type: Option<crate::generated::enums::GmBonusEventTypes>,
-        /// Client name: `iBonusRate`, type `i32`.
+        /// the bonus rate Client name: `iBonusRate`, type `i32`. Unit: percent. Range: i32. Value source: client: no caller found. Status: guessed.
         pub i_bonus_rate: Option<i32>,
     }
     impl UpdateZoneBonusByZoneIdParams {
@@ -100568,7 +102457,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerController_C",
@@ -100811,7 +102700,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerController_C",
@@ -101945,7 +103834,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerState_C",
@@ -102170,7 +104059,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerState_C",
@@ -102287,7 +104176,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerState_C",
@@ -102710,7 +104599,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(false),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -102899,7 +104788,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -103367,7 +105256,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -103439,7 +105328,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -103862,7 +105751,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -103871,7 +105760,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -105239,7 +107128,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "NPC_C",
@@ -106490,7 +108379,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "SocialSystemComponent_C",
@@ -107561,7 +109450,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::C2S,
         kind: Some(crate::tables::RpcKind::Server),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "SocialSystemComponent_C",

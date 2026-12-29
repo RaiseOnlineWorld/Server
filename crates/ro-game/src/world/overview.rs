@@ -3,11 +3,12 @@
 //! `ro_social::ActorDirectory`). Built by World from its own records on request; no credential value
 //! is ever part of it (R-SEC-1).
 
-use super::ChannelEntry;
-use crate::instance::{InstanceHandle, InstanceId};
 use ro_db::EventRoomRunId;
 use ro_util::{AccountId, CharacterId, ZoneId};
 use serde::Serialize;
+
+use super::ChannelEntry;
+use crate::instance::{InstanceHandle, InstanceId};
 
 /// The character a live login session plays or has selected.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

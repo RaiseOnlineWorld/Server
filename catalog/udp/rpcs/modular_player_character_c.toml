@@ -521,32 +521,32 @@ note = "BankaGoldIslemServer_Impl 0x14577B930 (pawn vtable +0xC60): the same che
 class = "ModularPlayerCharacter_C"
 name = "BankaToBankaMoveClinet"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.BankaToBankaMoveClinet, flags 0xD000040, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.BankaToBankaMoveClinet, flags 0xD000040, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (1): sent beside SendClinetBankaIslem for every carried-out swap of two bank slots, with the same two slots (guessed: the official bank handler sends SendClinetBankaIslem alone); the client writes both bank slots (docs/phase-9/re-matrix86-modularplayer-31-45.md #31)."
 status = "verified"
 
 [[rpc.params]]
 name = "DropBankaSlot"
 type = "i32"
-meaning = ""
+meaning = "the bank slot moved from (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc.params]]
 name = "slot"
 type = "i32"
-meaning = ""
+meaning = "the bank slot moved to (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc.params]]
 name = "DropSlotInfo"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the item of the slot moved from, after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc.params]]
 name = "SlotInfo"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the item of the slot moved to, after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -848,18 +848,22 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ChatWhoResponse"
-phase = 6
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.ChatWhoResponse, flags 0xD000040, net NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): the request that triggers this player-count answer is unknown (no capture, no RE); the Phase 2 chat service has no who command; player lists go with the social phase."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.ChatWhoResponse, flags 0xD000040, net NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): the request that triggers this player-count answer is unknown (no capture, no RE); the Phase 2 chat service has no who command; player lists go with the social phase. Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "NumberOfPlayers"
 type = "i32"
-meaning = ""
+meaning = "how many players are online: the whole /who answer"
+unit = "players"
+range = "0..=i32::MAX"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name; the request that triggers it is open (RE-BATCH-2026-12-27b B12), so it is not sent"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1107,32 +1111,32 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ClientBankaToInventory"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.ClientBankaToInventory, flags 0x1020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MMO_Native_Player.ClientBankaToInventory, flags 0x1020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handler read (ServerBankaIslem_Impl 0x1457B6A70) answers with SendClinetBankaIslem and never sends it; no other sender was read (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (1): sent beside SendClinetBankaIslem for every carried-out move between the bank and the inventory, with the same two slots (guessed); the client writes the bag slot and the bank slot (docs/phase-9/re-matrix86-modularplayer-31-45.md #33)."
 status = "verified"
 
 [[rpc.params]]
 name = "BankItem"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the item of the bank slot after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc.params]]
 name = "BankSlotIndex"
 type = "i32"
-meaning = ""
+meaning = "the bank slot (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc.params]]
 name = "InventoryItem"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the item of the bag slot after the move (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc.params]]
 name = "InventorySlotIndex"
 type = "i32"
-meaning = ""
+meaning = "the bag slot (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1170,12 +1174,12 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientExternalBonusInfo"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClientExternalBonusInfo, flags 0xD000040, net NetClient; rpc-value-matrix.json: Stat bonuses granted by external titles (king title, achievement title). Owning phase 4 (K112 implementation matrix, Phase 1 Task 39b fix round 1): K115: Phase 1 sends it with empty or placeholder content, which is a stub owned by its system's phase (title and external bonuses, empty). Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the external title bonuses (king title and achievement title, ExternalTitleBonuses) go with the titles of phase 7 (G-P4-27, G-P7-10; K207 (2) keeps the king title there); the join keeps sending the empty stub.; recorded on 2026-12-22 (official, build 2026-12-17): 1 time, 3450 bits, first at 20:11:33"
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClientExternalBonusInfo, flags 0xD000040, net NetClient; rpc-value-matrix.json: Stat bonuses granted by external titles (king title, achievement title). Owning phase 4 (K112 implementation matrix, Phase 1 Task 39b fix round 1): K115: Phase 1 sends it with empty or placeholder content, which is a stub owned by its system's phase (title and external bonuses, empty). Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the external title bonuses (king title and achievement title, ExternalTitleBonuses) go with the titles of phase 7 (G-P4-27, G-P7-10; K207 (2) keeps the king title there); the join keeps sending the empty stub.; recorded on 2026-12-22 (official, build 2026-12-17): 1 time, 3450 bits, first at 20:11:33 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
@@ -1222,12 +1226,12 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientGetTargetPlayer"
-phase = 9
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClientGetTargetPlayer, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClientGetTargetPlayer, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
@@ -1307,30 +1311,34 @@ note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientPartyListTarget"
-phase = 6
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClientPartyListTarget, flags 0xD000040, net NetClient"
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClientPartyListTarget, flags 0xD000040, net NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). The relay of ServerPartyListTarget to the trade partner (docs/phase-4/re-blueprint-server-bodies.md); not sent while the request it relays cannot be decoded (its Level, see ServerPartyListTarget). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "Texture"
 type = "object"
-meaning = ""
+meaning = "the portrait texture of the row, an asset object"
+status = "guessed"
+note = "an UObject* (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); meaning from the name and the party frame it fills"
 
 [[rpc.params]]
 name = "Level"
-type = "unresolved:TextProperty"
-meaning = ""
+type = "ftext_source"
+meaning = "the level shown in the row, as a text"
 status = "guessed"
-note = "FText is replicated by its own serializer, which the catalog has no type for"
+note = "an FText, not an int (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); in a record the server sends it chooses the form, and a source text (history Base) is the form the official server is recorded sending"
 
 [[rpc.params]]
 name = "PlayerName"
 type = "fstring"
-meaning = ""
+meaning = "the name shown in the row"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1347,11 +1355,11 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "ClientRandomMacroCaptcha"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.ClientRandomMacroCaptcha, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.ClientRandomMacroCaptcha, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (1): the server's own check of the keys after a stretch of play goes through this pawn twin, a GM's captcha of kind 5 keeps the controller's OnClientRandomMacroCaptcha (the split is guessed); the client opens MacroProtection with captchaType 5 (docs/phase-9/re-matrix86-modularplayer-31-45.md #36)."
 status = "verified"
 
 [[rpc]]
@@ -1454,7 +1462,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "ClientSpyMod"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1464,7 +1472,7 @@ status = "verified"
 [[rpc.params]]
 name = "GMID"
 type = "i32"
-meaning = ""
+meaning = "the id of the GM who started the macro check of the player, to whom the result goes back (K363, docs/phase-9/re-k363d-mgate-spymod-travel-waitlist.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1518,7 +1526,7 @@ note = "Type from udp-fixes.toml: Character.h:398-470 (UE 5.8): the byte paramet
 class = "ModularPlayerCharacter_C"
 name = "ClientZblock"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1647,20 +1655,20 @@ note = "Phase 2 Task 16: meaning from the peer live reflection of MMO_Native_Pla
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_GiveResultEventCompeteMatchReward"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.Client_GiveResultEventCompeteMatchReward, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.Client_GiveResultEventCompeteMatchReward, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). P9-556: the server sends it at the end of an event room, after the result is paid, to every member inside, naming the winners of the room's pool (PN 11.0.0: 0 to 3 random players), each with the line it won; that the list is the pool's winners and who receives it are guessed (crates/ro-game/src/event/gifts.rs)."
 status = "verified"
 
 [[rpc.params]]
 name = "rewardList"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:EventCompleteMatchReward"
+meaning = "the rewards of the match, one entry per winner: the winner's name and the items given"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "the element type EventCompleteMatchReward is verified by the live reflection of client build 3794 (docs/phase-9/re-g1-2-competematchreward-eventgift.md, correction banner); it replaces the earlier offline EventGift candidate; one entry per winner (RE); the server lists the winners of the room's pool, guessed (P9-556: ExchangeRewardItemInfo carries a pool row's Droprate, and PN 11.0.0 names 0-3 random winners)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1809,18 +1817,18 @@ note = "RelicUpgradeUI_C UprageItemPreviewFail (ubergraph 0x56B9)"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_SetAreaMaxHPBonusResult"
-phase = 9
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.Client_SetAreaMaxHPBonusResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: an area's flat maximum-HP bonus, requested by the client and answered with the same value (read live, R3-10); which areas use it is not known, the RPC counts of the 15 sessions hold none (Dorion, Lunaskar Kingdom and Death Valley) and the plan lists it only as if kept; Task 29 found no new evidence; a capture in a served zone that shows it moves it to the phase then in progress (final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MMO_Native_Player.Client_SetAreaMaxHPBonusResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: an area's flat maximum-HP bonus, requested by the client and answered with the same value (read live, R3-10); which areas use it is not known, the RPC counts of the 15 sessions hold none (Dorion, Lunaskar Kingdom and Death Valley) and the plan lists it only as if kept; Task 29 found no new evidence; a capture in a served zone that shows it moves it to the phase then in progress (final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "BonusValue"
 type = "i32"
-meaning = ""
+meaning = "the flat maximum HP bonus of the area, the value the client asked for, echoed (K363, R3-10, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1913,18 +1921,18 @@ note = "Phase 2 Task 16: meaning from the peer live reflection of MMO_Native_Pla
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_UpdateAcceptedListTarget"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.Client_UpdateAcceptedListTarget, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.Client_UpdateAcceptedListTarget, flags 0xD0000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). K403 (1), R15 (docs/phase-9/re-m1-r8-r12-r15.md): the official Server_ClanMemberRemoved body sends ('', 101, 0, RemovedPlayerId, true) to the caller's trade target when it has one; the client's ClanPVP_C list drops the row. Sent so to the partner of a trade window; the add path of the trade-target flow is not built."
 status = "verified"
 
 [[rpc.params]]
 name = "PlayerName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the player's row in the clan PvP list (ClanPVP_C); empty in a removal (R15)"
 
 [[rpc.params]]
 name = "PlayerJob"
@@ -1937,19 +1945,25 @@ note = "Phase 6 Task 2: the server body calls it with 101 for a removed member (
 [[rpc.params]]
 name = "PlayerLvl"
 type = "u8"
-meaning = ""
+meaning = "the player's level"
+unit = "level"
 status = "guessed"
-note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): with an enum the wire width is smaller than 8 bits"
+note = "a plain u8 in the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md) and 8 bits wide (docs/phase-4/enum-widths.md); meaning from the name"
 
 [[rpc.params]]
 name = "PlayerID"
 type = "i32"
-meaning = ""
+meaning = "the player added to or removed from the accepted list"
+unit = "id"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); the clan removal passes the removed member's id here (docs/phase-4/re-blueprint-server-bodies.md, Server_ClanMemberRemoved)"
 
 [[rpc.params]]
 name = "IsRemoved?"
 type = "bool"
-meaning = ""
+meaning = "whether the player leaves the accepted list (true) or joins it (false)"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); true in the clan removal call; not sent yet: who receives it and the guard around that call are open (re-blueprint-server-bodies.md: a block shared with the trade target code)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1997,11 +2011,12 @@ value_source = "server: character_punishment"
 class = "ModularPlayerCharacter_C"
 name = "Client_UpdateSkillCooldownReduceOrAdd"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K403", reason = "K403 (1): the client's implementation is an empty stub with no Blueprint override (peer RE 1e26f8aab), so nothing the server could send changes the client; a client build that reads it reopens the row" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.Client_UpdateSkillCooldownReduceOrAdd, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and its parameters' use is open (R3-06, G-P3-87). Take-back: a capture of a call, or the peer's read of its sender that gives the parameters a use, moves it to the phase then in progress."
+source = "class-net-field-tables.json: MMO_Native_Player.Client_UpdateSkillCooldownReduceOrAdd, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and its parameters' use is open (R3-06, G-P3-87). Take-back: a capture of a call, or the peer's read of its sender that gives the parameters a use, moves it to the phase then in progress. Owning phase 8 (K403: never_sent; an empty client stub, peer RE 1e26f8aab)."
 status = "verified"
 
 [[rpc.params]]
@@ -2012,7 +2027,7 @@ unit = "id"
 range = "any i32 (not bounded by evidence)"
 value_source = "the skill's group"
 status = "guessed"
-note = "meaning read from the parameter name and type only (dump); no body, capture or live read gives it; its layout is open (R3-06)"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning read from the parameter name only; which server action sends it is open (RE-BATCH-2026-12-27b B8)"
 
 [[rpc.params]]
 name = "Amount"
@@ -2022,7 +2037,7 @@ unit = "ms"
 range = "any i32 (not bounded by evidence)"
 value_source = "the change"
 status = "guessed"
-note = "meaning read from the parameter name and type only (dump); no body, capture or live read gives it; the unit is a guess"
+note = "an int32, not a float (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); meaning from the name; the unit and the sign (a negative value reduces?) are guesses (RE-BATCH-2026-12-27b B8)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2152,12 +2167,13 @@ note = "captured: the official server answers every turn-in with it, after the i
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClinetDeatNotice"
-phase = 9
-impl = "none"
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.ClinetDeatNotice, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 2, 2026-12-14, gap row G-P3-97): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none; where its trigger was exercised, the 14 PvP death notices of D6A (Death Valley), the server sent every one through its native twin ClinetNativeDeatNotice, and the death by a monster of 2026-12-12 sent neither. What this reliable Blueprint twin serves is not observed: EDeathNoticeType has three kinds never seen (DeathNotice, DeathNoticeRival, DeathNoticeNone). Taken back by the task whose capture shows it sent (another notice kind, e.g. a rival kill). Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.ClinetDeatNotice, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 2, 2026-12-14, gap row G-P3-97): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none; where its trigger was exercised, the 14 PvP death notices of D6A (Death Valley), the server sent every one through its native twin ClinetNativeDeatNotice, and the death by a monster of 2026-12-12 sent neither. What this reliable Blueprint twin serves is not observed: EDeathNoticeType has three kinds never seen (DeathNotice, DeathNoticeRival, DeathNoticeNone). Taken back by the task whose capture shows it sent (another notice kind, e.g. a rival kill). Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
@@ -2237,22 +2253,29 @@ note = "ServerGiveQuest body: the index HasQuest found goes to Array_Remove and 
 class = "ModularPlayerCharacter_C"
 name = "ClinetMonsterLocation"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K403", reason = "K403 (1): no request asks for it; the client calls its own handler from its quest tracker with ID 0 to draw the path to a monster (docs/phase-9/re-m1-r6-r11-r14-r18.md R18), so the server has no trigger; a recording that shows it reopens the row" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClinetMonsterLocation, flags 0xD0000C0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: no Phase 3 task lists it and the request it answers is not known (it carries an id and a location; the quest slot teleport Server_TeleportQuestSlot carries a monster id and is a Phase 5 row); 0 calls in the RPC counts of the 15 sessions; the phase whose RE finds its request takes it (controller ruling 2026-12-12)."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.ClinetMonsterLocation, flags 0xD0000C0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: no Phase 3 task lists it and the request it answers is not known (it carries an id and a location; the quest slot teleport Server_TeleportQuestSlot carries a monster id and is a Phase 5 row); 0 calls in the RPC counts of the 15 sessions; the phase whose RE finds its request takes it (controller ruling 2026-12-12). Owning phase 8 (K403: never_sent; a client-local call of the quest tracker, no server trigger)."
 status = "verified"
 
 [[rpc.params]]
 name = "ID"
 type = "i32"
-meaning = ""
+meaning = "the monster whose location is given"
+unit = "id"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name; the request it answers is open (P9-505), so it is not sent"
 
 [[rpc.params]]
 name = "MonsterLocation"
 type = "vector"
-meaning = ""
+meaning = "the monster's world location"
+unit = "uu"
+status = "guessed"
+note = "an FVector (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); meaning from the name"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2912,12 +2935,12 @@ status = "verified"
 name = "TradeType"
 type = "enum:ETradeType"
 bits = 3
-meaning = "the kind of trade; Phase 4 serves Normal (0) only"
+meaning = "the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served"
 unit = "code"
 range = "ETradeType"
-value_source = "Normal"
+value_source = "the kind of the trade"
 status = "verified"
-note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (phase 7)"
+note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (K398 (4); ro_game::trade::event)"
 [[rpc.params]]
 name = "TargetEmptyInventorySlot"
 type = "i32"
@@ -3005,12 +3028,12 @@ note = "Trade_C TradeDecideUI checks the own button for 1 and the partner's for 
 name = "TradeType"
 type = "enum:ETradeType"
 bits = 3
-meaning = "the kind of trade; Phase 4 serves Normal (0) only"
+meaning = "the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served"
 unit = "code"
 range = "ETradeType"
-value_source = "Normal"
+value_source = "the kind of the trade"
 status = "verified"
-note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (phase 7)"
+note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (K398 (4); ro_game::trade::event)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3160,25 +3183,27 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "GlobalMessageClinet"
-phase = 8
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.GlobalMessageClinet, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): global message with a TextProperty parameter (no codec); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); R-14 or a capture that shows it carrying GM notices moves it to the phase then in progress (Phase 2 closed, K136; final review, K171 (5))."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.GlobalMessageClinet, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): global message with a TextProperty parameter (no codec); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); R-14 or a capture that shows it carrying GM notices moves it to the phase then in progress (Phase 2 closed, K136; final review, K171 (5)). Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). K403 (4): every GM notice also goes to each player of the instance as this record, the text as a source text with our key and a warm yellow (guessed); the client prints it in its chat window in that colour (docs/phase-9/re-matrix86-modularplayer-31-45.md #43)."
 status = "verified"
 
 [[rpc.params]]
 name = "MessageLog"
-type = "unresolved:TextProperty"
-meaning = ""
+type = "ftext_source"
+meaning = "the text of the global message"
 status = "guessed"
-note = "FText is replicated by its own serializer, which the catalog has no type for"
+note = "an FText (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); in a record the server sends it chooses the form, and a source text (history Base) is the form the official server is recorded sending; when the official server sends this record is open (P9-503), so it is not sent"
 
 [[rpc.params]]
 name = "Color"
 type = "struct:LinearColor"
-meaning = ""
+meaning = "the colour the message is shown in"
+status = "guessed"
+note = "an FLinearColor (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); meaning from the name"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3313,20 +3338,20 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "LootError"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.LootError, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its only parameter `Failed` is an `FText` whose sent form is not resolved (G-X-01, G-P3-35), it was never captured, and `ELootErrorCodes` belongs to a Blueprint function that never travels (G-P3-38, G-P3-120); a refused loot request is logged with its code and answered with nothing. Take-back: a capture of a refused loot, or the `FText` net form resolved (G-X-01), moves it to the phase then in progress."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.LootError, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its only parameter `Failed` is an `FText` whose sent form is not resolved (G-X-01, G-P3-35), it was never captured, and `ELootErrorCodes` belongs to a Blueprint function that never travels (G-P3-38, G-P3-120); a refused loot request is logged with its code and answered with nothing. Take-back: a capture of a refused loot, or the `FText` net form resolved (G-X-01), moves it to the phase then in progress. Owning phase 8 (K384: never_sent; no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it). K404 (2) (2026-12-28, P9-504; replaces K384 (3) for this record): a refused pick-up (LootItem, the Magical Looter) is told with it, in our own short text as a source text (history Base, as ClientWasKicked, K393), guessed (crates/ro-game/src/loot/pickup.rs LootRefusal::text)."
 status = "verified"
 
 [[rpc.params]]
 name = "Failed"
-type = "unresolved:TextProperty"
+type = "ftext_source"
 meaning = "the refusal text of a loot attempt (an FText)"
-value_source = "server: the refusal"
+value_source = "server: the refusal's short text (LootRefusal::text, guessed)"
 status = "guessed"
-note = "FText (R3-04, G-X-01); never captured; the catalog has no FText type, so the RPC has no generated codec (R-PROTO-1)"
+note = "FText (R3-04, G-X-01); never captured; sent as a source text (history Base), the form of the other server texts (ClientWasKicked, K393)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3377,11 +3402,12 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "LootNotificationMultiCast"
 phase = 6
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K401", reason = "K401 (4): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there (the K398 (1) rule); a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "multicast"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.LootNotificationMultiCast, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 6 (K121 U-1, Phase 3 Task 30, docs/phase-3/row-triage.md): moved to phase 6 (G-P3-121, controller ruling 2026-12-14; its rationale corrected by fix round 1 of the task review, m-1): ro-pcap walk-zone finds 0 calls of it in the official session 2026-12-12, although boxes not of a party were looted near the observer; it carries the looter's name and goes to every observer (NetMulticast), while the party has its own notice, PartyLootNotification (NetClient, phase 6), so its audience is unknown; any captured LootNotificationMultiCast takes it back."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.LootNotificationMultiCast, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 6 (K121 U-1, Phase 3 Task 30, docs/phase-3/row-triage.md): moved to phase 6 (G-P3-121, controller ruling 2026-12-14; its rationale corrected by fix round 1 of the task review, m-1): ro-pcap walk-zone finds 0 calls of it in the official session 2026-12-12, although boxes not of a party were looted near the observer; it carries the looter's name and goes to every observer (NetMulticast), while the party has its own notice, PartyLootNotification (NetClient, phase 6), so its audience is unknown; any captured LootNotificationMultiCast takes it back. Owning phase 6 (K401 (4): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K401 (4) (2026-12-28): never sent; the matrix-86 RE (913ddb918) reads its client handler, but its trigger is only inferred."
 status = "verified"
 
 [[rpc.params]]
@@ -3415,12 +3441,13 @@ note = "live read (R3-04); the name of a character (a player's name; logged as i
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "MoveInventoryStackClinet"
-phase = 9
-impl = "none"
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.MoveInventoryStackClinet, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): never sent by the official server: Task 17's walk-zone RPC counts of the official session 2026-12-12, whose zone streams hold the five c2s 0x30 moves (frames 206492..207059), show 0 calls of it; each move was answered by s2c 0x30/0x01 inventory_move_stack_result, whose client handler (0x14563D760) calls the native twin OnClientMoveInventoryStack. Only moves into empty slots were observed; a captured swap or merge that carries this RPC moves it to the phase then in progress (G-P3-44, controller ruling 2026-12-13; final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.MoveInventoryStackClinet, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): never sent by the official server: Task 17's walk-zone RPC counts of the official session 2026-12-12, whose zone streams hold the five c2s 0x30 moves (frames 206492..207059), show 0 calls of it; each move was answered by s2c 0x30/0x01 inventory_move_stack_result, whose client handler (0x14563D760) calls the native twin OnClientMoveInventoryStack. Only moves into empty slots were observed; a captured swap or merge that carries this RPC moves it to the phase then in progress (G-P3-44, controller ruling 2026-12-13; final review, K171 (5)). Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
@@ -3463,22 +3490,24 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "MoveItemFailed"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (3): no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.MoveItemFailed, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): moved by Phase 4 Task 23: no Blueprint and no native code of the build calls it and its handler only logs \"Item couldn't move\"; the client never moves an item before the answer, so there is nothing to revert (docs/phase-4/re-combat.md RE-24). Not sent."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.MoveItemFailed, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 19, docs/phase-3/row-triage.md): moved by Phase 4 Task 23: no Blueprint and no native code of the build calls it and its handler only logs \"Item couldn't move\"; the client never moves an item before the answer, so there is nothing to revert (docs/phase-4/re-combat.md RE-24). Not sent. Owning phase 8 (K384: never_sent; no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it)."
 status = "verified"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "MultiCastAHPazar"
 phase = 6
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (3): no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it" }
 direction = "s2c"
 kind = "multicast"
 reliable = true
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastAHPazar, flags 0xC0040C0, net NetReliable|NetMulticast"
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastAHPazar, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 6 (K384: never_sent; no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it)."
 status = "verified"
 
 [[rpc.params]]
@@ -3581,17 +3610,21 @@ note = "Phase 6 Task 2: bytecode of ModularPlayerCharacter_C: called with PazarP
 class = "ModularPlayerCharacter_C"
 name = "MultiCastWeponDisable"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K401", reason = "K401 (4): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there (the K398 (1) rule); a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "multicast"
 reliable = true
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastWeponDisable, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: the weapon-disabled visual multicast (one bool, read live, R3-02); what makes the official server send it is not known, the RPC counts of the 15 sessions hold none (12 equipment changes included) and the plan lists it only as if kept; Task 22 takes it back to phase 3 if session B (#b4, #b7) shows it at an equipment or durability change. Owning phase 8 (K121 U-1, Phase 3 Task 22, docs/phase-3/row-triage.md): kept moved pending evidence: the official session 2026-12-12 (session B) holds none in the RPC counts of its six zone sessions, its unequips and equips of frames 207258-207363 included. A capture that shows it with the state that disables the weapons (m_bWeaponsDisabled, a recalc term) moves it to the phase then in progress (final review, K171 (5))."
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastWeponDisable, flags 0xC0040C0, net NetReliable|NetMulticast Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: the weapon-disabled visual multicast (one bool, read live, R3-02); what makes the official server send it is not known, the RPC counts of the 15 sessions hold none (12 equipment changes included) and the plan lists it only as if kept; Task 22 takes it back to phase 3 if session B (#b4, #b7) shows it at an equipment or durability change. Owning phase 8 (K121 U-1, Phase 3 Task 22, docs/phase-3/row-triage.md): kept moved pending evidence: the official session 2026-12-12 (session B) holds none in the RPC counts of its six zone sessions, its unequips and equips of frames 207258-207363 included. A capture that shows it with the state that disables the weapons (m_bWeaponsDisabled, a recalc term) moves it to the phase then in progress (final review, K171 (5)). Owning phase 8 (K401 (4): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K401 (4) (2026-12-28): never sent; the matrix-86 RE (913ddb918) reads its client handler, but its trigger is only inferred."
 status = "verified"
 
 [[rpc.params]]
 name = "IsDisable"
 type = "bool"
-meaning = ""
+meaning = "whether the pawn's weapons are disabled: true disables them, false gives them back (the multicast carries the resulting flag, no cause)"
+unit = "flag"
+value_source = "server: the weapons-disabled state of the pawn (m_bWeaponsDisabled); this server has no such state yet"
+note = "docs/phase-9/re-g7-combat-rpcs.md (bulk Blueprint dump, 2026-12-27); what makes the official server send it is not known"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3619,12 +3652,13 @@ note = "the cooked ByteProperty names /Game/MMO/Struct/LocamatifEnum (export of 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Multi_PlayMontage"
-phase = 9
-impl = "none"
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K401", reason = "K401 (4): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there (the K398 (1) rule); a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MyCharacter_C.Multi_PlayMontage, flags 0xC004040, net NetMulticast. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence (G-P3-72, 2026-12-14): ro-pcap walk-zone finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003) or the five of the anvil capture of that day, and the earlier captures hold none; no handler read gives when it is sent or what answers it. Taken back by the task whose capture or handler read shows it in use. Owning phase 8 (K401 (4): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K401 (4) (2026-12-28): never sent; the matrix-86 RE (913ddb918) reads its client handler, but its trigger is only inferred."
 status = "verified"
 
 [[rpc.params]]
@@ -3638,18 +3672,19 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Multi_PlaySound"
-phase = 9
-impl = "none"
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K401", reason = "K401 (4): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there (the K398 (1) rule); a recording that shows it reopens the row (compare_catalog.py --reopen)" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MyCharacter_C.Multi_PlaySound, flags 0xC004040, net NetMulticast Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): sound multicast; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K401 (4): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K401 (4) (2026-12-28): never sent; the matrix-86 RE (913ddb918) reads its client handler, but its trigger is only inferred."
 status = "verified"
 
 [[rpc.params]]
 name = "Sound"
 type = "object"
-meaning = ""
+meaning = "the sound the observers play (K363, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3724,11 +3759,12 @@ note = "meaning read from the parameter name and the RPC pairing (Phase 2 Task 2
 class = "ModularPlayerCharacter_C"
 name = "NationChangeTest"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (2): a developer test call no client flow uses; a recording that shows it reopens the row" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.NationChangeTest, flags 0xC004040, net NetMulticast"
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.NationChangeTest, flags 0xC004040, net NetMulticast Owning phase 8 (K398 (2): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (2) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
@@ -3740,12 +3776,13 @@ note = "8 bits: a ByteProperty without an enum in the cooked ModularPlayerCharac
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "NotifyAuctionHouseUser"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
+refusal = { level = "low", answer = "none", decision = "K219", reason = "the server half of the marketplace deal notice: the server runs it itself after every deal (the own orders, the line, the refresh); no shipped client sends it (docs/phase-6/re-market.md)" }
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.NotifyAuctionHouseUser, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.NotifyAuctionHouseUser, flags 0xC2000C0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 6, open at its close; P9-533)."
 status = "verified"
 
 [[rpc]]
@@ -3807,33 +3844,44 @@ note = "live read (R3-04); false in every capture"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "PartyLootNotification"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.PartyLootNotification, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.PartyLootNotification, flags 0xD0000C0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533)). Matrix-86 #50 (docs/phase-9/re-matrix86-parentclass-wire-items.md): the handler removes the box row of slot from the loot popup (NpcInvDropItemDelete) and writes the party loot line (GameLogsLogLootPartyItem); sent to the other members of a shared party box when one takes an item (crates/ro-game/src/instance/loot/announce.rs tell_party_loot)."
 status = "verified"
 
 [[rpc.params]]
 name = "ItemId"
 type = "i32"
-meaning = ""
+meaning = "the item looted in the party"
+unit = "item_id"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name"
 
 [[rpc.params]]
 name = "Count"
 type = "i32"
-meaning = ""
+meaning = "how many pieces were looted"
+unit = "count"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name"
 
 [[rpc.params]]
 name = "Name"
 type = "fstring"
-meaning = ""
+meaning = "the party member who got the item"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name and the party loot notice (ELootErrorCodes LootPartyNotification)"
 
 [[rpc.params]]
 name = "slot"
 type = "i32"
-meaning = ""
+meaning = "the slot of the taken entry in the loot box (the client removes that row from its loot popup)"
+range = "0 to the box's entries minus one"
+value_source = "server: the LootItem slot of the pick-up"
+note = "matrix-86 #50 (RE 10f0bc3de): NpcInvDropItemDelete(Slot) on the DialogPopup loot popup, not an inventory slot"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4077,11 +4125,12 @@ range = "0"
 class = "ModularPlayerCharacter_C"
 name = "RaceTest"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (2): a developer test call no client flow uses; a recording that shows it reopens the row" }
 direction = "s2c"
 kind = "multicast"
 reliable = false
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.RaceTest, flags 0xC004040, net NetMulticast"
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.RaceTest, flags 0xC004040, net NetMulticast Owning phase 8 (K398 (2): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (2) (2026-12-28): never sent."
 status = "verified"
 
 [[rpc.params]]
@@ -4112,54 +4161,65 @@ note = "belongs to the IsRandomizePoolQuest system, which is off in all 727 ques
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ReadyActivateClinetSend"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.ReadyActivateClinetSend, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade."
+source = "class-net-field-tables.json: MMO_Native_Player.ReadyActivateClinetSend, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade. Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K398 (4) (2026-12-28): sent to both sides of an event window once both confirmed (OK). The pawn passes the constant 5 to the window's TradeDecideUI: both OK buttons hide and both Ready boxes show, which the window keeps hidden until then (docs/phase-9/re-c7-event-trade-windows.md RE-C7-2, RE-C7-3); that it waits for both OKs is guessed (TradeStatus OKEY 4 before PVPREADY 5)."
 status = "verified"
 
 [[rpc.params]]
 name = "TradeType"
 type = "enum:ETradeType"
 bits = 3
-meaning = ""
+meaning = "the kind of the event window whose ready step opens"
+unit = "code"
+range = "ETradeType"
+status = "verified"
+note = "ETradeType (P4-RE-1, enum-review.md row 77); the pawn's handler acts on PvP (1), Clan (2) and Party (3) only (T10-Q10-1)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ReadyDecideClinetSend"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.ReadyDecideClinetSend, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade."
+source = "class-net-field-tables.json: MMO_Native_Player.ReadyDecideClinetSend, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade. Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K398 (4) (2026-12-28): each side of an event window hears its own OK (1) and Ready (3) and the partner's (2, 4); the pawn routes it by TradeType to the PvP, clan or party window (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1)."
 status = "verified"
 
 [[rpc.params]]
 name = "TypeValue"
 client_name = "Type"
 type = "u8"
-meaning = ""
+meaning = "the state the event window shows: 1 own OK, 2 partner's OK, 3 own Ready, 4 partner's Ready (5, the ready phase, comes as ReadyActivateClinetSend)"
+unit = "code"
+range = "udp.trade.ready.own_ok, udp.trade.ready.partner_ok, udp.trade.ready.own_ready or udp.trade.ready.partner_ready"
 status = "observed"
-note = "8 bits: the same parameter of the native event this RPC raises is a ByteProperty without an enum in the cooked MMOPlayerCharacter (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
+note = "8 bits: the same parameter of the native event this RPC raises is a ByteProperty without an enum in the cooked MMOPlayerCharacter (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md. Values from the 17.0.1 bytecode of the windows' TradeDecideUI, which OnReadyDecideClinetSend calls per TradeType (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1); any other value does nothing"
 
 [[rpc.params]]
 name = "TradeType"
 type = "enum:ETradeType"
 bits = 3
-meaning = ""
+meaning = "the kind of the event window whose ready state is told"
+unit = "code"
+range = "ETradeType"
+status = "verified"
+note = "ETradeType (P4-RE-1, enum-review.md row 77)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ReceiveLoot"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (3): no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.ReceiveLoot, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence (controller ruling 2026-12-12): the Blueprint twin of ClientReceiveLoot, which carried both captured item pick-ups and does its job (R3-04; offline section 2); 0 calls of its own in the RPC counts of the 15 sessions; session B (the official session 2026-12-12) holds no call of it; a capture that shows the official server sending it moves it to the phase then in progress (final review, K171 (5))."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.ReceiveLoot, flags 0xD0000C0, net NetReliable|NetClient Owning phase 3 (K129, Phase 3 Task 1): inventory, equipment, NPC shop and drop move from phase 4 into Phase 3. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence (controller ruling 2026-12-12): the Blueprint twin of ClientReceiveLoot, which carried both captured item pick-ups and does its job (R3-04; offline section 2); 0 calls of its own in the RPC counts of the 15 sessions; session B (the official session 2026-12-12) holds no call of it; a capture that shows the official server sending it moves it to the phase then in progress (final review, K171 (5)). Owning phase 8 (K384: never_sent; no official recording shows it and the RE finds no call of it in the served build; a recording or RE that shows one reopens it)."
 status = "verified"
 
 [[rpc.params]]
@@ -4335,81 +4395,101 @@ note = "SendClinetBankaIslem_Implementation 0x1457B1760 (pawn vtable +0xA30); fo
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetCollectionRacePlusAcceptResult"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "ScenarioId"
 type = "i32"
-meaning = ""
+meaning = "the Collection Race Plus scenario the answer is about; 0 = no race runs"
+range = ">= 0"
+value_source = "server: the running race's scenario (CollectionRacePlusScenario.ID); 0 without a race"
+status = "guessed"
+note = "docs/phase-7/re-events.md 7-25: the scenario number; the 0 without a race is ours"
 
 [[rpc.params]]
 name = "ResultCode"
 type = "enum:ECollectionRacePlusResultCode"
 bits = 8
-meaning = ""
+meaning = "the result of the request: 0 = success, 1 to 14 who may take part and in which state, 15 to 20 what is missing"
+unit = "enum"
+range = "an ECollectionRacePlusResultCode value"
+value_source = "server: the checks of the request (NotRunning while no race runs)"
+note = "docs/phase-7/re-events.md 7-25: accept and complete share the enum"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetCollectionRacePlusCompleteResult"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusCompleteResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusCompleteResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "ScenarioId"
 type = "i32"
-meaning = ""
+meaning = "the Collection Race Plus scenario the answer is about; 0 = no race runs"
+range = ">= 0"
+value_source = "server: the running race's scenario (CollectionRacePlusScenario.ID); 0 without a race"
+status = "guessed"
+note = "docs/phase-7/re-events.md 7-25: the scenario number; the 0 without a race is ours"
 
 [[rpc.params]]
 name = "ResultCode"
 type = "enum:ECollectionRacePlusResultCode"
 bits = 8
-meaning = ""
+meaning = "the result of the request: 0 = success, 1 to 14 who may take part and in which state, 15 to 20 what is missing"
+unit = "enum"
+range = "an ECollectionRacePlusResultCode value"
+value_source = "server: the checks of the request (NotRunning while no race runs)"
+note = "docs/phase-7/re-events.md 7-25: accept and complete share the enum"
 
 [[rpc.params]]
 name = "rewards"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:CollectionRacePlusRewardItem"
+meaning = "the items the completion paid; empty when it was refused"
+value_source = "server: the reward rules of the scenario, as drawn"
+note = "element type: docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q4 (CollectionRacePlusCompletedNotify.rewards, the complete-result array)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetCollectionRacePlusPartyCountChange"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusPartyCountChange, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusPartyCountChange, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "ScenarioId"
 type = "i32"
-meaning = ""
+meaning = "the scenario of the running race"
+value_source = "server: the race"
 
 [[rpc.params]]
 name = "PartySize"
 type = "i32"
-meaning = ""
+meaning = "the size of the player's party now; 1 = alone"
+unit = "players"
+range = "1..=8"
+value_source = "server: the party of the player"
 
 [[rpc.params]]
 name = "KillProgress"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:CollectionRacePlusKillProgress"
+meaning = "the kill targets with the needed and counted kills of the party size now"
+value_source = "server: the player of the race"
+note = "element type: docs/phase-9/re-reb2-collectionrace-luckystatus.md row 14 and docs/phase-9/re-g1-events-rooms-rpcs.md (TArray<CollectionRacePlusKillProgress>)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4455,81 +4535,88 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetUpdateCollectionRacePlusAll"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "UpdateStatus"
 type = "struct:CollectionRacePlusClientStatus"
-meaning = ""
+meaning = "the race and the player's state in it, for the window"
+value_source = "server: the race and its player"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetUpdateCollectionRacePlusFish"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "ScenarioId"
 type = "i32"
-meaning = ""
+meaning = "the scenario of the running race"
+value_source = "server: the race"
 
 [[rpc.params]]
 name = "UpdateCounter"
 type = "struct:CollectionRacePlusFishCounter"
-meaning = ""
+meaning = "the fish counter that changed"
+value_source = "server: the player of the race"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetUpdateCollectionRacePlusGather"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "ScenarioId"
 type = "i32"
-meaning = ""
+meaning = "the scenario of the running race"
+value_source = "server: the race"
 
 [[rpc.params]]
 name = "UpdateCounter"
 type = "struct:CollectionRacePlusGatherCounter"
-meaning = ""
+meaning = "the gather counter that changed"
+value_source = "server: the player of the race"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetUpdateCollectionRacePlusTask"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "ScenarioId"
 type = "i32"
-meaning = ""
+meaning = "the scenario of the running race"
+value_source = "server: the race"
 
 [[rpc.params]]
 name = "UpdateCounter"
 type = "struct:CollectionRacePlusKillCounter"
-meaning = ""
+meaning = "the kill counter that changed"
+value_source = "server: the player of the race"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4561,11 +4648,11 @@ value_source = "server: the character's quest state"
 class = "ModularPlayerCharacter_C"
 name = "SendMyInfo"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOCharacter_C.SendMyInfo, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MMOCharacter_C.SendMyInfo, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its stats (a spent point, a preset, a reset; crates/ro-game/src/instance/points.rs tell_points); the moment and the decimal text of exp and MaxExp are guessed; matrix-86 #54 reads the handler (a flat writer of the stat fields, SetExpValue, SetMaxExpValue)."
 status = "verified"
 
 [[rpc.params]]
@@ -4739,21 +4826,21 @@ status = "verified"
 name = "TradeType"
 type = "enum:ETradeType"
 bits = 3
-meaning = "the kind of trade; Phase 4 serves Normal (0) only"
+meaning = "the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served"
 unit = "code"
 range = "ETradeType"
 status = "verified"
-note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (phase 7)"
+note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (K398 (4); ro_game::trade::event)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendSkillPoint"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOCharacter_C.SendSkillPoint, flags 0xD4000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MMOCharacter_C.SendSkillPoint, flags 0xD4000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its skill points (a spent point, a preset, a reset; tell_points); the moment and the order of the columns are guessed; matrix-86 #55 reads the handler (PlayerClass from Class, then SetSkillPoint(index, value) per element)."
 status = "verified"
 
 [[rpc.params]]
@@ -5605,30 +5692,34 @@ meaning = ""
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ServerPartyListTarget"
-phase = 6
+phase = 11
 impl = "none"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.ServerPartyListTarget, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.ServerPartyListTarget, flags 0xC2000C0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). The server body relays it to the trade partner as ClientPartyListTarget (docs/phase-4/re-blueprint-server-bodies.md); not served while its Level cannot be decoded. Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "Texture"
 type = "object"
-meaning = ""
+meaning = "the portrait texture of the row, an asset object"
+status = "guessed"
+note = "an UObject* (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); meaning from the name; relayed in the official body"
 
 [[rpc.params]]
 name = "Level"
 type = "unresolved:TextProperty"
-meaning = ""
+meaning = "the level shown in the row, as a text"
 status = "guessed"
-note = "FText is replicated by its own serializer, which the catalog has no type for"
+note = "an FText, not an int (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); in a request the client chooses the text form, and which history type it sends (a number text from Conv_IntToText would not be a source text) is not known, so the catalog cannot type it yet"
 
 [[rpc.params]]
 name = "PlayerName"
 type = "fstring"
-meaning = ""
+meaning = "the name shown in the row"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -5786,11 +5877,11 @@ status = "verified"
 name = "TradeType"
 type = "enum:ETradeType"
 bits = 3
-meaning = "the kind of trade; Phase 4 serves Normal (0) only"
+meaning = "the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served"
 unit = "code"
 range = "ETradeType"
 status = "verified"
-note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (phase 7)"
+note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (K398 (4); ro_game::trade::event)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -5830,11 +5921,11 @@ status = "verified"
 name = "TradeType"
 type = "enum:ETradeType"
 bits = 3
-meaning = "the kind of trade; Phase 4 serves Normal (0) only"
+meaning = "the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served"
 unit = "code"
 range = "ETradeType"
 status = "verified"
-note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (phase 7)"
+note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (K398 (4); ro_game::trade::event)"
 [[rpc.params]]
 name = "PlayersCount"
 type = "i32"
@@ -5907,23 +5998,23 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ServerTradeReady"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.ServerTradeReady, flags 0xC2000C0, net NetReliable|NetServer Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.ServerTradeReady, flags 0xC2000C0, net NetReliable|NetServer Owning phase 7 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the ready step of the event trades, not of the player trade: only the PvP, clan PvP, party-versus and clan-dungeon trade windows (PvpTrade, ClanPVP, PartyVsTrade, ClanDungeon) call ServerTradeReady, and the pawn's handlers of OnReadyActivateClinetSend and OnReadyDecideClinetSend act on TradeType 1 to 3 only; the Normal trade of Phase 4 Task 10 never uses them (docs/phase-4/re-player-trade.md T10-Q10-1). They go with the event trades of phase 7, like the PvP command-mode exchange; Task 6 had moved them from phase 6 to phase 4 with the player trade. Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K398 (4) (2026-12-28): served; the Ready button of the PvP, clan and party windows (shown only after ReadyActivateClinetSend) counts once both sides confirmed and is answered with ReadyDecideClinetSend 3 and 4; anything else is ignored; the fight after both Ready is native and open (RE-C7-5; docs/phase-9/re-c7-event-trade-windows.md; ro_game::trade::event). The clan dungeon window sends kind 2 without a decide: without an open clan window it is ignored."
 status = "verified"
 
 [[rpc.params]]
 name = "TradeType"
 type = "enum:ETradeType"
 bits = 3
-meaning = "the kind of trade; Phase 4 serves Normal (0) only"
+meaning = "the kind of the event window whose Ready button was pressed: PvP (1), Clan (2) and Party (3) are served, other kinds are ignored"
 unit = "code"
 range = "ETradeType"
 status = "verified"
-note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (phase 7)"
+note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the Normal window never sends it (T10-Q10-1)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -6045,13 +6136,13 @@ impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.Server_ClanMemberRemoved, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.Server_ClanMemberRemoved, flags 0xC2000C0, net NetReliable|NetServer Owning phase 6 (R20, docs/phase-9/re-r20-clanmemberremoved-vs-clankick.md: only ClanPVP_C sends it, from a roster row's checkbox; it drops the player from the clan PvP window's roster and expels nobody from the clan, the clan socket's kick and quit-clan do that; the server tells the trade partner, R15)."
 status = "verified"
 
 [[rpc.params]]
 name = "RemovedPlayerId"
 type = "i32"
-meaning = "character id of the member that is removed"
+meaning = "the PlayerId of the clan PvP roster row whose checkbox was clicked: the player leaves the clan PvP window's roster, not the clan (R20)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -6420,18 +6511,20 @@ value_source = "client:Conv_BoolToInt(!ModularPlayerCharacter_C.WingsPublicLocal
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SetFiveClanCrystalClass"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SetFiveClanCrystalClass, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.SetFiveClanCrystalClass, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "CrystalClass"
 type = "object"
-meaning = ""
+meaning = "the class of the Five Clan crystal the player's team fights for: a TSubclassOf<MMO_Native_Player> (ClassProperty), on the wire an object reference to the UClass, not an actor: ATeam_Kristal_C, the game mode's default CrystalClass and the class of the five crystals placed in L_ClanBoss_5v5 (level export v10)"
+value_source = "server: the class of the arena's crystals, at the fight's set-up once the player's clan has a base (guessed: the official trigger, BeginPlay or the match start, is not read)"
+note = "RE FC-CLASS e4c3a5d56 (phase-4-item 7ca5e9432, docs/phase-9/re-g2-fc-class-setfiveclancrystalclass.md): handle 170 on the native MMO_Native_Player; the SDK's FiveClanGameMode.CrystalClass is TSubclassOf<MMO_Native_Player>; it is not FiveClanCrystalVisability (a separate int32, handle 60). Corrects the earlier reading as the crystal actor (re-g5-castlewar-king-zone-rpcs.md). Which field the client writes needs the native body"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -6712,12 +6805,12 @@ status = "verified"
 name = "TradeType"
 type = "enum:ETradeType"
 bits = 3
-meaning = "the kind of trade; Phase 4 serves Normal (0) only"
+meaning = "the kind of trade: Normal (0), or the event windows PvP (1), Clan (2) and Party (3) (K398 (4)); Dungeon (4) is not served"
 unit = "code"
 range = "ETradeType"
 value_source = "the request's TradeType"
 status = "verified"
-note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (phase 7)"
+note = "ETradeType by the native twins (P4-RE-1, re-player-trade.md); the other kinds open the PvP, clan and party windows (K398 (4); ro_game::trade::event)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -6948,25 +7041,26 @@ note = "element type verified (live read_class of the UFunction on our own clien
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "UpdateInventoryBanka"
-phase = 9
-impl = "none"
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K403", reason = "K403 (1): the client calls it on itself at login with the 0x31 bank list (matrix-86 #57); no server-side trigger exists, the bank answers are SendClinetBankaIslem and BankaGoldIslemClinet; a recording that shows it reopens the row" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.UpdateInventoryBanka, flags 0xD4000C0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handlers read (ServerBankaIslem_Impl 0x1457B6A70, BankaGoldIslemServer_Impl 0x14577B930) answer with SendClinetBankaIslem and BankaGoldIslemClinet and never send it; the client calls it on itself at login with the 0x31 bank list, and it writes filled slots only (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.UpdateInventoryBanka, flags 0xD4000C0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 6, docs/phase-4/row-triage.md): the official bank handlers read (ServerBankaIslem_Impl 0x1457B6A70, BankaGoldIslemServer_Impl 0x14577B930) answer with SendClinetBankaIslem and BankaGoldIslemClinet and never send it; the client calls it on itself at login with the 0x31 bank list, and it writes filled slots only (docs/phase-4/re-bank.md); moved by Phase 4 Task 8. Owning phase 8 (K403 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28)."
 status = "verified"
 
 [[rpc.params]]
 name = "ItemsArray"
 type = "unresolved:ArrayProperty"
-meaning = ""
+meaning = "the filled bank slots (array of InventorySlotInfo, 104 bytes each; matrix-86 #57)"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "the element type is InventorySlotInfo (RE 10f0bc3de); the catalog type stays unresolved because the record is never sent and no codec needs it"
 
 [[rpc.params]]
 name = "BankaGold"
 type = "fstring"
-meaning = ""
+meaning = "the gold of the bank, as text (K363, re-bank.md, docs/phase-9/re-k363e-mgate-closeout.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -7178,36 +7272,42 @@ note = "the parameter names EMovementMode in the cooked ModularPlayerCharacter (
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "playerAt"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
+refusal = { level = "high", answer = "none", decision = "K398", reason = "K398 (1): never seen; a Blueprint-implemented server RPC without parameters and without a Blueprint caller, and the client binary of 2026-12-23 holds no `playerAt` name for a native lookup, so an unmodified client cannot send it (P9-561)" }
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: ModularPlayerCharacter_C.playerAt, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: ModularPlayerCharacter_C.playerAt, flags 0xC2000C0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). P9-561 (RE-BATCH-2026-12-27b B13, sweep 2026-12-28): BlueprintEvent and NetServer, no Blueprint caller, and no `playerAt` string (UTF-16 or ASCII) in the binary of 2026-12-23; refused by K398 (1)."
 status = "verified"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "sendPlayerDeathMatchInitPacket"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "multicast"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.sendPlayerDeathMatchInitPacket, flags 0x24CC0, net NetReliable|NetMulticast"
+source = "class-net-field-tables.json: MMO_Native_Player.sendPlayerDeathMatchInitPacket, flags 0x24CC0, net NetReliable|NetMulticast Owning phase 9 (K383: moved from phase 7, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "JobID"
 type = "i32"
-meaning = "the job of the prepared character (DeathMatchCharacterData.JobID, content.deathmatch_character_data.job_id)"
+meaning = "the job of the prepared character the player plays now (DeathMatchCharacterData.JobID, content.deathmatch_character_data.job_id)"
+value_source = "server: the choice of sendDeathMatchReset, as accepted"
 status = "guessed"
-note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK); the gender value is not settled"
+note = "docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md (17.0.1 SDK): the server seats the player with the preset row"
 
 [[rpc.params]]
 name = "gender"
 type = "i32"
-meaning = ""
+meaning = "the sex of the prepared character the player plays: 0 = male, 1 = female"
+range = "0..=1"
+value_source = "server: the choice of sendDeathMatchReset, as accepted"
+status = "guessed"
+note = "docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md Q7: as sendDeathMatchReset.gender"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"

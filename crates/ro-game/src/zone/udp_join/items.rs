@@ -255,7 +255,11 @@ impl UdpSession {
             );
             return;
         }
+        let picked_up = matches!(call, ItemCall::LootTaken(_));
         self.item_calls.push(call);
+        if picked_up {
+            self.note_localized_message();
+        }
     }
 
     /// Writes one inventory RPC: on the pawn, reliable as its catalog record says; the inventory
@@ -275,6 +279,8 @@ impl UdpSession {
             ItemCall::RobItem(p) => self.write_pawn_call(&p, zone),
             ItemCall::ChangeGold(p) => self.write_pawn_call(&p, zone),
             ItemCall::ReceiveLoot(p) => self.write_pawn_call(&p, zone),
+            ItemCall::LootError(p) => self.write_pawn_call(&p, zone),
+            ItemCall::PartyLoot(p) => self.write_pawn_call(&p, zone),
             ItemCall::BuyingError(p) => self.write_pawn_call(&p, zone),
             ItemCall::SellingError(p) => self.write_pawn_call(&p, zone),
             ItemCall::NpcDistanceError => {
@@ -287,6 +293,13 @@ impl UdpSession {
             ItemCall::BagProcess(p) => self.write_pawn_call(p.as_ref(), zone),
             ItemCall::Upgrade(call) => self.write_upgrade_call(*call, zone),
             ItemCall::BankMoved(p) => self.write_pawn_call(p.as_ref(), zone),
+            ItemCall::GlobalMessage(p) => self.write_pawn_call(p.as_ref(), zone),
+            ItemCall::BankMoveRecord(crate::item::bank::BankMoveRecord::BankToBank(p)) => {
+                self.write_pawn_call(p.as_ref(), zone)
+            }
+            ItemCall::BankMoveRecord(crate::item::bank::BankMoveRecord::BankAndBag(p)) => {
+                self.write_pawn_call(p.as_ref(), zone)
+            }
             ItemCall::BankGold(p) => self.write_pawn_call(&p, zone),
             ItemCall::Protection(p) => self.write_controller_call(&p, zone),
             ItemCall::AwakeWindow(p) => self.write_controller_call(&p, zone),
@@ -305,6 +318,7 @@ impl UdpSession {
                 SignInCall::Result(p) => self.write_social_call(&p, zone),
             },
             ItemCall::ChestResult(p) => self.write_social_call(p.as_ref(), zone),
+            ItemCall::ClanRenamed(p) => self.write_social_call(p.as_ref(), zone),
             ItemCall::Bingo(p) => self.write_social_call(p.as_ref(), zone),
             ItemCall::Craft(call) => match *call {
                 CraftCall::Status(p) => self.write_social_call(&p, zone),

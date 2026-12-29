@@ -352,17 +352,16 @@ fn pazar_message_accepts_its_three_shapes() {
     assert_eq!(other.right_clicked_player_id.unwrap().to_text(), "77");
 }
 
+/// P9-499: the reply carries its own two keys and nothing of the request (Node's `...data` echo is gone).
 #[test]
-fn lucky_draw_reply_copies_the_request_over_its_own_keys() {
-    let request: LuckyDrawOpen = serde_json::from_str(r#"{"success":false,"slot":3}"#).unwrap();
-    let mut reply = LuckyDrawOpenReply::new(true, "s-1".into(), request.0);
-    let json = reply.to_json().unwrap();
-    // As in Node `{ success: true, sessionId, ...data }`: the request wins.
-    assert_eq!(json["success"], false);
-    assert_eq!(json["slot"], 3);
-    assert_eq!(json["sessionId"], "s-1");
-    reply.echoed_request.clear();
-    assert_eq!(reply.to_json().unwrap()["success"], true);
+fn lucky_draw_reply_never_copies_the_request() {
+    let request: LuckyDrawOpen =
+        serde_json::from_str(r#"{"success":true,"sessionId":"mine","slot":3}"#).unwrap();
+    // Vacuum guard: the request was read as an object with its keys.
+    assert_eq!(request.0.len(), 3);
+    let reply = LuckyDrawOpenReply::new(false, String::new());
+    let json = serde_json::to_value(&reply).unwrap();
+    assert_eq!(json, serde_json::json!({"success": false, "sessionId": ""}));
     // A request that is not an object reads as empty, never as an error.
     let odd: LuckyDrawOpen = serde_json::from_str("null").unwrap();
     assert!(odd.0.is_empty());

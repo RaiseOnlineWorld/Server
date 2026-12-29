@@ -10,6 +10,7 @@
 //! the database ever has them, because nothing of a detached stay is written ([`Player::is_detached`]).
 
 use ro_content::deathmatch::{DeathmatchTable, PreparedCharacter, PreparedItem, PreparedRune};
+use ro_content::event::config::DeathmatchConfig;
 use ro_content::{CharacterClass, ClassStart, Content, MagicId, Nation, PlayerClass, Race};
 use ro_db::{CharacterItem, CharacterRow, CharacterShortcut, ItemRune};
 use ro_util::Gold;
@@ -55,19 +56,89 @@ impl Offer {
         }
     }
 
+    /// The offer of a room of `config` opened for a round of `schedule` (`None` = no schedule started it): the
+    /// snowball set in a Snowball War, else the set of the round's level ([`DeathmatchConfig::character_level_of`]).
+    /// `None` = a room whose players keep their own character, or a level without a set.
+    pub fn of(config: &DeathmatchConfig, schedule: Option<i16>) -> Option<Self> {
+        if config.snow_war {
+            return Some(Self::snowball());
+        }
+        config
+            .character_level_of(schedule)
+            .and_then(|level| Self::deathmatch(level.get()))
+    }
+
     /// The character `job` of the offer.
     pub fn character(self, table: &DeathmatchTable, job: i32) -> Option<&PreparedCharacter> {
         table.get(self.set, job, self.level)
     }
 }
 
-/// The sex of a prepared character. How `gender` of `sendDeathMatchReset` counts is not proven.
+/// What the zone information (s2c 0x35) announces for a room of a death match or a Snowball War.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RoomMode {
+    /// `is_snow_war_mode_active` rather than `is_death_match_mode_active`.
+    pub snow_war: bool,
+    /// `death_match_preset_event_id`: the set of the room's characters; `None` = the players keep their own (the
+    /// zone then announces the fact of no death match).
+    pub preset: Option<i32>,
+}
+
+impl RoomMode {
+    /// The mode of a room of `config` opened for a round of `schedule`. The client reads the set only while one of
+    /// the two modes is on (0x145764170) and lists only that set's characters. Observed for the Snowball War: the
+    /// official 0x35 of zone 18501 (recording of 2026-12-25, RE P9-143) has the snow war flag, the death match flag
+    /// off and set 3. `guessed` (R-PROTO-10) for a death match room: no recording has one.
+    pub fn of(config: &DeathmatchConfig, schedule: Option<i16>) -> Self {
+        Self {
+            snow_war: config.snow_war,
+            preset: Offer::of(config, schedule).map(|offer| offer.set),
+        }
+    }
+}
+
+/// The sex of a prepared character. How `gender` of `sendDeathMatchReset` counts is not proven: 0 = male and
+/// 1 = female is the RE reading (`guessed`, catalog `sendDeathMatchReset.gender`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sex {
     /// Male.
     Male,
     /// Female.
     Female,
+}
+
+/// `gender` 0 of the death match records.
+const WIRE_MALE: i32 = 0;
+/// `gender` 1 of the death match records.
+const WIRE_FEMALE: i32 = 1;
+
+impl Sex {
+    /// The sex `gender` names; `None` for a value that is neither.
+    pub fn from_wire(gender: i32) -> Option<Self> {
+        match gender {
+            WIRE_MALE => Some(Self::Male),
+            WIRE_FEMALE => Some(Self::Female),
+            _ => None,
+        }
+    }
+
+    /// The `gender` of the records.
+    pub fn to_wire(self) -> i32 {
+        match self {
+            Self::Male => WIRE_MALE,
+            Self::Female => WIRE_FEMALE,
+        }
+    }
+}
+
+/// `sendDeathMatchReset(JobID, gender)`: the prepared character a player of a death match picks (RE Q7,
+/// `docs/phase-9/re-p7-batch-autoparty-kingtitle-collectionrace-deathmatch-trigger.md`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CharacterChoice {
+    /// `job_id` of the prepared character within the room's [`Offer`].
+    pub job: i32,
+    /// Its sex.
+    pub sex: Sex,
 }
 
 /// Why a player does not get a prepared character. It keeps the one it plays.
@@ -302,5 +373,79 @@ fn stored_rune(rune: PreparedRune) -> ItemRune {
         limited_slot: i16::from(u8::from(plain.limited)),
         flag: i16::from(u8::from(plain.flag)),
         expires_at: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::num::NonZeroU8;
+
+    use ro_content::event::config::ScheduleLevel;
+
+    use super::*;
+
+    fn config(character_level: Option<u8>, snow_war: bool) -> DeathmatchConfig {
+        DeathmatchConfig {
+            level_path: "/Game/Maps/Deathmatch/MAP/L_DeathMatch".to_owned(),
+            completion_reward_count: None,
+            maximum_players: None,
+            character_level: character_level.and_then(NonZeroU8::new),
+            schedule_levels: vec![ScheduleLevel {
+                schedule_number: 2,
+                character_level: NonZeroU8::new(65).unwrap(),
+            }],
+            snow_war,
+            expelled_after_leaves: None,
+            pool_minimum_kills: None,
+        }
+    }
+
+    /// Deathmatch offers set 1 at level 85 and set 2 in its round at level 65; the Snowball War set 3 whatever the
+    /// round; a room without a level offers none.
+    #[test]
+    fn a_room_offers_the_set_of_its_mode_and_round() {
+        let death_match = config(Some(85), false);
+        assert_eq!(Offer::of(&death_match, None), Offer::deathmatch(85));
+        assert_eq!(Offer::of(&death_match, Some(1)), Offer::deathmatch(85));
+        assert_eq!(Offer::of(&death_match, Some(2)), Offer::deathmatch(65));
+        assert_ne!(Offer::deathmatch(85), Offer::deathmatch(65));
+        let snow = config(None, true);
+        for schedule in [None, Some(1), Some(2)] {
+            assert_eq!(Offer::of(&snow, schedule), Some(Offer::snowball()));
+        }
+        let own = DeathmatchConfig {
+            schedule_levels: Vec::new(),
+            ..config(None, false)
+        };
+        assert_eq!(Offer::of(&own, Some(2)), None);
+    }
+
+    /// The zone information of a room names its mode and its set.
+    #[test]
+    fn a_room_announces_its_mode_and_set() {
+        assert_eq!(
+            RoomMode::of(&config(None, true), Some(1)),
+            RoomMode {
+                snow_war: true,
+                preset: Some(Offer::snowball().set)
+            }
+        );
+        let death_match = config(Some(85), false);
+        let set = |schedule| RoomMode::of(&death_match, schedule).preset;
+        assert_eq!(set(Some(2)), Offer::deathmatch(65).map(|o| o.set));
+        assert_eq!(set(None), Offer::deathmatch(85).map(|o| o.set));
+        assert!(!RoomMode::of(&death_match, None).snow_war);
+    }
+
+    #[test]
+    fn the_gender_of_the_records_names_a_sex_and_comes_back() {
+        for sex in [Sex::Male, Sex::Female] {
+            assert_eq!(Sex::from_wire(sex.to_wire()), Some(sex));
+        }
+        assert_eq!(Sex::from_wire(0), Some(Sex::Male));
+        assert_eq!(Sex::from_wire(1), Some(Sex::Female));
+        for other in [-1, 2, i32::MAX, i32::MIN] {
+            assert_eq!(Sex::from_wire(other), None, "{other}");
+        }
     }
 }

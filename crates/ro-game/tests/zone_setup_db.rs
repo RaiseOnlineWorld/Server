@@ -27,7 +27,7 @@ use ro_import::registry::RegistrySteps;
 use ro_import::seed::DEVELOPMENT_ZONES;
 use ro_util::{ClientBuild, Clock, ManualClock, ZoneId};
 
-const BUILD: &str = "2026-12-17";
+const BUILD: &str = "2026-12-23";
 
 /// The mappings of the tables the content loader reads (as `level_actors_content.rs`); the zone
 /// definitions and levels are server-owned rows of the content migrations.

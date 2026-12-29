@@ -79,8 +79,9 @@ rcgen = { workspace = true }
 bytes = { workspace = true }
 tokio-util = { workspace = true }
 glam = { workspace = true }
-# The zone TCP test client reads and writes its socket.
-tokio = { workspace = true, features = ["io-util"] }
+# The zone TCP test client reads and writes its socket; paused time of the unit tests (`economy_purge`),
+# declared here so `-p ro-server` alone builds them.
+tokio = { workspace = true, features = ["io-util", "test-util"] }
 reqwest = { workspace = true }
 tempfile = { workspace = true }
 temp-env = { workspace = true }

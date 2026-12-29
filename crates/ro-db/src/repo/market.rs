@@ -28,7 +28,8 @@
 //!
 //! **Economy log.** `gold_delta` and `amount` of a log row are changes of what a character carries, so a
 //! step writes rows for the acting side only. A sale's tax is written when the seller takes the money: the
-//! price as one row and the tax as another ([`ClaimRow::tax`]).
+//! price as one row and the tax as another ([`ClaimRow::tax`]); a sale whose tax takes the whole price leaves
+//! no entry and writes the two rows at once (P9-430).
 
 mod commit;
 mod read;
@@ -45,16 +46,16 @@ use sqlx::PgPool;
 pub(super) use commit::close_listing;
 /// The reasons a record is refused with, for the memory repository, which must give the same.
 pub(super) mod refusal {
-    pub(in crate::repo) use super::commit::ended_rows;
+    pub(in crate::repo) use super::commit::{ended_rows, taken_by_tax};
     pub(in crate::repo) use super::rows::{
         ENDED, LISTED, LISTING_CHANGED, NO_CLAIM, NO_LISTING, NO_SLOT, NO_STALL, NO_STEP,
-        NOT_ENDED, OWN_LISTING, STALL_STANDS,
+        NOT_ENDED, OWN_LISTING, STALL_STANDS, WRONG_PLACE,
     };
 }
 pub(super) use record::moves_pieces_and_gold;
 pub use record::{
     BoxEntry, ClaimReason, Destination, Goods, ListingKind, MarketChange, MarketRecord, NewListing,
-    Offer,
+    Offer, SaleReasons,
 };
 pub(super) use rows::insert_claim;
 
@@ -64,6 +65,22 @@ use crate::DbError;
 
 /// Why a market record was refused.
 pub type MarketError = SocialRepoError;
+
+/// Test support (mutations P9-427-M3, M4): the write that takes `amount` pieces out of listing `listing` as a sale that
+/// read `left` pieces, in a transaction of its own. Under the row lock of a real step the purchase check refuses a stale
+/// sale first, so only this entry reaches the write's own guard, which must touch nothing and name itself.
+#[cfg(feature = "test-support")]
+pub async fn lower_for_test(
+    pool: &PgPool,
+    listing: ListingId,
+    left: i32,
+    amount: i32,
+) -> Result<(), MarketError> {
+    let mut tx = pool.begin().await?;
+    rows::lower(&mut tx, listing, left, amount).await?;
+    tx.commit().await?;
+    Ok(())
+}
 
 /// `market_listing_id`: drawn by the server like an item serial (K58), 1 ..= 2^63 - 1.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]

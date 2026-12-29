@@ -125,8 +125,9 @@ async fn the_raw_hardware_id_is_never_stored_or_logged() {
     assert!(!text.contains(MAC) && !text.contains(ID), "{text}");
 }
 
-/// A report is one row in the history of the reported account, once in ten minutes; the reported player hears
-/// nothing, and nobody reports in the name of somebody else.
+/// A report is one row in the history of the reported account, once in ten minutes; the reporter hears
+/// nothing back, and nobody reports in the name of somebody else. (The reported player's client gets the
+/// report as `ClientReceiveMacroReporting`, which keys its list with the number and never shows it, P9-450.)
 // covers: rpc:MMOPlayerController_C.ServerReportingPlayer
 #[tokio::test]
 async fn a_reported_player_never_learns_who_reported() {

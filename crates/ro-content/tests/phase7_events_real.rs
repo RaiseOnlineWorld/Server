@@ -11,7 +11,7 @@
 
 use std::collections::BTreeSet;
 use std::fs;
-use std::num::NonZeroU16;
+use std::num::{NonZeroU8, NonZeroU16};
 use std::path::PathBuf;
 
 use ro_content::event::config::{DungeonEntryRule, EventConfig};
@@ -28,11 +28,11 @@ use ro_protocol::enums::EDungeonType;
 use ro_util::{ClientBuild, EventId, ItemId, ZoneId};
 use sqlx::AssertSqlSafe;
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-23";
 const EXPERIENCE: ItemId = ItemId(900_001_000);
 
 /// The tables the event loader reads or the seed checks against, and what every load needs.
-const MAPPINGS: [&str; 11] = [
+const MAPPINGS: [&str; 12] = [
     "premium_type",
     "premium_exp",
     "item",
@@ -44,6 +44,8 @@ const MAPPINGS: [&str; 11] = [
     "dungeon_difficulty",
     "dungeon_feature",
     "deathmatch_character_data",
+    // The fixed skill bar of the mount race (K390 (3)).
+    "event_default_skill",
 ];
 
 fn repository_root() -> PathBuf {
@@ -112,9 +114,10 @@ async fn the_snapshot_template_is_built() {
 async fn every_event_and_dungeon_of_the_build_is_loaded() {
     let (_db, c) = content().await;
     let n = c.counts();
-    // 23 of the seed, the 5 bonus events of migration content/0360, the 7 of New Year (0542) and the hunting race
-    // (0544); the schedules: 29 of the seed, the two bosses of New Year and the race
-    assert_eq!((n.events, n.event_schedules), (36, 32));
+    // 23 of the seed, the 5 bonus events of migration content/0360, the 7 of New Year (0542), the hunting race
+    // (0544), the first Collection Race Plus scenario (0910) and the Five Clan crystal (0912, K394); the schedules: 29
+    // of the seed, the two bosses of New Year, the two races and the Five Clan crystal's Sunday (switched off)
+    assert_eq!((n.events, n.event_schedules), (38, 34));
     // 121 of the client's rooms and the three prizes of the race (the 25 researched ones left with K220 (4))
     assert_eq!((n.event_rewards, n.event_calendar_rewards), (124, 51));
     assert_eq!(n.dungeons, 9);
@@ -133,8 +136,8 @@ async fn every_event_and_dungeon_of_the_build_is_loaded() {
         .filter(|module| !used.contains(module))
         .collect();
     assert!(unused.is_empty(), "{unused:?}");
-    // nothing starts by itself but the three time bosses (K64, decision 6), the lucky draw (K247 (1)) and the
-    // hunting race (K233 (1))
+    // nothing starts by itself but the three time bosses (K64, decision 6), the lucky draw (K247 (1)), the
+    // hunting race (K233 (1)) and the first Collection Race Plus scenario (K391 (1))
     let running: BTreeSet<EventId> = c
         .events
         .schedules()
@@ -142,7 +145,7 @@ async fn every_event_and_dungeon_of_the_build_is_loaded() {
         .filter(|s| s.is_enabled)
         .map(|s| s.event)
         .collect();
-    assert_eq!(running, [-36, -7, -3, -2, -1].map(EventId).into());
+    assert_eq!(running, [-104, -36, -7, -3, -2, -1].map(EventId).into());
     assert_eq!(c.events.rewards().last_paid_place(EventId(-36)), 3);
     let window = c
         .events
@@ -179,6 +182,50 @@ async fn kaleb_has_two_active_difficulties() {
     );
 }
 
+/// RE P9-015: the switched-off `2ndBoss` slots load as held (the room brings them), each with the monster of
+/// its first difficulty; no other switched-off slot loads.
+#[tokio::test]
+async fn the_second_boss_slots_load_as_held() {
+    let (_db, c) = content().await;
+    let held = |level: &str| -> Vec<(String, i32)> {
+        c.dungeons
+            .monsters(level, 0)
+            .filter(|monster| monster.is_held)
+            .map(|monster| (monster.point.slot_object_name.clone(), monster.npc.0))
+            .collect()
+    };
+    let slot = |name: &str, npc: i32| (name.to_owned(), npc);
+    assert_eq!(
+        held("/Game/Maps/KalebDungeon/L_KalebDungeon"),
+        [slot("2ndBoss", 95_001), slot("2ndBoss2", 95_221)]
+    );
+    assert_eq!(
+        held("/Game/Maps/Svaland/L_Svaland"),
+        [slot("2ndBoss", 97_021)]
+    );
+    assert_eq!(
+        held("/Game/Maps/ClanDungeon/L_ClanDungeon"),
+        [slot("2ndBoss", 90_017)]
+    );
+    // A held slot is never a final boss.
+    let levels = [
+        "/Game/Maps/KalebDungeon/L_KalebDungeon",
+        "/Game/Maps/Svaland/L_Svaland",
+        "/Game/Maps/ClanDungeon/L_ClanDungeon",
+    ];
+    let mut seen = 0_usize;
+    for level in levels {
+        for monster in c.dungeons.monsters(level, 0) {
+            seen += 1;
+            assert!(!(monster.is_held && monster.is_final_boss), "{level}");
+        }
+    }
+    assert!(
+        seen > 4,
+        "vacuum guard: the three levels hold more than their held slots"
+    );
+}
+
 #[tokio::test]
 async fn deathmatch_and_snowball_share_a_zone_and_not_a_level() {
     let (_db, c) = content().await;
@@ -207,6 +254,12 @@ async fn deathmatch_and_snowball_share_a_zone_and_not_a_level() {
         .unwrap();
     assert_eq!(schedule.kind, ScheduleKind::Daily { start_minute: 1020 });
     assert_eq!(round.character_level.get(), 65);
+    assert!(!config.snow_war);
+    // the Snowball War offers the snowball set (content 0923, C8 sweep)
+    let EventConfig::Deathmatch(snow) = &c.events.by_code("snowball_war").unwrap().config else {
+        panic!("no snowball war")
+    };
+    assert!(snow.snow_war);
 }
 
 /// The groups of Crystal Fortress are levels: the experience of its nine lists is the official list of
@@ -619,4 +672,95 @@ async fn new_year_waits_for_the_operator() {
     ];
     official.extend([(present, 1); 5]);
     assert_eq!(prizes, official);
+}
+
+/// Plan Phase 7 Task 7 (P9-486): one table pays an event, over the seeded tables. An event with completion
+/// rows is paid from them; the ones that have calendar gifts as well are pinned, so an import that adds
+/// completion rows to an event the calendar pays (and so silently stops its calendar gifts) is reported here.
+#[tokio::test]
+async fn no_event_pays_from_two_tables() {
+    use ro_content::event::PayingTable;
+
+    let (_db, c) = content().await;
+    let mut completion = Vec::new();
+    let mut calendar = Vec::new();
+    let mut in_both = Vec::new();
+    for event in c.events.definitions() {
+        let has_completion = c.events.rewards().pays(event.id);
+        let has_calendar = c.events.has_calendar_gifts(event.id);
+        let is_lucky_draw = matches!(event.config, EventConfig::LuckyDraw);
+        let code = event.code.as_str();
+        match c.events.paying_table(event.id) {
+            PayingTable::Completion => {
+                assert!(has_completion && !is_lucky_draw, "{code}");
+                completion.push(code);
+            }
+            PayingTable::Calendar => {
+                assert!(has_calendar && !has_completion && !is_lucky_draw, "{code}");
+                calendar.push(code);
+            }
+            PayingTable::None => {
+                assert!(
+                    is_lucky_draw || (!has_completion && !has_calendar),
+                    "{code}"
+                );
+            }
+        }
+        if has_completion && has_calendar && !is_lucky_draw {
+            in_both.push(code);
+        }
+    }
+    // Vacuum guard: the seven room events of the plan and the dungeons pay from the completion rows.
+    for code in [
+        "crystal_fortress_war",
+        "blood_valley",
+        "inferno_temple",
+        "deathmatch",
+        "snowball_war",
+        "mount_race",
+    ] {
+        assert!(completion.contains(&code), "{code} in {completion:?}");
+    }
+    assert!(completion.len() >= 6, "{completion:?}");
+    assert_eq!(calendar, ["sevenfold"]);
+    // DT_EventCalender of build 2026-12-04 lists gifts for these three too; their completion rows pay
+    // (K69: what the server grants for a room event, e.g. Blood Valley's 2 in the room against 1 in the
+    // calendar).
+    in_both.sort_unstable();
+    assert_eq!(
+        in_both,
+        ["blood_valley", "crystal_fortress_war", "deathmatch"]
+    );
+}
+
+/// K390 (3), official guide F 16917: the mount race takes 20 riders, waits 30 s at the gate, ends in the 64 cm
+/// finish box of `MountRace_EndPoint`, and its level has the nine race skills, Blink first.
+#[tokio::test]
+async fn the_mount_race_has_its_rules_and_its_nine_skills() {
+    let (_db, c) = content().await;
+    let race = c.events.by_code("mount_race").unwrap();
+    let EventConfig::MountRace(config) = &race.config else {
+        panic!("not a mount race")
+    };
+    assert_eq!(config.maximum_players.map(NonZeroU8::get), Some(20));
+    assert_eq!(config.gate_wait_s.map(NonZeroU16::get), Some(30));
+    let finish = config.finish.expect("the finish box");
+    assert_eq!(finish.half_extent_cm.map(NonZeroU16::get), [32; 3]);
+    assert_eq!(
+        config.gift_items.len(),
+        8,
+        "the race skill items of the check points"
+    );
+    assert!(config.gift_items.contains(&660_001_110), "Massive Slow");
+    // The 12 GiftBox_C of L_MountRace (level export v11), each with the Sphere's 247 cm.
+    assert_eq!(config.gift_boxes.len(), 12);
+    assert!(config.gift_boxes.iter().all(|b| b.radius_cm.get() == 247));
+    assert_eq!(
+        config.gift_boxes[0].center_cm,
+        [-19_758, -16_918, 221],
+        "GiftBox_5"
+    );
+    let skills = c.events.default_skills("L_MountRace");
+    assert_eq!(skills.len(), 9, "{skills:?}");
+    assert_eq!(skills[0], ro_content::MagicId(29_960_744), "Blink");
 }

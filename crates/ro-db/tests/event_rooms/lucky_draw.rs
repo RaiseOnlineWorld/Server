@@ -32,8 +32,9 @@ async fn hall() -> Hall {
     // runtime: test support (K81)
     sqlx::query(
         "INSERT INTO content.lucky_draw (lucky_draw_id, title, ticket_cooldown_seconds, \
-         minimum_participants, maximum_participants, maximum_tickets_per_player, duration_minutes) \
-         VALUES ($1, 'Draw', 10, 1, 10, 3, 30)",
+         minimum_participants, maximum_participants, maximum_tickets_per_player, duration_minutes, \
+         row_status, row_basis) \
+         VALUES ($1, 'Draw', 10, 1, 10, 3, 30, 'guessed', 'test draw')",
     )
     .bind(DRAW)
     .execute(w.db.pool())
@@ -193,4 +194,55 @@ async fn cancelled_round_refunds_once() {
         (line.source, line.content),
         (RewardSource::LuckyDrawRefund, RewardContent::Gold(1_000))
     );
+}
+
+/// P9-490: every seeded row of the three lucky draw tables names its status and basis, and only the recorded
+/// 21:00 draw's price and prizes count as observed; a row without them is refused.
+#[tokio::test]
+async fn seeded_lucky_draw_rows_name_their_status() {
+    let w = world().await;
+    let pool = w.db.pool();
+    // Per table: every row, the rows with a status and a basis, the observed ones, those of the 21:00 draw.
+    let tables: [(&str, &'static str); 3] = [
+        (
+            "content.lucky_draw",
+            "SELECT count(*), count(*) FILTER (WHERE row_status IN ('verified', 'observed', 'guessed') \
+             AND row_basis <> ''), count(*) FILTER (WHERE row_status = 'observed'), \
+             count(*) FILTER (WHERE lucky_draw_id = 3) FROM content.lucky_draw",
+        ),
+        (
+            "content.lucky_draw_cost",
+            "SELECT count(*), count(*) FILTER (WHERE row_status IN ('verified', 'observed', 'guessed') \
+             AND row_basis <> ''), count(*) FILTER (WHERE row_status = 'observed'), \
+             count(*) FILTER (WHERE lucky_draw_id = 3) FROM content.lucky_draw_cost",
+        ),
+        (
+            "content.lucky_draw_reward",
+            "SELECT count(*), count(*) FILTER (WHERE row_status IN ('verified', 'observed', 'guessed') \
+             AND row_basis <> ''), count(*) FILTER (WHERE row_status = 'observed'), \
+             count(*) FILTER (WHERE lucky_draw_id = 3) FROM content.lucky_draw_reward",
+        ),
+    ];
+    for (table, query) in tables {
+        // runtime: test support (K81)
+        let (all, rows, observed, recorded): (i64, i64, i64, i64) =
+            sqlx::query_as(query).fetch_one(pool).await.unwrap();
+        assert!(all > 0, "{table}: no seeded row compared");
+        assert_eq!(rows, all, "{table}: a row without status or basis");
+        let expected_observed = if table == "content.lucky_draw" {
+            0
+        } else {
+            recorded
+        };
+        assert_eq!(observed, expected_observed, "{table}");
+    }
+    // runtime: test support (K81)
+    let refused = sqlx::query(
+        "INSERT INTO content.lucky_draw (lucky_draw_id, title, ticket_cooldown_seconds, \
+         minimum_participants, maximum_participants, maximum_tickets_per_player, duration_minutes) \
+         VALUES (905, 'Draw', 10, 1, 10, 3, 30)",
+    )
+    .execute(pool)
+    .await;
+    assert!(refused.is_err(), "a draw without a status was stored");
 }

@@ -113,6 +113,15 @@ pub(super) struct Policy {
     captchas: SecondaryMap<PlayerId, captcha::Asked>,
     /// Who reported whom.
     player_reports: player_report::Reports,
+    /// The reporters each player's client was told of in this stay, the client's own list (P9-450).
+    reported_by: SecondaryMap<PlayerId, crate::captcha::ReportedBy>,
+    /// The players whose captcha went unsolved in this stay (K363, P9-450): their upgrades are refused, and
+    /// their client was told `ClientZblock`.
+    macro_detected: SecondaryMap<PlayerId, ()>,
+    /// When each player was last checked or entered, for the check of the keys (P9-450).
+    keys_checked: SecondaryMap<PlayerId, Instant>,
+    /// The GM who watches each watched player (`/spy`, K368, P9-452).
+    spied_by: SecondaryMap<PlayerId, CharacterId>,
     /// Where reports and captchas are written down.
     play_log: Option<mpsc::Sender<PlayEvent>>,
     /// Where the machines of the players are noted (Phase 8 Task 20).
@@ -226,6 +235,8 @@ impl Instance {
     pub(super) fn policy_pass(&mut self) {
         self.take_client_reports(self.tick_at);
         self.end_captchas(self.tick_at);
+        self.check_keys(self.tick_at);
+        self.ask_owed_captchas(self.tick_at);
         let Some(live) = &mut self.policy.live else {
             return;
         };
@@ -457,8 +468,11 @@ impl Instance {
             .as_ref()
             .is_some_and(|live| live.deps.gm_claim_disconnect);
         if disconnects {
+            let now = self.tick_at;
             if let Some(session) = self.udp_session_mut(id) {
                 session.tell_quit();
+                // K403 (3): the link is closed for a violation; the client hears why first.
+                session.say_security_violation(now);
             }
             self.send_away(id);
         }

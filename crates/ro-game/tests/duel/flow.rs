@@ -218,6 +218,42 @@ async fn a_fight_under_way_refuses_a_duel() {
     assert!(refusals(&p, mark).is_empty(), "calm again");
 }
 
+/// The partner's confirmed stake reaches the viewer's window as `ClinetCommandModePvpTradeOkey`: no item
+/// (`ItemId` 0, RE fbb9c637e) and no gold while only the empty stake is taken. The viewer's own confirm
+/// is not echoed back to it.
+// covers: rpc:MMOPlayerController_C.ClinetCommandModePvpTradeOkey
+#[tokio::test]
+async fn the_partners_stake_is_shown_to_the_viewer() {
+    let mut p = pair().await;
+    let (viewer, partner) = (p.h.viewer, p.partner);
+    p.ask(viewer, partner);
+    p.accept(partner, viewer);
+    let mark = p.mark();
+    p.rpc(&pc::ServerCommandModePvpTradeOkeyParams {
+        slot: Some(NO_STAKE_SLOT),
+        trade_gold: None,
+    });
+    assert!(
+        p.calls::<pc::ClinetCommandModePvpTradeOkeyParams>(mark)
+            .is_empty(),
+        "the own stake is not echoed"
+    );
+    p.as_player(
+        partner,
+        DuelRpc::Stake {
+            slot: NO_STAKE_SLOT,
+            gold: 0,
+        },
+    );
+    let shown: Vec<_> = p
+        .calls::<pc::ClinetCommandModePvpTradeOkeyParams>(mark)
+        .iter()
+        // The engine does not send a zero parameter.
+        .map(|c| (c.item_id.unwrap_or(0), c.trade_gold.unwrap_or(0)))
+        .collect();
+    assert_eq!(shown, [(0, 0)]);
+}
+
 /// Until the stake is built an item or gold is refused, and the window stays open for the empty one.
 #[tokio::test]
 async fn a_stake_is_refused_until_it_is_built() {

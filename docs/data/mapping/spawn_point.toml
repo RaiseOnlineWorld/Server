@@ -2,7 +2,7 @@ target = "content.spawn_point"
 kind = "server_owned"
 status = "verified"
 basis = "position, radius, boss points and switches are not changed by the official server (LoadSlotDb replaces only monster, count and times); row status per row"
-origin = "Level actors BP_SpawnerSlot_C, bossSpawner_C, bossTimeSpawner_C, dungeonSpawner_C, PortalTimeSpawner_C, monomentSpawner_C, BP_DeadSpawnerSlot_C, EgyptionEventSpawner_C, EvennRoomActorSpawner_C, AICharacter_ChildKule_C; SDK SpawnMosterSlotInfo"
+origin = "Level actors BP_SpawnerSlot_C, bossSpawner_C, bossTimeSpawner_C, dungeonSpawner_C, PortalTimeSpawner_C, monomentSpawner_C, BP_DeadSpawnerSlot_C, EgyptionEventSpawner_C, EvennRoomActorSpawner_C, AICharacter_ChildKule_C, BP_CastleDefenseWarCrystal_C, BP_CastleDefenseWarInteractableDoor_C, BP_SevenfoldMonument_C (export v9, K390 (3)), ATeam_Kristal_C (export v10); SDK SpawnMosterSlotInfo"
 
 [[column]]
 target = "level_path"
@@ -25,7 +25,7 @@ note = "Group the point belongs to (foreign key)"
 [[column]]
 target = "spawner_class"
 ty = "text"
-note = "Rise blueprint class, verbatim (`BP_SpawnerSlot_C`, `bossSpawner_C`, `bossTimeSpawner_C`, `dungeonSpawner_C`, `PortalTimeSpawner_C`, `monomentSpawner_C`, `BP_DeadSpawnerSlot_C`, `EgyptionEventSpawner_C`, `EvennRoomActorSpawner_C`, `AICharacter_ChildKule_C` for placed towers) or `server` for operator rows; selects the spawn behaviour. Basis: level actor class; list checked by the validation command, no CHECK (a patch may add a class)"
+note = "Rise blueprint class, verbatim (`BP_SpawnerSlot_C`, `bossSpawner_C`, `bossTimeSpawner_C`, `dungeonSpawner_C`, `PortalTimeSpawner_C`, `monomentSpawner_C`, `BP_DeadSpawnerSlot_C`, `EgyptionEventSpawner_C`, `EvennRoomActorSpawner_C`, `AICharacter_ChildKule_C` for placed towers, `BP_CastleDefenseWarCrystal_C`, `BP_CastleDefenseWarInteractableDoor_C` and `BP_SevenfoldMonument_C` and `ATeam_Kristal_C` for the placed pawns of the world events) or `server` for operator rows; selects the spawn behaviour. Basis: level actor class; list checked by the validation command, no CHECK (a patch may add a class)"
 
 [[column]]
 target = "slot_name"

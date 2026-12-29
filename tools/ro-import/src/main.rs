@@ -105,6 +105,14 @@ enum Command {
         #[arg(long, default_value = "docs/data/mapping")]
         mapping_dir: PathBuf,
     },
+    /// Applies the pending migrations and nothing else to the database `--db` names: the scratch database of a tool,
+    /// such as the mutation runner's (P9-550). No default, so it never migrates the development database by accident.
+    Migrate {
+        /// The database URL.
+        // Not clap's `env`: its help text would print the value (R-SEC-1).
+        #[arg(long)]
+        db: String,
+    },
     /// Copies the client's drop and chest lists (imported display lists) into the operator tables:
     /// writes the rows of monsters, chests and groups those tables do not have yet and lists every row
     /// that differs from the client lists. Exit code 1 if rows differ or are blocked (left unchanged).
@@ -255,6 +263,7 @@ async fn run(command: Command) -> anyhow::Result<ExitCode> {
         }),
         Command::CopyDrops { db, overwrite } => copy_drops(db, overwrite).await,
         Command::DropCoverage { db } => drop_coverage(db).await,
+        Command::Migrate { db } => migrate(&db).await,
         Command::LevelSpawner { build, db } => level_spawner(build, db).await,
         Command::LocalValues { db } => local_values(db).await,
         Command::GameServerRows { file, replace, db } => game_server_rows(&file, replace, db).await,
@@ -511,6 +520,13 @@ async fn copy_drops(args: DbArgs, overwrite: bool) -> anyhow::Result<ExitCode> {
     } else {
         Ok(ExitCode::from(EXIT_DIFFERENCE))
     }
+}
+
+async fn migrate(url: &str) -> anyhow::Result<ExitCode> {
+    let pool = connect(url).await?;
+    migrate_all(&pool).await?;
+    println!("migrations applied");
+    Ok(ExitCode::SUCCESS)
 }
 
 async fn drop_coverage(args: DbArgs) -> anyhow::Result<ExitCode> {

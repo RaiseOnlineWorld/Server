@@ -109,25 +109,6 @@ pub(crate) fn emit<T: Serialize + fmt::Debug + 'static>(
     );
 }
 
-/// Emits the JSON `payload` of the record type `R` as `event` (a reply built as JSON).
-pub(crate) fn emit_value<R: 'static>(
-    tap: &SioTap,
-    socket: &SocketRef,
-    service: &'static str,
-    event: &'static str,
-    payload: &Value,
-) {
-    send(socket, service, event, payload);
-    tap.tap.socketio_payload::<R>(
-        Flow::Out,
-        tap.service,
-        event,
-        Outcome::Sent,
-        || payload.to_string(),
-        || None,
-    );
-}
-
 fn send<T: Serialize + ?Sized>(
     socket: &SocketRef,
     service: &'static str,

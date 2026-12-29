@@ -91,6 +91,29 @@ impl<C: UdpConnector> Endpoint<C> {
         }
     }
 
+    /// Ends the login of link `id` as the engine ends a refused one (P9-509): the close reason and `NMT_Failure`
+    /// leave before the close ([`crate::zone::udp_login`]'s `tell_refusal`).
+    async fn refuse_login(&mut self, id: UdpLinkId, now: Instant) {
+        let mut outgoing = None;
+        if let Some(link) = self.links.get_mut(&id) {
+            let addr = link.addr;
+            if let LinkState::Login(login) = &mut link.state {
+                login.tell_refusal();
+                outgoing = Some((addr, guarded_transmit(&mut login.conn, now)));
+            }
+        }
+        match outgoing {
+            Some((addr, Some(datagrams))) => {
+                for datagram in datagrams {
+                    send(&self.socket, addr, &datagram).await;
+                }
+            }
+            Some((_, None)) => self.metrics.panics.increment(1),
+            None => {}
+        }
+        self.close_link(id, now, Closed::ByEndpoint("login refused"));
+    }
+
     async fn on_resolved(
         &mut self,
         id: UdpLinkId,
@@ -117,7 +140,7 @@ impl<C: UdpConnector> Endpoint<C> {
                     "udp login user id is not the session's account",
                 );
                 self.record(id, violation, now);
-                self.close_link(id, now, Closed::ByEndpoint("login refused"));
+                self.refuse_login(id, now).await;
                 return;
             }
             Err(error) => {
@@ -125,7 +148,7 @@ impl<C: UdpConnector> Endpoint<C> {
                 if let Some(repeats) = self.lines.due("login", now) {
                     tracing::info!(link = id.0, %error, repeats, "zone udp login refused");
                 }
-                self.close_link(id, now, Closed::ByEndpoint("login refused"));
+                self.refuse_login(id, now).await;
                 return;
             }
         };

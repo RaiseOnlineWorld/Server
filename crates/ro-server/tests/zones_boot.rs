@@ -14,7 +14,7 @@
 
 mod common;
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -35,7 +35,7 @@ use ro_import::seed::development_game_server;
 use ro_server::boot::BootError;
 use ro_server::config::{Config, Mode, ZoneEndpointLimits, load_config};
 use ro_server::network::{Network, build_network};
-use ro_server::rooms::{ClosedEvent, closed_events, room_endpoints, room_zones};
+use ro_server::rooms::{ClosedEvent, closed_events, room_endpoints, room_only_zones, room_zones};
 use ro_server::wiring::{PlannedInstance, plan_instances};
 use ro_util::credential::SessionKey;
 use ro_util::{Clock, EventId, Gold, ManualClock, ZoneId};
@@ -643,6 +643,11 @@ fn boot_refuses_a_zone_without_level_actors() {
 /// Protean as the zone of an event that runs in rooms, and two more such events: one in a zone no endpoint
 /// serves, one in a zone with a provisional number (Phase 7 Task 4a).
 fn content_with_rooms() -> Content {
+    content_with_rooms_and(Vec::new())
+}
+
+/// [`content_with_rooms`] plus `events`, with [`CASTLE_LEVEL`] as an event level of Dorion (7000).
+fn content_with_rooms_and(events: Vec<EventDefinitionRow>) -> Content {
     // A zone without an endpoint in the development rows (17000 has one since Phase 5 Task 5b).
     let unserved = ZoneId(14_500);
     let provisional = ZoneId(-1);
@@ -652,7 +657,10 @@ fn content_with_rooms() -> Content {
             room_event(-2, unserved),
             room_event(-3, provisional),
             room_event(-12, SNOW_WAR),
-        ],
+        ]
+        .into_iter()
+        .chain(events)
+        .collect(),
         ..EventRows::default()
     });
     let rooms = [(unserved, "Cavern"), (provisional, "Valley")];
@@ -681,7 +689,19 @@ fn content_with_rooms() -> Content {
             })
             .level_actor(level, world_settings());
     }
-    builder.build().unwrap()
+    builder
+        .zone_level(ZoneLevel {
+            zone_id: ZoneId(7000),
+            level_path: CASTLE_LEVEL.to_owned(),
+            map_name: None,
+            level_selection: LevelSelection::Event,
+            is_default: false,
+            landing_level_number: None,
+            row_status: ValueStatus::Guessed,
+        })
+        .level_actor(CASTLE_LEVEL, world_settings())
+        .build()
+        .unwrap()
 }
 
 #[test]
@@ -711,12 +731,34 @@ fn a_zone_of_rooms_opens_no_channel_and_names_the_endpoint_of_its_rooms() {
     );
 }
 
+/// The castle war's level (K399 (1)): an event level of its zone, whose default level is another one.
+const CASTLE_LEVEL: &str = "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar";
+
+/// A castle war `id` in `zone`, run as `run_mode`, on `level` (the zone's default level for `None`).
+fn castle_war(id: i32, zone: ZoneId, run_mode: &str, level: Option<&str>) -> EventDefinitionRow {
+    let named = level.map_or_else(String::new, |level| format!(r#", "level_path": "{level}""#));
+    EventDefinitionRow {
+        module: "castle_war".to_owned(),
+        room_type: None,
+        run_mode: run_mode.to_owned(),
+        configuration: format!(
+            r#"{{"hold_minutes": 30, "maximum_clans": 15, "clan_seats": 30, "maximum_players": 500, "tax_share_percent": 3{named}}}"#
+        ),
+        ..room_event(id, zone)
+    }
+}
+
 #[test]
 fn the_boot_names_the_events_that_can_open_no_room() {
     let content = content_with_rooms();
     let network = network_of(&development_game_server());
     let endpoints = room_endpoints(&network, &room_zones(&content));
-    let closed: Vec<(i32, ClosedEvent)> = closed_events(&content, &endpoints)
+    let channel_zones: BTreeSet<ZoneId> = plan(&content)
+        .unwrap()
+        .iter()
+        .map(|plan| plan.def.zone)
+        .collect();
+    let closed: Vec<(i32, ClosedEvent)> = closed_events(&content, &endpoints, &channel_zones)
         .into_iter()
         .map(|(event, why)| (event.id.0, why))
         .collect();
@@ -727,6 +769,85 @@ fn the_boot_names_the_events_that_can_open_no_room() {
             (-2, ClosedEvent::NoEndpoint)
         ]
     );
+}
+
+/// K399 (1): an event attached to the instances of its zone runs nowhere when no channel of this server serves the zone,
+/// or the zone has no number the client knows; the boot names it and a start is refused, as for an event with rooms.
+/// Vacuum guard: the one in Dorion, whose channels open, is not named.
+#[test]
+fn the_boot_names_the_attached_events_no_channel_serves() {
+    let content = content_with_rooms_and(vec![
+        castle_war(-30, ZoneId(-1), "attach", None),
+        castle_war(-31, ZoneId(14_500), "attach", None),
+        castle_war(-32, ZoneId(7000), "attach", None),
+    ]);
+    let network = network_of(&development_game_server());
+    let rooms = room_zones(&content);
+    let endpoints = room_endpoints(&network, &rooms);
+    let channel_zones: BTreeSet<ZoneId> = plan(&content)
+        .unwrap()
+        .iter()
+        .map(|plan| plan.def.zone)
+        .collect();
+    assert!(
+        channel_zones.contains(&ZoneId(7000)),
+        "vacuum guard: Dorion is served"
+    );
+    let closed: Vec<(i32, ClosedEvent)> = closed_events(&content, &endpoints, &channel_zones)
+        .into_iter()
+        .map(|(event, why)| (event.id.0, why))
+        .collect();
+    assert_eq!(
+        closed,
+        [
+            (-31, ClosedEvent::NoEndpoint),
+            (-30, ClosedEvent::NoWireNumber),
+            (-3, ClosedEvent::NoWireNumber),
+            (-2, ClosedEvent::NoEndpoint)
+        ]
+    );
+}
+
+/// K399 (1): a zone whose rooms load another level of it keeps its channels on its default level, and its rooms are
+/// reached at the endpoint of its lowest channel row: the castle war's room on its own level of zone 5000 leaves
+/// Narungard's channels open (here Dorion stands in for Narungard). Vacuum guard: Protean, whose rooms load its default
+/// level, still opens none.
+#[test]
+fn a_zone_whose_rooms_load_another_level_keeps_its_channels() {
+    let content = content_with_rooms_and(vec![castle_war(
+        -33,
+        ZoneId(7000),
+        "instance",
+        Some(CASTLE_LEVEL),
+    )]);
+    let network = network_of(&development_game_server());
+    let zones: Vec<i32> = plan(&content)
+        .unwrap()
+        .iter()
+        .map(|plan| plan.def.zone.0)
+        .collect();
+    assert_eq!(
+        zones.iter().filter(|zone| **zone == 7000).count(),
+        2,
+        "Dorion's two channels stay"
+    );
+    assert!(
+        !zones.contains(&PROTEAN.0),
+        "vacuum guard: Protean is a zone of rooms only"
+    );
+    let only = room_only_zones(&content);
+    assert!(
+        !only.contains(&ZoneId(7000)) && only.contains(&PROTEAN),
+        "{only:?}"
+    );
+    let dorion_endpoint = network
+        .channels
+        .iter()
+        .find(|row| row.zone == ZoneId(7000))
+        .map(|row| row.endpoint)
+        .unwrap();
+    let endpoints = room_endpoints(&network, &room_zones(&content));
+    assert_eq!(endpoints.get(&ZoneId(7000)), Some(&dorion_endpoint));
 }
 
 // ------------------------------------------------------------------ channels by load (Phase 8 Task 25)

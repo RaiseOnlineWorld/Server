@@ -441,9 +441,9 @@ async fn a_failure_in_the_third_of_five_tables_keeps_the_first_two_and_the_old_i
         [
             "content.a 2027-01-15 1",
             "content.b 2027-01-15 1",
-            "content.c 2026-12-04 1",
-            "content.d 2026-12-04 1",
-            "content.e 2026-12-04 1"
+            "content.c 2026-12-23 1",
+            "content.d 2026-12-23 1",
+            "content.e 2026-12-23 1"
         ]
     );
     assert_eq!(build_info(db.pool()).await, [BUILD]);
@@ -478,8 +478,8 @@ async fn a_failure_within_linked_tables_undoes_all_of_them() {
         meta(db.pool()).await,
         [
             "content.a 2027-01-15 1",
-            "content.b 2026-12-04 1",
-            "content.c 2026-12-04 1"
+            "content.b 2026-12-23 1",
+            "content.c 2026-12-23 1"
         ]
     );
 }
@@ -569,7 +569,7 @@ async fn only_imports_one_table_and_never_claims_the_build() {
         assert_eq!(report.tables.len(), 1);
         assert!(!report.build_info_updated);
     }
-    assert_eq!(meta(db.pool()).await, ["content.b 2026-12-04 1"]);
+    assert_eq!(meta(db.pool()).await, ["content.b 2026-12-23 1"]);
     assert_eq!(count(db.pool(), "content.a").await, 0);
     assert!(build_info(db.pool()).await.is_empty());
 

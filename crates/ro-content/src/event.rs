@@ -22,7 +22,7 @@ pub mod reward;
 pub mod schedule;
 
 use definition::{EventDefinition, EventDefinitionRow};
-use reward::{CalendarRewardRow, CalendarRewardTable, RewardRow, RewardTable};
+use reward::{CalendarList, CalendarRewardRow, CalendarRewardTable, RewardRow, RewardTable};
 use schedule::{EventSchedule, EventScheduleRow};
 
 /// What is wrong with a row of the event tables.
@@ -125,6 +125,19 @@ pub struct EventRows {
     pub rewards: Vec<RewardRow>,
     /// `content.event_calendar_reward` with its server setting.
     pub calendar_rewards: Vec<CalendarRewardRow>,
+    /// `content.event_default_skill`: the fixed skill bar of an event level (the mount race's).
+    pub default_skills: Vec<EventSkillRow>,
+}
+
+/// `content.event_default_skill` as stored.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EventSkillRow {
+    /// The level, by its short name (`L_MountRace`).
+    pub level_name: String,
+    /// The slot of the bar.
+    pub position: i32,
+    /// The skill.
+    pub magic: crate::MagicId,
 }
 
 /// `content.event_stage` as stored.
@@ -222,6 +235,8 @@ pub struct EventTable {
     spawns: BTreeMap<EventId, Vec<EventSpawn>>,
     rewards: RewardTable,
     calendar_rewards: CalendarRewardTable,
+    /// The fixed skill bar of each event level, by short level name, in slot order.
+    default_skills: BTreeMap<String, Vec<crate::MagicId>>,
 }
 
 impl EventTable {
@@ -299,6 +314,15 @@ impl EventTable {
         }
         let rewards = RewardTable::new(rows.rewards, items)?;
         let calendar_rewards = CalendarRewardTable::new(rows.calendar_rewards, &schedules, items)?;
+        let mut skill_rows = rows.default_skills;
+        skill_rows.sort_by_key(|row| (row.level_name.clone(), row.position));
+        let mut default_skills: BTreeMap<String, Vec<crate::MagicId>> = BTreeMap::new();
+        for row in skill_rows {
+            default_skills
+                .entry(row.level_name)
+                .or_default()
+                .push(row.magic);
+        }
         Ok(Self {
             definitions,
             schedules,
@@ -306,7 +330,15 @@ impl EventTable {
             spawns,
             rewards,
             calendar_rewards,
+            default_skills,
         })
+    }
+
+    /// The fixed skill bar of the event level `level`, a short name (`L_MountRace`) or a package path
+    /// (`/Game/Maps/MountRace/L_MountRace`), in slot order; empty for a level without one.
+    pub fn default_skills(&self, level: &str) -> &[crate::MagicId] {
+        let short = level.rsplit('/').next().unwrap_or(level);
+        self.default_skills.get(short).map_or(&[], Vec::as_slice)
     }
 
     /// The definition of the event.
@@ -348,6 +380,42 @@ impl EventTable {
     pub fn calendar_rewards(&self) -> &CalendarRewardTable {
         &self.calendar_rewards
     }
+
+    /// The one table that pays `event` (K67, K69; plan Phase 7 Task 7): the completion rows when it has
+    /// any, also when its calendar rows promise something else; else its calendar gifts; the lucky draw from
+    /// neither (its rounds have prizes of their own).
+    pub fn paying_table(&self, event: EventId) -> PayingTable {
+        let is_lucky_draw = self
+            .definition(event)
+            .is_some_and(|definition| matches!(definition.config, config::EventConfig::LuckyDraw));
+        if is_lucky_draw {
+            PayingTable::None
+        } else if self.rewards.pays(event) {
+            PayingTable::Completion
+        } else if self.has_calendar_gifts(event) {
+            PayingTable::Calendar
+        } else {
+            PayingTable::None
+        }
+    }
+
+    /// Whether the calendar rows of `event` hold a gift in any of its lists.
+    pub fn has_calendar_gifts(&self, event: EventId) -> bool {
+        CalendarList::ALL
+            .into_iter()
+            .any(|list| !self.calendar_rewards.for_event(event, list).is_empty())
+    }
+}
+
+/// The table that pays an event ([`EventTable::paying_table`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PayingTable {
+    /// `content.event_completion_reward`.
+    Completion,
+    /// `content.event_calendar_reward`.
+    Calendar,
+    /// Neither: the event has no reward here.
+    None,
 }
 
 /// A number of the database that must be above 0.

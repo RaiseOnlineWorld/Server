@@ -135,13 +135,13 @@ status = "guessed"
 [[fact]]
 key = "udp.relevancy.drop_box_c.net_cull_distance_sq"
 value = 225000000
-source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no read of Default__DropBox_C in this build yet); there verified: read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118)"
 status = "guessed"
 
 [[fact]]
 key = "udp.relevancy.drop_box_c.net_update_frequency"
 value = 100.0
-source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build"
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no read of Default__DropBox_C in this build yet); there verified: read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118)"
 status = "guessed"
 
 [[fact]]

@@ -18,7 +18,7 @@
 
 mod common;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
@@ -57,13 +57,14 @@ const OPERATOR: [&str; 7] = [
 ];
 
 /// Rows per operator table after the first copy (`monster_drop_slot.md` 2d, `exchange_reward.md` 2c,
-/// K61): 188 monster pools + 3 missing pools = 191 groups, 49 chest groups (240 groups); 2,949 + 936
-/// = 3,885 members; 754 monsters with a list; 3,706 slots; 1,695 chest candidates.
+/// K61), in build 2026-12-23 (P9-460): 185 monster pools + 3 missing pools (11008, 11011, 55006) = 188
+/// groups, 49 chest groups (237 groups); 2,937 + 936 = 3,873 members; 753 monsters with a list; 3,187 slots;
+/// 1,695 chest candidates (12-04: 191, 240, 3,885, 754, 3,706).
 const FIRST_COPY: [(&str, usize); 7] = [
-    ("content.monster_drop_group", 191),
-    ("content.monster_drop_group_item", 2949),
-    ("content.monster_drop_table", 754),
-    ("content.monster_drop_slot", 3706),
+    ("content.monster_drop_group", 188),
+    ("content.monster_drop_group_item", 2937),
+    ("content.monster_drop_table", 753),
+    ("content.monster_drop_slot", 3187),
     ("content.exchange_reward_group", 49),
     ("content.exchange_reward_group_item", 936),
     ("content.exchange_reward", 1695),
@@ -190,11 +191,6 @@ async fn the_copy_fills_the_operator_tables_once_and_never_clobbers_operator_edi
     )
     .await;
     check(
-        "an old copy brought up by the migrations equals a fresh one",
-        an_old_copy_brought_up_by_the_migrations_equals_a_fresh_one(pool),
-    )
-    .await;
-    check(
         "operator values and additions survive a copy",
         operator_values_and_additions_survive_a_copy(pool),
     )
@@ -229,7 +225,8 @@ async fn the_copy_fills_the_operator_tables_once_and_never_clobbers_operator_edi
 async fn coverage_before_the_copy(pool: &PgPool) {
     let report = run_drop_coverage(pool).await.unwrap();
     let (m, c) = (&report.monsters, &report.chests);
-    assert_eq!((m.listed, m.no_drop_table.len()), (754, 754));
+    // the 753 monsters with a list in build 2026-12-23 (12-04: 754; 90025 and 90026 lost theirs, 70037 has one)
+    assert_eq!((m.listed, m.no_drop_table.len()), (753, 753));
     assert_eq!((c.listed, c.no_drop_table.len()), (48, 48));
     assert!(m.without_chance.is_empty() && c.without_chance.is_empty());
     assert!(m.unnamed_groups.is_empty() && m.empty_groups.is_empty());
@@ -262,14 +259,14 @@ async fn first_copy(pool: &PgPool) {
             "{table}"
         );
     }
-    // K61: 240 groups with 3,885 members
+    // K61: 237 groups with 3,873 members (build 2026-12-23)
     assert_eq!(
         number(pool, "SELECT (SELECT count(*) FROM content.monster_drop_group) + (SELECT count(*) FROM content.exchange_reward_group)").await,
-        240
+        237
     );
     assert_eq!(
         number(pool, "SELECT (SELECT count(*) FROM content.monster_drop_group_item) + (SELECT count(*) FROM content.exchange_reward_group_item)").await,
-        3885
+        3873
     );
 }
 
@@ -279,30 +276,32 @@ async fn copied_sample_rows(pool: &PgPool) {
             "SELECT drop_table_id::text FROM content.monster_drop_table WHERE npc_id = 55001",
             &["55001"],
         ),
-        // monster_drop_info 2275..2281 (sample row 2276 is slot 2); nobody measured them: chance 0 (K238)
+        // monster_drop_info 2275..2281 (sample row 2276 is slot 2); nobody measured them: each holds the guessed
+        // chance of the K400 calibration (fitted-chances.csv; the values: every_slot_holds_its_official_chance_or_never_fires)
         (
             "SELECT slot_number || ' ' || coalesce(item_id::text, '-') || ' ' || coalesce(drop_group_id::text, '-') || ' ' \
-             || coalesce(drop_rate::text, 'NULL') || ' ' || rune_type FROM content.monster_drop_slot WHERE drop_table_id = 55001 ORDER BY slot_number",
+             || coalesce((drop_rate > 0)::text, 'NULL') || ' ' || rune_type FROM content.monster_drop_slot WHERE drop_table_id = 55001 ORDER BY slot_number",
             &[
-                "1 - 55001 0 0",
-                "2 650008070 - 0 0",
-                "3 650008070 - 0 0",
-                "4 650008070 - 0 0",
-                "5 650008010 - 0 0",
-                "6 650008010 - 0 0",
-                "7 - 55501 0 0",
+                "1 - 55001 true 0",
+                "2 650008070 - true 0",
+                "3 650008070 - true 0",
+                "4 650008070 - true 0",
+                "5 650008010 - true 0",
+                "6 650008010 - true 0",
+                "7 - 55501 true 0",
             ],
         ),
         // the 5 slots naming the 3 pools the client lacks
         (
             "SELECT drop_table_id || ' ' || slot_number || ' ' || drop_group_id FROM content.monster_drop_slot \
              WHERE drop_group_id IN (11008, 11011, 55006) ORDER BY drop_table_id",
+            // build 2026-12-23 drops one earlier row from each of the four lists (12-04: slots 8, 8, 10, 9)
             &[
-                "40051 8 11011",
-                "40053 8 11011",
+                "40051 7 11011",
+                "40053 7 11011",
                 "55006 1 55006",
-                "60006 10 11008",
-                "60007 9 11008",
+                "60006 9 11008",
+                "60007 8 11008",
             ],
         ),
         (
@@ -365,7 +364,8 @@ async fn copied_sample_rows(pool: &PgPool) {
             "SELECT count(*) FROM content.monster_drop_group WHERE description IS NULL"
         )
         .await,
-        188
+        // the 185 pools of build 2026-12-23 (the three missing pools' groups carry their note)
+        185
     );
     assert_eq!(
         number(
@@ -382,7 +382,7 @@ async fn every_copied_row_equals_its_display_row(pool: &PgPool) {
         (
             "SELECT count(*) FROM content.monster_drop_table WHERE drop_table_id = npc_id \
              AND npc_id IN (SELECT npc_id FROM content.monster_drop_info)",
-            754,
+            753,
         ),
         (
             "SELECT count(*) FROM (SELECT npc_id, item_or_pool_id, \
@@ -391,7 +391,7 @@ async fn every_copied_row_equals_its_display_row(pool: &PgPool) {
              WHERE CASE WHEN d.item_or_pool_id > 100000000 THEN s.item_id = d.item_or_pool_id AND s.drop_group_id IS NULL \
                         ELSE s.drop_group_id = d.item_or_pool_id AND s.item_id IS NULL END \
                AND s.drop_rate IS NOT NULL AND s.rune_type = 0",
-            3706,
+            3187,
         ),
         // the K172 placeholder weights: the pool's 10,000 cells split over its members (at most 160
         // here, so every member is one the lottery reads), the first 10,000 mod n one cell more
@@ -403,13 +403,13 @@ async fn every_copied_row_equals_its_display_row(pool: &PgPool) {
              WHERE (g.item_id, g.amount, g.duration, g.expiration_time, g.weight) \
                  = (p.item_id, p.amount, p.duration, p.expiration_time, \
                     (10000 / p.members + CASE WHEN p.n <= 10000 % p.members THEN 1 ELSE 0 END)::integer)",
-            2949,
+            2937,
         ),
-        // so every one of the 188 groups with members fills exactly the lottery's 10,000 cells
+        // so every one of the 185 groups with members fills exactly the lottery's 10,000 cells
         (
             "SELECT count(*) FROM (SELECT drop_group_id FROM content.monster_drop_group_item \
                  GROUP BY drop_group_id HAVING sum(weight) = 10000) g",
-            188,
+            185,
         ),
         // the condition columns of content 0022 carry their defaults, "no condition" (K144): the copy
         // names its columns, so the defaults fill them (monster_drop_group_item.md 2)
@@ -417,7 +417,7 @@ async fn every_copied_row_equals_its_display_row(pool: &PgPool) {
             "SELECT count(*) FROM content.monster_drop_group_item \
              WHERE (zone_id, nation, level_minimum, level_maximum, minimum_party_size, minimum_gear_score, \
                     minimum_action_points, item_flag, rune_type, is_active) = (0, 0, 0, 0, 0, 0, 0, 0, 0, true)",
-            2949,
+            2937,
         ),
         (
             "SELECT count(*) FROM (SELECT p.*, row_number() OVER (PARTITION BY exchange_pool_id ORDER BY exchange_pool_item_id) AS n \
@@ -453,18 +453,20 @@ async fn every_copied_row_equals_its_display_row(pool: &PgPool) {
     }
 }
 
-/// K238, K239: a copied slot holds the chance and the day of `data/official-values/drop-chances.csv`,
-/// every other slot 0 and no day.
+/// K238, K239: a copied slot holds the chance and the day of the chance file of its lists' build
+/// (`data/official-values/build-2026-12-17/drop-chances.csv` for 2026-12-23: the measured, decided and placeholder
+/// chances and the K400 calibration's fits), every other slot 0 and no day; and every chance of the older file
+/// (`data/official-values/drop-chances.csv`, slots of 2026-12-04) stands on the slot its item or group moved to.
 async fn every_slot_holds_its_official_chance_or_never_fires(pool: &PgPool) {
-    let file = repository().join("data/official-values/drop-chances.csv");
-    let file = fs::read_to_string(file).unwrap();
-    let mut expected: Vec<String> = file
+    let cells = |line: &str| line.split(',').take(6).collect::<Vec<_>>().join(",");
+    let file = |name: &str| fs::read_to_string(repository().join(name)).unwrap();
+    let mut expected: Vec<String> = file("data/official-values/build-2026-12-17/drop-chances.csv")
         .lines()
         .skip(1)
-        .map(|line| line.split(',').take(6).collect::<Vec<_>>().join(","))
+        .map(cells)
         .filter(|row| !row.ends_with(",0,"))
         .collect();
-    let mut stored = texts(
+    let mut stored: Vec<String> = texts(
         pool,
         "SELECT concat_ws(',', drop_table_id, slot_number, coalesce(item_id::text, ''), \
              coalesce(drop_group_id::text, ''), drop_rate, coalesce(verified_on::text, '')) \
@@ -473,16 +475,43 @@ async fn every_slot_holds_its_official_chance_or_never_fires(pool: &PgPool) {
     .await;
     expected.sort_unstable();
     stored.sort_unstable();
-    // vacuum guard
-    assert!(expected.len() > 100, "{}", expected.len());
+    // vacuum guard: the K400 fits alone are more than 1000
+    assert!(expected.len() > 1000, "{}", expected.len());
     assert_eq!(stored, expected);
+    // The older file names its slots by the lists of build 2026-12-04; the copy puts each chance on the slot that holds
+    // its item or group in the lists of 2026-12-23 (Narun's 379101000 of 30001 is slot 3, not 4), and content 9002
+    // re-keys the chip of 62002 (800653000 of 2026-12-04 is 800655000 from 2026-12-17 on).
+    let without_slot = |row: &str| {
+        let fields: Vec<&str> = row.split(',').collect();
+        let mut kept: Vec<&str> = fields.iter().take(6).copied().collect();
+        kept.remove(1);
+        if kept[..2] == ["62002", "800653000"] {
+            kept[1] = "800655000";
+        }
+        kept.join(",")
+    };
+    let moved: BTreeSet<String> = stored.iter().map(|row| without_slot(row)).collect();
+    let older: Vec<String> = file("data/official-values/drop-chances.csv")
+        .lines()
+        .skip(1)
+        .map(cells)
+        .filter(|row| !row.ends_with(",0,"))
+        .map(|row| without_slot(&row))
+        .collect();
+    assert!(older.len() > 100, "vacuum guard: {}", older.len());
+    let lost: Vec<&String> = older.iter().filter(|row| !moved.contains(*row)).collect();
+    assert!(
+        lost.is_empty(),
+        "chances of the older file on no slot: {lost:?}"
+    );
 }
 
 async fn coverage_after_the_copy(pool: &PgPool) {
     let report = run_drop_coverage(pool).await.unwrap();
     println!("{report}");
     let m = &report.monsters;
-    assert_eq!(m.listed, 754);
+    // the 753 monsters with a list in build 2026-12-23
+    assert_eq!(m.listed, 753);
     assert!(m.shown_cannot_drop.is_empty(), "{:?}", m.shown_cannot_drop);
     assert!(m.drops_not_shown.is_empty(), "{:?}", m.drops_not_shown);
     assert!(m.attribute_differences.is_empty());
@@ -494,7 +523,7 @@ async fn coverage_after_the_copy(pool: &PgPool) {
         BTreeMap::from([(11008, 2), (11011, 2), (55006, 1)])
     );
     assert!(m.unused_drop_tables.is_empty());
-    // 188 pools, 139 of them named by a slot (`monster_drop_slot.md` 2e)
+    // 185 pools in build 2026-12-23, 136 of them named by a slot (`monster_drop_slot.md` 2e; 12-04: 188, 139)
     assert_eq!(m.unnamed_groups.len(), 49);
     assert_eq!(
         m.empty_groups.iter().copied().collect::<Vec<_>>(),
@@ -530,7 +559,7 @@ async fn coverage_after_the_copy(pool: &PgPool) {
     );
     let text = report.to_string();
     for line in [
-        "drop_coverage monsters: 754 with a display list",
+        "drop_coverage monsters: 753 with a display list",
         "  without chance: 0 monster(s), 0 slot(s)",
         "  orphans: 0 drop table(s) used by no monster, 49 group(s) named by no slot, 3 group(s) without members",
         "drop_coverage chests: 48 with a display list",
@@ -551,6 +580,18 @@ async fn second_copy_writes_nothing(pool: &PgPool) {
     assert_eq!(outcomes(&report), expected);
     assert!(report.matches());
     assert_eq!(fingerprints(pool).await, before);
+}
+
+/// The database a copy before K238 and K294 made holds the lists of 2026-12-04 (both decisions came before the
+/// switch to 2026-12-17; content 9004 moves its chances to the later lists' slots), so the drill below runs on an
+/// import of that build, whatever build the other tests read (P9-460).
+#[tokio::test]
+async fn an_old_copy_of_the_2026_12_04_lists_brought_up_by_the_migrations_equals_a_fresh_one() {
+    let (_dir, options) = options_of("2026-12-04");
+    let group = ImportedGroup::import(&options).await;
+    let pool = group.db.pool();
+    copy(pool, false).await;
+    an_old_copy_brought_up_by_the_migrations_equals_a_fresh_one(pool).await;
 }
 
 /// A database copied before K238 and K294 (every chance the 50 % of K172) and one copied today hold the
@@ -608,7 +649,7 @@ async fn an_old_copy_brought_up_by_the_migrations_equals_a_fresh_one(pool: &PgPo
 const OPERATOR_EDITS: &str = "
     UPDATE content.monster_drop_slot SET drop_rate = 500, verified_on = '2026-12-22' WHERE drop_table_id = 55001;
     UPDATE content.monster_drop_slot SET rune_type = 2 WHERE drop_table_id = 55001 AND slot_number = 2;
-    UPDATE content.monster_drop_slot SET drop_rate = NULL WHERE drop_table_id = 40051 AND slot_number = 8;
+    UPDATE content.monster_drop_slot SET drop_rate = NULL WHERE drop_table_id = 40051 AND slot_number = 7;
     UPDATE content.monster_drop_group SET description = 'operator text' WHERE drop_group_id = 1;
     UPDATE content.monster_drop_group_item SET weight = 7 WHERE drop_group_id = 1 AND member_number = 1;
     UPDATE content.exchange_reward SET weight = 70, chance_basis_points = NULL, zone_id = 21, level_maximum = 60
@@ -663,15 +704,17 @@ async fn operator_values_and_additions_survive_a_copy(pool: &PgPool) {
         assert_eq!(fingerprints(pool).await, before, "overwrite {overwrite}");
     }
     // the seed's chance never replaces the operator's chances, rated or switched off (NULL),
-    // with or without `--overwrite`; the other rows keep the seed's
+    // with or without `--overwrite`; the other rows keep the seed's (the K400 calibration's fit, fitted-chances.csv)
+    let seeded = format!("40051 1 {}", fitted_chance(40051, 1));
     let cases: [(&str, &[&str]); 4] = [
         (
             "SELECT drop_table_id || ' ' || slot_number || ' ' || coalesce(drop_rate::text, 'NULL') FROM content.monster_drop_slot \
-             WHERE (drop_table_id = 55001 AND slot_number IN (1, 7, 8)) OR (drop_table_id = 40051 AND slot_number IN (1, 8)) \
+             WHERE (drop_table_id = 55001 AND slot_number IN (1, 7, 8)) OR (drop_table_id = 40051 AND slot_number IN (1, 7)) \
              ORDER BY drop_table_id, slot_number",
             &[
-                "40051 1 0",
-                "40051 8 NULL",
+                seeded.as_str(),
+                // the switched-off slot: 40051's pool 11011, slot 7 in the lists of build 2026-12-23 (8 in 12-04)
+                "40051 7 NULL",
                 "55001 1 500",
                 "55001 7 500",
                 "55001 8 100",
@@ -819,18 +862,16 @@ async fn overwrite_replaces_copied_columns_and_keeps_operator_values(pool: &PgPo
         candidate.blocked,
         ["candidate 3: chest 379101000 slot 3 is held by another row"]
     );
+    let back = format!("7 - 55501 {} 0", fitted_chance(55001, 7));
     let cases: [(&str, &[&str]); 6] = [
         // copied column back, operator values (rate 500, rune 2) kept; the removed slot 7 back with the
-        // chance of a slot nobody measured (a row the table lacked); the operator's slot 8 untouched
+        // chance of a slot nobody measured (a row the table lacked: the K400 calibration's fit); the operator's slot 8
+        // untouched
         (
             "SELECT slot_number || ' ' || coalesce(item_id::text, '-') || ' ' || coalesce(drop_group_id::text, '-') || ' ' \
              || coalesce(drop_rate::text, 'NULL') || ' ' || rune_type FROM content.monster_drop_slot \
              WHERE drop_table_id = 55001 AND slot_number IN (2, 7, 8) ORDER BY slot_number",
-            &[
-                "2 650008070 - 500 2",
-                "7 - 55501 0 0",
-                "8 389043000 - 100 0",
-            ],
+            &["2 650008070 - 500 2", back.as_str(), "8 389043000 - 100 0"],
         ),
         // member 1's amount back with the operator's weight 7; the removed member 2 back with its
         // placeholder weight
@@ -915,10 +956,11 @@ async fn the_copy_and_the_report_refuse_a_database_without_imported_display_list
 }
 
 async fn a_monster_linked_to_another_table_is_the_operators(pool: &PgPool) {
-    // the operator lets monster 90025 share the drop table of 55001 and removes table 90025
+    // the operator lets monster 90024 share the drop table of 55001 and removes table 90024 (90025 of the
+    // 12-04 lists has none in build 2026-12-23)
     exec(
         pool,
-        "UPDATE content.monster_drop_table SET drop_table_id = 55001 WHERE npc_id = 90025;          DELETE FROM content.monster_drop_slot WHERE drop_table_id = 90025;",
+        "UPDATE content.monster_drop_table SET drop_table_id = 55001 WHERE npc_id = 90024;          DELETE FROM content.monster_drop_slot WHERE drop_table_id = 90024;",
     )
     .await;
     let before = fingerprints(pool).await;
@@ -927,16 +969,16 @@ async fn a_monster_linked_to_another_table_is_the_operators(pool: &PgPool) {
         assert!(report.matches(), "an operator link is not a difference");
         assert_eq!(
             report.operator_links,
-            ["npc 90025 uses drop table 55001 (operator link); not compared"]
+            ["npc 90024 uses drop table 55001 (operator link); not compared"]
         );
         assert!(report.tables.iter().all(|t| t.inserted + t.replaced == 0));
         assert_eq!(fingerprints(pool).await, before, "overwrite {overwrite}");
     }
     // the report follows the same link
     let coverage = run_drop_coverage(pool).await.unwrap();
-    assert!(!coverage.monsters.no_drop_table.contains(&90025));
-    assert!(!coverage.monsters.unused_drop_tables.contains(&90025));
-    assert!(coverage.monsters.drops_not_shown.contains_key(&90025));
+    assert!(!coverage.monsters.no_drop_table.contains(&90024));
+    assert!(!coverage.monsters.unused_drop_tables.contains(&90024));
+    assert!(coverage.monsters.drops_not_shown.contains_key(&90024));
 }
 
 /// Phase 5 Task 1c: a chance names a slot by its number in the display list of one client build, so the
@@ -954,7 +996,8 @@ async fn the_copy_takes_the_chances_of_its_lists_build(pool: &PgPool) {
     let before = fingerprints(pool).await;
     exec(pool, &mark(OTHER, "'content.monster_drop_info'")).await;
     match run_drop_copy(pool, &CopyOptions::default()).await {
-        Err(DropError::MixedBuilds(builds)) => assert_eq!(builds, [BUILD, OTHER]),
+        // in build order: the made-up 2026-12-05 comes before the build of the tests (2026-12-23)
+        Err(DropError::MixedBuilds(builds)) => assert_eq!(builds, [OTHER, BUILD]),
         other => panic!("{other:?}"),
     }
     exec(pool, &mark(OTHER, lists)).await;
@@ -1121,6 +1164,36 @@ const SOURCED_UNDATED: [(char, i32, i32); 15] = [
     ('i', 800_655_000, 1_000),
 ];
 
+/// The chances the K400 calibration fitted (`data/official-values/build-2026-12-17/fitted-chances.csv`, written by
+/// `tools/monster-calibration`): (table, slot, item, group, chance); item and group as the file writes them.
+fn fitted_chances() -> Vec<(i32, i32, String, String, i32)> {
+    let file = repository().join("data/official-values/build-2026-12-17/fitted-chances.csv");
+    fs::read_to_string(file)
+        .unwrap()
+        .lines()
+        .skip(1)
+        .map(|line| {
+            let cells: Vec<&str> = line.splitn(7, ',').collect();
+            (
+                cells[0].parse().unwrap(),
+                cells[1].parse().unwrap(),
+                cells[2].to_owned(),
+                cells[3].to_owned(),
+                cells[5].parse().unwrap(),
+            )
+        })
+        .collect()
+}
+
+/// The chance the K400 calibration fitted for one slot ([`fitted_chances`]).
+fn fitted_chance(table: i32, slot: i32) -> i32 {
+    fitted_chances()
+        .into_iter()
+        .find(|(t, s, ..)| (*t, *s) == (table, slot))
+        .map(|(.., chance)| chance)
+        .unwrap_or_else(|| panic!("drop table {table} slot {slot} has no fitted chance"))
+}
+
 /// The slots of `AARVAD_ESSENCE` in a monster list of the snapshot of `build_id`, read from the source file
 /// itself (independent of the import and the copy): rows of every server (`ServerID` "0").
 fn aarvad_rows_in_the_list(build_id: &str) -> usize {
@@ -1167,7 +1240,8 @@ fn measured_list_rows(sql: &str) -> Vec<Vec<String>> {
 /// of `migrations/build-2026-12-17` (the measured chances and the 20 re-keyed hand-set ones, K266 (3)).
 /// Afterwards (a) every slot of `Aarvad Essence` holds 1500 (K243 (3)): an Aarvad slot whose number moved
 /// would keep the copy's 0, since 9002 re-keys only the 20; (b) no slot drops without a source: a chance
-/// above 0 without a recording day is a quest item's placeholder or one of [`SOURCED_UNDATED`]; (c) every row
+/// above 0 without a recording day is a quest item's placeholder, one of [`SOURCED_UNDATED`] or the K400
+/// calibration's fit of that slot (`fitted-chances.csv`); (c) every row
 /// of 9002 lands (no `WARNING` of 9002), and the re-keyed ones did not hold their chance before it.
 #[tokio::test]
 async fn the_chances_hold_over_the_real_chain_onto_the_lists_of_build_2026_12_17() {
@@ -1239,14 +1313,28 @@ async fn the_chances_hold_over_the_real_chain_onto_the_lists_of_build_2026_12_17
         "an Aarvad slot without its 15 %"
     );
 
-    // (b) no chance above 0 without a source
-    let undated = texts(
+    // (b) no chance above 0 without a source: a slot the K400 calibration fitted (fitted-chances.csv) holds its fit
+    let fitted: BTreeSet<String> = fitted_chances()
+        .iter()
+        .map(|(table, slot, _, _, chance)| format!("{table} {slot} {chance}"))
+        .collect();
+    assert!(fitted.len() > 1000, "vacuum guard: {}", fitted.len());
+    let mut undated: Vec<String> = texts(
         pool,
-        "SELECT DISTINCT CASE WHEN item_id IS NULL THEN 'g' ELSE 'i' END || ' ' \
+        "SELECT drop_table_id || ' ' || slot_number || ' ' || drop_rate || ' ' \
+             || CASE WHEN item_id IS NULL THEN 'g' ELSE 'i' END || ' ' \
              || coalesce(item_id, drop_group_id) || ' ' || drop_rate \
-         FROM content.monster_drop_slot WHERE drop_rate > 0 AND verified_on IS NULL ORDER BY 1",
+         FROM content.monster_drop_slot WHERE drop_rate > 0 AND verified_on IS NULL",
     )
-    .await;
+    .await
+    .into_iter()
+    .filter_map(|row| {
+        let cells: Vec<&str> = row.splitn(4, ' ').collect();
+        (!fitted.contains(&cells[..3].join(" "))).then(|| cells[3].to_owned())
+    })
+    .collect();
+    undated.sort_unstable();
+    undated.dedup();
     assert!(undated.len() > 10, "vacuum guard: {undated:?}");
     let allowed: Vec<String> = QUEST_ITEMS
         .iter()
@@ -1287,7 +1375,8 @@ async fn the_chances_hold_over_the_real_chain_onto_the_lists_of_build_2026_12_17
 /// the older list's entry; an operator's own slot beyond a list stays, and a second run of 9004 changes nothing.
 #[tokio::test]
 async fn a_switched_database_holds_each_moved_chance_on_one_slot() {
-    let (dir, options) = options();
+    // the database before the switch holds the lists of 2026-12-04, whatever build the other tests read
+    let (dir, options) = options_of("2026-12-04");
     let group = ImportedGroup::import(&options).await;
     let pool = group.db.pool();
     copy(pool, false).await;

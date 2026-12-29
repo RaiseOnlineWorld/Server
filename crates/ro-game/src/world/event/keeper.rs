@@ -480,6 +480,8 @@ impl RoomKeeper {
                     "room failed; its records are released"
                 );
                 self.end(run, EndReason::InstanceFailed).await;
+                // A room paid before: its late members' places were given up with World's notices.
+                self.finishing.instance_ended(run);
             }
         }
     }

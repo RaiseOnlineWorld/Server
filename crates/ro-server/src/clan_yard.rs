@@ -112,11 +112,12 @@ impl ClanLook {
                 speed_up_percent: i32::try_from(self.rules.speed_up_percent).unwrap_or(0),
                 construction: b.upgrade_ends_at.map(|end| {
                     let remaining_s = seconds_until(at, end);
+                    // The whole time it began with (P9-423); one begun before it was kept reads the list.
+                    let total_s = row.and_then(|r| r.upgrade_total_seconds).unwrap_or(next_s);
                     Construction {
                         remaining_s,
-                        // Another price list may have been chosen since it began.
-                        total_s: next_s.max(remaining_s),
-                        sped_percent: percent_taken(b.sped_up_seconds, next_s),
+                        total_s: total_s.max(remaining_s),
+                        sped_percent: percent_taken(b.sped_up_seconds, total_s),
                     }
                 }),
                 next_s,
@@ -365,6 +366,8 @@ mod tests {
                 is_premium_nation_change_used: false,
                 created_at: Timestamp::UNIX_EPOCH,
                 name_changed_at: None,
+                pending_name: None,
+                pending_name_at: None,
             },
             members: Vec::new(),
             applications: Vec::new(),
@@ -372,6 +375,7 @@ mod tests {
                 building_id: HALL,
                 level: 1,
                 upgrade_ends_at: None,
+                upgrade_total_seconds: None,
                 sped_up_seconds: 0,
                 bonus_uses: 0,
                 bonus_ends_at: None,

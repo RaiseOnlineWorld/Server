@@ -165,6 +165,26 @@ impl Progress {
         changes
     }
 
+    /// The counters of target `index`: kills by party size, fishing catches then escapes, the rest first.
+    pub fn counters(&self, index: usize) -> Option<&[u32; PARTY_SIZES]> {
+        self.counters.get(index)
+    }
+
+    /// Sets the counters of target `index` (read back after a restart); an index beyond the targets is ignored.
+    pub fn set_counters(&mut self, index: usize, counters: [u32; PARTY_SIZES]) {
+        if let Some(held) = self.counters.get_mut(index) {
+            *held = counters;
+        }
+    }
+
+    /// The first target that is not done yet; `None` when every one is (or the counters do not fit `targets`).
+    pub fn first_missing(&self, targets: &[RaceTarget]) -> Option<usize> {
+        targets
+            .iter()
+            .zip(&self.counters)
+            .position(|(target, counters)| !target.is_done(counters))
+    }
+
     /// Whether every target is done. A scenario without a target, or with other targets than the counters
     /// were made for, is never done: it would pay for nothing.
     pub fn is_complete(&self, targets: &[RaceTarget]) -> bool {

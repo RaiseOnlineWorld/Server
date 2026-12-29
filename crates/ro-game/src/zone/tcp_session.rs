@@ -154,6 +154,7 @@ pub(crate) fn enter(
     admission: &TcpAdmission,
     session_key: SessionKey,
     ids: EntryIds,
+    events: ServerEvents,
     deps: &TcpSessionDeps,
     def: &InstanceDef,
 ) -> Result<(Player, Vec<TcpMessage>), EnterError> {
@@ -203,7 +204,8 @@ pub(crate) fn enter(
     player.punishments = Arc::clone(&admission.punishments);
     // Before the burst, which carries the action points (Phase 6 Task 18).
     let entered_at = jiff::Timestamp::from_second(ids.now_unix_s).ok();
-    if let Some(period) = entered_at.and_then(|at| PointCalendar::default().period(at)) {
+    let calendar = PointCalendar::from_mechanics(&deps.content.mechanics, deps.server_zone);
+    if let Some(period) = entered_at.and_then(|at| calendar.period(at)) {
         player.load_point_month(period, admission.row.action_points_reset_day);
     }
     // Before the recalc and the burst: a level may come of it (Phase 5 Task 8).
@@ -234,7 +236,7 @@ pub(crate) fn enter(
             zone,
             channel: def.channel,
             social: deps.social.clone(),
-            events: deps.events,
+            events,
             guid_hash: admission.guid_hash.clone(),
         },
     )?;

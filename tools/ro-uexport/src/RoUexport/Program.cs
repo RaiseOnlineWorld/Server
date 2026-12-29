@@ -28,6 +28,8 @@ const string Usage = """
       kismet       the Blueprint bytecode of the packages a pattern matches: <out>/kismet.jsonl + kismet-report.json
                    (options: --build, --match <regex>, --out, --enum-names, --on-error stop|record)
       list         the paths a pattern matches: <out>/filelist.txt (options: --build, --match, --out, --enum-names)
+      locres       the client's game text, every .locres file: <out>/locres.json (default <repo>/tmp/locres/<build>/;
+                   options: --build, --out, --enum-names, --only <path text>)
       export       {path, exports} of the packages a pattern matches: <out>/export.jsonl (same options as list)
                    (kismet, list, export: default output <repo>/tmp/match/<build>/; --match is case-insensitive)
 
@@ -54,6 +56,11 @@ try
     if (command == "navmesh")
     {
         return Cli.NavMeshCommand(args.Skip(1).ToArray(), Log);
+    }
+
+    if (command == "locres")
+    {
+        return Cli.LocresCommand(args.Skip(1).ToArray(), Log);
     }
 
     if (command is "kismet" or "list" or "export")
@@ -227,6 +234,27 @@ internal static class Cli
 
         log($"done -> {outDir}");
         return failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The <c>locres</c> command (docs/tools/ro-uexport.md section 13, P9-459): the client's game text into
+    /// <c>&lt;repo&gt;/tmp/locres/&lt;build&gt;/locres.json</c>. <c>--only</c> keeps the files whose path holds the text
+    /// (e.g. <c>GamePlayLocalization</c>). The pak key comes from the configuration as for every command.
+    /// </summary>
+    public static int LocresCommand(string[] args, Action<string> log)
+    {
+        var options = ParseOptions(args, "--build", "--out", "--enum-names", "--only");
+        var build = options.GetValueOrDefault("--build") ?? throw new UsageException("--build <name> is required (the client build, e.g. 2026-12-23)");
+        CheckBuildName(build);
+        var repo = new Lazy<string>(FindRepoRoot);
+        var enumNames = EnumNames.Load(options.GetValueOrDefault("--enum-names") ?? Path.Combine(repo.Value, "tools", "ro-uexport", "enum-names.json"));
+        var outDir = options.GetValueOrDefault("--out") ?? Path.Combine(repo.Value, "tmp", "locres", build);
+        var config = ExportConfig.Load(Environment.GetEnvironmentVariable, Directory.GetCurrentDirectory());
+        Secrets.Key = config.AesKey;
+        using var pp = PinnedProvider.Open(config, enumNames, log);
+        var (files, strings) = RoUexport.Locres.LocresExporter.Run(pp, outDir, options.GetValueOrDefault("--only"), log);
+        log($"done -> {outDir} ({files} .locres files, {strings} strings)");
+        return 0;
     }
 
     public static Dictionary<string, string> ParseOptions(string[] args) => ParseOptions(args, "--build", "--out", "--native-defaults", "--enum-names");

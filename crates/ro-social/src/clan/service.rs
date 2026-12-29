@@ -393,6 +393,12 @@ pub enum ClanAct {
     Describe(ClanTerms),
     /// Buy a cape.
     BuyCape(i64),
+    /// Give the own clan this name for its donated Rise Cash (2,750, official forum guide; K392).
+    Rename(String),
+    /// Give the own clan this name with the Clan Name Change Scroll (K384 (5)).
+    RenameWithItem(String),
+    /// Move the whole clan to the other nation (K391 (2)).
+    ChangeNation,
     /// Ask the clan this player leads to become an ally.
     AskAlly(i64),
     /// Answer the clan that asked.

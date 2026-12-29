@@ -208,11 +208,14 @@ async fn too_little_gold_or_weight_is_refused() {
 }
 
 /// The paid chance: no negative price (it would pay the player), none above the table's, no currency
-/// the server cannot take, and RiseCash is never offered.
+/// the server cannot take, and RiseCash is never offered. Experience and battle points the player does not
+/// have are refused with the same code (P9-481).
 #[tokio::test]
 async fn a_price_the_table_does_not_offer_is_refused() {
     let mut s = smith().await;
     s.set_items(&pair(held(1, BRACERS_6, 1)));
+    s.player_mut().loyalty = 0;
+    s.player_mut().exp = ro_util::Exp(0);
     for (kind, price) in [
         (SpinBoardPriceType::PriceGold, -1),
         (SpinBoardPriceType::PriceGold, i32::MIN),

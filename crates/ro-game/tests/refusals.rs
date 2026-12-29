@@ -150,6 +150,7 @@ fn state(h: &Harness) -> Player {
 // covers: rpc:MMOPlayerController_C.ServerUpdateContainerVisibility
 // covers: rpc:MMOPlayerController_C.ServerViewNextPlayer
 // covers: rpc:MMOPlayerController_C.ServerViewPrevPlayer rpc:MMOPlayerController_C.ServerViewSelf
+// covers: rpc:SocialSystemComponent_C.Server_RaceTestCallback
 /// Every silent refusal, once without parameters and once with bits no codec wrote.
 #[tokio::test]
 async fn every_refused_call_is_counted_and_changes_nothing() {

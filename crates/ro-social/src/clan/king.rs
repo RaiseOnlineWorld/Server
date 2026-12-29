@@ -12,8 +12,13 @@
 //! (K258 (1)): `join` brings the leader's, `applicant_note` the candidate's own; the server judges its length. **The
 //! king's own note** (K325, K331) is written with the same `applicant_note` (guessed) and shown as `lunaskar_note` /
 //! `protean_note` of `current`.
+//!
+//! **The catalog's records** (P9-495, `catalog/socketio/events.toml`): the request is read through the generated
+//! `Kingdom`, and an answer goes out as `king_current`, `king_list` or `king_line`.
 
 use futures::future::BoxFuture;
+use ro_protocol::sio::StringOrNumber;
+use ro_protocol::socketio::{KingCurrent, KingLine, KingList, Kingdom};
 use serde_json::{Map, Value, json};
 use socketioxide::extract::SocketRef;
 
@@ -80,28 +85,32 @@ pub enum KingRequest {
     NotServed,
 }
 
-/// The `note` of a payload: missing = empty; `None` = not a text, or longer than any note.
-fn note(payload: &Value) -> Option<String> {
-    match payload.get("note") {
-        None | Some(Value::Null) => Some(String::new()),
-        Some(Value::String(text)) if text.len() <= LONGEST_NOTE_BYTES => Some(text.clone()),
+/// The `note` of a request: missing = empty; `None` = longer than any note.
+fn note(request: &Kingdom) -> Option<String> {
+    match &request.note {
+        None => Some(String::new()),
+        Some(text) if text.len() <= LONGEST_NOTE_BYTES => Some(text.clone()),
         Some(_) => None,
     }
 }
 
 /// The numbers of the client are text (`Conv_IntToString`).
-fn number<T: std::str::FromStr>(payload: &Value, key: &str) -> Option<T> {
-    match payload.get(key)? {
-        Value::String(text) if text.bytes().all(|b| b.is_ascii_digit()) => text.parse().ok(),
-        Value::Number(number) => number.to_string().parse().ok(),
-        _ => None,
+fn number<T: std::str::FromStr>(value: Option<&StringOrNumber>) -> Option<T> {
+    match value? {
+        StringOrNumber::String(text) if text.bytes().all(|b| b.is_ascii_digit()) => {
+            text.parse().ok()
+        }
+        StringOrNumber::String(_) => None,
+        StringOrNumber::Number(number) => number.to_string().parse().ok(),
     }
 }
 
 impl KingRequest {
     /// Reads the payload of a `kingdom` event; `None` = it is none the client sends.
     pub fn read(payload: &Value) -> Option<Self> {
-        Some(match payload.get("action")?.as_str()? {
+        let request = serde_json::from_value::<Kingdom>(payload.clone()).ok()?;
+        let member = || number(request.member_id.as_ref());
+        Some(match request.action.as_str() {
             "current" => Self::Current,
             "next" => Self::Next,
             "applicant" => Self::Applicants,
@@ -110,26 +119,25 @@ impl KingRequest {
             "logs" | "buffs" => Self::Nothing,
             "options" => Self::NotServed,
             "applicant_note" => Self::Note {
-                note: note(payload)?,
+                note: note(&request)?,
             },
             "join" => Self::Nominate {
-                candidate: number(payload, "member_id")?,
-                note: note(payload)?,
+                candidate: member()?,
+                note: note(&request)?,
             },
             "vote" => Self::Vote {
-                candidate: number(payload, "member_id")?,
+                candidate: member()?,
             },
-            "manage" => match payload.get("do")?.as_str()? {
+            "manage" => match request.operation.as_deref()? {
                 "add_title" => Self::GiveTitle {
-                    title: number(payload, "id")?,
-                    name: payload
-                        .get("nick")?
-                        .as_str()
-                        .filter(|name| name.len() <= LONGEST_NAME)?
-                        .to_owned(),
+                    title: number(request.id.as_ref())?,
+                    name: request
+                        .nick
+                        .clone()
+                        .filter(|name| name.len() <= LONGEST_NAME)?,
                 },
                 "remove_title" => Self::TakeTitle {
-                    title: number(payload, "id")?,
+                    title: number(request.id.as_ref())?,
                 },
                 "buff_active" | "send_gold" | "notice" | "tax" => Self::NotServed,
                 _ => return None,
@@ -271,9 +279,62 @@ fn person(who: &KingPerson) -> Value {
     })
 }
 
+/// One answer on [`REPLY_EVENT`] as the catalog's record of its kind (P9-495).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum KingPayload {
+    /// `king_current`.
+    Current(KingCurrent),
+    /// `king_list`.
+    List(KingList),
+    /// `king_line`.
+    Line(KingLine),
+}
+
+impl KingPayload {
+    /// The empty list of a page this server has nothing for.
+    fn empty(action: &str, marker: &str) -> Self {
+        Self::List(KingList::new(
+            action.to_owned(),
+            marker.to_owned(),
+            Vec::new(),
+        ))
+    }
+
+    /// Emits it to `socket`; the wire log knows the record by its type.
+    fn emit(&self, tap: &SioTap, socket: &SocketRef) {
+        match self {
+            Self::Current(p) => sio::emit(tap, socket, SERVICE, KingCurrent::EVENT, p),
+            Self::List(p) => sio::emit(tap, socket, SERVICE, KingList::EVENT, p),
+            Self::Line(p) => sio::emit(tap, socket, SERVICE, KingLine::EVENT, p),
+        }
+    }
+
+    fn to_json(&self) -> Value {
+        let json = match self {
+            Self::Current(p) => serde_json::to_value(p),
+            Self::List(p) => serde_json::to_value(p),
+            Self::Line(p) => serde_json::to_value(p),
+        };
+        json.unwrap_or_else(|error| {
+            tracing::error!(%error, "kingdom payload not written");
+            Value::Null
+        })
+    }
+}
+
+/// The keys of a page beside `action` and `self`.
+enum Body {
+    /// `current`, or nothing.
+    Current(Option<Value>),
+    /// `results`.
+    Results(Vec<Value>),
+    /// `type` and `message`.
+    Line { kind: &'static str, text: String },
+}
+
 impl KingReply {
     /// The keys beside `action` and `self`.
-    fn body(&self) -> Value {
+    fn body(&self) -> Body {
         match self {
             Self::Current(names) => {
                 let mut current = Map::new();
@@ -294,10 +355,10 @@ impl KingReply {
                 ] {
                     current.insert(key.to_owned(), json!(note.as_deref().unwrap_or_default()));
                 }
-                json!({ "current": current })
+                Body::Current(Some(Value::Object(current)))
             }
-            Self::Next(None) => json!({}),
-            Self::Next(Some(times)) => json!({ "current": {
+            Self::Next(None) => Body::Current(None),
+            Self::Next(Some(times)) => Body::Current(Some(json!({
                 "status": times.status,
                 "created_at": times.created_at,
                 "join_at": times.join_at,
@@ -311,10 +372,8 @@ impl KingReply {
                     "premium": u8::from(times.premium.is_some()),
                     "premium_text": times.premium.as_deref().unwrap_or_default(),
                 },
-            } }),
-            Self::Applicants(people) => {
-                json!({ "results": people.iter().map(person).collect::<Vec<_>>() })
-            }
+            }))),
+            Self::Applicants(people) => Body::Results(people.iter().map(person).collect()),
             Self::Past(kings) => {
                 let rows = kings.iter().map(|king| {
                     let nation = if king.is_protean {
@@ -324,7 +383,7 @@ impl KingReply {
                     };
                     json!({ "end_at": king.until, nation: { "name": king.name } })
                 });
-                json!({ "results": rows.collect::<Vec<_>>() })
+                Body::Results(rows.collect())
             }
             Self::Titles(titles) => {
                 let rows = titles.iter().map(|title| {
@@ -349,23 +408,32 @@ impl KingReply {
                         "characters": holders,
                     })
                 });
-                json!({ "results": rows.collect::<Vec<_>>() })
+                Body::Results(rows.collect())
             }
-            Self::Line { is_success, text } => {
-                let kind = if *is_success { "success" } else { "error" };
-                json!({ "type": kind, "message": text })
+            Self::Line { is_success, text } => Body::Line {
+                kind: if *is_success { "success" } else { "error" },
+                text: text.clone(),
+            },
+        }
+    }
+
+    /// The catalog's record that answers a request with this `action` and `self`.
+    pub fn to_payload(&self, action: &str, marker: &str) -> KingPayload {
+        let (action, marker) = (action.to_owned(), marker.to_owned());
+        match self.body() {
+            Body::Current(current) => {
+                KingPayload::Current(KingCurrent::new(action, marker, current))
+            }
+            Body::Results(results) => KingPayload::List(KingList::new(action, marker, results)),
+            Body::Line { kind, text } => {
+                KingPayload::Line(KingLine::new(action, marker, kind.to_owned(), text))
             }
         }
     }
 
-    /// The payload that answers a request with this `action` and `self`.
+    /// The payload that answers a request with this `action` and `self`, as JSON.
     pub fn to_json(&self, action: &str, marker: &str) -> Value {
-        let mut reply = self.body();
-        if let Some(reply) = reply.as_object_mut() {
-            reply.insert("action".to_owned(), json!(action));
-            reply.insert("self".to_owned(), json!(marker));
-        }
-        reply
+        self.to_payload(action, marker).to_json()
     }
 }
 
@@ -424,14 +492,10 @@ pub(super) async fn on_event(seat: &ClanSeat, tap: &SioTap, socket: &SocketRef, 
     let action = known(&payload, "action", &ACTIONS);
     let marker = known(&payload, "self", &MARKERS);
     sio::accepted(SERVICE, REQUEST_EVENT, &json!({ "action": action }));
-    let send = |reply: &KingReply, action: &str| {
-        let reply = reply.to_json(action, marker);
-        sio::emit(tap, socket, SERVICE, REPLY_EVENT, &reply);
-    };
+    let send = |reply: &KingReply, action: &str| reply.to_payload(action, marker).emit(tap, socket);
     match ask {
         KingRequest::Nothing => {
-            let empty = json!({ "action": action, "self": marker, "results": [] });
-            sio::emit(tap, socket, SERVICE, REPLY_EVENT, &empty);
+            KingPayload::empty(action, marker).emit(tap, socket);
             return;
         }
         KingRequest::NotServed => {

@@ -12,7 +12,7 @@ use std::net::IpAddr;
 use std::num::{NonZeroI64, NonZeroU16};
 use std::sync::{Arc, Mutex};
 
-use ro_content::{CashShopProduct, CashShopProductId, Content};
+use ro_content::{CashShopProduct, CashShopProductId, Content, ContentHandle};
 use ro_db::{
     AccountEventSource, CashLine, CashPurchase, CashShopError, CharacterRepo, DbError,
     GiftRecipient, PgCashShop, PgCharacterRepo, ReasonCode,
@@ -27,6 +27,7 @@ use ro_game::world::{SessionDoor, WorldError, WorldHandle};
 use ro_login::webshop::cart::CartLine;
 use ro_login::webshop::{
     OrderGift, ShopFailure, ShopFuture, ShopGateway, ShopOrder, ShopSession, ShopWallet,
+    TOTAL_CHANGED_TEXT,
 };
 use ro_protocol::enums::{CashShopCurrency, EconomyCounterpartKind, ServerEconomyReason};
 use ro_util::AccountId;
@@ -258,7 +259,10 @@ pub struct ShopBridge<W: ShopWorld> {
     world: Arc<W>,
     characters: Arc<PgCharacterRepo>,
     shop: Arc<PgCashShop>,
+    /// The content of the start, or of the server once [`ShopBridge::following`] is set.
     content: Arc<Content>,
+    /// The server's current content (P9-527): each call checks its products against it.
+    current: Option<ContentHandle>,
     key: ShopKey,
     clock: Arc<dyn Clock>,
     gift_tries: Mutex<GiftTries>,
@@ -280,10 +284,26 @@ impl<W: ShopWorld> ShopBridge<W> {
             characters,
             shop,
             content,
+            current: None,
             key,
             clock,
             gift_tries: Mutex::new(GiftTries::default()),
         }
+    }
+
+    /// The bridge that checks the products of every call against the server's current content (P9-527), so
+    /// a GM's edit of a product reaches the shop with the reload.
+    #[must_use]
+    pub fn following(mut self, current: ContentHandle) -> Self {
+        self.current = Some(current);
+        self
+    }
+
+    /// The content a call works with: one snapshot per call.
+    fn content(&self) -> Arc<Content> {
+        self.current
+            .as_ref()
+            .map_or_else(|| Arc::clone(&self.content), ContentHandle::snapshot)
     }
 
     fn now(&self, account: AccountId) -> Result<jiff::Timestamp, ShopFailure> {
@@ -315,8 +335,9 @@ impl<W: ShopWorld> ShopBridge<W> {
         session: &ShopSession,
         product_id: CashShopProductId,
     ) -> Result<(), ShopFailure> {
-        let product = self.product(product_id)?;
-        check_sale(product, &self.content).map_err(refused)?;
+        let content = self.content();
+        let product = Self::product(&content, product_id)?;
+        check_sale(product, &content).map_err(refused)?;
         check_buyer(&self.buyer(session).await?, product).map_err(refused)?;
         if product.currency != CashShopCurrency::RiseCash {
             // Action Points and gold are the character's: its instance pays them (K203).
@@ -326,50 +347,59 @@ impl<W: ShopWorld> ShopBridge<W> {
             product: product.id,
             quantity: 1,
         };
-        self.pay(session, &[one], None)
+        self.pay(session, &content, &[one], None, None)
             .await
             .map_err(without_product)
     }
 
-    /// The cart: every line is checked before anything is paid; a refused one is named.
+    /// The cart: every line is checked before anything is paid; a refused one is named. `confirmed` is
+    /// the total the player saw and confirmed; the payment refuses when the prices it charges add up to
+    /// another (P9-583: a GM's price edit between the page and the payment).
     async fn buy_lines(
         &self,
         session: &ShopSession,
         lines: &[CartLine],
+        confirmed: i64,
     ) -> Result<(), ShopFailure> {
         let buyer = self.buyer(session).await?;
+        let content = self.content();
         for line in lines {
-            let product = self.product(line.product)?;
+            let product = Self::product(&content, line.product)?;
             check_cash_only(product)
-                .and_then(|()| check_sale(product, &self.content))
+                .and_then(|()| check_sale(product, &content))
                 .and_then(|()| check_buyer(&buyer, product))
                 .map_err(|refusal| ShopFailure::RefusedLine {
                     product: product.id,
                     text: refusal_text(refusal),
                 })?;
         }
-        self.pay(session, lines, None).await
+        self.pay(session, &content, lines, None, Some(confirmed))
+            .await
     }
 
-    fn product(&self, id: CashShopProductId) -> Result<&CashShopProduct, ShopFailure> {
-        self.content
+    fn product(content: &Content, id: CashShopProductId) -> Result<&CashShopProduct, ShopFailure> {
+        content
             .cash_shop
             .get(id)
             .ok_or(refused(PurchaseRefusal::UnknownProduct))
     }
 
-    /// Pays `lines` (checked) with the account's Cash and writes their orders, all or nothing.
+    /// Pays `lines` (checked on `content`, the same snapshot) with the account's Cash and writes their
+    /// orders, all or nothing. With `confirmed`, the prices charged must add up to that total, or nothing
+    /// is paid (P9-583).
     async fn pay(
         &self,
         session: &ShopSession,
+        content: &Content,
         lines: &[CartLine],
         recipient: Option<GiftRecipient>,
+        confirmed: Option<i64>,
     ) -> Result<(), ShopFailure> {
         let bad = || refused(PurchaseRefusal::BadProduct);
         let lines = lines
             .iter()
             .map(|line| {
-                let product = self.product(line.product)?;
+                let product = Self::product(content, line.product)?;
                 Ok(CashLine {
                     product: product.id.0,
                     price: NonZeroI64::new(product.price).ok_or_else(bad)?,
@@ -379,6 +409,14 @@ impl<W: ShopWorld> ShopBridge<W> {
                 })
             })
             .collect::<Result<Vec<_>, ShopFailure>>()?;
+        if let Some(confirmed) = confirmed {
+            let charged = lines.iter().try_fold(0_i64, |sum, line| {
+                sum.checked_add(line.price.get().checked_mul(i64::from(line.pieces.get()))?)
+            });
+            if charged != Some(confirmed) {
+                return Err(ShopFailure::Refused(TOTAL_CHANGED_TEXT));
+            }
+        }
         let reason = if recipient.is_some() {
             ServerEconomyReason::CashShopGift
         } else {
@@ -409,7 +447,9 @@ impl<W: ShopWorld> ShopBridge<W> {
                 CashShopError::NothingToBuy => bad(),
                 // A refusal of a gift asks for these, never a purchase.
                 CashShopError::NotWaiting => ShopFailure::Refused(NOT_WAITING),
-                CashShopError::NoCharacter => ShopFailure::SessionRejected,
+                CashShopError::NoCharacter | CashShopError::AccountClosed => {
+                    ShopFailure::SessionRejected
+                }
                 CashShopError::Db(error) => {
                     // The commit itself may have failed: the payment and the orders may stand.
                     tracing::warn!(target: subsystem::LOGIN, account_id = session.account.0, %error, "web shop purchase not confirmed");
@@ -528,7 +568,7 @@ impl<W: ShopWorld> ShopGateway for ShopBridge<W> {
         marked: bool,
     ) -> ShopFuture<'a, Result<(), ShopFailure>> {
         Box::pin(async move {
-            let product = self.product(product)?.id;
+            let product = Self::product(&self.content(), product)?.id;
             let at = self.now(session.account)?;
             self.shop
                 .set_favourite(session.account, product.0, marked, at)
@@ -625,8 +665,9 @@ impl<W: ShopWorld> ShopGateway for ShopBridge<W> {
         &'a self,
         session: &'a ShopSession,
         lines: &'a [CartLine],
+        confirmed: i64,
     ) -> ShopFuture<'a, Result<(), ShopFailure>> {
-        Box::pin(self.buy_lines(session, lines))
+        Box::pin(self.buy_lines(session, lines, confirmed))
     }
 
     fn gift<'a>(
@@ -658,6 +699,7 @@ impl<W: ShopWorld> ShopGateway for ShopBridge<W> {
                 .await
                 .map_err(|error| match error {
                     CashShopError::NotWaiting => ShopFailure::Refused(NOT_WAITING),
+                    CashShopError::AccountClosed => ShopFailure::SessionRejected,
                     CashShopError::Db(DbError::CommitUnknown(error)) => {
                         tracing::warn!(target: subsystem::LOGIN, account_id = session.account.0, order, %error, "refusal of a web shop gift not confirmed");
                         ShopFailure::Refused("The refusal was not confirmed. Look at your orders box again.")

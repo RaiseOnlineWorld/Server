@@ -16,6 +16,7 @@
 //! (`docs/phase-6/re-party.md`), so every number of [`PartyRules`] but the size is `guessed`.
 
 mod book;
+pub mod durations;
 pub mod meter;
 pub mod share;
 pub mod wire;

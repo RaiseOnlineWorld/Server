@@ -118,9 +118,9 @@ async fn the_first_import_numbers_every_path_in_byte_order_and_a_second_changes_
     );
     let report = import(db.pool(), &fixture.options()).await;
     let expected = [
-        "1 /Game/Q/R/R.R - - 2026-12-04 2026-12-04 -",
-        "2 /Game/Q/T/A.A A 1 2026-12-04 2026-12-04 -",
-        "3 /Game/Q/T/B.B B 2 2026-12-04 2026-12-04 -",
+        "1 /Game/Q/R/R.R - - 2026-12-23 2026-12-23 -",
+        "2 /Game/Q/T/A.A A 1 2026-12-23 2026-12-23 -",
+        "3 /Game/Q/T/B.B B 2 2026-12-23 2026-12-23 -",
     ];
     assert_eq!(map(db.pool()).await, expected);
     assert!(
@@ -172,9 +172,9 @@ async fn a_missing_path_is_marked_removed_and_returns_with_its_id() {
     assert_eq!(
         map(db.pool()).await,
         [
-            "1 /Game/Q/R/R.R - - 2026-12-04 2026-12-04 2026-12-05",
-            "2 /Game/Q/T/A.A A 1 2026-12-04 2026-12-05 -",
-            "3 /Game/Q/T/B.B B 2 2026-12-04 2026-12-04 2026-12-05",
+            "1 /Game/Q/R/R.R - - 2026-12-23 2026-12-23 2026-12-05",
+            "2 /Game/Q/T/A.A A 1 2026-12-23 2026-12-05 -",
+            "3 /Game/Q/T/B.B B 2 2026-12-23 2026-12-23 2026-12-05",
             "4 /Game/Q/T/C.C C 3 2026-12-05 2026-12-05 -",
         ]
     );
@@ -189,7 +189,7 @@ async fn a_missing_path_is_marked_removed_and_returns_with_its_id() {
     snapshot(&mut fixture, "2026-12-06", &[quest("T", "B", 2)], &[]);
     import(db.pool(), &fixture.options_of("2026-12-06")).await;
     let rows = map(db.pool()).await;
-    assert_eq!(rows[2], "3 /Game/Q/T/B.B B 2 2026-12-04 2026-12-06 -");
+    assert_eq!(rows[2], "3 /Game/Q/T/B.B B 2 2026-12-23 2026-12-06 -");
     assert_eq!(rows.len(), 4);
 }
 
@@ -213,7 +213,7 @@ async fn a_declared_move_keeps_the_id_and_records_the_former_path() {
     assert!(report.contains(&"moved: /Game/Q/T/B.B -> /Game/Q/New/B.B (quest_id 3)".to_owned()));
     assert_eq!(
         map(db.pool()).await[2],
-        "3 /Game/Q/New/B.B B 2 2026-12-04 2026-12-05 -"
+        "3 /Game/Q/New/B.B B 2 2026-12-23 2026-12-05 -"
     );
     assert_eq!(
         texts(
@@ -292,7 +292,7 @@ async fn an_undeclared_removal_of_a_referenced_path_stops_the_import_and_keeps_n
     );
     assert_eq!(
         map(db.pool()).await[2],
-        "3 /Game/Q/T/B.B B 2 2026-12-04 2026-12-04 2026-12-05"
+        "3 /Game/Q/T/B.B B 2 2026-12-23 2026-12-23 2026-12-05"
     );
     assert_eq!(
         map(db.pool()).await[3],
@@ -331,7 +331,7 @@ async fn a_changed_hash_with_progress_rows_stops_the_import() {
     assert!(report.contains(&"quest_hash changed: /Game/Q/T/B.B (quest_id 3) 2 -> 9".to_owned()));
     assert_eq!(
         map(db.pool()).await[2],
-        "3 /Game/Q/T/B.B B 9 2026-12-04 2026-12-05 -"
+        "3 /Game/Q/T/B.B B 9 2026-12-23 2026-12-05 -"
     );
 }
 
@@ -396,7 +396,7 @@ async fn a_removed_lock_quest_keeps_the_dependent_quest_and_is_reported() {
     assert!(report.contains(&lock_line.to_owned()), "{report:?}");
     assert_eq!(
         map(db.pool()).await[2],
-        "3 /Game/Q/T/B.B B 2 2026-12-04 2026-12-05 -"
+        "3 /Game/Q/T/B.B B 2 2026-12-23 2026-12-05 -"
     );
     assert_eq!(
         texts(db.pool(), "SELECT quest_id || ' ' || coalesce(lock_quest_id::text, '-') FROM content.quest ORDER BY 1").await,
@@ -414,7 +414,7 @@ async fn a_removed_lock_quest_keeps_the_dependent_quest_and_is_reported() {
     assert!(report.contains(&lock_line.to_owned()), "{report:?}");
     assert_eq!(
         map(db.pool()).await[2],
-        "3 /Game/Q/T/B.B B 2 2026-12-04 2026-12-05 2026-12-06"
+        "3 /Game/Q/T/B.B B 2 2026-12-23 2026-12-05 2026-12-06"
     );
     assert_eq!(
         texts(
@@ -442,9 +442,9 @@ async fn a_registration_only_path_advances_its_last_build_and_keeps_its_copies()
     assert_eq!(
         map(db.pool()).await,
         [
-            "1 /Game/Q/R/R.R - - 2026-12-04 2026-12-05 -",
-            "2 /Game/Q/T/A.A A 1 2026-12-04 2026-12-05 -",
-            "3 /Game/Q/T/B.B B 2 2026-12-04 2026-12-05 -",
+            "1 /Game/Q/R/R.R - - 2026-12-23 2026-12-05 -",
+            "2 /Game/Q/T/A.A A 1 2026-12-23 2026-12-05 -",
+            "3 /Game/Q/T/B.B B 2 2026-12-23 2026-12-05 -",
         ]
     );
 }

@@ -105,9 +105,10 @@ END $$;
 """
 
 
-def migration(chances, values, first, header):
-    """`chances`: [(row, old)], `values`: [(row, old)]; both only real differences."""
-    out = [GENERATED + "; not edited by hand (data/official-values/README.md).\n--\n",
+def migration(chances, values, first, header, marker=GENERATED):
+    """`chances`: [(row, old)], `values`: [(row, old)]; both only real differences. `marker`: the first line's
+    generator (tools/monster-calibration writes its migration with these statements too, K400)."""
+    out = [marker + "; not edited by hand (data/official-values/README.md).\n--\n",
            "".join("-- %s\n" % line for line in header), "\n"]
     if chances:
         out.append(CHANCES % table((r["drop_table_id"], r["slot_number"], r["item_id"], r["drop_group_id"], old, r["chance"], r["verified_on"])
@@ -132,6 +133,8 @@ def basis(row):
         return "K244 (3), rule: %s" % row["basis"]
     if row["confidence"] == "family":
         return row["basis"]  # starts with "K355 " (tools/monster-family/estimate.py)
+    if row["confidence"] == "calibrated":
+        return row["basis"]  # starts with "K400 " (tools/monster-calibration/calibrate.py)
     interval = "" if row["low"] in ("", None) or row["low"] == row["high"] else ", interval %s to %s" % (row["low"], row["high"])
     return "K238 %s: %s; %s observation(s)%s; recorded %s, client build %s" % (
         row["confidence"], row["basis"].rstrip("."), row["observations"], interval,

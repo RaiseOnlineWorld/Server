@@ -70,7 +70,7 @@ async fn an_unserved_call_is_written_to_the_wire_log_with_its_bytes() {
         .expect("the catalog gives the call its field index");
     assert!(
         line.starts_with(&format!(
-            "[RPC-IN rec=rpc:MMOPlayerController_C.ServerPlayerRocoItem impl=none phase=8 \
+            "[RPC-IN rec=rpc:MMOPlayerController_C.ServerPlayerRocoItem impl=none phase=11 \
              peer=char:{} outcome=not_served class=MMOPlayerController_C object=actor idx={index} \
              name=ServerPlayerRocoItem bits=",
             h.character.0
@@ -85,20 +85,22 @@ async fn an_unserved_call_is_written_to_the_wire_log_with_its_bytes() {
     assert!(h.closed.is_empty(), "the connection stays");
 }
 
+/// The wire log keeps the records that are not implemented: a reply that is implemented reaches the client and
+/// is not written. The catalog holds no s2c stub any more (the last ones were built in Phase 9), so no reply of the
+/// server is written now; the reply of the quest request, the external title bonuses, stands for them.
 #[tokio::test]
-async fn a_stub_reply_is_written_as_an_out_line() {
+async fn an_implemented_reply_is_sent_and_not_written() {
     let (mut h, rx) = wired().await;
     h.join();
     drain(&rx);
-    // The quest request is answered with the external title bonuses, a stub of Phase 7 (the event
-    // status map this test asked for before is implemented since the 17.0.1 join).
     const REPLY: &str = "rpc:ModularPlayerCharacter_C.ClientExternalBonusInfo";
     assert_eq!(
         ro_protocol::matrix::record(REPLY).map(|r| r.impl_state),
-        Some(ro_protocol::matrix::Impl::Stub),
-        "the test needs a stub reply"
+        Some(ro_protocol::matrix::Impl::Implemented),
+        "the test names the reply's state"
     );
     let channel = h.pawn();
+    let mark = h.client.delivered.len();
     let bunch = h.client.actor_calls(
         channel,
         true,
@@ -108,31 +110,22 @@ async fn a_stub_reply_is_written_as_an_out_line() {
         )],
     );
     h.send(&[bunch]);
-    let mut events = drain(&rx);
-    events.retain(|event| event.flow == Flow::Out);
-    // Vacuum guard: the stub reply is written, once.
-    let reply = lines_of(&events, REPLY);
-    assert_eq!(reply.len(), 1, "{events:?}");
-    assert!(
-        reply[0].starts_with(&format!(
-            "[RPC-OUT rec={REPLY} impl=stub phase=7 peer=char:{} outcome=sent \
-             class=ModularPlayerCharacter_C object=actor idx=",
-            h.character.0
-        )),
-        "{}",
-        reply[0]
-    );
-    assert!(
-        reply[0].contains(" name=ClientExternalBonusInfo bits="),
-        "{}",
-        reply[0]
-    );
-    assert!(reply[0].contains(" params={NewKingBonus="), "{}", reply[0]);
-    assert!(reply[0].contains(" hex="), "{}", reply[0]);
-    for event in &events {
+    // Vacuum guard: the reply reached the client.
+    let sent = h
+        .client
+        .delivered
+        .iter()
+        .skip(mark)
+        .filter(|d| d.channel == channel)
+        .flat_map(|d| ue_client::items(d, &udp::MODULAR_PLAYER_CHARACTER_C))
+        .filter(|item| matches!(item, ue_client::Item::Rpc("ClientExternalBonusInfo", _)))
+        .count();
+    assert_eq!(sent, 1, "the reply is sent");
+    let events = drain(&rx);
+    assert!(lines_of(&events, REPLY).is_empty(), "{events:?}");
+    for event in events.iter().filter(|event| event.flow == Flow::Out) {
         let entry = event.entry.unwrap();
         assert!(!entry.is_implemented(), "{} is implemented", entry.id);
-        assert_eq!(event.outcome, Outcome::Sent, "{}", entry.id);
     }
 }
 
@@ -149,7 +142,13 @@ async fn sub_object_calls_are_written_with_their_class() {
         channel,
         &target,
         &[
-            call(&social::ServerGetSpinboardGroupsParams {}, component),
+            call(
+                &social::ServerPartyLeaderGetRollParams {
+                    min_value: Some(1),
+                    max_value: Some(100),
+                },
+                component,
+            ),
             call(
                 &social::TestOtpLambdaMethodParams {
                     otp_key: Some(FString::new(OTP)),
@@ -160,26 +159,27 @@ async fn sub_object_calls_are_written_with_their_class() {
     );
     h.send(&[bunch]);
     let events = drain(&rx);
-    // A call of Phase 7 no handler serves (the player rank this test used before is implemented
-    // since Phase 7).
-    const UNSERVED: &str = "rpc:SocialSystemComponent_C.Server_GetSpinboardGroups";
+    // A call no handler serves: the party leader's roll, whose answer record is open (K383 carried it to
+    // phase 9; RE-BATCH-2026-12-27b B9); the guard below names it when that changes. The race test this
+    // test sent before is served since P9-508.
+    const UNSERVED: &str = "rpc:SocialSystemComponent_C.Server_PartyLeaderGetRoll";
     assert_eq!(
         ro_protocol::matrix::record(UNSERVED).map(|r| r.impl_state),
         Some(ro_protocol::matrix::Impl::None),
         "the test needs a call no handler serves"
     );
-    let spinboard = lines_of(&events, UNSERVED);
-    assert_eq!(spinboard.len(), 1, "{events:?}");
+    let unserved = lines_of(&events, UNSERVED);
+    assert_eq!(unserved.len(), 1, "{events:?}");
     assert!(
-        spinboard[0]
+        unserved[0]
             .contains(" outcome=not_served class=SocialSystemComponent_C object=sub_object idx="),
         "{}",
-        spinboard[0]
+        unserved[0]
     );
     assert!(
-        spinboard[0].contains(" name=Server_GetSpinboardGroups bits=0 len=0 params={}"),
+        unserved[0].contains(" name=Server_PartyLeaderGetRoll bits="),
         "{}",
-        spinboard[0]
+        unserved[0]
     );
     let otp = lines_of(&events, "rpc:SocialSystemComponent_C.TestOTPLambdaMethod");
     // Refused on purpose since Phase 8: such a record is not written, and so its secret neither.
@@ -243,7 +243,8 @@ async fn a_refused_stub_call_is_written_and_stays_a_violation() {
 /// its bytes from the index byte on, and the link closes as before.
 #[tokio::test]
 async fn a_control_message_that_does_not_decode_is_written_before_the_link_closes() {
-    /// `NMT_DestructionInfo` (22): the catalog has no codec for it.
+    /// `NMT_DestructionInfo` (22): the catalog has no codec for it (never sent since K403 (1), phase 8; a client that
+    /// sends it is refused).
     const NO_CODEC: u8 = 22;
     let (mut h, rx) = wired().await;
     h.join();
@@ -258,7 +259,7 @@ async fn a_control_message_that_does_not_decode_is_written_before_the_link_close
     assert_eq!(lines.len(), 1, "{lines:?}");
     assert!(
         lines[0].starts_with(&format!(
-            "[NMT-IN rec=nmt:DestructionInfo impl=none phase=8 peer=char:{} outcome=refused \
+            "[NMT-IN rec=nmt:DestructionInfo impl=implemented phase=8 peer=char:{} outcome=refused \
              index=22 name=DestructionInfo bits=16 len=2 decode_error=",
             h.character.0
         )),

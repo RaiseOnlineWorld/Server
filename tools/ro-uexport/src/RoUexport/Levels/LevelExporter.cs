@@ -24,6 +24,9 @@ internal sealed class LevelExporter
     private readonly Dictionary<string, List<string>> _blueprintChains = new(StringComparer.Ordinal);
     private readonly Dictionary<string, JObject> _blueprintDefaults = new(StringComparer.Ordinal);
 
+    /// <summary>The level whose package or cells <see cref="ExportPackage"/> reads now.</summary>
+    private string _currentLevel = string.Empty;
+
     public LevelExporter(PinnedProvider pp, NativeDefaults native)
     {
         _pp = pp;
@@ -35,6 +38,9 @@ internal sealed class LevelExporter
     public SortedDictionary<string, long> ClassCounts { get; } = new(StringComparer.Ordinal);
 
     public SortedDictionary<string, SortedDictionary<string, long>> ClassCountsPerLevel { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Every placed actor class of each level (the level's package and its cells), mapped or not, with counts (export v11, K390 (3)).</summary>
+    public SortedDictionary<string, SortedDictionary<string, long>> PlacedClassCountsPerLevel { get; } = new(StringComparer.Ordinal);
 
     public SortedDictionary<string, long> StepCounts { get; } = new(StringComparer.Ordinal);
 
@@ -79,6 +85,7 @@ internal sealed class LevelExporter
     {
         var exports = new JArray();
         var perClass = new SortedDictionary<string, long>(StringComparer.Ordinal);
+        _currentLevel = path;
         var first = ExportPackage(path, 0, isCell: false, exports, perClass);
         var firstOfCell = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var cell in cells)
@@ -129,6 +136,22 @@ internal sealed class LevelExporter
             classKeys[i] = cls?.GetPathName(true);
             var oi = pkg.ExportMap[i].OuterIndex;
             outers[i] = oi.IsExport ? (int)oi.AsExport : -1;
+        }
+
+        // Every placed actor (outer = the level), mapped or not: the report lists them per level (export v11).
+        var level = isCell ? _currentLevel : path;
+        if (!PlacedClassCountsPerLevel.TryGetValue(level, out var placed))
+        {
+            placed = new SortedDictionary<string, long>(StringComparer.Ordinal);
+            PlacedClassCountsPerLevel[level] = placed;
+        }
+
+        for (var i = 0; i < count; i++)
+        {
+            if (outers[i] >= 0 && classNames[outers[i]] == "Level")
+            {
+                placed[classNames[i]] = placed.GetValueOrDefault(classNames[i]) + 1;
+            }
         }
 
         var selected = new bool[count];
@@ -188,6 +211,46 @@ internal sealed class LevelExporter
         }
 
         return count;
+    }
+
+    /// <summary>
+    /// Records the class defaults and component templates (<c>Default__*</c>, <c>*_GEN_VARIABLE</c>) of the Blueprint
+    /// packages named <paramref name="assetNames"/>: classes the server needs although no level places them, spawned at
+    /// run time (export v11, K390 (3): Titan's Arena). They leave as class-default lines like the templates of placed actors.
+    /// </summary>
+    public void AddRuntimeClassDefaults(IEnumerable<string> assetNames)
+    {
+        foreach (var name in assetNames)
+        {
+            var suffix = "/" + name + ".uasset";
+            var path = _pp.PinnedPaths.Where(p => p.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal).FirstOrDefault()
+                ?? throw new ExportException($"no package {name}.uasset (a client patch removed or renamed it?)");
+            if (_pp.LoadPackage(path) is not IoPackage pkg)
+            {
+                throw new ExportException($"{path} is not an IoStore package");
+            }
+
+            for (var i = 0; i < pkg.ExportMap.Length; i++)
+            {
+                var exportName = pkg.CreateFNameFromMappedName(pkg.ExportMap[i].ObjectName).Text;
+                if (!exportName.StartsWith("Default__", StringComparison.Ordinal) && !exportName.EndsWith("_GEN_VARIABLE", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var obj = pkg.ExportsLazy[i].Value;
+                var raw = Json.Parse(PackageExport.Serialize(obj));
+                var props = raw["Properties"] as JObject ?? new JObject();
+                var next = TemplateOf(pkg, i);
+                _templatesUsed[$"{pkg.Name}.{obj.Name}"] = new TemplateRecord(
+                    pkg.Name,
+                    i,
+                    obj.Name,
+                    obj.ExportType,
+                    next switch { ExportTemplate e => e.Label, NativeTemplate n => n.ObjectPath, _ => null },
+                    props);
+            }
+        }
     }
 
     /// <summary>The <c>{path, classDefaults}</c> lines of every template and native default used, path order.</summary>

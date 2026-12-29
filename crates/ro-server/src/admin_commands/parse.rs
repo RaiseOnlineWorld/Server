@@ -71,10 +71,12 @@ pub(super) fn reads_number(route: &str, index: usize) -> bool {
         NAME_COMMAND | STATE_COMMAND | LAN_PUBLIC_IP_COMMAND | LISTENER_COMMAND => index < 1,
         ZONE_ENDPOINT_COMMAND => index < 2,
         // `event_start <code or id>`, `event_stop <run or code>`; `event_time <run> <minutes>`;
-        // `event_score <room run> <team 1> <team 2>`.
+        // `event_score <room run> <team 1> <team 2>`; `event_register <character id> <code or id>`.
         "event_start" | "event_stop" => index < 1,
         "event_time" => index < 2,
         "event_score" => index < 3,
+        // `event_register <character id> <code or id>` (K399 (1)).
+        "event_register" => index < 1,
         // `notice <text...>`; `players` takes none.
         _ => false,
     }

@@ -1,6 +1,9 @@
 //! The charge triggers of the skills at apply (Phase 3 Task 25, Phase 4 Task 38c;
 //! [`crate::magic::trigger`]): a landed hit is counted, a full trigger fires, and the players hear their
-//! charges with s2c 0x81 `magic_trigger_update_charge`.
+//! charges with s2c 0x81 `magic_trigger_update_charge`. A trigger whose charges go back to none (it fired,
+//! another's trigger cleared it, its owner died) is told with s2c 0x81 `magic_trigger_update_base`, which
+//! the client reads as `OnUpdateMagicTrigger(base, 0)` (Phase 9, G-P3-85; RE8-12). That the official server
+//! uses that record and not `update_charge` with 0 is guessed: no trigger was captured.
 
 use std::sync::Arc;
 
@@ -32,13 +35,13 @@ impl Instance {
         let Some(u) = self.unit_mut(unit) else {
             return;
         };
-        let (charges, fired) = match u.combat.charges.charge(trigger, now) {
+        let (record, fired) = match u.combat.charges.charge(trigger, now) {
             ChargeOutcome::Ignored => return,
-            ChargeOutcome::Charged(count) => (count, false),
-            ChargeOutcome::Fired => (0, true),
+            ChargeOutcome::Charged(count) => (records::trigger_charge(magic.0, count), false),
+            ChargeOutcome::Fired => (records::trigger_reset(magic.0), true),
         };
         if let UnitRef::Player(id) = unit {
-            self.queue_tcp(id, records::trigger_charge(magic.0, charges));
+            self.queue_tcp(id, record);
         }
         let works = |instance: &mut Self| {
             trigger.trigger_success_rate >= RATE_CERTAIN
@@ -71,15 +74,15 @@ impl Instance {
         }
     }
 
-    /// Every charge of `unit` goes; a player hears each at 0.
-    fn clear_charges(&mut self, unit: UnitRef) {
+    /// Every charge of `unit` goes (a clearing trigger, a death); a player hears each trigger's reset.
+    pub(super) fn clear_charges(&mut self, unit: UnitRef) {
         let held = self
             .unit_mut(unit)
             .map(|u| u.combat.charges.take())
             .unwrap_or_default();
         if let UnitRef::Player(id) = unit {
             for base in held {
-                self.queue_tcp(id, records::trigger_charge(base.0, 0));
+                self.queue_tcp(id, records::trigger_reset(base.0));
             }
         }
     }

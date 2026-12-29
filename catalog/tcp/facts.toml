@@ -723,6 +723,16 @@ value = "The skill is already in the active."
 source = "official recording of 2026-12-22 (zone TCP decrypted locally, K125): 11 casts of the running speed scroll (magic 30028284) and 55 of a class skill, each answered by this line (message_type 16 ErrorMsg, system_message_type 2 Error, reset_pvp false, log_window_type_group 1 Status), then s2c 0x20 with is_success 0 and failed_type 0; the same pair 199 times in the official session of 2026-12-12 (class skills)"
 status = "observed"
 
+# The status line of a cast whose item (a scroll, a potion, a food) does not admit the caster's level
+# (s2c 0x27/0x15, before the failed s2c 0x20; `ro_game::magic::CastRefusal::ItemLevel`). The server
+# renders it and the client only shows it. Each %d is a decimal integer: the caster's level, then the
+# item's `ReqLevel`, then its `ReqLevelMax`.
+[[fact]]
+key = "tcp.write_log.item_level_text"
+value = "Your level= %d must be Minimum =%d  Maximum= %d !!"
+source = "the text is the client's own (build 17.0.1, `GamePlayLocalization` en locres, namespace LOCTEXT_NAMESPACE, key `CheckSkillPrerequisites_Log01`: \"Your level= {0} must be Minimum ={1}  Maximum= {2} !!\", the two spaces before Maximum included; extract of 2026-12-26 named in docs/phase-9/re-k363-macro-captcha-anticheat-spymod-userinfo-spectator.md). Like `RecvPlayerGateTeleport_Log02` (whose render the server sends as tcp.write_log.gate_level_text), a key named after a server function holds a line the server sends. That the official server sends it at the refusal of an item outside its levels, as an error line of the status log (message_type 16 ErrorMsg, system_message_type 2 Error, log_window_type_group 1 Status, the form of the other recorded refusal lines), is guessed: no such refusal was recorded (S1 sweep 2026-12-28, a level 80 character pressing `Exp Scroll %20`, `ReqLevelMax` 75, 8 times without a line)"
+status = "guessed"
+
 # The s2c 0x05 selector of a gate whose destination lies in the same zone (Phase 2 Task 25; used by Task 27).
 [[fact]]
 key = "tcp.teleport.gate_selector"

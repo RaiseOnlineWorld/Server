@@ -238,21 +238,23 @@ impl GatheringTable {
         self.quest_items = items;
     }
 
-    /// The bonus `tool` gives a turn: its own (`GATHERING_TOOLS`, the numbers the client's window shows) and,
-    /// added to it, its row of `GATHERING_TOOLBONUS` where it has one (K265 (1), K269 (2); applied until a
-    /// recording of gathering with an upgraded tool shows what the official server does).
+    /// The bonus `tool` gives a turn (K401 (1), P9-264; replaces K269 (2)'s sum): its own row of
+    /// `GATHERING_TOOLS` (the numbers the client's window shows) where it names a bonus, else its row of
+    /// `GATHERING_TOOLBONUS`, else none. The two tables are never added: each alone equals the official
+    /// legendary tool table (forum F 30895, 2026-07-15), and the sum doubled it. The two timed recordings agree
+    /// (`docs/phase-5/re-gathering.md` section 1d: an Enhanced Rare Sickle +6 at its own 20 %).
     pub fn bonus_of(&self, tool: &GatheringTool) -> ToolBonus {
-        let row = self
-            .tool_bonuses
+        let own = ToolBonus {
+            speed_percent: tool.speed_percent,
+            experience_percent: tool.experience_percent,
+        };
+        if own != ToolBonus::default() {
+            return own;
+        }
+        self.tool_bonuses
             .get(&tool.item)
             .copied()
-            .unwrap_or_default();
-        ToolBonus {
-            speed_percent: tool.speed_percent.saturating_add(row.speed_percent),
-            experience_percent: tool
-                .experience_percent
-                .saturating_add(row.experience_percent),
-        }
+            .unwrap_or_default()
     }
 
     /// The tool `item`; `None` for an item that is no gathering tool.
@@ -438,43 +440,55 @@ mod tests {
         })
     }
 
-    /// K265 (1), K269 (2): a tool with a row of `GATHERING_TOOLBONUS` gives its own bonus and the row's,
-    /// one without gives its own.
+    /// K401 (1), P9-264: the two tool tables are never added. A tool whose own row names a bonus gives it, even
+    /// where its `GATHERING_TOOLBONUS` row holds the same (the legendary tools: not doubled) or another one; a
+    /// tool whose own row names none gives its `GATHERING_TOOLBONUS` row; one with neither gives nothing.
     #[test]
-    fn a_tool_bonus_row_adds_to_the_tools_own_bonus() {
-        let own = GatheringTool {
+    fn a_tool_gives_its_own_bonus_else_its_bonus_row_never_both() {
+        let legendary = GatheringTool {
             speed_percent: 25,
             experience_percent: 10,
             ..tool(191_391_007, 10)
         };
-        let other = GatheringTool {
+        let plain = GatheringTool {
+            speed_percent: 0,
+            experience_percent: 0,
+            ..tool(191_391_000, 10)
+        };
+        let bare = GatheringTool {
+            speed_percent: 0,
+            experience_percent: 0,
+            ..tool(191_391_001, 10)
+        };
+        let same = ToolBonus {
             speed_percent: 25,
             experience_percent: 10,
-            ..tool(191_391_000, 10)
         };
         let row = ToolBonus {
             speed_percent: 40,
             experience_percent: 0,
         };
         let table = GatheringTable::new(GatheringRows {
-            tools: vec![own, other],
-            tool_bonuses: vec![(own.item, row)],
+            tools: vec![legendary, plain, bare],
+            tool_bonuses: vec![(legendary.item, same), (plain.item, row)],
+            ..GatheringRows::default()
+        });
+        assert_eq!(table.bonus_of(&legendary), same, "not doubled");
+        assert_eq!(
+            table.bonus_of(&plain),
+            row,
+            "the row where its own is empty"
+        );
+        assert_eq!(table.bonus_of(&bare), ToolBonus::default());
+        let other = GatheringTable::new(GatheringRows {
+            tools: vec![legendary],
+            tool_bonuses: vec![(legendary.item, row)],
             ..GatheringRows::default()
         });
         assert_eq!(
-            table.bonus_of(&own),
-            ToolBonus {
-                speed_percent: 65,
-                experience_percent: 10,
-            }
-        );
-        assert_eq!(
-            table.bonus_of(&other),
-            ToolBonus {
-                speed_percent: 25,
-                experience_percent: 10,
-            },
-            "vacuum guard: the same family without a row keeps its own"
+            other.bonus_of(&legendary),
+            same,
+            "its own wins over another row"
         );
     }
 

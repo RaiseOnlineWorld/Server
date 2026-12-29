@@ -13,7 +13,7 @@ use futures::future::BoxFuture;
 use ro_social::{TicketDesk, TicketLine, TicketNote, TicketRefusal, TicketThread};
 use serde_json::{Value, json};
 use support::{
-    KNOWN_CHARACTER, KNOWN_SESSION, Running, SioClient, log_text, start, start_tickets,
+    KNOWN_CHARACTER, KNOWN_SESSION, QUIET, Running, SioClient, log_text, start, start_tickets,
     wait_for_log,
 };
 
@@ -408,4 +408,30 @@ async fn an_unbound_socket_an_unknown_request_or_an_unopened_desk_is_refused() {
         .filter(|l| l.contains("clan-tickets") && l.contains("event ignored"))
         .count();
     assert_eq!(ignored, 0, "served, not ignored");
+}
+
+/// The burst of the side services' request rate (`tickets::RATE`, ours).
+const BURST: usize = 12;
+
+/// P9-595: the window's requests are paced like the clan requests: a flood is answered no faster than the rate,
+/// and recorded, because each request reads the database.
+#[tokio::test]
+async fn a_flood_of_ticket_requests_is_paced_and_recorded() {
+    let desk = Desk::new();
+    let server = start_tickets(desk.clone()).await;
+    let mut client = verified(&server).await;
+    for _ in 0..3 * BURST {
+        client
+            .emit("clan-tickets", json!({"action": "list", "self": "open"}))
+            .await;
+    }
+    let mut answered = 0;
+    while client.next_event_within(QUIET).await.is_some() {
+        answered += 1;
+    }
+    assert!(
+        (BURST..2 * BURST).contains(&answered),
+        "{answered} of a flood"
+    );
+    wait_for_log(&["kind=\"flood\"", "ticket requests"]).await;
 }

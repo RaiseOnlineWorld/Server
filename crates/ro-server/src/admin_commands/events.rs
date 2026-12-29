@@ -9,6 +9,7 @@
 //! | `POST /cmd/event_stop` | `<run>` or `<code>` | stops the run with this row number, or calls off an announced event |
 //! | `POST /cmd/event_time` | `<run or room run> <minutes>` | the time it has left from now on |
 //! | `POST /cmd/event_score` | `<room run> <team 1> <team 2>` | the scores of a room; the winning score ends it |
+//! | `POST /cmd/event_register` | `<character id> <code or id>` | registers an online character for the event's open registration, as its client would (K399 (1)) |
 //! | `POST /cmd/event_reload` | | the event scripts are read again and checked ([`crate::event_scripts`]) |
 
 use std::sync::Arc;
@@ -16,6 +17,7 @@ use std::sync::Arc;
 use futures::future::BoxFuture;
 use ro_admin::{AdminError, CommandHandler, CommandRegistry};
 use ro_game::world::event::service::{EventCommandError, EventDirectorHandle, EventLine, Stopped};
+use ro_util::CharacterId;
 use serde_json::{Value, json};
 
 use super::AuditLine;
@@ -26,12 +28,13 @@ const OPERATOR: &str = "admin_api";
 const LONGEST_MINUTES: u32 = 1440;
 
 /// The routes that take an event command.
-pub const EVENT_ROUTES: [&str; 5] = [
+pub const EVENT_ROUTES: [&str; 6] = [
     "event_list",
     "event_start",
     "event_stop",
     "event_time",
     "event_score",
+    "event_register",
 ];
 
 /// Registers [`EVENT_ROUTES`]. Called only where the GM commands are registered: a loopback admin API.
@@ -115,7 +118,16 @@ fn carry_out<'a>(
                     .map(|()| json!({ "accepted": true }))
                     .map_err(text)
             }
-            _ => Err("usage: event_score <room run> <team 1> <team 2>".to_owned()),
+            ("event_score", _) => Err("usage: event_score <room run> <team 1> <team 2>".to_owned()),
+            ("event_register", [character, event]) => {
+                let character = CharacterId(number::<i64>(character, "character id")?);
+                events
+                    .register(character, event)
+                    .await
+                    .map(|()| json!({ "accepted": true }))
+                    .map_err(text)
+            }
+            _ => Err("usage: event_register <character id> <code or id>".to_owned()),
         }
     })
 }
@@ -161,10 +173,17 @@ mod tests {
             ("event_time", vec!["7", "1441"]),
             ("event_score", vec!["7", "1"]),
             ("event_score", vec!["7", "1", "-1"]),
+            ("event_register", vec!["7"]),
+            ("event_register", vec!["x", "castle_defence_war"]),
         ] {
             let text = refused(name, &args).await;
             assert_ne!(text, gone, "{name} {args:?}");
         }
         assert_eq!(refused("event_time", &["7", "5"]).await, gone);
+        // K399 (1): the operator's registration reaches the events.
+        assert_eq!(
+            refused("event_register", &["7", "castle_defence_war"]).await,
+            gone
+        );
     }
 }

@@ -38,6 +38,7 @@ use ro_util::{Clock, EventId, ZoneId};
 use tokio::sync::{mpsc, oneshot};
 use tokio::time::MissedTickBehavior;
 
+use self::castle_tax::{CastleTax, TaxedCastle, heard_tax};
 use super::bonus::BonusRuns;
 use super::director::{
     Director, DirectorAction, DirectorRules, EndCause, LeftRound, Moment, OpenAnswer, RunOrigin,
@@ -46,30 +47,40 @@ use super::director::{
 use super::hunt_ledger::HuntLedger;
 use super::keeper::{RoomKeeper, retried};
 use super::lucky_ledger::LuckyLedger;
+use super::race_ledger::RaceLedger;
 use super::runs::RunLedger;
 use super::schedule::EventZone;
 use crate::event::castle_war::owner::CastleOwner;
+use crate::event::castle_war::tax::CollectedTax;
 use crate::event::message::{EventReport, EventReporter};
 use crate::event::module::is_built;
 use crate::event::script::EventScriptSource;
 use crate::world::WorldHandle;
 use crate::world::room_moves::wall_time;
 
+mod castle_tax;
+mod collection_race;
 mod handle;
 mod hunting;
 mod instances;
 mod lucky;
+mod lucky_details;
 mod registration;
 mod rooms;
+mod world_events;
+mod world_five_clan;
+mod world_war;
 
 pub use handle::{EventCommandError, EventCommands, EventDirectorHandle, EventLine, Stopped};
 
+use collection_race::Racing;
 use handle::Command;
 use hunting::Hunting;
 use instances::Known;
 use lucky::Lucky;
 use registration::Registrations;
 use rooms::Room;
+use world_events::WorldEvents;
 
 /// How often the director looks at the clock.
 const TICK: Duration = Duration::from_secs(1);
@@ -96,15 +107,24 @@ pub struct EventDeps {
     pub lucky: Arc<dyn LuckyLedger>,
     /// The scores of the hunting race.
     pub hunts: Arc<dyn HuntLedger>,
+    /// The state of the Collection Race Plus (K391 (1)).
+    pub races: Arc<dyn RaceLedger>,
     /// Hears of every lucky draw whose tickets changed or that ended: the clan sockets show it. `None` = nobody.
     pub lucky_news: Option<mpsc::UnboundedSender<EventRunId>>,
+    /// Hears whether a war of the castles runs, at each start and end of one: the clans refuse alliance
+    /// changes meanwhile (Phase 6 Task 13, P9-415). `None` = nobody.
+    pub castle_war_news: Option<mpsc::UnboundedSender<bool>>,
+    /// The tax of the market's committed sales, whose share the castle's owner gets (Phase 7 Task 23b, P9-491).
+    /// `None` = no market tells it.
+    pub taxes: Option<mpsc::UnboundedReceiver<CollectedTax>>,
     /// Draws the seeds of the lucky draw: unguessable, unlike `rng`.
     pub seeds: Box<dyn rand::CryptoRng + Send>,
     /// The scripts of the events, for each instance its own.
     pub scripts: Arc<dyn EventScriptSource>,
     /// The zone the calendar counts in.
     pub zone: EventZone,
-    /// The events with rooms that can open none on this server: they are never announced.
+    /// The events that can run nowhere on this server (no room endpoint, no channel of their zone, or a zone without a
+    /// wire number; K399 (1)): they are never announced, and a start is refused.
     pub closed: BTreeSet<EventId>,
 }
 
@@ -112,6 +132,8 @@ pub struct EventDeps {
 struct Live {
     run: EventRunId,
     event: EventId,
+    /// The schedule that started it; `None` = an operator or a script.
+    schedule: Option<i16>,
     scope: RunScope,
     ends: Option<Instant>,
     /// What its script kept, as the instances last said.
@@ -142,8 +164,15 @@ pub struct EventService {
     rates: BTreeMap<RunTicket, u16>,
     lucky: Lucky,
     hunting: Hunting,
+    racing: Racing,
     /// Who holds the castle, for the game states (Task 26); read at the boot.
     castle: CastleOwner,
+    /// The world events this service runs itself (K390 (3)).
+    world_events: WorldEvents,
+    /// The castle owner's share of the tax (P9-491).
+    castle_tax: CastleTax,
+    /// Where the market tells the tax of its sales (taken out of [`EventDeps::taxes`]).
+    taxes: Option<mpsc::UnboundedReceiver<CollectedTax>>,
 }
 
 /// The reason in the row of an occurrence.
@@ -175,7 +204,7 @@ impl EventService {
     ///
     /// # Errors
     /// [`DbError`]: the server must not let players in then.
-    pub async fn boot(deps: EventDeps, commands: EventCommands) -> Result<Self, DbError> {
+    pub async fn boot(mut deps: EventDeps, commands: EventCommands) -> Result<Self, DbError> {
         for event in deps.content.events.definitions() {
             if event.is_enabled
                 && !is_built(event.module)
@@ -201,6 +230,8 @@ impl EventService {
         );
         let (reporter, reports) = EventReporter::channel();
         let registrations = Registrations::new(&deps.world);
+        let taxes = deps.taxes.take();
+        let now = deps.clock.now();
         let mut service = Self {
             deps,
             director,
@@ -215,9 +246,15 @@ impl EventService {
             rates: BTreeMap::new(),
             lucky: Lucky::default(),
             hunting: Hunting::default(),
+            racing: Racing::default(),
             castle: CastleOwner::default(),
+            world_events: WorldEvents::default(),
+            castle_tax: CastleTax::new(None, None, now),
+            taxes,
         };
-        service.castle = castle_owner(&*service.deps.runs, &service.deps.content).await?;
+        let (castle, taxed) = castle_owner(&*service.deps.runs, &service.deps.content).await?;
+        service.castle = castle;
+        service.castle_tax = CastleTax::new(taxed, castle.clan, now);
         let open = service.deps.runs.open_ones().await?;
         let stored: Vec<StoredRun> = open
             .iter()
@@ -277,6 +314,7 @@ impl EventService {
                     None => return,
                 },
                 heard = self.registrations.hear() => self.take_heard(heard).await,
+                Some(tax) = heard_tax(&mut self.taxes) => self.take_tax(tax),
                 _ = tick.tick() => self.pass().await,
             }
         }
@@ -304,6 +342,12 @@ impl EventService {
         self.look_after_overdue_seats().await;
         self.write_memories().await;
         self.write_hunt_when_due().await;
+        self.write_race_when_due().await;
+        self.write_tax_when_due().await;
+        self.world_events.advance(self.wall());
+        self.end_world_event_when_over().await;
+        self.end_war_when_over().await;
+        self.end_five_clan_when_over().await;
         self.tell_instances().await;
     }
 
@@ -389,13 +433,18 @@ impl EventService {
                 run_id,
                 ticket,
                 event,
+                schedule,
             } => {
-                self.resume_run(EventRunId(run_id), ticket, event).await;
+                self.resume_run(EventRunId(run_id), ticket, event, schedule)
+                    .await;
                 if self.is_lucky(event) {
                     return self.resume_round(EventRunId(run_id), ticket).await;
                 }
                 if self.is_hunt(event) {
                     return self.begin_hunt(ticket, event).await;
+                }
+                if self.is_race(event) {
+                    return self.begin_race(ticket, event).await;
                 }
                 Vec::new()
             }
@@ -445,6 +494,10 @@ impl EventService {
             return self.director.opened(ticket, OpenAnswer::Failed);
         }
         let draw = self.is_lucky(event).then(|| self.draw_for(&origin));
+        let schedule = match origin {
+            RunOrigin::Schedule { number, .. } => Some(number),
+            RunOrigin::Operator { .. } | RunOrigin::Script => None,
+        };
         if draw == Some(None) {
             tracing::warn!(event_id = event.0, "no lucky draw is set up for this start");
             return self.director.opened(ticket, OpenAnswer::Failed);
@@ -482,6 +535,7 @@ impl EventService {
                 let live = Live {
                     run,
                     event,
+                    schedule,
                     scope,
                     ends: length.map(|length| crate::deadline::lock_until(now, length)),
                     memory: RunMemory::default(),
@@ -491,6 +545,8 @@ impl EventService {
                     waits_for_rooms: false,
                 };
                 self.live.insert(ticket, live);
+                self.tell_castle_war(event);
+                self.begin_world_event(ticket, event);
                 if let Some(draw) = draw.flatten() {
                     self.open_round(run, ticket, draw, new.ends_at).await;
                 }
@@ -559,6 +615,9 @@ impl EventService {
         if matches!(definition.config, EventConfig::HuntingRace(_)) {
             return self.begin_hunt(ticket, event).await;
         }
+        if matches!(definition.config, EventConfig::CollectionRace(_)) {
+            return self.begin_race(ticket, event).await;
+        }
         if definition.run_mode == RunMode::Instance {
             if self.open_rooms(ticket, event).await {
                 return Vec::new();
@@ -572,7 +631,13 @@ impl EventService {
     }
 
     /// An occurrence of the last run goes on.
-    async fn resume_run(&mut self, run: EventRunId, ticket: RunTicket, event: EventId) {
+    async fn resume_run(
+        &mut self,
+        run: EventRunId,
+        ticket: RunTicket,
+        event: EventId,
+        schedule: Option<i16>,
+    ) {
         let Some((scope, ends)) = self.director.place_of(ticket) else {
             return;
         };
@@ -585,6 +650,7 @@ impl EventService {
             Live {
                 run,
                 event,
+                schedule,
                 scope,
                 ends,
                 memory,
@@ -599,6 +665,8 @@ impl EventService {
             run_id = run.0,
             "event goes on after the restart"
         );
+        self.tell_castle_war(event);
+        self.begin_world_event(ticket, event);
         let config = self
             .deps
             .content
@@ -635,6 +703,9 @@ impl EventService {
             self.director.closed(ticket);
             return;
         };
+        self.tell_castle_war(event);
+        self.end_race(ticket).await;
+        self.world_events.end(ticket);
         // The instances let go of it before its row closes.
         self.tell_instances().await;
         let is_settled = if self.is_hunt(event) {
@@ -766,10 +837,59 @@ impl EventService {
     async fn shut_down(&mut self) {
         self.write_memories().await;
         self.write_hunt().await;
+        self.write_tax_at_the_stop().await;
         self.deps.rooms.pay_the_late().await;
         let actions = self.director.shut_down();
         self.carry_out(actions).await;
         tracing::info!(kept = self.live.len(), "event director stopped");
+    }
+}
+
+impl EventService {
+    /// A world event whose machine is over ends its run before its time (K390 (3)): Sevenfold completed, or cancelled
+    /// because its monument stood too long.
+    async fn end_world_event_when_over(&mut self) {
+        let Some((ticket, completed)) = self.world_events.over() else {
+            return;
+        };
+        if !self.live.contains_key(&ticket) {
+            return;
+        }
+        let cause = if completed {
+            EndCause::Completed
+        } else {
+            EndCause::Cancelled
+        };
+        let actions = self.director.stop(ticket, cause);
+        self.carry_out(actions).await;
+    }
+
+    /// The run `ticket` of `event` started or goes on: a world event begins its machine (K390 (3)).
+    fn begin_world_event(&mut self, ticket: RunTicket, event: EventId) {
+        let now = self.wall();
+        if let Some(definition) = self.deps.content.events.definition(event) {
+            self.world_events
+                .begin(ticket, definition, self.castle, now);
+        }
+    }
+
+    /// After a war of the castles `event` started or ended: whether one runs now (P9-415).
+    fn tell_castle_war(&self, event: EventId) {
+        let is_war = |event: EventId| {
+            self.deps
+                .content
+                .events
+                .definition(event)
+                .is_some_and(|definition| definition.module == EventModuleKind::CastleWar)
+        };
+        if !is_war(event) {
+            return;
+        }
+        let running = self.live.values().any(|live| is_war(live.event));
+        if let Some(news) = &self.deps.castle_war_news {
+            // A closed receiver: nobody listens any more, and nothing waits for it.
+            let _ = news.send(running);
+        }
     }
 }
 
@@ -783,11 +903,15 @@ struct Start {
 }
 
 /// The owner of the castle ([`CastleOwner`]): the first castle war by its number whose row names one. Its row
-/// belongs to the whole zone: the castle war is one for all channels.
+/// belongs to the whole zone: the castle war is one for all channels. With it the castle whose owner gets the
+/// share of the tax (P9-491); `None` = nobody owns a castle.
 ///
 /// # Errors
 /// [`DbError`]: the boot stops, as with every record it reads.
-async fn castle_owner(runs: &dyn RunLedger, content: &Content) -> Result<CastleOwner, DbError> {
+async fn castle_owner(
+    runs: &dyn RunLedger,
+    content: &Content,
+) -> Result<(CastleOwner, Option<TaxedCastle>), DbError> {
     let mut wars: Vec<(EventId, ZoneId)> = content
         .events
         .definitions()
@@ -808,10 +932,10 @@ async fn castle_owner(runs: &dyn RunLedger, content: &Content) -> Result<CastleO
                 clan_id = owner.wire().0,
                 "the castle has an owner"
             );
-            return Ok(owner);
+            return Ok((owner, TaxedCastle::of(content, event, key)));
         }
     }
-    Ok(CastleOwner::default())
+    Ok((CastleOwner::default(), None))
 }
 
 /// Where the memory of an attached event is kept: the row of its zone and channel, or for an event of the whole

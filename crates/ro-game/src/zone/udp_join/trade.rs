@@ -42,6 +42,11 @@ pub(super) fn decode_trade_rpc(
                 .trade_type
                 .unwrap_or(normal),
         },
+        pawn::ServerTradeReadyParams::NAME => TradeRpc::Ready {
+            kind: params::<pawn::ServerTradeReadyParams>(payload)?
+                .trade_type
+                .unwrap_or(normal),
+        },
         pawn::ServerTradeItemParams::NAME => {
             let p = params::<pawn::ServerTradeItemParams>(payload)?;
             TradeRpc::Item {
@@ -96,8 +101,11 @@ impl UdpSession {
             TradeCall::Gold(p) => send!(p),
             TradeCall::Decided(p) => send!(p),
             TradeCall::Cancelled(p) => send!(p),
+            TradeCall::ReadyActivated(p) => send!(p),
+            TradeCall::ReadyDecided(p) => send!(p),
             TradeCall::Ended(p) => send!(*p),
             TradeCall::NotStarted => send!(pawn::ClinetTradeBaslatilmadiParams {}),
+            TradeCall::AcceptedList(p) => send!(*p),
         };
         if let Some(sent) = sent {
             self.trade_sent = Some(sent);
@@ -138,8 +146,9 @@ mod tests {
         decode_trade_rpc(pawn::ServerTradeItemParams::CLASS, name, payload).unwrap()
     }
 
-    /// Each trade RPC of the pawn becomes its request; an absent value is 0, another class or RPC none,
-    /// and a payload longer than its parameters is refused.
+    /// Each trade RPC of the pawn becomes its request (the ready step of the event windows among them,
+    /// K398 (4)); an absent value is 0, another class or RPC none, and a payload longer than its parameters
+    /// is refused.
     #[test]
     fn the_pawn_trade_rpcs_become_requests() {
         let item = pawn::ServerTradeItemParams {
@@ -175,8 +184,27 @@ mod tests {
             decoded(pawn::SendServerTradeBLockParams::NAME, &bits(&block)),
             Some(TradeRpc::Block { blocked: true })
         );
+        let absent = pawn::ServerTradeReadyParams { trade_type: None };
         assert_eq!(
-            decoded("ServerTradeReady", &Bits::from_writer(BitWriter::new())),
+            decoded(pawn::ServerTradeReadyParams::NAME, &bits(&absent)),
+            Some(TradeRpc::Ready {
+                kind: ETradeType::Normal
+            })
+        );
+        let ready = pawn::ServerTradeReadyParams {
+            trade_type: Some(ETradeType::PvP),
+        };
+        assert_eq!(
+            decoded(pawn::ServerTradeReadyParams::NAME, &bits(&ready)),
+            Some(TradeRpc::Ready {
+                kind: ETradeType::PvP
+            })
+        );
+        assert_eq!(
+            decoded(
+                "ServerTradeAgreeNoSuchRpc",
+                &Bits::from_writer(BitWriter::new())
+            ),
             None
         );
         assert_eq!(

@@ -268,7 +268,12 @@ impl SpawnManager {
             return false;
         };
         match class {
-            SpawnerClass::FieldSlot => {
+            // A placed pawn of a world event spawns like a field slot of one body at its place (K390 (3)).
+            SpawnerClass::FieldSlot
+            | SpawnerClass::CastleWarCrystal
+            | SpawnerClass::CastleWarDoor
+            | SpawnerClass::SevenfoldMonument
+            | SpawnerClass::FiveClanCrystal => {
                 let placement = placement::draw(def, rng);
                 self.queue.push(
                     after(now, settings.first_delay_ms),

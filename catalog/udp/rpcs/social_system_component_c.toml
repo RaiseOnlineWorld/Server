@@ -307,28 +307,35 @@ meaning = "the new name of the own clan"
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_ClanNameChangeResult"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ClanNameChangeResult, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ClanNameChangeResult, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). RE 978889eb7 and 110952233 (docs/phase-9/re-matrix86-g-socialsystemcomponent.md, matrix-86 row 65): the answer to the requester of a clan rename paid with the rename item, after the server processed it; OnClanNameChangeResult switches iResultCode over 0 to 4. The server sends the success (0) after the payment's commit; matrix-86 #65 (docs/phase-9/re-matrix86-g-ssc-leftovers.md Q4) reads the four refusal texts (BP-inline, not locres), and a refused rename with the item is told with 1 to 4 (crates/ro-game/src/social/clan/wire.rs rename_error_code; the binding of the codes to the texts is read from the jump order, guessed)."
 status = "verified"
 
 [[rpc.params]]
 name = "iResultCode"
 type = "i32"
-meaning = ""
+meaning = "the result of the rename: 0 done (no line); 1 the name's length is out of 4 to 25; 2 the clan does not exist; 3 the name is taken; 4 another error, shown with its code"
+range = "0 to 4"
+value_source = "server: 0 after the commit of the rename's payment; a refusal by its reason (BadName 1, NoClan or NoSuchClan 2, NameTaken 3, else 4)"
+status = "guessed"
+note = "the handler's switch has the cases 0 to 4 and the four texts (RE 110952233, matrix-86 #65); which of 1 to 4 logs which text is inferred from the order of the jump targets, not byte-proven"
 
 [[rpc.params]]
 name = "NewClanName"
 type = "fstring"
-meaning = ""
+meaning = "the clan's new name"
+value_source = "request: the name the rename asked for"
 
 [[rpc.params]]
 name = "UsedCouponSlot"
 type = "i32"
-meaning = ""
+meaning = "the inventory slot of the rename item the change used up"
+range = "an inventory slot index, from 0"
+value_source = "server: the slot the payment took the item from"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -594,11 +601,12 @@ note = ""
 class = "SocialSystemComponent_C"
 name = "Client_CreateMessage"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.Client_CreateMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: SocialSystemComponent_C.Client_CreateMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it)."
 status = "verified"
 
 [[rpc.params]]
@@ -1036,20 +1044,21 @@ meaning = ""
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_GetServerList"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_GetServerList, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): server list for the in-game travel window, which K121 U-6 puts in Phase 6 with the clan service; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_GetServerList, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): server list for the in-game travel window, which K121 U-6 puts in Phase 6 with the clan service; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K383: moved from phase 6, open at its close; P9-533)."
 status = "verified"
 
 [[rpc.params]]
 name = "serverList"
 type = "array:struct:ServerListInfo"
 meaning = "the servers the player can go to"
+value_source = "server: none; a server that shares no PvP zones with others lists nothing (ro_game::social::companions::server_list)"
 status = "guessed"
-note = "Phase 6 Task 2: SDK: a member of the same name, serverList, is TArray<ServerListInfo>"
+note = "Phase 6 Task 2: SDK: a member of the same name, serverList, is TArray<ServerListInfo>. P9 (K383): built and never sent: no Blueprint calls Server_GetServerList or shows this answer (docs/phase-6/re-clan.md, teleport-event), and the request is refused by name"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1165,20 +1174,19 @@ meaning = "gold drops are disabled on this channel (ChannelSpesificRulesData.IsG
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_GetSpinboardGroups"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_GetSpinboardGroups, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_GetSpinboardGroups, flags 0x1020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). The answer to Server_GetSpinboardGroups: every offered wheel (ro-game daily/spin_board/groups.rs); GroupDetails per docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md."
 status = "verified"
 
 [[rpc.params]]
 name = "GroupDetails"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:SpinBoardSpinGroupInfo"
+meaning = "the offered wheels of the spin board, by number: number, name, currency and price of one spin"
+note = "the element type from the bp-dump of SocialSystemComponent_C (docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md); the window's other carrier field CanCacheTicks is not in this call"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1345,19 +1353,22 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_LuckyDrawInterplayResult"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_LuckyDrawInterplayResult, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_LuckyDrawInterplayResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). RE 978889eb7 and 110952233 (docs/phase-9/re-matrix86-g-socialsystemcomponent.md, matrix-86 row 66): the acknowledgement of a participate action (a ticket of the lucky draw) to the participant; Client_LuckyDrawResult is the outcome. OnLuckyDrawInterplayResult branches over 0, 1, 2, 3, 10, 14, 15 and 16 (ro-game instance/event/lucky.rs)."
 status = "verified"
 
 [[rpc.params]]
 name = "InterplayResult"
 type = "enum:LuckyDrawResultType"
 bits = 5
-meaning = ""
+meaning = "what became of the player's participation (a ticket): Success, or why it was refused (names of LuckyDrawResultType)"
+value_source = "server: the answer to the ticket request, for the codes the handler branches on"
+status = "guessed"
+note = "the handler's cases are Unknown, InvalidItem, InvalidItemAmount, InvalidCharacterStatus, Success, PlayerWalletNotRegistered, LuckyProcessError and RegistrationError (RE 110952233); the other answers of a ticket request (cooldown, most tickets, full, not active, coins) have no case there and stay with Client_LuckyDrawResult: that split is ours"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1376,22 +1387,24 @@ type = "enum:LuckyDrawResultType"
 bits = 5
 meaning = "what became of the player's request for a ticket (names of LuckyDrawResultType)"
 status = "guessed"
+note = "since matrix-86 row 66 (RE 110952233) only the answers the Interplay handler has no case for (cooldown, most tickets, full, not active, coins, and the event states); the acknowledgement of a ticket goes as Client_LuckyDrawInterplayResult"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_LuckyDrawRollingResult"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_LuckyDrawRollingResult, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_LuckyDrawRollingResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K403 (1) (2026-12-28): sent to every ticket holder of a drawn round (crates/ro-game/src/world/event/service/lucky.rs tell_rolled); matrix-86 #67: the client stores the struct and reads none of it, so Status is Success and both lists are empty (guessed; the winners stay on the server, Phase 7 Task 30a)."
 status = "verified"
 
 [[rpc.params]]
 name = "rollingResult"
 type = "struct:LuckyDrawRollResult"
-meaning = ""
+meaning = "the outcome of the draw: a status, the winners and the rewards"
+value_source = "server: Status LuckyDrawResultType::Success, both lists empty (guessed)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1435,12 +1448,12 @@ meaning = ""
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_ObjectEventLogMessage"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); why a player does not gather, or that it began or ended (docs/phase-5/re-gathering.md); its other senders belong to phase 7"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); why a player does not gather, or that it began or ended (docs/phase-5/re-gathering.md); its other senders belong to phase 7 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Implemented in Phase 9 (K383, group G11): the gathering sends it at every begin, end and refusal (`instance/gathering.rs`), the dungeon objects at theirs (`instance/dungeon.rs`); the lucky-draw and bingo refusals go with their own rows."
 status = "verified"
 
 [[rpc.params]]
@@ -1600,11 +1613,12 @@ note = "WBP_PremiumInfo hides its button while bIsActive is false and reads no o
 class = "SocialSystemComponent_C"
 name = "Client_ReceiveLocalMessage"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.Client_ReceiveLocalMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: SocialSystemComponent_C.Client_ReceiveLocalMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it)."
 status = "verified"
 
 [[rpc.params]]
@@ -1624,11 +1638,12 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Client_ReceiveNetworkMessage"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.Client_ReceiveNetworkMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: SocialSystemComponent_C.Client_ReceiveNetworkMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it)."
 status = "verified"
 
 [[rpc.params]]
@@ -1640,11 +1655,12 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Client_ReceivePMMessage"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K384", reason = "K384 (1): chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.Client_ReceivePMMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: SocialSystemComponent_C.Client_ReceivePMMessage, flags 0xD0000C0, net NetReliable|NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 8 (K384: never_sent; chat runs over the chat socket only (as K308 (4)); the zone copy stays unsent until a recording shows it)."
 status = "verified"
 
 [[rpc.params]]
@@ -1771,33 +1787,36 @@ meaning = "its nation"
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_SetLuckyDrawDetails"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_SetLuckyDrawDetails, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_SetLuckyDrawDetails, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K363: built as far as the wire and meaning allow; no recording holds it (docs/phase-9/re-k359-luckydraw-capture-sweep.md): the answer to GetLuckyDrawDetails (ro-game world/event/lucky_draw/details.rs)."
 status = "verified"
 
 [[rpc.params]]
 name = "ldSettings"
 type = "struct:LuckyDrawSettings"
-meaning = ""
+meaning = "the round that sells tickets: its limits, times, price and prizes (the 17.0.1 SDK, docs/phase-9/re-p7-event-records-luckydraw-collectionrace-deathmatch.md); all 0 and empty without one (guessed)"
 
 [[rpc.params]]
 name = "IsRefresh"
 type = "bool"
-meaning = ""
+meaning = "the IsRefresh of the GetLuckyDrawDetails it answers, repeated"
+status = "guessed"
+note = "read from the name: the request and the answer carry the same flag"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_SpinBoardFailResult"
 phase = 7
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K397", reason = "K397 (6): the spin is served on the clan socket and no UDP call starts a spin (RE 55d59aa46), so the UDP results never answer one; a recording that shows a UDP result reopens the row" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_SpinBoardFailResult, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_SpinBoardFailResult, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K397 (6): never_sent, the spin is the clan socket's; moved back from phase 9)."
 status = "verified"
 
 [[rpc.params]]
@@ -1810,11 +1829,12 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Client_SpinBoardSuccessResult"
 phase = 7
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K397", reason = "K397 (6): the spin is served on the clan socket and no UDP call starts a spin (RE 55d59aa46), so the UDP results never answer one; a recording that shows a UDP result reopens the row" }
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_SpinBoardSuccessResult, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_SpinBoardSuccessResult, flags 0x1020CC0, net NetReliable|NetClient Owning phase 7 (K397 (6): never_sent, the spin is the clan socket's; moved back from phase 9)."
 status = "verified"
 
 [[rpc.params]]
@@ -1841,20 +1861,21 @@ meaning = "the notice of the day of the own clan"
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_UpdateClanNoticeError"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateClanNoticeError, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateClanNoticeError, flags 0x5020CC0, net NetReliable|NetClient Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Matrix-86 #71 (docs/phase-9/re-matrix86-g-ssc-leftovers.md Q4): OnUpdateClanNoticeError logs a text per errCode by an EX_SwitchValue; sent to the requester of a refused Server_UpdateClanNotice (crates/ro-game/src/social/clan/wire.rs notice_error_code)."
 status = "verified"
 
 [[rpc.params]]
 name = "errCode"
 type = "u8"
-meaning = ""
-status = "guessed"
-note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): with an enum the wire width is smaller than 8 bits"
+meaning = "why the new notice was refused: 0 no text, 1 unacceptable characters in the text, 2 not the clan leader, 3 the same as the notice in force (the client's own texts)"
+range = "0 to 3"
+value_source = "server: the refusal of the notice (1 a control character or a text over the clan's limit, 2 no right to the notice, 3 the notice in force)"
+note = "a plain ByteProperty: the cooked handler switches on the byte (EX_SwitchValue over 0 to 3), no enum (matrix-86 #71)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2069,17 +2090,18 @@ value_source = "server: content with the edits over it"
 class = "SocialSystemComponent_C"
 name = "Client_UpdateSkillType6"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateSkillType6, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: the answer of Server_UpdateSkillType6, which is not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465)."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateSkillType6, flags 0x5020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: the answer of Server_UpdateSkillType6, which is not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465). Built in phase 9 (K383 G7, P9-464): the RE (docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md) resolves the units the edit needs: Size the model scale in percent, Duration seconds, SkillSuccessRate percent; the page edits these three columns like the other effect pages."
 status = "verified"
 
 [[rpc.params]]
 name = "pType6Info"
 type = "struct:MAGIC_TYPE6"
-meaning = ""
+meaning = "the row of the transformation of the skill in force"
+value_source = "server: content with the edits over it"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2241,22 +2263,23 @@ unit = "s"
 class = "SocialSystemComponent_C"
 name = "ClinetGuiInviteUI"
 phase = 6
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K403", reason = "K403 (1): its handler opens the same clan invitation popup as Client_ClanInvite with the same two names (peer RE 2026-12-28), which the server sends; a second entry point to one popup; a recording that shows it reopens the row" }
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: SocialSystemComponent_C.ClinetGuiInviteUI, flags 0xD000040, net NetClient"
+source = "class-net-field-tables.json: SocialSystemComponent_C.ClinetGuiInviteUI, flags 0xD000040, net NetClient Owning phase 6 (K403 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28)."
 status = "verified"
 
 [[rpc.params]]
 name = "LeaderName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the clan leader who invites"
 
 [[rpc.params]]
 name = "ClanName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the clan the player is invited into"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2318,18 +2341,20 @@ meaning = "the monster asked about; read and dropped"
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "GetLuckyDrawDetails"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.GetLuckyDrawDetails, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.GetLuckyDrawDetails, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). K363: built as far as the wire and meaning allow; no recording holds it (docs/phase-9/re-k359-luckydraw-capture-sweep.md): answered with Client_SetLuckyDrawDetails, paced like a ticket request (ro-game instance/event/lucky.rs)."
 status = "verified"
 
 [[rpc.params]]
 name = "IsRefresh"
 type = "bool"
-meaning = ""
+meaning = "whether the window asks again for details it already shows; repeated in the answer"
+status = "guessed"
+note = "read from the name; the server answers either way"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2431,12 +2456,12 @@ note = "WBP_MasterHLM sends 1 to 4; the server half of the Blueprint maps it wit
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "ReloadMagicClinet"
-phase = 9
-impl = "none"
+phase = 11
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: SocialSystemComponent_C.ReloadMagicClinet, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and whether the official server sends or answers the saved-magic calls is open (G-P3-110); K158 replays the saved item buffs on the server, each with its time left in s2c 0x23. Take-back: a capture of a logout with a skill buff and a scroll buff and the login after a pause that holds a call of it moves it to the phase then in progress. Owning phase 9 (K371: not never_sent; Phase 9 builds /ReLoadMagic, which reloads the skill tables from the content database and then sends this call to the clients; what the client reloads on it is an RE question; Phase 9 rows P9-462..465)."
+source = "class-net-field-tables.json: SocialSystemComponent_C.ReloadMagicClinet, flags 0xD000040, net NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured, and whether the official server sends or answers the saved-magic calls is open (G-P3-110); K158 replays the saved item buffs on the server, each with its time left in s2c 0x23. Take-back: a capture of a logout with a skill buff and a scroll buff and the login after a pause that holds a call of it moves it to the phase then in progress. Owning phase 9 (K371: not never_sent; Phase 9 builds /ReLoadMagic, which reloads the skill tables from the content database and then sends this call to the clients; what the client reloads on it is an RE question; Phase 9 rows P9-462..465). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc]]
@@ -2546,11 +2571,11 @@ note = "WBP_MasterHLM passes EX_NoObject (Phase 4 Task 34, docs/phase-4/re-chara
 class = "SocialSystemComponent_C"
 name = "Server_ChangeDamageOverrideByClassToClass"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_ChangeDamageOverrideByClassToClass, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): GM content editor: a call of the GM panel's skill editor page (WBP_RAP SkillEditor, poc/docs/gm-features.md §5), the class-to-class damage override switch whose effect on the damage is read from the name only and has no term in the ported GetDamage body (fad, K141) (K132 Q9: the GM content editors are Phase 8). Taken back by the task whose capture or handler read shows its effect. Owning phase 9 (K371: not offered; a Phase 9 RE row for the official class-to-class damage rule; Phase 9 rows P9-462..465)."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_ChangeDamageOverrideByClassToClass, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 32, docs/phase-3/row-triage.md): GM content editor: a call of the GM panel's skill editor page (WBP_RAP SkillEditor, poc/docs/gm-features.md §5), the class-to-class damage override switch whose effect on the damage is read from the name only and has no term in the ported GetDamage body (fad, K141) (K132 Q9: the GM content editors are Phase 8). Taken back by the task whose capture or handler read shows its effect. Owning phase 9 (K371: not offered; a Phase 9 RE row for the official class-to-class damage rule; Phase 9 rows P9-462..465). Not offered like the other GM buttons of crates/ro-game/src/gm/not_offered.rs (K371 (3)): a full GM reads a line that says so, anybody else is an UnauthorizedGm violation; the official rule stays the RE row P9-465 (matrix audit M2, 2026-12-28)."
 status = "verified"
 
 [[rpc.params]]
@@ -2773,23 +2798,24 @@ meaning = ""
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_CreatePrivateMessage"
-phase = 8
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.Server_CreatePrivateMessage, flags 0xC2000C0, net NetReliable|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: SocialSystemComponent_C.Server_CreatePrivateMessage, flags 0xC2000C0, net NetReliable|NetServer Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). The Blueprint server body (docs/phase-4/re-blueprint-server-bodies.md) answers with Client_ReceivePMMessage, which K384 (1) makes never sent: whispers run over the chat socket only (K308 (4)), so the request is refused like Server_CreateEmoteMessage; the refusal follows K384 (1), which does not name this request (matrix audit M2, 2026-12-28; to be confirmed by the user)."
 status = "verified"
+refusal = { level = "low", answer = "none", decision = "K384", reason = "follows K384 (1): whispers travel over the chat service, where the mute, the length and the rate limits are; its zone answer Client_ReceivePMMessage is never sent, and a whisper on this way would go around them" }
 
 [[rpc.params]]
 name = "ToPlayerID"
 type = "i32"
-meaning = ""
+meaning = "the player the whisper is for, by id: the Blueprint server body resolves the recipient by it"
 
 [[rpc.params]]
 name = "Message"
 type = "fstring"
-meaning = ""
+meaning = "the text of the whisper"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2915,12 +2941,12 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_ExecutePartyCommand"
-phase = 6
+phase = 11
 impl = "none"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.Server_ExecutePartyCommand, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemComponent_C.Server_ExecutePartyCommand, flags 0xC2000C0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
@@ -3103,12 +3129,12 @@ status = "verified"
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_GetSpinboardGroups"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_GetSpinboardGroups, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_GetSpinboardGroups, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Sent by WBP_RAP_SelfPage when the GameRAP self page opens (RE 7-32, docs/phase-7/re-events.md); answered with Client_GetSpinboardGroups, paced (ro-game instance/event/spin_groups.rs)."
 status = "verified"
 
 [[rpc]]
@@ -3751,12 +3777,12 @@ note = "meaning read from the parameter name only (docs/phase-2/guessed-values.m
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_GmSummonParty"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_GmSummonParty, flags 0x4220CC0, net NetReliable|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 #3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 #1)"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_GmSummonParty, flags 0x4220CC0, net NetReliable|NetServer; Phase 2 Task 16b: declared on the native SocialSystemNativeComponet; the field indices are in SocialSystemComponent_C's class net cache and our server decoded them live as sub-object RPCs (docs/phase-2/blockers.md R-14 #3); parameter inventory verified on the live client's net cache, parameter meanings from the names and the GM panel's use, a parameter marked guessed resting on its name only (peer, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md:539-563; docs/phase-2/re/phase2-tasks-3-8.md Task 16b block C); the GM panel sends them only for account authority 0 (R-14 #1) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Built by Phase 9 (K383, G8): the panel's call is the typed /PartyTeleport (G-P8-56, docs/phase-8/gm-chat-commands.md row 17): every member of the named player's party that plays comes to the GM by the GM's summon; a full GM only, checked at every call."
 status = "verified"
 
 [[rpc.params]]
@@ -3884,84 +3910,97 @@ meaning = "the global chat channel to join (ChatChannelInfoDT.ID)"
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_LuckyDrawCleanSession"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawCleanSession, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawCleanSession, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). A button of the GM event manager page (WBP_RAP_EventManagerPage SubLucky, docs/phase-8/re-gm.md) for the separate lucky draw service, a frame only (plan Phase 7 Task 30b, P9-499): a full GM reads that it does nothing, anybody else is an UnauthorizedGm violation (ro-game gm::NotOffered)."
 status = "verified"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_LuckyDrawClose"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawClose, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawClose, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). A button of the GM event manager page (WBP_RAP_EventManagerPage SubLucky, docs/phase-8/re-gm.md) for the separate lucky draw service, a frame only (plan Phase 7 Task 30b, P9-499): a full GM reads that it does nothing, anybody else is an UnauthorizedGm violation (ro-game gm::NotOffered). Parameter read in the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)."
 status = "verified"
 
 [[rpc.params]]
 name = "IsRollAndClose"
 type = "bool"
-meaning = ""
+meaning = "whether the draw is rolled before it closes (true) or only closed (false)"
+value_source = "client: the GM event manager page"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); the meaning rests on the name and the peer's reading (roll then close, or just close); the server decodes it and does not use it (gm::NotOffered)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_LuckyDrawOpen"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawOpen, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawOpen, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). A button of the GM event manager page (WBP_RAP_EventManagerPage SubLucky, docs/phase-8/re-gm.md) for the separate lucky draw service, a frame only (plan Phase 7 Task 30b, P9-499): a full GM reads that it does nothing, anybody else is an UnauthorizedGm violation (ro-game gm::NotOffered)."
 status = "verified"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_LuckyDrawSession"
-phase = 7
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawSession, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_LuckyDrawSession, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). A button of the GM event manager page (WBP_RAP_EventManagerPage SubLucky, docs/phase-8/re-gm.md) for the separate lucky draw service, a frame only (plan Phase 7 Task 30b, P9-499): a full GM reads that it does nothing, anybody else is an UnauthorizedGm violation (ro-game gm::NotOffered). Parameters read in the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)."
 status = "verified"
 
 [[rpc.params]]
 name = "LuckySessionID"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:i64"
+meaning = "the draw sessions the call names, one int64 session id each"
+value_source = "client: the GM event manager page"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "the element type int64 is verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); what a session id names rests on the name; the server decodes it and does not use it (gm::NotOffered)"
 
 [[rpc.params]]
 name = "LuckyDrawID"
 type = "i32"
-meaning = ""
+meaning = "the lucky draw the sessions belong to"
+value_source = "client: the GM event manager page"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name; decoded and not used (gm::NotOffered)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_PartyLeaderGetRoll"
-phase = 6
+phase = 11
 impl = "none"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_PartyLeaderGetRoll, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_PartyLeaderGetRoll, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Parameters read in the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md): the request carries the roll range; which s2c record carries the result is open (.superpowers RE-BATCH-2026-12-27b B9), so it is not served. Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "MinValue"
 type = "i32"
-meaning = ""
+meaning = "the lowest value the party leader's roll may give"
+value_source = "client"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name (a min..max roll range)"
 
 [[rpc.params]]
 name = "MaxValue"
 type = "i32"
-meaning = ""
+meaning = "the highest value the party leader's roll may give"
+value_source = "client"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); meaning from the name (a min..max roll range)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -4006,13 +4045,14 @@ status = "verified"
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_RaceTestCallback"
-phase = 8
-impl = "none"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
-source = "class-net-field-tables.json: SocialSystemComponent_C.Server_RaceTestCallback, flags 0xC200040, net NetServer"
+source = "class-net-field-tables.json: SocialSystemComponent_C.Server_RaceTestCallback, flags 0xC200040, net NetServer Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). K398 (2) (2026-12-28): refused high, without an answer."
 status = "verified"
+refusal = { level = "high", answer = "none", decision = "K398", reason = "K398 (2): a developer test call no client flow sends, so only a modified client sends it; a recording that shows it reopens the row" }
 
 [[rpc.params]]
 name = "Race"
@@ -4695,17 +4735,18 @@ value_source = "client: the GM panel"
 class = "SocialSystemComponent_C"
 name = "Server_UpdateSkillType6"
 phase = 9
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_UpdateSkillType6, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465)."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_UpdateSkillType6, flags 0x4220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): GM content editor: the client's in-game skill editor (K132 Q9: the GM content editors are Phase 8, with the operator tooling and the K52 override tables). Owning phase 9 (K371: not offered; a Phase 9 row until the column units of the type 6 skill table are resolved; Phase 9 rows P9-462..465). Built in phase 9 (K383 G7, P9-464): the RE (docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md) resolves the units the edit needs: Size the model scale in percent, Duration seconds, SkillSuccessRate percent; the page edits these three columns like the other effect pages."
 status = "verified"
 
 [[rpc.params]]
 name = "pType6Info"
 type = "struct:MAGIC_TYPE6"
-meaning = ""
+meaning = "the row of the transformation of the skill, as the page holds it"
+value_source = "client: the GM panel"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -5065,12 +5106,12 @@ secret = true
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "UpdateZoneBonusByZoneID"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.UpdateZoneBonusByZoneID, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.UpdateZoneBonusByZoneID, flags 0x4220CC0, net NetReliable|NetServer Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). No path of the client calls it (docs/phase-4/re-c6-zone-bonus.md; the GM panel's bonus page sends Server_GmActiveGameBonusEvent and Server_GmGlobalActiveGameBonusEvent), so by K218 (2) and K219 (7) it counts as implemented as written on purpose, logged and tested: a full GM's call is logged and changes nothing, anybody else's is an UnauthorizedGm violation (ro-game gm tests a_bonus_event_of_the_panel_goes_to_world_within_its_bounds, bonus_calls_are_refused; matrix audit M2, 2026-12-28)."
 status = "verified"
 
 [[rpc.params]]
@@ -5085,12 +5126,20 @@ note = "read from the parameter name only; the server decodes no parameter of th
 name = "eBonusType"
 type = "enum:GMBonusEventTypes"
 bits = 3
-meaning = ""
+meaning = "the bonus event type the zone gets (GMBonusEventTypes: experience, coin, battle point, gathering or crafting experience)"
+value_source = "client: no caller found"
+status = "guessed"
+note = "enum verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md) (NONE 0 to MAX 6), as in Server_GmActiveGameBonusEvent; a Server RPC (c2s), so the server never sends it; decoded, a full GM's call logged (gm::rpc GM_RPC_NAMES)"
 
 [[rpc.params]]
 name = "iBonusRate"
 type = "i32"
-meaning = ""
+meaning = "the bonus rate"
+unit = "percent"
+range = "i32"
+value_source = "client: no caller found"
+status = "guessed"
+note = "type verified by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md); a percentage as for Server_GmActiveGameBonusEvent.iBonusRate (guessed there too, docs/phase-7/re-events.md 7-19)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -5114,35 +5163,36 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_PossesRiverMessage"
-phase = 8
+phase = 11
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Client_PossesRiverMessage, flags 0x5020CC0, net NetReliable|NetClient; new in 17.0.1 (river fishing, beside the non-net OnPossesRiverMessage); not in 17.0.0; never recorded"
+source = "object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Client_PossesRiverMessage, flags 0x5020CC0, net NetReliable|NetClient; new in 17.0.1 (river fishing, beside the non-net OnPossesRiverMessage); not in 17.0.0; never recorded Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "MessageRiver"
 type = "ftext_source"
-meaning = ""
+meaning = "the river fishing message the player reads"
 status = "guessed"
-note = "an FText; typed as the fish message of the same component, which the official server sends as a localized text (history Base); never recorded itself; what the text says is not known (R-PROTO-1)"
+note = "an FText (confirmed by the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); typed as the fish message of the same component, which the official server sends as a localized text (history Base); never recorded itself; which texts it carries and when it comes are not known (RE-BATCH-2026-12-27b B11), so it is not sent"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_PossesRiverSlot"
-phase = 8
+phase = 11
 impl = "none"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Server_PossesRiverSlot, flags 0x4220CC0, net NetReliable|NetServer; new in 17.0.1 (river fishing, the counterpart of Server_PossesFishSlot); not in 17.0.0; never recorded"
+source = "object dump of client 17.0.1 (UE5DumpUI, 2026-12-25): SocialSystemNativeComponet.Server_PossesRiverSlot, flags 0x4220CC0, net NetReliable|NetServer; new in 17.0.1 (river fishing, the counterpart of Server_PossesFishSlot); not in 17.0.0; never recorded Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "verified"
 
 [[rpc.params]]
 name = "PossesObject"
 type = "object"
-meaning = ""
+meaning = "the river fishing area the player takes, an MMORiverArea of the level"
+unit = "actor"
 status = "guessed"
-note = "ObjectProperty of class MMORiverArea in the object dump of 17.0.1; which actor and when the client sends it is not known (R-PROTO-1)"
+note = "an MMORiverArea object reference, not a slot index (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); when the client sends it and what the server answers are not known (RE-BATCH-2026-12-27b B11), so it is not served"

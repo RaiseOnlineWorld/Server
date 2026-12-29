@@ -7,7 +7,7 @@ use sqlx::PgPool;
 
 use super::codes::{Balances, ClanAuthority, ClanLogEvent};
 use super::record::{ClanChange, ClanRecord, Founding, Recruitment};
-use super::{ClanCommitted, ClanError, bank, ending, item_bank, refusal};
+use super::{ClanCommitted, ClanError, bank, ending, item_bank, nation, refusal};
 use crate::repo::economy_log;
 use crate::repo::item_owner::Owners;
 use crate::repo::social::one_row;
@@ -15,6 +15,8 @@ use crate::repo::{item_pg, points, trade, violated_constraint};
 
 /// The unique index of the living clans' names.
 const NAME_KEY: &str = "clan_name_key";
+/// The unique index of the living clans' waiting names (K392).
+const PENDING_NAME_KEY: &str = "clan_pending_name_key";
 /// The key "one clan per character".
 const MEMBER_KEY: &str = "clan_member_pkey";
 /// The key "a character leads one living clan".
@@ -25,7 +27,7 @@ const APPLICATION_KEY: &str = "clan_application_clan_id_character_id_key";
 /// What a failed statement means for the record.
 fn refused(error: sqlx::Error) -> ClanError {
     match violated_constraint(&error) {
-        Some(NAME_KEY) => ClanError::NameTaken,
+        Some(NAME_KEY | PENDING_NAME_KEY) => ClanError::NameTaken,
         Some(MEMBER_KEY | LEADER_KEY) => ClanError::Conflict(refusal::HAS_CLAN),
         Some(APPLICATION_KEY) => ClanError::Conflict(refusal::NO_APPLICATION),
         _ => ClanError::from(error),
@@ -168,12 +170,40 @@ async fn change(
                 ..ClanCommitted::default()
             });
         }
-        ClanChange::Rename { clan, from, to, by } => {
+        ClanChange::Rename {
+            clan,
+            from,
+            to,
+            by,
+            price,
+            shows_at,
+        } => {
+            lock_clan(tx, *clan).await?;
+            hold_name(tx, to, Some(*clan)).await?;
+            // K392: the name waits; a clan waits for one name at a time.
             let done = sqlx::query!(
                 "UPDATE game.clan
-                 SET name = $3,
+                 SET pending_name = $3,
+                     pending_name_at = TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'
+                 WHERE clan_id = $1 AND name = $2 AND disbanded_at IS NULL AND pending_name IS NULL",
+                clan.0,
+                from,
+                to,
+                shows_at.as_microsecond(),
+            )
+            .execute(&mut *tx)
+            .await
+            .map_err(refused)?;
+            one_row(&done, refusal::STALE)?;
+            bank::pay(tx, *clan, *by, ClanLogEvent::Renamed, *price, at).await?;
+        }
+        ClanChange::ShowName { clan, from, to } => {
+            let done = sqlx::query!(
+                "UPDATE game.clan
+                 SET name = pending_name, pending_name = NULL, pending_name_at = NULL,
                      name_changed_at = TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'
-                 WHERE clan_id = $1 AND name = $2 AND disbanded_at IS NULL",
+                 WHERE clan_id = $1 AND name = $2 AND pending_name = $3 AND disbanded_at IS NULL
+                   AND pending_name_at <= TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'",
                 clan.0,
                 from,
                 to,
@@ -182,9 +212,10 @@ async fn change(
             .execute(&mut *tx)
             .await
             .map_err(refused)?;
-            one_row(&done, refusal::NO_CLAN)?;
-            note(tx, *clan, Some(*by), ClanLogEvent::Renamed, at).await?;
+            one_row(&done, refusal::STALE)?;
+            note(tx, *clan, None, ClanLogEvent::NameShown, at).await?;
         }
+        ClanChange::Nation(change) => nation::change(tx, change, at).await?,
         ClanChange::Notice { clan, notice } => {
             let done = sqlx::query!(
                 "UPDATE game.clan SET notice = $2 WHERE clan_id = $1 AND disbanded_at IS NULL",
@@ -196,9 +227,24 @@ async fn change(
             one_row(&done, refusal::NO_CLAN)?;
         }
         ClanChange::Recruit { clan, recruitment } => recruit(tx, *clan, recruitment).await?,
-        ClanChange::Apply { clan, character } => {
+        ClanChange::Apply {
+            clan,
+            character,
+            replaces,
+        } => {
             trade::lock_characters(tx, &[*character]).await?;
             lock_clan(tx, *clan).await?;
+            // K357 (7), P9-426: the oldest goes to make room; gone meanwhile, the list is another by now.
+            if let Some(oldest) = replaces {
+                let done = sqlx::query!(
+                    "DELETE FROM game.clan_application WHERE clan_id = $1 AND character_id = $2",
+                    clan.0,
+                    oldest.0,
+                )
+                .execute(&mut *tx)
+                .await?;
+                one_row(&done, refusal::NO_APPLICATION)?;
+            }
             let id = sqlx::query_scalar!(
                 "INSERT INTO game.clan_application (clan_id, character_id, created_at)
                  SELECT $1::int4, $2::int8, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'
@@ -269,11 +315,45 @@ async fn change(
     Ok(ClanCommitted::default())
 }
 
+/// Holds the folded `name` until the transaction ends and checks that no living clan but `but` shows it or waits
+/// for it (K392): a founding and a bought name of the same letters wait for each other here, so the two unique
+/// indexes, each of one column, are enough.
+async fn hold_name(
+    tx: &mut sqlx::PgConnection,
+    name: &str,
+    but: Option<ClanId>,
+) -> Result<(), ClanError> {
+    // A key of its own, apart from the character names' (`repo::character`).
+    sqlx::query!(
+        r#"SELECT pg_advisory_xact_lock(hashtextextended('clan:' || lower($1::text COLLATE "C"), 0))"#,
+        name,
+    )
+    .execute(&mut *tx)
+    .await?;
+    let taken = sqlx::query_scalar!(
+        r#"SELECT EXISTS (
+               SELECT 1 FROM game.clan
+               WHERE disbanded_at IS NULL AND ($2::int4 IS NULL OR clan_id <> $2)
+                 AND (lower(name COLLATE "C") = lower($1::text COLLATE "C")
+                      OR lower(pending_name COLLATE "C") = lower($1::text COLLATE "C"))
+           ) AS "taken!""#,
+        name,
+        but.map(|clan| clan.0),
+    )
+    .fetch_one(&mut *tx)
+    .await?;
+    if taken {
+        return Err(ClanError::NameTaken);
+    }
+    Ok(())
+}
+
 async fn found(
     tx: &mut sqlx::PgConnection,
     founding: &Founding,
     at: Timestamp,
 ) -> Result<ClanId, ClanError> {
+    hold_name(tx, &founding.name, None).await?;
     let recruitment = &founding.recruitment;
     let clan = sqlx::query_scalar!(
         "INSERT INTO game.clan

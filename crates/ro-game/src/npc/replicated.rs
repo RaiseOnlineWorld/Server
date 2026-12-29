@@ -27,13 +27,20 @@
 //! the respawn, on the same channel and NetGUID (the new placement goes out as the NPC's movement
 //! state, [`crate::npc::broadcast`]). The NPC writes these from its state at every projection; the
 //! session sends what changed at the class's `NetUpdateFrequency`.
+//!
+//! **A castle gate** (CW-DOOR, K390 (3)) is a body too, an attackable AI pawn of its spawn point, but its actor is the
+//! door the level places (`BP_CastleDefenseWarInteractableDoor_C_1` … `_4` of `L_CastleDefenceWar`, export v9), which
+//! the client loads with the level: the body replicates on that actor, opened by its path without spawn information,
+//! with the door's class ([`GATE_ACTOR_CLASS`]), so no second body stands beside it. The class is AICharacter_C's
+//! chain and the gate's open state `DoorStatus`; its RPCs are `NPC_C`'s records with the door's cache size
+//! ([`GATE_RPC_NET_CACHE_CLASS`]).
 
-use ro_net_ue::netguid::{NetGuidError, NetworkChecksum};
+use ro_net_ue::netguid::{NetGuidError, NetworkChecksum, ObjectPath};
 use ro_net_ue::{NetGuid, NetGuidCache};
 use ro_protocol::enums::{EMovementMode, ENetRole};
 use ro_protocol::facts;
 use ro_protocol::tables::ClassInfo;
-use ro_protocol::udp::{self, BpNpcBaseCRep};
+use ro_protocol::udp::{self, BpCastleDefenseWarInteractableDoorCRep, BpNpcBaseCRep};
 use ro_protocol::ue::ObjectRef;
 
 use super::arena::{Npc, NpcLife};
@@ -54,6 +61,25 @@ pub const RPC_NET_CACHE_CLASS: &ClassInfo = &ClassInfo {
 /// The class of a spawned NPC's actor.
 pub const NPC_ACTOR_CLASS: &ClassInfo = &udp::BP_NPC_BASE_C;
 
+/// The class of a castle gate's placed actor (CW-DOOR).
+pub const GATE_ACTOR_CLASS: &ClassInfo = &udp::BP_CASTLE_DEFENSE_WAR_INTERACTABLE_DOOR_C;
+
+/// The class net cache whose RPC records a castle gate's channel carries: `NPC_C`'s records (the gate's cache begins
+/// with AICharacter_C's chain, the prefix of `NPC_C`'s) with the gate's own cache size, which bounds the index on the
+/// wire ([`RPC_NET_CACHE_CLASS`] for a spawned NPC).
+pub const GATE_RPC_NET_CACHE_CLASS: &ClassInfo = &ClassInfo {
+    net_field_count: udp::BP_CASTLE_DEFENSE_WAR_INTERACTABLE_DOOR_C.net_field_count,
+    ..udp::NPC_C
+};
+
+/// The state of a castle gate whose body replicates on its placed actor (CW-DOOR): open (`DoorStatus` true) or closed,
+/// closed at its spawn (the four placed doors read false at the war's start).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Gate {
+    /// `DoorStatus`.
+    pub is_open: bool,
+}
+
 /// The replication state of a spawned NPC: its NetGUIDs, allocated once per body (the respawn
 /// reuses the actor and its NetGUID, `docs/phase-3/blockers.md` R3-08), and where its movement
 /// broadcast stands.
@@ -73,6 +99,9 @@ pub struct NpcNet {
     pub behavior: NetGuid,
     /// Its movement broadcast (s2c 0x02/0x02).
     pub(crate) moves: MoveBroadcast,
+    /// A castle gate: the body replicates on its placed actor (`net_guid` is the actor's static NetGUID) with the
+    /// door's class; `None` for every other body.
+    pub gate: Option<Gate>,
 }
 
 impl NpcNet {
@@ -98,12 +127,34 @@ impl NpcNet {
             controller,
             behavior,
             moves: MoveBroadcast::default(),
+            gate: None,
         })
     }
 
-    /// Whether the NPC is replicated (it has a NetGUID).
+    /// The NetGUIDs of a castle gate's body (CW-DOOR): its placed actor's static NetGUID by `path`, and a dynamic one
+    /// for its AI controller (never exported, as a spawned NPC's). The placed door has no default sub-object the server
+    /// announces.
+    ///
+    /// # Errors
+    /// [`NetGuidError`] when the cache has no NetGUID left or refuses the path.
+    pub(crate) fn allocate_gate(
+        cache: &mut NetGuidCache,
+        path: &ObjectPath,
+    ) -> Result<Self, NetGuidError> {
+        let net_guid = cache.assign_static(path)?;
+        let controller = cache.assign_dynamic()?;
+        Ok(Self {
+            net_guid,
+            controller,
+            behavior: NetGuid::NULL,
+            moves: MoveBroadcast::default(),
+            gate: Some(Gate::default()),
+        })
+    }
+
+    /// Whether the NPC is replicated (it has a NetGUID: a dynamic one, or a castle gate's placed actor).
     pub fn is_replicated(&self) -> bool {
-        self.net_guid.is_dynamic()
+        self.net_guid.is_dynamic() || (self.gate.is_some() && self.net_guid.is_static())
     }
 }
 
@@ -123,6 +174,30 @@ pub enum NpcAnimationKind {
     },
 }
 
+/// The fields a spawned NPC and a castle gate write alike ([`Npc::replicate`], [`Npc::replicate_gate`]): both classes
+/// share AICharacter_C's chain, its field names and RepLayout handles up to `FiveClanCrystalVisability`.
+macro_rules! pawn_fields {
+    ($npc:expr, $rep:expr) => {{
+        let (npc, rep) = ($npc, &mut *$rep);
+        rep.remote_role.set(ENetRole::RoleSimulatedProxy);
+        rep.role.set(ENetRole::RoleAuthority);
+        rep.owner.set(ObjectRef::new(npc.net.controller.0));
+        rep.controller.set(ObjectRef::new(npc.net.controller.0));
+        rep.instigator.set(ObjectRef::new(npc.net.net_guid.0));
+        rep.b_proxy_is_character_movement_active
+            .set(facts::UDP_NPC_CHARACTER_MOVEMENT_ACTIVE);
+        // `PackNetworkMovementMode` of a mode other than MOVE_Custom is the mode itself; a spawned
+        // NPC walks (`udp.npc.movement_mode`, the captured opens).
+        rep.replicated_movement_mode
+            .set(u8::from(EMovementMode::MoveWalking));
+        rep.i_rep.set(npc.actor_id.irep());
+        rep.hp.set(npc.unit.health);
+        rep.max_hp.set(npc.unit.max_health);
+        rep.b_hidden
+            .set(matches!(npc.life, NpcLife::AwaitingRespawn { .. }));
+    }};
+}
+
 impl Npc {
     /// Writes the NPC's replicated state into `rep` (R-ARCH-4): the class's roles, its AI
     /// controller as `Owner` and `Controller`, itself as `Instigator`, the movement facts of the
@@ -130,23 +205,17 @@ impl Npc {
     /// its corpse is gone and it waits for its respawn (see the module documentation). A field
     /// that did not change keeps its version, so only changes are sent again.
     pub fn replicate(&self, rep: &mut BpNpcBaseCRep) {
-        rep.remote_role.set(ENetRole::RoleSimulatedProxy);
-        rep.role.set(ENetRole::RoleAuthority);
-        rep.owner.set(ObjectRef::new(self.net.controller.0));
-        rep.controller.set(ObjectRef::new(self.net.controller.0));
-        rep.instigator.set(ObjectRef::new(self.net.net_guid.0));
-        rep.b_proxy_is_character_movement_active
-            .set(facts::UDP_NPC_CHARACTER_MOVEMENT_ACTIVE);
-        // `PackNetworkMovementMode` of a mode other than MOVE_Custom is the mode itself; a spawned
-        // NPC walks (`udp.npc.movement_mode`, the captured opens).
-        rep.replicated_movement_mode
-            .set(u8::from(EMovementMode::MoveWalking));
-        rep.i_rep.set(self.actor_id.irep());
-        rep.hp.set(self.unit.health);
-        rep.max_hp.set(self.unit.max_health);
+        pawn_fields!(self, rep);
         rep.spawn_s_sid.set(self.template.0);
-        rep.b_hidden
-            .set(matches!(self.life, NpcLife::AwaitingRespawn { .. }));
+    }
+
+    /// Writes a castle gate's replicated state into its placed door's `rep` (CW-DOOR): the fields of
+    /// [`Self::replicate`] its class shares (AICharacter_C's chain; the door owns no `SpawnSSid`) and its open state
+    /// `DoorStatus`.
+    pub fn replicate_gate(&self, rep: &mut BpCastleDefenseWarInteractableDoorCRep) {
+        pawn_fields!(self, rep);
+        rep.door_status
+            .set(self.net.gate.is_some_and(|gate| gate.is_open));
     }
 }
 

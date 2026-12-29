@@ -26,6 +26,8 @@ pub(super) const OWN_STYLES: &str = ".ico{display:inline-flex}\
 
 /// Our own script. A call the server cut off (408) counts as no answer: a purchase may still have
 /// gone through, so its text points to the orders box (re-review R2-M-1). One purchase at a time.
+/// A purchase and a gift carry a random request key (P9-614, [`super::requests`]); the same purchase
+/// asked again after no answer carries the same key, so the server never pays it twice.
 ///
 /// Chosen orders are sent **one after the other**: the game carries out one exchange of a character at a
 /// time and refuses the next while one waits for its commit. After each the script reads the box until
@@ -36,7 +38,7 @@ var shopToken = document.querySelector('meta[name="token"]').getAttribute('conte
 var shopLang = document.documentElement.lang;
 var shopPaying = false, shopSending = null;
 var shopList = [], shopLines = [], shopTab = 'waiting', shopTicks = {orders: {}, cart: {}};
-var shopGift = null, shopPromptDone = null, shopSayTimer = 0;
+var shopGift = null, shopPromptDone = null, shopSayTimer = 0, shopRequest = null;
 var SEND_WAIT_MS = 700, SEND_READS = 4;
 
 function shopAll(type) { return Array.prototype.slice.call(document.querySelectorAll('[data-type="' + type + '"]')); }
@@ -63,11 +65,22 @@ function shopAsk(action, body, done) {
     if (r.type === 'success') { done(r); } else if (action === 'cart/update') { shopCart(); }
   }).catch(function () { shopSay(T.no_answer); });
 }
+function shopKey() {
+  var bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.prototype.map.call(bytes, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+}
 function shopPay(action, body, done) {
   if (shopPaying) { return; }
   shopPaying = true;
+  if (action === 'buy' || action === 'gift') {
+    var asked = action + JSON.stringify(body);
+    if (!shopRequest || shopRequest.asked !== asked) { shopRequest = {asked: asked, key: shopKey()}; }
+    body.request = shopRequest.key;
+  }
   shopPost(action, body).then(function (r) {
     shopPaying = false;
+    shopRequest = null;
     shopSay(r.message);
     shopBalance(r);
     if (r.type === 'success') { done(r); } else if (action === 'cart/buy') { shopCart(); }
@@ -347,6 +360,35 @@ mod tests {
         let at = |text: &str| SCRIPT.find(text).unwrap_or_else(|| panic!("{text}"));
         let status = at("if (r.status === 408) { throw new Error('timeout'); }");
         assert!(status < at("return r.json();"), "before the body is read");
+    }
+
+    /// P9-614: a purchase and a gift carry a request key; it is dropped with an answer and kept when none
+    /// came, so the same purchase asked again sends the same key.
+    #[test]
+    fn a_purchase_asked_again_after_no_answer_sends_the_same_key() {
+        let pay = SCRIPT
+            .split("function shopPay(")
+            .nth(1)
+            .and_then(|rest| rest.split("\nfunction ").next())
+            .unwrap();
+        let at = |text: &str| pay.find(text).unwrap_or_else(|| panic!("{text}"));
+        assert!(
+            at("action === 'buy' || action === 'gift'") < at("body.request = shopRequest.key;")
+        );
+        assert!(
+            at("shopRequest.asked !== asked") < at("shopRequest = {asked: asked, key: shopKey()}")
+        );
+        assert!(at("body.request = shopRequest.key;") < at("shopPost(action, body)"));
+        let (answered, unanswered) = pay.split_at(at(".catch("));
+        assert!(
+            answered.contains("shopRequest = null;"),
+            "dropped with an answer"
+        );
+        assert!(
+            !unanswered.contains("shopRequest = null;"),
+            "kept without one"
+        );
+        assert!(SCRIPT.contains("crypto.getRandomValues(bytes)"));
     }
 
     /// The reads while orders are sent stay below the account's call limit.

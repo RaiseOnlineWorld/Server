@@ -1,0 +1,130 @@
+# Titan's Arena (K394, the official rules): the base area and its firewall, a replicated Blueprint actor placed in
+# L_ClanBoss_5v5, one per base (level export v11; RE-TA-1, RE-TA-6). Its RepLayout is the 15 AActor commands
+# (classes/actor.toml, copied here) and the one replicated property it owns.
+
+[[class]]
+name = "FiveClansTownArena_C"
+path = "/Game/MMO/AdvancedSocialSystem/Blueprints/FiveClansTownArena.FiveClansTownArena_C"
+phase = 9
+source = "RE-TA-1 bffa5cb65 and RE-TA-6 915eb638b (docs/phase-9/re-ta-1-4-titans-arena.md, re-ta-5-6-arena-netcache-popup.md on phase-4-item): super Actor (a Blueprint class); the class net cache is exactly 11 entries, the 10 Actor properties and CurrentGateState (CPF_Net, RepNotify OnRep_CurrentGateState), no net function; InTownPlayersCount and RegisteredPlayers are server-side Blueprint state (not CPF_Net) and are not catalogued. RE-TA e7f115e8c (docs/phase-9/re-ta-arena-networkchecksum-gate-netcache.md) read the class live in zone 2500 and confirms it: CurrentGateState is the only CPF_Net own property (net cache index 10) and no function is FUNC_Net; GateActor_Child_C and GateActor_C replicate nothing of their own (no entry here). So FRepLayout::InitFromClass numbers CurrentGateState 16 after the 15 AActor commands (RepLayout.cpp:6104). The class network checksum is not in the cooked asset: 0x7ee03db2 is the AActor checksum 0x295e1466 folded with [CurrentGateState bool] by the G-P1-06 algorithm (tools/build-layer/class_checksum.py, which gives the captured 0xd9acb8d3 of DropBox_C and 0xa012a0a3 of SocialSystemComponent_C). A placed actor: level export v11 finds the five in L_ClanBoss_5v5 (FiveClansTownArena_C_1, _2, _3, _5, _7, each naming its PlayerTown), which corrects RE-TA-1/6's reading that the game mode spawns them; the server opens each by its path under the persistent level, without spawn information. Its box (the Volume component) is the base area. The firewall itself is the placed GateActor_Child_C the arena references, which follows CurrentGateState in the client (RE fix-forward 6dea7e7aa). The client's popup \"You have entered/left a teleport block area\" comes from the box's own overlap in the client (RE-TA-5): nothing is sent for it"
+status = "observed"
+
+[[class.fields]]
+name = "bReplicateMovement"
+type = "bool"
+meaning = "Actor replicates ReplicatedMovement"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bHidden"
+type = "bool"
+meaning = "Actor hidden in game"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bTearOff"
+type = "bool"
+meaning = "Actor torn off (no further replication)"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bCanBeDamaged"
+type = "bool"
+meaning = "Actor can take damage"
+value_source = "cdo"
+
+[[class.fields]]
+name = "RemoteRole"
+type = "enum:ENetRole"
+bits = 3
+meaning = "ENetRole the receiving client holds after role swap"
+value_source = "role:remote"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachParent"
+type = "object"
+cond = "custom"
+meaning = "Attach parent actor"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.LocationOffset"
+type = "vector_q100"
+cond = "custom"
+meaning = "Attach location offset"
+unit = "uu"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.RelativeScale3D"
+type = "vector_q100"
+cond = "custom"
+meaning = "Attach relative scale"
+unit = "ratio"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.RotationOffset"
+type = "rotator"
+cond = "custom"
+meaning = "Attach rotation offset"
+unit = "deg"
+range = "0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachSocket"
+type = "fname"
+cond = "custom"
+meaning = "Attach socket name"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachComponent"
+type = "object"
+cond = "custom"
+meaning = "Attach component"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "ReplicatedMovement"
+type = "rep_movement"
+cond = "simulated_or_physics"
+quantization = { location = "round_whole_number", velocity = "round_whole_number", rotation = "byte_components" }
+meaning = "Location/rotation/velocity snapshot (FRepMovement)"
+value_source = "world:ReplicatedMovement"
+note = "replication condition COND_SimulatedOrPhysics: ActorReplication.cpp:580-581; active only while the actor replicates movement (Actor.cpp:2049); no capture sends it for these classes; `quantization`: the FRepMovement defaults (ReplicatedState.cpp:24-37); a class can change them in its defaults"
+
+[[class.fields]]
+name = "Owner"
+type = "object"
+meaning = "Owning actor (none for the arena)"
+value_source = "ref:Owner"
+
+[[class.fields]]
+name = "Role"
+type = "enum:ENetRole"
+bits = 3
+meaning = "Server-side ENetRole (Authority); client swaps with RemoteRole"
+value_source = "role:authority"
+
+[[class.fields]]
+name = "Instigator"
+type = "object"
+meaning = "Instigating pawn (none for the arena)"
+value_source = "ref:Instigator"
+
+[[class.fields]]
+name = "CurrentGateState"
+type = "bool"
+meaning = "the base's firewall stands: on its OnRep the client switches the gate's collision and visibility (RE-TA-2)"
+value_source = "world: the base's gate (ro_game::event::titan_base)"
+note = "the server decides it (RE-TA-1: the 120 s limit and the 2-player rule are native): up while the boss lives, lifted while 2 or more players stand in the base, lifted for good at the boss's death"

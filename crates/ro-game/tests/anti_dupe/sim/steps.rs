@@ -13,6 +13,10 @@ impl AntiDupeSim {
         self.persist();
         // The market hears the writer and sends what follows before the channels tick.
         self.run_market();
+        // So do the clans (P9-416).
+        self.run_clans();
+        // The desk answers the questions for waiting rewards of the last tick (G-P8-73).
+        self.answer_reward_queries();
         for c in &mut self.channels {
             c.instance.tick(self.clock.now());
         }
@@ -49,6 +53,7 @@ impl AntiDupeSim {
         for _ in 0..2000 {
             self.step();
             let busy = self.market_is_busy()
+                || self.clan_is_busy()
                 || self.stub.jobs.iter().any(|j| {
                     !j.finished || matches!(j.reply, Reply::Waiting | Reply::HeldUntil(_))
                 })
@@ -384,6 +389,7 @@ impl AntiDupeSim {
             c.left_with = None;
         }
         self.restart_market();
+        self.restart_clans();
         self.clock.advance(world::FIRST_DELAY);
         for c in &mut self.channels {
             c.instance.tick(self.clock.now());

@@ -1,0 +1,34 @@
+target = "game.character_collection_race_consume_counter"
+kind = "dynamic"
+status = "guessed"
+basis = "K391 (1): approved as proposed in docs/data/tables/collection_race_scenario_rules.md; operator-written rows, every value guessed"
+origin = "SDK CollectionRacePlusConsumeTarget (counter)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+
+[[column]]
+target = "event_serial"
+ty = "integer"
+
+[[column]]
+target = "character_class"
+ty = "smallint"
+enum = "CharacterClass"
+note = "as the kill, gather and fish counters"
+
+[[column]]
+target = "rule_id"
+ty = "integer"
+original = "KillId"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+original = "Num"
+
+[[column]]
+target = "consumed_count"
+ty = "integer"
+note = "pieces used up so far"

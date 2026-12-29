@@ -317,8 +317,10 @@ async fn definitions_refuse_impossible_values(pool: &PgPool) {
     .await;
     expect(
         pool,
+        // A sample id far below the seeded and migrated ones (content 0910 seeds -104 and 0912 -105,
+        // `five_clan_crystal`), so the sample cannot collide with a seeded row.
         &definition(
-            -105,
+            -9105,
             "christmas_santa",
             &[("module", "'seasonal'"), ("zone_id", "5000")],
         ),
@@ -422,7 +424,7 @@ async fn schedules_refuse_impossible_combinations(pool: &PgPool) {
     expect(
         pool,
         &schedule(
-            -105,
+            -9105,
             1,
             "once",
             &[
@@ -798,9 +800,17 @@ async fn the_event_tables_refuse_what_the_documents_forbid() {
     }
     // vacuum guard: the accepted example rows, the 5 bonus events of migration content/0360, the 7 New Year
     // events of content/0542 (with 2 schedules and 1 spawn) and the weekly hunting race of content/0544 (1
-    // schedule; its prizes need imported items)
-    assert_eq!(count(pool, "content.event_definition").await, 6 + 5 + 7 + 1);
-    assert_eq!(count(pool, "content.event_schedule").await, 9 + 2 + 1);
+    // schedule; its prizes need imported items), the first Collection Race Plus of content/0910 (-104
+    // `dorion_collection_race`, 1 schedule) and the Five Clan crystal of content/0912 (-105 `five_clan_crystal`, 1
+    // schedule, K394)
+    assert_eq!(
+        count(pool, "content.event_definition").await,
+        6 + 5 + 7 + 1 + 1 + 1
+    );
+    assert_eq!(
+        count(pool, "content.event_schedule").await,
+        9 + 2 + 1 + 1 + 1
+    );
     assert_eq!(count(pool, "content.event_stage").await, 4);
     assert_eq!(count(pool, "content.event_spawn").await, 4 + 1 + 1);
 }

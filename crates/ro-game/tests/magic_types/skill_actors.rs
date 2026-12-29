@@ -30,9 +30,14 @@ use crate::rows::{self, Skill};
 
 /// `Poisonous Mushroom` of page 1085 (plain 108572): placed at a point, 30 s.
 const MUSHROOM: i32 = 30_326_371;
-/// `Poisonous Mushroom` 300505: its effect skill (no named row; a poison of direct type 26, which is
-/// not built, and a slow of 50 % for 5 s).
+/// `Poisonous Mushroom` 300505: its effect skill (no named row; a poison of direct type 26, built as
+/// `Havoc`'s damage over time since P9-153, and a slow of 50 % for 5 s).
 const MUSHROOM_EFFECT: i32 = 29_951_238;
+/// `Havoc` (direct type 1): the same type-3 numbers as the mushroom's poison (build 2026-12-23).
+const HAVOC: i32 = 30_159_079;
+/// `Arrow Shower`: one of the six arrow-area skills, whose type-3 row of direct type 26 deals through the
+/// arrow leg only.
+const ARROW_SHOWER: i32 = 30_160_085;
 /// `Icy Trail` of page 1106 (plain 210674): `MageIceTrap`'s box line at the caster, 5 s.
 const ICY_TRAIL: i32 = 30_320_173;
 /// `Icy Trail` 300511: its effect skill (a slow of 50 % for 5 s).
@@ -164,8 +169,10 @@ fn buff_row(id: i32, kind: i32, speed: i32, max_health: i32, seconds: u32) -> Ma
     row
 }
 
-fn mushroom() -> Vec<Skill> {
-    let poison = MagicType3 {
+/// The mushroom's poison: `MAGIC_TYPE3` of 29951238 in build 2026-12-23 (`TimeDamage` -500, `Duration`
+/// 20, `Attribute` 4).
+fn mushroom_poison() -> MagicType3 {
+    MagicType3 {
         magic_id: MagicId(MUSHROOM_EFFECT),
         direct_type: 26,
         first_damage: 0,
@@ -175,7 +182,11 @@ fn mushroom() -> Vec<Skill> {
         element: 4,
         end_damage: 0,
         setting: ro_content::DamagePercentSetting::default(),
-    };
+    }
+}
+
+fn mushroom() -> Vec<Skill> {
+    let poison = mushroom_poison();
     vec![
         placed(
             MUSHROOM,
@@ -387,6 +398,73 @@ fn a_trap_slows_the_enemy_that_steps_in_until_its_lifetime_ends() {
     move_to(&mut t, outside, center);
     t.w.step();
     assert!(!slowed(&t, outside), "nothing stands there any more");
+}
+
+/// P9-153 (guessed): the mushroom's poison, direct type 26 outside the six arrow-area skills, is built as
+/// the over-time part of direct type 1. Its row is `Havoc`'s but for the direct type, and both plan the
+/// same change: the row's whole 500 (element 4, without F9) in F11's steps over the data's 20 s, which
+/// count against the text's "10 seconds" (K241 (2)). An arrow-area row of direct type 26 stays outside.
+#[test]
+fn the_mushrooms_poison_is_planned_as_havocs_damage_over_time() {
+    use ro_game::combat::CombatFields;
+    use ro_game::magic::type3::{VitalChange, builds, plan};
+    use ro_game::magic::{MagicSettings, OverTimeKind};
+    use ro_game::random_stream::FRandomStream;
+    let settings = MagicSettings::from_mechanics(&crate::common::content().mechanics);
+    let fields = CombatFields {
+        hp: 4154,
+        max_hp: 4154,
+        total_hit: 5000,
+        ..CombatFields::default()
+    };
+    let planned = |row: &MagicType3| {
+        let mut stream = FRandomStream::with_seed(1);
+        plan(&fields, &fields, row, &mut stream, &settings)
+    };
+    let poison = mushroom_poison();
+    let havoc = MagicType3 {
+        magic_id: MagicId(HAVOC),
+        direct_type: 1,
+        ..poison
+    };
+    assert!(builds(&poison), "built since P9-153");
+    let changes = planned(&poison).expect("the poison is planned");
+    assert_eq!(
+        Ok(changes.clone()),
+        planned(&havoc),
+        "the same as Havoc's row"
+    );
+    let &[
+        VitalChange::OverTime {
+            kind,
+            per_tick,
+            ticks,
+            ..
+        },
+    ] = changes.as_slice()
+    else {
+        panic!("one over-time slot and nothing at once: {changes:?}");
+    };
+    assert_eq!(kind, OverTimeKind::Damage);
+    assert!(ticks > 0, "vacuum guard: the poison steps");
+    assert_eq!(
+        per_tick,
+        500 / i32::try_from(ticks).unwrap(),
+        "the row's 500 split over the steps"
+    );
+    let shower = MagicType3 {
+        magic_id: MagicId(ARROW_SHOWER),
+        first_damage: -1000,
+        damage_over_time: 0,
+        duration_seconds: 0,
+        element: 1,
+        radius_cm: 300,
+        ..poison
+    };
+    assert!(
+        !builds(&shower),
+        "an arrow-area row deals through the arrow leg only"
+    );
 }
 
 #[test]

@@ -20,7 +20,7 @@ const CLAN_DUNGEON_BOSSES: [i32; 2] = [90027, 90028];
 const CLAN_DUNGEON_BOSS_POINTS: usize = 10;
 
 /// The levels the development rows serve.
-fn served_levels(c: &Content) -> BTreeSet<String> {
+pub(crate) fn served_levels(c: &Content) -> BTreeSet<String> {
     DEVELOPMENT_ZONES
         .iter()
         .map(|z| {
@@ -97,8 +97,13 @@ async fn every_kill_target_of_a_served_zone_has_stats() {
     // change their slots in 2026-12-17, docs/tools/level-data-17.0.0.md); and kill targets of each. Dorion's 30
     // slots of the Snowmen and the Chestmunch (15 each) stand in the New Year's own group `L_Dorion/christmas`,
     // not in the level's group: only the event brings them (Phase 7, content 0542, the seed's `SEASONS`); so does
-    // Narungard's one boss point (K331, content 0552).
-    assert_eq!(slots, 1154 - 30 + 7 + 47 + 1 + CLAN_DUNGEON_BOSS_POINTS);
+    // Narungard's one boss point (K331, content 0552). Build 2026-12-23 (17.0.1) adds 14 field slots to the renewed
+    // Lunaskar, 176 to 190: `Chicken` to `Chicken14` (`BP_SpawnerSlot_C` of `L_LunaskarKingdomNew` in the level
+    // export of `data/builds/2026-12-23`).
+    assert_eq!(
+        slots,
+        1154 + 14 - 30 + 7 + 47 + 1 + CLAN_DUNGEON_BOSS_POINTS
+    );
     assert!(wanted.len() > 100, "{}", wanted.len());
     for npc in [52001, 40001, 60004, 70001, 70036] {
         assert!(wanted.contains(&npc), "{npc}");
@@ -282,10 +287,16 @@ async fn the_new_rows_follow_the_fill_rule() {
             let wanted = written(id, column).unwrap_or(level * 233 / 60);
             assert_eq!(v.unwrap().value, wanted, "{id}: {column}");
         }
-        assert_eq!(s.money_amount(), Some(whole(27.55 * l)), "{id}: money");
+        // K400 (content 9011 on): gold and experience the calibration's where it wrote them; the rules r10 and r9
+        // otherwise
+        assert_eq!(
+            s.money_amount(),
+            Some(stored("money", whole(27.55 * l))),
+            "{id}: money"
+        );
         assert_eq!(
             f64::from(s.experience.unwrap().value),
-            (f64::from(hp) * 0.349).trunc(),
+            written(id, "experience").map_or_else(|| (f64::from(hp) * 0.349).trunc(), f64::from),
             "{id}: experience"
         );
         let rates: (i32, i32) =
@@ -329,7 +340,8 @@ async fn the_new_rows_follow_the_fill_rule() {
     }
     // the 20 of the five observed rows, and the level, HP and MP of 22 rows of the 2026-12-26 recording
     assert_eq!(observed, 20 + 22 * 3);
-    // K244 (3) gave the attack of every row but 70021's own fit (70009's is measured)
+    // the generated migrations (K244 (3), K355, since content 9010 the K400 calibration) gave the attack of every
+    // row but 70021's own fit (70009's is measured)
     assert_eq!(by_generator, 53);
     // every value has its status row with a basis, and only the recorded ones are observed (R-PROTO-10)
     let (rows, seen): (i64, i64) = sqlx::query_as(

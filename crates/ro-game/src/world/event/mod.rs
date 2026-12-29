@@ -18,6 +18,7 @@
 //! | home again, away for too long | `Left` → deleted | spent |
 //! | the room ends with a result ([`finish`]) | deleted with the end and the payments; a late member's within 60 s | back for who never arrived |
 //! | the room ends, breaks down or empties | deleted with the end of the run | back for who never arrived |
+//! | the instance of a paid room ends before its close | `Left` → deleted, a held reward with it | spent |
 //! | the server stops at any of these points | [`release_rooms_of_last_run`] at the next boot | the same |
 
 pub mod bonus;
@@ -30,6 +31,7 @@ pub mod ledger;
 pub mod lucky_draw;
 pub mod lucky_ledger;
 pub mod matching;
+pub mod race_ledger;
 pub mod registration;
 pub mod restart;
 pub mod runs;
@@ -37,7 +39,7 @@ pub mod schedule;
 pub mod service;
 pub mod status;
 
-pub use finish::{LATE_GRACE, RoomResult};
+pub use finish::{LATE_GRACE, RoomPayment, RoomResult};
 pub use keeper::{
     EnterRoomError, OpenRoomError, OpenedRoom, ReleasedRooms, RoomKeeper, RoomMember, RoomPlan,
     RoomSpawnError, RoomSpawner, SpawnedRoom, release_rooms_of_last_run,

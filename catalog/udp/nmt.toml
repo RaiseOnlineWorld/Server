@@ -149,10 +149,10 @@ meaning = "name of the online platform of the client"
 [[nmt]]
 id = 6
 name = "Failure"
-phase = 8
-impl = "stub"
+phase = 9
+impl = "implemented"
 direction = "s2c"
-source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:179; never captured, engine source only"
+source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:179; never captured, engine source only Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Not sent by the official server in the clean recording of 2026-12-22, which holds only Hello, Welcome, Challenge, Netspeed, Login, Join and CloseReason (docs/phase-9/re-nmt-closereason.md); when it fires needs a recording of an error, kick or edge case (P9-509). UE 5.8 source (P9-509): the server sends it right after NMT_CloseReason and before the close whenever it refuses a connection: a PreLogin failure, a join failure, a missing encryption token (World.cpp 7425-7910, NetDriver.cpp, NetConnection.cpp). This server sends it at a refused login (zone/udp_login.rs tell_refusal, after the close reason PreLoginFailure; its text is ours, guessed); the client shows it as a network failure."
 status = "guessed"
 
 [[nmt.params]]
@@ -269,9 +269,10 @@ meaning = ""
 id = 18
 name = "NetGUIDAssign"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K403", reason = "K403 (1): no server-side trigger: UE 5.8 has no server code that sends it (only the client receives it, World.cpp 7318, PendingNetGame.cpp 409); NetGUIDs travel in the bunches; a recording that shows it reopens the row" }
 direction = "s2c"
-source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:187; never captured, engine source only"
+source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:187; never captured, engine source only Owning phase 8 (K403 (1): never_sent, no server-side trigger; moved back from phase 9). Not sent by the official server in the clean recording of 2026-12-22, which holds only Hello, Welcome, Challenge, Netspeed, Login, Join and CloseReason (docs/phase-9/re-nmt-closereason.md); when it fires needs a recording of an error, kick or edge case (P9-509). UE 5.8 source (P9-509): no server code sends it; the client only receives it (World.cpp 7318, PendingNetGame.cpp 409) and the server discards it (DataChannel.cpp 2089). This server assigns NetGUIDs in the bunches themselves, as the engine does; never_sent by K403 (1)."
 status = "guessed"
 
 [[nmt.params]]
@@ -287,24 +288,26 @@ meaning = ""
 [[nmt]]
 id = 19
 name = "SecurityViolation"
-phase = 8
-impl = "stub"
+phase = 9
+impl = "implemented"
 direction = "s2c"
-source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:188; never captured, engine source only"
+source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:188; never captured, engine source only Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Not sent by the official server in the clean recording of 2026-12-22, which holds only Hello, Welcome, Challenge, Netspeed, Login, Join and CloseReason (docs/phase-9/re-nmt-closereason.md); when it fires needs a recording of an error, kick or edge case (P9-509). UE 5.8 source (P9-509): no server code sends it; the only use is the receiver in UControlChannel::ReceivedBunch (DataChannel.cpp 1932), which logs it and stops reading the bunch. A stock server never sends it. K403 (3) (2026-12-28): a link the server closes for a violation (a client fault of the connection, a false GM claim with gm_claim_disconnect) first gets it with a short reason (crates/ro-game/src/zone/udp_join/close.rs say_security_violation; text guessed); the client logs it and closes."
 status = "guessed"
 
 [[nmt.params]]
 name = "Reason"
 type = "fstring"
-meaning = ""
+meaning = "why the server closes the connection for a violation, as a text the client logs"
+value_source = "server: crates/ro-game/src/zone/udp_join/close.rs SECURITY_VIOLATION_TEXT (guessed)"
 
 [[nmt]]
 id = 20
 name = "GameSpecific"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K403", reason = "K403 (1): no server-side trigger: UE 5.8 never sends it and nothing of Rise's is known to; a recording that shows it reopens the row" }
 direction = "s2c"
-source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:189; never captured, engine source only"
+source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:189; never captured, engine source only Owning phase 8 (K403 (1): never_sent, no server-side trigger; moved back from phase 9). Not sent by the official server in the clean recording of 2026-12-22, which holds only Hello, Welcome, Challenge, Netspeed, Login, Join and CloseReason (docs/phase-9/re-nmt-closereason.md); when it fires needs a recording of an error, kick or edge case (P9-509). UE 5.8 source (P9-509): the engine never sends it; a game may (GameModeBase::GameWelcomePlayer, GameInstance::HandleGameNetControlMessage, DataChannel.cpp 1905). K403 (1): no server-side trigger, never_sent."
 status = "guessed"
 
 [[nmt.params]]
@@ -335,9 +338,10 @@ refusal = { level = "low", answer = "none", decision = "K219", reason = "the ans
 id = 22
 name = "DestructionInfo"
 phase = 8
-impl = "none"
+impl = "implemented"
+never_sent = { decision = "K403", reason = "K403 (1): no server-side trigger here: UE 5.8 sends it only for a destroyed level-placed actor (DataChannel.cpp 2293) and this server destroys none; a recording that shows it reopens the row" }
 direction = "s2c"
-source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:191; never captured, engine source only Phase 3 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-01/R-02 (docs/phase-2/re/R-02-03-remote-players-broadcast.md) and G-X-04: whether the removal of a remote player is a plain close bunch or needs DestructionInfo is open; Unreal closes a relevancy exit with a close bunch and sends DestructionInfo for a destroyed level-placed (startup) actor, the first being a placed NPC that dies (Phase 3); moved pending that evidence: Task 26 (E2E-A) takes it back to phase 2 if the remote-pawn removal needs it (Task 13 order). Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): R3-05: a spawned monster is a dynamic actor (bNetLoadOnClient false) and leaves with a plain close bunch; all 137 captured BP_NPC_Base_C closes are Relevancy (offline section 6); DestructionInfo applies only to a destroyed level-placed actor, and Phase 3 destroys none; the walk of the 15 sessions counts 0 destruction infos; a destroyed level-placed actor that needs it moves it to the phase then in progress (final review, K171 (5)), the Phase 7 plan if its event actors need it."
+source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:191; never captured, engine source only Phase 3 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-01/R-02 (docs/phase-2/re/R-02-03-remote-players-broadcast.md) and G-X-04: whether the removal of a remote player is a plain close bunch or needs DestructionInfo is open; Unreal closes a relevancy exit with a close bunch and sends DestructionInfo for a destroyed level-placed (startup) actor, the first being a placed NPC that dies (Phase 3); moved pending that evidence: Task 26 (E2E-A) takes it back to phase 2 if the remote-pawn removal needs it (Task 13 order). Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): R3-05: a spawned monster is a dynamic actor (bNetLoadOnClient false) and leaves with a plain close bunch; all 137 captured BP_NPC_Base_C closes are Relevancy (offline section 6); DestructionInfo applies only to a destroyed level-placed actor, and Phase 3 destroys none; the walk of the 15 sessions counts 0 destruction infos; a destroyed level-placed actor that needs it moves it to the phase then in progress (final review, K171 (5)), the Phase 7 plan if its event actors need it. Owning phase 8 (K403 (1): never_sent, no server-side trigger; moved back from phase 9). Not sent by the official server in the clean recording of 2026-12-22, which holds only Hello, Welcome, Challenge, Netspeed, Login, Join and CloseReason (docs/phase-9/re-nmt-closereason.md); when it fires needs a recording of an error, kick or edge case (P9-509). UE 5.8 source (P9-509): the server sends it only from UControlChannel::SendDestructionInfo (DataChannel.cpp 2293) for a level-placed (startup) actor that was destroyed, so the client destroys its own copy; an actor that leaves relevancy, and every spawned actor, is closed with a close bunch. This server destroys no level-placed actor (its monsters, boxes and merchants are spawned actors, closed with a close bunch), so it sends none; never_sent by K403 (1)."
 status = "guessed"
 
 [[nmt.params]]
@@ -350,10 +354,10 @@ note = "udp-fixes.toml: DataChannel.h:191 and nmt-wire-formats.md: typed args em
 [[nmt]]
 id = 23
 name = "CloseReason"
-phase = 8
-impl = "stub"
+phase = 9
+impl = "implemented"
 direction = "both"
-source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:192; nmt-corpus.jsonl: 5 captured bodies decode with this layout to the last byte Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Phase 2 only logs the client's close reason; whether the official server sends one on a kick is not captured (R-14: GM disconnect closes the connection).; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 200 bits, first at 21:07:55"
+source = "nmt-wire-formats.md: UE 5.8 DataChannel.h:192; nmt-corpus.jsonl: 5 captured bodies decode with this layout to the last byte Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Phase 2 only logs the client's close reason; whether the official server sends one on a kick is not captured (R-14: GM disconnect closes the connection).; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 200 bits, first at 21:07:55 Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). The official server sends it s2c once at each zone session's end, at a zone or channel change and a logout, just before the close (docs/phase-9/re-nmt-closereason.md); this server also at a kick (P9-509)."
 status = "verified"
 
 [[nmt.params]]

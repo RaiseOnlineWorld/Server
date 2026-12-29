@@ -16,7 +16,8 @@ use ro_social::{
 };
 use serde_json::{Value, json};
 use support::{
-    KNOWN_CHARACTER, KNOWN_SESSION, Running, SioClient, start, start_recovery, wait_for_log,
+    KNOWN_CHARACTER, KNOWN_SESSION, QUIET, Running, SioClient, end_session, start, start_recovery,
+    wait_for_log,
 };
 
 const CLAN: &str = "clan.riseonlineworld.com";
@@ -535,4 +536,57 @@ async fn a_lost_item_without_a_recovery_row_or_of_a_stale_position_is_refused_wi
         ("item-recovery".to_owned(), reclaim_list(true))
     );
     assert_eq!(desk.buys(), [(KNOWN_CHARACTER, 7)]);
+}
+
+/// The burst of the side services' request rate (`recovery::RATE`, ours).
+const BURST: usize = 12;
+
+/// P9-595: the window's requests are paced like the clan requests: a flood is answered no faster than the rate,
+/// and recorded, because each request reads the database.
+#[tokio::test]
+async fn a_flood_of_recovery_requests_is_paced_and_recorded() {
+    let desk = Desk::answering(RecoveryClaim::Claimed);
+    let server = start_recovery(desk.clone()).await;
+    let mut client = verified(&server).await;
+    for _ in 0..3 * BURST {
+        client.emit("item-recovery", json!({})).await;
+    }
+    let mut answered = 0;
+    while client.next_event_within(QUIET).await.is_some() {
+        answered += 1;
+    }
+    assert!(
+        (BURST..2 * BURST).contains(&answered),
+        "{answered} of a flood"
+    );
+    wait_for_log(&["kind=\"flood\"", "item recovery requests"]).await;
+}
+
+/// P9-603: the windows act for the character of the handshake only while its session still plays it: after the
+/// session ended, a socket that stayed open gets no list and the request is recorded.
+#[tokio::test]
+async fn a_socket_whose_session_ended_gets_no_recovery_list() {
+    let desk = Desk::answering(RecoveryClaim::Claimed);
+    let server = start_recovery(desk.clone()).await;
+    let key = format!("{KNOWN_SESSION}-recovery-ends");
+    let query = clan_query(KNOWN_CHARACTER, &key);
+    let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), &query).await;
+    let (_, login) = client.next_event().await;
+    assert_eq!(
+        login["sub_type"], "handshake_login",
+        "vacuum guard: verified"
+    );
+    client.emit("item-recovery", json!({})).await;
+    assert_eq!(
+        client.next_event().await,
+        ("item-recovery".to_owned(), recovery_list(false))
+    );
+    end_session(&key);
+    client.emit("item-recovery", json!({})).await;
+    client.expect_quiet().await;
+    wait_for_log(&[
+        "kind=\"binding_mismatch\"",
+        "clan request of a session that plays this character no more",
+    ])
+    .await;
 }

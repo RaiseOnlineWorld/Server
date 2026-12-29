@@ -1,0 +1,160 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id, character_class, rule_id, npc_id, solo_count, party2_count, party3_count,\n                    party4_count, party5_count, party6_count, party7_count, party8_count\n             FROM game.character_collection_race_kill_counter WHERE event_serial = $1\n             ORDER BY character_id, character_class, rule_id, npc_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "character_class",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "character_class"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "rule_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "rule_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "npc_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "solo_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "solo_count"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "party2_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "party2_count"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "party3_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "party3_count"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "party4_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "party4_count"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "party5_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "party5_count"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "party6_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "party6_count"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "party7_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "party7_count"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "party8_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_collection_race_kill_counter",
+            "name": "party8_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "23d0f2b8265dfba1961a3f50a18961122b05da6b4850a56bb53193b88aec2202"
+}

@@ -80,6 +80,7 @@ mod progression;
 mod punished;
 mod quest;
 mod quest_gm;
+mod quest_history;
 mod quest_jobs;
 mod quest_kill;
 mod quest_scripts;
@@ -301,6 +302,9 @@ pub struct Instance {
     gm_forward: Option<mpsc::Sender<crate::gm::GmForward>>,
     /// Where each thing a GM does here is noted (Phase 8 Task 21); `None` in most tests.
     gm_audit: Option<mpsc::Sender<crate::gm::GmAudit>>,
+    /// The audit rows the full queue could not take yet, in their order; sent before any newer row, at the
+    /// start of each tick (P9-590: no GM action is lost, and the tick never waits).
+    gm_audit_waiting: std::collections::VecDeque<crate::gm::GmAudit>,
     /// Where the GM notices for the clan sockets go (the side services); `None` in tests.
     gm_notices: Option<mpsc::Sender<crate::gm::GmNotice>>,
     /// Whether the pick-up of a unique item is announced to everybody through
@@ -311,6 +315,13 @@ pub struct Instance {
     /// upgrade_captcha_every`, [`crate::upgrade::tally`]); [`crate::upgrade::tally::DEFAULT_EVERY`]
     /// unless set.
     upgrade_captcha_every: u32,
+    /// The stretch of play after which the check of the keys comes (K363, P9-450,
+    /// [`crate::captcha::RANDOM_EVERY`]); `None` (tests unless set): never.
+    random_captcha_every: Option<std::time::Duration>,
+    /// Whether the server's own macro captchas (the check of the keys, the macro-report captcha) are off: a
+    /// development server for live RE sessions (K401 (3), `[items] macro_captchas_off`; production refuses
+    /// it). `false` unless set.
+    macro_captchas_off: bool,
     /// Reused effect buffer (R-RUST-7).
     effects: Vec<Effect>,
     /// The casts queued for the next tick's compute (Task 25: an item's use).
@@ -445,6 +456,8 @@ pub struct Instance {
     /// The ways of the monsters around what blocks them and the tick's search budget (Phase 8 Task
     /// 18, [`crate::nav::steer`]); written in apply only.
     steering: crate::nav::steer::Steering<crate::npc::NpcKey>,
+    /// Where the accepts and abandons of quests are written down (K388, [`Instance::set_quest_history`]).
+    quest_history: Option<mpsc::Sender<crate::quest::history::QuestHistoryEntry>>,
 }
 
 /// What a running server connects an instance with (Phase 8); all of it is optional.
@@ -461,6 +474,8 @@ pub struct InstanceLinks {
     pub hardware: Option<crate::hardware_id::HardwareDesk>,
     /// Where reports of players and captchas are written down (Task 20, [`Instance::set_play_log`]).
     pub play_log: Option<mpsc::Sender<crate::play_event::PlayEvent>>,
+    /// Where the accepts and abandons of quests are written down (K388, [`Instance::set_quest_history`]).
+    pub quest_history: Option<mpsc::Sender<crate::quest::history::QuestHistoryEntry>>,
     /// Where Exile Island asks for the sentences (Task 19, [`Instance::set_jail_desk`]).
     pub jail: Option<crate::jail::JailDesk>,
     /// Whether the pick-up of a unique item is announced to everybody (K308 (5), `[items]
@@ -469,6 +484,12 @@ pub struct InstanceLinks {
     /// After how many upgrade attempts the upgrade captcha comes (K324, `[items] upgrade_captcha_every`,
     /// [`Instance::set_upgrade_captcha_every`]); `None` keeps [`crate::upgrade::tally::DEFAULT_EVERY`].
     pub upgrade_captcha_every: Option<u32>,
+    /// The stretch of play after which the check of the keys comes (K363, P9-450,
+    /// [`Instance::set_random_captcha_every`]); `None`: never.
+    pub random_captcha_every: Option<std::time::Duration>,
+    /// Whether the server's own macro captchas are off (K401 (3), `[items] macro_captchas_off`, development
+    /// only, [`Instance::set_macro_captchas_off`]).
+    pub macro_captchas_off: bool,
 }
 
 /// Starts an instance task ticking at `deps.config.tick_hz` and its supervisor (R-ARCH-10).
@@ -558,6 +579,9 @@ pub fn spawn_zone_instance(
     if let Some(log) = links.play_log {
         instance.set_play_log(log);
     }
+    if let Some(log) = links.quest_history {
+        instance.set_quest_history(log);
+    }
     if let Some(policy) = links.policy {
         instance.set_policy(policy);
     }
@@ -565,6 +589,8 @@ pub fn spawn_zone_instance(
     if let Some(every) = links.upgrade_captcha_every {
         instance.set_upgrade_captcha_every(every);
     }
+    instance.set_random_captcha_every(links.random_captcha_every);
+    instance.set_macro_captchas_off(links.macro_captchas_off);
     if let Some(scripts) = quest_scripts {
         instance.follow_quest_scripts(scripts);
     }

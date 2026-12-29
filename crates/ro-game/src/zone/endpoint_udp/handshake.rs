@@ -11,12 +11,23 @@ use ro_net_ue::HandshakeOutcome;
 use ro_protocol::wire_dump::Peer;
 use ro_util::source_places::{NoPlaceReason, Place};
 use std::net::SocketAddr;
-use std::time::Instant;
+use std::time::{Duration, Instant};
+
+/// How long a link's address must have been quiet before a restarted handshake may move the link (P9-598,
+/// guessed): a real change of address silences the old one, so a restart while the old address is still heard
+/// is somebody else showing the cookie (it travels in clear). The client repeats its RestartResponse until it is
+/// answered, so a real move waits this long at most. The same quiet makes the link's client id an awaited one for
+/// the RestartHandshake budget (P9-597).
+pub(super) const RESTART_QUIET: Duration = Duration::from_secs(2);
 
 impl<C: UdpConnector> Endpoint<C> {
     /// A handshake datagram, or a connection datagram of an address without link (K107).
     pub(super) async fn on_handshake(&mut self, from: SocketAddr, bytes: &[u8], now: Instant) {
-        match self.handshake.on_packet(from, bytes) {
+        let awaited = &self.awaited;
+        match self
+            .handshake
+            .on_packet_awaiting(from, bytes, |id| awaited.contains(&id))
+        {
             HandshakeOutcome::Reply(reply) => send(&self.socket, from, &reply).await,
             HandshakeOutcome::Ignore => self.metrics.dropped_unknown.increment(1),
             HandshakeOutcome::Accepted {
@@ -83,6 +94,7 @@ impl<C: UdpConnector> Endpoint<C> {
                         },
                     );
                     self.by_addr.insert(from, id);
+                    self.by_cookie.insert(cookie, id);
                     self.recently_closed.remove(&from);
                     tracing::debug!(%from, link = id.0, "udp link opened");
                 }
@@ -114,7 +126,8 @@ impl<C: UdpConnector> Endpoint<C> {
     }
 
     /// A restarted handshake: the client's address changed; its link moves to `from`, with the client
-    /// id of this handshake (G-P8-11 (b)). `false` when no link has the cookie.
+    /// id of this handshake (G-P8-11 (b)). `false` when no link has the cookie, or when the link's address was
+    /// heard within [`RESTART_QUIET`] (P9-598).
     pub(super) fn on_restart(
         &mut self,
         from: SocketAddr,
@@ -123,14 +136,22 @@ impl<C: UdpConnector> Endpoint<C> {
         now: Instant,
     ) -> bool {
         let Some(id) = self
-            .links
-            .iter()
-            .find(|(_, l)| l.cookie == cookie)
-            .map(|(id, _)| *id)
+            .by_cookie
+            .get(&cookie)
+            .copied()
+            .filter(|id| self.links.contains_key(id))
         else {
             tracing::debug!(%from, "restart for a connection that no longer exists");
             return false;
         };
+        // P9-598: the old address is still heard, so this is not the client moving.
+        if let Some(link) = self.links.get(&id)
+            && link.addr != from
+            && now.saturating_duration_since(link.last_seen) < RESTART_QUIET
+        {
+            tracing::debug!(%from, link = id.0, "restart refused: the link's address is still heard");
+            return false;
+        }
         if let Some(other) = self.by_addr.get(&from).copied().filter(|o| *o != id) {
             self.close_link(other, now, Closed::ByEndpoint("replaced by a moved link"));
         }

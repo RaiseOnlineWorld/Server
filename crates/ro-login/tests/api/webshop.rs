@@ -35,6 +35,8 @@ pub struct Fake {
     /// What World says of the session [`KEY`]; `None`: it is live and its character is in the game.
     pub session: Mutex<Option<ShopFailure>>,
     pub cash: Mutex<i64>,
+    /// The products of every single purchase asked for (P9-614).
+    pub buys: Mutex<Vec<i32>>,
     pub orders: Mutex<Vec<ShopOrder>>,
     /// The carts asked for, as (product, quantity).
     pub carts: Mutex<Vec<Vec<(i32, u16)>>>,
@@ -56,6 +58,9 @@ pub struct Fake {
     pub froms: Mutex<Vec<IpAddr>>,
     /// The address of a GM's login: a check from another ends the session, as World does (K309 (6)).
     pub home: Mutex<Option<IpAddr>>,
+    /// The address of a player's login: a check from another is refused and the session goes on, as World
+    /// does at the web shop (K407 (3)).
+    pub player_home: Mutex<Option<IpAddr>>,
 }
 
 impl Default for Fake {
@@ -64,6 +69,7 @@ impl Default for Fake {
             clock: Arc::new(ManualClock::new(0)),
             session: Mutex::default(),
             cash: Mutex::default(),
+            buys: Mutex::default(),
             orders: Mutex::default(),
             carts: Mutex::default(),
             cart_answer: Mutex::default(),
@@ -75,6 +81,7 @@ impl Default for Fake {
             hearts: Mutex::default(),
             froms: Mutex::default(),
             home: Mutex::default(),
+            player_home: Mutex::default(),
         }
     }
 }
@@ -112,6 +119,14 @@ impl ShopGateway for Fake {
             *self.session.lock().unwrap() = Some(ShopFailure::SessionRejected);
             return Box::pin(async { Err(ShopFailure::SessionRejected) });
         }
+        if self
+            .player_home
+            .lock()
+            .unwrap()
+            .is_some_and(|home| home != from)
+        {
+            return Box::pin(async { Err(ShopFailure::SessionRejected) });
+        }
         self.open(session, user_id)
     }
     fn balance<'a>(&'a self, _: &'a ShopSession) -> ShopFuture<'a, Result<i64, ShopFailure>> {
@@ -140,6 +155,7 @@ impl ShopGateway for Fake {
         _: &'a ShopSession,
         product: CashShopProductId,
     ) -> ShopFuture<'a, Result<(), ShopFailure>> {
+        self.buys.lock().unwrap().push(product.0);
         Box::pin(async move {
             let mut cash = self.cash.lock().unwrap();
             if product.0 == LOST {
@@ -173,6 +189,7 @@ impl ShopGateway for Fake {
         &'a self,
         _: &'a ShopSession,
         lines: &'a [CartLine],
+        _confirmed: i64,
     ) -> ShopFuture<'a, Result<(), ShopFailure>> {
         let asked = lines.iter().map(|l| (l.product.0, l.quantity)).collect();
         self.carts.lock().unwrap().push(asked);
@@ -592,7 +609,27 @@ async fn every_shop_answer_carries_the_protective_headers() {
             "{uri}"
         );
         assert_eq!(h.get(header::X_FRAME_OPTIONS).unwrap(), "DENY", "{uri}");
+        // P9-611: the shop's content policy on every answer.
+        assert_eq!(
+            h.get(header::CONTENT_SECURITY_POLICY).unwrap(),
+            ro_login::webshop::SHOP_CONTENT_POLICY,
+            "{uri}"
+        );
     }
+    // Nothing from another host, no frame, no base; and no nonce or hash, which would switch off the
+    // `'unsafe-inline'` the page's `onclick` attributes need.
+    let policy = ro_login::webshop::SHOP_CONTENT_POLICY;
+    for part in [
+        "default-src 'none'",
+        "connect-src 'self'",
+        "frame-ancestors 'none'",
+        "base-uri 'none'",
+        "object-src 'none'",
+        "form-action 'self'",
+    ] {
+        assert!(policy.contains(part), "vacuum guard: {part}");
+    }
+    assert!(!policy.contains("'nonce-") && !policy.contains("'sha") && !policy.contains('*'));
 }
 
 #[tokio::test]
@@ -989,6 +1026,8 @@ async fn every_shop_request_names_its_address_and_a_gms_session_ends_elsewhere()
 
     let (status, _) = call(&elsewhere, Method::POST, "/ajax/orders", Some(&token), "{}").await;
     assert_eq!(status, StatusCode::FORBIDDEN, "the stolen token");
+    // The refusal elsewhere kept the token (K407 (3)); its next use from home finds the session ended and
+    // forgets it.
     let (status, _) = call(&home, Method::POST, "/ajax/orders", Some(&token), "{}").await;
     assert_eq!(
         status,
@@ -999,10 +1038,61 @@ async fn every_shop_request_names_its_address_and_a_gms_session_ends_elsewhere()
         call(&home, Method::GET, &open, None, "").await.0,
         StatusCode::FORBIDDEN
     );
+    let (status, _) = call(&home, Method::POST, "/ajax/orders", Some(&token), "{}").await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(
         *fake.froms.lock().unwrap(),
-        [home_ip, home_ip, home_ip, home_ip, elsewhere_ip, home_ip],
+        [
+            home_ip,
+            home_ip,
+            home_ip,
+            home_ip,
+            elsewhere_ip,
+            home_ip,
+            home_ip
+        ],
         "the forgotten token asks nobody"
+    );
+}
+
+/// K407 (3): a player's shop session and its page token answer only at the address of the login. A page
+/// token used from elsewhere is refused there, and nothing ends: the page at home goes on with its token.
+#[tokio::test]
+async fn a_players_page_token_from_elsewhere_is_refused_and_the_page_at_home_goes_on() {
+    let (state, fake) = shop(700);
+    let router = ro_login::webshop::router(state);
+    let at = |ip: IpAddr| {
+        let peer = SocketAddr::new(ip, 40_000);
+        router.clone().layer(Extension(ConnectInfo(peer)))
+    };
+    let home_ip = IpAddr::from([198, 51, 100, 7]);
+    let elsewhere_ip = IpAddr::from([203, 0, 113, 9]);
+    let (home, elsewhere) = (at(home_ip), at(elsewhere_ip));
+    *fake.player_home.lock().unwrap() = Some(home_ip);
+    let open = format!("/?session_key={KEY}&user_id={USER}");
+
+    let (status, html) = call(&home, Method::GET, &open, None, "").await;
+    assert_eq!(
+        status,
+        StatusCode::OK,
+        "vacuum guard: the page opens at home"
+    );
+    let token = page_token(&html);
+    let (status, _) = call(&elsewhere, Method::POST, "/ajax/orders", Some(&token), "{}").await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "the token elsewhere");
+    let (status, _) = call(&elsewhere, Method::GET, &open, None, "").await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "the session key elsewhere");
+    let (status, _) = call(&home, Method::POST, "/ajax/orders", Some(&token), "{}").await;
+    assert_eq!(status, StatusCode::OK, "the page at home goes on");
+    let pets = format!("/pets?token={token}");
+    assert_eq!(
+        call(&home, Method::GET, &pets, None, "").await.0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        *fake.froms.lock().unwrap(),
+        [home_ip, elsewhere_ip, elsewhere_ip, home_ip, home_ip],
+        "every request named its address"
     );
 }
 
@@ -1079,4 +1169,123 @@ async fn the_home_page_is_paged_and_searched_and_its_column_lists_its_own_produc
         .map(|name| name.split('<').next().unwrap().to_owned())
         .collect();
     assert_eq!(column, ["Thing 2", "Thing 1"]);
+}
+
+/// P9-527 (G-P8-41): a shop that follows the server's content shows a product as the last reload left it: a GM's
+/// edit of its name and price reaches the next page without a restart. The page before the reload shows the old
+/// row, which is the vacuum guard.
+#[tokio::test]
+async fn a_reloaded_product_reaches_the_shop_at_its_next_request() {
+    use ro_content::ContentHandle;
+    let content_of = |product: CashShopProduct| {
+        ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
+            .cash_shop_product(product)
+            .build()
+            .unwrap()
+    };
+    let current = ContentHandle::new(content_of(product()));
+    let fake = Arc::new(Fake {
+        cash: Mutex::new(700),
+        ..Fake::default()
+    });
+    let state = ShopState::new(
+        "shop.riseonlineworld.com".to_owned(),
+        Arc::clone(&fake) as Arc<dyn ShopGateway>,
+        current.snapshot(),
+        ShopAssets::none(),
+        Box::new(StdRng::seed_from_u64(5)),
+        Arc::clone(&fake.clock) as Arc<dyn Clock>,
+    )
+    .following(current.clone());
+    let app = ro_login::webshop::router(Arc::new(state));
+    let page = format!("/?session_key={KEY}&user_id={USER}");
+    let (status, before) = call(&app, Method::GET, &page, None, "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(before.contains("Kitty &lt;Siamese&gt;"), "vacuum guard");
+    let edited = CashShopProduct {
+        name: "Kitty Persian".to_owned(),
+        price: 600,
+        ..product()
+    };
+    current.replace(content_of(edited)).unwrap();
+    let (status, after) = call(&app, Method::GET, &page, None, "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(after.contains("Kitty Persian"), "the edited name");
+    assert!(!after.contains("Kitty &lt;Siamese&gt;"), "not the old one");
+}
+
+/// P9-614: a purchase or a gift that names the request key of one before is not asked for again: the
+/// first one's success is told again, a purchase not confirmed stays not confirmed, and a refused one may
+/// ask again. A new key buys again; a request without a key is served as before; a key no page of ours
+/// draws is refused before World is asked.
+#[tokio::test]
+async fn a_purchase_with_the_key_of_one_before_is_not_paid_twice() {
+    let (state, fake) = shop(1_200);
+    let app = ro_login::webshop::router(state);
+    let page = format!("/?session_key={KEY}&user_id={USER}");
+    let (_, html) = call(&app, Method::GET, &page, None, "").await;
+    let token = page_token(&html);
+    let ask = async |uri: &str, body: String| {
+        let (status, text) = call(&app, Method::POST, uri, Some(&token), &body).await;
+        (status, serde_json::from_str::<Value>(&text).unwrap())
+    };
+    let first = "0123456789abcdef0123456789abcdef";
+    let buy = |id: i32, key: &str| format!(r#"{{"id":{id},"request":"{key}"}}"#);
+    // Bought once; the same key again is the same success, at the balance after the one payment.
+    for round in 0..2 {
+        let (status, answer) = ask("/ajax/buy", buy(54, first)).await;
+        assert_eq!(status, StatusCode::OK, "{round}");
+        assert_eq!(answer["type"], "success", "{round}");
+        assert_eq!(
+            answer["message"],
+            "Bought. Your order waits in your orders box."
+        );
+        assert_eq!(answer["balance"], 700, "{round}");
+    }
+    assert_eq!(*fake.buys.lock().unwrap(), [54], "asked for once");
+    // A new key is a new purchase.
+    let (_, answer) = ask("/ajax/buy", buy(54, "fedcba9876543210fedcba9876543210")).await;
+    assert_eq!(answer["balance"], 200);
+    assert_eq!(*fake.buys.lock().unwrap(), [54, 54]);
+    // A purchase not confirmed stays so for its key: nothing is asked for again.
+    let lost = "aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbb";
+    for round in 0..2 {
+        let (status, answer) = ask("/ajax/buy", buy(LOST, lost)).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{round}");
+        assert_eq!(
+            answer["message"],
+            "Your purchase was not confirmed. Look in your orders box before you buy again.",
+            "{round}"
+        );
+    }
+    assert_eq!(*fake.buys.lock().unwrap(), [54, 54, LOST]);
+    // A refused purchase paid nothing: its key may ask again.
+    let short = "cccccccccccccccc";
+    for _ in 0..2 {
+        let (_, answer) = ask("/ajax/buy", buy(54, short)).await;
+        assert_eq!(answer["message"], "You do not have enough Rise Cash.");
+    }
+    assert_eq!(*fake.buys.lock().unwrap(), [54, 54, LOST, 54, 54]);
+    // Without a key, as before.
+    let (_, answer) = ask("/ajax/buy", r#"{"id":54}"#.to_owned()).await;
+    assert_eq!(answer["message"], "You do not have enough Rise Cash.");
+    // A key no page of ours draws: too short, too long, not hex-like.
+    let long = "a".repeat(65);
+    for key in ["abc", long.as_str(), "0123456789abcdef 0123456789abcdef"] {
+        let (_, answer) = ask("/ajax/buy", buy(54, key)).await;
+        assert_eq!(answer["message"], "The purchase was refused.", "{key}");
+    }
+    assert_eq!(fake.buys.lock().unwrap().len(), 6, "none of them asked");
+    // A gift: sent once for its key.
+    *fake.cash.lock().unwrap() = 700;
+    let gift = r#"{"id":54,"name":"Friend_hero","message":"","request":"dddddddddddddddddddddddddddddddd"}"#;
+    for round in 0..2 {
+        let (_, answer) = ask("/ajax/gift", gift.to_owned()).await;
+        assert_eq!(answer["type"], "success", "{round}");
+        assert_eq!(
+            answer["message"],
+            "Your gift was sent. It waits in the recipient's orders box."
+        );
+    }
+    assert_eq!(fake.gifts.lock().unwrap().len(), 1, "sent once");
 }

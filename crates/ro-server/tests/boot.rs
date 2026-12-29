@@ -60,8 +60,12 @@ async fn insert_build(db: &TestDb, build: &str) {
         .unwrap();
 }
 
+/// `/health` of the admin API, with the production test token (a development test server needs none).
 async fn health_status(r: &Running) -> u16 {
-    reqwest::get(format!("http://{}/health", r.admin_addr()))
+    reqwest::Client::new()
+        .get(format!("http://{}/health", r.admin_addr()))
+        .bearer_auth(common::ADMIN_TOKEN)
+        .send()
         .await
         .unwrap()
         .status()
@@ -206,6 +210,33 @@ async fn prod_boot_with_matching_build_serves_health() {
     let s = setup(&db, Mode::Production, CLIENT_BUILD);
     let r = s.boot_given().await.unwrap();
     assert_eq!(health_status(&r).await, 200);
+    r.shutdown(StopCause::Requested).await;
+}
+
+/// K397 (4), P9-607: production does not start without the admin token, and its admin API asks a loopback
+/// caller for it.
+#[tokio::test]
+async fn prod_boot_needs_the_admin_token_and_asks_it_from_loopback() {
+    let db = TestDb::pooled().await;
+    insert_build(&db, CLIENT_BUILD).await;
+    common::seed_network(&db, Mode::Production).await;
+    let s = setup(&db, Mode::Production, CLIENT_BUILD);
+    let tokenless = common::boot_retrying(&db, || {
+        let mut cfg = s.cfg();
+        cfg.admin.token = None;
+        cfg
+    })
+    .await;
+    let error = tokenless.err().map(|e| e.to_string()).unwrap_or_default();
+    assert!(error.contains("RO_ADMIN_TOKEN"), "{error}");
+    let r = s.boot_given().await.unwrap();
+    let bare = reqwest::get(format!("http://{}/health", r.admin_addr()))
+        .await
+        .unwrap()
+        .status()
+        .as_u16();
+    assert_eq!(bare, 401, "no token from loopback");
+    assert_eq!(health_status(&r).await, 200, "vacuum guard: with the token");
     r.shutdown(StopCause::Requested).await;
 }
 

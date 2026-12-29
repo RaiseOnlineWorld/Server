@@ -19,6 +19,9 @@ const NARUNGARD_LEVEL: &str = "/Game/Maps/Narungard/L_Narungard";
 const ARDEN_VALLEY_LEVEL: &str = "/Game/Maps/ArdenValley/L_ArdenValley";
 const EXILE_ISLAND_LEVEL: &str = "/Game/Maps/JailIsland/L_JailIsland";
 const SEVENFOLD_LEVEL: &str = "/Game/Maps/SevenFold/L_SevenFold";
+const CASTLE_WAR_LEVEL: &str = "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar";
+const DEATH_VALLEY_LEVEL: &str = "/Game/Maps/DeathValley/L_IsleOfConquest_Revize";
+const TITANS_ARENA_LEVEL: &str = "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5";
 
 /// The four zones of the packages: zone, its level, the `LevelNumber` of its landing (content 0300), whether its
 /// entry is closed (content 0310; served all the same, K271 (2)).
@@ -43,7 +46,13 @@ async fn every_package_zone_has_its_level_as_default() {
     for (zone, level, landing, _) in PACKAGES {
         let row = c.zones.default_level(zone).expect("a default level");
         assert_eq!(row.level_path, level, "{zone:?}");
-        assert_eq!(c.zones.levels(zone).count(), 1, "{zone:?}: its only level");
+        // K399 (1): an event level a room loads (the castle war's of zone 5000) stands beside it.
+        let others = c
+            .zones
+            .levels(zone)
+            .filter(|level| level.level_selection != ro_content::LevelSelection::Event)
+            .count();
+        assert_eq!(others, 1, "{zone:?}: its only level");
         assert_eq!(row.landing_number(), landing, "{zone:?}");
         // the column is set only where the points carry another zone's number
         assert_eq!(
@@ -170,6 +179,31 @@ async fn every_package_level_boots_with_ground_and_its_spawns() {
     assert_eq!(of(ARDEN_VALLEY_LEVEL, SpawnerClass::Monument), 1);
     assert_eq!(of(SEVENFOLD_LEVEL, SpawnerClass::Tower), 37);
     assert_eq!(of(NARUNGARD_LEVEL, SpawnerClass::Boss), 1);
+    // K390 (3), export v9: the castle war's crystal and four doors, and the Sevenfold monument of Death Valley.
+    assert_eq!(of(CASTLE_WAR_LEVEL, SpawnerClass::CastleWarCrystal), 1);
+    assert_eq!(of(CASTLE_WAR_LEVEL, SpawnerClass::CastleWarDoor), 4);
+    assert_eq!(of(DEATH_VALLEY_LEVEL, SpawnerClass::SevenfoldMonument), 1);
+    let npc_of = |level: &str, class| {
+        c.spawns
+            .for_level(level)
+            .iter()
+            .filter(|p| p.class == class)
+            .flat_map(|p| p.entries.iter().map(|e| e.npc.0))
+            .collect::<Vec<i32>>()
+    };
+    assert_eq!(
+        npc_of(CASTLE_WAR_LEVEL, SpawnerClass::CastleWarCrystal),
+        [200_002]
+    );
+    assert_eq!(
+        npc_of(DEATH_VALLEY_LEVEL, SpawnerClass::SevenfoldMonument),
+        [65_002]
+    );
+    // Export v10: the five Five Clan crystals of Titan's Arena, NPC 4317 (content 0915).
+    assert_eq!(
+        npc_of(TITANS_ARENA_LEVEL, SpawnerClass::FiveClanCrystal),
+        [4317; 5]
+    );
     assert!(
         c.npc_stats.get(NpcId(62005)).is_none(),
         "the level's Santa Claus has no row"
@@ -341,12 +375,20 @@ async fn the_sevenfold_monsters_follow_the_fill_rule() {
         assert!(s.is_combat_ready(), "{id}");
         assert!(c.ai.get(NpcId(id)).is_some(), "{id}: AI row");
         assert_eq!(s.level.unwrap().value, LEVEL, "{id}");
-        assert_eq!(s.maximum_health.unwrap().value, hp, "{id}");
-        assert_eq!(s.maximum_mana.unwrap().value, mp, "{id}");
-        // The attack and defence of a guessed monster take the family estimate of K355 (K357 (1), content 9009)
-        // where one is written; the HP above level 72 waits for a recording (K357 (2)) and keeps r2.
+        // The HP, attack and defence of a guessed monster take the calibration of K400 (content 9010 on; before it
+        // the family estimate of K355) where one is written; the rule r2 and K244 (3) otherwise.
         let written = |column: &str| official.get(&(id, column.to_owned())).copied();
-        assert_eq!(written("maximum_health"), None, "{id}: HP held");
+        // K400 (content 9011 on): MP, gold and experience too; the rules r3, r10 and r9 otherwise
+        assert_eq!(
+            s.maximum_mana.unwrap().value,
+            written("maximum_mana").unwrap_or(mp),
+            "{id}"
+        );
+        assert_eq!(
+            s.maximum_health.unwrap().value,
+            written("maximum_health").unwrap_or(hp),
+            "{id}"
+        );
         let damage = written("damage").unwrap_or_else(|| whole(0.227 * l.powf(2.10)));
         let defense = written("defense").unwrap_or_else(|| whole(7.99 * l.powf(0.98)));
         assert_eq!(s.damage.unwrap().value, damage, "{id}");
@@ -355,10 +397,14 @@ async fn the_sevenfold_monsters_follow_the_fill_rule() {
         for v in [r.fire, r.cold, r.lightning, r.magic, r.disease, r.poison] {
             assert_eq!(v.unwrap().value, LEVEL * 233 / 60, "{id}");
         }
-        assert_eq!(s.money_amount(), Some(whole(27.55 * l)), "{id}");
+        assert_eq!(
+            s.money_amount(),
+            Some(written("money").unwrap_or_else(|| whole(27.55 * l))),
+            "{id}"
+        );
         assert_eq!(
             f64::from(s.experience.unwrap().value),
-            (f64::from(hp) * 0.349).trunc(),
+            written("experience").map_or_else(|| (f64::from(hp) * 0.349).trunc(), f64::from),
             "{id}"
         );
         for limit in [s.maximum_gold_drop_level, s.maximum_experience_drop_level] {

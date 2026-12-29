@@ -23,6 +23,7 @@ use crate::npc::NpcTable;
 use crate::{ContentError, Nation};
 
 mod chain;
+mod opposite;
 mod problem;
 mod registration;
 mod report;
@@ -32,6 +33,7 @@ mod skill;
 mod tasks;
 mod wheel;
 
+pub use opposite::opposite_quested_skill;
 pub use problem::{BrokenQuest, BrokenQuests, KNOWN_ERRORS_GAP, QuestProblem};
 pub use registration::{QuestRegistration, QuestSwitch, RegistrationType, ZoneBase};
 pub use report::{QuestFinding, QuestNotice, QuestReport, QuestZone, QuestZoneReport};
@@ -433,10 +435,16 @@ impl QuestCatalog {
         self.skill_quest(*self.skill_paths.get(&path)?)
     }
 
-    /// The skill of the other nation that stands for the skill `magic` ([`SkillQuest`]); `None` when there is
-    /// not exactly one.
+    /// The skill of the other nation that stands for the skill `magic` ([`SkillQuest`]). The client's own table
+    /// decides ([`opposite_quested_skill`], P9-008): a skill it names has that counterpart, when it is a skill quest
+    /// here. Only a skill the table does not name falls back on the pairing by asset name, class and level; no skill
+    /// quest of the build is such a one (`every_skill_quest_has_its_counterpart_in_the_other_nation`). `None` when
+    /// there is not exactly one.
     pub fn skill_of_other_nation(&self, magic: MagicId) -> Option<MagicId> {
         let skill = self.skill_quest(magic)?;
+        if let Some(other) = opposite_quested_skill(magic) {
+            return self.skill_quest(other).map(|other| other.magic);
+        }
         let mut found = self
             .skill_quests
             .values()

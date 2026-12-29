@@ -238,6 +238,31 @@ async fn a_gm_opens_a_bag_and_another_index_does_nothing() {
     assert_eq!(forward.call.pieces_given(), 1, "it counts for the hour");
 }
 
+/// P9-590: a full audit queue loses no GM action. The rows the queue cannot take wait in the instance, in
+/// their order, and go out on the next ticks once the writer has taken the earlier ones; the tick never waits.
+#[tokio::test]
+async fn a_full_audit_queue_loses_no_gm_action() {
+    let mut g = gm(Authority::AuthorityGameMaster).await;
+    let (tx, mut rows) = mpsc::channel(1);
+    g.h.instance.set_gm_audit(tx);
+    let indexes = [-1, 2, -3];
+    for index in indexes {
+        g.pawn_calls(&[bag_expansion(index)]);
+    }
+    let mut details = Vec::new();
+    for _ in 0..indexes.len() {
+        let row = rows.try_recv().expect("one row a tick, none dropped");
+        details.push(row.detail);
+        g.h.tick();
+    }
+    assert!(rows.try_recv().is_err(), "no row twice");
+    let wanted: Vec<String> = indexes
+        .iter()
+        .map(|index| format!("RobBagExpansionSlots {index}: out_of_range"))
+        .collect();
+    assert_eq!(details, wanted, "vacuum guard: three rows in their order");
+}
+
 /// A typed command is read in the GM's instance and carried out through World, on the GM itself.
 // covers: rpc:SocialSystemComponent_C.Server_ExecuteServerCommand
 #[tokio::test]

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account\n         SET login_paused_until = TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond'\n         WHERE account_id = ANY($1::int8[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fd69d2152f27b80316ead6149281a71030bb604b002bc61f5bc474664b3ce3ab"
+}

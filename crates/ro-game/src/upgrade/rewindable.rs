@@ -129,5 +129,6 @@ pub fn plan(
         take: slots.into_iter().map(|at| Give { at, count: 1 }).collect(),
         shards: Vec::new(),
         gold,
+        points: None,
     }))
 }

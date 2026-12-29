@@ -377,6 +377,23 @@ async fn the_capes_bonus_source_is_kept_without_a_mirror() {
     let channel = w.h.pawn_channel();
     assert_eq!(display(&w).cape_bonus, None, "vacuum guard: not named yet");
     let mark = w.h.client.delivered.len();
+    // P9-601: the king's bonus of a player that is not the king, and the skin's without a clan cape skin, are
+    // refused; nothing is kept.
+    for kind in [
+        SkinUsedBonusType::UseKingBonus,
+        SkinUsedBonusType::UseSkinBonus,
+    ] {
+        pawn_rpc(
+            &mut w.h,
+            &pawn::ChangeCapeSkinBonusTypeParams {
+                new_used_type: Some(kind),
+            },
+        );
+        w.h.ack();
+        assert_eq!(display(&w).cape_bonus, None, "{kind:?}");
+    }
+    let viewer = w.h.viewer;
+    w.h.instance.player_mut(viewer).unwrap().king_title = Some(ro_content::KingTitleId::KING);
     pawn_rpc(
         &mut w.h,
         &pawn::ChangeCapeSkinBonusTypeParams {

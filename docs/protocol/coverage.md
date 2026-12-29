@@ -8,17 +8,17 @@ Counts of the catalog by status. *Records* uses the status of the base record; *
 
 | Kind | Records | Verified | Observed | Guessed | With build layer | Layer verified | Layer observed | Layer guessed | Effective verified | Effective observed | Effective guessed | Codec | No codec |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| constant | 101 | 39 | 31 | 31 | 58 | 0 | 0 | 58 | 38 | 0 | 63 | 0 | 0 |
-| enum | 2698 | 2688 | 0 | 10 | 0 | 0 | 0 | 0 | 2688 | 0 | 10 | 0 | 0 |
-| fact | 494 | 266 | 121 | 107 | 36 | 0 | 0 | 36 | 266 | 121 | 107 | 0 | 0 |
+| constant | 106 | 39 | 31 | 36 | 63 | 0 | 0 | 63 | 38 | 0 | 68 | 0 | 0 |
+| enum | 2699 | 2689 | 0 | 10 | 0 | 0 | 0 | 0 | 2689 | 0 | 10 | 0 | 0 |
+| fact | 516 | 269 | 131 | 116 | 36 | 0 | 0 | 36 | 269 | 131 | 116 | 0 | 0 |
 | http\_object | 22 | 18 | 0 | 4 | 0 | 0 | 0 | 0 | 18 | 0 | 4 | 0 | 0 |
 | nmt | 21 | 7 | 0 | 14 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 20 | 1 |
 | packet | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 | 0 |
-| rpc | 870 | 870 | 0 | 0 | 860 | 859 | 0 | 1 | 869 | 0 | 1 | 848 | 22 |
-| struct | 94 | 94 | 0 | 0 | 0 | 0 | 0 | 0 | 94 | 0 | 0 | 94 | 0 |
+| rpc | 870 | 870 | 0 | 0 | 860 | 859 | 0 | 1 | 869 | 0 | 1 | 862 | 8 |
+| struct | 99 | 99 | 0 | 0 | 0 | 0 | 0 | 0 | 99 | 0 | 0 | 99 | 0 |
 | tcp\_message | 151 | 65 | 3 | 83 | 0 | 0 | 0 | 0 | 65 | 3 | 83 | 151 | 0 |
 | tcp\_opcode | 45 | 33 | 1 | 11 | 0 | 0 | 0 | 0 | 33 | 1 | 11 | 0 | 0 |
-| udp\_class | 22 | 22 | 0 | 0 | 22 | 0 | 0 | 22 | 0 | 0 | 22 | 22 | 0 |
+| udp\_class | 24 | 22 | 2 | 0 | 24 | 0 | 0 | 24 | 0 | 0 | 24 | 24 | 0 |
 
 ## Fields
 
@@ -26,14 +26,14 @@ Counts of the catalog by status. *Records* uses the status of the base record; *
 | --- | --- | --- | --- | --- |
 | nmt | 32 | 14 | 0 | 18 |
 | packet | 40 | 38 | 0 | 2 |
-| rpc | 1743 | 1388 | 67 | 288 |
-| struct | 985 | 885 | 13 | 87 |
-| tcp\_message | 1299 | 948 | 15 | 336 |
-| udp\_class | 545 | 0 | 0 | 545 |
+| rpc | 1743 | 1351 | 68 | 324 |
+| struct | 1009 | 879 | 13 | 117 |
+| tcp\_message | 1300 | 954 | 16 | 330 |
+| udp\_class | 631 | 0 | 0 | 631 |
 
 ## Phase 1 gate
 
-Records needed for phase 1: 120. Complete: 82. Lifted by a user decision: 6. With guessed values (each needs a row in `docs/phase-1/guessed-values.md`, R-PROTO-10): 30. Observed only: 2. Open: 0.
+Records needed for phase 1: 120. Complete: 83. Lifted by a user decision: 6. With guessed values (each needs a row in `docs/phase-1/guessed-values.md`, R-PROTO-10): 29. Observed only: 3. Open: 0.
 
 ### Lifted by a user decision
 
@@ -46,9 +46,6 @@ Records needed for phase 1: 120. Complete: 82. Lifted by a user decision: 6. Wit
 
 ### Guessed
 
-- tcp_message `0x02/- c2s` field smooth\_sync\_state.angular\_velocity\_x: field smooth\_sync\_state.angular\_velocity\_x is guessed (source: tcp-field-matrix.json: POSITION\_SMOOTHSYNC\_STATE (data/tcp-field-layouts/op02-position.json), handler 0x145653DD0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 33, proxy-22000 126, proxy-26000 154). Description (captured values removed): The local pawn's SmoothSync network state, sent whenever FUN\_14575B440 finds a changed part (position/rotation/velocity/angular velocity beyond threshold, movement mode change, rest transitions) at the SmoothSync send rate.)
-- tcp_message `0x02/- c2s` field smooth\_sync\_state.angular\_velocity\_y: field smooth\_sync\_state.angular\_velocity\_y is guessed (source: tcp-field-matrix.json: POSITION\_SMOOTHSYNC\_STATE (data/tcp-field-layouts/op02-position.json), handler 0x145653DD0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 33, proxy-22000 126, proxy-26000 154). Description (captured values removed): The local pawn's SmoothSync network state, sent whenever FUN\_14575B440 finds a changed part (position/rotation/velocity/angular velocity beyond threshold, movement mode change, rest transitions) at the SmoothSync send rate.)
-- tcp_message `0x02/- c2s` field smooth\_sync\_state.angular\_velocity\_z: field smooth\_sync\_state.angular\_velocity\_z is guessed (source: tcp-field-matrix.json: POSITION\_SMOOTHSYNC\_STATE (data/tcp-field-layouts/op02-position.json), handler 0x145653DD0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 33, proxy-22000 126, proxy-26000 154). Description (captured values removed): The local pawn's SmoothSync network state, sent whenever FUN\_14575B440 finds a changed part (position/rotation/velocity/angular velocity beyond threshold, movement mode change, rest transitions) at the SmoothSync send rate.)
 - tcp_message `0x03/0x01 s2c when op_kind != 1` field is\_clan\_premium: field is\_clan\_premium is guessed (source: tcp-field-matrix.json: ACTOR\_SPAWN\_SELF\_COMPACT (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x1457ad8c0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1).)
 - tcp_message `0x03/0x05 s2c` field entries.post\_state\_value: field entries.post\_state\_value is guessed (source: tcp-field-matrix.json: ACTOR\_SPAWN\_FULL\_LIST (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x1456410F0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 11, proxy-22000 7, proxy-26000 39).)
 - tcp_message `0x03/0x05 s2c` field entries.post\_state\_byte: field entries.post\_state\_byte is guessed (source: tcp-field-matrix.json: ACTOR\_SPAWN\_FULL\_LIST (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x1456410F0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 11, proxy-22000 7, proxy-26000 39).)
@@ -103,6 +100,7 @@ Records needed for phase 1: 120. Complete: 82. Lifted by a user decision: 6. Wit
 
 - tcp_message `0x01/- s2c` field trailing\_null: field trailing\_null is observed (source: tcp-field-matrix.json: LOGIN\_RESULT (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14563D400. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1).)
 - tcp_message `0x35/0x01 s2c` field trailing\_zeros: field trailing\_zeros is observed (source: tcp-field-matrix.json: ZONE\_INFO (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x1456422A0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1).)
+- tcp_message `0x35/0x01 s2c` field trailing\_one: field trailing\_one is observed (source: tcp-field-matrix.json: ZONE\_INFO (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x1456422A0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1).)
 
 ## Required for phase 1
 
@@ -136,10 +134,7 @@ Records needed for phase 1: 120. Complete: 82. Lifted by a user decision: 6. Wit
 - tcp_message `0x01/- s2c`:
   - field trailing\_null is observed (source: tcp-field-matrix.json: LOGIN\_RESULT (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14563D400. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1).)
 - tcp_message `0x01/- c2s`: complete
-- tcp_message `0x02/- c2s`:
-  - field smooth\_sync\_state.angular\_velocity\_x is guessed (source: tcp-field-matrix.json: POSITION\_SMOOTHSYNC\_STATE (data/tcp-field-layouts/op02-position.json), handler 0x145653DD0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 33, proxy-22000 126, proxy-26000 154). Description (captured values removed): The local pawn's SmoothSync network state, sent whenever FUN\_14575B440 finds a changed part (position/rotation/velocity/angular velocity beyond threshold, movement mode change, rest transitions) at the SmoothSync send rate.)
-  - field smooth\_sync\_state.angular\_velocity\_y is guessed (source: tcp-field-matrix.json: POSITION\_SMOOTHSYNC\_STATE (data/tcp-field-layouts/op02-position.json), handler 0x145653DD0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 33, proxy-22000 126, proxy-26000 154). Description (captured values removed): The local pawn's SmoothSync network state, sent whenever FUN\_14575B440 finds a changed part (position/rotation/velocity/angular velocity beyond threshold, movement mode change, rest transitions) at the SmoothSync send rate.)
-  - field smooth\_sync\_state.angular\_velocity\_z is guessed (source: tcp-field-matrix.json: POSITION\_SMOOTHSYNC\_STATE (data/tcp-field-layouts/op02-position.json), handler 0x145653DD0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 33, proxy-22000 126, proxy-26000 154). Description (captured values removed): The local pawn's SmoothSync network state, sent whenever FUN\_14575B440 finds a changed part (position/rotation/velocity/angular velocity beyond threshold, movement mode change, rest transitions) at the SmoothSync send rate.)
+- tcp_message `0x02/- c2s`: complete
 - tcp_message `0x03/0x01 s2c when op_kind != 1`:
   - field is\_clan\_premium is guessed (source: tcp-field-matrix.json: ACTOR\_SPAWN\_SELF\_COMPACT (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x1457ad8c0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1).)
 - tcp_message `0x03/0x01 s2c when op_kind == 1`: complete
@@ -160,6 +155,7 @@ Records needed for phase 1: 120. Complete: 82. Lifted by a user decision: 6. Wit
 - tcp_message `0x31/0x01 s2c`: complete
 - tcp_message `0x35/0x01 s2c`:
   - field trailing\_zeros is observed (source: tcp-field-matrix.json: ZONE\_INFO (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x1456422A0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1).)
+  - field trailing\_one is observed (source: tcp-field-matrix.json: ZONE\_INFO (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x1456422A0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1).)
 - tcp_message `0x78/- s2c`: complete
 - tcp_message `0x79/- c2s`: complete
 - tcp_message `0x80/- s2c`: complete

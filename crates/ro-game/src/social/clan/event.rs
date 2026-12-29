@@ -30,6 +30,11 @@ pub enum ClanEvent {
     },
     /// The notice of the day changed.
     Notice(String),
+    /// The player's new notice was refused with the client's code (`Client_UpdateClanNoticeError.errCode`).
+    NoticeRefused(u8),
+    /// The player's rename with the rename item was refused with the client's code
+    /// (`Client_ClanNameChangeResult.iResultCode`, 1 to 4).
+    RenameRefused(i32),
     /// A line of the chat window (our own text, `guessed`).
     Word(&'static str),
     /// The server closed the Clan Bank the player had open.

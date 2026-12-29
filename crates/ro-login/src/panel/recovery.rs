@@ -318,6 +318,137 @@ pub(super) fn reset_mail(lang: Lang, to: String, login_name: &str, link: &str) -
     }
 }
 
+/// The warning that a reset of the item protection password began (K395), in the language of the page it was asked
+/// on (our own text, `guessed`). Plain text without a link: it sends the owner to the panel, where the reset is
+/// stopped with one click.
+pub(super) fn seal_reset_warning(lang: Lang, to: String, login_name: &str) -> Mail {
+    let text = match lang {
+        Lang::En => format!(
+            "Hello,\n\na reset of the item protection password of the game account {login_name} was asked for on the \
+             account panel. The new password can be set after 72 hours.\n\nIf it was you, nothing more is to be \
+             done. If it was not you, log in to the account panel and stop the reset there, then change your \
+             account password."
+        ),
+        Lang::Tr => format!(
+            "Merhaba,\n\n{login_name} oyun hesabının eşya koruma şifresinin sıfırlanması hesap panelinde istendi. Yeni \
+             şifre 72 saat sonra belirlenebilir.\n\nBunu sen istediysen başka bir şey yapman gerekmiyor. Sen \
+             istemediysen hesap paneline gir ve sıfırlamayı orada durdur, sonra hesap şifreni değiştir."
+        ),
+    };
+    Mail {
+        to,
+        subject: lang
+            .of(
+                "A reset of your item protection password began",
+                "Eşya koruma şifrenin sıfırlanması başladı",
+            )
+            .to_owned(),
+        text,
+    }
+}
+
+/// K395: the owner of `account` is warned by mail that a reset of its item protection password began, when the
+/// account has an e-mail address; the mail goes out in a task of its own. The notices in the game and on the panel
+/// stay as they are.
+pub(super) fn warn_of_seal_reset(state: &Arc<PanelState>, lang: Lang, account: &AccountRow) {
+    let Some(to) = account.email.clone() else {
+        return;
+    };
+    let mail = seal_reset_warning(lang, to, &account.login_name);
+    let (sender, id) = (Arc::clone(&state.mail), account.id);
+    tracing::info!(account_id = id.0, "panel seal reset warning asked for");
+    tokio::spawn(async move {
+        if sender.send(mail).await.is_err() {
+            tracing::warn!(
+                account_id = id.0,
+                "panel seal reset warning not handed over"
+            );
+        }
+    });
+}
+
+/// How the account password was changed, for its warning mail (K397 (5)).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum PasswordChange {
+    /// On the account panel, with the present password.
+    OnThePanel,
+    /// With a link mailed to the account's address.
+    ByMail,
+}
+
+/// The warning that the account password was changed (K397 (5), like K395), in the language of the page it was
+/// changed on (our own text, `guessed`). Plain text without a link: it names what to do if it was not the owner.
+pub(super) fn password_change_warning(
+    lang: Lang,
+    to: String,
+    login_name: &str,
+    how: PasswordChange,
+) -> Mail {
+    let text = match (lang, how) {
+        (Lang::En, PasswordChange::OnThePanel) => format!(
+            "Hello,\n\nthe account password of the game account {login_name} was changed on the account panel. \
+             Every login of the account has ended, in the game too.\n\nIf it was you, nothing more is to be done. \
+             If it was not you, ask for a new password with \"Forgot your password?\" on the account panel at once."
+        ),
+        (Lang::En, PasswordChange::ByMail) => format!(
+            "Hello,\n\nthe account password of the game account {login_name} was reset with a link sent to this \
+             address. Every login of the account has ended, in the game too.\n\nIf it was you, nothing more is to \
+             be done. If it was not you, ask for a new password with \"Forgot your password?\" on the account panel \
+             at once."
+        ),
+        (Lang::Tr, PasswordChange::OnThePanel) => format!(
+            "Merhaba,\n\n{login_name} oyun hesabının hesap şifresi hesap panelinde değiştirildi. Hesabın oyundaki ve \
+             paneldeki bütün oturumları kapatıldı.\n\nBunu sen yaptıysan başka bir şey yapman gerekmiyor. Sen \
+             yapmadıysan hemen hesap panelinde \"Şifreni mi unuttun?\" ile yeni bir şifre iste."
+        ),
+        (Lang::Tr, PasswordChange::ByMail) => format!(
+            "Merhaba,\n\n{login_name} oyun hesabının hesap şifresi bu adrese gönderilen bir bağlantıyla \
+             sıfırlandı. Hesabın oyundaki ve paneldeki bütün oturumları kapatıldı.\n\nBunu sen yaptıysan başka bir \
+             şey yapman gerekmiyor. Sen yapmadıysan hemen hesap panelinde \"Şifreni mi unuttun?\" ile yeni bir \
+             şifre iste."
+        ),
+    };
+    Mail {
+        to,
+        subject: lang
+            .of(
+                "Your account password was changed",
+                "Hesap şifren değiştirildi",
+            )
+            .to_owned(),
+        text,
+    }
+}
+
+/// K397 (5): the owner of `account` is warned by mail that its account password was changed, when the account
+/// has an e-mail address; the mail goes out in a task of its own.
+pub(super) fn warn_of_password_change(
+    state: &Arc<PanelState>,
+    lang: Lang,
+    account: AccountId,
+    email: Option<String>,
+    login_name: &str,
+    how: PasswordChange,
+) {
+    let Some(to) = email else {
+        return;
+    };
+    let mail = password_change_warning(lang, to, login_name, how);
+    let sender = Arc::clone(&state.mail);
+    tracing::info!(
+        account_id = account.0,
+        "panel password change warning asked for"
+    );
+    tokio::spawn(async move {
+        if sender.send(mail).await.is_err() {
+            tracing::warn!(
+                account_id = account.0,
+                "panel password change warning not handed over"
+            );
+        }
+    });
+}
+
 // ---------------------------------------------------------------- handlers
 
 /// The fields of a reset request. No `Debug`: personal data.
@@ -533,9 +664,13 @@ pub(super) async fn reset(
         return wrong_link(lang);
     }
     let id = link.account;
+    let (email, login_name) = account
+        .map(|owner| (owner.email, owner.login_name))
+        .unwrap_or_default();
     match replace_password(&state, id, link.password, new).await {
         Ok(()) => {
             tracing::info!(account_id = id.0, "account password reset by e-mail");
+            warn_of_password_change(&state, lang, id, email, &login_name, PasswordChange::ByMail);
             told(
                 lang,
                 StatusCode::OK,

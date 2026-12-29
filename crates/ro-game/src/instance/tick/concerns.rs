@@ -186,6 +186,7 @@ pub(super) fn concerned(effect: &Effect) -> Concerned {
             None => Concerned::Unit(*unit),
         },
         Effect::Leave { character, .. }
+        | Effect::KickNotice { character, .. }
         | Effect::DetachUdp { character, .. }
         | Effect::ItemTxnDone { character, .. } => Concerned::Character(*character),
         Effect::TransferAnswered { input }

@@ -69,6 +69,8 @@ values = [
     { name = "ClanLogEvent::CoinsDeposited", value = 24 },
     { name = "ClanLogEvent::CoinsWithdrawn", value = 25 },
     { name = "ClanLogEvent::SpedUp", value = 26 },
+    { name = "ClanLogEvent::NationChanged", value = 27 },
+    { name = "ClanLogEvent::NameShown", value = 28 },
 ]
 
 [[enum]]

@@ -101,6 +101,7 @@ impl<R: MarketRepo + 'static> Market<R> {
                         serial,
                         slot,
                         duration,
+                        flag: i16::from(u8::from(item.flag)),
                     };
                     push(item.item, price, amount, offer);
                     give.push((item, count));

@@ -64,6 +64,7 @@ async fn a_scripted_skill_is_shown_as_recorded() {
             magic: MagicId(magic),
             animation: Some("/Game/Monster/Test/Attack.Attack".into()),
             area,
+            mark: ro_content::GroundMark::default(),
         },
     };
     let mut effects = vec![
@@ -120,6 +121,61 @@ async fn a_scripted_skill_is_shown_as_recorded() {
         ["0x14", "0x15/0x02", "0x08/0x03", "0x25"],
         "{msgs:?}"
     );
+}
+
+/// P9-457 A3: an area whose row names a mark on the ground shows it after the area's call: a particle system
+/// with `MultiCastAlanEmiter`, a Niagara system with `MultiCastAlanNiagra`, each with the asset and the area's
+/// place. A throw shows no mark, and an area without one none (the test above: no such call).
+// covers: rpc:NPC_C.MultiCastAlanEmiter rpc:NPC_C.MultiCastAlanNiagra
+#[tokio::test]
+async fn a_marked_area_shows_its_mark_on_the_ground() {
+    use ro_protocol::rpcs::npc_c;
+    let (mut h, npc, _jobs) = caster_and_monster(20_000, skills()).await;
+    h.ack();
+    let channel = h.channel_of(h.instance.npc(npc).unwrap().net.net_guid);
+    let from = h.client.delivered.len();
+    let place = Vec3::new(100.0, -200.0, 50.0);
+    let marked = |area, particle: Option<&str>, niagara: Option<&str>| Effect::NpcSkillShown {
+        npc,
+        shown: ro_game::ai::ShownSkill {
+            magic: MagicId(SNOWBALL),
+            animation: None,
+            area,
+            mark: ro_content::GroundMark {
+                particle: particle.map(Into::into),
+                niagara: niagara.map(Into::into),
+            },
+        },
+    };
+    let fx = "/Game/Monster/Test/Mark.Mark";
+    let glow = "/Game/Monster/Test/Glow.Glow";
+    let mut effects = vec![
+        marked(Some(place), Some(fx), None),
+        marked(Some(place), None, Some(glow)),
+        // A throw with a mark on its row: nothing on the ground.
+        marked(None, Some(fx), Some(glow)),
+    ];
+    h.instance.apply(&mut effects);
+    h.update();
+    h.ack();
+    let areas: Vec<npc_c::MultiCastAgreeAlanSkillParams> = npc_calls(&h, from, channel);
+    assert_eq!(areas.len(), 2, "vacuum guard: both areas were shown");
+    let at = |places: &Option<Vec<ro_protocol::ue::Vector>>| {
+        let places = places.as_ref().unwrap();
+        assert_eq!(places.len(), 1);
+        (places[0].x, places[0].y, places[0].z)
+    };
+    let particles: Vec<npc_c::MultiCastAlanEmiterParams> = npc_calls(&h, from, channel);
+    assert_eq!(particles.len(), 1);
+    assert_eq!(at(&particles[0].arena_location), (100.0, -200.0, 50.0));
+    let niagaras: Vec<npc_c::MultiCastAlanNiagraParams> = npc_calls(&h, from, channel);
+    assert_eq!(niagaras.len(), 1);
+    assert_eq!(at(&niagaras[0].arena_location), (100.0, -200.0, 50.0));
+    let particle = particles[0].tringer_notityf_fx.clone().unwrap();
+    let niagara = niagaras[0].tringer_notityf_fx.clone().unwrap();
+    assert_ne!(particle.net_guid, 0);
+    assert_ne!(niagara.net_guid, 0);
+    assert_ne!(particle, niagara, "two assets");
 }
 
 /// The calls of `R` on the monster's channel since delivery `from`.

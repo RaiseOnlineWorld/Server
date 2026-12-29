@@ -311,7 +311,8 @@ pub(super) async fn rearrange(
     other: Option<i64>,
 ) -> Result<(), ClanError> {
     lock_clan(tx, clan).await?;
-    must_be(tx, clan, by, ClanAuthority::Member).await?;
+    // Only the leader and the assistants move a stack inside the bank (P9-418, memory's MoveItemDenied).
+    must_be(tx, clan, by, ClanAuthority::Assistant).await?;
     let in_target = sqlx::query_scalar!(
         "SELECT item_serial FROM game.inventory_slot
          WHERE clan_id = $1 AND container = $2 AND slot_number = $3",

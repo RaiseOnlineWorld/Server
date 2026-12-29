@@ -248,7 +248,7 @@ async fn a_kill_stands_in_the_ranking_of_the_zone() {
 
 /// The rank window (`Server_GetPlayerRank` on the social component) is answered with `ClinetGetPlayerRank`: the
 /// player's own place in the daily ranking of the zone.
-// covers: rpc:SocialSystemComponent_C.ServerGetPlayerRank rpc:SocialSystemComponent_C.ClinetGetPlayerRank
+// covers: rpc:SocialSystemComponent_C.ClinetGetPlayerRank
 #[tokio::test]
 async fn the_rank_window_names_the_players_place() {
     use ro_protocol::rpcs::social_system_component_c as social;
@@ -385,4 +385,58 @@ async fn points_between_the_reset_and_its_message_count_for_the_new_season() {
     h.clock.advance(Duration::from_secs(5));
     h.ack();
     assert!(scores().is_empty());
+}
+
+/// The viewer's punishments: one of `kind` from now on for a minute, or none (as World hands them over).
+fn punish(h: &mut Harness, kind: Option<ro_protocol::enums::EPunishmentTypes>) {
+    use ro_db::moderation::{PunishmentOwner, PunishmentRow};
+    use ro_game::moderation::punishment::Punishments;
+    let now = jiff::Timestamp::from_millisecond(h.clock.unix_millis()).unwrap();
+    let character = h.character;
+    let rows: Vec<PunishmentRow> = kind
+        .into_iter()
+        .map(|kind| PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
+            id: 1,
+            owner: PunishmentOwner::Character(character),
+            kind: i16::from(u8::from(kind)),
+            starts_at: now,
+            ends_at: Some(now + Duration::from_secs(60)),
+        })
+        .collect();
+    h.instance.player_mut(h.viewer).unwrap().punishments = Arc::new(Punishments::from_rows(&rows));
+}
+
+/// P9-523, punishment kind 19 (`EarnBPPunishment`, Phase 8 Task 19): a killer punished in battle points gains none
+/// for a PvP kill, and the victim's loss stands; under kind 24 the same; under another kind (18, experience) the
+/// kill pays as usual, which is the vacuum guard of the row.
+#[tokio::test]
+async fn a_killer_punished_in_battle_points_gains_none() {
+    use ro_protocol::enums::EPunishmentTypes as Kind;
+    let cases = [
+        (None, 50),
+        (Some(Kind::EarnXpPunishment), 50),
+        (Some(Kind::EarnBpPunishment), 0),
+        (Some(Kind::PunishmentAll), 0),
+    ];
+    let mut stopped = 0;
+    for (kind, gained) in cases {
+        let (mut h, _npc, _jobs) = harness(content(1500)).await;
+        let victim = other_player(&mut h, VIEWER + Vec3::X * 200.0, Nation::Elmorad);
+        h.instance.player_mut(victim).unwrap().loyalty = 120;
+        punish(&mut h, kind);
+        h.update();
+        kill(&mut h, victim);
+        h.ack();
+        let dead = &h.instance.player(victim).unwrap().player;
+        assert!(matches!(dead.unit.life, Life::Dead { .. }), "{kind:?}");
+        assert_eq!(dead.loyalty, 70, "{kind:?}: the victim loses 50");
+        let killer = &h.instance.player(h.viewer).unwrap().player;
+        assert_eq!(killer.loyalty, gained, "{kind:?}");
+        if gained == 0 {
+            stopped += 1;
+        }
+    }
+    assert_eq!(stopped, 2, "vacuum guard");
 }

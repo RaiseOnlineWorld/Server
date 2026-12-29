@@ -187,7 +187,8 @@ pub(crate) fn level_report<'a>(
         if verdict == ClassVerdict::Stands && !point.untimed_entries.is_empty() {
             counts.1 += 1;
         }
-        if verdict != ClassVerdict::Spawned {
+        // The placed pawns of the world events keep their event verdict but stand with their level (K390 (3)).
+        if verdict != ClassVerdict::Spawned && !point.class.is_event_pawn() {
             continue;
         }
         let mut kept = point.clone();

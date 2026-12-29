@@ -17,6 +17,11 @@
 //!
 //! "Merchant" is every way to sell without a trade window: the stall, the hired merchant and the
 //! marketplace (`guessed`).
+//!
+//! **What the client shows** (RE P9-140, `docs/phase-9/re-p9-140-punishment-model.md`): its own English line per
+//! kind, built by `GetPunishmentMessage` from the kind and the end ("... disabled. You can't ..." with "Until <end>",
+//! or "... currently enabled again." once it is lifted). Kinds 1 and 24 to 29 have no line there, so the notice of
+//! a punishment of everything names the kind that was asked for ([`Punishments::notice`]).
 
 use jiff::Timestamp;
 use ro_db::moderation::{PunishmentOwner, PunishmentRow};
@@ -40,6 +45,10 @@ pub struct Punishment {
     pub starts_at: Timestamp,
     /// When it ends; `None`: never.
     pub ends_at: Option<Timestamp>,
+    /// `AffectIP`, as stored.
+    pub affect_ip: bool,
+    /// `AffectHardware`, as stored; a machine ban of another account has it.
+    pub affect_hardware: bool,
 }
 
 impl Punishment {
@@ -76,6 +85,8 @@ impl Punishments {
                     of_account: matches!(row.owner, PunishmentOwner::Account(_)),
                     starts_at: row.starts_at,
                     ends_at: row.ends_at,
+                    affect_ip: row.affect_ip,
+                    affect_hardware: row.affect_hardware,
                 })
             })
             .collect();
@@ -109,7 +120,10 @@ impl Punishments {
 
     /// `Client_UpdatePunishment`: the client's own line about what is forbidden, with the end. `None` while
     /// nothing forbids it. The client has no line for a punishment of everything, so the kind that was asked
-    /// for stands in it. An end of 0 for one without an end, and the empty parameters, are `guessed`. Start and
+    /// for stands in it. The details are the stored row's (`PunishmentDetails`, RE P9-140
+    /// `docs/phase-9/re-p9-140-punishment-model.md`): group, kind, times, `AffectIP` and `AffectHardware`.
+    /// `PunishmentParameters` goes empty: the client's message builder (`GetPunishmentMessage`) never reads it,
+    /// and our own column holds only the jail's mark. An end of 0 for one without an end is `guessed`. Start and
     /// end are written in the server's local time, as every end of a timed thing (`zone`,
     /// [`crate::server_zone`]; that a punishment is one of them is `guessed`).
     pub fn notice(
@@ -136,8 +150,8 @@ impl Punishments {
                 punishment_type: shown,
                 punishment_start_at: seconds(row.starts_at),
                 punishment_end_at: row.ends_at.map_or(0, seconds),
-                affect_ip: false,
-                affect_hardware: false,
+                affect_ip: row.affect_ip,
+                affect_hardware: row.affect_hardware,
                 punishment_parameters: FString::default(),
             }),
         })
@@ -179,6 +193,9 @@ pub enum Forbidden {
     GroupDungeon,
     /// To enter the Castle Defence War.
     CastleWar,
+    /// To enter the Titan War, the Five Clan crystal of Titan's Arena (`PunishmentTitanWar`; that the Titan War is the
+    /// Five Clan fight is `guessed` from the arena's name, K394).
+    TitanWar,
     /// To enter Sevenfold.
     Sevenfold,
     /// To use a bank: the account's and the Clan Bank (`PunishmentWarehouseBlock`).
@@ -200,6 +217,7 @@ impl Forbidden {
             Self::SoloDungeon => Kind::PunishmentSoloDungeon,
             Self::GroupDungeon => Kind::PunishmentGroupDungeon,
             Self::CastleWar => Kind::PunishmentCastleDefenseWar,
+            Self::TitanWar => Kind::PunishmentTitanWar,
             Self::Sevenfold => Kind::PunishmentSevenFold,
             Self::Warehouse => Kind::PunishmentWarehouseBlock,
         }

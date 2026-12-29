@@ -231,6 +231,35 @@ pub(super) fn confirm_mail(lang: Lang, to: String, link: &str) -> Mail {
     }
 }
 
+/// The note to an address that already belongs to an account, sent instead of the confirmation (K404 (7),
+/// P9-617): the page answers as for a free address, so it tells nobody that the address is taken. Plain text
+/// without a link (our own text, `guessed`).
+pub(super) fn taken_mail(lang: Lang, to: String) -> Mail {
+    let text = match lang {
+        Lang::En => "Hello,\n\nsomebody asked on the account panel to add this e-mail address to a game account, \
+                     but it already belongs to a game account; an address belongs to one account only. If it was \
+                     you, log in to the account this address belongs to; \"Forgot your password?\" on the account \
+                     panel sends a new one here. If it was not you, nothing is to be done: nothing was changed."
+            .to_owned(),
+        Lang::Tr => "Merhaba,\n\nhesap panelinde bu e-posta adresinin bir oyun hesabına eklenmesi istendi, ama \
+                     adres zaten bir oyun hesabına ait; bir adres yalnız bir hesaba ait olabilir. Bunu sen \
+                     istediysen bu adresin ait olduğu hesaba gir; hesap panelindeki \"Şifreni mi unuttun?\" \
+                     buraya yeni bir şifre gönderir. Sen istemediysen bir şey yapman gerekmiyor: hiçbir şey \
+                     değişmedi."
+            .to_owned(),
+    };
+    Mail {
+        to,
+        subject: lang
+            .of(
+                "This e-mail address already belongs to a game account",
+                "Bu e-posta adresi zaten bir oyun hesabına ait",
+            )
+            .to_owned(),
+        text,
+    }
+}
+
 // ---------------------------------------------------------------- handlers
 
 /// The address and the present account password. No `Debug`: it holds both.
@@ -278,17 +307,10 @@ pub(super) async fn add(
     if account.email.is_some() {
         return Ok(visit.back(&state, paths::SECURITY, Notice::HasEmail));
     }
-    match state.gateway.email_in_use(email.to_owned()).await {
-        Ok(false) => {}
-        Ok(true) => {
-            tracing::info!(
-                account_id = account.id.0,
-                "panel e-mail address refused: in use"
-            );
-            return Ok(visit.back(&state, paths::SECURITY, Notice::EmailTaken));
-        }
+    let is_taken = match state.gateway.email_in_use(email.to_owned()).await {
+        Ok(is_taken) => is_taken,
         Err(failure) => return Ok(visit.back(&state, paths::SECURITY, Notice::Failed(failure))),
-    }
+    };
     let now = state.clock().now();
     if !state.emails().may_mail(account.id, now) {
         tracing::info!(
@@ -296,6 +318,21 @@ pub(super) async fn add(
             "panel confirmation mail held back: too many for the account"
         );
         return Ok(visit.back(&state, paths::SECURITY, Notice::EmailMailsWait));
+    }
+    if is_taken {
+        // K404 (7): the same answer as for a free address; the address gets a note, never a link.
+        let mail = taken_mail(visit.lang, email.to_owned());
+        let (sender, id) = (Arc::clone(&state.mail), account.id);
+        tracing::info!(
+            account_id = id.0,
+            "panel e-mail address in use: a note instead of the link"
+        );
+        tokio::spawn(async move {
+            if sender.send(mail).await.is_err() {
+                tracing::warn!(account_id = id.0, "panel in-use note not handed over");
+            }
+        });
+        return Ok(visit.back(&state, paths::SECURITY, Notice::EmailMailed));
     }
     let token = state.draw();
     let pending = PendingEmail {

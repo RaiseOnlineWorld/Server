@@ -97,8 +97,9 @@ async fn every_editable_column_reaches_the_content() {
     assert_eq!(c.magic.get(MagicId(SKILL)).unwrap().base.mana_cost, 1);
     assert_eq!(c.set_bonuses.set(SKILL).unwrap().strength_bonus, 1);
     assert_eq!(c.set_bonuses.extra(SKILL).unwrap().boss_attack_bonus, 1);
-    // Eleven pages of a skill and its trigger: the rows the clients are told of.
-    assert_eq!(c.client_rows.len(), 11);
+    // Twelve pages of a skill and its trigger (the transformation's since P9-464): the rows the clients are
+    // told of.
+    assert_eq!(c.client_rows.len(), 12);
     let monster = c.npc_stats.get(NpcId(MONSTER)).unwrap();
     assert_eq!(monster.maximum_health.unwrap().value, 1);
 }

@@ -3,6 +3,8 @@
 //! `SocialSystemComponent`.
 
 use super::{Received, SessionError, Stage, UdpSession, ZoneNet, params, pc, ps, violation};
+use crate::event::collection_race::plus::CollectionRaceRpc;
+use crate::event::free_for_all::character_swap::{CharacterChoice, Sex};
 use crate::event::notice::EventCall;
 use crate::event::registration::RegistrationRpc;
 use crate::instance::{EventRpc, InboundRpc, VoteRpc};
@@ -66,6 +68,19 @@ pub(super) fn decode_event_rpc(
             params::<social::ServerRegisterLuckyDrawEventParams>(payload)?;
             EventRpc::LuckyTicket
         }
+        (social::GetLuckyDrawDetailsParams::CLASS, social::GetLuckyDrawDetailsParams::NAME) => {
+            let asked = params::<social::GetLuckyDrawDetailsParams>(payload)?;
+            EventRpc::LuckyDetails {
+                is_refresh: asked.is_refresh,
+            }
+        }
+        (
+            social::ServerGetSpinboardGroupsParams::CLASS,
+            social::ServerGetSpinboardGroupsParams::NAME,
+        ) => {
+            params::<social::ServerGetSpinboardGroupsParams>(payload)?;
+            EventRpc::SpinGroups
+        }
         (pc::ServerStartSurrenderVoteParams::CLASS, pc::ServerStartSurrenderVoteParams::NAME) => {
             params::<pc::ServerStartSurrenderVoteParams>(payload)?;
             EventRpc::Vote(VoteRpc::StartSurrender)
@@ -85,8 +100,48 @@ pub(super) fn decode_event_rpc(
                 is_yes: voice.is_yes,
             })
         }
+        (
+            pc::ServerCollectionRacePlusAcceptRequestParams::CLASS,
+            pc::ServerCollectionRacePlusAcceptRequestParams::NAME,
+        ) => {
+            params::<pc::ServerCollectionRacePlusAcceptRequestParams>(payload)?;
+            EventRpc::CollectionRace(CollectionRaceRpc::Accept)
+        }
+        (
+            pc::ServerCollectionRacePlusCompleteParams::CLASS,
+            pc::ServerCollectionRacePlusCompleteParams::NAME,
+        ) => {
+            params::<pc::ServerCollectionRacePlusCompleteParams>(payload)?;
+            EventRpc::CollectionRace(CollectionRaceRpc::Complete)
+        }
+        (
+            pc::ServerCollectionRacePlusGetStatusAllParams::CLASS,
+            pc::ServerCollectionRacePlusGetStatusAllParams::NAME,
+        ) => {
+            params::<pc::ServerCollectionRacePlusGetStatusAllParams>(payload)?;
+            EventRpc::CollectionRace(CollectionRaceRpc::Status)
+        }
+        (pc::SendDeathMatchResetParams::CLASS, pc::SendDeathMatchResetParams::NAME) => {
+            EventRpc::Character(character_choice(&params::<pc::SendDeathMatchResetParams>(
+                payload,
+            )?)?)
+        }
         _ => return Ok(None),
     }))
+}
+
+/// The choice of `sendDeathMatchReset`; a `gender` that names no sex is refused (R-PROTO-7). The job is checked
+/// against the room's characters in the apply phase. A parameter the client left out is the engine's default,
+/// 0: the engine sends a parameter only when it differs from it (0 = male).
+fn character_choice(asked: &pc::SendDeathMatchResetParams) -> Result<CharacterChoice, DecodeError> {
+    const ENGINE_DEFAULT: i32 = 0;
+    let job = asked.job_id.unwrap_or(ENGINE_DEFAULT);
+    let gender = asked.gender.unwrap_or(ENGINE_DEFAULT);
+    let sex = Sex::from_wire(gender).ok_or(DecodeError::InvalidEnum {
+        field: "sendDeathMatchReset.gender",
+        value: i128::from(gender),
+    })?;
+    Ok(CharacterChoice { job, sex })
 }
 
 /// Whether the call is one of the rankings or of the lucky draw on the controller's `SocialSystemComponent`.
@@ -96,6 +151,8 @@ pub(super) fn is_social_event_rpc(class: &str, name: &str) -> bool {
             social::ServerGetPlayerRankParams::NAME,
             social::ServerRankResetParams::NAME,
             social::ServerRegisterLuckyDrawEventParams::NAME,
+            social::GetLuckyDrawDetailsParams::NAME,
+            social::ServerGetSpinboardGroupsParams::NAME,
         ]
         .contains(&name)
 }
@@ -167,12 +224,33 @@ impl UdpSession {
             EventCall::Text(p) => self.write_social_call(&p, zone),
             EventCall::Ranking(p) => self.write_controller_call(p.as_ref(), zone),
             EventCall::Rank(p) => self.write_social_call(p.as_ref(), zone),
+            EventCall::Gifts(p) => self.write_state_call(p.as_ref(), zone),
+            EventCall::PoolWinners(p) => self.write_pawn_call(p.as_ref(), zone),
             EventCall::Lucky(p) => self.write_social_call(&p, zone),
+            EventCall::LuckyInterplay(p) => self.write_social_call(&p, zone),
+            EventCall::LuckyRolled(p) => self.write_social_call(p.as_ref(), zone),
             EventCall::Tickets(p) => self.write_social_call(&p, zone),
+            EventCall::LuckyDetails(p) => self.write_social_call(p.as_ref(), zone),
+            EventCall::SpinGroups(p) => self.write_social_call(p.as_ref(), zone),
             EventCall::SurrenderVote(p) => self.write_controller_call(&p, zone),
             EventCall::SurrenderChoice(p) => self.write_controller_call(&p, zone),
             EventCall::SurrenderEnded(p) => self.write_controller_call(&p, zone),
             EventCall::InactiveVote(p) => self.write_state_call(&p, zone),
+            EventCall::RaceAccepted(p) => self.write_pawn_call(&p, zone),
+            EventCall::RaceCompleted(p) => self.write_pawn_call(&p, zone),
+            EventCall::RaceStatus(p) => self.write_pawn_call(p.as_ref(), zone),
+            EventCall::RaceTask(p) => self.write_pawn_call(&p, zone),
+            EventCall::RaceGather(p) => self.write_pawn_call(&p, zone),
+            EventCall::RaceFish(p) => self.write_pawn_call(&p, zone),
+            EventCall::RaceParty(p) => self.write_pawn_call(&p, zone),
+            EventCall::PreparedCharacter { on, call } => self.write_progression_on(on, &call, zone),
+            EventCall::Board(p) => self.write_state_call(p.as_ref(), zone),
+            EventCall::RegistrationsCleared(p) => self.write_state_call(&p, zone),
+            EventCall::MountStart(p) => self.write_state_call(&p, zone),
+            EventCall::RaceRank(p) => self.write_state_call(&p, zone),
+            EventCall::Sevenfold(p) => self.write_controller_call(p.as_ref(), zone),
+            EventCall::CastleWar(p) => self.write_controller_call(p.as_ref(), zone),
+            EventCall::FiveClanCrystal(p) => self.write_pawn_call(&p, zone),
             EventCall::Ended { is_winner } => {
                 let Some(pawn) = self.actors.as_ref().map(|actors| actors.ids.pawn) else {
                     return Ok(());
@@ -282,5 +360,116 @@ mod tests {
         });
         assert!(read(state, &full).is_err());
         assert!(read(pause, &full).is_err());
+    }
+
+    /// The three requests of the Collection Race Plus window carry nothing; one with a payload is refused.
+    #[test]
+    fn the_race_window_requests_are_read_and_a_payload_is_refused() {
+        let empty = bits(&ps::PlayerPauseScoreParams {});
+        let full = bits(&ps::ClinetEventResumeWaitStatusParams {
+            new_second: Some(5),
+        });
+        for (name, request) in [
+            (
+                pc::ServerCollectionRacePlusAcceptRequestParams::NAME,
+                CollectionRaceRpc::Accept,
+            ),
+            (
+                pc::ServerCollectionRacePlusCompleteParams::NAME,
+                CollectionRaceRpc::Complete,
+            ),
+            (
+                pc::ServerCollectionRacePlusGetStatusAllParams::NAME,
+                CollectionRaceRpc::Status,
+            ),
+        ] {
+            let class = pc::ServerCollectionRacePlusAcceptRequestParams::CLASS;
+            assert_eq!(
+                decode_event_rpc(class, name, &empty).unwrap(),
+                Some(EventRpc::CollectionRace(request))
+            );
+            assert!(decode_event_rpc(class, name, &full).is_err(), "{name}");
+        }
+    }
+
+    /// The death match choice: a job and a sex; a gender that names no sex and a short payload are refused.
+    #[test]
+    fn the_character_choice_is_read_and_a_foreign_gender_is_refused() {
+        let name = (
+            pc::SendDeathMatchResetParams::CLASS,
+            pc::SendDeathMatchResetParams::NAME,
+        );
+        let read = |job: i32, gender: i32| {
+            let asked = bits(&pc::SendDeathMatchResetParams {
+                job_id: Some(job),
+                gender: Some(gender),
+            });
+            decode_event_rpc(name.0, name.1, &asked)
+        };
+        assert_eq!(
+            read(103, 1).unwrap(),
+            Some(EventRpc::Character(CharacterChoice {
+                job: 103,
+                sex: Sex::Female
+            }))
+        );
+        assert_eq!(
+            read(101, 0).unwrap(),
+            Some(EventRpc::Character(CharacterChoice {
+                job: 101,
+                sex: Sex::Male
+            }))
+        );
+        for gender in [2, -1] {
+            assert!(
+                matches!(read(101, gender), Err(DecodeError::InvalidEnum { .. })),
+                "{gender}"
+            );
+        }
+        let short = bits(&ps::ClinetEventResumeWaitStatusParams {
+            new_second: Some(5),
+        });
+        assert!(decode_event_rpc(name.0, name.1, &short).is_err());
+    }
+
+    /// K363: the details request carries its `IsRefresh`, a short or foreign payload is refused, and the call
+    /// is one of the social component's.
+    // covers: rpc:SocialSystemComponent_C.GetLuckyDrawDetails
+    #[test]
+    fn the_lucky_draw_details_request_is_read() {
+        let name = (
+            social::GetLuckyDrawDetailsParams::CLASS,
+            social::GetLuckyDrawDetailsParams::NAME,
+        );
+        assert!(is_social_event_rpc(name.0, name.1));
+        for is_refresh in [true, false] {
+            let asked = bits(&social::GetLuckyDrawDetailsParams { is_refresh });
+            assert_eq!(
+                decode_event_rpc(name.0, name.1, &asked).unwrap(),
+                Some(EventRpc::LuckyDetails { is_refresh })
+            );
+        }
+        let wrong = bits(&ps::ClinetEventResumeWaitStatusParams {
+            new_second: Some(5),
+        });
+        assert!(decode_event_rpc(name.0, name.1, &wrong).is_err());
+    }
+
+    /// The spin board's request carries nothing; one with a payload is refused.
+    // covers: rpc:SocialSystemComponent_C.Server_GetSpinboardGroups
+    #[test]
+    fn the_spin_board_groups_request_is_read() {
+        let name = (
+            social::ServerGetSpinboardGroupsParams::CLASS,
+            social::ServerGetSpinboardGroupsParams::NAME,
+        );
+        assert!(is_social_event_rpc(name.0, name.1));
+        let empty = bits(&social::ServerGetSpinboardGroupsParams {});
+        assert_eq!(
+            decode_event_rpc(name.0, name.1, &empty).unwrap(),
+            Some(EventRpc::SpinGroups)
+        );
+        let full = bits(&social::GetLuckyDrawDetailsParams { is_refresh: true });
+        assert!(decode_event_rpc(name.0, name.1, &full).is_err());
     }
 }

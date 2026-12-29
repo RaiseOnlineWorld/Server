@@ -796,6 +796,11 @@ pub struct PanelSection {
     /// The folder of `mail = "files"`; relative paths start at the working directory.
     #[serde(default = "panel_mail_dir")]
     pub mail_dir: PathBuf,
+    /// `[panel.trusted_proxy]` (P9-618): the reverse proxy on this machine whose header names the
+    /// visitor, so the limits per address count the visitors, not the proxy. Absent (the default): the
+    /// connection's address counts and no header is read.
+    #[serde(default)]
+    pub trusted_proxy: Option<ro_login::TrustedProxy>,
 }
 
 /// How the panel's mails leave (`[panel] mail`).
@@ -853,6 +858,31 @@ impl PanelSection {
         }
         Ok(origin)
     }
+
+    /// The trusted proxy, when there is one: at least one address, and only addresses of this machine.
+    /// A proxy elsewhere would still count as one address for the connection places, and any host whose
+    /// header is believed can name whatever address it likes.
+    ///
+    /// # Errors
+    /// No address, or one outside loopback.
+    pub fn check_trusted_proxy(&self) -> anyhow::Result<()> {
+        let Some(proxy) = &self.trusted_proxy else {
+            return Ok(());
+        };
+        if proxy.addresses.is_empty() {
+            bail!("panel.trusted_proxy.addresses names no address");
+        }
+        if let Some(outside) = proxy
+            .addresses
+            .iter()
+            .find(|address| !address.to_canonical().is_loopback())
+        {
+            bail!(
+                "panel.trusted_proxy.addresses: {outside} is not an address of this machine (loopback); only a proxy on this machine is trusted"
+            );
+        }
+        Ok(())
+    }
 }
 
 /// The `[social]` section: what the side services take from the configuration. Their listeners
@@ -863,6 +893,25 @@ pub struct SocialSection {
     /// Open connections one listener holds at most (`ro_social::SocialConfig::max_connections`,
     /// guessed).
     pub max_connections: usize,
+    /// Seconds between the purchase of a clan's new name and the moment it shows (K392): 900 (the official
+    /// forum guide says 15 to 20 minutes; the exact delay is guessed). 1 to 86,400.
+    #[serde(default = "default_clan_rename_delay_s")]
+    pub clan_rename_delay_s: u32,
+}
+
+/// [`SocialSection::clan_rename_delay_s`] when the file names none: 15 minutes (guessed inside the official 15 to 20).
+const fn default_clan_rename_delay_s() -> u32 {
+    900
+}
+
+/// The longest delay before a clan's new name shows that the configuration accepts: a day (ours).
+const CLAN_RENAME_DELAY_MAX_S: u32 = 86_400;
+
+impl SocialSection {
+    /// The delay before a clan's new name shows.
+    pub fn clan_rename_delay(&self) -> jiff::SignedDuration {
+        jiff::SignedDuration::from_secs(i64::from(self.clan_rename_delay_s))
+    }
 }
 
 /// The `[instance]` section: what every instance gets besides `tick_hz`. The actor ids of players,
@@ -1013,6 +1062,9 @@ impl Config {
         if self.db.economy_log_keep_days == 0 {
             bail!("db.economy_log_keep_days must be at least 1 (K276)");
         }
+        if self.db.quest_log_keep_days == 0 {
+            bail!("db.quest_log_keep_days must be at least 1 (K388)");
+        }
         if self.mode == Mode::Production && self.load_test {
             bail!(
                 "load_test is for a development server under the load client only and is refused in production (K228 (5))"
@@ -1020,6 +1072,11 @@ impl Config {
         }
         if self.mode == Mode::Production && self.admin.debug_calls {
             bail!("admin.debug_calls is for development only and is refused in production");
+        }
+        if self.mode == Mode::Production && self.admin.loopback_without_token {
+            bail!(
+                "admin.loopback_without_token is for development only and is refused in production (K397 (4))"
+            );
         }
         if self.log.max_mib_per_day == 0 {
             bail!("log.max_mib_per_day must be greater than 0");
@@ -1044,6 +1101,11 @@ impl Config {
                 "limits.trusted_test_sources is for load tests only and is refused in production"
             );
         }
+        if self.mode == Mode::Production && self.items.macro_captchas_off {
+            bail!(
+                "items.macro_captchas_off is for development only and is refused in production (K401 (3)): the server's own macro captchas must run; set it to false"
+            );
+        }
         if self.mode == Mode::Production && self.items.test_shop_open {
             bail!(
                 "items.test_shop_open is refused in production: the developer test shop gives items away (K233 (4)); set it to false"
@@ -1063,6 +1125,7 @@ impl Config {
         }
         if let Some(panel) = &self.panel {
             let origin = panel.origin()?;
+            panel.check_trusted_proxy()?;
             if self.mode == Mode::Production && !origin.is_https() {
                 bail!("panel.origin must be https in production: the panel carries passwords");
             }
@@ -1107,6 +1170,12 @@ impl Config {
             bail!(
                 "social.max_connections {} is not between 1 and the semaphore limit",
                 self.social.max_connections
+            );
+        }
+        if !(1..=CLAN_RENAME_DELAY_MAX_S).contains(&self.social.clan_rename_delay_s) {
+            bail!(
+                "social.clan_rename_delay_s {} is not between 1 and {CLAN_RENAME_DELAY_MAX_S}",
+                self.social.clan_rename_delay_s
             );
         }
         if self.world.session_ttl_s != self.login.session_ttl_s {
@@ -1212,6 +1281,10 @@ pub struct DbConfig {
     /// ([`crate::economy_purge`]). At least 1.
     #[config(default = 30)]
     pub economy_log_keep_days: u16,
+    /// How many days the quest log keeps its rows (K388); older ones are removed once a day
+    /// ([`crate::economy_purge`]). At least 1.
+    #[config(default = 90)]
+    pub quest_log_keep_days: u16,
 }
 
 /// Admin API settings.
@@ -1231,6 +1304,11 @@ pub struct AdminConfig {
     /// production (refused at load).
     #[config(default = false)]
     pub debug_calls: bool,
+    /// A loopback peer may use the admin API without the token (K397 (4)): a development setting, off by
+    /// default and refused in production. Without it every peer bears `RO_ADMIN_TOKEN`, and the server does
+    /// not start without one.
+    #[config(default = false)]
+    pub loopback_without_token: bool,
 }
 
 /// The mail server the account web panel sends its mails through (K308 (7), K309 (3)). Every value comes

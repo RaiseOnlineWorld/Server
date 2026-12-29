@@ -4,7 +4,7 @@
 //! (`instance::market_desk`), and the lists of everybody's orders go over the auction socket.
 //!
 //! **Where.** Buying, and giving goods to a buy order, work in Dorion alone and there on every channel but
-//! [`CLOSED_CHANNEL`]. Making orders needs a place for their figure, as a stall does. Reading works
+//! the closed one ([`MarketRules::trades_here`]; both are settings, K351). Making orders needs a place for their figure, as a stall does. Reading works
 //! everywhere (`guessed`).
 //!
 //! **One kind at a time.** The client's window makes orders only while none is open ("First, you need to get
@@ -17,7 +17,7 @@ use ro_protocol::enums::{EAuctionHouseErrorCode as Code, EPazarOpType, EPremiumT
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::structs::{InventorySlotInfo, PazarAIinfo, PazarSlotInfo, Transform};
 use ro_protocol::ue::{Quat, Vector};
-use ro_util::{CharacterId, ItemId, ZoneId};
+use ro_util::{CharacterId, ItemId};
 
 use jiff::SignedDuration;
 
@@ -29,24 +29,9 @@ use crate::player::PlayerError;
 use crate::premium::Premiums;
 use crate::server_zone::ServerZone;
 use crate::social::market::{
-    Merchant, MerchantKind, MerchantLine, OrderTerms, Shelf, may_not_be_sold,
+    MarketRules, Merchant, MerchantKind, MerchantLine, OrderLimits, OrderTerms, Shelf,
+    may_not_be_sold,
 };
-
-/// The zone of the marketplace.
-const DORION: ZoneId = ZoneId(7000);
-/// The channel of Dorion without a marketplace.
-pub const CLOSED_CHANNEL: u16 = 10;
-/// The level from which a player may offer goods.
-pub const SELLER_LEVEL_MIN: i32 = 40;
-/// How long an order stands, in hours.
-const HOURS: i64 = 24;
-/// The same with the Craft premium or a Complete one.
-const LONG_HOURS: i64 = 48;
-
-/// Whether the marketplace buys and sells on `channel` of `zone`.
-pub fn trades_here(zone: ZoneId, channel: u16) -> bool {
-    zone == DORION && channel != CLOSED_CHANNEL
-}
 
 fn kind_of(premium: PremiumKind) -> Option<EPremiumType> {
     EPremiumType::try_from(premium.0).ok()
@@ -69,39 +54,53 @@ fn is_complete(premiums: &Premiums, now_s: i64) -> bool {
     })
 }
 
-/// The conditions of orders of `kind` a player with `premiums` makes at `now_s` (Unix seconds). They hold for
-/// the order as long as it stands. A limit of 0: none may be made.
-///
-/// | Premium | sales | buy orders |
-/// |---|---|---|
-/// | none | 8 (`guessed`) | none (`guessed`) |
-/// | Elite | 8 | none |
-/// | Royal | 12 | 12 (`guessed`) |
-/// | Farm, XP, Battle | 16 | 16 |
-/// | Craft | 20 | 16 |
-/// | Complete | 15 | 15 (`guessed`) |
-pub fn order_terms(premiums: &Premiums, kind: ListingKind, now_s: i64) -> OrderTerms {
-    let active = premiums
-        .active()
-        .filter(|active| !active.has_ended(now_s))
-        .and_then(|active| kind_of(active.kind));
-    let is_complete = is_complete(premiums, now_s);
-    let (sales, orders) = match active {
-        Some(EPremiumType::CraftPremium) => (20, 16),
-        Some(_) if is_complete => (15, 15),
-        Some(EPremiumType::FarmPremium | EPremiumType::XpPremium | EPremiumType::BattlePremium) => {
-            (16, 16)
+/// Seconds of an hour.
+const SECONDS_PER_HOUR: i64 = 3600;
+
+impl MarketRules {
+    /// The conditions of orders of `kind` a player with `premiums` makes at `now_s` (Unix seconds), by the
+    /// limits and hours of the rules (K351: settings, today's values as their defaults). They hold for
+    /// the order as long as it stands. A limit of 0: none may be made.
+    ///
+    /// | Premium | sales | buy orders |
+    /// |---|---|---|
+    /// | none | 8 (`guessed`) | none (`guessed`) |
+    /// | Elite | 8 | none |
+    /// | Royal | 12 | 12 (`guessed`) |
+    /// | Farm, XP, Battle | 16 | 16 |
+    /// | Craft | 20 | 16 |
+    /// | Complete | 15 | 15 (`guessed`) |
+    pub fn order_terms(&self, premiums: &Premiums, kind: ListingKind, now_s: i64) -> OrderTerms {
+        let active = premiums
+            .active()
+            .filter(|active| !active.has_ended(now_s))
+            .and_then(|active| kind_of(active.kind));
+        let is_complete = is_complete(premiums, now_s);
+        let pick = |limits: &OrderLimits| match active {
+            Some(EPremiumType::CraftPremium) => limits.craft,
+            Some(_) if is_complete => limits.complete,
+            Some(
+                EPremiumType::FarmPremium | EPremiumType::XpPremium | EPremiumType::BattlePremium,
+            ) => limits.farm,
+            Some(EPremiumType::RoyalPremium) => limits.royal,
+            Some(EPremiumType::ElitePremium) => limits.elite,
+            Some(EPremiumType::None) | None => limits.none,
+        };
+        let is_long = is_complete || active == Some(EPremiumType::CraftPremium);
+        OrderTerms {
+            open_limit: match kind {
+                ListingKind::Sale => pick(&self.sales),
+                ListingKind::BuyOrder => pick(&self.buys),
+            },
+            lasts: SignedDuration::from_secs(
+                (if is_long {
+                    self.long_order_hours
+                } else {
+                    self.order_hours
+                })
+                .saturating_mul(SECONDS_PER_HOUR),
+            ),
         }
-        Some(EPremiumType::RoyalPremium) => (12, 12),
-        Some(EPremiumType::ElitePremium | EPremiumType::None) | None => (8, 0),
-    };
-    let is_long = is_complete || active == Some(EPremiumType::CraftPremium);
-    OrderTerms {
-        open_limit: match kind {
-            ListingKind::Sale => sales,
-            ListingKind::BuyOrder => orders,
-        },
-        lasts: SignedDuration::from_hours(if is_long { LONG_HOURS } else { HOURS }),
     }
 }
 
@@ -265,6 +264,7 @@ mod tests {
     use super::*;
     use jiff::Timestamp;
     use ro_db::AccountPremium;
+    use ro_util::ZoneId;
 
     const NOW: i64 = 1_000_000;
 
@@ -284,7 +284,7 @@ mod tests {
     #[test]
     fn limit_by_premium_kind() {
         let limits = |premiums: &Premiums| {
-            let of = |kind| order_terms(premiums, kind, NOW);
+            let of = |kind| MarketRules::default().order_terms(premiums, kind, NOW);
             let (sale, order) = (of(ListingKind::Sale), of(ListingKind::BuyOrder));
             assert_eq!(sale.lasts, order.lasts);
             (sale.open_limit, order.open_limit, sale.lasts.as_hours())
@@ -307,15 +307,19 @@ mod tests {
         // Craft beside it is still Craft.
         assert_eq!(limits(&premiums(&[3, 4, 5, 6], 6)), (20, 16, 48));
         // An ended one is none, also before the pass that takes it away.
-        let ended = order_terms(&premiums(&[6], 6), ListingKind::Sale, NOW + 60);
+        let ended =
+            MarketRules::default().order_terms(&premiums(&[6], 6), ListingKind::Sale, NOW + 60);
         assert_eq!((ended.open_limit, ended.lasts.as_hours()), (8, 24));
     }
 
     #[test]
     fn the_marketplace_is_in_dorion_and_not_on_channel_10() {
-        assert!(trades_here(DORION, 1) && trades_here(DORION, 9) && trades_here(DORION, 11));
-        assert!(!trades_here(DORION, 10));
-        assert!(!trades_here(ZoneId(2000), 1));
+        let rules = MarketRules::default();
+        let dorion = ZoneId(7000);
+        assert!(rules.trades_here(dorion, 1) && rules.trades_here(dorion, 9));
+        assert!(rules.trades_here(dorion, 11));
+        assert!(!rules.trades_here(dorion, 10));
+        assert!(!rules.trades_here(ZoneId(2000), 1));
     }
 
     #[test]

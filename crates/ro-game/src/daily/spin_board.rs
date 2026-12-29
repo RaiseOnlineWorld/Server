@@ -274,5 +274,7 @@ pub struct SpinPlay {
     pub reply: oneshot::Sender<Result<SpinResult, SpinFailure>>,
 }
 
+pub mod groups;
+
 #[cfg(test)]
 mod tests;

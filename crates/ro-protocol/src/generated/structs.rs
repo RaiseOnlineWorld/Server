@@ -1451,29 +1451,29 @@ impl crate::bits::BitCodec for ClientEventsStatus {
 /// Struct `CollectionRacePlusClientStatus`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusClientStatus (12 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusClientStatus {
-    /// Client name: `ScenarioId`, type `i32`.
+    /// the scenario of the running race Client name: `ScenarioId`, type `i32`. Value source: server: the race (content.collection_race_scenario.scenario_id).
     pub scenario_id: i32,
-    /// Client name: `EventStartUnixTimeUTC`, type `i32`.
+    /// when the race began Client name: `EventStartUnixTimeUTC`, type `i32`. Unit: s (Unix time, UTC). Value source: server: the start of the race run.
     pub event_start_unix_time_utc: i32,
-    /// Client name: `EventExpireUnixTimeUTC`, type `i32`.
+    /// when the race ends Client name: `EventExpireUnixTimeUTC`, type `i32`. Unit: s (Unix time, UTC). Value source: server: the end of the race run.
     pub event_expire_unix_time_utc: i32,
-    /// Client name: `bAccepted`, type `bool`.
+    /// 1 = the player accepted the race and its counters run Client name: `bAccepted`, type `bool`. Value source: server: the player of the race.
     pub b_accepted: bool,
-    /// Client name: `CompletedCount`, type `i32`.
+    /// how often the player completed the race Client name: `CompletedCount`, type `i32`. Unit: completions. Range: 0..=PerUserLimit. Value source: server: the player of the race.
     pub completed_count: i32,
-    /// Client name: `EventCompletedTotal`, type `i32`.
+    /// the completions of the race in all Client name: `EventCompletedTotal`, type `i32`. Unit: completions. Range: 0..=MaxCompletions. Value source: server: the race.
     pub event_completed_total: i32,
-    /// Client name: `AcceptUnixTimeUTC`, type `i32`.
+    /// when the player accepted; 0 = not accepted Client name: `AcceptUnixTimeUTC`, type `i32`. Unit: s (Unix time, UTC). Value source: server: the player of the race.
     pub accept_unix_time_utc: i32,
-    /// Client name: `KillId`, type `i32`.
+    /// the rule the kill counters are shown for: the first kill rule of the scenario; 0 = none Client name: `KillId`, type `i32`. Value source: server: the scenario. Status: guessed.
     pub kill_id: i32,
-    /// Client name: `KillCounters`, type `array:struct:CollectionRacePlusKillCounter`.
+    /// the player's kills, one counter per monster of each kill rule Client name: `KillCounters`, type `array:struct:CollectionRacePlusKillCounter`. Value source: server: the player of the race.
     pub kill_counters: Vec<crate::generated::structs::CollectionRacePlusKillCounter>,
-    /// Client name: `GatherCounters`, type `array:struct:CollectionRacePlusGatherCounter`.
+    /// the player's gatherings, one counter per object of each gather rule Client name: `GatherCounters`, type `array:struct:CollectionRacePlusGatherCounter`. Value source: server: the player of the race.
     pub gather_counters: Vec<crate::generated::structs::CollectionRacePlusGatherCounter>,
-    /// Client name: `FishCounters`, type `array:struct:CollectionRacePlusFishCounter`.
+    /// the player's fish, one counter per fish rule Client name: `FishCounters`, type `array:struct:CollectionRacePlusFishCounter`. Value source: server: the player of the race.
     pub fish_counters: Vec<crate::generated::structs::CollectionRacePlusFishCounter>,
-    /// Client name: `Scenario`, type `struct:CollectionRacePlusScenario`.
+    /// the scenario the window shows: gates, rules and rewards Client name: `Scenario`, type `struct:CollectionRacePlusScenario`. Value source: content: collection_race_scenario and its rule tables.
     pub scenario: crate::generated::structs::CollectionRacePlusScenario,
 }
 impl crate::bits::BitCodec for CollectionRacePlusClientStatus {
@@ -1679,9 +1679,9 @@ impl crate::bits::BitCodec for CollectionRacePlusClientStatus {
 /// Struct `CollectionRacePlusConsumeRule`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusConsumeRule (2 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusConsumeRule {
-    /// Client name: `KillId`, type `i32`.
+    /// the rule number of the scenario (content kill_id) Client name: `KillId`, type `i32`. Value source: content: collection_race_scenario_consume_target.kill_id.
     pub kill_id: i32,
-    /// Client name: `Targets`, type `array:struct:CollectionRacePlusConsumeTarget`.
+    /// the targets of the rule Client name: `Targets`, type `array:struct:CollectionRacePlusConsumeTarget`. Value source: content: collection_race_scenario_consume_target.
     pub targets: Vec<crate::generated::structs::CollectionRacePlusConsumeTarget>,
 }
 impl crate::bits::BitCodec for CollectionRacePlusConsumeRule {
@@ -1730,23 +1730,23 @@ impl crate::bits::BitCodec for CollectionRacePlusConsumeRule {
 /// Struct `CollectionRacePlusConsumeTarget`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusConsumeTarget (9 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusConsumeTarget {
-    /// Client name: `Num`, type `i32`.
+    /// the item to use up Client name: `Num`, type `i32`. Value source: content: collection_race_scenario_consume_target.item_id.
     pub num: i32,
-    /// Client name: `Solo`, type `i32`.
+    /// the pieces needed alone Client name: `Solo`, type `i32`. Unit: pieces. Range: >= 0. Value source: content: collection_race_scenario_consume_target.
     pub solo: i32,
-    /// Client name: `Party2`, type `i32`.
+    /// the pieces needed in a party of 2 Client name: `Party2`, type `i32`. Unit: pieces. Range: >= 0. Value source: content: collection_race_scenario_consume_target.
     pub party2: i32,
-    /// Client name: `Party3`, type `i32`.
+    /// the pieces needed in a party of 3 Client name: `Party3`, type `i32`. Unit: pieces. Range: >= 0. Value source: content: collection_race_scenario_consume_target.
     pub party3: i32,
-    /// Client name: `Party4`, type `i32`.
+    /// the pieces needed in a party of 4 Client name: `Party4`, type `i32`. Unit: pieces. Range: >= 0. Value source: content: collection_race_scenario_consume_target.
     pub party4: i32,
-    /// Client name: `Party5`, type `i32`.
+    /// the pieces needed in a party of 5 Client name: `Party5`, type `i32`. Unit: pieces. Range: >= 0. Value source: content: collection_race_scenario_consume_target.
     pub party5: i32,
-    /// Client name: `Party6`, type `i32`.
+    /// the pieces needed in a party of 6 Client name: `Party6`, type `i32`. Unit: pieces. Range: >= 0. Value source: content: collection_race_scenario_consume_target.
     pub party6: i32,
-    /// Client name: `Party7`, type `i32`.
+    /// the pieces needed in a party of 7 Client name: `Party7`, type `i32`. Unit: pieces. Range: >= 0. Value source: content: collection_race_scenario_consume_target.
     pub party7: i32,
-    /// Client name: `Party8`, type `i32`.
+    /// the pieces needed in a party of 8 Client name: `Party8`, type `i32`. Unit: pieces. Range: >= 0. Value source: content: collection_race_scenario_consume_target.
     pub party8: i32,
 }
 impl crate::bits::BitCodec for CollectionRacePlusConsumeTarget {
@@ -1841,11 +1841,11 @@ impl crate::bits::BitCodec for CollectionRacePlusConsumeTarget {
 /// Struct `CollectionRacePlusFishCounter`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusFishCounter (3 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusFishCounter {
-    /// Client name: `KillId`, type `i32`.
+    /// the rule number of the scenario (content kill_id) Client name: `KillId`, type `i32`. Value source: content: collection_race_scenario_fish_rule.kill_id.
     pub kill_id: i32,
-    /// Client name: `CatchCount`, type `i32`.
+    /// the fish the player caught Client name: `CatchCount`, type `i32`. Unit: fish. Range: >= 0. Value source: server: the player of the race.
     pub catch_count: i32,
-    /// Client name: `EscapeCount`, type `i32`.
+    /// the fish that got away from the player Client name: `EscapeCount`, type `i32`. Unit: fish. Range: >= 0. Value source: server: the player of the race.
     pub escape_count: i32,
 }
 impl crate::bits::BitCodec for CollectionRacePlusFishCounter {
@@ -1890,11 +1890,11 @@ impl crate::bits::BitCodec for CollectionRacePlusFishCounter {
 /// Struct `CollectionRacePlusFishRule`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusFishRule (3 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusFishRule {
-    /// Client name: `KillId`, type `i32`.
+    /// the rule number of the scenario (content kill_id) Client name: `KillId`, type `i32`. Value source: content: collection_race_scenario_fish_rule.kill_id.
     pub kill_id: i32,
-    /// Client name: `CatchCount`, type `i32`.
+    /// the fish to catch Client name: `CatchCount`, type `i32`. Unit: fish. Range: >= 0. Value source: content: collection_race_scenario_fish_rule.catch_count.
     pub catch_count: i32,
-    /// Client name: `EscapeCount`, type `i32`.
+    /// the fish that must get away Client name: `EscapeCount`, type `i32`. Unit: fish. Range: >= 0. Value source: content: collection_race_scenario_fish_rule.escape_count.
     pub escape_count: i32,
 }
 impl crate::bits::BitCodec for CollectionRacePlusFishRule {
@@ -1939,11 +1939,11 @@ impl crate::bits::BitCodec for CollectionRacePlusFishRule {
 /// Struct `CollectionRacePlusGatherCounter`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusGatherCounter (3 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusGatherCounter {
-    /// Client name: `KillId`, type `i32`.
+    /// the rule number of the scenario (content kill_id) Client name: `KillId`, type `i32`. Value source: content: collection_race_scenario_gather_target.kill_id.
     pub kill_id: i32,
-    /// Client name: `ObjectId`, type `i32`.
+    /// the gathering object Client name: `ObjectId`, type `i32`. Value source: content: gathering_object.gathering_object_id.
     pub object_id: i32,
-    /// Client name: `Count`, type `i32`.
+    /// the player's gatherings from it Client name: `Count`, type `i32`. Unit: gatherings. Range: >= 0. Value source: server: the player of the race.
     pub count: i32,
 }
 impl crate::bits::BitCodec for CollectionRacePlusGatherCounter {
@@ -1988,9 +1988,9 @@ impl crate::bits::BitCodec for CollectionRacePlusGatherCounter {
 /// Struct `CollectionRacePlusGatherRule`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusGatherRule (2 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusGatherRule {
-    /// Client name: `KillId`, type `i32`.
+    /// the rule number of the scenario (content kill_id) Client name: `KillId`, type `i32`. Value source: content: collection_race_scenario_gather_target.kill_id.
     pub kill_id: i32,
-    /// Client name: `Targets`, type `array:struct:CollectionRacePlusGatherTarget`.
+    /// the targets of the rule Client name: `Targets`, type `array:struct:CollectionRacePlusGatherTarget`. Value source: content: collection_race_scenario_gather_target.
     pub targets: Vec<crate::generated::structs::CollectionRacePlusGatherTarget>,
 }
 impl crate::bits::BitCodec for CollectionRacePlusGatherRule {
@@ -2039,9 +2039,9 @@ impl crate::bits::BitCodec for CollectionRacePlusGatherRule {
 /// Struct `CollectionRacePlusGatherTarget`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusGatherTarget (2 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusGatherTarget {
-    /// Client name: `ObjectId`, type `i32`.
+    /// the gathering object Client name: `ObjectId`, type `i32`. Value source: content: collection_race_scenario_gather_target.gathering_object_id.
     pub object_id: i32,
-    /// Client name: `Count`, type `i32`.
+    /// the gatherings needed Client name: `Count`, type `i32`. Unit: gatherings. Range: >= 1. Value source: content: collection_race_scenario_gather_target.required_count.
     pub count: i32,
 }
 impl crate::bits::BitCodec for CollectionRacePlusGatherTarget {
@@ -2077,25 +2077,25 @@ impl crate::bits::BitCodec for CollectionRacePlusGatherTarget {
 /// Struct `CollectionRacePlusKillCounter`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusKillCounter (10 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusKillCounter {
-    /// Client name: `KillId`, type `i32`.
+    /// the rule number of the scenario (content kill_id) Client name: `KillId`, type `i32`. Value source: content: collection_race_scenario_kill_target.kill_id.
     pub kill_id: i32,
-    /// Client name: `Ssid`, type `i32`.
+    /// the monster Client name: `Ssid`, type `i32`. Value source: content: npc_template.npc_id.
     pub ssid: i32,
-    /// Client name: `Solo`, type `i32`.
+    /// the kills made alone Client name: `Solo`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the player's kills of that monster by party size.
     pub solo: i32,
-    /// Client name: `Party2`, type `i32`.
+    /// the kills made in a party of 2 Client name: `Party2`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the player's kills of that monster by party size.
     pub party2: i32,
-    /// Client name: `Party3`, type `i32`.
+    /// the kills made in a party of 3 Client name: `Party3`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the player's kills of that monster by party size.
     pub party3: i32,
-    /// Client name: `Party4`, type `i32`.
+    /// the kills made in a party of 4 Client name: `Party4`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the player's kills of that monster by party size.
     pub party4: i32,
-    /// Client name: `Party5`, type `i32`.
+    /// the kills made in a party of 5 Client name: `Party5`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the player's kills of that monster by party size.
     pub party5: i32,
-    /// Client name: `Party6`, type `i32`.
+    /// the kills made in a party of 6 Client name: `Party6`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the player's kills of that monster by party size.
     pub party6: i32,
-    /// Client name: `Party7`, type `i32`.
+    /// the kills made in a party of 7 Client name: `Party7`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the player's kills of that monster by party size.
     pub party7: i32,
-    /// Client name: `Party8`, type `i32`.
+    /// the kills made in a party of 8 Client name: `Party8`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the player's kills of that monster by party size.
     pub party8: i32,
 }
 impl crate::bits::BitCodec for CollectionRacePlusKillCounter {
@@ -2164,12 +2164,71 @@ impl crate::bits::BitCodec for CollectionRacePlusKillCounter {
         Ok(())
     }
 }
+/// Struct `CollectionRacePlusKillProgress`. Source: RiseOnline-Win64-Shipping_SDK-Ingame_1701.h: struct //Script/RiseOnline/CollectionRacePlusKillProgress (4 members, 0x10); the element of ModularPlayerCharacter_C.SendClinetCollectionRacePlusPartyCountChange.KillProgress (docs/phase-9/re-reb2-collectionrace-luckystatus.md row 14) (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct CollectionRacePlusKillProgress {
+    /// the monster of the kill target, as KillTarget.Ssid Client name: `Ssid`, type `i32`. Value source: content: collection_race_scenario_kill_target.npc_id.
+    pub ssid: i32,
+    /// the kills the player's party size needs now Client name: `RequiredKills`, type `i32`. Unit: kills. Range: >= 0. Value source: content: the needed count of the target for the party size.
+    pub required_kills: i32,
+    /// the player's kills of the monster at that party size Client name: `CurrentKills`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the player's counter of the party size.
+    pub current_kills: i32,
+    /// 1 = only kills inside the bowl count Client name: `BowlOnly`, type `bool`. Value source: content: collection_race_scenario_kill_target.is_bowl_only. Status: guessed.
+    pub bowl_only: bool,
+}
+impl crate::bits::BitCodec for CollectionRacePlusKillProgress {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            ssid: crate::bits::read_int::<i32>(r, None, "CollectionRacePlusKillProgress.Ssid")?,
+            required_kills: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "CollectionRacePlusKillProgress.RequiredKills",
+            )?,
+            current_kills: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "CollectionRacePlusKillProgress.CurrentKills",
+            )?,
+            bowl_only: <bool as crate::bits::BitCodec>::read(
+                r,
+                "CollectionRacePlusKillProgress.BowlOnly",
+            )?,
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.ssid;
+            crate::bits::write_int(w, *x, None, "CollectionRacePlusKillProgress.Ssid")?;
+        }
+        {
+            let x = &self.required_kills;
+            crate::bits::write_int(w, *x, None, "CollectionRacePlusKillProgress.RequiredKills")?;
+        }
+        {
+            let x = &self.current_kills;
+            crate::bits::write_int(w, *x, None, "CollectionRacePlusKillProgress.CurrentKills")?;
+        }
+        {
+            let x = &self.bowl_only;
+            crate::bits::BitCodec::write(x, w, "CollectionRacePlusKillProgress.BowlOnly")?;
+        }
+        Ok(())
+    }
+}
 /// Struct `CollectionRacePlusKillRule`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusKillRule (2 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusKillRule {
-    /// Client name: `KillId`, type `i32`.
+    /// the rule number of the scenario (content kill_id) Client name: `KillId`, type `i32`. Value source: content: collection_race_scenario_kill_target.kill_id.
     pub kill_id: i32,
-    /// Client name: `Targets`, type `array:struct:CollectionRacePlusKillTarget`.
+    /// the targets of the rule Client name: `Targets`, type `array:struct:CollectionRacePlusKillTarget`. Value source: content: collection_race_scenario_kill_target.
     pub targets: Vec<crate::generated::structs::CollectionRacePlusKillTarget>,
 }
 impl crate::bits::BitCodec for CollectionRacePlusKillRule {
@@ -2218,25 +2277,25 @@ impl crate::bits::BitCodec for CollectionRacePlusKillRule {
 /// Struct `CollectionRacePlusKillTarget`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusKillTarget (10 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusKillTarget {
-    /// Client name: `BowlOnly`, type `bool`.
+    /// 1 = only kills inside the bowl count Client name: `BowlOnly`, type `bool`. Value source: content: collection_race_scenario_kill_target.is_bowl_only. Status: guessed.
     pub bowl_only: bool,
-    /// Client name: `Ssid`, type `i32`.
+    /// the monster Client name: `Ssid`, type `i32`. Value source: content: collection_race_scenario_kill_target.npc_id.
     pub ssid: i32,
-    /// Client name: `Solo`, type `i32`.
+    /// the kills needed alone Client name: `Solo`, type `i32`. Unit: kills. Range: >= 0. Value source: content: collection_race_scenario_kill_target.
     pub solo: i32,
-    /// Client name: `Party2`, type `i32`.
+    /// the kills needed in a party of 2 Client name: `Party2`, type `i32`. Unit: kills. Range: >= 0. Value source: content: collection_race_scenario_kill_target.
     pub party2: i32,
-    /// Client name: `Party3`, type `i32`.
+    /// the kills needed in a party of 3 Client name: `Party3`, type `i32`. Unit: kills. Range: >= 0. Value source: content: collection_race_scenario_kill_target.
     pub party3: i32,
-    /// Client name: `Party4`, type `i32`.
+    /// the kills needed in a party of 4 Client name: `Party4`, type `i32`. Unit: kills. Range: >= 0. Value source: content: collection_race_scenario_kill_target.
     pub party4: i32,
-    /// Client name: `Party5`, type `i32`.
+    /// the kills needed in a party of 5 Client name: `Party5`, type `i32`. Unit: kills. Range: >= 0. Value source: content: collection_race_scenario_kill_target.
     pub party5: i32,
-    /// Client name: `Party6`, type `i32`.
+    /// the kills needed in a party of 6 Client name: `Party6`, type `i32`. Unit: kills. Range: >= 0. Value source: content: collection_race_scenario_kill_target.
     pub party6: i32,
-    /// Client name: `Party7`, type `i32`.
+    /// the kills needed in a party of 7 Client name: `Party7`, type `i32`. Unit: kills. Range: >= 0. Value source: content: collection_race_scenario_kill_target.
     pub party7: i32,
-    /// Client name: `Party8`, type `i32`.
+    /// the kills needed in a party of 8 Client name: `Party8`, type `i32`. Unit: kills. Range: >= 0. Value source: content: collection_race_scenario_kill_target.
     pub party8: i32,
 }
 impl crate::bits::BitCodec for CollectionRacePlusKillTarget {
@@ -2311,11 +2370,11 @@ impl crate::bits::BitCodec for CollectionRacePlusKillTarget {
 /// Struct `CollectionRacePlusReqProfession`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusReqProfession (3 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusReqProfession {
-    /// Client name: `Profession`, type `i32`.
+    /// the profession a participant needs: the craft type Client name: `Profession`, type `i32`. Unit: enum. Value source: content: collection_race_scenario_profession.crafting_type.
     pub profession: i32,
-    /// Client name: `MinLevel`, type `i32`.
+    /// the lowest level of the profession Client name: `MinLevel`, type `i32`. Value source: content: collection_race_scenario_profession.minimum_level.
     pub min_level: i32,
-    /// Client name: `MaxLevel`, type `i32`.
+    /// the highest level of the profession Client name: `MaxLevel`, type `i32`. Value source: content: collection_race_scenario_profession.maximum_level.
     pub max_level: i32,
 }
 impl crate::bits::BitCodec for CollectionRacePlusReqProfession {
@@ -2364,13 +2423,13 @@ impl crate::bits::BitCodec for CollectionRacePlusReqProfession {
 /// Struct `CollectionRacePlusReward`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusReward (4 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusReward {
-    /// Client name: `Type`, type `enum:ECollectionRacePlusRewardType`.
+    /// 0 = an item by its own chance, 1 = one drawn from a pool Client name: `Type`, type `enum:ECollectionRacePlusRewardType`. Unit: enum. Value source: content: collection_race_scenario_reward.reward_type.
     pub collection_race_plus_reward_type: crate::generated::enums::ECollectionRacePlusRewardType,
-    /// Client name: `Rate`, type `i32`.
+    /// the chance of the line out of 10 000 Client name: `Rate`, type `i32`. Unit: basis points. Range: 1..=10000. Value source: content: collection_race_scenario_reward.rate_basis_points. Status: guessed.
     pub rate: i32,
-    /// Client name: `Item`, type `struct:CollectionRacePlusRewardItem`.
+    /// the item of an item line Client name: `Item`, type `struct:CollectionRacePlusRewardItem`. Value source: content: collection_race_scenario_reward.
     pub item: crate::generated::structs::CollectionRacePlusRewardItem,
-    /// Client name: `Items`, type `array:struct:CollectionRacePlusRewardItem`.
+    /// the items of a pool line; empty for an item line Client name: `Items`, type `array:struct:CollectionRacePlusRewardItem`. Value source: content: collection_race_scenario_reward (one pool).
     pub items: Vec<crate::generated::structs::CollectionRacePlusRewardItem>,
 }
 impl crate::bits::BitCodec for CollectionRacePlusReward {
@@ -2451,17 +2510,17 @@ impl crate::bits::BitCodec for CollectionRacePlusReward {
 /// Struct `CollectionRacePlusRewardItem`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusRewardItem (6 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusRewardItem {
-    /// Client name: `Rate`, type `i32`.
+    /// the chance of the item when the reward is drawn Client name: `Rate`, type `i32`. Value source: server: the reward rule of the scenario. Status: guessed.
     pub rate: i32,
-    /// Client name: `Num`, type `i32`.
+    /// the item number Client name: `Num`, type `i32`. Value source: content: item.item_id.
     pub num: i32,
-    /// Client name: `Count`, type `i32`.
+    /// the pieces of the item Client name: `Count`, type `i32`. Unit: pieces. Range: >= 1. Value source: server: the reward rule of the scenario.
     pub count: i32,
-    /// Client name: `Duration`, type `i32`.
+    /// the rental time of the item; 0 = for good Client name: `Duration`, type `i32`. Unit: hours. Value source: server: the reward rule of the scenario. Status: guessed.
     pub duration: i32,
-    /// Client name: `Flag`, type `i32`. Status: guessed.
+    /// the item flag, as InventorySlotInfo.bFlag Client name: `Flag`, type `i32`. Value source: server: the reward rule of the scenario. Status: guessed.
     pub item_flag: i32,
-    /// Client name: `Expiration`, type `i32`.
+    /// when the item expires; 0 = never Client name: `Expiration`, type `i32`. Unit: s (Unix time). Value source: server: the reward rule of the scenario. Status: guessed.
     pub expiration: i32,
 }
 impl crate::bits::BitCodec for CollectionRacePlusRewardItem {
@@ -2525,9 +2584,9 @@ impl crate::bits::BitCodec for CollectionRacePlusRewardItem {
 /// Struct `CollectionRacePlusRewardRule`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/CollectionRacePlusRewardRule (2 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CollectionRacePlusRewardRule {
-    /// Client name: `KillId`, type `i32`.
+    /// the rule number of the scenario (content kill_id) Client name: `KillId`, type `i32`. Value source: content: collection_race_scenario_reward.kill_id.
     pub kill_id: i32,
-    /// Client name: `rewards`, type `array:struct:CollectionRacePlusReward`.
+    /// the reward lines of the rule Client name: `rewards`, type `array:struct:CollectionRacePlusReward`. Value source: content: collection_race_scenario_reward.
     pub rewards: Vec<crate::generated::structs::CollectionRacePlusReward>,
 }
 impl crate::bits::BitCodec for CollectionRacePlusRewardRule {
@@ -2616,13 +2675,13 @@ pub struct CollectionRacePlusScenario {
     pub gather_rules: Vec<crate::generated::structs::CollectionRacePlusGatherRule>,
     /// the fish a completion needs Client name: `FishRules`, type `array:struct:CollectionRacePlusFishRule`. Status: verified.
     pub fish_rules: Vec<crate::generated::structs::CollectionRacePlusFishRule>,
-    /// Client name: `RewardRules`, type `array:struct:CollectionRacePlusRewardRule`.
+    /// the rewards of a completion, by rule Client name: `RewardRules`, type `array:struct:CollectionRacePlusRewardRule`. Value source: content: collection_race_scenario_reward.
     pub reward_rules: Vec<crate::generated::structs::CollectionRacePlusRewardRule>,
-    /// Client name: `CreatedBy`, type `i32`.
+    /// who wrote the scenario Client name: `CreatedBy`, type `i32`. Value source: content: collection_race_scenario.created_by. Status: guessed.
     pub created_by: i32,
-    /// Client name: `CreatedAt`, type `date_time`.
+    /// when the scenario was written Client name: `CreatedAt`, type `date_time`. Value source: content: collection_race_scenario.created_at.
     pub created_at: crate::ue::DateTime,
-    /// Client name: `UpdatedAt`, type `date_time`.
+    /// when the scenario was last changed Client name: `UpdatedAt`, type `date_time`. Value source: content: collection_race_scenario.updated_at.
     pub updated_at: crate::ue::DateTime,
 }
 impl crate::bits::BitCodec for CollectionRacePlusScenario {
@@ -3246,6 +3305,122 @@ impl crate::bits::BitCodec for ExchangeItemGroup {
         Ok(())
     }
 }
+/// Struct `EventCompleteMatchReward`. Source: live reflection of client build 3794 = 17.0.1: struct EventCompleteMatchReward (2 members), the element of MMO_Native_Player.Client_GiveResultEventCompeteMatchReward.rewardList (docs/phase-9/re-g1-2-competematchreward-eventgift.md, correction banner); member order as the reflection lists it (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct EventCompleteMatchReward {
+    /// the name of the player these rewards go to Client name: `PlayerName`, type `ftext_source`. Value source: the player's name. Status: guessed.
+    pub player_name: crate::ue::SourceText,
+    /// the items this player gets, one entry per reward Client name: `rewardList`, type `array:struct:ExchangeRewardItemInfo`. Value source: the match's reward lines.
+    pub reward_list: Vec<crate::generated::structs::ExchangeRewardItemInfo>,
+}
+impl crate::bits::BitCodec for EventCompleteMatchReward {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            player_name: <crate::ue::SourceText as crate::bits::BitCodec>::read(
+                r,
+                "EventCompleteMatchReward.PlayerName",
+            )?,
+            reward_list: {
+                let count =
+                    crate::bits::read_array_len(r, 508, "EventCompleteMatchReward.rewardList")?;
+                let mut items = Vec::with_capacity(count);
+                for _ in 0..count {
+                    items
+                        .push(
+                            <crate::generated::structs::ExchangeRewardItemInfo as crate::bits::BitCodec>::read(
+                                r,
+                                "EventCompleteMatchReward.rewardList",
+                            )?,
+                        );
+                }
+                items
+            },
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.player_name;
+            crate::bits::BitCodec::write(x, w, "EventCompleteMatchReward.PlayerName")?;
+        }
+        {
+            let x = &self.reward_list;
+            crate::bits::write_array_len(w, x.len(), "EventCompleteMatchReward.rewardList")?;
+            for item in x {
+                crate::bits::BitCodec::write(item, w, "EventCompleteMatchReward.rewardList")?;
+            }
+        }
+        Ok(())
+    }
+}
+/// Struct `EventGift`. Source: RiseOnline-Win64-Shipping_SDK-Ingame_1701.h: struct //Script/RiseOnline/EventGift (6 members, 0x28); the element of MMOPlayerState_C.GiftWidget.Gift per the bp-dump (docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md); the same struct holds the win, loss and draw gifts of an event room (GearScoreBasedGift, LevelBasedGift) and the calendar rewards (Event_Calendar_RewardInfo) (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct EventGift {
+    /// the item given (item table id) Client name: `ItemId`, type `i32`. Unit: id. Range: i32; an item of content.item. Value source: the reward line.
+    pub item_id: i32,
+    /// the item's name as the window shows it Client name: `ItemName`, type `fstring`. Value source: the item's name. Status: guessed.
+    pub item_name: crate::FString,
+    /// the pieces given Client name: `Count`, type `i32`. Unit: count. Range: i32; above 0. Value source: the reward line.
+    pub count: i32,
+    /// the item's durability (the charges of an item of kind 255), as InventorySlotInfo.Duration Client name: `Duration`, type `i32`. Unit: points. Value source: the reward line. Status: guessed.
+    pub duration: i32,
+    /// when a timed item expires (unix seconds, 0 = permanent), as InventorySlotInfo.ExpirationTime Client name: `ExpirationTime`, type `i32`. Unit: s. Value source: the reward line. Status: guessed.
+    pub expiration_time: i32,
+    /// the item state flag (ItemFlag), as InventorySlotInfo.bFlag Client name: `bFlag`, type `u8`. Unit: flags. Range: 0..=255. Value source: the reward line. Status: guessed.
+    pub b_flag: u8,
+}
+impl crate::bits::BitCodec for EventGift {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            item_id: crate::bits::read_int::<i32>(r, None, "EventGift.ItemId")?,
+            item_name: <crate::FString as crate::bits::BitCodec>::read(r, "EventGift.ItemName")?,
+            count: crate::bits::read_int::<i32>(r, None, "EventGift.Count")?,
+            duration: crate::bits::read_int::<i32>(r, None, "EventGift.Duration")?,
+            expiration_time: crate::bits::read_int::<i32>(r, None, "EventGift.ExpirationTime")?,
+            b_flag: crate::bits::read_int::<u8>(r, None, "EventGift.bFlag")?,
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.item_id;
+            crate::bits::write_int(w, *x, None, "EventGift.ItemId")?;
+        }
+        {
+            let x = &self.item_name;
+            crate::bits::BitCodec::write(x, w, "EventGift.ItemName")?;
+        }
+        {
+            let x = &self.count;
+            crate::bits::write_int(w, *x, None, "EventGift.Count")?;
+        }
+        {
+            let x = &self.duration;
+            crate::bits::write_int(w, *x, None, "EventGift.Duration")?;
+        }
+        {
+            let x = &self.expiration_time;
+            crate::bits::write_int(w, *x, None, "EventGift.ExpirationTime")?;
+        }
+        {
+            let x = &self.b_flag;
+            crate::bits::write_int(w, *x, None, "EventGift.bFlag")?;
+        }
+        Ok(())
+    }
+}
 /// Struct `ExchangeRewardItemInfo`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ExchangeRewardItemInfo (8 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExchangeRewardItemInfo {
@@ -3336,101 +3511,101 @@ impl crate::bits::BitCodec for ExchangeRewardItemInfo {
 /// Struct `ExternalTitleBonuses`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ExternalTitleBonuses (48 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExternalTitleBonuses {
-    /// Client name: `TitleTag`, type `enum:EExternalTitleTag`.
+    /// the title the block belongs to (EExternalTitleTag: King, Queen, Prince and the court roles to Scholar); None for an empty block Client name: `TitleTag`, type `enum:EExternalTitleTag`. Unit: EExternalTitleTag. Range: 0..=15. Value source: world: the king's title World names for the player (HeldTitles.king).
     pub title_tag: crate::generated::enums::EExternalTitleTag,
-    /// Client name: `Stat_Str`, type `struct:ExtraBonusInfo`.
+    /// the strength stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `Stat_Str`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub stat_str: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `Stat_Dex`, type `struct:ExtraBonusInfo`.
+    /// the dexterity stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `Stat_Dex`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub stat_dex: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `Stat_Hp`, type `struct:ExtraBonusInfo`.
+    /// the health (HP) stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `Stat_Hp`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub stat_hp: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `Stat_Int`, type `struct:ExtraBonusInfo`.
+    /// the intelligence stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `Stat_Int`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub stat_int: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `Stat_Mp`, type `struct:ExtraBonusInfo`.
+    /// the magic power (MP) stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `Stat_Mp`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub stat_mp: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `MaxHp`, type `struct:ExtraBonusInfo`.
+    /// the maximum HP bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `MaxHp`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub max_hp: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `MaxMP`, type `struct:ExtraBonusInfo`.
+    /// the maximum MP bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `MaxMP`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub max_mp: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `WeightBonus`, type `struct:ExtraBonusInfo`.
+    /// the carry weight bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `WeightBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub weight_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `PhysicalAP`, type `struct:ExtraBonusInfo`.
+    /// the physical attack power bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `PhysicalAP`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub physical_ap: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `PhysicalDefense`, type `struct:ExtraBonusInfo`.
+    /// the physical defense bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `PhysicalDefense`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub physical_defense: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstWarriorPhyAP`, type `struct:ExtraBonusInfo`.
+    /// the physical attack bonus against warriors the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstWarriorPhyAP`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_warrior_phy_ap: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstRoguePhyAP`, type `struct:ExtraBonusInfo`.
+    /// the physical attack bonus against rogues the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstRoguePhyAP`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_rogue_phy_ap: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstMagePhyAP`, type `struct:ExtraBonusInfo`.
+    /// the physical attack bonus against mages the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstMagePhyAP`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_mage_phy_ap: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstPriestPhyAP`, type `struct:ExtraBonusInfo`.
+    /// the physical attack bonus against priests the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstPriestPhyAP`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_priest_phy_ap: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstAllMonstersPhyAP`, type `struct:ExtraBonusInfo`.
+    /// the physical attack bonus against monsters the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstAllMonstersPhyAP`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_all_monsters_phy_ap: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstWarriorPhyDef`, type `struct:ExtraBonusInfo`.
+    /// the physical defense bonus against warriors the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstWarriorPhyDef`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_warrior_phy_def: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstRoguePhyDef`, type `struct:ExtraBonusInfo`.
+    /// the physical defense bonus against rogues the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstRoguePhyDef`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_rogue_phy_def: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstMagePhyDef`, type `struct:ExtraBonusInfo`.
+    /// the physical defense bonus against mages the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstMagePhyDef`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_mage_phy_def: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstPriestPhyDef`, type `struct:ExtraBonusInfo`.
+    /// the physical defense bonus against priests the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstPriestPhyDef`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_priest_phy_def: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `AgainstAllMonstersPhyDef`, type `struct:ExtraBonusInfo`.
+    /// the physical defense bonus against monsters the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `AgainstAllMonstersPhyDef`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub against_all_monsters_phy_def: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `FireResistance`, type `struct:ExtraBonusInfo`.
+    /// the fire resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `FireResistance`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub fire_resistance: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `ColdResistance`, type `struct:ExtraBonusInfo`.
+    /// the cold (ice) resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `ColdResistance`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub cold_resistance: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `LightResistance`, type `struct:ExtraBonusInfo`.
+    /// the lightning resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `LightResistance`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub light_resistance: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `MagicResistance`, type `struct:ExtraBonusInfo`.
+    /// the magic resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `MagicResistance`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub magic_resistance: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `DiseaseResistance`, type `struct:ExtraBonusInfo`.
+    /// the disease resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `DiseaseResistance`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub disease_resistance: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `PoisonResistance`, type `struct:ExtraBonusInfo`.
+    /// the poison resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `PoisonResistance`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub poison_resistance: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `FireDamage`, type `struct:ExtraBonusInfo`.
+    /// the fire damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `FireDamage`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub fire_damage: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `IceDamage`, type `struct:ExtraBonusInfo`.
+    /// the ice damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `IceDamage`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub ice_damage: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `LightningDamage`, type `struct:ExtraBonusInfo`.
+    /// the lightning damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `LightningDamage`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub lightning_damage: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `PoisonDamage`, type `struct:ExtraBonusInfo`.
+    /// the poison damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `PoisonDamage`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub poison_damage: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `HealingBooster`, type `struct:ExtraBonusInfo`.
+    /// the healing booster bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `HealingBooster`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub healing_booster: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `BattlePointBonus`, type `struct:ExtraBonusInfo`.
+    /// the battle point bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `BattlePointBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub battle_point_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `GatheringXPBonus`, type `struct:ExtraBonusInfo`.
+    /// the gathering experience bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `GatheringXPBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub gathering_xp_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `CraftingXPBonus`, type `struct:ExtraBonusInfo`.
+    /// the crafting experience bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `CraftingXPBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub crafting_xp_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `XpBonus`, type `struct:ExtraBonusInfo`.
+    /// the monster experience bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `XpBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub xp_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `GoldBonus`, type `struct:ExtraBonusInfo`.
+    /// the bonus on gold dropped by monsters the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `GoldBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub gold_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `FreeAhTax`, type `bool`.
+    /// whether the title frees its holder from the auction-house tax Client name: `FreeAhTax`, type `bool`. Unit: bool. Range: 0 or 1. Value source: content: the title's bonus kinds (FreeAhTax).
     pub free_ah_tax: bool,
-    /// Client name: `FreeMerchantTax`, type `bool`.
+    /// whether the title frees its holder from the merchant (player shop) tax Client name: `FreeMerchantTax`, type `bool`. Unit: bool. Range: 0 or 1. Value source: content: the title's bonus kinds (FreeMerchantTax).
     pub free_merchant_tax: bool,
-    /// Client name: `FreeAllTax`, type `bool`.
+    /// whether the title frees its holder from every trade tax Client name: `FreeAllTax`, type `bool`. Unit: bool. Range: 0 or 1. Value source: content: the title's bonus kinds (FreeAllTax).
     pub free_all_tax: bool,
-    /// Client name: `CraftingCooldownReduce`, type `struct:ExtraBonusInfo`.
+    /// the crafting cooldown reduction the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `CraftingCooldownReduce`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub crafting_cooldown_reduce: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `CraftingCostPriceReduce`, type `struct:ExtraBonusInfo`.
+    /// the crafting cost price reduction the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `CraftingCostPriceReduce`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub crafting_cost_price_reduce: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `GatheringTurnSpeedBonus`, type `struct:ExtraBonusInfo`.
+    /// the gathering turn speed bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `GatheringTurnSpeedBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub gathering_turn_speed_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `CraftingProcessTimeBonus`, type `struct:ExtraBonusInfo`.
+    /// the crafting process time bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `CraftingProcessTimeBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub crafting_process_time_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `DifferentGatheringReduceBonus`, type `struct:ExtraBonusInfo`.
+    /// the reduction of the different-gathering penalty the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `DifferentGatheringReduceBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub different_gathering_reduce_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `GatheringDoubleDropRateBonus`, type `struct:ExtraBonusInfo`.
+    /// the bonus on the chance of a double gathering drop the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `GatheringDoubleDropRateBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub gathering_double_drop_rate_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `GatheringDoubleXPRateBonus`, type `struct:ExtraBonusInfo`.
+    /// the bonus on the chance of double gathering experience the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `GatheringDoubleXPRateBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub gathering_double_xp_rate_bonus: crate::generated::structs::ExtraBonusInfo,
-    /// Client name: `CraftingDoubleXPRateBonus`, type `struct:ExtraBonusInfo`.
+    /// the bonus on the chance of double crafting experience the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) Client name: `CraftingDoubleXPRateBonus`, type `struct:ExtraBonusInfo`. Value source: content: the title's bonuses (content.king_title bonus rows).
     pub crafting_double_xp_rate_bonus: crate::generated::structs::ExtraBonusInfo,
 }
 impl crate::bits::BitCodec for ExternalTitleBonuses {
@@ -3884,11 +4059,11 @@ impl crate::bits::BitCodec for ExternalTitleBonuses {
 /// Struct `ExtraBonusInfo`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ExtraBonusInfo (3 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExtraBonusInfo {
-    /// Client name: `Tag`, type `enum:EExternalBonusTypes`.
+    /// the bonus kind the member carries (EExternalBonusTypes); None when the member carries no bonus Client name: `Tag`, type `enum:EExternalBonusTypes`. Unit: EExternalBonusTypes. Range: the values of EExternalBonusTypes. Value source: content: the bonus kind.
     pub tag: crate::generated::enums::EExternalBonusTypes,
-    /// Client name: `Value`, type `i32`.
+    /// the amount of the bonus: points, or a percent when IsPercent is set Client name: `Value`, type `i32`. Unit: points or percent (IsPercent). Range: i32. Value source: content: the bonus value.
     pub value: i32,
-    /// Client name: `IsPercent`, type `bool`.
+    /// whether Value is a percent rather than points Client name: `IsPercent`, type `bool`. Unit: bool. Range: 0 or 1. Value source: content: the bonus's percent flag.
     pub is_percent: bool,
 }
 impl crate::bits::BitCodec for ExtraBonusInfo {
@@ -5078,6 +5253,101 @@ impl crate::bits::BitCodec for Kmonsteritemtable {
         Ok(())
     }
 }
+/// Struct `LeaderBoard`. Source: RiseOnline-Win64-Shipping_SDK-Ingame.h: struct //Script/RiseOnline/LeaderBoard (8 members, 0x30); the element of MMOPlayerState_C.Update_DM_LeaderBoard.LeaderBoard (docs/phase-7/re-events.md 7-20) (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct LeaderBoard {
+    /// the players it killed in the match Client name: `Kills`, type `i32`. Unit: kills. Range: >= 0. Value source: server: the death match board.
+    pub kills: i32,
+    /// how often it died in the match Client name: `Deaths`, type `i32`. Unit: deaths. Range: >= 0. Value source: server: the death match board.
+    pub deaths: i32,
+    /// the points of the match, by which the places are taken Client name: `BattlePoints`, type `i32`. Unit: points. Range: >= 0. Value source: server: the death match board (kills times the points of a kill). Status: guessed.
+    pub battle_points: i32,
+    /// the player's own name (the prepared character carries it too) Client name: `RealPlayerName`, type `fstring`. Value source: character: name.
+    pub real_player_name: crate::FString,
+    /// the player's number on the board Client name: `PlayerID`, type `i32`. Value source: character: id. Status: guessed.
+    pub player_id: i32,
+    /// the race and class of the character it plays: chooses the picture Client name: `PlayerClass`, type `enum:ClassRace`. Unit: enum. Value source: character: race (of the prepared character).
+    pub player_class: crate::generated::enums::ClassRace,
+    /// the player's nation Client name: `PlayerNation`, type `enum:Nation`. Unit: enum. Value source: character: nation.
+    pub player_nation: crate::generated::enums::Nation,
+    /// the player's clan; 0 = none Client name: `ClanID`, type `i32`. Value source: character: clan.
+    pub clan_id: i32,
+}
+impl crate::bits::BitCodec for LeaderBoard {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            kills: crate::bits::read_int::<i32>(r, None, "LeaderBoard.Kills")?,
+            deaths: crate::bits::read_int::<i32>(r, None, "LeaderBoard.Deaths")?,
+            battle_points: crate::bits::read_int::<i32>(r, None, "LeaderBoard.BattlePoints")?,
+            real_player_name: <crate::FString as crate::bits::BitCodec>::read(
+                r,
+                "LeaderBoard.RealPlayerName",
+            )?,
+            player_id: crate::bits::read_int::<i32>(r, None, "LeaderBoard.PlayerID")?,
+            player_class: {
+                let raw = crate::bits::read_int::<u64>(r, Some(8), "LeaderBoard.PlayerClass")?;
+                crate::generated::enums::ClassRace::try_from(raw).map_err(|value| {
+                    crate::DecodeError::InvalidEnum {
+                        field: "LeaderBoard.PlayerClass",
+                        value: i128::from(value),
+                    }
+                })?
+            },
+            player_nation: {
+                let raw = crate::bits::read_int::<u64>(r, Some(3), "LeaderBoard.PlayerNation")?;
+                crate::generated::enums::Nation::try_from(raw).map_err(|value| {
+                    crate::DecodeError::InvalidEnum {
+                        field: "LeaderBoard.PlayerNation",
+                        value: i128::from(value),
+                    }
+                })?
+            },
+            clan_id: crate::bits::read_int::<i32>(r, None, "LeaderBoard.ClanID")?,
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.kills;
+            crate::bits::write_int(w, *x, None, "LeaderBoard.Kills")?;
+        }
+        {
+            let x = &self.deaths;
+            crate::bits::write_int(w, *x, None, "LeaderBoard.Deaths")?;
+        }
+        {
+            let x = &self.battle_points;
+            crate::bits::write_int(w, *x, None, "LeaderBoard.BattlePoints")?;
+        }
+        {
+            let x = &self.real_player_name;
+            crate::bits::BitCodec::write(x, w, "LeaderBoard.RealPlayerName")?;
+        }
+        {
+            let x = &self.player_id;
+            crate::bits::write_int(w, *x, None, "LeaderBoard.PlayerID")?;
+        }
+        {
+            let x = &self.player_class;
+            crate::bits::write_int(w, u64::from(*x), Some(8), "LeaderBoard.PlayerClass")?;
+        }
+        {
+            let x = &self.player_nation;
+            crate::bits::write_int(w, u64::from(*x), Some(3), "LeaderBoard.PlayerNation")?;
+        }
+        {
+            let x = &self.clan_id;
+            crate::bits::write_int(w, *x, None, "LeaderBoard.ClanID")?;
+        }
+        Ok(())
+    }
+}
 /// Struct `LinearColor`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/CoreUObject/LinearColor (4 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct LinearColor {
@@ -5129,15 +5399,15 @@ impl crate::bits::BitCodec for LinearColor {
 /// Struct `LuckyDrawParticipantInfo`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/LuckyDrawParticipantInfo (5 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Clone, PartialEq)]
 pub struct LuckyDrawParticipantInfo {
-    /// Client name: `UserId`, type `i32`.
+    /// the character of a player in the draw; the server sends no participant (other players' identities stay on the server) Client name: `UserId`, type `i32`. Status: guessed.
     pub user_id: i32,
-    /// Client name: `AccountID`, type `i32`.
+    /// the account of that player; never sent Client name: `AccountID`, type `i32`. Status: guessed.
     pub account_id: i32,
-    /// Client name: `UserName`, type `fstring`.
+    /// the name of that player; never sent Client name: `UserName`, type `fstring`. Status: guessed.
     pub user_name: crate::FString,
-    /// Client name: `TicketCount`, type `i32`.
+    /// the tickets of that player; never sent Client name: `TicketCount`, type `i32`. Status: guessed.
     pub ticket_count: i32,
-    /// Client name: `PlayerWalletAddress`, type `fstring`. Personal data: never logged, Debug prints it redacted.
+    /// the wallet address of that player (NFT); never sent Client name: `PlayerWalletAddress`, type `fstring`. Personal data: never logged, Debug prints it redacted. Status: guessed.
     pub player_wallet_address: crate::FString,
 }
 impl ::std::fmt::Debug for LuckyDrawParticipantInfo {
@@ -5209,9 +5479,9 @@ impl crate::bits::BitCodec for LuckyDrawParticipantInfo {
 /// Struct `LuckyDrawParticipateItemGroupInfo`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/LuckyDrawParticipateItemGroupInfo (2 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct LuckyDrawParticipateItemGroupInfo {
-    /// Client name: `RewardID`, type `i32`.
+    /// the prize the group is, 1 = drawn first; 0 for the price of a ticket Client name: `RewardID`, type `i32`. Status: guessed.
     pub reward_id: i32,
-    /// Client name: `procItemArray`, type `array:struct:LuckyDrawParticipateItemInfo`.
+    /// the item lines of the group Client name: `procItemArray`, type `array:struct:LuckyDrawParticipateItemInfo`.
     pub proc_item_array: Vec<crate::generated::structs::LuckyDrawParticipateItemInfo>,
 }
 impl crate::bits::BitCodec for LuckyDrawParticipateItemGroupInfo {
@@ -5275,19 +5545,19 @@ impl crate::bits::BitCodec for LuckyDrawParticipateItemGroupInfo {
 /// Struct `LuckyDrawParticipateItemInfo`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/LuckyDrawParticipateItemInfo (7 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct LuckyDrawParticipateItemInfo {
-    /// Client name: `ItemNum`, type `i32`.
+    /// the item; 900000000 (Coin) = gold Client name: `ItemNum`, type `i32`.
     pub item_num: i32,
-    /// Client name: `ItemCount`, type `i32`.
+    /// pieces, or the gold Client name: `ItemCount`, type `i32`.
     pub item_count: i32,
-    /// Client name: `ItemDuration`, type `i32`.
+    /// the item's own duration (its durability), as the clan socket's DURATION Client name: `ItemDuration`, type `i32`. Status: guessed.
     pub item_duration: i32,
-    /// Client name: `ItemExpiration`, type `i32`.
+    /// when the item expires, Unix seconds; 0 = never (as the clan socket's EXP, always 0) Client name: `ItemExpiration`, type `i32`. Status: guessed.
     pub item_expiration: i32,
-    /// Client name: `ItemRental`, type `i32`.
+    /// the rental time of the item; 0 = not rented (as the clan socket's RENTAL, always 0) Client name: `ItemRental`, type `i32`. Status: guessed.
     pub item_rental: i32,
-    /// Client name: `ItemFlag`, type `i32`.
+    /// the ItemFlag of the item (as the clan socket's FLAG, always 0) Client name: `ItemFlag`, type `i32`. Status: guessed.
     pub item_flag: i32,
-    /// Client name: `IsNFTItem`, type `bool`.
+    /// whether the item is an NFT item; always false Client name: `IsNFTItem`, type `bool`. Status: guessed.
     pub is_nft_item: bool,
 }
 impl crate::bits::BitCodec for LuckyDrawParticipateItemInfo {
@@ -5371,11 +5641,11 @@ impl crate::bits::BitCodec for LuckyDrawParticipateItemInfo {
 /// Struct `LuckyDrawRollResult`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/LuckyDrawRollResult (3 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct LuckyDrawRollResult {
-    /// Client name: `Status`, type `i32`.
+    /// the result kind of the roll, a value of the client's LuckyDrawResultType Client name: `Status`, type `i32`. Status: guessed.
     pub status: i32,
-    /// Client name: `winnerList`, type `array:struct:LuckyDrawParticipantInfo`.
+    /// the winners of the draw (character id, account id, name, tickets, wallet); sent empty here (Phase 7 Task 30a) Client name: `winnerList`, type `array:struct:LuckyDrawParticipantInfo`.
     pub winner_list: Vec<crate::generated::structs::LuckyDrawParticipantInfo>,
-    /// Client name: `rewardList`, type `array:struct:LuckyDrawParticipateItemGroupInfo`.
+    /// the reward groups of the draw; sent empty here (guessed) Client name: `rewardList`, type `array:struct:LuckyDrawParticipateItemGroupInfo`.
     pub reward_list: Vec<crate::generated::structs::LuckyDrawParticipateItemGroupInfo>,
 }
 impl crate::bits::BitCodec for LuckyDrawRollResult {
@@ -8570,7 +8840,7 @@ pub struct PunishmentDetails {
     pub affect_ip: bool,
     /// whether the machine is punished too (docs/data/tables/character_punishment.md) Client name: `AffectHardware`, type `bool`. Value source: character_punishment: is_hardware_affected.
     pub affect_hardware: bool,
-    /// Client name: `PunishmentParameters`, type `fstring`.
+    /// server-side text of the punishment that the client never reads; sent empty Client name: `PunishmentParameters`, type `fstring`. Value source: empty: the server's own parameters column holds only the jail's mark.
     pub punishment_parameters: crate::FString,
 }
 impl crate::bits::BitCodec for PunishmentDetails {
@@ -10366,6 +10636,74 @@ impl crate::bits::BitCodec for SpecificColorInfo {
         Ok(())
     }
 }
+/// Struct `SpinBoardSpinGroupInfo`. Source: RiseOnline-Win64-Shipping_SDK-Ingame_17.h: struct //Script/RiseOnline/SpinBoardSpinGroupInfo (4 members, 0x20); the element of Client_GetSpinboardGroups.GroupDetails per the bp-dump of SocialSystemComponent_C (inner StructProperty SpinBoardSpinGroupInfo, ElementSize 32), docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SpinBoardSpinGroupInfo {
+    /// the wheel's number (content.spin_board_group.group_type); the window picks its picture and the balance field by it Client name: `GroupType`, type `i32`. Unit: id. Range: 1..=5 in the window. Value source: content.spin_board_group.group_type.
+    pub group_type: i32,
+    /// the wheel's name Client name: `GroupName`, type `fstring`. Value source: content.spin_board_group.group_name.
+    pub group_name: crate::FString,
+    /// what one spin is paid with Client name: `ReqPriceType`, type `enum:SpinBoardPriceType`. Value source: content.spin_board_group.price_type.
+    pub req_price_type: crate::generated::enums::SpinBoardPriceType,
+    /// the price of one spin, in that currency Client name: `ReqPrice`, type `i32`. Unit: count. Range: i32; above 0. Value source: content.spin_board_group.price.
+    pub req_price: i32,
+}
+impl crate::bits::BitCodec for SpinBoardSpinGroupInfo {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            group_type: crate::bits::read_int::<i32>(r, None, "SpinBoardSpinGroupInfo.GroupType")?,
+            group_name: <crate::FString as crate::bits::BitCodec>::read(
+                r,
+                "SpinBoardSpinGroupInfo.GroupName",
+            )?,
+            req_price_type: {
+                let raw = crate::bits::read_int::<u64>(
+                    r,
+                    Some(3),
+                    "SpinBoardSpinGroupInfo.ReqPriceType",
+                )?;
+                crate::generated::enums::SpinBoardPriceType::try_from(raw).map_err(|value| {
+                    crate::DecodeError::InvalidEnum {
+                        field: "SpinBoardSpinGroupInfo.ReqPriceType",
+                        value: i128::from(value),
+                    }
+                })?
+            },
+            req_price: crate::bits::read_int::<i32>(r, None, "SpinBoardSpinGroupInfo.ReqPrice")?,
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.group_type;
+            crate::bits::write_int(w, *x, None, "SpinBoardSpinGroupInfo.GroupType")?;
+        }
+        {
+            let x = &self.group_name;
+            crate::bits::BitCodec::write(x, w, "SpinBoardSpinGroupInfo.GroupName")?;
+        }
+        {
+            let x = &self.req_price_type;
+            crate::bits::write_int(
+                w,
+                u64::from(*x),
+                Some(3),
+                "SpinBoardSpinGroupInfo.ReqPriceType",
+            )?;
+        }
+        {
+            let x = &self.req_price;
+            crate::bits::write_int(w, *x, None, "SpinBoardSpinGroupInfo.ReqPrice")?;
+        }
+        Ok(())
+    }
+}
 /// Struct `Transform`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/CoreUObject/Transform (3 members); array elements and byte enums from SDK-Ingame.h; member meanings: UE 5.8.2 engine source Core/Public/Math/TransformNonVectorized.h (FTransform: rotation, translation, 3D scale) (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Transform {
@@ -10410,16 +10748,16 @@ impl crate::bits::BitCodec for Transform {
         Ok(())
     }
 }
-/// Struct `USER_RANKING`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/USER_RANKING (12 members); array elements and byte enums from SDK-Ingame.h (verified).
+/// Struct `USER_RANKING`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/USER_RANKING (12 members); array elements and byte enums from SDK-Ingame.h; the meanings of m_socketID, m_bEventRoom, m_bZone and m_iLoyaltyPremiumBonus from the build-17 SDK header (RE 3daca1a05, docs/phase-9/re-p9-497-user-ranking-struct.md); what the window reads: RE 7-20 (docs/phase-7/re-events.md) (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct UserRanking {
-    /// the player's id, as MMOPartyFrame.PlayerID (guessed; the window does not read it) Client name: `m_socketID`, type `i32`. Value source: character: id.
+    /// the player's connection (socket) id, not its character id; the window does not read it Client name: `m_socketID`, type `i32`. Value source: session: the player's session slot (session_idx), our connection id. Status: guessed.
     pub m_socket_id: i32,
     /// the player's name; the window finds the own line by it Client name: `PlayerName`, type `fstring`. Value source: character: name.
     pub player_name: crate::FString,
-    /// Client name: `m_bEventRoom`, type `i32`.
+    /// the event room the player is in, an id and not a bool (RE 3daca1a05); 0 = none, the open world Client name: `m_bEventRoom`, type `i32`. Value source: character: the room number of its event-room seat (the 0x31 block's RoomID), 0 outside a room. Status: guessed.
     pub m_b_event_room: i32,
-    /// the zone of the ranking Client name: `m_bZone`, type `i32`. Value source: instance: zone.
+    /// the zone id of the ranking, an id and not a bool (RE 3daca1a05) Client name: `m_bZone`, type `i32`. Value source: instance: zone.
     pub m_b_zone: i32,
     /// the player's nation (Nation) Client name: `m_bNation`, type `u8`. Value source: character: nation.
     pub m_b_nation: u8,
@@ -10431,7 +10769,7 @@ pub struct UserRanking {
     pub m_clan_name: crate::FString,
     /// the points of the ranking, by which the list is sorted Client name: `m_iLoyaltyDaily`, type `i32`. Unit: battle points. Value source: instance: ranking of the zone.
     pub m_i_loyalty_daily: i32,
-    /// Client name: `m_iLoyaltyPremiumBonus`, type `i32`.
+    /// the premium's loyalty bonus of the line (RE 3daca1a05, the SDK name); the window does not read it Client name: `m_iLoyaltyPremiumBonus`, type `i32`. Unit: battle points. Value source: constant: 0; the line's points (m_iLoyaltyDaily) already hold the premium's part. Status: guessed.
     pub m_i_loyalty_premium_bonus: i32,
     /// the players it killed in the zone Client name: `m_KillCount`, type `i32`. Unit: kills. Value source: instance: ranking of the zone.
     pub m_kill_count: i32,
@@ -10792,64 +11130,64 @@ impl crate::bits::BitCodec for ViewTargetTransitionParams {
         Ok(())
     }
 }
-/// Struct `ZoneInfo`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ZoneInfo (28 members); array elements and byte enums from SDK-Ingame.h (verified).
+/// Struct `ZoneInfo`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ZoneInfo (28 members); array elements and byte enums from SDK-Ingame.h. Meanings (K383 G9): the zone-rules row the server also sends field for field in TCP s2c 0x35/0x01 zone_info (catalog/tcp/opcodes/login.toml) and keeps in content.zone_definition; docs/phase-9/re-g9-2-reloadzoneclinet-zoneinfo.md (phase-4-item 1b4d68da8) (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ZoneInfo {
-    /// Client name: `m_zoneType`, type `enum:ZoneAbilityType`.
+    /// the zone kind, a ZoneAbilityType value (0 Neutral, 1 PVP, 2 Spectator, 3-5 Siege1-3, 6 SiegeDisabled, 7 CaitharosArena, 8 PVPNeutralNPCs) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column zone_type) Client name: `m_zoneType`, type `enum:ZoneAbilityType`.
     pub m_zone_type: crate::generated::enums::ZoneAbilityType,
-    /// Client name: `m_zoneFlags`, type `i32`.
+    /// the zone flag bitfield column of the zone table (unit flags) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column zone_flags) Client name: `m_zoneFlags`, type `i32`.
     pub m_zone_flags: i32,
-    /// Client name: `m_byTariff`, type `u8`.
+    /// the zone trade tax rate in percent (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column tariff) Client name: `m_byTariff`, type `u8`.
     pub m_by_tariff: u8,
-    /// Client name: `m_byMinLevel`, type `u8`.
+    /// the minimum character level allowed in the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column minimum_level) Client name: `m_byMinLevel`, type `u8`.
     pub m_by_min_level: u8,
-    /// Client name: `m_byMaxLevel`, type `u8`.
+    /// the maximum character level allowed in the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column maximum_level) Client name: `m_byMaxLevel`, type `u8`.
     pub m_by_max_level: u8,
-    /// Client name: `m_nZoneNumber`, type `i32`.
+    /// the zone id (7000 = Dorion 1) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column zone_id) Client name: `m_nZoneNumber`, type `i32`.
     pub m_n_zone_number: i32,
-    /// Client name: `m_GenaralChatID`, type `i32`.
+    /// the general chat channel id of the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column general_chat_id) Client name: `m_GenaralChatID`, type `i32`.
     pub m_genaral_chat_id: i32,
-    /// Client name: `m_TradeChatIDChatID`, type `i32`.
+    /// the trade chat channel id of the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column trade_chat_id) Client name: `m_TradeChatIDChatID`, type `i32`.
     pub m_trade_chat_id_chat_id: i32,
-    /// Client name: `ZoneName`, type `fstring`.
+    /// the display name of the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column zone_name) Client name: `ZoneName`, type `fstring`.
     pub zone_name: crate::FString,
-    /// Client name: `m_LoyaltySource`, type `i32`.
+    /// the national points the killer gains in this zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column loyalty_source) Client name: `m_LoyaltySource`, type `i32`.
     pub m_loyalty_source: i32,
-    /// Client name: `m_LoyaltyTarget`, type `i32`.
+    /// the national points change of the killed player in this zone (negative = loss) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column loyalty_target) Client name: `m_LoyaltyTarget`, type `i32`.
     pub m_loyalty_target: i32,
-    /// Client name: `m_PvpCoinDrop`, type `bool`.
+    /// whether killed players drop coins in PvP (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_pvp_coin_drop) Client name: `m_PvpCoinDrop`, type `bool`.
     pub m_pvp_coin_drop: bool,
-    /// Client name: `bIsAddLoyaltyMonthly`, type `bool`.
+    /// whether PvP national points also count toward the monthly points (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_add_loyalty_monthly) Client name: `bIsAddLoyaltyMonthly`, type `bool`.
     pub b_is_add_loyalty_monthly: bool,
-    /// Client name: `ZF_TradeOtherNation`, type `bool`.
+    /// whether trading with the other nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_trade_other_nation) Client name: `ZF_TradeOtherNation`, type `bool`.
     pub zf_trade_other_nation: bool,
-    /// Client name: `ZF_TradeSameNation`, type `bool`.
+    /// whether trading with the own nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_trade_same_nation) Client name: `ZF_TradeSameNation`, type `bool`.
     pub zf_trade_same_nation: bool,
-    /// Client name: `ZF_TradePlayerMercant`, type `u8`.
+    /// the player merchant stall permission mode, kept raw (only 1 seen; guessed) (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column trade_player_merchant) Client name: `ZF_TradePlayerMercant`, type `u8`.
     pub zf_trade_player_mercant: u8,
-    /// Client name: `ZF_TalkOtherNation`, type `bool`.
+    /// whether chat with the other nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_talk_other_nation) Client name: `ZF_TalkOtherNation`, type `bool`.
     pub zf_talk_other_nation: bool,
-    /// Client name: `ZF_TalkSameNation`, type `bool`.
+    /// whether chat with the own nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_talk_same_nation) Client name: `ZF_TalkSameNation`, type `bool`.
     pub zf_talk_same_nation: bool,
-    /// Client name: `ZF_AtackSameNation`, type `bool`.
+    /// whether same-nation PvP is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_attack_same_nation) Client name: `ZF_AtackSameNation`, type `bool`.
     pub zf_atack_same_nation: bool,
-    /// Client name: `ZF_AtackOtherNation`, type `bool`.
+    /// whether cross-nation PvP is allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_attack_other_nation) Client name: `ZF_AtackOtherNation`, type `bool`.
     pub zf_atack_other_nation: bool,
-    /// Client name: `ZF_WarZone`, type `bool`.
+    /// whether the zone is a war zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_war_zone) Client name: `ZF_WarZone`, type `bool`.
     pub zf_war_zone: bool,
-    /// Client name: `ZF_FriendlyNpc`, type `bool`.
+    /// whether the NPCs are friendly to both nations (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_friendly_npc) Client name: `ZF_FriendlyNpc`, type `bool`.
     pub zf_friendly_npc: bool,
-    /// Client name: `ZF_ClanUpdate`, type `bool`.
+    /// whether clan management operations are allowed (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_clan_update) Client name: `ZF_ClanUpdate`, type `bool`.
     pub zf_clan_update: bool,
-    /// Client name: `ZF_BlinkEnabled`, type `bool`.
+    /// whether the spawn-protection blink after zone entry or respawn is on (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_blink_enabled) Client name: `ZF_BlinkEnabled`, type `bool`.
     pub zf_blink_enabled: bool,
-    /// Client name: `ZF_PkZone`, type `bool`.
+    /// whether the zone is a player-kill zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_player_kill_zone) Client name: `ZF_PkZone`, type `bool`.
     pub zf_pk_zone: bool,
-    /// Client name: `ZF_PkEventZone`, type `bool`.
+    /// whether the zone is a player-kill event zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_player_kill_event_zone) Client name: `ZF_PkEventZone`, type `bool`.
     pub zf_pk_event_zone: bool,
-    /// Client name: `ZF_EventZone`, type `bool`.
+    /// whether the zone is an event zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_event_zone) Client name: `ZF_EventZone`, type `bool`.
     pub zf_event_zone: bool,
-    /// Client name: `ZF_BlockPawn`, type `bool`.
+    /// whether pawns block each other (collision between players) in the zone (the same rule as the TCP s2c 0x35/0x01 zone_info field; content.zone_definition column is_block_pawn) Client name: `ZF_BlockPawn`, type `bool`.
     pub zf_block_pawn: bool,
 }
 impl crate::bits::BitCodec for ZoneInfo {

@@ -82,6 +82,13 @@ impl Instance {
             }
             return;
         }
+        // R20: `Server_ClanMemberRemoved` drops a player from the clan PvP window's roster and expels nobody;
+        // the partner of the player's trade window hears it (R15).
+        if let ClanRequest::PvpRosterRemove(removed) = request {
+            tracing::debug!(?id, removed, "clan PvP roster removal");
+            self.tell_partner_member_removed(id, removed);
+            return;
+        }
         if let ClanRequest::Bank(request) = request {
             self.on_bank_request(id, request);
             return;
@@ -116,11 +123,8 @@ impl Instance {
         let character = |id: i32| CharacterId(i64::from(id));
         Ok(match request {
             ClanRequest::Create { name, description } => {
-                let player = &self
-                    .players
-                    .get(id)
-                    .ok_or(SocialRefusal::NotPlaying)?
-                    .player;
+                // A founder needs no level (K401 (2)), only to be here.
+                self.players.get(id).ok_or(SocialRefusal::NotPlaying)?;
                 ClanCommand::Create(ClanDraft {
                     name,
                     symbol: 0,
@@ -128,7 +132,6 @@ impl Instance {
                         description,
                         ..Recruitment::default()
                     },
-                    level: player.level,
                 })
             }
             ClanRequest::Disband => ClanCommand::Disband,
@@ -148,6 +151,8 @@ impl Instance {
             ClanRequest::Accept(who) => ClanCommand::AcceptInvite(character(who)),
             ClanRequest::Decline(who) => ClanCommand::DeclineInvite(character(who)),
             ClanRequest::Kick(who) => ClanCommand::Kick(who),
+            // Answered in `on_clan_request` without the clans' owner (R20); never a clan command.
+            ClanRequest::PvpRosterRemove(_) => return Err(SocialRefusal::NotHere),
             ClanRequest::Assistant { name, on } => ClanCommand::SetAssistant {
                 who: MemberRef::Name(name),
                 on,
@@ -157,7 +162,8 @@ impl Instance {
                 amount: i64::from(amount),
             },
             ClanRequest::Notice(notice) => ClanCommand::Notice(notice),
-            ClanRequest::Rename(name) => ClanCommand::Rename(name),
+            // The zone's request names no payment: the item's way, as before the clan's Rise Cash (guessed).
+            ClanRequest::Rename(name) => ClanCommand::RenameWithItem(name),
             ClanRequest::Members => ClanCommand::Members,
             // Its desk makes the command (`clan_bank.rs`).
             ClanRequest::Bank(_) => return Err(SocialRefusal::Invalid),
@@ -226,6 +232,10 @@ impl Instance {
         };
         let before = placed.player.clan_identity();
         placed.player.clan = clan;
+        // A player in the castle war's zone takes its seat once its clan is known (K390 (3)).
+        self.seat_in_the_war(id);
+        // And in the Five Clan fight's zone (K394).
+        self.seat_in_five_clan(id);
         if has_other_bonuses {
             self.clan_bonuses_changed(id);
         }
@@ -272,6 +282,8 @@ impl Instance {
             ClanEvent::Invited { by, by_name } => wire::invite(by, &by_name),
             ClanEvent::Answered { who, accepted } => wire::answered(who, accepted),
             ClanEvent::Notice(text) => Some(wire::notice(&text)),
+            ClanEvent::NoticeRefused(code) => Some(wire::notice_error(code)),
+            ClanEvent::RenameRefused(code) => Some(wire::rename_refused(code)),
             ClanEvent::Renamed(name) => Some(wire::renamed(&name)),
             ClanEvent::Members { state, playing } => Some(wire::members(&state, &playing)),
             ClanEvent::BankClosed(reason) => {

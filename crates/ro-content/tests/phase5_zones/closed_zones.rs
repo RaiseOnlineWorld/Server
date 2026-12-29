@@ -30,12 +30,13 @@ const fn prepared(zone: i32, level: &'static str, points: usize, spawnable: usiz
 }
 
 /// Packages 3 (dungeons), 4 (arenas) and 6 (provisional numbers), in zone order.
-const PREPARED: [Prepared; 17] = [
-    prepared(-4, "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar", 0, 0),
+const PREPARED: [Prepared; 16] = [
     prepared(-2, "/Game/Maps/Deathmatch/MAP/L_MageTournement", 8, 0),
     prepared(-1, "/Game/Maps/BloodValley/L_BloodValley", 45, 0),
     // Balrog 21005, the one boss point of the closed zones (content 0311)
-    prepared(2500, "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5", 1, 1),
+    // Export v10: the arena's boss point and its five Five Clan crystals (the mode spawns them; the report counts them
+    // apart).
+    prepared(2500, "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5", 1 + 5, 1),
     prepared(8000, "/Game/Maps/ClanBoss/L_ClanBoss", 1, 0),
     prepared(8500, "/Game/Maps/Svaland/L_Svaland", 39, 0),
     prepared(9000, "/Game/Maps/KalebDungeon/L_KalebDungeon", 38, 0),
@@ -111,8 +112,9 @@ async fn every_level_boots_with_ground_and_its_spawns() {
     }
     // Balrog has a combat-ready row (content 0311)
     assert!(c.npc_stats.is_combat_ready(NpcId(21_005)));
-    // vacuum guard: the points of the seventeen levels, one of them spawning
-    assert_eq!((points, spawning), (320, 1));
+    // vacuum guard: the points of the sixteen levels, one of them spawning; export v10 adds the arena's five crystals
+    // (the castle war's level is an event level of zone 5000 since K399 (1): `the_castle_war_level_is_an_event_level`)
+    assert_eq!((points, spawning), (320 + 5, 1));
 }
 
 /// The zones whose entry content 0310 closes: packages 3, 4 and 6 of this branch and the two closed zones of
@@ -127,8 +129,8 @@ async fn the_closed_zones_are_the_planned_ones() {
         .map(|z| (z.zone_id.0, z.opened_by.as_str()))
         .collect();
     let mut planned: BTreeSet<i32> = PREPARED.iter().map(|p| p.zone).collect();
-    // K349: the Snowball War's own zone (content 0553).
-    planned.extend([-3, 5500, 7500, 18_501]);
+    // K349: the Snowball War's own zone (content 0553). K399 (1): -4 stays closed without a level (content 0921).
+    planned.extend([-4, -3, 5500, 7500, 18_501]);
     assert_eq!(closed.keys().copied().collect::<BTreeSet<_>>(), planned);
     assert!(closed.values().all(|by| !by.is_empty()));
     assert_eq!(closed[&17_500], "Phase 7 Task 11a");
@@ -150,8 +152,13 @@ async fn a_provisional_zone_is_prepared_and_never_served() {
         .map(|p| p.zone)
         .filter(|&z| ZoneId(z).is_provisional())
         .collect();
-    // -5, Dragon's Lair's provisional number, keeps its row but no level since K316 (content 0550)
-    assert_eq!(provisional, [-4, -2, -1]);
+    // -5, Dragon's Lair's provisional number, keeps its row but no level since K316 (content 0550); -4 since K399 (1)
+    // (content 0921: its level is an event level of zone 5000)
+    assert_eq!(provisional, [-2, -1]);
+    assert!(
+        c.zones.default_level(ZoneId(-4)).is_none(),
+        "-4 has no level"
+    );
     for zone in &provisional {
         assert!(c.zones.default_level(ZoneId(*zone)).is_some(), "{zone}");
     }
@@ -167,4 +174,38 @@ async fn a_provisional_zone_is_prepared_and_never_served() {
         .filter(|p| p.zone > 0 && served.contains(&p.zone))
         .count();
     assert_eq!(closed_served, 14);
+}
+
+/// K399 (1), content 0921: the castle war's level is an event level of zone 5000, not its default (Narungard stays), with
+/// its crystal and four doors (export v9: placed pawns the report counts apart) and a landing for both nations.
+#[tokio::test]
+async fn the_castle_war_level_is_an_event_level_of_narungard_zone() {
+    const CASTLE: &str = "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar";
+    let (_db, c) = content().await;
+    let zone = ZoneId(5000);
+    assert_eq!(
+        c.zones
+            .default_level(zone)
+            .map(|level| level.level_path.as_str()),
+        Some("/Game/Maps/Narungard/L_Narungard"),
+        "Narungard stays the default"
+    );
+    let castle = c
+        .zones
+        .levels(zone)
+        .find(|level| level.level_path == CASTLE)
+        .expect("the castle war's level in zone 5000");
+    assert!(!castle.is_default);
+    assert_eq!(castle.level_selection, ro_content::LevelSelection::Event);
+    assert_eq!(
+        c.spawns.for_level(CASTLE).len(),
+        5,
+        "the crystal and four doors"
+    );
+    for nation in [Nation::Karus, Nation::Elmorad] {
+        assert!(
+            !c.zones.town_points(CASTLE, nation).is_empty(),
+            "{nation:?}: landing"
+        );
+    }
 }

@@ -150,6 +150,8 @@ async fn a_warehouse_block_closes_the_bank() {
     let mut b = with_a_sword().await;
     let before = b.state();
     let block = PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner: PunishmentOwner::Character(b.player().character),
         kind: i16::from(u8::from(Kind::PunishmentWarehouseBlock)),

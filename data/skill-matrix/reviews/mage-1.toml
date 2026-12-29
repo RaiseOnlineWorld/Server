@@ -329,3 +329,86 @@ evidence = "2ce899e80: the skill takes the type-3 row of its Protean twin (conte
 ids = [30161204, 30162188, 30318676, 30319788]
 date = "2026-12-25"
 evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #5 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30147204, 30161172, 30162284, 30312484, 30318772, 30319756]
+finding = "text-against-data"
+what = "text: a tick every second for 10 s; row TimeDamage -60 over Duration 20 s; the server follows the row with a step of 2 s (DotStepMs, guessed), so ten steps as the text's ten seconds would give; damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/type3.rs:393; migrations/content/0030_magic_settings.sql:31"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #8 (wrong, 2026-12-22)
+[[check]]
+ids = [30154890, 30320170]
+finding = "correct"
+what = "the slow lands with the skill's SuccessRate (15) as its chance and slows a monster's step as a player's; damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/debuff.rs:60; crates/ro-game/src/instance/ai.rs:83; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #9 (wrong, 2026-12-22)
+[[check]]
+ids = [30154891, 30320171]
+finding = "wrong"
+what = "the slow is fixed (chance SuccessRate 15, monsters slowed too); still wrong: the area is a circle of the row's Radius 12 m around the clicked point, while the text sprays the waves from the caster to a specified direction (a cone or triangle); no shape but the circle exists in the area code"
+where = "crates/ro-game/src/magic/row_effects.rs:83; crates/ro-game/src/magic/area.rs:86; crates/ro-game/src/magic/debuff.rs:60; crates/ro-game/src/instance/ai.rs:83"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #16 (wrong, 2026-12-22)
+[[check]]
+ids = [30154958, 30162166, 30319126, 30320238]
+finding = "correct"
+what = "the slow lands with the skill's SuccessRate as its chance and slows a monster's step as a player's; damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/debuff.rs:60; crates/ro-game/src/instance/ai.rs:83; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #19 (wrong, 2026-12-22)
+[[check]]
+ids = [30161160, 30162272, 30318760, 30319744]
+finding = "correct"
+what = "Escape goes to the chosen resurrection point where the level has it, else the town; after damage taken it is refused before any charge"
+where = "crates/ro-game/src/magic/type8.rs:406; test escape_goes_to_the_chosen_point_or_the_town; test escape_in_combat_costs_nothing"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #21 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30161703]
+finding = "text-against-data"
+what = "text: damage every 2 s for 20 s; row FirstDamage -4000 and no TimeDamage or Duration; the server follows the row (no over-time part); damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/type3.rs:359"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #22 (wrong, 2026-12-22)
+[[check]]
+ids = [30161709, 30162693, 30319181, 30320293]
+finding = "correct"
+what = "the drain returns HP to the caster from players only, as the text says; note: the caster gets the computed damage, not the HP the target really lost; damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/type3.rs:296; test fire_release_drains_hp_from_players_only"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #25 (wrong, 2026-12-22)
+[[check]]
+ids = [30162734, 30320206]
+finding = "wrong"
+what = "the area is a circle of the row's Radius 12 m around the clicked point, while the text sprays the waves from the caster to a specified direction (a cone or triangle); the burning part follows the row (TimeDamage -600 over 20 s); damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/row_effects.rs:83; crates/ro-game/src/magic/area.rs:86"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

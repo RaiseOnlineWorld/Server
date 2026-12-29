@@ -139,22 +139,25 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
         }
     }
 
-    /// The command `act` comes to. What the client does not say truthfully, its level for one, is read
-    /// from the character.
+    /// The command `act` comes to. What the client does not say truthfully, an applicant's level for one, is
+    /// read from the character.
     async fn command(&self, by: CharacterId, act: ClanAct) -> Result<ClanCommand, SocialRefusal> {
         let member = |id: i64| MemberRef::Id(CharacterId(id));
         Ok(match act {
-            ClanAct::Create(form) => ClanCommand::Create(ClanDraft {
-                name: form.name,
-                symbol: form.symbol,
-                recruitment: Recruitment {
-                    description: form.description,
-                    application_type: form.application_type,
-                    minimum_level: form.minimum_level,
-                    minimum_points: form.minimum_points,
-                },
-                level: self.character(by).await?.level,
-            }),
+            ClanAct::Create(form) => {
+                // The founder must be a character the server knows; no level is asked (K401 (2)).
+                self.character(by).await?;
+                ClanCommand::Create(ClanDraft {
+                    name: form.name,
+                    symbol: form.symbol,
+                    recruitment: Recruitment {
+                        description: form.description,
+                        application_type: form.application_type,
+                        minimum_level: form.minimum_level,
+                        minimum_points: form.minimum_points,
+                    },
+                })
+            }
             ClanAct::Join(clan) => ClanCommand::Apply {
                 clan: clan_id(clan)?,
                 applicant: Box::new(newcomer(self.character(by).await?)),
@@ -175,6 +178,9 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
                 minimum_level: terms.minimum_level,
                 minimum_points: terms.minimum_points,
             }),
+            ClanAct::Rename(name) => ClanCommand::Rename(name),
+            ClanAct::RenameWithItem(name) => ClanCommand::RenameWithItem(name),
+            ClanAct::ChangeNation => ClanCommand::ChangeNation,
             ClanAct::BuyCape(cape) => {
                 ClanCommand::BuyCape(i16::try_from(cape).map_err(|_| SocialRefusal::NoSuchCape)?)
             }
@@ -236,6 +242,36 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
         })
     }
 
+    /// After a clan nation change (K391 (2)): every account of the clan's members leaves the game and its login
+    /// session ends, so that its next entry loads the new nation; the database pauses its logins (official 10
+    /// minutes). A zone login in progress ends too, so nobody enters with the identity of before.
+    async fn disconnect_members(&self, state: &ClanState) {
+        let mut accounts = Vec::new();
+        for member in &state.members {
+            match self.character(member.character).await {
+                Ok(row) if !accounts.contains(&row.account) => accounts.push(row.account),
+                Ok(_) => {}
+                // A member that cannot be read keeps its session until it ends; its next login is paused.
+                Err(_) => tracing::warn!(
+                    target: subsystem::SOCIAL,
+                    character_id = member.character.0,
+                    "a member of a clan that changed its nation was not disconnected"
+                ),
+            }
+        }
+        for account in accounts {
+            let cause = "its clan moved to the other nation";
+            if let Err(error) = self.world.end_account_because(account, cause).await {
+                tracing::warn!(
+                    target: subsystem::SOCIAL,
+                    account_id = account.0,
+                    %error,
+                    "an account of a clan that changed its nation was not disconnected"
+                );
+            }
+        }
+    }
+
     /// The stored character: its level and points are at most one save behind.
     async fn character(&self, id: CharacterId) -> Result<CharacterRow, SocialRefusal> {
         match self.characters.load(id).await {
@@ -255,17 +291,33 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
 
     async fn carry_out(&self, by: CharacterId, act: ClanAct) -> bool {
         // The description and the name of a clan are lines everybody reads.
-        if matches!(act, ClanAct::Create(_) | ClanAct::Describe(_))
-            && is_refused(&self.world, self.look.clock.as_ref(), by, Forbidden::Speech).await
+        if matches!(
+            act,
+            ClanAct::Create(_)
+                | ClanAct::Describe(_)
+                | ClanAct::Rename(_)
+                | ClanAct::RenameWithItem(_)
+        ) && is_refused(&self.world, self.look.clock.as_ref(), by, Forbidden::Speech).await
         {
             return false;
         }
+        // K391 (2): the members of before, whose accounts the change moved.
+        let members = if matches!(act, ClanAct::ChangeNation) {
+            self.state(by, ClanCommand::Own).await
+        } else {
+            None
+        };
         let result = match self.command(by, act).await {
             Ok(command) => self.clans.ask(by, command).await,
             Err(reason) => Err(reason),
         };
         match result {
-            Ok(_) => true,
+            Ok(_) => {
+                if let Some(members) = members {
+                    self.disconnect_members(&members).await;
+                }
+                true
+            }
             Err(reason) => {
                 // The recorded sockets show no refusal: the game's chat window says it.
                 self.world
@@ -419,6 +471,8 @@ fn diary_line(row: &ClanLogRow, state: &ClanState) -> String {
         ClanLogEvent::CoinsDeposited => "put coins into the Clan Bank",
         ClanLogEvent::SpedUp => "used a speed-up",
         ClanLogEvent::CoinsWithdrawn => "took coins out of the Clan Bank",
+        ClanLogEvent::NationChanged => "moved the clan to the other nation",
+        ClanLogEvent::NameShown => "shows its new name",
     };
     let of = match row.currency {
         Some(ClanCurrency::Gold | ClanCurrency::BankGold) => " coins",

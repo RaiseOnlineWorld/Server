@@ -59,6 +59,10 @@ A guessed column is ours: the client defines nothing for it.
 
 Codes added on 2026-12-22: `ClanCurrency` 5 `BankGold`; `ClanLogEvent` 24 `CoinsDeposited`, 25 `CoinsWithdrawn` (`clan.md` section 7), 26 `SpedUp` (`clan_building.md` section 7).
 
+Codes added on 2026-12-27 (K391 (2), K392): `ClanLogEvent` 27 `NationChanged` (the clan moved to the other nation; its
+Rise Cash row), 28 `NameShown` (the bought name shows; no amount). `Renamed` (8) is now the purchase of a name, with the
+Rise Cash row when the clan pays (`clan.md` section 8).
+
 The official player log numbers the operations of the Clan Bank with `EClanBankaLogOpType` (101 to 110, client 17.0.0, denied tries included). They are written to the server's log line `clan bank`, not to this table, whose codes stay ours.
 
 ## 5. Open questions

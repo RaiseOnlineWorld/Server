@@ -61,13 +61,23 @@ pub enum SpawnerClass {
     EventRoomActor,
     /// `AICharacter_ChildKule_C`: a placed tower (Phase 7).
     Tower,
+    /// `BP_CastleDefenseWarCrystal_C`: the Hearth of the Castle, an attackable pawn placed in the castle war's level
+    /// (K390 (3), `docs/phase-9/re-g5e-q1-castlewar-actors.md` on phase-4-item).
+    CastleWarCrystal,
+    /// `BP_CastleDefenseWarInteractableDoor_C`: a door of the castle, an attackable pawn with an open state.
+    CastleWarDoor,
+    /// `BP_SevenfoldMonument_C`: the Monument of Order whose last hit opens Sevenfold, an attackable pawn.
+    SevenfoldMonument,
+    /// `ATeam_Kristal_C`: a Five Clan crystal of Titan's Arena, placed hidden in front of a base (export v10); the
+    /// mode spawns it, never the boot.
+    FiveClanCrystal,
     /// `server`: an operator row: an NPC that stands in the level without being in the client's level file, such
     /// as the NPC of an event ([`SpawnTable::event_npcs`]).
     Operator,
 }
 
 impl SpawnerClass {
-    const NAMES: [(Self, &'static str); 11] = [
+    const NAMES: [(Self, &'static str); 15] = [
         (Self::FieldSlot, "BP_SpawnerSlot_C"),
         (Self::Boss, "bossSpawner_C"),
         (Self::BossHourWindow, "bossTimeSpawner_C"),
@@ -78,6 +88,10 @@ impl SpawnerClass {
         (Self::WaveEvent, "EgyptionEventSpawner_C"),
         (Self::EventRoomActor, "EvennRoomActorSpawner_C"),
         (Self::Tower, "AICharacter_ChildKule_C"),
+        (Self::CastleWarCrystal, "BP_CastleDefenseWarCrystal_C"),
+        (Self::CastleWarDoor, "BP_CastleDefenseWarInteractableDoor_C"),
+        (Self::SevenfoldMonument, "BP_SevenfoldMonument_C"),
+        (Self::FiveClanCrystal, "ATeam_Kristal_C"),
         (Self::Operator, "server"),
     ];
 
@@ -97,14 +111,32 @@ impl SpawnerClass {
             .map_or("", |(_, name)| name)
     }
 
+    /// Whether a point of this class is a placed pawn of a world event (K390 (3), RE G5E-Q1): the castle war's crystal
+    /// and doors, the Sevenfold monument and the Five Clan crystals (K394, level export v10). Its level group spawns it like a field slot of one body, when its NPC can
+    /// fight, though its class keeps its event verdict ([`SpawnerClass::phase3_verdict`]).
+    pub const fn is_event_pawn(self) -> bool {
+        matches!(
+            self,
+            Self::CastleWarCrystal
+                | Self::CastleWarDoor
+                | Self::SevenfoldMonument
+                | Self::FiveClanCrystal
+        )
+    }
+
     /// What Phase 3 does with a point of this class in a level group (D-10 as ruled).
     pub fn phase3_verdict(self) -> ClassVerdict {
         match self {
             Self::FieldSlot | Self::Boss => ClassVerdict::Spawned,
             Self::Dungeon => ClassVerdict::ListedNotSpawned,
-            Self::BossHourWindow | Self::Portal | Self::Monument | Self::Tower => {
-                ClassVerdict::EventPhase7
-            }
+            Self::BossHourWindow
+            | Self::Portal
+            | Self::Monument
+            | Self::Tower
+            | Self::CastleWarCrystal
+            | Self::CastleWarDoor
+            | Self::SevenfoldMonument
+            | Self::FiveClanCrystal => ClassVerdict::EventPhase7,
             Self::DeadSlot | Self::WaveEvent | Self::EventRoomActor => ClassVerdict::OutOfPhase3,
             Self::Operator => ClassVerdict::Stands,
         }
@@ -230,6 +262,9 @@ pub struct SpawnTable {
     /// Which zone and channel spawns which group (`spawn_select.rs`).
     pub(crate) rules: Option<SpawnRules>,
     named: BTreeMap<String, Vec<NamedSlot>>,
+    /// The base each Five Clan crystal belongs to: its point and the base's `PlayerTown_C` actor
+    /// (`content.spawn_point.parameters.base_actor`, level export v10).
+    bases: BTreeMap<SpawnPointId, String>,
 }
 
 impl SpawnTable {
@@ -246,7 +281,24 @@ impl SpawnTable {
             levels,
             rules: None,
             named: BTreeMap::new(),
+            bases: BTreeMap::new(),
         }
+    }
+
+    /// The table with the bases of its Five Clan crystals: each point and the `PlayerTown_C` actor of its base.
+    #[must_use]
+    pub fn with_base_actors(
+        mut self,
+        bases: impl IntoIterator<Item = (SpawnPointId, String)>,
+    ) -> Self {
+        self.bases.extend(bases);
+        self
+    }
+
+    /// The `PlayerTown_C` actor of the base the point `id` stands for (a Five Clan crystal); `None` for another
+    /// point.
+    pub fn base_actor_of(&self, id: &SpawnPointId) -> Option<&str> {
+        self.bases.get(id).map(String::as_str)
     }
 
     /// The table with the names of its field slots, each with its level.
@@ -355,6 +407,24 @@ mod tests {
         assert!(!entry(1, 2).is_fixed_delay());
     }
 
+    /// Export v10: a Five Clan crystal's point names its base; another point names none.
+    #[test]
+    fn a_crystal_point_names_its_base() {
+        let id = |name: &str| SpawnPointId {
+            level_path: "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5".to_owned(),
+            slot_object_name: name.to_owned(),
+        };
+        let table = SpawnTable::new([]).with_base_actors([
+            (id("ATeam_Kristal_C_1"), "PlayerTown_C_1".to_owned()),
+            (id("ATeam_Kristal_C_7"), "PlayerTown_C_9".to_owned()),
+        ]);
+        assert_eq!(
+            table.base_actor_of(&id("ATeam_Kristal_C_7")),
+            Some("PlayerTown_C_9")
+        );
+        assert_eq!(table.base_actor_of(&id("BossRazorclaw_0")), None);
+    }
+
     #[test]
     fn every_class_name_round_trips() {
         for (class, name) in SpawnerClass::NAMES {
@@ -380,8 +450,29 @@ mod tests {
             SpawnerClass::Monument,
             SpawnerClass::Portal,
             SpawnerClass::BossHourWindow,
+            SpawnerClass::CastleWarCrystal,
+            SpawnerClass::CastleWarDoor,
+            SpawnerClass::SevenfoldMonument,
+            SpawnerClass::FiveClanCrystal,
         ] {
             assert_eq!(class.phase3_verdict(), ClassVerdict::EventPhase7, "{class}");
+            // K390 (3): only the castle war's and Sevenfold's placed pawns stand with their level.
+            assert_eq!(
+                class.is_event_pawn(),
+                matches!(
+                    class,
+                    SpawnerClass::CastleWarCrystal
+                        | SpawnerClass::CastleWarDoor
+                        | SpawnerClass::SevenfoldMonument
+                        | SpawnerClass::FiveClanCrystal
+                ),
+                "{class}"
+            );
+            assert_eq!(
+                SpawnerClass::parse(class.rise_name()),
+                Some(class),
+                "{class}"
+            );
         }
     }
 }

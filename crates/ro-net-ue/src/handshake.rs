@@ -17,7 +17,10 @@
 //!    guessed): a known client whose address changed (NAT rebinding, port change) then redoes the
 //!    handshake and sends its original cookie in a `RestartResponse`; the accepted outcome then
 //!    carries that cookie, so the caller can move the existing connection to the new address.
-//!    Malformed packets get no reply.
+//!    Malformed packets get no reply. The caller names the client ids of its connections that wait for
+//!    such a move ([`StatelessHandshake::on_packet_awaiting`]); their packets are counted in a budget of their
+//!    own of the same size, so spoofed packets of many addresses, which use up the common budget, never
+//!    starve a real client whose address changed (P9-597).
 //!
 //! **No amplification (Phase 8 Task 4).** Until a client has echoed a cookie its address may be forged,
 //! so an answer must not be worth more than the request: a `Challenge` and a `VersionUpgrade` carry at
@@ -186,6 +189,9 @@ pub struct StatelessHandshake {
     upgrade_limit: ReplyLimit,
     /// Limit of the RestartHandshake replies (K107, guessed values).
     restart_limit: ReplyLimit,
+    /// Limit of the RestartHandshake replies to the client ids the caller awaits (P9-597): the same values,
+    /// apart from [`Self::restart_limit`].
+    awaited_limit: ReplyLimit,
     /// Time zero of the elapsed time (`UNetDriver::GetElapsedTime`).
     start: Instant,
     clock: Arc<dyn Clock>,
@@ -220,6 +226,10 @@ impl StatelessHandshake {
                 HANDSHAKE_UPGRADE_MESSAGE_PERIOD_S,
             ),
             restart_limit: ReplyLimit::new(
+                HANDSHAKE_RESTART_MESSAGES_PER_PERIOD,
+                HANDSHAKE_RESTART_MESSAGE_PERIOD_S,
+            ),
+            awaited_limit: ReplyLimit::new(
                 HANDSHAKE_RESTART_MESSAGES_PER_PERIOD,
                 HANDSHAKE_RESTART_MESSAGE_PERIOD_S,
             ),
@@ -282,6 +292,19 @@ impl StatelessHandshake {
     /// caller must not pass late packets of a connection it has just closed: their address would
     /// otherwise be asked to restart a handshake for a connection that no longer exists.
     pub fn on_packet(&mut self, from: SocketAddr, bits: &[u8]) -> HandshakeOutcome {
+        self.on_packet_awaiting(from, bits, |_| false)
+    }
+
+    /// [`Self::on_packet`], where `awaited` names the client ids of the caller's connections that wait for a
+    /// move (their address went quiet): a connection packet with such a client id is counted in a budget of its
+    /// own (P9-597), so spoofed packets that use up the common budget never starve it. A forger that names such
+    /// an id gets one RestartHandshake, the shortest answer there is, from that budget only.
+    pub fn on_packet_awaiting(
+        &mut self,
+        from: SocketAddr,
+        bits: &[u8],
+        awaited: impl Fn(u8) -> bool,
+    ) -> HandshakeOutcome {
         self.tick();
         let datagram = match read_datagram(bits, Dir::C2S) {
             Ok(datagram) => datagram,
@@ -297,7 +320,13 @@ impl StatelessHandshake {
                 }
                 // A connection packet from an unknown address: maybe a known client whose
                 // address changed. Ask it to redo the handshake (cpp:1349-1356, K107).
-                if !self.restart_limit.allow(self.elapsed_s()) {
+                let now_s = self.elapsed_s();
+                let limit = if awaited(header.client_id) {
+                    &mut self.awaited_limit
+                } else {
+                    &mut self.restart_limit
+                };
+                if !limit.allow(now_s) {
                     return HandshakeOutcome::Ignore;
                 }
                 tracing::debug!(%from, "handshake: restart requested from an unknown address");

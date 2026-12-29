@@ -50,6 +50,15 @@ pub(super) enum ResetRefusal {
     Formula,
 }
 
+/// Which of the player's own point values [`Instance::tell_points`] sends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum PointsShown {
+    /// `SendMyInfo`.
+    Stats,
+    /// `SendSkillPoint`.
+    Skills,
+}
+
 /// Who pays a stat or skill reset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum ResetPayment {
@@ -155,6 +164,7 @@ impl Instance {
         if let Some(change) = changed {
             self.push_progression_stats(id, change);
         }
+        self.tell_points(id, PointsShown::Stats);
     }
 
     /// `SkillPointChangeServer`: one skill point, answered with `SkillPointChangeClinet(succes,
@@ -205,6 +215,9 @@ impl Instance {
         if success && let Some(change) = self.refresh_player_stats(id) {
             self.push_progression_stats(id, change);
         }
+        if success {
+            self.tell_points(id, PointsShown::Skills);
+        }
     }
 
     /// `AllStatPointPreset`: the five stats of a preset that only adds points, answered with
@@ -236,16 +249,18 @@ impl Instance {
         if let Some(change) = changed {
             self.push_progression_stats(id, change);
         }
+        self.tell_points(id, PointsShown::Stats);
     }
 
     /// `AllSkillPointPreset`: the four categories of a preset that only adds points, answered with
     /// `Client_SkillPointPresetResult` (success or not, with the values as they are now).
     fn skill_preset(&mut self, id: PlayerId, preset: [i32; 4]) {
         let cap = self.session.content.mechanics.count(CountKey::LevelCap);
+        let special_mode = self.special_mode();
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };
-        let success = match points::skill_preset(&placed.player, preset, cap) {
+        let success = match points::skill_preset(&placed.player, preset, cap, special_mode) {
             Ok((categories, free)) => {
                 let player = &mut placed.player;
                 for (category, value) in points::CATEGORIES.iter().zip(categories) {
@@ -276,6 +291,33 @@ impl Instance {
         });
         if success && let Some(change) = self.refresh_player_stats(id) {
             self.push_progression_stats(id, change);
+        }
+        if success {
+            self.tell_points(id, PointsShown::Skills);
+        }
+    }
+
+    /// K403 (2): after a change of the stats or the skill points, the player's own values as the client's
+    /// `SendMyInfo` (stats, experience, free stat points) or `SendSkillPoint` (the skill point columns and
+    /// the class) carry them (matrix-86 #54, #55). No recording shows when the official server sends them,
+    /// so the moment is `guessed`: after the answer of the change.
+    pub(super) fn tell_points(&mut self, id: PlayerId, shown: PointsShown) {
+        let content = std::sync::Arc::clone(&self.session.content);
+        let cap = content.mechanics.count(CountKey::LevelCap);
+        match shown {
+            PointsShown::Stats => self.reply(id, |p| {
+                // No row for the level: 0, as the client keeps it (`InitMaxExpValue`).
+                let maximum = content
+                    .levels
+                    .maximum_experience(p.level, p.awake_level, cap)
+                    .unwrap_or(ro_util::Exp(0));
+                p.my_info(maximum).map(ProgressionCall::MyInfo)
+            }),
+            PointsShown::Skills => {
+                self.reply(id, |p| {
+                    p.skill_point_info().map(ProgressionCall::SkillPoints)
+                });
+            }
         }
     }
 

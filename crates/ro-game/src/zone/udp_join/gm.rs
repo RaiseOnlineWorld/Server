@@ -130,6 +130,7 @@ impl UdpSession {
             WindowRow::Type3(r) => send!(ClientUpdateSkillType3Params, p_type3_info, r),
             WindowRow::Type4(r) => send!(ClientUpdateSkillType4Params, p_type4_info, r),
             WindowRow::Type5(r) => send!(ClientUpdateSkillType5Params, p_type5_info, r),
+            WindowRow::Type6(r) => send!(ClientUpdateSkillType6Params, p_type6_info, r),
             WindowRow::Type7(r) => send!(ClientUpdateSkillType7Params, p_type7_info, r),
             WindowRow::Type8(r) => send!(ClientUpdateSkillType8Params, p_type8_info, r),
             WindowRow::Type9(r) => send!(ClientUpdateSkillType9Params, p_type9_info, r),

@@ -1,10 +1,12 @@
 //! The owner of the castle in the event service (Phase 7 Task 26, the holders of the game state): read from the
-//! castle war's row at the boot and told to every channel once, also to one that opens later.
+//! castle war's row at the boot and told to every channel once, also to one that opens later. Its share of the
+//! market's tax (Phase 7 Task 23b, P9-491): heard from the market, written once a minute and at the stop.
 
 use super::*;
 
-use ro_db::CastleState;
+use ro_db::{CastleState, OwnerChange, TaxDeposit};
 use ro_game::event::castle_war::owner::CastleOwner;
+use ro_game::event::castle_war::tax::CollectedTax;
 use ro_util::{ClanId, Gold};
 
 const CASTLE: EventId = EventId(-40);
@@ -128,4 +130,114 @@ async fn a_castle_without_an_owner_tells_nothing() {
             .any(|input| matches!(input, InstanceInput::Event(EventInput::Castle(_)))),
         "no owner is sent"
     );
+}
+
+fn tax(gold: i64) -> CollectedTax {
+    CollectedTax::of_committed_sale(Gold(gold)).unwrap()
+}
+
+/// What a balance took for `owner`; the war of the test names no cap.
+fn deposit(owner: i32, gold: i64) -> (EventStateKey, TaxDeposit) {
+    (
+        key(CASTLE, 0),
+        TaxDeposit {
+            owner: ClanId(owner),
+            gold: Gold(gold),
+            cap: None,
+        },
+    )
+}
+
+/// The service over `runs` with the castles of [`castle_content`], hearing the market's tax.
+async fn taxed_scene(runs: Arc<Runs>) -> (Scene, mpsc::UnboundedSender<CollectedTax>) {
+    let (taxes, heard) = mpsc::unbounded_channel();
+    let s = scene_taxed(
+        fixture(),
+        runs,
+        Arc::default(),
+        Arc::default(),
+        castle_content(),
+        Some(heard),
+    )
+    .await;
+    (s, taxes)
+}
+
+/// P9-491 (Phase 7 Task 23b, K229 (3)): the owner of the castle gets 3 % of the tax of the sales, counted in
+/// hundredths of a gold and written once a minute in whole gold; what is not whole yet waits for the next minute.
+#[tokio::test(start_paused = true)]
+async fn the_owner_gets_its_share_of_the_tax_once_a_minute() {
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), owned(Some(41), None));
+    let (s, taxes) = taxed_scene(Arc::clone(&runs)).await;
+    // 3 % of 10 × 333 = 99.9.
+    for _ in 0..10 {
+        taxes.send(tax(333)).unwrap();
+    }
+    pass().await;
+    assert_eq!(runs.deposits(), [], "not before the minute");
+    s.f.clock.advance(Duration::from_secs(61));
+    pass().await;
+    assert_eq!(runs.deposits(), [deposit(41, 99)]);
+    assert_eq!(runs.balance(key(CASTLE, 0)), Some(Gold(99)));
+    // The 0.9 left and 3 % of 4 (0.12) make one whole gold the next minute.
+    taxes.send(tax(4)).unwrap();
+    s.f.clock.advance(Duration::from_secs(61));
+    pass().await;
+    assert_eq!(runs.deposits(), [deposit(41, 99), deposit(41, 1)]);
+    assert_eq!(runs.balance(key(CASTLE, 0)), Some(Gold(100)));
+}
+
+/// Without an owner the tax stays destroyed: nothing is written (K229 (3), `TaxLedger::collect`).
+#[tokio::test(start_paused = true)]
+async fn a_castle_without_an_owner_collects_no_tax() {
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), owned(None, None));
+    let (s, taxes) = taxed_scene(Arc::clone(&runs)).await;
+    taxes.send(tax(1_000)).unwrap();
+    s.f.clock.advance(Duration::from_secs(61));
+    pass().await;
+    // Vacuum guard: the service runs and still hears the market.
+    assert!(!taxes.is_closed(), "the service goes on");
+    assert_eq!(runs.deposits(), []);
+    assert_eq!(runs.balance(key(CASTLE, 0)), Some(Gold(0)));
+}
+
+/// The orderly stop writes what was collected before its minute, also what still waits in the channel.
+#[tokio::test(start_paused = true)]
+async fn the_stop_writes_the_collected_share() {
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), owned(Some(41), None));
+    let (s, taxes) = taxed_scene(Arc::clone(&runs)).await;
+    taxes.send(tax(1_000)).unwrap();
+    s.events.shut_down().await;
+    assert_eq!(runs.deposits(), [deposit(41, 30)]);
+}
+
+/// A write for an owner the castle no longer has writes nothing and its gold is given up (gold may go missing,
+/// never appear); the service reads the castle again, and the next share goes to the owner its row names.
+#[tokio::test(start_paused = true)]
+async fn a_share_for_a_former_owner_is_not_written() {
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), owned(Some(41), None));
+    let (s, taxes) = taxed_scene(Arc::clone(&runs)).await;
+    taxes.send(tax(1_000)).unwrap();
+    pass().await;
+    let change = OwnerChange {
+        from: Some(ClanId(41)),
+        to: Some(ClanId(42)),
+        alliance: None,
+    };
+    let changed = runs
+        .change_owner(key(CASTLE, 0), 0, &change, Timestamp::UNIX_EPOCH)
+        .await
+        .unwrap();
+    assert!(changed, "vacuum guard: the row names another owner");
+    s.f.clock.advance(Duration::from_secs(61));
+    pass().await;
+    assert_eq!(runs.deposits(), [], "not for the former owner");
+    taxes.send(tax(1_000)).unwrap();
+    s.f.clock.advance(Duration::from_secs(61));
+    pass().await;
+    assert_eq!(runs.deposits(), [deposit(42, 30)]);
 }

@@ -440,3 +440,41 @@ per_build = true
 meaning = "frame kind of 0x27/0x31 s2c party_target_set: cipher, plain or compressed (K94 P3)"
 source = "value in the build layer; K94 P3"
 status = "guessed"
+
+# Phase 9 (K383, G8): the party durations and the assistant's party target, never captured.
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_EQUIP_DURATION"
+per_build = true
+meaning = "frame kind of 0x08/0x05 s2c party_member_equip_duration: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_WEAPON_DURATIONS"
+per_build = true
+meaning = "frame kind of 0x08/0x06 s2c party_member_weapon_durations: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_CHARACTER_HELPER_SET_TARGET"
+per_build = true
+meaning = "frame kind of 0x08/0x07 s2c character_helper_set_target: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+# Phase 9 (K383, G7): s2c 0x25/0x03 magic_type3_stun_time_damage_actor and 0x81/0x01 magic_trigger_update_base,
+# never captured.
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_TIME_DAMAGE_ACTOR"
+per_build = true
+meaning = "frame kind of 0x25/0x03 s2c magic_type3_stun_time_damage_actor: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_BASE"
+per_build = true
+meaning = "frame kind of 0x81/0x01 s2c magic_trigger_update_base: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"

@@ -122,6 +122,29 @@ fn walking_at_max_speed_is_accepted() {
     assert!(is_speed_reject(&judge(&speed, east(562.5), ONE_SECOND)));
 }
 
+/// P9-521 (K397 (2), RE8-9): a move may rise the horizontal allowance of its measurement (a slope or a
+/// staircase), one step (`MaxStepHeight` 45 cm) and one jump (210² / (2 × 980) = 22.5 cm), all measured. Running
+/// (450 cm/s) for 1 s: 562.5 + 45 + 22.5 = 630 cm in place passes, 631 cm is `InvalidPosition`; a fall is free,
+/// and a 45° slope at full speed passes.
+#[test]
+fn a_rise_beyond_a_step_a_jump_and_a_slope_is_refused_and_a_fall_is_free() {
+    let up = |cm: f32| SPAWN + Vec3::new(0.0, 0.0, cm);
+    let speed = unit().effective_speed();
+    assert_eq!(speed.cm_per_s, 450.0, "vacuum guard: the run speed");
+    assert!(is_accept(&judge(&speed, up(630.0), ONE_SECOND)));
+    let hover = judge(&speed, up(631.0), ONE_SECOND);
+    assert!(
+        matches!(hover, MoveVerdict::Reject(v, _) if v.kind == ViolationKind::InvalidPosition),
+        "{hover:?}"
+    );
+    assert!(
+        is_accept(&judge(&speed, up(-10_000.0), ONE_SECOND)),
+        "a fall"
+    );
+    let slope = SPAWN + Vec3::new(397.0, 0.0, 397.0);
+    assert!(is_accept(&judge(&speed, slope, ONE_SECOND)), "a slope");
+}
+
 /// Running takes the run base, the pawn's `MaxWalkSpeed` (catalog fact, 450 cm/s): 562.5 cm in
 /// 1 s passes, 563 cm does not.
 #[test]

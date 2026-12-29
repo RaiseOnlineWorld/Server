@@ -8,15 +8,20 @@
 //! bags, event rooms, server events) carry the catalog's "none" values.
 
 use ro_content::ZoneDefinition;
+use ro_content::event::definition::EventModuleKind;
 use ro_net_tcp::Framing;
 use ro_protocol::text::AnsiString;
 use ro_protocol::{TcpMessage, facts, tcp};
 use ro_util::credential::GuidHash;
 
 use super::{ItemSlot, Player, PlayerError};
+use crate::event::free_for_all::character_swap::RoomMode;
+use crate::event::message::StatusLine;
 
 mod records;
 mod self_spawn;
+#[cfg(test)]
+mod tests;
 
 pub use self_spawn::full_skill_bar;
 
@@ -119,6 +124,43 @@ pub struct ServerEvents {
     pub castle_war: bool,
     /// This zone server is the cross-realm global server.
     pub global_server: bool,
+    /// `death_match_preset_event_id`: the set of the room's prepared characters; `None` = the fact of no death match
+    /// (`tcp.zone_info.death_match_preset_event_id`).
+    pub death_match_preset: Option<i32>,
+}
+
+impl ServerEvents {
+    /// These events with the flags the running events decide, as the event director last told the
+    /// instance (`EventInput::Status`, P9-492): a running castle war sets [`Self::castle_war`], so s2c 0x35
+    /// `is_castle_defense_war_active` is true from the war's start to its end. A flag the configuration set
+    /// stays set.
+    #[must_use]
+    pub fn with_running(self, running: &[StatusLine]) -> Self {
+        let is_war = running
+            .iter()
+            .any(|line| line.module == EventModuleKind::CastleWar);
+        Self {
+            castle_war: self.castle_war || is_war,
+            ..self
+        }
+    }
+
+    /// These events in a room of a death match or a Snowball War (C8 sweep): its mode flag is set and its set of
+    /// prepared characters replaces the preset, so the client opens the room's mode and lists that set. `None` = no
+    /// such room: nothing changes. The flags ride only in the room's own zone (RE P9-143: every other zone of the
+    /// recordings of 2026-12-25 and 2026-12-26 sends both off and set 1).
+    #[must_use]
+    pub fn with_room(self, room: Option<RoomMode>) -> Self {
+        let Some(room) = room else {
+            return self;
+        };
+        Self {
+            death_match: self.death_match || !room.snow_war,
+            snow_war: self.snow_war || room.snow_war,
+            death_match_preset: room.preset.or(self.death_match_preset),
+            ..self
+        }
+    }
 }
 
 /// What the login burst needs besides the player.

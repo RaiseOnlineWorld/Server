@@ -24,7 +24,7 @@ On our server (`crates/ro-game/src/gm/server_command.rs`):
 | 3 | `RobItem` | `<Slot>` | `GmCommand::DestroyItem`: the item of that slot of the GM's own inventory goes the client's own `DestroyInventoryStack` way (its checks, its answer, its transaction; a protected item is kept) | **built** (K291); slot count guessed (P9-302) | "Item Silme", item deletion (DT) |
 | 4 | `RaceChange` (`/rc`) | `<RaceID>` | `GmCommand::SetRace` on the GM (panel `Server_GmChangeRace`, K163) | existed | "Race Degistir" (DT) |
 | 5 | `MapCount` | `<MapName>` | a line with the players of the maps whose name holds the text (as `Server_SocialCommand_GetMapCount`) | existed | "MapCount MapName" (DT); a count of `ChatArea_Base_C` (RE8-7) |
-| 6 | `ReLoadMagic` (`/rm`) | `1` server, `2` client | refused after the argument is read | refused: effect not known (P9-299) | "MagicReload" (DT); a recast of the saved buffs or a new load of the magic table is open (G-P3-110) |
+| 6 | `ReLoadMagic` (`/rm`) | `1` server, `2` client | the server reads its skill tables again from the content database (off the tick, taken by every instance at its next tick), then every client is told `ReloadMagicClinet`; both arguments read again (guessed) | the content reload of `ro-server` (`content_reload::reload`), for a full GM checked at each call (K371) | "MagicReload" (DT); the user knows it from official play (K371); what the client reloads on `ReloadMagicClinet` is an RE question |
 | 7 | `ChangePlayerClass` (`/cc`) | `<ClassId>` | `GmCommand::SetClass` on the GM (admin `class`, panel `Server_GmChangeClass`) | existed | "Player Class Change" (DT) |
 | 8 | `AllPointChange` (`/apc`) | — | `GmCommand::ResetStatSkill` of the stat points, free | existed | "Tum Pointleri Sifirlar", resets all points (DT) |
 | 9 | `AllSkillPointChange` (`/aspc`) | — | `GmCommand::ResetStatSkill` of the skill points, free | existed | "Tum Skill Pointleri Sifirlar" (DT) |
@@ -47,7 +47,7 @@ On our server (`crates/ro-game/src/gm/server_command.rs`):
 | 26 | `NpcKill` | `NpcTarget` | `GmCommand::KillNearest`: the nearest living monster of that number in the GM's instance dies by the death funnel (pays nothing, as every GM kill), and the GM's client hears `Client_CommandNpcKill` with its name, as after the panel's `server_CommandNpckill` | **built** (K291); the argument is guessed (P9-300) | "/NpcKill NpcTarget" (DT) |
 | 27 | `whisper` (`/whisper`, `/w`, `/tell`, `/t`) | `<name> <message>` | a line: "`<name>` is online." or the client's own "Player is not online"; the message is not delivered | **built** (K291); guessed (P9-303) | "Karakter online mi kontrol", is the character online (DT); the offline text of the client's whisper body (`docs/phase-4/RE-live-queue-status.md` F1) |
 | 28 | `where` | `playername` | a line with the player's map and zone number | existed | "get the player zone" (DT) |
-| 29 | `spy` | `playername` | refused after the name is read | refused: effect not known (P9-452, K363) | "Detect if player using macro" (DT); the branch sends `ClientSpyMod(GMID)` to the player (RE8-7); what `GMID` is and what the client does are open |
+| 29 | `spy` | `playername` | the named player's macro watch is armed for the GM, or ended when it runs | `ClientSpyMod(GMID)` with the GM's character id, `ClientSpyMod(0)` to end it (K368, P9-452; the id's kind guessed) | "Detect if player using macro" (DT); the client's handler toggles a flag on the pawn and stores the id when arming (`docs/phase-9/re-k368-spymod-body-and-build-identity.md`) |
 | 30 | `zblock` | `playername` | refused after the name is read | refused: effect not known (P9-453, K363) | "Block player Z attack" (DT); the branch sends `ClientZblock()` (RE8-7); the client's reaction and the end are open |
 | 31 | `zcpvp` | `MapPort` | refused after the port is read | refused: the official server runs every pvp map as a process of its own, reached by its port; our rooms are instances without a port, and what the number would name here is open (questions.md P8-G3-1) | "Allow GM to go to any pvp server" (DT) |
 | 32 | `PauseEvent` | (`/pausescore`) | the fight of the room the GM stands in stands (`EventRun::gm_pause`): no player's pause limit applies and none of the players' time is used; the members hear `ClinetEventPause(true, <GM>)`; the next `/PauseEvent` starts the countdown; a player cannot end a GM's pause; after 30 min it gives way by itself | **built** (Phase 8 Task 21, 2026-12-26, branch phase-8/g3-gm); guessed | "pause an pvp, partyVs, clanVs or dungeon evets." (DT); `OnEventPause` (`docs/phase-7/re-events.md`) |
@@ -66,8 +66,9 @@ On our server (`crates/ro-game/src/gm/server_command.rs`):
 | Built for K291 | 5: `RobItem`, `Hide`, `UnHide`, `NpcKill`, `whisper` |
 | Built at the join of Phase 6 (G-P8-56, 2026-12-26) | 7: `PartyTeleport` and the six punishments |
 | Built at the join of Phase 7 (2026-12-26): the commands of the GM's own event room | 5: `PauseEvent`, `ForceCloseEvent`, `ModifyEventTime`, `ModifyEventScore`, `RebaseUsers` |
+| Built in Phase 9 | 2: `spy` (K368, P9-452), `ReLoadMagic` (K371) |
 | Refused: where its argument leads is open | 1: `zcpvp` (P8-G3-1) |
-| Refused: the official effect is not known (R-PROTO-1) | 4: `ReLoadMagic`, `ch`, `spy`, `zblock` |
+| Refused: the official effect is not known (R-PROTO-1) | 2: `ch`, `zblock` |
 | **All `Server` rows** | **37** |
 | `System` row `Cutoff`, mapped to the disconnect | 1 |
 

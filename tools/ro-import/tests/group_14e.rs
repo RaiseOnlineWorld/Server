@@ -65,8 +65,10 @@ const GROUP: [&str; 27] = [
     "item_drop_limit",
 ];
 
-/// The imported tables: rows in the table and identical repetitions dropped (table documents, "Rows").
-const IMPORTED: [(&str, i64, i64); 15] = [
+/// The imported tables: rows in the table and identical repetitions dropped (table documents, "Rows"), in build
+/// 2026-12-23 (P9-460): RATE_INFO_MONSTER 3,187 (12-04: 3,706; 5 added, 524 removed), RATE_INFO_MONSTER_POOL 2,937
+/// (12 removed), and game_db_GATHERING_TOOLBONUS 704 (a file builds before 2026-12-17 do not have).
+const IMPORTED: [(&str, i64, i64); 16] = [
     ("content.bonus_clamp_limit", 51, 0),
     ("content.bonus_max_limit", 60, 0),
     ("content.class_reduce", 4, 0),
@@ -74,8 +76,9 @@ const IMPORTED: [(&str, i64, i64); 15] = [
     ("content.exchange_reward_info", 1695, 0),
     ("content.gathering_class_bonus", 18, 0),
     ("content.gathering_tool", 979, 0),
-    ("content.monster_drop_info", 3706, 0),
-    ("content.monster_drop_pool_item", 2949, 0),
+    ("content.gathering_tool_bonus", 704, 0),
+    ("content.monster_drop_info", 3187, 0),
+    ("content.monster_drop_pool_item", 2937, 0),
     ("content.npc_shop_item", 613, 2),
     ("content.premium_exp", 31, 0),
     ("content.premium_type", 9, 0),
@@ -87,16 +90,19 @@ const IMPORTED: [(&str, i64, i64); 15] = [
 /// Imported with the group because its tables refer to them: the items (group 14b) and the monsters of
 /// `monster_drop_info_npc_id_fkey` (group 14f; cross-group migration content 0011, ruling P64).
 const REFERRED: [(&str, &str, i64); 2] = [
-    ("item", "content.item", 27682),
-    ("npc_template", "content.npc_template", 1098),
+    // the item rows of build 2026-12-23 (its ITEMEXT dumps; 29 more than 12-04, P9-460)
+    ("item", "content.item", 27711),
+    // monster-info of build 2026-12-23: 1 row more than 12-04
+    ("npc_template", "content.npc_template", 1099),
 ];
 
 /// The empty designs (K27).
 const SCHEMA_ONLY: [&str; 2] = ["content.item_list", "content.zone_bonus"];
 
-/// Imported from build 2026-12-17 on (`first_build`, K265): the snapshot of this build has no rows for it, so the
-/// import empties it and the report expects it empty.
-const LATER: [&str; 1] = ["content.gathering_tool_bonus"];
+/// Imported from a later build than this one (`first_build`, K265): the import empties them and the report expects
+/// them empty. None since the tests read build 2026-12-23: `content.gathering_tool_bonus` (from 2026-12-17 on) is
+/// imported.
+const LATER: [&str; 0] = [];
 
 /// The operator tables (K61, P59): never written by the import; empty but for `upgrade_rate`, whose start
 /// values content 0045 writes (K188).
@@ -251,6 +257,8 @@ fn samples() -> Vec<(&'static str, Vec<i64>, Object)> {
         plain("exchange_reward_info", &[("id", 2)]),
         plain("exchange_pool_item", &[("id", 1)]),
         plain("gathering_tool", &[("Id", 191_331_000)]),
+        // build 2026-12-23: a tool with 5 % speed and 5 % experience
+        plain("gathering_tool_bonus", &[("Id", 191_391_001)]),
         plain("gathering_class_bonus", &[("gathering_type", 8)]),
         plain("class_reduce", &[("_load_index", 1)]),
         plain("bonus_clamp_limit", &[("Id", 7)]),
@@ -285,9 +293,9 @@ async fn a_sample_row_of_every_table_equals_its_source_column_by_column(group: &
         tables.insert(table);
     }
     assert_eq!(tables.len(), IMPORTED.len());
-    // vacuum guard: every column of the fifteen tables
-    // (4 + 32 + 5 + 7 + 7 + 7 + 7 + 13 + 7 + 3 + 6 + 3 + 13 + 6 + 4)
-    assert_eq!(compared, 124);
+    // vacuum guard: every column of the sixteen tables
+    // (4 + 32 + 5 + 7 + 7 + 7 + 7 + 13 + 7 + 3 + 6 + 3 + 13 + 6 + 4, and 6 of gathering_tool_bonus)
+    assert_eq!(compared, 130);
 }
 
 async fn the_sample_rows_hold_the_documented_values(group: &ImportedGroup) {
@@ -402,7 +410,8 @@ async fn enum_columns_hold_only_values_of_their_catalog_enum(group: &ImportedGro
         }
     }
     checked.sort();
-    // vacuum guard: the twelve enum columns with rows (table documents, section 2)
+    // vacuum guard: the fourteen enum columns with rows (table documents, section 2; the two of
+    // gathering_tool_bonus since build 2026-12-17)
     assert_eq!(
         checked,
         [
@@ -413,6 +422,8 @@ async fn enum_columns_hold_only_values_of_their_catalog_enum(group: &ImportedGro
             "content.gathering_tool.crafting_type",
             "content.gathering_tool.item_kind",
             "content.gathering_tool.item_quality",
+            "content.gathering_tool_bonus.item_kind",
+            "content.gathering_tool_bonus.item_quality",
             "content.rank_reward.item_flag",
             "content.rank_reward.nation",
             "content.specific_title_bonus.rank_type",
@@ -481,7 +492,8 @@ async fn the_display_lists_name_existing_items_and_pools(group: &ImportedGroup) 
             "SELECT 1 FROM content.monster_drop_pool_item p WHERE p.monster_drop_pool_id = d.item_or_pool_id"
         )
         .await,
-        (3218, 5)
+        // build 2026-12-23: 2,699 rows name a pool (12-04: 3,218; RATE_INFO_MONSTER lost 524 rows, gained 5)
+        (2699, 5)
     );
     assert_eq!(
         texts(
@@ -511,11 +523,12 @@ async fn the_display_lists_name_existing_items_and_pools(group: &ImportedGroup) 
         .await,
         (113, 0)
     );
-    // pools no display row uses: 49 of 188 monster pools, 18 of 49 chest pools
+    // pools no display row uses: 49 of 185 monster pools (build 2026-12-23: RATE_INFO_MONSTER_POOL lost the 12
+    // rows of three pools; 188 in 12-04), 18 of 49 chest pools
     let figures = [
         (
             "SELECT count(DISTINCT monster_drop_pool_id) FROM content.monster_drop_pool_item",
-            188,
+            185,
         ),
         (
             "SELECT count(DISTINCT p.monster_drop_pool_id) FROM content.monster_drop_pool_item p WHERE NOT EXISTS \
@@ -598,7 +611,11 @@ async fn only_the_upgrade_scroll_is_a_checked_reference(group: &ImportedGroup) {
         .filter(|r| ours(&r.table))
         .map(|r| (r.table.as_str(), r.violations))
         .collect();
-    assert_eq!(counted, [(UPGRADE_RATE, 0)]);
+    // and, since build 2026-12-17, gathering_tool_bonus.item_id (its 704 tools are items)
+    assert_eq!(
+        counted,
+        [("content.gathering_tool_bonus", 0), (UPGRADE_RATE, 0)]
+    );
     assert!(
         group
             .parity
@@ -618,7 +635,8 @@ async fn only_the_upgrade_scroll_is_a_checked_reference(group: &ImportedGroup) {
 
 /// `monster_drop_info_npc_id_fkey` (content 0011, P64) links an imported table to another imported one:
 /// the import writes them in one transaction, the monsters first (db/order.rs), and the official rows
-/// hold the key (0 of 3,706 name an unknown monster, monster_drop_info.md section 3).
+/// hold the key (0 of 3,187 name an unknown monster in build 2026-12-23, 0 of 3,706 in 12-04,
+/// monster_drop_info.md section 3).
 async fn the_monster_key_holds_and_the_monsters_are_written_first(group: &ImportedGroup) {
     let position = |table: &str| {
         group
@@ -636,7 +654,8 @@ async fn the_monster_key_holds_and_the_monsters_are_written_first(group: &Import
              LEFT JOIN content.npc_template n ON n.npc_id = d.npc_id"
         )
         .await,
-        ["3706 754 3706"]
+        // build 2026-12-23: 753 monsters (90025 and 90026 lost their rows, 70037 has new ones)
+        ["3187 753 3187"]
     );
 }
 

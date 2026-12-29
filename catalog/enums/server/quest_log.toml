@@ -1,0 +1,12 @@
+# The stored numbers of `game.quest_log.event` (docs/data/tables/quest_log.md; K388). They are the two literal
+# types the client passes to `Quest.QuestCancelAndAddLog` (docs/phase-5/re-quests.md R10 (b)). Maintained by
+# hand; a number is never given out twice.
+
+[[enum]]
+name = "QuestLogEvent"
+source = "docs/phase-5/re-quests.md R10 (b): Quest.QuestCancelAndAddLog type 1 at the accept (with the giver NPC), type 2 at the abandon (no NPC); the client has no other type. Stored in game.quest_log (K388)"
+status = "verified"
+values = [
+    { name = "QuestLogEvent::Accepted", value = 1 },
+    { name = "QuestLogEvent::Abandoned", value = 2 },
+]

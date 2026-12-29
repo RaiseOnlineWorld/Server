@@ -1,0 +1,103 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_punishment_id, account_id, character_id, punishment_type,\n                  (extract(epoch FROM starts_at) * 1000000)::bigint AS \"starts_us!\",\n                  (extract(epoch FROM ends_at) * 1000000)::bigint AS \"ends_us?\",\n                  is_ip_address_affected, is_hardware_affected\n           FROM game.character_punishment\n           WHERE account_id = $1 OR character_id = $2::int8\n           ORDER BY character_punishment_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_punishment_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_punishment",
+            "name": "character_punishment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_punishment",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_punishment",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "punishment_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_punishment",
+            "name": "punishment_type"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "starts_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "ends_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "is_ip_address_affected",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "game.character_punishment",
+            "name": "is_ip_address_affected"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "is_hardware_affected",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "game.character_punishment",
+            "name": "is_hardware_affected"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      null,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "138d79e4c8df8670afd927bc16eda2a4d3c7dee8165c8f8f2a42dd9fde12f154"
+}

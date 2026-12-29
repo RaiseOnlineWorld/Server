@@ -162,6 +162,7 @@ fn unchanged(entry: &CharacterEntry) -> CharacterSnapshot {
         rotation_yaw: row.rotation_yaw,
         level: row.level,
         experience: row.experience,
+        writes_level_and_experience: true,
         health: row.health,
         mana: row.mana,
         appearance: row.appearance.clone(),
@@ -188,8 +189,8 @@ fn unchanged(entry: &CharacterEntry) -> CharacterSnapshot {
         helper: None,
         auto_loot: None,
         hides_equipment_info: None,
-        quests: crate::QuestSave::default(),
         points: None,
+        quests: crate::QuestSave::default(),
         settled_rewards: Vec::new(),
     }
 }

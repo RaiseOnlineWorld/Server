@@ -33,3 +33,13 @@ original = "quantity"
 status = "observed"
 basis = "clan socket record"
 note = "pieces, or the gold"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "status of the row's values: verified, observed or guessed (P9-490, content/0564)"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "source of the row's values, and which of them are guessed"

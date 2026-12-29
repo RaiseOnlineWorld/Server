@@ -18,11 +18,12 @@ use ro_protocol::DecodeError;
 use ro_protocol::rep::ReplicatedClass;
 use ro_protocol::tables::ClassInfo;
 use ro_protocol::udp::{
-    ActorRep, BpAnvilCRep, BpBehaviorComponentCRep, BpNpcBaseCRep, CharacterHelperComponentCRep,
-    ChatAreaBaseCRep, ChatAreaMaradonCRep, DropBoxCRep, MerchantProxyCRep, MerchantProxyLiteCRep,
-    MmoGameCRep, MmoHudCRep, MmoPlayerControllerCRep, MmoPlayerStateCRep,
-    ModularPlayerCharacterCRep, NativeObjectBaseActorCRep, NpcCRep, PetCRep, SocialGameStateCRep,
-    SocialSystemComponentCRep, SpectatorPawnRep, WorldSettingsRep,
+    ActorRep, BpAnvilCRep, BpBehaviorComponentCRep, BpCastleDefenseWarInteractableDoorCRep,
+    BpNpcBaseCRep, CharacterHelperComponentCRep, ChatAreaBaseCRep, ChatAreaMaradonCRep,
+    DropBoxCRep, FiveClansTownArenaCRep, MerchantProxyCRep, MerchantProxyLiteCRep, MmoGameCRep,
+    MmoHudCRep, MmoPlayerControllerCRep, MmoPlayerStateCRep, ModularPlayerCharacterCRep,
+    NativeObjectBaseActorCRep, NpcCRep, PetCRep, SocialGameStateCRep, SocialSystemComponentCRep,
+    SpectatorPawnRep, WorldSettingsRep,
 };
 
 use super::AnyRefs;
@@ -42,12 +43,17 @@ fn fields_of<T: ReplicatedClass>(r: &mut BitReader<'_>) -> Result<Vec<&'static s
 }
 
 /// The property codec of every class of the catalog.
-const READERS: [(&ClassInfo, Reader); 22] = [
+const READERS: [(&ClassInfo, Reader); 24] = [
     (ActorRep::CLASS, fields_of::<ActorRep>),
     (BpAnvilCRep::CLASS, fields_of::<BpAnvilCRep>),
     (
         BpBehaviorComponentCRep::CLASS,
         fields_of::<BpBehaviorComponentCRep>,
+    ),
+    // The castle war's door (Phase 9, RE CW-DOOR, RE G5E-Q2).
+    (
+        BpCastleDefenseWarInteractableDoorCRep::CLASS,
+        fields_of::<BpCastleDefenseWarInteractableDoorCRep>,
     ),
     (BpNpcBaseCRep::CLASS, fields_of::<BpNpcBaseCRep>),
     (
@@ -57,6 +63,11 @@ const READERS: [(&ClassInfo, Reader); 22] = [
     (ChatAreaBaseCRep::CLASS, fields_of::<ChatAreaBaseCRep>),
     (ChatAreaMaradonCRep::CLASS, fields_of::<ChatAreaMaradonCRep>),
     (DropBoxCRep::CLASS, fields_of::<DropBoxCRep>),
+    // The bases of Titan's Arena (Phase 9, RE-TA-6, level export v11).
+    (
+        FiveClansTownArenaCRep::CLASS,
+        fields_of::<FiveClansTownArenaCRep>,
+    ),
     (MerchantProxyCRep::CLASS, fields_of::<MerchantProxyCRep>),
     (
         MerchantProxyLiteCRep::CLASS,

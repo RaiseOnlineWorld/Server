@@ -5,8 +5,9 @@ use super::*;
 use ro_game::event::message::EventInput;
 use ro_game::event::registration::{RegistrationEnd, RegistrationNotice};
 
-/// The requests the server refuses, each answered `ClinetTradeBaslatilmadi`: another kind than Normal, a
-/// partner whose option refuses requests, one too far, a dead one, and a second request at once.
+/// The requests the server refuses, each answered `ClinetTradeBaslatilmadi`: a kind not served (the clan
+/// dungeon window, K398 (4)), a partner whose option refuses requests, one too far, a dead one, and a second
+/// request at once.
 // covers: rpc:ModularPlayerCharacter_C.ClinetTradeBaslatilmadi
 #[tokio::test(flavor = "current_thread", start_paused = true)]
 async fn a_refused_request_is_answered_not_started() {
@@ -19,9 +20,9 @@ async fn a_refused_request_is_answered_not_started() {
     let mark = t.mark();
     t.rpc(&pawn::SendServerTradeTargetParams {
         trade_target_player: Some(t.partner_pawn.clone()),
-        trade_type: Some(ETradeType::PvP),
+        trade_type: Some(ETradeType::Dungeon),
     });
-    assert_eq!(not_started(&t, mark), 1, "another kind");
+    assert_eq!(not_started(&t, mark), 1, "a kind not served");
     wait(&mut t);
     t.partner(TradeRpc::Block { blocked: true });
     let mark = t.mark();

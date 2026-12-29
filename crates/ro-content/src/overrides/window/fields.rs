@@ -4,7 +4,7 @@
 
 use ro_protocol::structs::{
     Itemtable, MagicTable, MagicTrigger, MagicType1, MagicType2, MagicType3, MagicType4,
-    MagicType5, MagicType7, MagicType8, MagicType9, MagicType18, SetItems,
+    MagicType5, MagicType6, MagicType7, MagicType8, MagicType9, MagicType18, SetItems,
 };
 use serde_json::{Map, Value};
 
@@ -376,6 +376,37 @@ page! {
     sh_damage damage,
     by_visoin vision,
     n_need_item required_item_id,
+    ;
+}
+
+page! {
+    MagicType6:
+    i_num magic_id,
+    name name,
+    description description,
+    size size,
+    transform_id transform_id,
+    duration duration,
+    max_hp maximum_health,
+    max_mp maximum_mana,
+    speed movement_speed,
+    attack_speed attack_speed,
+    total_hit total_hit,
+    total_ac total_defense,
+    total_hit_rate total_hit_rate,
+    total_evasion_rate total_evasion_rate,
+    total_fire_r total_fire_resistance,
+    total_cold_r total_cold_resistance,
+    total_lightning_r total_lightning_resistance,
+    total_magic_r total_magic_resistance,
+    total_disease_r total_disease_resistance,
+    total_poison_r total_poison_resistance,
+    class allowed_classes,
+    user_skill_use own_skill_use,
+    need_item required_item_code,
+    skill_success_rate skill_success_rate,
+    monster_friendly monster_friendly,
+    nation allowed_nation,
     ;
 }
 

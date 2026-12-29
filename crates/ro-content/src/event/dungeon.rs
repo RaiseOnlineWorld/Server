@@ -17,6 +17,18 @@ const NOT_ACTIVE: &str = "NOT ACTIVE";
 const NORMAL_PERCENT: u32 = 100;
 const EXPERIENCE_SUFFIX: &str = "% XP Bonus";
 const GOLD_SUFFIX: &str = "% Gold Bonus";
+/// The `SlotObjeName`s of the switched-off slots that the room itself brings, in the order it brings them:
+/// `EventRoom_Dungeon_C` calls `ForceSpawn` on them when the boss before them is dead (RE P9-015,
+/// `docs/phase-9/re-p9-015-dungeon-2ndboss-slots.md`): `2ndBoss` in `L_KalebDungeon`, `L_Svaland` and
+/// `L_ClanDungeon`, `2ndBoss2` in `L_KalebDungeon`. The order is `guessed` (the bytecode that picks the
+/// slot is not traced; the names count up).
+pub const HELD_BOSS_SLOTS: [&str; 2] = ["2ndBoss", "2ndBoss2"];
+
+/// Whether the switched-off slot `slot_object_name` is one the room brings ([`HELD_BOSS_SLOTS`]).
+pub fn is_held_boss_slot(slot_object_name: &str) -> bool {
+    HELD_BOSS_SLOTS.contains(&slot_object_name)
+}
+
 /// The feature lists in the order of the difficulties.
 const FEATURE_LISTS: [&str; 4] = [
     "EasyDungeonFeatures",
@@ -120,6 +132,8 @@ pub struct DungeonMonster {
     pub radius_cm: f32,
     /// `IsFinalBoss`: it never spawns by itself.
     pub is_final_boss: bool,
+    /// A switched-off slot the room brings once, when the slots before it are dead ([`HELD_BOSS_SLOTS`]).
+    pub is_held: bool,
     /// `SlotName` of a slot with `IsSwampMonster`: a source of the poison.
     pub source: Option<String>,
     /// `EDungeonDifficulty`; `None` = every difficulty.

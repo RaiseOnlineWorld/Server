@@ -552,6 +552,7 @@ impl Fixture {
                 rotation_yaw: row.rotation_yaw,
                 level: row.level,
                 experience: row.experience,
+                writes_level_and_experience: true,
                 health: row.health,
                 mana: row.mana,
                 appearance: row.appearance.clone(),

@@ -25,6 +25,8 @@ mod profession_foods;
 mod shop_items;
 #[path = "npc_spawn_real/skill_quests.rs"]
 mod skill_quests;
+#[path = "npc_spawn_real/unassigned_skills.rs"]
+mod unassigned_skills;
 #[path = "ai/world.rs"]
 mod world;
 
@@ -56,7 +58,7 @@ use ro_util::{ClientBuild, ItemId, NpcId, ZoneId};
 /// The (min, max) landed damage of a hit.
 type DamageRange = (i32, i32);
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-23";
 const DORION_ZONE: ZoneId = ZoneId(7000);
 /// The other zones Phase 2 serves (K113 Q6).
 const LUNASKAR_ZONE: ZoneId = ZoneId(2000);
@@ -349,7 +351,8 @@ async fn real_ai_profiles_need_no_fallback_leash() {
         );
         assert!(limits.activity_radius_cm >= settings.activity_margin_cm);
     }
-    assert_eq!(profiles, 1104);
+    // Build 2026-12-23 (P9-460): the Hexcaller 70037 is the 1105th row; it has a give-up and a slot distance.
+    assert_eq!(profiles, 1105);
     assert_eq!(without_melee_give_up, 73);
     // Every profile of the build has its own slot distance, so `AiLeashCm` (a fallback for a
     // profile with neither a reachable give-up nor a slot distance) is never needed here, and the
@@ -383,8 +386,10 @@ async fn dorion_schedules_its_points_bodies_and_templates() {
     let content = load_content(db.pool()).await.unwrap();
     let level = dorion_level(&content);
     // Vacuum guard: Dorion's 325 spawners (323 field slots, Ent and Wraith; event-spawn-model.md
-    // Case 1) are loaded, and the two points of its event NPCs (content 0240, switched off).
-    assert_eq!(content.spawns.for_level(&level).len(), 325 + 2);
+    // Case 1) are loaded, the 30 New Year slots `Manki111_*` of build 2026-12-23 (group `L_Dorion/christmas`,
+    // content 0542: only its event brings them, so nothing below schedules them), and the two points of its event
+    // NPCs (content 0240, switched off).
+    assert_eq!(content.spawns.for_level(&level).len(), 325 + 30 + 2);
     // Every Dorion monster has its approved, combat-ready row (content 0035, K161).
     let start = Instant::now();
     let Expected {
@@ -455,13 +460,14 @@ async fn served_zones_schedule_their_monsters() {
     let content = load_content(db.pool()).await.unwrap();
     let start = Instant::now();
     for (zone, points, bodies, monsters) in [
-        // with the two switched-off points of the event NPCs (content 0240)
-        (DORION_ZONE, 325 + 2, 325, 28),
+        // with the 30 New Year slots of build 2026-12-23 (no zone group: not scheduled) and the two switched-off
+        // points of the event NPCs (content 0240)
+        (DORION_ZONE, 325 + 30 + 2, 325, 28),
         (LUNASKAR_ZONE, 192, 769, 70),
         (PROTEAN_ZONE, 192, 762, 71),
         // 92 field slots and 15 boss points of 157 spawners: towers, portals, monuments and events wait
-        // for Phase 7 (K219 (1), content 0111)
-        (DEATH_VALLEY_ZONE, 164, 415, 38),
+        // for Phase 7 (K219 (1), content 0111); export v9 adds the Sevenfold monument, a placed pawn (K390 (3))
+        (DEATH_VALLEY_ZONE, 164 + 1, 415, 38),
         // 133 field slots and the two portals of Phase 7 (content 0110, 0111)
         (HADDAR_ZONE, 135, 432, 40),
         (HAGARD_ZONE, 135, 432, 40),
@@ -479,10 +485,20 @@ async fn served_zones_schedule_their_monsters() {
         } = expected(&db, &level).await;
         assert_eq!(field_bodies + boss_bodies, bodies, "{level}");
         assert_eq!(templates, monsters, "{level}");
+        // The placed pawns of the world events spawn too (K390 (3)), when their NPC can fight.
+        let pawns: i64 = content
+            .spawns
+            .for_level(&level)
+            .iter()
+            .filter(|p| p.class.is_event_pawn())
+            .flat_map(|p| p.entries.iter())
+            .filter(|e| content.npc_stats.is_combat_ready(e.npc))
+            .map(|e| i64::from(e.count))
+            .sum();
         let manager = populate_zone(&content, zone, start);
         assert_eq!(
             i64::try_from(manager.pending()).unwrap(),
-            field_bodies + boss_bodies,
+            field_bodies + boss_bodies + pawns,
             "{level}"
         );
         let entries: Vec<i32> = sqlx::query_scalar(

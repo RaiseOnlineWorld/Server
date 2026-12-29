@@ -26,6 +26,8 @@
 //! ([`crate::event::bonus`]). `UpdateZoneBonusByZoneID` has no caller in the client; a full GM's call is
 //! logged, anyone else's is a violation.
 //!
+//! Phase 9 (K383): `Server_GmSummonParty`, the panel's form of the typed `/PartyTeleport`.
+//!
 //! Phase 8 (Task 21): the user info (`Client_OutputUserInfoDetails` answers; guessed, never captured),
 //! the authority, the zone list, the time, the map count, the typed commands
 //! ([`super::server_command`]) and the bag expansion; Task 22c the values of one target and the added attack
@@ -47,7 +49,7 @@ use ro_protocol::enums::{EGmModeType, EQuestOperationType, GmBonusEventTypes, Na
 use ro_protocol::rep::{RepContext, Rpc};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as ssc;
-use ro_protocol::ue::{Name, ObjectRef};
+use ro_protocol::ue::{Name, ObjectRef, Vector};
 use ro_protocol::{DecodeError, EncodeError, FString};
 
 /// Why a GM RPC's parameters were refused (R-PROTO-7): a client violation, never a panic.
@@ -73,17 +75,14 @@ pub const GM_RPC_CLASS: &str = "SocialSystemComponent_C";
 pub const GM_RPC_PREFIX: &str = "Server_Gm";
 
 /// The GM RPCs of [`GM_RPC_CLASS`] without the [`GM_RPC_PREFIX`] (Phase 3 Task 32's row list; the
-/// panel's user, monster and skill-editor pages send them, `poc/docs/gm-features.md` §5) and the two that
-/// open and close a lucky draw (`docs/phase-8/re-gm.md`; not served): only a
-/// full GM's are looked at.
-pub const GM_RPC_NAMES: [&str; 7] = [
+/// panel's user, monster and skill-editor pages send them, `poc/docs/gm-features.md` §5): only a full GM's
+/// are looked at. The four lucky draw buttons of the event manager page are [`NotOffered`] (P9-499).
+pub const GM_RPC_NAMES: [&str; 5] = [
     ssc::ServerExecuteServerCommandParams::NAME,
     ssc::ServerSocialCommandGetMapCountParams::NAME,
     ssc::ServerCommandNpckillParams::NAME,
     ssc::ServerUpdateForceDamageGmEventParams::NAME,
     ssc::UpdateZoneBonusByZoneIdParams::NAME,
-    ssc::ServerLuckyDrawOpenParams::NAME,
-    ssc::ServerLuckyDrawCloseParams::NAME,
 ];
 
 /// Whether the RPC `name` of `class` is a GM RPC: the panel's on [`GM_RPC_CLASS`] ([`GM_RPC_PREFIX`],
@@ -293,6 +292,12 @@ pub enum GmCall {
         /// `OpType`; an absent one is `None`, which is refused.
         operation: EQuestOperationType,
     },
+    /// `Server_GmSummonParty(strPlayerName)`: every member of the named player's party that plays comes
+    /// to the GM, as the typed `/PartyTeleport` ([`super::forward`], G-P8-56; `docs/phase-8/re-gm.md`).
+    SummonParty {
+        /// The name of a member of the party.
+        name: String,
+    },
     /// Any other GM RPC ([`is_gm_rpc`]): not served yet (its later phase serves it, or its
     /// parameters' meanings are open), its parameters not read. Only the authority gate looks at
     /// it.
@@ -434,6 +439,7 @@ impl GmCall {
             Self::Target(call) => call.rpc(),
             Self::GiveItem { .. } => ssc::ServerGmGiveRewardItemParams::NAME,
             Self::QuestOperation { .. } => ssc::ServerGmQuestOperationParams::NAME,
+            Self::SummonParty { .. } => ssc::ServerGmSummonPartyParams::NAME,
             Self::GetUserInventory { .. } => ssc::ServerGmGetUserInventoryParams::NAME,
             Self::Teleport { .. } => ssc::ServerGmTeleportParams::NAME,
             Self::UpdatePosition { .. } => ssc::ServerGmUpdateUserPositionByValueParams::NAME,
@@ -504,7 +510,13 @@ pub fn decode_gm_call(
         }
         ssc::ServerGmUpdateUserPositionByValueParams::NAME => {
             let p = params::<ssc::ServerGmUpdateUserPositionByValueParams>(payload)?;
-            let v = p.position.ok_or(GmDecodeError::Value("position"))?;
+            // The engine leaves a parameter out when it equals its default: an absent position is the zero
+            // vector, a point of the world like any other (the GM checks of the call still apply).
+            let v = p.position.unwrap_or(Vector {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            });
             #[expect(
                 clippy::cast_possible_truncation,
                 reason = "a world position fits f32; a value beyond it becomes infinite and is refused below"
@@ -548,15 +560,16 @@ pub fn decode_gm_call(
         }
         ssc::ServerGmChangeGmModeParams::NAME => {
             let p = params::<ssc::ServerGmChangeGmModeParams>(payload)?;
-            GmCall::ChangeGmMode(p.new_gm_mode.ok_or(GmDecodeError::Value("NewGmMode"))?)
+            // An absent mode is the engine's default, 0 = `NoGmMode`: the GM leaves its GM mode.
+            GmCall::ChangeGmMode(p.new_gm_mode.unwrap_or(EGmModeType::NoGmMode))
         }
         ssc::ServerGmUpdatePlayerAuthorityParams::NAME => {
             let p = params::<ssc::ServerGmUpdatePlayerAuthorityParams>(payload)?;
             GmCall::UpdateAuthority {
                 name: text(p.str_player_name.as_ref(), "strPlayerName")?,
-                authority: p
-                    .new_authority
-                    .ok_or(GmDecodeError::Value("NewAuthority"))?,
+                // An absent authority is the engine's default, 0 = `AUTHORITY_GAME_MASTER`; whether the
+                // caller may grant it is checked where the call is carried out.
+                authority: p.new_authority.unwrap_or(Authority::AuthorityGameMaster),
             }
         }
         ssc::ServerGmGetActiveZoneListParams::NAME => {
@@ -576,7 +589,8 @@ pub fn decode_gm_call(
         ssc::ServerExecuteServerCommandParams::NAME => {
             let p = params::<ssc::ServerExecuteServerCommandParams>(payload)?;
             let Some(Name::Text { name, .. }) = p.command else {
-                // A name of the engine's own list is none of the client's commands.
+                // A name of the engine's own list is none of the client's commands, and an absent one (the
+                // default, no name) names no command either: refused.
                 return Err(GmDecodeError::Value("Command"));
             };
             GmCall::Command {
@@ -597,6 +611,12 @@ pub fn decode_gm_call(
             GmCall::QuestOperation {
                 name: text(p.str_player_name.as_ref(), "strPlayerName")?,
                 operation: p.op_type.unwrap_or(EQuestOperationType::None),
+            }
+        }
+        ssc::ServerGmSummonPartyParams::NAME => {
+            let p = params::<ssc::ServerGmSummonPartyParams>(payload)?;
+            GmCall::SummonParty {
+                name: text(p.str_player_name.as_ref(), "strPlayerName")?,
             }
         }
         _ if is_gm_rpc(class, name) => GmCall::Unserved(name),

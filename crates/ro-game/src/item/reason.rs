@@ -404,6 +404,17 @@ impl EconomyReason {
 
     /// What was taken of the gold before it reached the character, with the code of its row: the tax of a
     /// sale. The row of [`Self::gold_code`] then names the gold with it.
+    /// The reasons of a sale's gold in the seller's log: the codes the collection of its entry logs, which
+    /// the commit of a sale whose tax takes the whole price writes at once (P9-430).
+    pub fn sale_reasons() -> Option<ro_db::market::SaleReasons> {
+        let sold = Self::MarketSold { tax: 1 };
+        let (_, tax) = sold.withheld()?;
+        Some(ro_db::market::SaleReasons {
+            sold: ro_db::ReasonCode::new(sold.gold_code()?)?,
+            tax: ro_db::ReasonCode::new(tax)?,
+        })
+    }
+
     pub(super) fn withheld(self) -> Option<(NonZeroI64, u16)> {
         let Self::MarketSold { tax } = self else {
             return None;

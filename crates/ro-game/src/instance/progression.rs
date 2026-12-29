@@ -105,6 +105,7 @@ impl Instance {
             gains.extend(shares);
         }
         self.hunt_credit(key, stat, &hunters);
+        self.race_kill(template, &hunters);
         for (player, amount) in gains {
             self.apply_effect(Effect::GainExp {
                 player,

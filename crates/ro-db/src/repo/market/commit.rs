@@ -4,11 +4,13 @@ use jiff::Timestamp;
 use ro_util::CharacterId;
 use sqlx::PgPool;
 
-use super::record::{BoxEntry, ClaimReason, Destination, Goods, ListingKind, MarketChange, Offer};
+use super::record::{
+    BoxEntry, ClaimReason, Destination, Goods, ListingKind, MarketChange, Offer, SaleReasons,
+};
 use super::rows::{
     ENDED, LISTED, NO_CLAIM, NO_LISTING, NO_SLOT, NO_STALL, NO_STEP, NOT_ENDED, Price,
-    STALL_STANDS, SoldTo, escrow, free_slot, goods_at, in_box, insert_claim, insert_goods,
-    insert_sold, lock_listing, lower, take_claim,
+    STALL_STANDS, SoldTo, WRONG_PLACE, escrow, free_slot, goods_at, in_box, insert_claim,
+    insert_goods, insert_sold, lock_listing, lower, take_claim,
 };
 use super::{
     ClaimId, ListingId, MarketCommitted, MarketError, MarketRecord, NewListing, PlaceRow, StallRow,
@@ -22,6 +24,11 @@ use crate::repo::item_pg;
 use crate::repo::pieces::{self, Stack};
 use crate::repo::social::one_row;
 use crate::repo::{trade, violated_constraint};
+
+mod sale;
+
+pub(crate) use sale::taken_by_tax;
+use sale::{buy, fill};
 
 /// Applies `record` in one database transaction.
 pub(super) async fn apply(
@@ -80,6 +87,7 @@ async fn step(
                 amount,
                 tax,
                 to,
+                reasons,
             },
             Some(actor),
         ) => {
@@ -88,7 +96,7 @@ async fn step(
                 amount: *amount,
                 tax: *tax,
             };
-            buy(tx, actor, *listing, price, *to, at).await
+            buy(tx, actor, *listing, (price, *reasons), *to, at).await
         }
         (
             MarketChange::Fill {
@@ -97,6 +105,8 @@ async fn step(
                 amount,
                 tax,
                 to,
+                reasons,
+                flag,
             },
             Some(actor),
         ) => {
@@ -105,7 +115,7 @@ async fn step(
                 amount: *amount,
                 tax: *tax,
             };
-            fill(tx, actor, *listing, price, *to, at).await
+            fill(tx, actor, (*listing, *flag), (price, *reasons), *to, at).await
         }
         (MarketChange::Collect { claim }, Some(actor)) => {
             collect(tx, actor, *claim, at).await?;
@@ -156,11 +166,12 @@ async fn list(
     }
     let mut gives = actor.ops.iter();
     for line in lines {
-        let (serial, deposit) = match line.offer {
+        let (serial, deposit, flag) = match line.offer {
             Offer::Sale {
                 serial,
                 slot,
                 duration,
+                flag,
             } => {
                 let (stack, pieces) = gives
                     .next()
@@ -168,16 +179,21 @@ async fn list(
                     .ok_or(MarketError::Conflict(NO_STEP))?;
                 pieces::set_duration(tx, stack, duration).await?;
                 pieces::send(tx, stack, pieces, serial, owner, escrow(slot)).await?;
-                (Some(serial), 0)
+                (Some(serial), 0, Some(flag))
             }
-            Offer::BuyOrder => (None, line.total().ok_or(MarketError::Conflict(NO_STEP))?),
+            Offer::BuyOrder => (
+                None,
+                line.total().ok_or(MarketError::Conflict(NO_STEP))?,
+                None,
+            ),
         };
         let kind = if serial.is_some() {
             ListingKind::Sale
         } else {
             ListingKind::BuyOrder
         };
-        // The item number and the pieces of a sale are the stored item's.
+        // The item number and the pieces of a sale are the stored item's, and so is the flag the game judged
+        // it by; it has not expired and is not of the test shop (P9-604).
         let done = sqlx::query!(
             "INSERT INTO game.market_listing
                  (market_listing_id, character_id, kind, stall_character_id, item_id, unit_price,
@@ -187,7 +203,11 @@ async fn list(
                     TIMESTAMPTZ 'epoch' + $11::int8 * INTERVAL '1 microsecond'
              WHERE $8::int8 IS NULL
                 OR EXISTS (SELECT 1 FROM game.item_instance
-                           WHERE item_serial = $8 AND item_id = $5 AND amount = $7)",
+                           WHERE item_serial = $8 AND item_id = $5 AND amount = $7
+                             AND item_flag = $12::int2 AND NOT is_test_shop_item
+                             AND (expires_at IS NULL
+                                  OR expires_at > TIMESTAMPTZ 'epoch'
+                                                  + $10::int8 * INTERVAL '1 microsecond'))",
             line.id.0,
             owner.0,
             kind.code(),
@@ -199,6 +219,7 @@ async fn list(
             deposit,
             at.as_microsecond(),
             line.expires_at.map(|end| end.as_microsecond()),
+            flag,
         )
         .execute(&mut *tx)
         .await
@@ -261,152 +282,6 @@ async fn insert_stall(tx: &mut sqlx::PgConnection, stall: &StallRow) -> Result<(
         _ => MarketError::from(error),
     })?;
     Ok(())
-}
-
-async fn buy(
-    tx: &mut sqlx::PgConnection,
-    actor: &ItemTxnRecord,
-    listing: ListingId,
-    price: Price,
-    to: Destination,
-    at: Timestamp,
-) -> Result<MarketCommitted, MarketError> {
-    let sale = lock_listing(tx, listing).await?;
-    sale.check(actor.character, ListingKind::Sale, price, at)?;
-    let (goods, _) = sale.goods.ok_or(MarketError::Conflict(NO_LISTING))?;
-    lower(tx, listing, sale.amount_left, price.amount).await?;
-    let entry = match to {
-        Destination::Bag => {
-            pieces::receive(tx, goods, price.amount, actor.character, &actor.ops).await?;
-            None
-        }
-        Destination::Box { slot, serial } => {
-            let to = in_box(slot);
-            pieces::send(tx, goods, price.amount, serial, actor.character, to).await?;
-            let bought = ClaimReason::Bought;
-            Some(insert_goods(tx, actor.character, bought, serial, listing, at).await?)
-        }
-    };
-    let sold = SoldTo {
-        item_id: sale.item_id,
-        amount: price.amount,
-        partner: actor.character,
-    };
-    let (gold, partner) = pay_out(tx, sale.owner, price, listing, sold, at)
-        .await?
-        .unzip();
-    Ok(MarketCommitted {
-        goods: entry,
-        gold,
-        partner,
-        closed: Vec::new(),
-    })
-}
-
-async fn fill(
-    tx: &mut sqlx::PgConnection,
-    actor: &ItemTxnRecord,
-    listing: ListingId,
-    price: Price,
-    to: BoxEntry,
-    at: Timestamp,
-) -> Result<MarketCommitted, MarketError> {
-    let order = lock_listing(tx, listing).await?;
-    order.check(actor.character, ListingKind::BuyOrder, price, at)?;
-    let (stack, given) = actor
-        .ops
-        .first()
-        .and_then(|op| pieces::taken(actor.character, op))
-        .ok_or(MarketError::Conflict(NO_STEP))?;
-    let same = sqlx::query_scalar!(
-        r#"SELECT count(*) AS "same!" FROM game.item_instance
-           WHERE item_serial = $1 AND item_id = $2
-             AND (expires_at IS NULL
-                  OR expires_at > TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond')"#,
-        stack.serial,
-        order.item_id,
-        at.as_microsecond(),
-    )
-    .fetch_one(&mut *tx)
-    .await?;
-    if same != 1 {
-        return Err(MarketError::Conflict(pieces::OTHER_ITEM));
-    }
-    lower(tx, listing, order.amount_left, price.amount).await?;
-    let entry = match to {
-        BoxEntry::New {
-            slot,
-            serial,
-            duration,
-        } => {
-            pieces::set_duration(tx, stack, duration).await?;
-            pieces::send(tx, stack, given, serial, order.owner, in_box(slot)).await?;
-            let bought = ClaimReason::Bought;
-            Some(insert_goods(tx, order.owner, bought, serial, listing, at).await?)
-        }
-        BoxEntry::Join {
-            claim,
-            slot,
-            serial,
-            from,
-        } => {
-            // The entry is locked, so its owner cannot take it in between.
-            sqlx::query_scalar!(
-                "SELECT market_claim_id FROM game.market_claim
-                 WHERE market_claim_id = $1 AND character_id = $2 AND item_serial = $3
-                 FOR UPDATE",
-                claim.0,
-                order.owner.0,
-                serial,
-            )
-            .fetch_optional(&mut *tx)
-            .await?
-            .ok_or(MarketError::Conflict(NO_CLAIM))?;
-            let into = Stack {
-                character: order.owner,
-                at: in_box(slot),
-                serial,
-                amount: from,
-            };
-            pieces::pour(tx, stack, given, into).await?;
-            None
-        }
-    };
-    let sold = SoldTo {
-        item_id: order.item_id,
-        amount: price.amount,
-        partner: order.owner,
-    };
-    let (gold, partner) = pay_out(tx, actor.character, price, listing, sold, at)
-        .await?
-        .unzip();
-    Ok(MarketCommitted {
-        goods: entry,
-        gold,
-        partner,
-        closed: Vec::new(),
-    })
-}
-
-/// The seller's gold goes into its box: the price without the tax. Nothing left is no entry.
-async fn pay_out(
-    tx: &mut sqlx::PgConnection,
-    seller: CharacterId,
-    price: Price,
-    listing: ListingId,
-    sold: SoldTo,
-    at: Timestamp,
-) -> Result<Option<(ClaimId, String)>, MarketError> {
-    let gold = price
-        .total()?
-        .checked_sub(price.tax)
-        .ok_or(MarketError::Conflict(NO_STEP))?;
-    if gold == 0 {
-        return Ok(None);
-    }
-    insert_sold(tx, seller, (gold, price.tax), listing, sold, at)
-        .await
-        .map(Some)
 }
 
 /// Ends the listing `listing` of `owner`: what its row holds goes to the owner's box. `slot`: the slot in

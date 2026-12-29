@@ -117,6 +117,10 @@ impl Instance {
                 Some(id) => self.gm_hide(id, *hide),
                 None => GmReply::NotHere,
             },
+            GmAction::Spy { character, gm } => match self.player_id(*character) {
+                Some(id) => self.gm_spy(id, *gm),
+                None => GmReply::NotHere,
+            },
             _ => GmReply::NotHere,
         }
     }

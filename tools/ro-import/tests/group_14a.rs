@@ -236,16 +236,22 @@ async fn the_report_lists_what_the_extractor_drops(shared: &ImportedGroup) {
         })
         .collect();
     let some = [
-        // 154 DataTables and 214 lines of the level file, one of each read
+        // build 2026-12-23: 149 DataTables (12-04: 154; DT_BowAnimationMontageDB, DT_ChatEmotes,
+        // DT_CollectionRaceInfo, DT_CookClassReferentialDB and DT_PlayerAwakening are gone) and 226 lines of the
+        // level file (12-04: 214), one of each read. Export v9 (K390 (3)) adds three class-default lines (the castle
+        // war's crystal and door, the Sevenfold monument), v10 one (the Five Clan crystal) and v11 three (the mount race's
+        // gift box, Titan's Arena's base area and game mode): this extractor reads
+        // L_Dorion only, so they stay in the bucket of the other lines, which the level spawner's mapping does not
+        // change
         (
             "$",
             "another DataTable of the file; whole record, not parsed",
-            153,
+            148,
         ),
         (
             "$",
             "another level or class defaults; whole record, not parsed",
-            213,
+            225,
         ),
         ("exports[*].Rows.*.gender", "follows from race", 16),
         // the start actors of L_Dorion: 18, of which 16 belong to other zones

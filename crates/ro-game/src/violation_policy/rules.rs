@@ -201,6 +201,11 @@ impl Rules {
     pub fn review_window(&self) -> Duration {
         self.review_window
     }
+
+    /// From how many kicks in [`Self::review_window`] an account is put before a GM.
+    pub fn review_kicks(&self) -> usize {
+        self.review_kicks
+    }
 }
 
 impl PolicySettings {

@@ -1,0 +1,158 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT scenario_id, kill_id, target_number, item_id, solo_count, party2_count, party3_count, party4_count, party5_count, party6_count, party7_count, party8_count FROM content.collection_race_scenario_consume_target ORDER BY scenario_id, kill_id, target_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "scenario_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "scenario_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kill_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "kill_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "target_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "target_number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "solo_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "solo_count"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "party2_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "party2_count"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "party3_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "party3_count"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "party4_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "party4_count"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "party5_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "party5_count"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "party6_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "party6_count"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "party7_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "party7_count"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "party8_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_consume_target",
+            "name": "party8_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7f78f23f3d45ac2ecdee4b90ed0e0e8e5524eed5e7a487e0ff68398a04612ac1"
+}

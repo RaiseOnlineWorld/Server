@@ -277,11 +277,11 @@ Against a player of the monster's level (at most 85) scaled from the observed pr
 | Multicast | Served | Skills |
 |---|---|---|
 | `MultiCastAgreeAlanSkill`, `MultiCastAgreModePlayAnim`, `AIFlyAtack` | **yes** (section 2b) | every running turn |
-| `MultiCastAlanEmiter` (a particle mark at places) | no, never captured; Phase 7 | 9: 29951057, 29951059 (Shallow Fever), 29951143, 29951144 (Overlord), 29951154, 29951155 (Spider Queen), 29951433 (Kaleb), 29951440 (Frosthorn), 29951442 (Gor'Khan), from `trigger_effect_path` |
-| `MultiCastAlanNiagra` (the same as Niagara) | no, never captured; Phase 7 | 5: 29951762 to 29951766 (Thalgor), from `trigger_niagara_path` |
+| `MultiCastAlanEmiter` (a particle mark at places) | **yes** since P9-457 A3, never captured: after the area's call, one place (guessed) | 9: 29951057, 29951059 (Shallow Fever), 29951143, 29951144 (Overlord), 29951154, 29951155 (Spider Queen), 29951433 (Kaleb), 29951440 (Frosthorn), 29951442 (Gor'Khan), from `trigger_effect_path` |
+| `MultiCastAlanNiagra` (the same as Niagara) | **yes** since P9-457 A3, as above | 5: 29951762 to 29951766 (Thalgor), from `trigger_niagara_path` |
 | `Multi_PlayMontage`, `Multi_PlaySound` | no, never captured | none known |
 
-**Consequence:** a player may see no mark on the ground for the 14 skills of the two unserved calls; the montage is the warning.
+**Consequence:** the 14 skills show their mark on the ground with the area (`npc/skill_calls.rs`); whether the official server sends the mark before or after the area's call, and with every place of a several-place area in one call, is not known.
 
 ## 7. Open
 
@@ -290,7 +290,7 @@ Against a player of the monster's level (at most 85) scaled from the observed pr
 | What the wait columns count: seconds do not fit the Snowman | seconds, with a percent to change all of them | a recording of a boss fight |
 | `is_debuff_agree_mode`, `RangeAgree`, `random_maximum_player_attack`, the 7 of `AtakSkill` | 53 rows held, one count unused | a recording of a boss fight; the RE peer has no body for them |
 | A least time between two stuns of Spider Queen | none: 0 to 20 s as the row says | the user; a recording |
-| The health share: the Snowman also cast at 95 % and 5 %, outside its 90 to 10 % | the share as the row says | a recording |
+| The health share: the Snowman also cast at 95 % and 5 %, outside its 90 to 10 % (P9-576: the columns are read right, `HpPercent` 0.9 and `MinHpPercent` 0.1 of `MonsterInfoDb`, both ends included, no margin; at least two rules fit the four casts, see `docs/phase-3/guessed-values.md`) | the share as the row says, checked before every cast (guessed) | a recorded fight of a monster with a casting row of 0.5 to 0.1 (78 rows): a cast above 50 % or not |
 | Thalgor's 20 areas take 50 s at 2.5 s each; the note on a like skill says 15 to 20 s for 7 | 2.5 s for every row | a recording |
 | The calls of the modes 0, 2, 3 and 12, and the marks on the ground | as the Snowman's two; no marks | a recording of Overlord or Spider Queen |
 | The 1-step curse, about one in eleven | not rolled: every curse steps by its amount | the resistance roll of the official server |

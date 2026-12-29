@@ -126,6 +126,7 @@ async fn login(
                 Throttled::NameWaits => "failed_logins_of_name",
                 Throttled::SourceWaits => "failed_logins",
                 Throttled::AtOnce => "running_logins",
+                Throttled::SlowedName => "slowed_name",
             });
             refused(reason, throttled.refusal())
         })?;
@@ -152,6 +153,17 @@ async fn login(
         );
         return Err(refused("closed", Refusal::CREDENTIALS));
     }
+    let now = jiff::Timestamp::from_millisecond(inner.clock.unix_millis())
+        .unwrap_or(jiff::Timestamp::UNIX_EPOCH);
+    // Only who knows the password learns of it, as of a ban.
+    if account.is_login_paused(now) {
+        tracing::info!(
+            account_id = account.id.0,
+            reason = "clan_nation_change",
+            "login refused"
+        );
+        return Err(refused("login_paused", Refusal::LOGIN_PAUSED));
+    }
     let user_id = i32::try_from(account.id.0).map_err(|_| {
         tracing::error!(
             account_id = account.id.0,
@@ -159,8 +171,6 @@ async fn login(
         );
         Refusal::SERVER_ERROR
     })?;
-    let now = jiff::Timestamp::from_millisecond(inner.clock.unix_millis())
-        .unwrap_or(jiff::Timestamp::UNIX_EPOCH);
     if let Err(error) = inner.accounts.touch_login(account.id, now).await {
         tracing::error!(account_id = account.id.0, %error, "last login time not stored");
         return Err(Refusal::SERVER_ERROR);
@@ -394,7 +404,7 @@ async fn register(
         tracing::info!(reason, "login refused");
         return Err(refused(reason, Refusal::CREDENTIALS));
     }
-    if !attempt.may_create(inner.clock.now()) {
+    if !attempt.may_auto_register(inner.clock.now()) {
         log_repeated(inner, "new_accounts");
         count_refused("new_accounts");
         return Err(refused("new_accounts", Refusal::LOGIN_WAIT));

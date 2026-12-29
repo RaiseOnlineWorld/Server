@@ -176,6 +176,57 @@ fn the_fixture_level_gives_one_node_one_area_and_one_point() {
     assert_eq!(rows("map_gathering_point", &level).unwrap().len(), 1);
 }
 
+/// Build 2026-12-23 stores two different random points of one name in two World Partition cells
+/// (`ObjetRandomPoint65_0` of L_LunaskarKingdomNew, 3,000 units apart): `package_path`, the last column
+/// and part of the key, tells them apart; a point of the level's own package has the level path.
+#[test]
+fn two_points_of_one_name_in_two_cells_are_two_rows() {
+    let mut cells = level();
+    let mut second: Vec<Value> = (5..8).map(|p| at(&mut cells, p).clone()).collect();
+    for (offset, export) in second.iter_mut().enumerate() {
+        export["index"] = json!(30 + offset as i64);
+        if offset > 0 {
+            export["outerIndex"] = json!(30);
+        }
+    }
+    second[0]["properties"]["RootComponent"] = reference(
+        "SceneComponent",
+        "ObjetRandomPoint1",
+        "DefaultSceneRoot",
+        31,
+    );
+    second[0]["properties"]["Sphere"] =
+        reference("SphereComponent", "ObjetRandomPoint1", "Sphere", 32);
+    second[1]["properties"]["RelativeLocation"] = json!({"X": 4.0, "Y": 5.0, "Z": 6.0});
+    let cell = format!("{LEVEL}/_Generated_/CELLB");
+    for export in &mut second {
+        export["package"] = json!(cell);
+    }
+    // export v7: every export names its package; the first point stays in the level's own package
+    for export in cells["exports"].as_array_mut().unwrap() {
+        export["package"] = json!(LEVEL);
+    }
+    cells["exports"].as_array_mut().unwrap().extend(second);
+    let points = rows("map_gathering_point", &cells).unwrap();
+    assert_eq!(points.len(), 2);
+    let last = |row: &Vec<Cell>| row.last().cloned().unwrap();
+    let mut packages: Vec<Cell> = points.iter().map(last).collect();
+    packages.sort_by_key(|c| format!("{c:?}"));
+    assert_eq!(
+        packages,
+        vec![Cell::Text(LEVEL.to_owned()), Cell::Text(cell.clone())]
+    );
+    // the fixture level names no package (an export before v7): its point is in the level itself
+    assert_eq!(
+        rows("map_gathering_point", &level())
+            .unwrap()
+            .iter()
+            .map(last)
+            .collect::<Vec<_>>(),
+        vec![Cell::Text(LEVEL.to_owned())]
+    );
+}
+
 /// The columns of `content.map_fishing_area` that K264 added for the official FISH_AREA layout: area
 /// type, Status, ServerId (the last three of the mapping, in this order).
 const AREA_TYPE: usize = 15;

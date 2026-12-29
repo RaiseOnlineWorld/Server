@@ -76,6 +76,8 @@ mod instance;
 mod market;
 #[path = "social/owner.rs"]
 mod owner;
+#[path = "social/settings.rs"]
+mod settings;
 #[path = "social/whole.rs"]
 mod whole;
 #[path = "social/writer.rs"]
@@ -369,7 +371,6 @@ impl Fixture {
         });
         let rules = change(ClanRules {
             create_cost: CLAN_COST,
-            create_level: 1,
             ..ClanRules::default()
         });
         let boxes = Arc::new(Boxes::default());

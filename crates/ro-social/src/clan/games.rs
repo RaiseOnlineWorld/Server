@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use socketioxide::extract::SocketRef;
 
 use super::SERVICE;
-use super::lucky::{LuckyReply, LuckyRequest};
+use super::lucky::{LuckyPayload, LuckyReply, LuckyRequest};
 use super::seat::ClanSeat;
 use super::spin::{self, SpinAnswer, SpinAsk};
 use super::{DIRECTORY_TIMEOUT, lucky};
@@ -49,12 +49,6 @@ pub(super) fn takes(event: &str) -> bool {
     [lucky::REQUEST_EVENT, spin::REQUEST_EVENT].contains(&event)
 }
 
-/// A line the client shows as a popup.
-fn line(is_success: bool, text: &str) -> Value {
-    let kind = if is_success { "success" } else { "error" };
-    json!({ "type": kind, "message": text })
-}
-
 /// Carries out and answers one event of `seat`.
 pub(super) async fn on_event(
     seat: &ClanSeat,
@@ -84,17 +78,9 @@ pub(super) async fn on_event(
             in_time(desk.lucky(by, ask)).await
         };
         match answer {
-            Some(LuckyAnswer::Shown(reply)) => {
-                sio::emit(tap, socket, SERVICE, lucky::REPLY_EVENT, &reply);
-            }
+            Some(LuckyAnswer::Shown(reply)) => reply.to_payload().emit(tap, socket),
             Some(LuckyAnswer::Line { is_success, text }) => {
-                sio::emit(
-                    tap,
-                    socket,
-                    SERVICE,
-                    lucky::REPLY_EVENT,
-                    &line(is_success, &text),
-                );
+                LuckyPayload::line(is_success, &text).emit(tap, socket);
             }
             None => {}
         }
@@ -122,14 +108,10 @@ pub(super) async fn on_event(
         return;
     };
     let has_won = matches!(answer, SpinAnswer::Won(_));
-    let reply = match &answer {
-        SpinAnswer::Refused(text) => line(false, text),
-        shown => shown.to_json(),
-    };
-    sio::emit(tap, socket, SERVICE, spin::REPLY_EVENT, &reply);
+    answer.to_payload().emit(tap, socket);
     if has_won && let Some(balance) = in_time(desk.spin(by, SpinAsk::Balance)).await {
         // The window counts one key down by itself; the coins need the true number.
-        sio::emit(tap, socket, SERVICE, spin::REPLY_EVENT, &balance.to_json());
+        balance.to_payload().emit(tap, socket);
     }
 }
 

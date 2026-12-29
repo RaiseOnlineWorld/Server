@@ -31,7 +31,7 @@ none.
 | `level_path` | `LevelPath` | text | package of the level (/Game/Maps/Dorion/L_Dorion); = content.map.map_package where a world map exists | — | — | no | verified |  |
 | `actor_name` | `ActorName` | text | actor name in the level (unique per level) | — | — | no | verified |  |
 | `list_index` | `GateListIndex` | smallint | 0-based position in GateListName (menu order) | — | — | no | verified |  |
-| `destination_name` | `GateListName` | text | name of the destination row in DT_TeleportGateInfoDB, spelled as in the level (case differs in 34 entries) | — | — | no | verified |  |
+| `destination_name` | `GateListName` | text | name of the destination row in DT_TeleportGateInfoDB, spelled as in the level (case differs in 37 entries of build 2026-12-23, 34 of 12-04) | — | — | no | verified |  |
 
 ### 2a. Guessed columns
 
@@ -49,7 +49,7 @@ none
 |---|---|---|---|
 | Primary key | `map_gate_destination_pkey` | (level_path, actor_name, list_index) | 140 distinct |
 | Foreign key | `map_gate_destination_level_path_actor_name_fkey` | -> content.map_gate(level_path, actor_name) ON DELETE RESTRICT | all resolve |
-| Checked reference (no key) | `none on destination_name` | destination_name -> 14g content.teleport_gate(gate_name), compared case-insensitively | spelling differs in case in 34 rows; Rise compares case-insensitively (FName). Test: 140/140 resolve ignoring case |
+| Checked reference (no key) | `none on destination_name` | destination_name -> 14g content.teleport_gate(gate_name), compared case-insensitively | spelling differs in case in 37 rows (build 2026-12-23; 34 in 12-04); Rise compares case-insensitively (FName). Test: 165/165 resolve ignoring case |
 
 ## 4. Decisions
 

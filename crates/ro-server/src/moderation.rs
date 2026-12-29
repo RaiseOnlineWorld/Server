@@ -30,7 +30,7 @@ use ro_social::{Mute, MuteSink, MutedLines};
 use ro_util::{AccountId, CharacterId, Clock};
 use serde_json::{Value, json};
 
-use crate::admin_commands::AuditLine;
+use crate::admin_commands::{AuditLine, CommandFailure};
 use crate::logging::subsystem;
 use crate::wiring::PresenceTarget;
 
@@ -43,9 +43,31 @@ pub enum ModerationError {
     /// The kind is no punishment.
     #[error("there is no such kind of punishment")]
     Kind,
-    /// The database failed; when that was the commit, the order may stand.
-    #[error("the database failed, the order may stand: {0}")]
-    Db(#[from] DbError),
+    /// The database failed before the commit; nothing changed.
+    #[error("the database failed: {0}")]
+    Db(DbError),
+    /// The commit was sent and not confirmed: the order may stand (P9-446).
+    #[error("the commit was not confirmed, the order may stand: {0}")]
+    NotConfirmed(DbError),
+}
+
+impl ModerationError {
+    /// The error of a failed database call: an unconfirmed commit is told apart (P9-446).
+    pub fn of_db(error: DbError) -> Self {
+        match error {
+            DbError::CommitUnknown(_) => Self::NotConfirmed(error),
+            other => Self::Db(other),
+        }
+    }
+}
+
+/// What the admin route answers for `error`: an order that may stand is not confirmed, every other a
+/// refusal (P9-446, as the other GM commands, re-review N-6).
+pub(crate) fn command_failure(error: &ModerationError) -> CommandFailure {
+    match error {
+        ModerationError::NotConfirmed(_) => CommandFailure::NotConfirmed(error.to_string()),
+        _ => CommandFailure::Refused(error.to_string()),
+    }
 }
 
 /// Gives and lifts punishments (module documentation).
@@ -99,6 +121,14 @@ impl Moderation {
                 character_id = changed.character.map(|character| character.0),
                 "punishment changed"
             ),
+            Err(error @ ModerationError::NotConfirmed(_)) => tracing::error!(
+                target: subsystem::ADMIN,
+                gm_account_id,
+                what,
+                kind,
+                %error,
+                "punishment change not confirmed, it may stand"
+            ),
             Err(error) => tracing::warn!(
                 target: subsystem::ADMIN,
                 gm_account_id,
@@ -126,7 +156,11 @@ impl Moderation {
             order,
             at: self.now(),
         };
-        let changed = self.rows.change(&change).await??;
+        let changed = self
+            .rows
+            .change(&change)
+            .await
+            .map_err(ModerationError::of_db)??;
         // It stands in the database whatever World answers, and World logs what it could not do.
         if let Err(error) = self.world.punishments_changed(changed.account).await {
             tracing::error!(
@@ -247,6 +281,11 @@ fn refused(error: ModerationError) -> GmError {
         ModerationError::Refused(refusal) => GmError::Punishment(refusal),
         ModerationError::Kind => GmError::OutOfRange("kind"),
         ModerationError::Db(error) => db(error),
+        // The order may stand (P9-446): the GM looks before giving it again.
+        ModerationError::NotConfirmed(error) => {
+            tracing::error!(target: subsystem::ADMIN, %error, "punishment: the commit was not confirmed");
+            GmError::Unavailable("the database did not confirm the order: it may stand".to_owned())
+        }
     }
 }
 
@@ -316,8 +355,8 @@ pub(crate) fn handler<A: AccountRepo + 'static>(
         Box::pin(async move {
             let audit = AuditLine::new(name, &args);
             let outcome = carry_out(name, &moderation, accounts.as_ref(), &args).await;
-            audit.write(&outcome);
-            outcome
+            // An unconfirmed commit is written as such, not as a refusal (P9-446).
+            audit.settle(outcome)
         })
     })
 }
@@ -327,7 +366,7 @@ async fn carry_out<A: AccountRepo>(
     moderation: &Moderation,
     accounts: &A,
     args: &[String],
-) -> Result<Value, String> {
+) -> Result<Value, CommandFailure> {
     let is_punish = name == PUNISH_COMMAND;
     let usage = if is_punish {
         PUNISH_USAGE
@@ -349,7 +388,7 @@ async fn carry_out<A: AccountRepo>(
     let changed = moderation
         .change(gm.id, order)
         .await
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| command_failure(&error))?;
     Ok(json!({
         "punishment_id": changed.id,
         "account_id": changed.account.0,
@@ -486,6 +525,33 @@ mod tests {
         line.split_whitespace().map(str::to_owned).collect()
     }
 
+    /// P9-446: an order whose commit was not confirmed is told as one that may stand (written through the
+    /// audit line's `settle`), never as refused; a database failure before the commit is a refusal.
+    #[test]
+    fn an_unconfirmed_commit_is_no_refusal() {
+        let unknown = DbError::CommitUnknown(sqlx::Error::PoolClosed);
+        assert!(matches!(
+            ModerationError::of_db(unknown),
+            ModerationError::NotConfirmed(_)
+        ));
+        let before = DbError::Query(sqlx::Error::RowNotFound);
+        assert!(matches!(
+            ModerationError::of_db(before),
+            ModerationError::Db(_)
+        ));
+        let failure = |error: ModerationError| command_failure(&error);
+        assert!(matches!(
+            failure(ModerationError::of_db(DbError::CommitUnknown(
+                sqlx::Error::PoolClosed
+            ))),
+            CommandFailure::NotConfirmed(_)
+        ));
+        assert!(matches!(
+            failure(ModerationError::Kind),
+            CommandFailure::Refused(_)
+        ));
+    }
+
     #[test]
     fn an_order_names_whom_what_and_how_long() {
         let order = |owner, kind, ends_at, machine| PunishmentOrder::Give {
@@ -531,6 +597,8 @@ mod tests {
     #[test]
     fn mutes_keep_their_times_on_the_clock_of_the_chat() {
         let row = |kind: Kind, from, until: Option<i64>| PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
             id: 1,
             owner: PunishmentOwner::Character(CharacterId(70)),
             kind: i16::from(u8::from(kind)),

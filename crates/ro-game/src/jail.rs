@@ -162,8 +162,8 @@ pub fn notice(
             punishment_end_at: seconds(end),
             affect_ip: false,
             affect_hardware: false,
-            // No Blueprint of the client reads it, only native code that was not read (RE P9-140,
-            // `docs/phase-9/re-p9-140-verifyrank-punishment.md`); no capture has a punished player.
+            // The client never reads it: `GetPunishmentMessage` only destructs it (RE P9-140,
+            // `docs/phase-9/re-p9-140-punishment-model.md`).
             punishment_parameters: FString::default(),
         }),
     }

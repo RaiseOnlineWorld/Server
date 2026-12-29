@@ -5,8 +5,9 @@
 //! switched off is checked too, so that switching it on cannot stop the server. An item's weight is
 //! relative: its chance is weight / sum of the group, whatever the sum is.
 //!
-//! **A wheel that is on costs gold and holds items for the bag, each in one slot**: that is what the server can pay, and a
-//! prize that needed more room than was asked for could be refused after the draw.
+//! **A wheel that is on costs gold, experience or battle points and holds items for the bag, each in one slot**:
+//! that is what the server can pay (experience and battle points since P9-481), and a prize that needed more room
+//! than was asked for could be refused after the draw. Rise Cash is the account's and is not taken here.
 
 use std::collections::BTreeMap;
 use std::num::NonZeroU32;
@@ -99,9 +100,9 @@ pub enum SpinBoardProblem {
         /// The item.
         item: i32,
     },
-    /// The wheel is on, but costs something else than gold or holds amounts.
+    /// The wheel is on, but costs Rise Cash or holds amounts.
     #[error(
-        "group {0} is on, but only a wheel that costs gold and holds items for the bag can be spun"
+        "group {0} is on, but only a wheel that costs gold, experience or battle points and holds items for the bag can be spun"
     )]
     NotServed(i16),
     /// Nothing lies on the wheel.
@@ -311,7 +312,7 @@ impl SpinBoardTable {
             if group.items.is_empty() {
                 return Err(SpinBoardProblem::Empty(group.group_type));
             }
-            if group.is_enabled && group.currency != SpinCurrency::Gold {
+            if group.is_enabled && group.currency == SpinCurrency::RiseCash {
                 return Err(SpinBoardProblem::NotServed(group.group_type));
             }
             group.items.sort_by_key(|item| item.number);
@@ -443,7 +444,7 @@ mod tests {
     }
 
     #[test]
-    fn a_wheel_that_is_on_costs_gold_and_holds_what_fits_a_slot() {
+    fn a_wheel_that_is_on_costs_gold_or_points_and_holds_what_fits_a_slot() {
         let of = |row: SpinGroupRow, count, kind| {
             let field = SpinItemRow {
                 item_count: count,
@@ -461,18 +462,24 @@ mod tests {
             of(group(1), 5, PrizeKind::Amount),
             Err(SpinBoardProblem::NotServed(1))
         );
-        let experience = SpinGroupRow {
-            price_type: 2,
-            ..group(1)
-        };
-        assert_eq!(
-            of(experience.clone(), 1, PIECE),
-            Err(SpinBoardProblem::NotServed(1))
-        );
+        // Experience and battle points are paid since P9-481; Rise Cash is not.
+        for (price_type, served) in [(2, true), (3, true), (4, false)] {
+            let priced = SpinGroupRow {
+                price_type,
+                ..group(1)
+            };
+            let expected = if served {
+                Ok(())
+            } else {
+                Err(SpinBoardProblem::NotServed(1))
+            };
+            assert_eq!(of(priced, 1, PIECE), expected, "price_type {price_type}");
+        }
         // A wheel that is off may wait for what the server cannot pay yet.
         let off = SpinGroupRow {
             is_enabled: false,
-            ..experience
+            price_type: 4,
+            ..group(1)
         };
         assert_eq!(of(off, 5, PrizeKind::Amount), Ok(()));
     }

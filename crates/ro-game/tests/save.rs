@@ -13,6 +13,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod common;
+#[path = "common/log_lines.rs"]
+mod log_lines;
 #[path = "common/prepared.rs"]
 mod prepared;
 #[path = "magic/rows.rs"]
@@ -500,6 +502,7 @@ impl Fixture {
             rotation_yaw: row.rotation_yaw,
             level: row.level,
             experience: row.experience,
+            writes_level_and_experience: true,
             health: row.health,
             mana: row.mana,
             appearance: row.appearance.clone(),

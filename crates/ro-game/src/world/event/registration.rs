@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use ro_content::CharacterClass;
 use ro_content::event::config::{PartyRule, TeamWarConfig};
-use ro_content::event::definition::EventDefinition;
+use ro_content::event::definition::{EventDefinition, EventModuleKind};
 use ro_protocol::enums::ESquadPlayerRole;
 use ro_util::{CharacterId, ZoneId};
 
@@ -102,6 +102,8 @@ pub struct Applicant {
     pub is_barred: bool,
     /// What it is doing.
     pub occupied: Option<Occupied>,
+    /// It owns a mount it may ride now.
+    pub has_mount: bool,
 }
 
 /// Why nobody of a request is registered.
@@ -144,6 +146,9 @@ pub enum MemberRefusal {
     /// None of the premiums the event wants.
     #[error("no premium the event accepts")]
     Premium,
+    /// The mount race wants a mount of its own (official guide F 16917).
+    #[error("no mount")]
+    NoMount,
 }
 
 /// Checks a player or a party for an event. `team` holds the settings of a team war; the other modules
@@ -197,6 +202,10 @@ fn check_member(
         .is_some_and(|least| applicant.battle_points < i64::from(least))
     {
         return Err(MemberRefusal::BattlePoints);
+    }
+    // Everybody rides its own mount in the mount race: the event gives none (RE g1-mr).
+    if event.module == EventModuleKind::MountRace && !applicant.has_mount {
+        return Err(MemberRefusal::NoMount);
     }
     let Some(team) = team else {
         return Ok(());

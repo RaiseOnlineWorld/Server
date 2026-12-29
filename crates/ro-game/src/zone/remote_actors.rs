@@ -164,6 +164,13 @@ pub fn class_relevancy(class: &str) -> Option<ClassRelevancy> {
             facts::UDP_RELEVANCY_NATIVE_OBJECT_BASE_ACTOR_C_ONLY_RELEVANT_TO_OWNER,
             facts::UDP_RELEVANCY_NATIVE_OBJECT_BASE_ACTOR_C_NET_UPDATE_FREQUENCY,
         ),
+        // The bases of Titan's Arena (RE-TA-1, RE-TA-6): the AActor defaults until a live read.
+        c if c == udp::FIVE_CLANS_TOWN_ARENA_C.name => measured(
+            facts::UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_NET_CULL_DISTANCE_SQ,
+            facts::UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_ALWAYS_RELEVANT,
+            facts::UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_ONLY_RELEVANT_TO_OWNER,
+            facts::UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_NET_UPDATE_FREQUENCY,
+        ),
         c if c == udp::PET_C.name => measured(
             facts::UDP_RELEVANCY_PET_C_NET_CULL_DISTANCE_SQ,
             facts::UDP_RELEVANCY_PET_C_ALWAYS_RELEVANT,

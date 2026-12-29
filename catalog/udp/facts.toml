@@ -212,6 +212,31 @@ value = "MaxPlayerWalkSpeed"
 source = "EWalkType::Walk (1); MaxPlayerWalkSpeed 150 is the only other speed field of the component and lower than MaxWalkSpeed; the selector is native code (not decompiled); user decision K98 (O-5); repo docs/phase-1/character-values.md §5b"
 status = "guessed"
 
+# The vertical bound of the speed check (P9-521, K397 (2)): live reads of the in-world pawn of build 2026-12-23 in
+# L_Dorion (RE8-9, docs/phase-9/re-re8-9-jump-gravity-vertical-bound.md).
+
+# Engine field MaxStepHeight (float, offset 0x1AC) of NativeCharacterMovementComponent: the highest ledge a
+# grounded pawn walks up in one move.
+[[fact]]
+key = "pawn.movement.max_step_height_cm"
+value = 45
+source = "live read of NativeCharacterMovementComponent on the in-world ModularPlayerCharacter_C: MaxStepHeight @0x1AC = 45.0 (RE8-9, docs/phase-9/re-re8-9-jump-gravity-vertical-bound.md)"
+status = "observed"
+
+# Engine field JumpZVelocity (float, offset 0x1B0): the upward speed of a jump; JumpMaxCount 1 (no double jump).
+[[fact]]
+key = "pawn.movement.jump_z_velocity_cm_per_s"
+value = 210
+source = "live read of NativeCharacterMovementComponent: JumpZVelocity @0x1B0 = 210.0; ModularPlayerCharacter_C JumpMaxCount @0x484 = 1 (RE8-9, docs/phase-9/re-re8-9-jump-gravity-vertical-bound.md)"
+status = "observed"
+
+# The pawn's gravity: WorldGravityZ x GravityScale, as a magnitude (it points straight down).
+[[fact]]
+key = "pawn.movement.gravity_cm_per_s2"
+value = 980
+source = "live reads: WorldSettings (L_Dorion) WorldGravityZ @0x330 = -980.0 (bWorldGravitySet false, the default), NativeCharacterMovementComponent GravityScale @0x1A8 = 1.0, GravityDirection (0, 0, -1) (RE8-9, docs/phase-9/re-re8-9-jump-gravity-vertical-bound.md)"
+status = "observed"
+
 # --- Join (Task 33) -----------------------------------------------------------------------------
 # Values the server writes when a client joins a zone over UDP (NMT_Join → PostLogin → possession;
 # prototype docs/pc-rpc-sequence.md "Sequence"). Engine constants are "verified" with the engine
@@ -593,15 +618,15 @@ status = "observed"
 [[fact]]
 key = "udp.relevancy.drop_box_c.net_cull_distance_sq"
 value = 225000000
-source = "not read (G-P3-37): the AActor default of UE 5.8.2 (Actor.cpp constructor, NetCullDistanceSquared = 225000000.0f, 150 m) for the DropBox_C class default object until a live read of Default__DropBox_C (Phase 3 Task 30); build-specific, restated by the build layer"
-status = "guessed"
+source = "read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118); build-specific, restated by the build layer"
+status = "verified"
 
 # NetUpdateFrequency of the class default object: replication updates per second at most.
 [[fact]]
 key = "udp.relevancy.drop_box_c.net_update_frequency"
 value = 100.0
-source = "not read (G-P3-37): the AActor default of UE 5.8.2 (Actor.cpp constructor, NetUpdateFrequency = 100.f) for the DropBox_C class default object until a live read of Default__DropBox_C (Phase 3 Task 30); build-specific, restated by the build layer"
-status = "guessed"
+source = "read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118); build-specific, restated by the build layer"
+status = "verified"
 
 # bAlwaysRelevant of the class: false, a loot box is relevant by distance (Phase 3 Task 30).
 [[fact]]
@@ -643,6 +668,62 @@ status = "observed"
 key = "udp.relevancy.native_object_base_actor_c.only_relevant_to_owner"
 value = false
 source = "a placed level actor has no owning connection, so an owner-only one would reach nobody and its two notifies (OnRep_StatusObject, OnRep_DropCount) would never run; build-specific, restated by the build layer"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees a base of Titan's Arena while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.five_clans_town_arena_c.net_cull_distance_sq"
+value = 225000000
+source = "not read: the AActor default of UE 5.8.2 (Actor.cpp constructor, NetCullDistanceSquared = 15000 cm squared) for the class default object of FiveClansTownArena_C (RE-TA-6: a Blueprint class whose super is Actor) until a live read of Default__FiveClansTownArena_C"
+status = "guessed"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.five_clans_town_arena_c.net_update_frequency"
+value = 100.0
+source = "not read: the AActor default of UE 5.8.2 (Actor.cpp constructor, NetUpdateFrequency = 100.f) for the class default object of FiveClansTownArena_C until a live read"
+status = "guessed"
+
+# bAlwaysRelevant of the class: false, a base of Titan's Arena is relevant by distance.
+[[fact]]
+key = "udp.relevancy.five_clans_town_arena_c.always_relevant"
+value = false
+source = "not read: the AActor default of UE 5.8.2 (bAlwaysRelevant false) for FiveClansTownArena_C until a live read"
+status = "guessed"
+
+# bOnlyRelevantToOwner of the class: false, every player near a base sees its firewall.
+[[fact]]
+key = "udp.relevancy.five_clans_town_arena_c.only_relevant_to_owner"
+value = false
+source = "a placed level actor has no owning connection (level export v11: the five are placed in L_ClanBoss_5v5), so an owner-only one would reach nobody and its notify (OnRep_CurrentGateState) would never run"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees a castle gate while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.bp_castle_defense_war_interactable_door_c.net_cull_distance_sq"
+value = 64000000
+source = "not read: the value of BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_cull_distance_sq), its sibling under AICharacter_C, until a live read of Default__BP_CastleDefenseWarInteractableDoor_C (CW-DOOR)"
+status = "guessed"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.bp_castle_defense_war_interactable_door_c.net_update_frequency"
+value = 5.0
+source = "not read: the value of BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_update_frequency), its sibling under AICharacter_C, until a live read of Default__BP_CastleDefenseWarInteractableDoor_C (CW-DOOR)"
+status = "guessed"
+
+# bAlwaysRelevant of the class: false, a castle gate is relevant by distance.
+[[fact]]
+key = "udp.relevancy.bp_castle_defense_war_interactable_door_c.always_relevant"
+value = false
+source = "not read: as BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.always_relevant), its sibling under AICharacter_C, until a live read (CW-DOOR)"
+status = "guessed"
+
+# bOnlyRelevantToOwner of the class: false, every player near a gate sees it open and close.
+[[fact]]
+key = "udp.relevancy.bp_castle_defense_war_interactable_door_c.only_relevant_to_owner"
+value = false
+source = "a placed level actor has no owning connection (export v9: the four are placed in L_CastleDefenceWar), so an owner-only one would reach nobody and its notify (OnRep_DoorStatus) would never run"
 status = "verified"
 
 # NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
@@ -1549,6 +1630,36 @@ source = "ServerTradeGold_Impl 0x1457B9B70: 2 names the partner's offer; the sam
 status = "guessed"
 
 [[fact]]
+key = "udp.trade.ready.own_ok"
+value = 1
+source = "PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the receiver's own OK is confirmed (PlayerTradeOkeyButton checked) (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2)"
+status = "observed"
+
+[[fact]]
+key = "udp.trade.ready.partner_ok"
+value = 2
+source = "PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the partner's OK is confirmed (TargetOkeyButton / TargetButtonOkey checked) (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2)"
+status = "observed"
+
+[[fact]]
+key = "udp.trade.ready.own_ready"
+value = 3
+source = "PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the receiver's own Ready is set (Ready checked and shown) (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2)"
+status = "observed"
+
+[[fact]]
+key = "udp.trade.ready.partner_ready"
+value = 4
+source = "PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the partner's Ready is set (TargetReady checked and shown) (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2)"
+status = "observed"
+
+[[fact]]
+key = "udp.trade.ready.ready_phase"
+value = 5
+source = "PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the ready phase opens: both OK buttons hide, both Ready boxes show unchecked; the only value OnReadyActivateClinetSend passes (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2)"
+status = "observed"
+
+[[fact]]
 key = "udp.trade.cancel.own"
 value = 1
 source = "ExchangeCancel 0x145783850: ExchangeCancelClinetSend(1) to a player that cancels without a partner"
@@ -1791,3 +1902,10 @@ key = "udp.gathering_node.class_package_dir"
 value = "/Game/MMO/MMOObje/MineObjects"
 source = "level exports of both builds: the template of every placed node is /Game/MMO/MMOObje/MineObjects/<X>.Default__<X>_C (3,387 of 3,387 in 2026-12-04, 4,519 of 4,519 in 2026-12-17); the dynamic node opens of the official recording of 2026-12-22 name the archetype /Game/MMO/MMOObje/MineObjects/<X>.Default__<X>_C (docs/phase-5/re-gathering.md section 1a)"
 status = "verified"
+
+# The Switch of ClientReceiveLocalizedMessage (P9-509 group G12): the selector every official call carries.
+[[fact]]
+key = "udp.localized_message.switch"
+value = 4
+source = "docs/phase-9/re-clientreceivelocalizedmessage-switch.md: all 746 MMOPlayerController_C.ClientReceiveLocalizedMessage calls of the official recording of 2026-12-22 (build layer 2026-12-17) carry Switch 4"
+status = "observed"

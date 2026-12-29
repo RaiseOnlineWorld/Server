@@ -403,6 +403,28 @@ fn the_result_and_the_pool_are_one_payment() {
     );
 }
 
+/// P9-556: the winners of the pool are named with the line each one won, and only the people paid now; a late
+/// participant draws nothing and is no winner.
+#[test]
+fn the_winners_of_the_pool_are_named_with_their_line() {
+    let who = [
+        participant(FIRST, result(MatchResult::Win)),
+        Participant {
+            is_inside: false,
+            ..participant(SECOND, result(MatchResult::Lose))
+        },
+    ];
+    let paid = paid(WAR, &who, 3);
+    // Vacuum guard: the only one inside is hit by the draws.
+    assert_eq!(paid.drawn.len(), 1, "{:?}", paid.drawn);
+    let (winner, line) = paid.drawn[0];
+    assert_eq!(winner, FIRST);
+    let numbers: Vec<i16> = paid.now[0].lines.iter().map(|l| l.number).collect();
+    assert_eq!(numbers.last().copied(), Some(3), "the pool line is paid");
+    assert!(line.drop_rate > 0);
+    assert!(paid.drawn.iter().all(|(character, _)| *character != SECOND));
+}
+
 #[test]
 fn who_is_late_is_paid_the_result_and_no_pool() {
     let who = [

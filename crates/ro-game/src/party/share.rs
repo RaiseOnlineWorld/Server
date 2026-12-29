@@ -20,6 +20,7 @@ use ro_util::CharacterId;
 
 use super::PartyView;
 use crate::loot::gold::{PARTY_RANGE_M, mode};
+#[cfg(feature = "party-gold-outcome")]
 use crate::premium::raised_by;
 
 /// The item kind that goes to the whole party (`0xBE`, the type byte `NpcItemGet` compares). All 134
@@ -138,9 +139,11 @@ fn by_level(level: u8, levels: i64, pool: i64) -> i64 {
 /// What a pick-up of gold gives.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GoldSplit {
-    /// `LootSoloCoin` for one receiver, `LootPartyCoinDistribution` for a split.
+    /// `LootSoloCoin` for one receiver, `LootPartyCoinDistribution` for a split. No record sends it yet, so
+    /// it is kept behind the build flag `party-gold-outcome`, off by default (K357 (8), P9-410).
+    #[cfg(feature = "party-gold-outcome")]
     pub outcome: ELootErrorCodes,
-    /// Who gets how much, before the member's own bonuses ([`GoldRates::raise`]).
+    /// Who gets how much, before the member's own bonuses.
     pub shares: Vec<(CharacterId, i64)>,
 }
 
@@ -155,6 +158,7 @@ pub fn split_gold(
 ) -> GoldSplit {
     if members.iter().filter(|m| m.shares()).count() > 1 {
         return GoldSplit {
+            #[cfg(feature = "party-gold-outcome")]
             outcome: ELootErrorCodes::LootPartyCoinDistribution,
             shares: gold(pool, mode, members),
         };
@@ -164,6 +168,7 @@ pub fn split_gold(
         .find(|m| m.shares())
         .map_or(taker, |m| m.character);
     GoldSplit {
+        #[cfg(feature = "party-gold-outcome")]
         outcome: ELootErrorCodes::LootSoloCoin,
         shares: if pool > 0 {
             vec![(receiver, pool)]
@@ -175,7 +180,9 @@ pub fn split_gold(
 
 /// The percents a member's own share of gold is raised by. A source that does not exist yet stays 0.
 /// The body adds two more, `+0x2AC` and the clan object's `+0x3A4`; what they are is not known (P6-R4),
-/// so they are not here.
+/// so they are not here. The raise the game applies is `loot::pickup::gold_of`; this list is kept behind
+/// the build flag `party-gold-outcome`, off by default (K357 (8), P9-410).
+#[cfg(feature = "party-gold-outcome")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct GoldRates {
     /// Its active premium.
@@ -192,6 +199,7 @@ pub struct GoldRates {
     pub external: u16,
 }
 
+#[cfg(feature = "party-gold-outcome")]
 impl GoldRates {
     /// `share` with every bonus: each is its own truncated percent of the share, then all are added.
     pub fn raise(&self, share: i64) -> i64 {

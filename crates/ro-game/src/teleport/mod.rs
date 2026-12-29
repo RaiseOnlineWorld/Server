@@ -165,6 +165,10 @@ pub enum RejectReason {
     /// A town return or a gate while a teleport block holds the player (`BuffType` 218, `TP Block`):
     /// "[Err-14]" (our code, guessed, registered; no official refusal was captured).
     Blocked = 14,
+    /// A gate request whose GUID names no gate of the player's level (P9-401: client 17.0.1 changed the
+    /// GUID of 20 gates in six levels): "[Err-15]" (our code, guessed, registered; the official server
+    /// never got such a request on record).
+    GateUnknown = 15,
 }
 
 impl Player {
@@ -184,10 +188,9 @@ impl Player {
     /// only shows it). The other members are as captured: message type `ErrorMsg`, system message
     /// type `Error`, no PvP reset, log window group `Status`.
     pub fn gate_level_refusal(&self, minimum_level: i32, maximum_level: i32) -> WriteLogFromServer {
-        let text = render_levels(
+        let text = render_decimals(
             facts::TCP_WRITE_LOG_GATE_LEVEL_TEXT,
-            minimum_level,
-            maximum_level,
+            &[minimum_level, maximum_level],
         );
         WriteLogFromServer {
             message_type: EPlayerStateMessageType::ErrorMsg,
@@ -199,11 +202,11 @@ impl Player {
     }
 }
 
-/// `template` with its first `%d` replaced by `minimum` and its second by `maximum`, both as
-/// decimal integers (C's `%d`, as the official render shows: "Min=59 / Max=85"); a further `%d`
-/// stays as it is.
-fn render_levels(template: &str, minimum: i32, maximum: i32) -> String {
-    let mut values = [minimum, maximum].into_iter();
+/// `template` with its `%d`s replaced by `values` in order, each as a decimal integer (C's `%d`, as
+/// the official render shows: "Min=59 / Max=85"); a `%d` beyond the values stays as it is. The
+/// server renders the texts of its status lines; the client only shows them.
+pub(crate) fn render_decimals(template: &str, values: &[i32]) -> String {
+    let mut values = values.iter();
     let mut parts = template.split("%d");
     let mut out = parts.next().unwrap_or_default().to_owned();
     for part in parts {
@@ -222,13 +225,17 @@ mod tests {
 
     #[test]
     fn the_level_template_takes_the_range_in_order() {
-        assert_eq!(render_levels("Min=%d / Max=%d", 59, 85), "Min=59 / Max=85");
         assert_eq!(
-            render_levels("%d-%d %d", 1, 2),
+            render_decimals("Min=%d / Max=%d", &[59, 85]),
+            "Min=59 / Max=85"
+        );
+        assert_eq!(
+            render_decimals("%d-%d %d", &[1, 2]),
             "1-2 %d",
             "a third %d stays"
         );
-        assert_eq!(render_levels("no level", 1, 2), "no level");
+        assert_eq!(render_decimals("no level", &[1, 2]), "no level");
+        assert_eq!(render_decimals("%d %d %d", &[80, 0, -1]), "80 0 -1");
         // The catalog template names exactly the two levels.
         assert_eq!(
             facts::TCP_WRITE_LOG_GATE_LEVEL_TEXT.matches("%d").count(),

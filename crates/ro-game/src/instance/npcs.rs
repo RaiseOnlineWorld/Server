@@ -6,6 +6,7 @@ use crate::ai::AiClocks;
 use crate::effect::Effect;
 use crate::instance::ActorIdRange;
 use crate::npc::boss::{GLOBAL_MAIN_ZONE, is_global_main_zone};
+use crate::npc::replicated::GATE_ACTOR_CLASS;
 use crate::npc::{
     Npc, NpcAnimationKind, NpcArena, NpcConfig, NpcKey, NpcLife, NpcNet, SpawnManager, SpawnSlot,
     Vitals,
@@ -14,8 +15,9 @@ use crate::unit::UnitRef;
 use crate::world::{ChannelNo, wire_zone_number};
 use crate::zone::dynamic_actors::DynamicKind;
 use crate::zone::world_actors::ZoneNet;
-use crate::zone::world_actors::fact_class;
-use ro_content::{Placement, SpawnPointId};
+use crate::zone::world_actors::{fact_class, persistent_level};
+use ro_content::{Placement, SpawnPointId, SpawnerClass};
+use ro_net_ue::netguid::{Load, NetworkChecksum};
 use ro_protocol::facts;
 use ro_util::NpcId;
 use std::sync::Arc;
@@ -25,27 +27,30 @@ impl Instance {
     /// Populates the NPCs of the instance's level at instance start, between ticks (like
     /// [`Instance::set_zone`]): the spawn manager of the instance's channel schedules the first
     /// spawns ([`SpawnManager::populate`]) and the spawns that happen at once are applied now. The
-    /// level is the zone's default level (`content.zone_map`); spawned bodies take their actor ids
-    /// from `actor_ids`.
+    /// level is the one the instance's world loads: a room on an event level spawns that level's points (K399 (1):
+    /// the castle war's room of zone 5000 on `L_CastleDefenceWar`, whose default level is Narungard); without a world,
+    /// the zone's default level (`content.zone_map`). Spawned bodies take their actor ids from `actor_ids`.
     pub fn populate_npcs(&mut self, config: NpcConfig, actor_ids: ActorIdRange) {
         let content = Arc::clone(&self.session.content);
-        let Some(level) = content.zones.default_level(self.def.zone) else {
-            tracing::warn!(
-                zone_id = self.def.zone.0,
-                "zone without a default level: no NPC is spawned"
-            );
-            return;
+        let level_path = match self.zone() {
+            Some(zone) => zone.level_path.clone(),
+            None => match content.zones.default_level(self.def.zone) {
+                Some(level) => level.level_path.clone(),
+                None => {
+                    tracing::warn!(
+                        zone_id = self.def.zone.0,
+                        "zone without a default level: no NPC is spawned"
+                    );
+                    return;
+                }
+            },
         };
         let now = self.clock.now();
         let global_main_zone = self.is_global_main_zone();
         self.spawns = SpawnManager::new(self.def.channel, global_main_zone, actor_ids, config);
-        let mut effects = self.spawns.populate(
-            self.def.zone,
-            &level.level_path,
-            &content,
-            &mut self.rng,
-            now,
-        );
+        let mut effects =
+            self.spawns
+                .populate(self.def.zone, &level_path, &content, &mut self.rng, now);
         self.report_monsters_without_attack_delay();
         self.tick_at = now;
         self.apply(&mut effects);
@@ -191,7 +196,16 @@ impl Instance {
             .allocate_actor_id()
             .map_err(|_| BodyRefused::NoActorId)?;
         let clocks = AiClocks::random(&mut self.rng, now);
-        let net = self.allocate_npc_net(npc, DynamicKind::Npc);
+        // CW-DOOR: a castle gate's body replicates on the door the level places; every other body is a spawned actor.
+        let is_gate = self
+            .spawns
+            .point_of(&slot.point)
+            .is_some_and(|point| point.class == SpawnerClass::CastleWarDoor);
+        let net = if is_gate {
+            self.allocate_gate_net(npc, &slot.point)
+        } else {
+            self.allocate_npc_net(npc, DynamicKind::Npc)
+        };
         // The client's two streams of the body (Task 24), seeded from the stream seed the injected
         // RNG drew for its clocks (no extra draw); a respawn keeps them (the same actor).
         let streams = crate::random_stream::UnitStreams::seeded(stream_seed_of(clocks.stream_seed));
@@ -238,6 +252,36 @@ impl Instance {
             });
         allocated.unwrap_or_else(|error| {
             tracing::error!(npc_id = npc.0, %error, "spawned npc without a NetGUID: not replicated");
+            NpcNet::default()
+        })
+    }
+
+    /// The NetGUIDs of a castle gate's body of `npc` at `point` (CW-DOOR): the static NetGUID of the door the level
+    /// places under the point's name (`<level>/<world>/PersistentLevel/<name>`, the door's class checksum), and a
+    /// dynamic one for its AI controller. Without a world, for a point of another level, or when the cache refuses
+    /// (logged), the body is not replicated.
+    fn allocate_gate_net(&mut self, npc: NpcId, point: &SpawnPointId) -> NpcNet {
+        let Some(zone) = self.zone.as_deref_mut() else {
+            return NpcNet::default();
+        };
+        if point.level_path != zone.level_path {
+            tracing::error!(npc_id = npc.0, point = %point, "castle gate of another level: not replicated");
+            return NpcNet::default();
+        }
+        let allocated = persistent_level(&zone.level_path)
+            .map(|level| {
+                level.child(
+                    &point.slot_object_name,
+                    Load::NoLoad,
+                    NetworkChecksum::Class(GATE_ACTOR_CLASS),
+                )
+            })
+            .map_err(|error| error.to_string())
+            .and_then(|path| {
+                NpcNet::allocate_gate(&mut zone.cache, &path).map_err(|error| error.to_string())
+            });
+        allocated.unwrap_or_else(|error| {
+            tracing::error!(npc_id = npc.0, %error, "castle gate without a NetGUID: not replicated");
             NpcNet::default()
         })
     }
@@ -339,6 +383,32 @@ impl Instance {
             npc.revive(placement, clocks);
         }
         // Task 20: the same actor at its new placement (no close; its observers keep the channel).
+        self.refile_dynamic(UnitRef::Npc(key));
+        self.anchor_npc(key);
+    }
+
+    /// Brings the dead body `key` back now, at a fresh placement of its spawn point, with its full vitals (the castle
+    /// war's gates when the crystal falls, K390 (3)): its corpse end and its respawn are taken back. A living body and
+    /// one without a spawn point stay as they are.
+    pub(super) fn bring_back_npc(&mut self, key: NpcKey) {
+        if self
+            .npcs
+            .get(key)
+            .is_none_or(|npc| matches!(npc.life, NpcLife::Alive))
+        {
+            return;
+        }
+        let Some(placement) = self.spawns.bring_back(key, &mut self.rng) else {
+            return;
+        };
+        let clocks = AiClocks::random(&mut self.rng, self.tick_at);
+        let placement = match self.npcs.get(key) {
+            Some(npc) => self.spawn_placement(npc.template, &npc.spawn.point, placement),
+            None => placement,
+        };
+        if let Some(npc) = self.npcs.get_mut(key) {
+            npc.revive(placement, clocks);
+        }
         self.refile_dynamic(UnitRef::Npc(key));
         self.anchor_npc(key);
     }

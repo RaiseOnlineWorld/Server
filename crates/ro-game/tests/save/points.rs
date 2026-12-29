@@ -62,6 +62,27 @@ async fn the_action_points_end_with_their_month() {
     assert_eq!(s.stored_points().await, (3, january));
 }
 
+/// P9-441: the client hears the end of a month of action points once: `Client_ResetPointCallback(ActionPoint)`
+/// with `SendClientActionPointsChange(0)` at the change, nothing on the later passes. The harness's player has
+/// no UDP session, so each call shows as the line of a dropped call, which names it.
+// covers: rpc:ModularPlayerCharacter_C.Client_ResetPointCallback
+#[tokio::test(start_paused = true)]
+async fn the_end_of_a_month_is_told_once() {
+    let mut s = stay_in(content_of([]), &[]).await;
+    s.player().earn_action_points(8);
+    s.pass(TO_JANUARY - 1);
+    let log = crate::log_lines::LogLines::default();
+    {
+        let _guard = log.install();
+        s.pass(1);
+        s.pass(2);
+        s.pass(86_400);
+    }
+    assert_eq!(s.points(), 0);
+    assert_eq!(log.count(&["Client_ResetPointCallback"]), 1);
+    assert_eq!(log.count(&["SendClientActionPointsChange"]), 1);
+}
+
 /// `offline_player_is_reset_at_login`.
 #[tokio::test(start_paused = true)]
 async fn a_player_who_was_away_starts_the_month_at_nothing() {

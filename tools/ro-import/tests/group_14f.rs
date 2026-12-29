@@ -38,20 +38,30 @@ use tempfile::TempDir;
 /// The imported tables of the group and their rows in the snapshot (table documents, field "Rows").
 const IMPORTED: &[(&str, i64)] = &[
     ("map", 49),
-    ("map_poi", 1764),
-    ("npc_template", 1098),
+    // worldmap-pois.jsonl of build 2026-12-23: 1,777 rows (576 added, 563 removed against 12-04)
+    ("map_poi", 1777),
+    // monster-info of build 2026-12-23: 1 row more than 12-04
+    ("npc_template", 1099),
     ("npc_template_variant", 6),
-    ("npc_ai_setting", 1104),
-    ("npc_ai_behavior", 11040),
-    ("npc_ai_trigger", 3875),
+    // one setting and ten behaviours a monster: 1,105 and 11,050 for the 1,105 rows of monster-info in build
+    // 2026-12-23 (12-04: 1,104)
+    ("npc_ai_setting", 1105),
+    ("npc_ai_behavior", 11050),
+    // the elements of the Within- and BeyondDistanceTriggers and MessageTriggers lists: 1,728 + 1,074 + 1,001 in
+    // build 2026-12-23 (12-04: 1,804 + 1,071 + 1,000 = 3,875)
+    ("npc_ai_trigger", 3803),
     ("npc_agree_mode", 589),
     ("npc_agree_spawn", 144),
     ("deathmatch_character_data", 48),
     ("map_level_setting", 13),
-    ("map_start_point", 188),
-    ("map_gate", 56),
-    ("map_gate_destination", 140),
-    ("map_region", 349),
+    // the new level L_HaddarLighlandsNew of build 2026-12-23 brings 2 towns, 1 gate and 5 regions
+    ("map_start_point", 190),
+    ("map_gate", 57),
+    // the 165 GateList entries of build 2026-12-23: L_ProteanKingdomNew 22 more, L_HaddarLighlandsNew 3,
+    // L_HagardCastleNew 2 more, L_IsleOfConquest_Revize and L_LunaskarKingdomNew 2 fewer each (12-04: 142 entries,
+    // 140 rows)
+    ("map_gate_destination", 165),
+    ("map_region", 354),
     // 196 points per curve: 36 splines store no Rotation or Scale curve or no SplineCurves and take
     // the two-point default curves of USplineComponent (native defaults, task 14E-2)
     ("map_region_point", 588),
@@ -206,10 +216,12 @@ fn sample_keys() -> Vec<(&'static str, Vec<Cell>)> {
             "npc_ai_behavior",
             vec![text("40021"), text("IdleSetting.IdleBehaviorConfig")],
         ),
+        // build 2026-12-23 empties the idle WithinDistanceTriggers of 40021 (one element in 12-04); 10001 has the
+        // same trigger (Player, 500, behaviour 4)
         (
             "npc_ai_trigger",
             vec![
-                text("40021"),
+                text("10001"),
                 text("IdleSetting.IdleBehaviorConfig"),
                 text("WithinDistanceTriggers"),
                 Cell::SmallInt(0),
@@ -366,7 +378,8 @@ async fn the_sample_rows_hold_the_documented_values(shared: &ImportedGroup) {
     .await;
     one(
         "SELECT string_agg(layer || ':' || n, ' ' ORDER BY layer) FROM (SELECT layer, count(*) n FROM content.map_poi WHERE map_name = 'Dorion' GROUP BY layer) t",
-        "0:47 1:323 5:4",
+        // build 2026-12-23 adds one Fishing point (layer 6) to the Dorion map
+        "0:47 1:323 5:4 6:1",
     )
     .await;
     one(
@@ -402,7 +415,7 @@ async fn the_sample_rows_hold_the_documented_values(shared: &ImportedGroup) {
     )
     .await;
     one(
-        "SELECT distance || ' ' || behavior_to FROM content.npc_ai_trigger WHERE row_name = '40021' AND behavior_configuration = 'IdleSetting.IdleBehaviorConfig' AND trigger_list = 'WithinDistanceTriggers' AND trigger_index = 0",
+        "SELECT distance || ' ' || behavior_to FROM content.npc_ai_trigger WHERE row_name = '10001' AND behavior_configuration = 'IdleSetting.IdleBehaviorConfig' AND trigger_list = 'WithinDistanceTriggers' AND trigger_index = 0",
         "500 5",
     )
     .await;
@@ -449,7 +462,8 @@ async fn the_sample_rows_hold_the_documented_values(shared: &ImportedGroup) {
     // K75: the click distance of every gate
     one(
         "SELECT count(*) || ' ' || min(click_distance) || ' ' || max(click_distance) FROM content.map_gate",
-        "56 2500 2500",
+        // build 2026-12-23: the gate of L_HaddarLighlandsNew, 2500 too
+        "57 2500 2500",
     )
     .await;
     one(
@@ -462,14 +476,16 @@ async fn the_sample_rows_hold_the_documented_values(shared: &ImportedGroup) {
     // empty gate name to the 142 start points without one; MMOPlayerStart.TownNation defaults to ALL
     one(
         "SELECT count(*) FILTER (WHERE gate_name = '') || ' ' || count(*) FILTER (WHERE town_nation = 0) || ' ' || count(*) FROM content.map_start_point",
-        "142 45 188",
+        // build 2026-12-23: the two towns of L_HaddarLighlandsNew, without a gate name, Karus and El Morad
+        "144 45 190",
     )
     .await;
     // the regions: 349 actors in 20 levels; the Dorion arena takes its radii and room number from
     // the native default of SpecialRegionArea (task 14E-2)
     one(
         "SELECT count(*) || ' ' || count(DISTINCT level_path) FROM content.map_region",
-        "349 20",
+        // build 2026-12-23: the five regions of L_HaddarLighlandsNew, a level of its own
+        "354 21",
     )
     .await;
     one(
@@ -524,8 +540,9 @@ async fn the_region_splines_have_three_curves_of_equal_length(shared: &ImportedG
             "BP_SpecialSkillArea_C 1 0 1",
             "QuestAreaRegion_C 5 0 5",
             "RegionAreaEvent_C 43 0 43",
-            "Region_C 50 50 0",
-            "SafeTown_Base_C 243 243 0",
+// build 2026-12-23: L_HaddarLighlandsNew brings 4 Region_C and 1 SafeTown_Base_C
+            "Region_C 54 54 0",
+            "SafeTown_Base_C 244 244 0",
             "SafetyAreaRegion_C 2 0 2",
         ]
     );
@@ -686,7 +703,8 @@ async fn the_row_names_and_server_ids_are_consistent(shared: &ImportedGroup) {
             "SELECT layer || ' ' || count(*) || ' ' || count(DISTINCT identifier) || ' ' || count(n.npc_id) FROM content.map_poi p LEFT JOIN content.npc_template n ON n.npc_id = p.identifier GROUP BY layer ORDER BY layer"
         )
         .await,
-        ["0 307 103 307", "1 1390 247 1390", "2 25 22 25", "5 39 1 0", "6 3 1 0"]
+// worldmap-pois.jsonl of build 2026-12-23 (12-04: Npc 307/103, Mob 1,390/247, Gate 39, Fishing 3)
+        ["0 306 102 306", "1 1386 248 1386", "2 25 22 25", "5 45 1 0", "6 15 1 0"]
     );
 }
 
@@ -746,17 +764,11 @@ async fn checked_references_reproduce_the_documented_counts(shared: &ImportedGro
     // map_gate_destination
     assert_eq!(declared, 6);
     assert_eq!(counted.len() + pending.len(), declared, "{report}");
-    // The npc_stat row of Hexcaller 70037 (content 0175) belongs to client build 2026-12-17, whose template this
-    // import of build 2026-12-04 does not hold: its one violation is the build's, not the data's (the mapping's
-    // 0 holds for the build the server serves).
-    for r in counted.iter().filter(|r| r.table != "content.npc_stat") {
+    // Build 2026-12-23 holds the template of Hexcaller 70037 (content 0175's npc_stat row, from 2026-12-17 on), so
+    // every count matches its mapping, npc_stat's 0 included.
+    for r in &counted {
         assert!(r.matches_expectation() && r.expected.is_some(), "{r:?}");
     }
-    let stat = counted
-        .iter()
-        .find(|r| r.table == "content.npc_stat")
-        .unwrap();
-    assert_eq!(stat.values, ["70037"]);
     let variant = counted
         .iter()
         .find(|r| r.table == "content.npc_template_variant")
@@ -767,7 +779,8 @@ async fn checked_references_reproduce_the_documented_counts(shared: &ImportedGro
         .iter()
         .find(|r| r.table == "content.map_gate_destination")
         .unwrap();
-    assert_eq!(gate.violations, 34);
+    // the 37 destination names of build 2026-12-23 spelled in another case than their gate (34 in 12-04)
+    assert_eq!(gate.violations, 37);
 }
 
 /// The seed rows of the server-owned tables (`zone_definition.md` section 7, `zone_map.md`,
@@ -780,7 +793,8 @@ async fn the_seed_rows_are_the_documented_ones(shared: &ImportedGroup) {
         // the 34 of the baseline; content 0171 (the levels of client build 2026-12-17) adds the renewed
         // Lunaskar and Haddar levels and keeps every older row as a candidate
         ("zone_map", 36),
-        ("npc_server_template", 10),
+        // and the Five Clan crystal 4317 of export v10 (content 0915, K390 (3))
+        ("npc_server_template", 11),
         // the Dorion seed of content migration 0014 (npc_init_seed.md, K106), the 102 Phase 3
         // monsters of content migrations 0035 and 0036 and the 38 of Death Valley of 0037
         // (npc_stat.md section 7, K161, K162; 31 values each), the 72 town NPCs of 0039 (8 values
@@ -841,16 +855,16 @@ async fn the_seed_rows_are_the_documented_ones(shared: &ImportedGroup) {
         .await,
         ["7000|/Game/Maps/Dorion/L_Dorion|Dorion|only|true|observed"]
     );
-    // every level of zone_map is there once; all but the two renewed levels of content 0171 have their
-    // start points in this build, which does not have those levels
-    // (REMAKE/LunaskarKingdom/L_LunaskarKingdomNew and REMAKE/HaddarHagard/L_HaddarLighlandsNew)
+    // every level of zone_map is there once; build 2026-12-23 has the two renewed levels of content 0171 with
+    // their start points (REMAKE/LunaskarKingdom/L_LunaskarKingdomNew 7, REMAKE/HaddarHagard/L_HaddarLighlandsNew
+    // 2), and no longer the older Lunaskar remake, the one level of zone_map without start points
     assert_eq!(
         texts(
             pool,
             "SELECT count(*) || ' ' || count(DISTINCT level_path) || ' ' || count(*) FILTER (WHERE level_path IN (SELECT level_path FROM content.map_start_point)) FROM content.zone_map"
         )
         .await,
-        ["36 36 34"]
+        ["36 36 35"]
     );
     assert_eq!(
         texts(
@@ -859,12 +873,10 @@ async fn the_seed_rows_are_the_documented_ones(shared: &ImportedGroup) {
              WHERE level_path NOT IN (SELECT level_path FROM content.map_start_point)"
         )
         .await,
-        [
-            "/Game/Maps/REMAKE/HaddarHagard/L_HaddarLighlandsNew /Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew"
-        ]
+        ["/Game/Maps/LunaskarKingdomNew/L_LunaskarKingdomNew"]
     );
     // the older Lunaskar remake, gone from client build 2026-12-17, stays a candidate of 2000 that nothing
-    // loads (content 0171): this build still has it, with its start points
+    // loads (content 0171): build 2026-12-23 has neither the level nor its start points
     assert_eq!(
         texts(
             pool,
@@ -873,7 +885,7 @@ async fn the_seed_rows_are_the_documented_ones(shared: &ImportedGroup) {
              FROM content.zone_map WHERE level_path = '/Game/Maps/LunaskarKingdomNew/L_LunaskarKingdomNew'"
         )
         .await,
-        ["2000|false|candidate|true"]
+        ["2000|false|candidate|false"]
     );
     assert_eq!(
         texts(
@@ -895,7 +907,7 @@ const RANGED: &str = "AttackSetting.Ranged.AttackRangedBehaviorConfig";
 
 /// G-P3-70: the length of the AttackMelee and AttackRanged configurations' montage lists
 /// (`npc_ai_behavior.animation_count`) is the RE peer's `V_melee` and `V_ranged` for every one of
-/// the 1104 MonsterInfoDb rows (joined on the row key, whose number is the peer's `id`), with the
+/// the 1105 MonsterInfoDb rows of build 2026-12-23 (joined on the row key, whose number is the peer's `id`), with the
 /// peer's distribution of `V_melee`.
 async fn the_montage_counts_reproduce_the_peer_table(shared: &ImportedGroup) {
     let rows: Vec<(String, i32, String, i16)> = sqlx::query_as(
@@ -941,14 +953,15 @@ async fn the_montage_counts_reproduce_the_peer_table(shared: &ImportedGroup) {
         imported.is_empty(),
         "rows the peer table lacks: {imported:?}"
     );
-    // vacuum guard: every MonsterInfoDb row was compared
-    assert_eq!(compared, 1104);
+    // vacuum guard: every MonsterInfoDb row was compared, the 1,105 of build 2026-12-23 (the peer table holds
+    // Hexcaller 70037 since 191b996bb, with 2 melee montages)
+    assert_eq!(compared, 1105);
     assert_eq!(
         distribution,
         BTreeMap::from([
             (0, 230),
             (1, 94),
-            (2, 512),
+            (2, 513),
             (3, 214),
             (4, 43),
             (5, 7),

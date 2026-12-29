@@ -71,6 +71,9 @@ pub enum UpgradeRefusal {
     /// The paid chance is not offered for this item and currency.
     #[error("no extra chance is sold for {0:?} here")]
     PaidChance(SpinBoardPriceType),
+    /// The player does not have the battle points or the experience the paid chance costs (P9-481).
+    #[error("not enough {0:?} for the extra chance")]
+    NoPoints(SpinBoardPriceType),
     /// The price of the paid chance is negative or above the most that can be paid.
     #[error("{0} is no price of the extra chance")]
     BadPrice(i32),
@@ -111,9 +114,12 @@ impl UpgradeRefusal {
             Self::NoGold => Code::UpgradeNeedCoins,
             Self::Timed(_) => Code::UpgradeRental,
             Self::NoScroll | Self::NoUpgrade(NoUpgrade::Scroll) => Code::UpgradeScrollFailed,
-            Self::Booster(_) | Self::PaidChance(_) | Self::BadPrice(_) | Self::UselessPrice(_) => {
-                Code::UpgradeBoosterNotUseable
-            }
+            // No code of the client names missing points: the booster's (guessed, P9-481).
+            Self::Booster(_)
+            | Self::PaidChance(_)
+            | Self::NoPoints(_)
+            | Self::BadPrice(_)
+            | Self::UselessPrice(_) => Code::UpgradeBoosterNotUseable,
             Self::Cooldown => Code::UpgradeCoolDown,
             Self::Captcha => Code::UpgradeMacro,
             Self::NoWeight => Code::UpgradeWeightProblem,

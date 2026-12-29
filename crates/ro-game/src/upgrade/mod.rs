@@ -142,7 +142,8 @@ pub enum Ask {
 }
 
 impl Ask {
-    /// The `Type` of the accessory and the relic window; any other value is refused.
+    /// The `Type` of the accessory and the relic window; any other value is refused. An absent `Type` is the
+    /// engine's default, 0 = `None`, which asks for nothing: refused like the `None` it stands for.
     fn of_request_type(kind: Option<EUpgradeRequestType>) -> Result<Self, UpgradeRefusal> {
         match kind {
             Some(EUpgradeRequestType::PreviewNextItem) => Ok(Self::Preview),
@@ -169,6 +170,8 @@ pub struct Attempt {
     pub shards: Vec<SlotRef>,
     /// The fee and the paid chance, taken in both cases.
     pub gold: Gold,
+    /// The paid chance's price in battle points or experience, taken in both cases (P9-481); `None` = none.
+    pub points: Option<ro_db::PricePoints>,
 }
 
 /// What a valid request leads to.
@@ -216,6 +219,10 @@ impl Attempt {
                 }),
             },
         )?;
+        let txn = match self.points {
+            Some(price) => txn.with_reward(ro_db::RewardWrite::Points { price, spin: None }),
+            None => txn,
+        };
         Ok(match lost {
             Some(kept) => txn.with_recovery(ro_db::RecoveryWrite::Keep(vec![kept])),
             None => txn,

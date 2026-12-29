@@ -224,6 +224,7 @@ pub fn think(
         None => rest(
             npc,
             profile,
+            view,
             &mut memory,
             &engagement,
             settings.scan_interval,
@@ -425,10 +426,16 @@ fn engage(
 }
 
 /// Step 7: no target. `scan_interval` is the think interval: a wander is noticed at most one
-/// think late in normal running.
+/// think late in normal running. A wander point is drawn around the home and put on the level's
+/// navmesh when the pass draws it (P9-467, K372 (4), [`AiView::onto_mesh`]).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one step of the pass reading the pass's own locals; a struct would only rename them"
+)]
 fn rest(
     npc: &Npc,
     profile: &AiProfile,
+    view: &AiView<'_>,
     memory: &mut AiMemory,
     engagement: &Engagement,
     scan_interval: Duration,
@@ -517,8 +524,9 @@ fn rest(
                             .and_then(|delay| now.checked_add(delay));
                         AiState::Idle { since }
                     } else {
+                        let drawn = random_point_within(home, profile.wander.radius_cm, rng);
                         AiState::Wander {
-                            to: random_point_within(home, profile.wander.radius_cm, rng),
+                            to: view.onto_mesh(npc, drawn),
                         }
                     }
                 }

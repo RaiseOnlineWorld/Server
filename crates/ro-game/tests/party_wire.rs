@@ -24,6 +24,9 @@ mod unsent;
 #[path = "common/zone_join.rs"]
 mod zone_join;
 
+#[path = "party_wire/durations.rs"]
+mod durations;
+
 use glam::Vec3;
 use metrics_exporter_prometheus::PrometheusBuilder;
 use remote::{Harness, VIEWER, empty_setup, tuning};
@@ -749,6 +752,8 @@ async fn a_player_under_a_party_ban_makes_and_joins_no_party() {
     let mut w = wire().await;
     w.commands();
     let ban = PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner: PunishmentOwner::Character(w.viewer().character),
         kind: 21,
@@ -991,6 +996,134 @@ async fn the_group_search_request_is_counted_with_the_party_requests() {
     // A kind that was never counted has no line, or a line of 0.
     assert_eq!(counted("malformed_packet").unwrap_or(0.0), 0.0);
     assert_eq!(counted("unexpected_message").unwrap_or(0.0), 0.0);
+}
+
+/// K384 (1), (3): the zone's chat copies (the TCP 0x27 receive records and the four message RPCs of the social
+/// component) and the four loot and move messages of the pawn that no recording shows are never sent. A party
+/// session with a member beside the viewer and three seconds of ticks: none of them reaches the client.
+// covers: tcp:0x27:chat_say_receive tcp:0x27:chat_yell_receive tcp:0x27:chat_general_receive
+// covers: tcp:0x27:chat_clan_receive tcp:0x27:chat_private_receive
+// covers: rpc:SocialSystemComponent_C.Client_CreateMessage
+// covers: rpc:SocialSystemComponent_C.Client_ReceiveLocalMessage
+// covers: rpc:SocialSystemComponent_C.Client_ReceiveNetworkMessage
+// covers: rpc:SocialSystemComponent_C.Client_ReceivePMMessage
+// covers: rpc:ModularPlayerCharacter_C.ReceiveLoot
+// covers: rpc:ModularPlayerCharacter_C.MoveItemFailed rpc:ModularPlayerCharacter_C.MultiCastAHPazar
+#[tokio::test]
+async fn no_zone_chat_copy_or_unsent_loot_message_reaches_the_client() {
+    // The group this test proves, read from the generated table (vacuum guard: the 12 rows of K384; K404 (2)
+    // took `LootError` out of it).
+    let rows = unsent::rows("K384", "");
+    assert_eq!(rows.len(), 12, "{rows:?}");
+
+    let mut w = wire().await;
+    let bea_id = w.beside("Bea");
+    let (bea, me) = (w.member(bea_id), w.viewer());
+    w.changed(&view(3, &[&bea, &me]), PartyCause::Joined, &me);
+    let tick = Duration::from_millis(1000 / u64::from(zone_join::TICK_HZ));
+    for _ in 0..90 {
+        w.h.clock.advance(tick);
+        w.h.ack();
+    }
+    let tcp = w.h.tcp.drain().await;
+
+    let seen = unsent::Seen::read(&w.h, &tcp);
+    // Vacuum guard: the party's own record arrived.
+    assert!(
+        seen.has("tcp:0x27:party_membership_set"),
+        "{:?}",
+        seen.records
+    );
+    for row in &rows {
+        assert!(!seen.has(row), "{row}");
+    }
+    let checked = seen.assert_none_never_sent();
+    assert!(checked >= rows.len(), "{checked}");
+}
+
+/// K386: the s2c 0x84 records (HP, MP, rest state, invisibility, merchant state, helper, team, AI HP turn) are never sent: the
+/// client reads them only with its console setting `p.SocketReplication` on, and the same fields go as UDP
+/// properties. A party session with a member beside the viewer: none of them reaches the client.
+// covers: tcp:0x84:actor_hp_update
+// covers: tcp:0x84:actor_hp_update_alt
+// covers: tcp:0x84:actor_res_hp_type_update
+// covers: tcp:0x84:actor_mp_update
+// covers: tcp:0x84:actor_mp_update_alt
+// covers: tcp:0x84:actor_invisibility_update
+// covers: tcp:0x84:actor_player_helper_flag_update
+// covers: tcp:0x84:actor_team_id_update
+// covers: tcp:0x84:actor_ai_hp_turn_update tcp:0x84:actor_merchant_state_update
+#[tokio::test]
+async fn no_actor_record_of_0x84_reaches_the_client() {
+    // The group this test proves, read from the generated table (vacuum guard: the ten rows of K386).
+    let rows = unsent::rows("K386", "tcp:0x84:");
+    assert_eq!(rows.len(), 10, "{rows:?}");
+
+    let mut w = wire().await;
+    let bea_id = w.beside("Bea");
+    let (bea, me) = (w.member(bea_id), w.viewer());
+    w.changed(&view(3, &[&bea, &me]), PartyCause::Joined, &me);
+    let tick = Duration::from_millis(1000 / u64::from(zone_join::TICK_HZ));
+    for _ in 0..90 {
+        w.h.clock.advance(tick);
+        w.h.ack();
+    }
+    let tcp = w.h.tcp.drain().await;
+
+    let seen = unsent::Seen::read(&w.h, &tcp);
+    // Vacuum guard: the party's own record arrived.
+    assert!(
+        seen.has("tcp:0x27:party_membership_set"),
+        "{:?}",
+        seen.records
+    );
+    for row in &rows {
+        assert!(!seen.has(row), "{row}");
+    }
+    let checked = seen.assert_none_never_sent();
+    assert!(checked >= rows.len(), "{checked}");
+}
+
+/// K403 (1): the monster location (a client-local call of the quest tracker, R18) and the skill cooldown change
+/// (an empty client stub, R16) are never sent. A party session with a member beside the viewer: neither
+/// reaches the client.
+// covers: rpc:ModularPlayerCharacter_C.ClinetMonsterLocation
+// covers: rpc:ModularPlayerCharacter_C.Client_UpdateSkillCooldownReduceOrAdd
+#[tokio::test]
+async fn no_client_local_record_reaches_the_client() {
+    let mine = [
+        "rpc:ModularPlayerCharacter_C.ClinetMonsterLocation",
+        "rpc:ModularPlayerCharacter_C.Client_UpdateSkillCooldownReduceOrAdd",
+    ];
+    // Vacuum guard: both are K403 rows of the generated table.
+    let rows = unsent::rows("K403", "rpc:");
+    for id in mine {
+        assert!(rows.contains(&id), "{id} is no K403 row: {rows:?}");
+    }
+
+    let mut w = wire().await;
+    let bea_id = w.beside("Bea");
+    let (bea, me) = (w.member(bea_id), w.viewer());
+    w.changed(&view(3, &[&bea, &me]), PartyCause::Joined, &me);
+    let tick = Duration::from_millis(1000 / u64::from(zone_join::TICK_HZ));
+    for _ in 0..90 {
+        w.h.clock.advance(tick);
+        w.h.ack();
+    }
+    let tcp = w.h.tcp.drain().await;
+
+    let seen = unsent::Seen::read(&w.h, &tcp);
+    // Vacuum guard: the party's own record arrived.
+    assert!(
+        seen.has("tcp:0x27:party_membership_set"),
+        "{:?}",
+        seen.records
+    );
+    for id in mine {
+        assert!(!seen.has(id), "{id}");
+    }
+    let checked = seen.assert_none_never_sent();
+    assert!(checked >= mine.len(), "{checked}");
 }
 
 /// K308 (4): the party chat runs over the chat socket (`chatMessage`, type 4), so the zone's s2c 0x27/0x02

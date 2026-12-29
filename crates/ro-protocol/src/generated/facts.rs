@@ -45,6 +45,9 @@ pub const HTTP_REFUSAL_CHARACTER_NOT_FOUND: &str = "Character not found.";
 pub const HTTP_REFUSAL_CHARACTER_SLOTS_FULL: &str = "There is no free character slot.";
 /// `http.refusal.credentials`. Source: prototype server/components/login-http-api.js:429,437; no official refusal of a wrong password was recorded (guessed).
 pub const HTTP_REFUSAL_CREDENTIALS: &str = "Geçersiz kullanıcı adı veya şifre.";
+/// `http.refusal.login_paused`. Source: our text: the official forum guide says logins are blocked for 10 minutes during a clan nation change; no official refusal was recorded (guessed).
+pub const HTTP_REFUSAL_LOGIN_PAUSED: &str =
+    "Your clan is changing its nation. Please try again in a few minutes.";
 /// `http.refusal.login_wait`. Source: our text: the limits of failed logins and new accounts are ours (Phase 8 Task 3, ro-login throttle.rs); no official refusal was recorded (guessed).
 pub const HTTP_REFUSAL_LOGIN_WAIT: &str =
     "Too many attempts. Please wait a few minutes and try again.";
@@ -86,8 +89,14 @@ pub const HTTP_TOKEN_WORLD_ROUTE_BYTES: i64 = 32;
 pub const INVENTORY_STACK_MAXIMUM: i64 = 9999;
 /// `lz4.usage`. Source: 0x04 uses EName 0x101 = Zlib in both directions (0x1456C657E, 0x1456CA45B; LZ4 would be 0x103, UnrealNames.inl:210-212); 282 of 282 frames are zlib; 8 captured zone UDP sessions decode without decompression; lz4js is a dependency of the prototype that no component loads (verified).
 pub const LZ4_USAGE: &str = "none";
+/// `pawn.movement.gravity_cm_per_s2`. Source: live reads: WorldSettings (L_Dorion) WorldGravityZ @0x330 = -980.0 (bWorldGravitySet false, the default), NativeCharacterMovementComponent GravityScale @0x1A8 = 1.0, GravityDirection (0, 0, -1) (RE8-9, docs/phase-9/re-re8-9-jump-gravity-vertical-bound.md) (observed).
+pub const PAWN_MOVEMENT_GRAVITY_CM_PER_S2: i64 = 980;
+/// `pawn.movement.jump_z_velocity_cm_per_s`. Source: live read of NativeCharacterMovementComponent: JumpZVelocity @0x1B0 = 210.0; ModularPlayerCharacter_C JumpMaxCount @0x484 = 1 (RE8-9, docs/phase-9/re-re8-9-jump-gravity-vertical-bound.md) (observed).
+pub const PAWN_MOVEMENT_JUMP_Z_VELOCITY_CM_PER_S: i64 = 210;
 /// `pawn.movement.max_player_walk_speed_cm_per_s`. Source: live read_instance of CharMoveComp on the in-world ModularPlayerCharacter_C: MaxPlayerWalkSpeed @4120 = 00001643 (150.0); repo docs/phase-1/character-values.md §5a (observed).
 pub const PAWN_MOVEMENT_MAX_PLAYER_WALK_SPEED_CM_PER_S: i64 = 150;
+/// `pawn.movement.max_step_height_cm`. Source: live read of NativeCharacterMovementComponent on the in-world ModularPlayerCharacter_C: MaxStepHeight @0x1AC = 45.0 (RE8-9, docs/phase-9/re-re8-9-jump-gravity-vertical-bound.md) (observed).
+pub const PAWN_MOVEMENT_MAX_STEP_HEIGHT_CM: i64 = 45;
 /// `pawn.movement.max_walk_speed_cm_per_s`. Source: live read_instance of CharMoveComp on the in-world ModularPlayerCharacter_C: MaxWalkSpeed @648 = 0000E143 (450.0); repo docs/phase-1/character-values.md §5a (observed).
 pub const PAWN_MOVEMENT_MAX_WALK_SPEED_CM_PER_S: i64 = 450;
 /// `pawn.movement.run_base`. Source: EWalkType::Sprint (0); the live read shows MaxWalkSpeed 450 with SpeedPercend 1.0; the selector PlayerWalkType -> speed is native code (not decompiled); alternative reading (run = MaxPlayerWalkSpeed x SpeedPercend) not excluded; user decision K98 (O-5); repo docs/phase-1/character-values.md §5b (guessed).
@@ -100,16 +109,24 @@ pub const SOCKETIO_AUCTION_HOST: &str = "auction.riseonlineworld.com";
 pub const SOCKETIO_AUCTION_PORT: i64 = 8443;
 /// `socketio.auction.port_alt`. Source: 0x35 of the same 4 sessions (observed).
 pub const SOCKETIO_AUCTION_PORT_ALT: i64 = 8444;
+/// `socketio.auction.registration_hash_salt`. Source: FText SourceString of the Text.Format in MMOPlayerController_C 'Socket Connected Auction_contller' (build 2026-12-23; docs/phase-9/re-p9-592-chat-socket-identity-token.md, peer 34e599ac0) (verified).
+pub const SOCKETIO_AUCTION_REGISTRATION_HASH_SALT: &str = "<RO_CHAT_SALT (in .env, K417)>";
 /// `socketio.chat.host`. Source: https://chat.riseonlineworld.com URL in 0x35 of 8 of 8 sessions (socketio.url_source); Host and SNI of the chat connection in the Socket.IO spike (docs/phase-0/socketio-spike.md) (observed).
 pub const SOCKETIO_CHAT_HOST: &str = "chat.riseonlineworld.com";
 /// `socketio.chat.port`. Source: 0x35 of 4 sessions (TCP client ports 62798, 64730, 49613, 58011) (observed).
 pub const SOCKETIO_CHAT_PORT: i64 = 8443;
 /// `socketio.chat.port_alt`. Source: 0x35 of 4 sessions (TCP client ports 51328, 51369, 49194, 49201) (observed).
 pub const SOCKETIO_CHAT_PORT_ALT: i64 = 8444;
+/// `socketio.clan.dungeon.guild_boss`. Source: no source: the client's window reads 0 as "no entry, ask the price" (docs/phase-7/re-dungeons.md, The clan boss); every clan of this server has its free entry of the day and nothing is sold, because the price of an entry is not known (P9-502, K383) (guessed).
+pub const SOCKETIO_CLAN_DUNGEON_GUILD_BOSS: i64 = 1;
 /// `socketio.clan.handshake_login.seek_open`. Source: captured handshake_login (prototype docs/auxiliary-sockets.md 6.2: 0); Node social-model.js:212 ('not in store -> default 0'); the real client accepted 0 in the Socket.IO spike; meaning unresolved, sent as captured by user decision (Task 27 review I-4) (guessed).
 pub const SOCKETIO_CLAN_HANDSHAKE_LOGIN_SEEK_OPEN: i64 = 0;
 /// `socketio.clan.host`. Source: https://clan.riseonlineworld.com URL in 0x35 of 8 of 8 sessions (socketio.url_source); Host and SNI of the clan connection in the Socket.IO spike (docs/phase-0/socketio-spike.md) (observed).
 pub const SOCKETIO_CLAN_HOST: &str = "clan.riseonlineworld.com";
+/// `socketio.clan.name_change.price`. Source: official forum guide of the clan nation change (read for K391 (3)): a new clan name costs 2,750 Rise Cash from the clan's donations, no scroll needed, done from the clan tab; K392 (observed).
+pub const SOCKETIO_CLAN_NAME_CHANGE_PRICE: i64 = 2750;
+/// `socketio.clan.nation_change.price`. Source: no source: the official forum says only "a sufficient amount of Rise Cash as a Clan Donation" (docs/phase-9/re-k384-2-clan-nation-name-change.md); ten character Faction Change Scrolls (2,400 Rise Cash each, official forum), guessed (K384 (5)) (guessed).
+pub const SOCKETIO_CLAN_NATION_CHANGE_PRICE: i64 = 24000;
 /// `socketio.clan.port`. Source: 0x35 of the same 4 sessions (observed).
 pub const SOCKETIO_CLAN_PORT: i64 = 2096;
 /// `socketio.clan.port_alt`. Source: 0x35 of the same 4 sessions (observed).
@@ -163,28 +180,28 @@ pub const SOCKETIO_SUBEVENT_HOST: &str = "subevent.riseonlineworld.com";
 /// `socketio.subevent.http_root`. Source: Node server/index.js:230 (GET / of the subevent listener); not captured (guessed).
 pub const SOCKETIO_SUBEVENT_HTTP_ROOT: &str =
     "{\"server\":\"RiseOnline SubEvent (LuckyDraw)\",\"status\":\"online\"}";
-/// `socketio.subevent.on_connect_emit`. Source: Node server/components/luckydraw-socket-server.js:58-59 and 86-93; peer research Item 5A (guessed).
-pub const SOCKETIO_SUBEVENT_ON_CONNECT_EMIT: &str = "Client_SubEventAuthResult,Client_SubEventList";
-/// `socketio.subevent.payload.Client_SubEventAuthResult`. Source: Node luckydraw-socket-server.js:58; JSON shape not captured (guessed).
-pub const SOCKETIO_SUBEVENT_PAYLOAD_CLIENT_SUB_EVENT_AUTH_RESULT: &str = "{\"success\":true}";
-/// `socketio.subevent.payload.Client_SubEventList`. Source: Node luckydraw-socket-server.js:59; JSON shape not captured (guessed).
-pub const SOCKETIO_SUBEVENT_PAYLOAD_CLIENT_SUB_EVENT_LIST: &str = "{\"events\":[]}";
+/// `socketio.subevent.on_connect_emit`. Source: P9-499: nothing is sent before the client's Server_SubEventAuth (RE 7-24, docs/phase-7/re-daily.md: the client authenticates first); Node server/components/luckydraw-socket-server.js:58-59 primed a success on connect, which told every unauthenticated socket it was accepted (guessed).
+pub const SOCKETIO_SUBEVENT_ON_CONNECT_EMIT: &str = "none";
+/// `socketio.subevent.payload.Client_SubEventAuthResult`. Source: Node luckydraw-socket-server.js:58 (the shape); P9-499 (the session is looked up); JSON shape not captured (guessed).
+pub const SOCKETIO_SUBEVENT_PAYLOAD_CLIENT_SUB_EVENT_AUTH_RESULT: &str =
+    "{\"success\":true} for a live session, {\"success\":false} for every other key";
+/// `socketio.subevent.payload.Client_SubEventList`. Source: Node luckydraw-socket-server.js:59 (the shape); P9-499 (no list for a refused session); JSON shape not captured (guessed).
+pub const SOCKETIO_SUBEVENT_PAYLOAD_CLIENT_SUB_EVENT_LIST: &str =
+    "{\"events\":[]} after a successful auth only";
 /// `socketio.subevent.port`. Source: client URL https://subevent.riseonlineworld.com:8435/ (docs/client-login-response-shape.md All URL Paths Found; peer research Item 5A); not seen on the wire in any capture (docs/pcap-all-ports-inventory.md row 25) (verified).
 pub const SOCKETIO_SUBEVENT_PORT: i64 = 8435;
-/// `socketio.subevent.reply.Server_LuckyDrawCleanSession`. Source: Node luckydraw-socket-server.js:106-108; shape not captured (guessed).
+/// `socketio.subevent.reply.Server_LuckyDrawCleanSession`. Source: Node luckydraw-socket-server.js:106-108 (the shape); P9-499 and plan Phase 7 Task 30b (refused); shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_REPLY_SERVER_LUCKY_DRAW_CLEAN_SESSION: &str =
-    "Client_LuckyDrawResult {cleaned:true}";
-/// `socketio.subevent.reply.Server_LuckyDrawClose`. Source: Node luckydraw-socket-server.js:99-102; shape not captured (guessed).
+    "Client_LuckyDrawResult {cleaned:false} (refused, K219 (7))";
+/// `socketio.subevent.reply.Server_LuckyDrawClose`. Source: Node luckydraw-socket-server.js:99-102 (the shape); P9-499 and plan Phase 7 Task 30b (refused); shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_REPLY_SERVER_LUCKY_DRAW_CLOSE: &str =
-    "Client_LuckyDrawRollingResult {ended:true}";
-/// `socketio.subevent.reply.Server_LuckyDrawOpen`. Source: Node luckydraw-socket-server.js:94-98; shape not captured (guessed).
+    "Client_LuckyDrawRollingResult {ended:false} (refused, K219 (7))";
+/// `socketio.subevent.reply.Server_LuckyDrawOpen`. Source: Node luckydraw-socket-server.js:94-98 (the shape); P9-499 and plan Phase 7 Task 30b (refused, no echo); shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_REPLY_SERVER_LUCKY_DRAW_OPEN: &str =
-    "Client_LuckyDrawInterplayResult {success:true, sessionId:<generated>}";
-/// `socketio.subevent.reply.Server_LuckyDrawSession`. Source: Node luckydraw-socket-server.js:103-105; shape not captured (guessed).
+    "Client_LuckyDrawInterplayResult {success:false, sessionId:\"\"} (refused, K219 (7))";
+/// `socketio.subevent.reply.Server_LuckyDrawSession`. Source: Node luckydraw-socket-server.js:103-105 (the shape); P9-499 and plan Phase 7 Task 30b (refused, no echo); shape not captured (guessed).
 pub const SOCKETIO_SUBEVENT_REPLY_SERVER_LUCKY_DRAW_SESSION: &str =
-    "Client_LuckyDrawResult {success:true, rewards:[]}";
-/// `socketio.subevent.session_id_prefix`. Source: Node luckydraw-socket-server.js:96 (sessionId `lucky-${Date.now()}`); ro-social appends a per-process counter instead of the clock (R-ARCH-8); not captured (guessed).
-pub const SOCKETIO_SUBEVENT_SESSION_ID_PREFIX: &str = "lucky-";
+    "Client_LuckyDrawResult {success:false, rewards:[]} (refused, K219 (7))";
 /// `socketio.subevent.tls`. Source: https:// scheme in the client URL string; same stack as chat (socket.io-client-cpp + websocketpp 0.8.1 + OpenSSL); K94 P11 (verified).
 pub const SOCKETIO_SUBEVENT_TLS: bool = true;
 /// `socketio.subevent.transport`. Source: peer research Item 5A: GET /socket.io/?EIO=4&transport=websocket&t=<unix_ts>[&sid=<sid>] (Ghidra UE_WebSocket_BuildSocketIOUrl @ 0x1453a7e40); Node luckydraw-socket-server.js transports ['websocket'] (verified).
@@ -466,6 +483,9 @@ pub const TCP_WRITE_LOG_BUFF_ACTIVE_TEXT: &str = "The skill is already in the ac
 /// `tcp.write_log.gate_level_text`. Source: official session 2 (captures/session2-game.pcapng), Lunaskar zone TCP decrypted locally (K125): c2s 0x05/0x03 frame 20901 (destination index 3 of the gate, Haddar, MinLevel 59, MaxLevel 85) answered 17 ms later by s2c 0x27/0x15 frame 20903 with log_text "You are not allowed to enter this gate at your current level Min=59 / Max=85" (76 bytes; golden tests/golden/2026-12-04/tcp-gate-text.jsonl). One render: the template's numbers are the destination's level range by their values (observed).
 pub const TCP_WRITE_LOG_GATE_LEVEL_TEXT: &str =
     "You are not allowed to enter this gate at your current level Min=%d / Max=%d";
+/// `tcp.write_log.item_level_text`. Source: the text is the client's own (build 17.0.1, `GamePlayLocalization` en locres, namespace LOCTEXT_NAMESPACE, key `CheckSkillPrerequisites_Log01`: "Your level= {0} must be Minimum ={1}  Maximum= {2} !!", the two spaces before Maximum included; extract of 2026-12-26 named in docs/phase-9/re-k363-macro-captcha-anticheat-spymod-userinfo-spectator.md). Like `RecvPlayerGateTeleport_Log02` (whose render the server sends as tcp.write_log.gate_level_text), a key named after a server function holds a line the server sends. That the official server sends it at the refusal of an item outside its levels, as an error line of the status log (message_type 16 ErrorMsg, system_message_type 2 Error, log_window_type_group 1 Status, the form of the other recorded refusal lines), is guessed: no such refusal was recorded (S1 sweep 2026-12-28, a level 80 character pressing `Exp Scroll %20`, `ReqLevelMax` 75, 8 times without a line) (guessed).
+pub const TCP_WRITE_LOG_ITEM_LEVEL_TEXT: &str =
+    "Your level= %d must be Minimum =%d  Maximum= %d !!";
 /// `tcp.zlib.byte_exact_required`. Source: client checks only Z_STREAM_END and the inflated length (0x141445C30), then dispatches the result (0x1456C6640) (verified).
 pub const TCP_ZLIB_BYTE_EXACT_REQUIRED: bool = false;
 /// `tcp.zlib.client_compresses`. Source: none of 1210 client frames in 9 sessions is compressed, although payloads of up to 1260 (0x01) and 166 bytes (0x03) occur; whether any message sets the flag +0x39 was not checked in the binary (observed).
@@ -726,6 +746,8 @@ pub const UDP_JOIN_RESTART_RESET_CAMERA: bool = true;
 pub const UDP_JOIN_RESTART_ROTATION: &str = "zero";
 /// `udp.level.persistent_level_name`. Source: UE 5.8.2 Engine/Private/World.cpp UWorld::InitializeNewWorld (NewObject<ULevel>(this, TEXT("PersistentLevel"))); every captured open exports PersistentLevel under L_Dorion (tests/golden/2026-12-04/udp-bunches.jsonl, frames 1450-1486) (verified).
 pub const UDP_LEVEL_PERSISTENT_LEVEL_NAME: &str = "PersistentLevel";
+/// `udp.localized_message.switch`. Source: docs/phase-9/re-clientreceivelocalizedmessage-switch.md: all 746 MMOPlayerController_C.ClientReceiveLocalizedMessage calls of the official recording of 2026-12-22 (build layer 2026-12-17) carry Switch 4 (observed).
+pub const UDP_LOCALIZED_MESSAGE_SWITCH: i64 = 4;
 /// `udp.loot.offered_entry_slot_number`. Source: official session 2026-12-12 (tests/golden/2026-12-04/phase3/official/udp-loot.jsonl, Phase 3 Task 30): SlotNumber -1, SerialNum 0 and bFlag 0 in all 22 offered entries of the 38 OpenLootContainer calls; a taken entry is the empty InventorySlotInfo (all zero, 14 entries) (observed).
 pub const UDP_LOOT_OFFERED_ENTRY_SLOT_NUMBER: i64 = -1;
 /// `udp.loot.picket_of_a_pick_up`. Source: official session 2026-12-12 (tests/golden/2026-12-04/phase3/official/udp-loot.jsonl, Phase 3 Task 30): Picket true in the three ClientReceiveLoot of the three looted items, false in the two of the purchases; its meaning is read from the name only (the received item was picked up), K69 (observed).
@@ -816,6 +838,16 @@ pub const UDP_PET_SPAWN_DISTANCE_CM: i64 = 200;
 pub const UDP_PET_TAKE_DELAY_MS: i64 = 180;
 /// `udp.pet.take_distance_cm`. Source: capture 2026-12-22, build 2026-12-17: the pick-up comes with the pet a median 304 cm from the box (95 % within 504, largest 591); a pet that already stands within 350 cm takes without a walk (observed).
 pub const UDP_PET_TAKE_DISTANCE_CM: i64 = 350;
+/// `udp.relevancy.bp_castle_defense_war_interactable_door_c.always_relevant`. Source: not read: as BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.always_relevant), its sibling under AICharacter_C, until a live read (CW-DOOR) (guessed).
+pub const UDP_RELEVANCY_BP_CASTLE_DEFENSE_WAR_INTERACTABLE_DOOR_C_ALWAYS_RELEVANT: bool = false;
+/// `udp.relevancy.bp_castle_defense_war_interactable_door_c.net_cull_distance_sq`. Source: not read: the value of BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_cull_distance_sq), its sibling under AICharacter_C, until a live read of Default__BP_CastleDefenseWarInteractableDoor_C (CW-DOOR) (guessed).
+pub const UDP_RELEVANCY_BP_CASTLE_DEFENSE_WAR_INTERACTABLE_DOOR_C_NET_CULL_DISTANCE_SQ: i64 =
+    64000000;
+/// `udp.relevancy.bp_castle_defense_war_interactable_door_c.net_update_frequency`. Source: not read: the value of BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_update_frequency), its sibling under AICharacter_C, until a live read of Default__BP_CastleDefenseWarInteractableDoor_C (CW-DOOR) (guessed).
+pub const UDP_RELEVANCY_BP_CASTLE_DEFENSE_WAR_INTERACTABLE_DOOR_C_NET_UPDATE_FREQUENCY: f64 = 5.0;
+/// `udp.relevancy.bp_castle_defense_war_interactable_door_c.only_relevant_to_owner`. Source: a placed level actor has no owning connection (export v9: the four are placed in L_CastleDefenceWar), so an owner-only one would reach nobody and its notify (OnRep_DoorStatus) would never run (verified).
+pub const UDP_RELEVANCY_BP_CASTLE_DEFENSE_WAR_INTERACTABLE_DOOR_C_ONLY_RELEVANT_TO_OWNER: bool =
+    false;
 /// `udp.relevancy.bp_npc_base_c.always_relevant`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
 pub const UDP_RELEVANCY_BP_NPC_BASE_C_ALWAYS_RELEVANT: bool = false;
 /// `udp.relevancy.bp_npc_base_c.min_net_update_frequency`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
@@ -832,12 +864,20 @@ pub const UDP_RELEVANCY_BP_NPC_BASE_C_NET_UPDATE_FREQUENCY: f64 = 5.0;
 pub const UDP_RELEVANCY_BP_NPC_BASE_C_ONLY_RELEVANT_TO_OWNER: bool = false;
 /// `udp.relevancy.drop_box_c.always_relevant`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
 pub const UDP_RELEVANCY_DROP_BOX_C_ALWAYS_RELEVANT: bool = false;
-/// `udp.relevancy.drop_box_c.net_cull_distance_sq`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
+/// `udp.relevancy.drop_box_c.net_cull_distance_sq`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no read of Default__DropBox_C in this build yet); there verified: read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118) (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no read of Default__DropBox_C in this build yet); there verified: read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118) (guessed).
 pub const UDP_RELEVANCY_DROP_BOX_C_NET_CULL_DISTANCE_SQ: i64 = 225000000;
-/// `udp.relevancy.drop_box_c.net_update_frequency`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
+/// `udp.relevancy.drop_box_c.net_update_frequency`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no read of Default__DropBox_C in this build yet); there verified: read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118) (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no read of Default__DropBox_C in this build yet); there verified: read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118) (guessed).
 pub const UDP_RELEVANCY_DROP_BOX_C_NET_UPDATE_FREQUENCY: f64 = 100.0;
 /// `udp.relevancy.drop_box_c.only_relevant_to_owner`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
 pub const UDP_RELEVANCY_DROP_BOX_C_ONLY_RELEVANT_TO_OWNER: bool = false;
+/// `udp.relevancy.five_clans_town_arena_c.always_relevant`. Source: not read: the AActor default of UE 5.8.2 (bAlwaysRelevant false) for FiveClansTownArena_C until a live read (guessed).
+pub const UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_ALWAYS_RELEVANT: bool = false;
+/// `udp.relevancy.five_clans_town_arena_c.net_cull_distance_sq`. Source: not read: the AActor default of UE 5.8.2 (Actor.cpp constructor, NetCullDistanceSquared = 15000 cm squared) for the class default object of FiveClansTownArena_C (RE-TA-6: a Blueprint class whose super is Actor) until a live read of Default__FiveClansTownArena_C (guessed).
+pub const UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_NET_CULL_DISTANCE_SQ: i64 = 225000000;
+/// `udp.relevancy.five_clans_town_arena_c.net_update_frequency`. Source: not read: the AActor default of UE 5.8.2 (Actor.cpp constructor, NetUpdateFrequency = 100.f) for the class default object of FiveClansTownArena_C until a live read (guessed).
+pub const UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_NET_UPDATE_FREQUENCY: f64 = 100.0;
+/// `udp.relevancy.five_clans_town_arena_c.only_relevant_to_owner`. Source: a placed level actor has no owning connection (level export v11: the five are placed in L_ClanBoss_5v5), so an owner-only one would reach nobody and its notify (OnRep_CurrentGateState) would never run (verified).
+pub const UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_ONLY_RELEVANT_TO_OWNER: bool = false;
 /// `udp.relevancy.merchant_proxy_c.always_relevant`. Source: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified).
 pub const UDP_RELEVANCY_MERCHANT_PROXY_C_ALWAYS_RELEVANT: bool = false;
 /// `udp.relevancy.merchant_proxy_c.min_net_update_frequency`. Source: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified).
@@ -932,6 +972,16 @@ pub const UDP_TRADE_CANCEL_PARTNER: i64 = 2;
 pub const UDP_TRADE_CANCEL_REQUEST: i64 = 3;
 /// `udp.trade.offer_slots`. Source: ExchangeBegin 0x145783700: each side's offer has 12 slots; ServerTradeItem_Impl 0x1457B9E70 answers nothing when all are taken (docs/phase-4/re-player-trade.md) (verified).
 pub const UDP_TRADE_OFFER_SLOTS: i64 = 12;
+/// `udp.trade.ready.own_ok`. Source: PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the receiver's own OK is confirmed (PlayerTradeOkeyButton checked) (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2) (observed).
+pub const UDP_TRADE_READY_OWN_OK: i64 = 1;
+/// `udp.trade.ready.own_ready`. Source: PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the receiver's own Ready is set (Ready checked and shown) (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2) (observed).
+pub const UDP_TRADE_READY_OWN_READY: i64 = 3;
+/// `udp.trade.ready.partner_ok`. Source: PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the partner's OK is confirmed (TargetOkeyButton / TargetButtonOkey checked) (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2) (observed).
+pub const UDP_TRADE_READY_PARTNER_OK: i64 = 2;
+/// `udp.trade.ready.partner_ready`. Source: PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the partner's Ready is set (TargetReady checked and shown) (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2) (observed).
+pub const UDP_TRADE_READY_PARTNER_READY: i64 = 4;
+/// `udp.trade.ready.ready_phase`. Source: PvpTrade_C TradeDecideUI (17.0.1 bytecode, stmt switch 1..5; PartyVsTrade_C and ClanPVP_C the same shape), reached by OnReadyDecideClinetSend(Type, TradeType) and OnReadyActivateClinetSend: the ready phase opens: both OK buttons hide, both Ready boxes show unchecked; the only value OnReadyActivateClinetSend passes (docs/phase-9/re-c7-event-trade-windows.md RE-C7-1, RE-C7-2) (observed).
+pub const UDP_TRADE_READY_READY_PHASE: i64 = 5;
 /// `udp.trade.refused_item_a`. Source: ServerTradeItem_Impl 0x1457B9E70 and the client check 0x1457B9C90: this item number is refused (0x304DE2CC) (verified).
 pub const UDP_TRADE_REFUSED_ITEM_A: i64 = 810410700;
 /// `udp.trade.refused_item_b`. Source: ServerTradeItem_Impl 0x1457B9E70 and the client check 0x1457B9C90: this item number is refused (0x304DE330) (verified).

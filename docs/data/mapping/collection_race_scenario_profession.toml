@@ -1,0 +1,28 @@
+target = "content.collection_race_scenario_profession"
+kind = "server_owned"
+status = "guessed"
+basis = "K391 (1): approved as proposed in docs/data/tables/collection_race_scenario_rules.md; operator-written rows, every value guessed"
+origin = "SDK CollectionRacePlusScenario.ReqProfessions"
+
+[[column]]
+target = "scenario_id"
+ty = "integer"
+original = "CollectionRacePlusScenario.ID"
+note = "the scenario (content.collection_race_scenario)"
+
+[[column]]
+target = "crafting_type"
+ty = "smallint"
+original = "Profession"
+enum = "CraftSytemType"
+note = "the profession is the craft type (K391 (1))"
+
+[[column]]
+target = "minimum_level"
+ty = "integer"
+original = "MinLevel"
+
+[[column]]
+target = "maximum_level"
+ty = "integer"
+original = "MaxLevel"

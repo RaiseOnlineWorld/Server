@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_collection_race_kill_counter AS k\n                 (character_id, event_serial, character_class, rule_id, npc_id, solo_count, party2_count,\n                  party3_count, party4_count, party5_count, party6_count, party7_count, party8_count)\n             SELECT n.character_id, $1, n.character_class, n.rule_id, n.npc_id, n.solo, n.p2, n.p3, n.p4, n.p5,\n                    n.p6, n.p7, n.p8\n             FROM unnest($2::int8[], $3::int2[], $4::int4[], $5::int4[], $6::int4[], $7::int4[], $8::int4[],\n                         $9::int4[], $10::int4[], $11::int4[], $12::int4[], $13::int4[])\n                  AS n(character_id, character_class, rule_id, npc_id, solo, p2, p3, p4, p5, p6, p7, p8)\n             ON CONFLICT (character_id, event_serial, character_class, rule_id, npc_id) DO UPDATE\n             SET solo_count = excluded.solo_count, party2_count = excluded.party2_count,\n                 party3_count = excluded.party3_count, party4_count = excluded.party4_count,\n                 party5_count = excluded.party5_count, party6_count = excluded.party6_count,\n                 party7_count = excluded.party7_count, party8_count = excluded.party8_count",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8Array",
+        "Int2Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a7bf60ca50337705984276bdec81fd286b0903b4674f30167c363e80dd76eba3"
+}

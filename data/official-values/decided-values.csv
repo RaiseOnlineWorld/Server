@@ -8,3 +8,5 @@ npc_id,column_name,value,status,source
 70002,maximum_health,21200,observed,"K362: the recording of 2026-12-26 (client build 2026-12-17, 34 observation(s), 21200) wins over the older sourced value 16480"
 70002,money,1638,observed,"K362: the recording of 2026-12-12 (client build 2026-12-04, 17 observation(s), 1638) wins over the older sourced value 1613"
 70011,maximum_health,15870,observed,"K362: the recording of 2026-12-26 (client build 2026-12-17, 14 observation(s), 15870) wins over the older sourced value 13870"
+70002,experience,9384,guessed,"K242 (5): calculated from the recording of 2026-12-22 (content 0161): 4692 at character level 82 was 25 % of the base (22 levels above); base 18768, halved by patch 17.0.0 (monster experience in Hagard and Haddar)"
+70003,experience,11956,guessed,"K242 (5): calculated from the recording of 2026-12-22 (content 0161): 11956 at character level 82 was 50 % of the base (19 levels above); base 23912, halved by patch 17.0.0 (monster experience in Hagard and Haddar)"

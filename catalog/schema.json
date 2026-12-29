@@ -345,7 +345,7 @@
           "type": "string"
         },
         "phase": {
-          "description": "The phase that owns the record in the implementation matrix (K112, 1..=9). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
+          "description": "The phase that owns the record in the implementation matrix (K112, 1..=11). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
           "type": [
             "integer",
             "null"
@@ -1813,7 +1813,7 @@
           }
         },
         "phase": {
-          "description": "The phase that owns the record in the implementation matrix (K112, 1..=9). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
+          "description": "The phase that owns the record in the implementation matrix (K112, 1..=11). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
           "type": [
             "integer",
             "null"

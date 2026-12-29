@@ -190,3 +190,22 @@ async fn a_full_queue_of_shown_items_refuses_without_waiting() {
     assert!(shows.show(shown(CharacterId(1), GroupScope::Clan, &record)));
     assert!(!shows.show(shown(CharacterId(1), GroupScope::Clan, &record)));
 }
+
+/// P9-414: a group whose owner is slow to answer holds back no other item show.
+#[tokio::test(start_paused = true)]
+async fn a_slow_group_holds_back_no_other_show() {
+    let [ali, bora] = [CharacterId(1), CharacterId(2)];
+    let (tx, mut wire) = mpsc::unbounded_channel();
+    let groups = Arc::new(OneParty(vec![ali, bora]));
+    let (shows, _task) = spawn_item_shows(groups, Arc::new(Wire(tx)), number(4));
+    let record = Arc::new(record());
+    let started = tokio::time::Instant::now();
+    // The clan's owner never answers this one.
+    assert!(shows.show(shown(ali, GroupScope::Clan, &record)));
+    assert!(shows.show(shown(ali, GroupScope::Party, &record)));
+    for _ in 0..2 {
+        wire.recv().await.unwrap();
+    }
+    let waited = started.elapsed();
+    assert!(waited < Duration::from_secs(1), "{waited:?}");
+}

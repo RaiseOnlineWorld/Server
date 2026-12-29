@@ -54,9 +54,10 @@ pub(super) fn buildings() -> ClanBuildingRows {
         };
         rows.types.push((building, kind));
         for level in 1..=levels {
-            for (version, times) in [
-                (ClanCostVersion::Aarvad, 1),
-                (ClanCostVersion::Galantis, 20),
+            for (version, times, seconds) in [
+                (ClanCostVersion::Aarvad, 1, 60),
+                // P9-423: the other list builds ten times as long.
+                (ClanCostVersion::Galantis, 20, 600),
             ] {
                 let mut materials = vec![(PLANK, level)];
                 if building == TREASURY {
@@ -66,7 +67,7 @@ pub(super) fn buildings() -> ClanBuildingRows {
                     gold: GOLD * i64::from(level) * times,
                     battle_points: POINTS * i64::from(level),
                     blueprints: 0,
-                    upgrade_seconds: 60,
+                    upgrade_seconds: seconds,
                     materials,
                     repair: if is_damaged {
                         vec![(PLANK, 1)]
@@ -214,6 +215,31 @@ impl Whole {
 
 fn material(item: ItemId, count: u32) -> ClanCommand {
     ClanCommand::DonateMaterial { item, count }
+}
+
+/// P9-425: the members hear of a material donation and of the start of a construction (texts ours,
+/// `guessed`).
+#[tokio::test(start_paused = true)]
+async fn the_members_hear_of_the_works_of_their_clan() {
+    let mut w = Whole::led(|rules| rules, &[(0, planks(90, 9))]).await;
+    w.fund(9).await;
+    w.done(ClanCommand::Upgrade(HALL)).await;
+    let members = [w.f.leader, w.f.member, w.f.scout];
+    for line in [
+        "A member donated materials to your clan.",
+        "A building of your clan is being built.",
+    ] {
+        let mut told: Vec<_> = w
+            .heard
+            .iter()
+            .filter(|(_, event)| *event == ClanEvent::Word(line))
+            .map(|(to, _)| *to)
+            .collect();
+        told.sort();
+        let mut all = members.to_vec();
+        all.sort();
+        assert_eq!(told, all, "{line}");
+    }
 }
 
 /// `two_upgrades_pay_once`, `grade_follows_the_hall`: the second request finds the building busy, and the
@@ -749,6 +775,37 @@ async fn a_speed_up_ends_a_construction_that_has_less_left() {
     );
 }
 
+/// P9-423: the limit of the speed-ups is the whole time the construction was started with, kept on its row; a
+/// price list chosen later (the setting `ClanBuildingCostVersion`) does not move it.
+#[tokio::test(start_paused = true)]
+async fn the_speed_up_limit_keeps_the_time_the_construction_started_with() {
+    let mut w = hurried(70, 100).await;
+    w.done(speed_ups(2)).await;
+    w.done(ClanCommand::Upgrade(HALL)).await;
+    let hall = w.clan().await.buildings[0];
+    assert_eq!(hall.upgrade_total_seconds, Some(60));
+    w.f.handle.stop().await;
+    let (tx, _wire) = mpsc::unbounded_channel();
+    let deps = ActorDeps {
+        route: Arc::new(Wire(tx)),
+        commits: w.f.commits.clone(),
+        clock: w.f.clock.clone(),
+        queue: number(8),
+    };
+    // The other list: 600 seconds, whose 70 percent would let the whole minute pass.
+    let rules = ClanRules {
+        speed_up_percent: 70,
+        material_places: 1,
+        cost_version: ClanCostVersion::Galantis,
+        ..ClanRules::default()
+    };
+    let clans = Clans::load(w.f.clans.clone(), Arc::new(content()), rules).await;
+    let (handle, _task) = spawn(clans.unwrap(), deps);
+    let asked = handle.ask(w.f.leader, hurry(HALL)).await;
+    assert_eq!(asked, Err(SocialRefusal::SpeedUpLimit));
+    handle.stop().await;
+}
+
 /// Without the piece nothing is shortened, and only the shop's goods are sold.
 #[tokio::test(start_paused = true)]
 async fn a_speed_up_has_to_be_there() {
@@ -765,4 +822,128 @@ async fn a_speed_up_has_to_be_there() {
     w.done(hurry(HALL)).await;
     w.later(0).await;
     assert_eq!(w.clan().await.buildings[0].level, 1);
+}
+
+/// The leader gives the clan `cash` Rise Cash out of its account.
+async fn donate_cash(w: &mut Whole, cash: i64) {
+    let entry = w.f.characters.load_entry(w.f.leader).await;
+    let account = entry.unwrap().unwrap().row.account;
+    w.f.accounts.set_cash(account, cash);
+    w.done(ClanCommand::Donate {
+        currency: ClanCurrency::Cash,
+        amount: cash,
+    })
+    .await;
+}
+
+/// K392 (official forum guide): a new name costs the clan's donated Rise Cash, no scroll, and shows 15 to 20 minutes
+/// later (the delay is a setting, guessed). It is reserved at once: nobody else can take it meanwhile, and the clan
+/// waits for one name at a time.
+#[tokio::test(start_paused = true)]
+async fn a_new_name_costs_the_clans_rise_cash_and_shows_later() {
+    assert_eq!(ClanRules::default().rename_cash, 2_750);
+    assert_eq!(
+        ClanRules::default().rename_delay,
+        SignedDuration::from_mins(15)
+    );
+    let rules = |rules| ClanRules {
+        rename_cash: 30,
+        rename_delay: SignedDuration::from_mins(15),
+        ..rules
+    };
+    let mut w = Whole::led(rules, &[]).await;
+    let rename = |name: &str| ClanCommand::Rename(name.to_owned());
+    assert_eq!(w.refused(rename("Foxes")).await, SocialRefusal::ClanTooPoor);
+    donate_cash(&mut w, 40).await;
+    let by_member = w.asks(w.f.member, rename("Foxes")).await;
+    assert_eq!(by_member, Err(SocialRefusal::NotAllowed));
+    w.done(rename("Foxes")).await;
+    let clan = w.clan().await;
+    assert_eq!(clan.clan.name, "Wolves", "it does not show yet");
+    assert_eq!(clan.clan.pending_name.as_deref(), Some("Foxes"));
+    assert_eq!(clan.clan.balances.cash, 10);
+    assert_eq!(w.refused(rename("Bears")).await, SocialRefusal::NameWaits);
+    // A founder cannot take the waiting name.
+    let founding = w.asks(
+        w.f.stranger,
+        ClanCommand::Create(ClanDraft {
+            name: "FOXES".to_owned(),
+            symbol: 1,
+            recruitment: Recruitment::default(),
+        }),
+    );
+    assert_eq!(founding.await, Err(SocialRefusal::NameTaken));
+    w.later(14 * 60).await;
+    assert_eq!(w.clan().await.clan.name, "Wolves", "the delay is not over");
+    w.later(60).await;
+    let clan = w.clan().await;
+    assert_eq!(clan.clan.name, "Foxes");
+    assert_eq!(clan.clan.pending_name, None);
+    assert_eq!(clan.clan.pending_name_at, None);
+    let told = w
+        .heard
+        .iter()
+        .filter(|(_, event)| *event == ClanEvent::Renamed("Foxes".to_owned()))
+        .count();
+    assert_eq!(
+        told,
+        clan.members.len(),
+        "every member hears the new name once"
+    );
+}
+
+/// K391 (2): only the leader moves the clan, and only with the price in its donated Rise Cash, without an ally and
+/// outside a castle war (guessed); a content whose races have no counterpart refuses it with that reason. Nothing
+/// is written then.
+#[tokio::test(start_paused = true)]
+async fn the_clan_nation_change_is_judged_before_anything_is_written() {
+    assert_eq!(
+        ClanRules::default().nation_pause,
+        SignedDuration::from_mins(10)
+    );
+    let rules = |rules| ClanRules {
+        nation_cash: 30,
+        ..rules
+    };
+    let mut w = Whole::led(rules, &[]).await;
+    let by_member = w.asks(w.f.member, ClanCommand::ChangeNation).await;
+    assert_eq!(by_member, Err(SocialRefusal::NotAllowed));
+    assert_eq!(
+        w.refused(ClanCommand::ChangeNation).await,
+        SocialRefusal::ClanTooPoor
+    );
+    donate_cash(&mut w, 40).await;
+    w.done(ClanCommand::CastleWar { running: true }).await;
+    assert_eq!(
+        w.refused(ClanCommand::ChangeNation).await,
+        SocialRefusal::CastleWarRuns
+    );
+    w.done(ClanCommand::CastleWar { running: false }).await;
+    // The test content has only Karus rows: nobody has a counterpart in Elmorad.
+    assert_eq!(
+        w.refused(ClanCommand::ChangeNation).await,
+        SocialRefusal::NationNoCounterpart
+    );
+    let clan = w.clan().await;
+    assert_eq!((clan.clan.nation, clan.clan.balances.cash), (1, 40));
+}
+
+/// PN 17.0.0 (observed): a clan with Clan Premium makes one nation change free, so the price is not asked; the
+/// test content then refuses it for want of a counterpart, never for want of Rise Cash.
+#[tokio::test(start_paused = true)]
+async fn clan_premium_makes_one_nation_change_free() {
+    let rules = |rules| ClanRules {
+        nation_cash: 30,
+        ..open_bank(rules)
+    };
+    let mut w = Whole::led(rules, &[]).await;
+    assert_eq!(
+        w.refused(ClanCommand::ChangeNation).await,
+        SocialRefusal::ClanTooPoor
+    );
+    w.done(ClanCommand::BuyPremium).await;
+    assert_eq!(
+        w.refused(ClanCommand::ChangeNation).await,
+        SocialRefusal::NationNoCounterpart
+    );
 }

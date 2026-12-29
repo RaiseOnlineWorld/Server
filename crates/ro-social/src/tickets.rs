@@ -17,7 +17,8 @@
 //! R-ARCH-5); the requests of one socket are served one after the other. The text of a ticket is personal data:
 //! no log line carries it, and [`TicketNote`]'s `Debug` leaves it out.
 
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, OnceLock, PoisonError};
+use std::time::Instant;
 
 use futures::future::BoxFuture;
 use ro_protocol::socketio::{
@@ -28,6 +29,7 @@ use socketioxide::extract::SocketRef;
 use tokio::sync::Mutex;
 
 use crate::actor::ClanCharacter;
+use crate::chat::limit::{ChatLimits, Limiter};
 use crate::chat::notice::POSITION_TOP;
 use crate::sio::{self, SioTap};
 use crate::violation::SocialViolation;
@@ -304,12 +306,22 @@ pub(crate) fn refusal_notice(refusal: Refusal) -> Option<&'static str> {
     Some(text)
 }
 
+/// The requests of a socket (ours, `guessed`, P9-595): the clan requests' rate, 2 a second on average, bursts
+/// of 12. Only the rate fields are used.
+const RATE: ChatLimits = ChatLimits {
+    messages_per_s: 2,
+    burst: 12,
+    max_text_chars: 0,
+};
+
 /// A clan socket's place at the ticket desk.
 pub(crate) struct TicketSeat {
     /// The server's desk, once it opened it.
     desk: TicketSlot,
     /// The socket's requests are served one after the other: one database request at a time per socket.
     turn: Mutex<()>,
+    /// The pace of the socket's requests (P9-595): each one reads the database.
+    pace: std::sync::Mutex<Limiter>,
 }
 
 impl TicketSeat {
@@ -318,7 +330,22 @@ impl TicketSeat {
         Self {
             desk,
             turn: Mutex::new(()),
+            pace: std::sync::Mutex::new(Limiter::new(&RATE, Instant::now())),
         }
+    }
+
+    /// Whether the socket's next request comes within [`RATE`]; a flood is recorded (P9-595). Asked before
+    /// anything else of the request, the session check too.
+    pub(crate) fn in_time(&self, socket: &SocketRef) -> bool {
+        let is_in_time = self
+            .pace
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take(&RATE, Instant::now());
+        if !is_in_time {
+            SocialViolation::Flood.record(SERVICE, &socket.id, "ticket requests");
+        }
+        is_in_time
     }
 }
 

@@ -114,6 +114,7 @@ impl Director {
                     run_id: run.run_id,
                     ticket,
                     event: run.event,
+                    schedule: run.planned.map(|(number, _)| number),
                 }
             }
         }

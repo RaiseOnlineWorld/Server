@@ -83,6 +83,8 @@ impl Refusal {
     pub const SELECT_TOO_SOON: Self = Self::ok(facts::HTTP_REFUSAL_SELECT_TOO_SOON);
     /// Too many failed logins or new accounts: a wait runs (200, `/login`).
     pub const LOGIN_WAIT: Self = Self::ok(facts::HTTP_REFUSAL_LOGIN_WAIT);
+    /// A clan nation change pauses the account's logins for 10 minutes (200, `/login`; K391 (2), K392).
+    pub const LOGIN_PAUSED: Self = Self::ok(facts::HTTP_REFUSAL_LOGIN_PAUSED);
     /// A body that is not the endpoint's request object (400).
     pub const BAD_REQUEST: Self = Self {
         status: StatusCode::BAD_REQUEST,

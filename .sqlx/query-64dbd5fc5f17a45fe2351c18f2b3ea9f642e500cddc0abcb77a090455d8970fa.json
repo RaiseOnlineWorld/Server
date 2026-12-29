@@ -1,0 +1,134 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT scenario_id, kill_id, line_number, reward_type, rate_basis_points, item_id, item_count, duration_hours, item_flag, pool_number FROM content.collection_race_scenario_reward ORDER BY scenario_id, kill_id, line_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "scenario_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "scenario_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kill_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "kill_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "line_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "line_number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "reward_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "reward_type"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "rate_basis_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "rate_basis_points"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "duration_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "duration_hours"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "pool_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario_reward",
+            "name": "pool_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "64dbd5fc5f17a45fe2351c18f2b3ea9f642e500cddc0abcb77a090455d8970fa"
+}

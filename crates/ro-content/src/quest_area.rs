@@ -4,29 +4,18 @@
 //!
 //! **The shape** (`guessed` in its details). The client's area is the overlap with a spline mesh: the static
 //! mesh `FishAreaSplineBox`, a box of half extent 50 (G-P3-34), swept along the actor's spline, its width and
-//! height multiplied by the spline's scale curve, all of it placed by the actor. [`QuestArea`] keeps the
-//! spline as a line of cross-sections in the actor's own space and asks whether a point lies between two of
-//! them. Not modelled: a turn of the cross-section about the spline (no quest area has one) and the slope of
-//! its ends.
+//! height multiplied by the spline's scale curve, all of it placed by the actor ([`SweptArea`], shared with the
+//! fishing areas). Not modelled: a turn of the cross-section about the spline (no quest area has one) and the
+//! slope of its ends.
 
 use std::collections::BTreeMap;
 
-use glam::{Vec2, Vec3};
+use glam::Vec3;
 use ro_protocol::enums::EQuestAreaType;
 
 use crate::Rotation;
-use crate::fishing::{SplinePoint, spline_line, turn_of};
-
-/// Half extent of the mesh `FishAreaSplineBox` across the spline, before any scale (G-P3-34, verified).
-const MESH_HALF_EXTENT: f32 = 50.0;
-
-/// A cross-section of the area, in the actor's space.
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct Section {
-    centre: Vec3,
-    /// Half the width and half the height.
-    half: Vec2,
-}
+use crate::fishing::SplinePoint;
+use crate::swept_area::SweptArea;
 
 /// One quest area of a level.
 #[derive(Debug, Clone, PartialEq)]
@@ -35,10 +24,7 @@ pub struct QuestArea {
     pub actor_name: String,
     /// `quest_area_type`.
     pub kind: EQuestAreaType,
-    location: Vec3,
-    rotation: Rotation,
-    scale: Vec3,
-    sections: Vec<Section>,
+    area: SweptArea,
 }
 
 impl QuestArea {
@@ -47,75 +33,27 @@ impl QuestArea {
     pub fn new(
         actor_name: String,
         kind: EQuestAreaType,
-        (location, rotation, scale): (Vec3, Rotation, Vec3),
+        place: (Vec3, Rotation, Vec3),
         path: &[SplinePoint],
         widths: &[SplinePoint],
     ) -> Self {
-        // Both curves are read in the actor's own space, at the same steps.
-        let own = |points: &[SplinePoint]| {
-            let none = Rotation {
-                pitch_deg: 0.0,
-                yaw_deg: 0.0,
-                roll_deg: 0.0,
-            };
-            spline_line(points, Vec3::ZERO, none, Vec3::ONE)
-        };
-        let centres = own(path);
-        let widths = if widths.len() == path.len() {
-            own(widths)
-        } else {
-            vec![Vec3::ONE; centres.len()]
-        };
-        let sections = centres
-            .into_iter()
-            .zip(widths)
-            .map(|(centre, width)| Section {
-                centre,
-                half: Vec2::new(width.y, width.z) * MESH_HALF_EXTENT,
-            })
-            .collect();
         Self {
             actor_name,
             kind,
-            location,
-            rotation,
-            scale,
-            sections,
+            area: SweptArea::new(place, path, widths),
         }
     }
 
     /// A world point inside, for a test that has to stand there.
     #[cfg(feature = "test-support")]
     pub fn a_point_inside(&self) -> Option<Vec3> {
-        let [from, to, ..] = self.sections.as_slice() else {
-            return None;
-        };
-        let own = from.centre.lerp(to.centre, 0.5);
-        Some(self.location + turn_of(self.rotation) * (own * self.scale))
+        self.area.a_point_inside()
     }
 
     /// Whether the world point `at` (cm) lies inside, the border included.
     pub fn contains(&self, at: Vec3) -> bool {
-        // A scale of 0 gives no number here, and no comparison below holds for that.
-        let own = turn_of(self.rotation).inverse() * (at - self.location) / self.scale;
-        self.sections.windows(2).any(|pair| {
-            let [from, to] = pair else { return false };
-            is_between(from, to, own)
-        })
+        self.area.contains(at)
     }
-}
-
-/// Whether `at` lies in the piece of the area between the cross-sections `from` and `to`.
-fn is_between(from: &Section, to: &Section, at: Vec3) -> bool {
-    let start = from.centre.truncate();
-    let along = to.centre.truncate() - start;
-    let share = (at.truncate() - start).dot(along) / along.length_squared();
-    if !(0.0..=1.0).contains(&share) {
-        return false;
-    }
-    let centre = from.centre.lerp(to.centre, share);
-    let half = from.half.lerp(to.half, share);
-    at.truncate().distance(centre.truncate()) <= half.x && (at.z - centre.z).abs() <= half.y
 }
 
 /// The quest areas by level.

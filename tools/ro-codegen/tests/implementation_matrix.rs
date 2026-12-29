@@ -111,13 +111,62 @@ fn closed_phase_records_are_implemented_and_tested() {
 
 // ---------------------------------------------------------------- phase 2 (Phase 2 plan Task 1)
 
-/// The phase of the row `id`.
+/// The phase of the row `id`, as the phase that gave it its phase knew it: a row K408 moved to phase 11 at
+/// the close of Phase 9 counts with phase 9 ([`before_k408`]), and a row K383 carried to phase 9 at the close
+/// of Phases 6 to 8 with the phase its note names ([`before_k383`]).
 fn phase_of(matrix: &Matrix, id: &str) -> Option<u8> {
     matrix
         .rows
         .iter()
         .find(|r| r.record.id == id)
-        .and_then(|r| r.record.phase)
+        .and_then(|r| before_k383(id, before_k408(id, r.record.phase)))
+}
+
+/// The note appended to the `source` of each record K408 moved to phase 11 at the close of Phase 9 (every row
+/// of phase 9 that was not implemented and tested then), and to the `evidence` of each such unnamed message.
+/// Like the [`K383_NOTE`] it follows the legacy cut point " Owning phase ".
+const K408_NOTE: &str = "Owning phase 11 (K408: moved from phase 9, open at its close)";
+
+/// `phase`, or 9 for a record K408 moved to phase 11 that is still there: the tests of Phase 9 and of the
+/// phases before it keep checking the phase they gave.
+fn before_k408(id: &str, phase: Option<u8>) -> Option<u8> {
+    static MOVED: std::sync::OnceLock<std::collections::BTreeSet<String>> =
+        std::sync::OnceLock::new();
+    let moved = MOVED.get_or_init(|| {
+        let (c, _) = committed();
+        sources(&c)
+            .filter(|(_, source)| source.contains(K408_NOTE))
+            .map(|(id, _)| id)
+            .collect()
+    });
+    if phase == Some(11) && moved.contains(id) {
+        Some(9)
+    } else {
+        phase
+    }
+}
+
+/// The start of the note appended to the `source` of each record K383 carried to phase 9 (P9-533): every
+/// row of Phases 6, 7 and 8 that was not implemented and tested at their close; the old phase follows it.
+/// It follows the legacy cut point " Owning phase ", like the [`K366_NOTE`].
+const K383_NOTE: &str = "K383: moved from phase ";
+
+/// `phase`, or for a record K383 carried to phase 9 the phase it had before: the tests of the earlier
+/// triages and decisions keep checking the phase they gave.
+fn before_k383(id: &str, phase: Option<u8>) -> Option<u8> {
+    static MOVED: std::sync::OnceLock<std::collections::BTreeMap<String, u8>> =
+        std::sync::OnceLock::new();
+    let moved = MOVED.get_or_init(|| {
+        let (c, _) = committed();
+        sources(&c)
+            .filter_map(|(id, source)| {
+                let at = source.find(K383_NOTE)? + K383_NOTE.len();
+                let digit = source.get(at..)?.chars().next()?.to_digit(10)?;
+                Some((id, u8::try_from(digit).ok()?))
+            })
+            .collect()
+    });
+    moved.get(id).copied().or(phase)
 }
 
 /// The matrix id of every TCP, RPC, NMT and Socket.IO record with its `source`.
@@ -174,13 +223,21 @@ const K368_GONE_NOTE: &str =
 /// legacy cut point " Owning phase ", so `hand-edits.txt` needs no entry.
 const K371_NOTE: &str = "Owning phase 9 (K371: ";
 
+/// The note of a phase 8 never_sent row that K385 section F reopened in phase 9 because the official
+/// recordings show it sent (docs/phase-9/re-k385-section-f-reopens.md).
+const K385_REOPEN_NOTE: &str =
+    "K385 section F (2026-12-27, docs/phase-9/re-k385-section-f-reopens.md)";
+
 /// The phase that a triage line moving `id` to `to` stands for now: a phase 8 row that K363 carried
 /// on (the [`K366_NOTE`] in its `source`), that K368 left there (the [`K368_GONE_NOTE`]) or that K371
 /// moved (the [`K371_NOTE`]) is a phase 9 row; every other move stands as written.
 fn carried_phase(c: &Catalog, id: &str, to: u8) -> u8 {
     if to == 8
         && source_of(c, id).is_some_and(|s| {
-            s.contains(K366_NOTE) || s.contains(K368_GONE_NOTE) || s.contains(K371_NOTE)
+            s.contains(K366_NOTE)
+                || s.contains(K368_GONE_NOTE)
+                || s.contains(K371_NOTE)
+                || s.contains(K385_REOPEN_NOTE)
         })
     {
         9

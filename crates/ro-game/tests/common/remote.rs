@@ -154,7 +154,7 @@ pub fn seeded_level_setup() -> ZoneSetup {
     .unwrap()
 }
 
-fn level_builder() -> ContentBuilder {
+pub fn level_builder() -> ContentBuilder {
     ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
         .zone(crate::common::dorion())
         .zone_level(ZoneLevel {

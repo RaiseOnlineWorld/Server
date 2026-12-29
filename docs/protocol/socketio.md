@@ -195,6 +195,19 @@ The clan says something else about itself.
 | minimum\_points | min\_point | i64 | required | Fewest battle points that may ask to join. |  | verified |
 | description | description | string | required | What the clan says about itself. |  | verified |
 
+## clan s2c clan\_dungeon\_reply (`message`)
+
+Reply to get-clan with \`self\` \`dungeon\` (get\_clan, the dungeon window's form): the clan boss of the own clan, inside \`clan\`.
+- Source: client Blueprint bytecode of UserInterface/Dungeon/Dungeon: the window reads clan.guild\_status and clan.guild\_boss of the get-clan answer (docs/phase-7/re-dungeons.md, The clan boss). P9-342, P9-502 (K383). (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`get-clan\` | The request this message answers. |  | verified |
+| window | self | string | always \`dungeon\` | Echo of the \`self\` key of the request: the dungeon window. |  | verified |
+| clan | clan | object | required | The clan boss of the own clan. |  | verified |
+| clan.guild\_status | clan.guild\_status | i32 | required | The room of the clan boss, one of the values of guild\_boss\_state.guild\_status: below 0 it is being opened (the window shows "Please wait"), 0 there is none ("START (Grade n)" for the leader, "CLOSED (Grade n)" for the others), above 0 members may enter ("Join"). |  | verified |
+| clan.guild\_boss | clan.guild\_boss | i64 | required | Whether the clan has an entry to the clan boss: 0 none, and the leader's window then asks the store for the price of one (\`store\` \`type\` \`guild\_boss\`, \`only\_price\` 1). The server always writes the fact socketio.clan.dungeon.guild\_boss (1: every clan has its free entry of the day; no source, guessed, P9-502, docs/phase-8/guessed-values.md). |  | guessed |
+
 ## clan s2c clan\_invitation (`message`)
 
 A player is invited to a clan.
@@ -227,6 +240,18 @@ Reply to clan-logs.
 | --- | --- | --- | --- | --- | --- | --- |
 | event | event | string | always \`clan-logs\` | The request or part of the clan state this message is about. |  | verified |
 | results | results | json\_list | required | text and created\_at of each entry. |  | verified |
+
+## clan s2c clan\_name\_change\_price (`message`)
+
+Reply to clan-name-change with \`action\` \`price\`: what a new name costs. The shape is a guess (K384 (5)): the keys of the clan window's other price answer (the clan boss store's \`price\` and \`currency\`, docs/phase-7/re-dungeons.md), with the request's \`self\` echoed.
+- Source: no recording and no RE read of the answer: built by best guess, K384 (5); docs/phase-8/guessed-values.md (Clan name and nation change) (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`clan-name-change\` | The request this message answers. |  | guessed |
+| window | self | string | always \`clanname\` | Echo of the \`self\` key of the request. |  | guessed |
+| price | price | i64 | required | How many of \`currency\` a new name costs: the fact socketio.clan.name\_change.price (2,750 Rise Cash, official forum guide). |  | guessed |
+| currency | currency | string | always \`cash\` | What pays: \`cash\`, the clan's donated Rise Cash (the price is official, the text of the key is guessed). |  | guessed |
 
 ## clan s2c clan\_reply (`message`)
 
@@ -342,6 +367,22 @@ Reply to teleport-event: the zones of the shared PvP server. The gate adds them 
 | self\_marker | self | string | required | Echo of the \`self\` key of the request. |  | observed |
 | results | results | json\_list | required | One object per zone, all texts: ZoneName, ZonePort (sent back with the choice), ZonePort2 (the zone number with its channel: the client takes the picture and the texts of the gate whose level number it is without the last two digits), gold (the cost). Empty when there is none. |  | observed |
 
+## clan s2c guild\_boss\_state (`message`)
+
+The room of the clan boss changed: pushed to the clan's members, and so the answer to guild-boss and guild-boss-control. The state is at the top level, not in \`clan\`.
+- Source: client Blueprint bytecode of UserInterface/Dungeon/Dungeon: the window reads guild\_status at the top level of the \`guild-boss\` push (docs/phase-7/re-dungeons.md, The clan boss, which corrects 7-26). P9-342 (K383). (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`guild-boss\` | The part of the clan state this message is about: the clan boss. |  | verified |
+| guild\_status | guild\_status | i32 | required | The room of the clan boss. The window reads only the sign (below 0, 0, above 0); the numbers the official server writes were never recorded, so -1 and 1 are ours. |  | guessed |
+
+Value starting = -1: The room is being opened: the window shows "Please wait" (any value below 0; -1 is ours).
+
+Value closed = 0: There is no room: "START (Grade n)" for the leader, "CLOSED (Grade n)" for the others.
+
+Value open = 1: Members may enter: "Join" (any value above 0; 1 is ours).
+
 ## clan s2c handshake\_login (`message`)
 
 Pushed once after the connection: the acting character and its clan.
@@ -410,6 +451,40 @@ Tells a member that it was removed from the clan.
 | text | text | string | required | The text the client shows. |  | observed |
 | clan | clan | json | required | The clan it was in, the same object as in handshake\_login. |  | observed |
 
+## clan s2c king\_current (`king-message`)
+
+P9-495: The kings or the open election in the kingdom window; \`action\` and \`self\` repeat the request and choose the page that takes it.
+- Source: client window code of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code); no official socket shows it; ro-social clan/king.rs (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | The action of the request. |  | guessed |
+| marker | self | string | required | The \`self\` of the request when it is one of the client's, else empty. |  | guessed |
+| current | current | json | optional | \`current\`: the kings by nation (lunaskar, protean, old\_lunaskar, old\_protean, each an object with name; absent without a king) and lunaskar\_note, protean\_note; \`next\`: the open election (status, created\_at, join\_at, vote\_at, end\_at, selected\_at, vote {level, bp, lbp, premium, premium\_text}); absent without one. |  | guessed |
+
+## clan s2c king\_line (`king-message`)
+
+P9-495: A line the window shows as a popup, with the action and \`self\` of the request. Our own texts (guessed).
+- Source: client window code of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code); no official socket shows it; ro-social clan/king.rs (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | The action of the request. |  | guessed |
+| marker | self | string | required | The \`self\` of the request when it is one of the client's, else empty. |  | guessed |
+| kind | type | string | required | Title of the text: \`success\` or \`error\`. |  | guessed |
+| message | message | string | required | The text the client shows. |  | guessed |
+
+## clan s2c king\_list (`king-message`)
+
+P9-495: A list of the kingdom window; \`action\` and \`self\` repeat the request and choose the page that takes it.
+- Source: client window code of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code); no official socket shows it; ro-social clan/king.rs (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | The action of the request. |  | guessed |
+| marker | self | string | required | The \`self\` of the request when it is one of the client's, else empty. |  | guessed |
+| results | results | json\_list | required | \`applicant\`: the candidates (id, name, level, class, clan\_name, note, vote\_percent, is\_online); \`kingdoms\`: the past kings (end\_at and an object protean or lunaskar with name); \`titles\`: the titles (id, title, slug, description, text, characters: the holder as a candidate row with title\_id); \`logs\` and \`buffs\`: empty. |  | guessed |
+
 ## clan s2c left\_clan (`message`)
 
 The player is in no clan any more.
@@ -421,6 +496,86 @@ The player is in no clan any more.
 | message | message | string | required | A line of the clan chat. |  | verified |
 | sub\_type | subType | string | always \`information\` | The client forgets its clan. |  | verified |
 | clan | clan | json | required | The clan it was in. |  | verified |
+
+## clan s2c lucky\_detail (`lucky-message`)
+
+P9-495: One draw: the answer to \`detail\`.
+- Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`detail\` | What the message answers. |  | observed |
+| event | event | string | always \`lucky\` | Always \`lucky\`. |  | observed |
+| results | results | json | required | The draw, one draw: id (the running draw), lucky\_id (the kind), title, requirements (type GOLD or ITEM, item\_id, quantity), rewards (each a list \`reward\` of ITEM\_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text), current\_joiner, min\_joiner, max\_joiner, max\_unique\_user (tickets a player, guessed), expiration (Unix seconds), remaining\_time (seconds, not below 0), status (\`active\`), is\_complete (0). |  | observed |
+| total\_ticket | total\_ticket | i64 | required | Every ticket the draw has sold. |  | observed |
+
+## clan s2c lucky\_joined\_list (`lucky-message`)
+
+P9-495: The draws the player is in: the answer to \`joined\`. Only the empty list was recorded; that a full one holds draws is guessed.
+- Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`joined\` | What the message answers. |  | guessed |
+| event | event | string | always \`lucky\` | Always \`lucky\`. |  | guessed |
+| results | results | json\_list | required | One object per draw the player holds a ticket of, one draw: id (the running draw), lucky\_id (the kind), title, requirements (type GOLD or ITEM, item\_id, quantity), rewards (each a list \`reward\` of ITEM\_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text), current\_joiner, min\_joiner, max\_joiner, max\_unique\_user (tickets a player, guessed), expiration (Unix seconds), remaining\_time (seconds, not below 0), status (\`active\`), is\_complete (0). |  | guessed |
+
+## clan s2c lucky\_joined\_news (`lucky-message`)
+
+P9-495: Sent to every verified clan socket when a ticket was sold, at most once a second per draw.
+- Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`lucky\_joined\` | What the message is about. |  | observed |
+| event | event | string | always \`lucky\` | Always \`lucky\`. |  | observed |
+| max\_joiner | max\_joiner | i64 | required | The most players of the draw. |  | observed |
+| active\_lucky\_id | active\_lucky\_id | i64 | required | The running draw. |  | observed |
+| current\_joiner | current\_joiner | i64 | required | The players in it. |  | observed |
+| results | results | json\_list | required | At most 50 players, most tickets first: name, character\_id, total (the tickets). |  | observed |
+
+## clan s2c lucky\_line (`lucky-message`)
+
+P9-495: A line the window shows as a popup, whatever the action: a refused \`join\`. Our own texts (guessed).
+- Source: client window code WBP\_LuckyDraw\_Wnd\_RollResult (docs/phase-7/re-events.md 7-39, docs/phase-9/re-c3-p9-131-luckydraw-join-winners.md); no record shows the answer (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | required | Title of the text: \`success\` or \`error\`. |  | guessed |
+| message | message | string | required | The text the client shows. |  | guessed |
+
+## clan s2c lucky\_list (`lucky-message`)
+
+P9-495: The running draws: the answer to \`list\`.
+- Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`list\` | What the message answers. |  | observed |
+| event | event | string | always \`lucky\` | Always \`lucky\`. |  | observed |
+| results | results | json\_list | required | One object per draw, one draw: id (the running draw), lucky\_id (the kind), title, requirements (type GOLD or ITEM, item\_id, quantity), rewards (each a list \`reward\` of ITEM\_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text), current\_joiner, min\_joiner, max\_joiner, max\_unique\_user (tickets a player, guessed), expiration (Unix seconds), remaining\_time (seconds, not below 0), status (\`active\`), is\_complete (0). |  | observed |
+
+## clan s2c lucky\_participants (`lucky-message`)
+
+P9-495: The players of a draw: the answer to \`participants\`.
+- Source: clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`participants\` | What the message answers. |  | observed |
+| event | event | string | always \`lucky\` | Always \`lucky\`. |  | observed |
+| results | results | json\_list | required | At most 50 players, most tickets first: name, character\_id, total (the tickets). No account data. |  | observed |
+
+## clan s2c lucky\_winners (`lucky-message`)
+
+P9-495: The winners of a finished draw: the answer to \`winners\`, prize 1 first.
+- Source: client window code WBP\_LuckyDraw\_Wnd\_RollResult (docs/phase-7/re-events.md 7-39, docs/phase-9/re-c3-p9-131-luckydraw-join-winners.md); no record shows the answer (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`winners\` | What the message answers. |  | guessed |
+| event | event | string | always \`lucky\` | Always \`lucky\`. |  | guessed |
+| winners\_data | winnersData | json\_list | required | One object per winner: name, deposit (the tickets it had), rewards (the lines of what it won: ITEM\_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text). |  | guessed |
 
 ## clan s2c members\_reply (`message`)
 
@@ -434,6 +589,17 @@ Reply to get-members; members is empty without a clan.
 | event | event | string | always \`get-members\` | The request this message answers. |  | observed |
 | request\_params | params | string | always \`{}\` | The parameters of the request as text; the request had none. |  | observed |
 | self\_marker | self | string | always \`\` | Echo of the self key of the request; the request had none, so it is empty. |  | observed |
+
+## clan s2c nation\_change\_price (`message`)
+
+Reply to nation-change with \`action\` \`price\`: what the change costs in the clan's donated Rise Cash and how much the clan holds. The shape is a guess (K384 (5), K384.2: "the current Rise Cash cost + the clan's current donation balance").
+- Source: no recording and no RE read of the answer: built by best guess from docs/phase-9/re-k384-2-clan-nation-name-change.md (K384.2); docs/phase-8/guessed-values.md (Clan name and nation change) (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`nation-change\` | The request this message answers. |  | guessed |
+| price | price | i64 | required | The Rise Cash the clan must hold as donation for the change: the fact socketio.clan.nation\_change.price (no official number is published, guessed). |  | guessed |
+| balance | balance | i64 | required | The Rise Cash the clan holds now (its donated balance). |  | guessed |
 
 ## clan s2c notice\_message (`notice-message`)
 
@@ -503,34 +669,34 @@ Tells a member that its rank changed.
 ## clan s2c server\_info (`message`)
 
 Reply to get-server: the name of the shard.
-- Source: prototype docs/auxiliary-sockets.md 6.2 (captured); Node social-model.js:281-283; the spike answered it and the client accepted it (status `observed`)
+- Source: prototype docs/auxiliary-sockets.md 6.2 (captured); Node social-model.js:281-283; the spike answered it and the client accepted it Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). (status `observed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | event | event | string | always \`server\` | Which part of the clan state the message is about. |  | observed |
-| server | server | string | required | Name of the shard. The value is ours (K22), see docs/phase-1/guessed-values.md. |  | guessed |
+| server | server | string | required | Name of the shard: the \`shard\_name\` of the server's own row of game.game\_server (K116), which the operator sets. The development seed's name is ours (K22, K91 (8)), see docs/phase-1/guessed-values.md. |  | guessed |
 
 ## clan s2c shout\_item (`shout-iteminfo`)
 
-Tells every player that somebody got a rare item.
-- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+Tells every player that somebody got a notable item: who, which item, how (shout\_type) and where. K384 (6): the server sends it for its rare-drop and high-upgrade announcements instead of the notice-message banner.
+- Source: recorded clan sockets of the official client (shapes, 2026-12-22; 30 cards with values, RE K384.1 docs/phase-9/re-k384-1-chat-itemshare-clan-shout-iteminfo.md: names are personal and are not kept); the enum of shout\_type: EShoutItemInfoType (docs/phase-4/RE-live-results.md A7). Owning phase 9 (K383: moved from phase 6, open at its close; P9-533); built K384 (6). (status `observed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| player\_name | player\_name | string | required | Name of the player. |  | observed |
-| target\_name | target\_name | string | required | What the item came from. |  | guessed |
-| item\_id | item\_num | string | required | The item. |  | observed |
-| shout\_type | shout\_type | string | required | Why it is told; 2, 4 and 5 were seen. |  | guessed |
-| base\_zone\_id | base\_zoneid | string | required | The main zone it happened in. |  | observed |
-| zone\_id | zone\_id | string | required | The zone it happened in, with the channel. |  | observed |
-| zone\_name | zone\_name | string | required | Display name of the zone. |  | observed |
-| room\_type | room\_type | string | required | The kind of room; 5 in every record. |  | guessed |
-| proc\_index | proc\_idx | string | required | A number of the server that sent it. |  | guessed |
+| player\_name | player\_name | string | required | Name of the player who got the item. |  | observed |
+| target\_name | target\_name | string | required | The station where it happened: \`BlackSmith\` (an upgrade; seen with shout\_type 4 and 5), \`Exchange\` (an item exchange) or \`Crafting\` (a craft; both seen with 2). A box's drop was never recorded: the server writes \`Drop\` (guessed, K384 (6)). |  | observed |
+| item\_id | item\_num | string | required | The number of the item (content.item item\_id) as text: the result of the upgrade, exchange or craft. |  | observed |
+| shout\_type | shout\_type | string | required | How the item was got, a value of the client's EShoutItemInfoType as text: 1 to 3 a drop (bad, good, perfect), 4 to 6 an upgrade (fail, success, draw), 7 to 9 a dismantle. Seen: 2 (Exchange, Crafting), 4 and 5 (BlackSmith). The server writes 5 for a high upgrade and 2 for a rare drop (the drop's own value never recorded, guessed). |  | observed |
+| base\_zone\_id | base\_zoneid | string | required | The zone it happened in, without the channel (7000 Dorion in every record), as text. |  | observed |
+| zone\_id | zone\_id | string | required | The wire zone number of the channel it happened in (zone + channel - 1: 7006 is Dorion 7), as text. |  | observed |
+| zone\_name | zone\_name | string | required | Display name of the channel, "\<Zone\> n" ("Dorion 7"). |  | observed |
+| room\_type | room\_type | string | always \`5\` | The kind of room of the card: 5 in all 30 recorded cards, written as recorded (its enum is not named by the client). |  | observed |
+| proc\_index | proc\_idx | string | always \`1\` | The announcement's process index: 1 in all 30 recorded cards, written as recorded. |  | observed |
 
 ## clan s2c shout\_monster (`shout-monsterinfo`)
 
 Tells every player that a special monster appeared or was killed.
-- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (status `observed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -544,6 +710,60 @@ Tells every player that a special monster appeared or was killed.
 | respawn\_type | respawn\_type | string | required | The kind of appearance; 1 in the record. |  | guessed |
 | room\_type | room\_type | string | required | The kind of room; 5 in the record. |  | guessed |
 | proc\_index | proc\_idx | string | required | A number of the server that sent it. |  | guessed |
+
+## clan s2c spin\_balance (`spin-message`)
+
+P9-495: What the player can pay with: the answer to \`balance\`, and sent after a won spin.
+- Source: client window code of Spin and Spin\_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`balance\` | What the message answers. |  | guessed |
+| coin | coin | i64 | required | The player's gold, for the wheel 5. |  | guessed |
+| free | free | i64 | required | Keys of the wheel 1; always 0: its wheel is off. |  | guessed |
+| bronze | bronze | i64 | required | Keys of the wheel 2; always 0: its wheel is off. |  | guessed |
+| gold | gold | i64 | required | Keys of the wheel 3, which the window reads under this name; always 0: its wheel is off. |  | guessed |
+| platinum | platinum | i64 | required | Keys of the wheel 4, which the window reads under this name; always 0: its wheel is off. |  | guessed |
+
+## clan s2c spin\_games (`spin-message`)
+
+P9-495: The wheels: the answer to \`games\`.
+- Source: client window code of Spin and Spin\_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`games\` | What the message answers. |  | guessed |
+| games | games | json\_list | required | One object per wheel: id (its number; 5 is the wheel paid with coins), pool (its items: icon\_id the item number, reward\_qty, DURATION, EXP, RENTAL, FLAG, all text). |  | guessed |
+
+## clan s2c spin\_history (`spin-message`)
+
+P9-495: The player's last results, newest first: the answer to \`history\`.
+- Source: client window code of Spin and Spin\_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`history\` | What the message answers. |  | guessed |
+| results | results | json\_list | required | One object per result: item\_id (text), reward\_qty (a number), DURATION, EXP, RENTAL, FLAG (text). |  | guessed |
+
+## clan s2c spin\_line (`spin-message`)
+
+P9-495: A line the window shows as a popup: why there is no spin; nothing was taken. Our own texts (guessed).
+- Source: client window code of Spin and Spin\_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | required | Title of the text: always \`error\`. |  | guessed |
+| message | message | string | required | The text the client shows. |  | guessed |
+
+## clan s2c spin\_won (`spin-message`)
+
+P9-495: The result of a spin, which is in the bag: the answer to \`play\`.
+- Source: client window code of Spin and Spin\_List (docs/phase-7/re-events.md 7-22, "The windows' own code"); no official socket shows it; ro-social clan/spin.rs (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`play\` | What the message answers. |  | guessed |
+| reward | reward | json | required | The item won: icon\_id (the item number), reward\_qty, DURATION, EXP, RENTAL, FLAG, all text. |  | guessed |
 
 ## clan s2c store\_shop\_reply (`message`)
 
@@ -645,7 +865,7 @@ No payload keys.
 ## clan c2s character\_shortcuts (`character-shortcuts`)
 
 Shortcuts of the character; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
-- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (status `guessed`)
+- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (status `guessed`)
 
 No payload keys.
 
@@ -678,10 +898,23 @@ No payload keys.
 
 ## clan c2s clan\_name\_change (`clan-name-change`)
 
-The clan gets another name. Keys: name, or action (\`price\`) with self (\`clanname\`) for the price. What it costs is not known: not modeled yet, logged by name. With the name-change item the client sends the event clan-name-change-item {name}.
-- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows) (status `verified`)
+The clan gets another name: \`{action: "price", self: "clanname"}\` asks what it costs (answered with clan\_name\_change\_price), \`{name}\` asks for the new name. It costs 2,750 Rise Cash from the clan's donations and no scroll (official forum guide, K391 (3), K392); the new name shows 15 to 20 minutes later (official; the server's delay is the setting social.clan\_rename\_delay\_s, guessed), it is reserved at once. The leader and the ranks with the right to change the clan's look may ask (ClanRight::Look, guessed).
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes; the item: docs/phase-9/re-p9-041-052-053-060.md (P9-041). Owning phase 9 (K383: moved from phase 6, open at its close; P9-533); built by guess, K384 (5). (status `guessed`)
 
-No payload keys.
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | optional | \`price\`: the window asks what a new name costs; absent with \`name\`. |  | verified |
+| window | self | string | optional | \`clanname\` with \`action\` \`price\`: the window that asks (the literal of the client's emit). |  | verified |
+| name | name | string | optional | The new name of the clan; the server checks it as a founding name (length, characters, free). |  | verified |
+
+## clan c2s clan\_name\_change\_item (`clan-name-change-item`)
+
+The clan gets another name with the Clan Name Change Scroll (810410300), which the change uses up (K384 (5)); the same checks and the same delay before the name shows as clan-name-change (the delay for the scroll is guessed).
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the key the client writes; the item: docs/phase-9/re-p9-041-052-053-060.md (P9-041). K384 (5). (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| name | name | string | required | The new name of the clan. |  | verified |
 
 ## clan c2s clan\_tickets (`clan-tickets`)
 
@@ -743,12 +976,13 @@ The client asks what the levels of a building give.
 
 ## clan c2s get\_clan (`get-clan`)
 
-The client asks for one clan with its members.
-- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+The client asks for one clan with its members (ClanOverview\_C, \`id\` and \`hash\`), or the dungeon window asks for the clan boss of the own clan (Dungeon\_C, \`self\` \`dungeon\` without \`id\`, answered with clan\_dungeon\_reply).
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads; the dungeon window's form: Dungeon\_C.FuncDungeonEmit (docs/phase-7/re-dungeons.md, The clan boss; docs/phase-9/re-p9-342-clan-party-socket-requests.md, P9-342, K383) (status `verified`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| clan\_id | id | string\_or\_number | required | Number of the clan. |  | verified |
+| clan\_id | id | string\_or\_number | optional | Number of the clan. Absent in the dungeon window's form. |  | verified |
+| window | self | string | optional | Which window asks: \`dungeon\` (the literal of the client's emit) for the clan boss of the own clan; absent when a clan is named. |  | verified |
 | hash | hash | json | optional, secret | An MD5 text over the number with a constant of the client. Not judged: what it asks for is no secret. |  | verified |
 
 ## clan c2s get\_clan\_balances (`get-clan-balances`)
@@ -772,6 +1006,7 @@ The client asks for a list of clans.
 | minimum\_grade | min\_grade | string\_or\_number | optional | Lowest grade of the clan. |  | verified |
 | minimum\_level | min\_level | string\_or\_number | optional | Level of the clan's join rule. |  | verified |
 | minimum\_points | min\_point | string\_or\_number | optional | Battle points of the clan's join rule. |  | verified |
+| order | order | string | optional | \`rand\` asks for the clans in a random order (the clan browser's own list, \`ClanRequestList\_C.ClanGetRequest\`, docs/phase-9/re-p9-342-clan-party-socket-requests.md); absent from the other windows' requests. |  | verified |
 
 ## clan c2s get\_members (`get-members`)
 
@@ -797,7 +1032,7 @@ The client asks for the own applications, for those to its clan, or takes one of
 ## clan c2s get\_server (`get-server`)
 
 The client asks for the name of the shard; the payload is an empty object.
-- Source: docs/phase-0/socketio-spike.md (payload {} seen once from a real client); prototype docs/auxiliary-sockets.md 6.2 (status `observed`)
+- Source: docs/phase-0/socketio-spike.md (payload {} seen once from a real client); prototype docs/auxiliary-sockets.md 6.2 Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). (status `observed`)
 
 No payload keys.
 
@@ -814,16 +1049,20 @@ The client asks for the building materials of its clan.
 ## clan c2s guild\_boss (`guild-boss`)
 
 The clan boss: \`action\` \`open\` (the leader) or \`join\`. The answer is the state of the room in a \`message\` with \`event\` \`guild-boss\` and \`guild\_status\` (ro-social clan/boss.rs).
-- Source: client Blueprint bytecode of UserInterface/Dungeon/Dungeon (docs/phase-7/re-dungeons.md, The clan boss) (status `guessed`)
+- Source: client Blueprint bytecode of UserInterface/Dungeon/Dungeon (docs/phase-7/re-dungeons.md, The clan boss); the request keys: Dungeon\_C.FuncGuildOpenEmit and FuncJoin (docs/phase-9/re-p9-342-clan-party-socket-requests.md, P9-342) (status `guessed`)
 
-No payload keys.
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`open\`: the leader opens the room of the clan boss (Dungeon\_C.FuncGuildOpenEmit); \`join\`: a member enters the open room (Dungeon\_C.FuncJoin). Any other value is refused as malformed. |  | verified |
 
 ## clan c2s guild\_boss\_control (`guild-boss-control`)
 
 The START button of the clan boss window: \`controltype\` \`START\` opens the room as \`guild-boss\` \`action\` \`open\` does (the leader alone; guessed: what the official server does beside it is not known); any other control is refused. The answer is the \`guild-boss\` push of the room's state (ro-social clan/boss.rs).
 - Source: client Blueprint bytecode of Dungeon\_C, the emit with the key \`controltype\` and the literal \`START\` (docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U11) (status `guessed`)
 
-No payload keys.
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| control\_type | controltype | string | required | The button of the window: \`START\` (the literal of the client's emit) opens the room as \`guild-boss\` \`action\` \`open\` does. Any other value is refused as malformed. |  | verified |
 
 ## clan c2s item\_failed\_pool (`item-failed-pool`)
 
@@ -864,23 +1103,36 @@ A character asks to join a clan, answers an application, or accepts an invitatio
 The king, the election and the titles of the king: \`action\` and \`self\` choose the page, the answer is \`king-message\` (ro-social clan/king.rs). A candidate's \`note\` comes with \`join\` and \`applicant\_note\` and is kept (K258 (1)). The treasury, the tax, the notices and the bonus events are refused.
 - Source: client Blueprint bytecode of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code) (status `guessed`)
 
-No payload keys.
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | The page or the deed: \`current\`, \`next\`, \`applicant\`, \`kingdoms\`, \`titles\`, \`logs\`, \`buffs\`, \`options\`, \`applicant\_note\`, \`join\`, \`vote\` or \`manage\`; another is refused. |  | guessed |
+| marker | self | json | optional | The window part that sends it (\`activite\`, \`voting\`, \`allvoting\`, \`titles\` and the rest); the answer repeats it when it is one of the client's, else an empty text. Read as JSON: only a known text is repeated. |  | guessed |
+| member\_id | member\_id | string\_or\_number | optional | \`join\` and \`vote\`: the character named as candidate or voted for; text of digits. |  | guessed |
+| note | note | string | optional | \`join\`: the leader's note for the candidate; \`applicant\_note\`: the candidate's or the king's own note. Absent or null = empty; at most 1,020 bytes. |  | guessed |
+| operation | do | string | optional | \`manage\`: \`add\_title\` or \`remove\_title\`; \`buff\_active\`, \`send\_gold\`, \`notice\` and \`tax\` are refused. |  | guessed |
+| id | id | string\_or\_number | optional | \`manage\`: the title (\`EExternalTitleTag\`); text of digits. |  | guessed |
+| nick | nick | string | optional | \`manage\` with \`add\_title\`: the name of the character that gets the title; at most 64 bytes. |  | guessed |
 
 ## clan c2s lucky (`lucky`)
 
 The lucky draw window: \`action\` asks for the list, one draw's details, its participants and the own tickets, or buys tickets (\`join\`); the answer is \`lucky-message\` (ro-social clan/lucky.rs, Phase 7 Task 30a).
 - Source: client Blueprint bytecode of the lucky draw widgets (docs/phase-7/re-daily.md) (status `guessed`)
 
-No payload keys.
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`list\`, \`detail\`, \`participants\`, \`winners\`, \`joined\` or \`join\`; another is refused. |  | guessed |
+| status | status | string | optional | \`list\`: \`active\`, the running draws (no other value is served). |  | guessed |
+| id | id | string\_or\_number | optional | \`detail\`, \`participants\`, \`winners\` and \`join\`: the running draw (the \`id\` of a draw); text of at most 19 digits, above 0. |  | guessed |
+| items | items | json | optional | \`join\`: the items the client lists for the price; never read, the price is the server's own (R-PROTO-7). |  | guessed |
 
 ## clan c2s nation\_change (`nation-change`)
 
-The client asks for the price of a change of the faction.
-- Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes (status `verified`)
+The Clan Faction Change window (ClanNation / Nation\_ChangingWD): the whole clan moves to the other nation, paid with the clan's donated Rise Cash. \`{action: "price"}\` is answered with the cost and the clan's Rise Cash (nation\_change\_price). Any other action (\`confirm\` by the research's guess) asks the leader's change (K391 (2)): every member account with all of its characters goes through the character nation change, offline members included, without the scroll, all or nothing in one transaction. It is refused with a named reason when a character of a member account wears anything (cosmetics and gathering tools included), is in another clan, or has an accepted quest (the last guessed), and while the clan has an ally or a castle war runs (guessed). The member accounts cannot log in for 10 minutes (official) and the online members are disconnected. While the clan's Clan Premium runs, one change is free (PN 17.0.0, observed); later ones are paid. The skills unlocked in the old race have to be unlocked again; those of the other race unlocked earlier stay (official forum guide).
+- Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; the flow and its requirements: the official forum, read in docs/phase-9/re-k384-2-clan-nation-name-change.md (K384.2, on phase-4-item). Built by guess, K384 (5). (status `guessed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| action | action | string | required | \`price\`. |  | verified |
+| action | action | string | required | \`price\`: the window asks what the change costs (the client's literal). Any other value asks for the change (the research guesses \`confirm\`). |  | guessed |
 
 ## clan c2s party\_seek (`party-seek`)
 
@@ -917,7 +1169,11 @@ The character leaves its clan (an empty object), or the leader removes a member.
 The spin board window: \`action\` asks for the wheels, the balance and the history, or spins one wheel (\`play\`); the answer is \`spin-message\` (ro-social clan/spin, Phase 7 Task 28).
 - Source: client Blueprint bytecode of the Spin widget (docs/phase-7/re-events.md, docs/phase-7/re-daily.md) (status `guessed`)
 
-No payload keys.
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`games\`, \`balance\`, \`play\` or \`history\`; another is refused. |  | guessed |
+| id | id | string\_or\_number | optional | \`play\`: the wheel (1 to 5 in the window); text of digits. |  | guessed |
+| game\_id | game\_id | string\_or\_number | optional | \`history\`: the wheel; text of digits. |  | guessed |
 
 ## clan c2s store (`store`)
 
@@ -1050,7 +1306,7 @@ The client authenticates its pazar (auction) socket. The server sends no reply.
 | --- | --- | --- | --- | --- | --- | --- |
 | character\_id | character\_id | string\_or\_number | required | Id of the character that owns the socket. |  | observed |
 | session\_key | session\_key | string | required, secret | Session key of the login session of the client. |  | guessed |
-| hash | hash | json | required, secret |  | an MD5 the client makes of a fixed text, the character id and the session key (client bytecode); the session key itself decides, so it adds nothing | observed |
+| hash | hash | string | required, secret | The registration's check: the MD5 (32 hex digits) of the client salt, the character id as a decimal number and the session key, joined without a separator in that order. The server computes it again and binds nothing when it differs (R-PROTO-7, P9-592); the salt is a constant every client holds, so it proves a well-formed claim, not a secret. |  | verified |
 
 ## chat\_auction c2s pazar\_message (`pazarMessage`)
 
@@ -1096,57 +1352,55 @@ The client sets whether whispers to its character are blocked. The server sends 
 
 ## subevent s2c lucky\_draw\_clean\_reply (`Client\_LuckyDrawResult`)
 
-Reply to the clean event: the session was removed.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:106-108 (status `guessed`)
+Reply to the clean event, sent as its refusal: no draw session of the socket was removed.
+- Source: client binary string (event name); Node luckydraw-socket-server.js:106-108 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| cleaned | cleaned | bool | required | Whether the session was removed. |  | guessed |
+| cleaned | cleaned | bool | required | Whether the session was removed: always false, the request is refused. |  | guessed |
 
 ## subevent s2c lucky\_draw\_close\_reply (`Client\_LuckyDrawRollingResult`)
 
-Reply to the close event: the session ended.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:99-102 (status `guessed`)
+Reply to the close event, sent as its refusal: no draw session of the socket ended.
+- Source: client binary string (event name); Node luckydraw-socket-server.js:99-102 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| ended | ended | bool | required | Whether the draw session ended. |  | guessed |
+| ended | ended | bool | required | Whether the draw session ended: always false, the request is refused. |  | guessed |
 
 ## subevent s2c lucky\_draw\_open\_reply (`Client\_LuckyDrawInterplayResult`)
 
-Reply to the open event: success and a session id, then every key of the request, which wins over them.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:94-98 (the request is spread last) (status `guessed`)
+Reply to the open event, sent as its refusal: no draw session was opened. The request is not echoed (P9-499).
+- Source: client binary string (event name); Node luckydraw-socket-server.js:94-98 (the request is spread last) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
-- Copies the content of `lucky_draw_open` into the reply.
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| success | success | bool | required | Whether the draw was opened. |  | guessed |
-| session\_id | sessionId | string | required | Id of the draw session the server created. |  | guessed |
+| success | success | bool | required | Whether the draw was opened: always false, the request is refused. |  | guessed |
+| session\_id | sessionId | string | required | Id of the draw session the server created: empty, as none is created. |  | guessed |
 
 ## subevent s2c lucky\_draw\_session\_reply (`Client\_LuckyDrawResult`)
 
-Reply to the session event: success and the rewards (none in the stub), then every key of the request, which wins over them.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:103-105 (the request is spread last) (status `guessed`)
+Reply to the session event, sent as its refusal: no result and no reward. The request is not echoed (P9-499).
+- Source: client binary string (event name); Node luckydraw-socket-server.js:103-105 (the request is spread last) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
-- Copies the content of `lucky_draw_session` into the reply.
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| success | success | bool | required | Whether the session result is valid. |  | guessed |
-| rewards | rewards | json\_list | required | The rewards of the draw. |  | guessed |
+| success | success | bool | required | Whether the session result is valid: always false, the request is refused. |  | guessed |
+| rewards | rewards | json\_list | required | The rewards of the draw: always empty, the request is refused. |  | guessed |
 
 ## subevent s2c sub\_event\_auth\_result (`Client\_SubEventAuthResult`)
 
-Sent on connect and as the answer to the auth event: whether the client is accepted.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) (status `guessed`)
+The answer to the auth event: whether the session key names a live session that selected a character. Nothing is sent on connect (P9-499).
+- Source: client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| success | success | bool | required | Whether the authentication succeeded. |  | guessed |
+| success | success | bool | required | Whether the authentication succeeded: true for a live session, false for every other key. |  | guessed |
 
 ## subevent s2c sub\_event\_list (`Client\_SubEventList`)
 
-Sent on connect and as the answer to the auth event: the running sub events. The stub has none.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) (status `guessed`)
+Sent after a successful auth event only: the running sub events. The server runs none (no window of the client needs the list, RE 7-24).
+- Source: client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1155,37 +1409,37 @@ Sent on connect and as the answer to the auth event: the running sub events. The
 ## subevent c2s lucky\_draw\_clean\_session (`Server\_LuckyDrawCleanSession`)
 
 The client discards its lucky draw session; the payload is not read.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:106-108 (status `guessed`)
+- Source: client binary string (event name); Node luckydraw-socket-server.js:106-108 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
 No payload keys.
 
 ## subevent c2s lucky\_draw\_close (`Server\_LuckyDrawClose`)
 
 The client closes the lucky draw; the payload is not read.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:99-102 (status `guessed`)
+- Source: client binary string (event name); Node luckydraw-socket-server.js:99-102 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
 No payload keys.
 
 ## subevent c2s lucky\_draw\_open (`Server\_LuckyDrawOpen`)
 
-The client opens a lucky draw. The content is kept because the reply copies it.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:94-98 (status `guessed`)
+The client opens a lucky draw. Its keys are not known, so it is kept as any object and never read; nothing of it goes back to the client (P9-499).
+- Source: client binary string (event name); Node luckydraw-socket-server.js:94-98 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
 - Payload kept as a JSON object.
 No payload keys.
 
 ## subevent c2s lucky\_draw\_session (`Server\_LuckyDrawSession`)
 
-The client asks for the result of its lucky draw session. The content is kept because the reply copies it.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:103-105 (status `guessed`)
+The client asks for the result of its lucky draw session. Its keys are not known, so it is kept as any object and never read; nothing of it goes back to the client (P9-499).
+- Source: client binary string (event name); Node luckydraw-socket-server.js:103-105 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
 - Payload kept as a JSON object.
 No payload keys.
 
 ## subevent c2s sub\_event\_auth (`Server\_SubEventAuth`)
 
-The client authenticates the subevent socket with its session key; the server binds the socket to that session.
-- Source: client binary string (event name); Node luckydraw-socket-server.js:86-93 (payload and binding) (status `guessed`)
+The client authenticates the subevent socket with its session key; the server looks the session up and binds the socket to its character (P9-499).
+- Source: client binary string (event name); Node luckydraw-socket-server.js:86-93 (payload and binding) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7)). (status `guessed`)
 
 - Binds the socket to the session of `session_key`.
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |

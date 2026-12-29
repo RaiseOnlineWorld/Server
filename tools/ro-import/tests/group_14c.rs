@@ -31,9 +31,10 @@ use sqlx::AssertSqlSafe;
 use tempfile::TempDir;
 
 /// The imported tables of the group, their row count in the snapshot (table documents, section
-/// "Rows") and the key of the sample row (table documents, section 6).
+/// "Rows") and the key of the sample row (table documents, section 6). Build 2026-12-23 (P9-460): MAGIC
+/// 1,894 and MAGIC_TYPE18 226 rows, 3 more each than 12-04; the other dumps are unchanged.
 const IMPORTED: &[(&str, i64, i64)] = &[
-    ("magic", 1891, 29_923_582),
+    ("magic", 1894, 29_923_582),
     ("magic_type_1", 276, 30_147_261),
     ("magic_type_2", 86, 30_154_407),
     ("magic_type_3", 665, 29_950_995),
@@ -43,7 +44,7 @@ const IMPORTED: &[(&str, i64, i64)] = &[
     ("magic_type_7", 18, 30_029_282),
     ("magic_type_8", 33, 29_960_744),
     ("magic_type_9", 17, 30_075_636),
-    ("magic_type_18", 223, 29_951_237),
+    ("magic_type_18", 226, 29_951_237),
     ("magic_trigger", 24, 30_154_864),
 ];
 

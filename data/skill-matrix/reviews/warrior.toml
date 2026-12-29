@@ -704,3 +704,196 @@ evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's
 ids = [30158949, 30324613]
 date = "2026-12-25"
 evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #1 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30149362, 30153298, 30310898, 30322706]
+finding = "text-against-data"
+what = "text promises + 20 damage; AddDamage of these copies is 0 (build 2026-12-23); the flat AddDamage is now added, so the engine follows the row's 0"
+where = "crates/ro-game/src/magic/type1.rs:96; test the_additional_damage_is_flat"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #3 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30149366, 30153302, 30310902, 30322710]
+finding = "text-against-data"
+what = "text 80%, row Hit 70 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:232"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #4 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30149697, 30323681]
+finding = "text-against-data"
+what = "text 10 s, MAGIC_TYPE7 shDuration 9 s (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/magic/type7.rs:82"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #9 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30149746, 30323602]
+finding = "text-against-data"
+what = "text 15 s, MAGIC_TYPE7 shDuration 12 s (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/magic/type7.rs:82"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #13 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30149782, 30323254]
+finding = "text-against-data"
+what = "text 225%, row Hit 175 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:232"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #16 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30149825, 30323297]
+finding = "text-against-data"
+what = "text 100%, row Hit 70 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:232"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #18 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30149866, 30323210]
+finding = "text-against-data"
+what = "text 200%, row Hit 140 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:232"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #19 (wrong, 2026-12-22)
+[[check]]
+ids = [30149871, 30323215]
+finding = "text-against-data"
+what = "the slow now lands with the skill's SuccessRate 5 as its chance and slows a monster's step too, as the text's chance says; text 150%, row Hit 105 stays (the engine follows the row)"
+where = "crates/ro-game/src/magic/riders.rs:136; crates/ro-game/src/magic/debuff.rs:51; crates/ro-game/src/ai/chase.rs:77; crates/ro-game/src/combat/skill_damage.rs:232; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #21 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30149886, 30323230]
+finding = "text-against-data"
+what = "text \"without failure\", but the row's Type 0 is the relative hit roll, which can miss (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:238"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #22 (wrong, 2026-12-22)
+[[check]]
+ids = [30150341, 30323813]
+finding = "correct"
+what = "a cast needs an active skill; category 9 gets no points, so whipping stays closed, as in the client"
+where = "crates/ro-game/src/magic/active.rs:66; test a_tree_skill_needs_its_class_nation_and_points"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #27 (wrong, 2026-12-22)
+[[check]]
+ids = [30158949, 30324613]
+finding = "correct"
+what = "the caster gives up 80 % of its maximum HP and the selected party member is healed by half of it; the caster itself is no target"
+where = "crates/ro-game/src/magic/party.rs:99; crates/ro-game/src/magic/type3.rs:312; test blood_sacrifice_heals_the_member_with_half_of_what_the_caster_gives; test blood_sacrifice_at_the_caster_itself_is_refused"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #31 (wrong, 2026-12-22)
+[[check]]
+ids = [30158992, 30324272]
+finding = "text-against-data"
+what = "the bleeding (element 4) is now the row's plain 1000 over 20 s, as the text says; text 250%, row Hit 200 stays (the engine follows the row)"
+where = "crates/ro-game/src/magic/type3.rs:380; crates/ro-game/src/combat/skill_damage.rs:232; test a_damage_over_time_steps_first_after_half_a_second"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #33 (wrong, 2026-12-22)
+[[check]]
+ids = [30158995, 30324275]
+finding = "text-against-data"
+what = "the slow lands with SuccessRate 15 as its chance and slows monsters too; the thrown spear reaches Range 30 + 10 m (the +10 guessed); text 200%, row 400 = 280% stays (in the master rows text = 0.7 x column; the engine follows the row)"
+where = "crates/ro-game/src/magic/riders.rs:136; crates/ro-game/src/magic/reach.rs:117; crates/ro-game/src/combat/skill_damage.rs:196; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says; test a_thrown_weapon_reaches_its_range_and_ten_metres"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #34 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30158997, 30324277]
+finding = "text-against-data"
+what = "text 350%, row Hit 300 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:232"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #36 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30159006, 30324286]
+finding = "text-against-data"
+what = "text 300%, row Hit 250 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:232"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #37 (wrong, 2026-12-22)
+[[check]]
+ids = [30159047, 30324327]
+finding = "correct"
+what = "150 % (row Hit 150, as the text); the slow lands with SuccessRate 5 as its chance and slows a monster's step too"
+where = "crates/ro-game/src/magic/riders.rs:136; crates/ro-game/src/magic/debuff.rs:51; crates/ro-game/src/ai/chase.rs:77; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #39 (wrong, 2026-12-22)
+[[check]]
+ids = [30159079, 30324231]
+finding = "text-against-data"
+what = "the flat AddDamage 150 is now dealt and the bleeding is the row's plain 500 over 20 s, as the text says; text 200%, row Hit 150 + 150 flat stays (the engine follows the row)"
+where = "crates/ro-game/src/magic/type1.rs:96; crates/ro-game/src/magic/type3.rs:380; test the_additional_damage_is_flat; test a_damage_over_time_steps_first_after_half_a_second"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #53 (wrong, 2026-12-22)
+[[check]]
+ids = [30159341, 30324493]
+finding = "text-against-data"
+what = "the flat AddDamage 150 is now dealt; the pin (speed 1 %, 7 s) lands with SuccessRate 10 as its chance and spares monsters, as the text says; text 300%, row Hit 200 + 150 flat stays (the engine follows the row)"
+where = "crates/ro-game/src/magic/type1.rs:96; crates/ro-game/src/magic/debuff.rs:113; test the_additional_damage_is_flat; test blind_pin_and_teleport_block_spare_monsters; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #56 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30322704]
+finding = "text-against-data"
+what = "text +100 defence, row AC 50 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/buff/kinds.rs:250"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

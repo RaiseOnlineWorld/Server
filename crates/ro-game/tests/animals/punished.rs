@@ -26,6 +26,8 @@ fn punish(t: &mut Types, version: u64, is_punished: bool) {
     let character = t.player(t.p).character;
     let rows: Vec<PunishmentRow> = is_punished
         .then_some(PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
             id: 1,
             owner: PunishmentOwner::Character(character),
             kind: i16::from(u8::from(Kind::AttackAndSkillPunishment)),

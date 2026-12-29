@@ -242,6 +242,45 @@ fn every_module_name_is_read_back() {
     assert_eq!(EventModuleKind::parse("Team_War"), None);
 }
 
+/// Titan's Arena (K394 and the official rules) reads its clans, seats, losses, hours out, crystal, death rights, boss,
+/// the two shares of the boss's health, the time a dead player stays and its bases (level export v11).
+#[test]
+fn a_five_clan_event_reads_its_settings() {
+    use ro_content::event::config::FiveClanConfig;
+    use std::num::NonZeroU16;
+
+    let c = build(configured(
+        "five_clan",
+        r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "bases": [{"arena": "FiveClansTownArena_C_1", "town": "PlayerTown_C_1", "center_cm": [65501, 40530, -19850], "half_extent_cm": [8706, 5788, 21416], "yaw_deg": -20}]}"#,
+    ))
+    .unwrap();
+    let event = c.events.definition(EVENT).unwrap();
+    assert_eq!(event.module, EventModuleKind::FiveClan);
+    assert_eq!(
+        event.config,
+        EventConfig::FiveClan(FiveClanConfig {
+            maximum_clans: NonZeroU8::new(5).unwrap(),
+            clan_seats: NonZeroU16::new(5).unwrap(),
+            crystal_losses: NonZeroU8::new(3).unwrap(),
+            out_hours: NonZeroU16::new(5).unwrap(),
+            crystal_npc_id: 4312,
+            death_rights: NonZeroU8::new(5).unwrap(),
+            boss_npc_id: 21005,
+            closed_below_percent: 50,
+            last_clan_below_percent: 20,
+            dead_out_seconds: NonZeroU16::new(120).unwrap(),
+            bases: vec![ro_content::event::config::FiveClanBase {
+                arena: "FiveClansTownArena_C_1".to_owned(),
+                town: "PlayerTown_C_1".to_owned(),
+                center_cm: [65_501, 40_530, -19_850],
+                half_extent_cm: [8_706, 5_788, 21_416],
+                yaw_deg: -20,
+            }],
+        })
+    );
+    assert_eq!(event.config.completion_reward_count(), None);
+}
+
 /// The monsters only a basic attack hurts; without the key there are none.
 #[test]
 fn a_seasonal_event_names_the_monsters_skills_do_not_hurt() {
@@ -344,6 +383,32 @@ fn bad_config_refuses_boot() {
             "castle_war",
             r#"{"hold_minutes": 30, "maximum_clans": 15, "clan_seats": 30, "maximum_players": 500,
                 "tax_share_percent": 101}"#,
+        ),
+        // Titan's Arena: every key is required, the shares are percent and the last stage lies below the first.
+        (
+            "five_clan",
+            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312}"#,
+        ),
+        (
+            "five_clan",
+            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 0, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120}"#,
+        ),
+        (
+            "five_clan",
+            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 101, "last_clan_below_percent": 20, "dead_out_seconds": 120}"#,
+        ),
+        (
+            "five_clan",
+            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 20, "last_clan_below_percent": 50, "dead_out_seconds": 120}"#,
+        ),
+        // More bases than clans, and a base box without size.
+        (
+            "five_clan",
+            r#"{"maximum_clans": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "bases": [{"arena": "A_1", "town": "T_1", "center_cm": [0, 0, 0], "half_extent_cm": [1, 1, 1], "yaw_deg": 0}, {"arena": "A_2", "town": "T_2", "center_cm": [0, 0, 0], "half_extent_cm": [1, 1, 1], "yaw_deg": 0}]}"#,
+        ),
+        (
+            "five_clan",
+            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "bases": [{"arena": "A_1", "town": "T_1", "center_cm": [0, 0, 0], "half_extent_cm": [1, 0, 1], "yaw_deg": 0}]}"#,
         ),
     ];
     for (module, configuration) in cases {
@@ -448,6 +513,39 @@ fn settings_are_read_by_module() {
     }
 }
 
+/// K399 (1): the castle war names its level, an event level of its zone (not the zone's default one); a level of another
+/// zone is refused, and without one it is the zone's default level.
+#[test]
+fn a_castle_war_names_an_event_level_of_its_zone() {
+    let rows = |zone: ZoneId, level: Option<&str>| {
+        let named = level.map_or_else(String::new, |level| format!(r#", "level_path": "{level}""#));
+        let mut rows = configured(
+            "castle_war",
+            &format!(
+                r#"{{"hold_minutes": 30, "maximum_clans": 15, "clan_seats": 30, "maximum_players": 500,
+                    "tax_share_percent": 3{named}}}"#
+            ),
+        );
+        rows.definitions[0].zone = Some(zone);
+        rows
+    };
+    let c = build(rows(ARENA, Some(ARENA_LEVEL))).unwrap();
+    assert_eq!(
+        c.events.definition(EVENT).unwrap().level_path.as_deref(),
+        Some(ARENA_LEVEL)
+    );
+    assert_eq!(
+        refusal(rows(CAVE, Some(ARENA_LEVEL))).2,
+        EventProblem::UnknownLevel(ARENA_LEVEL.to_owned())
+    );
+    let c = build(rows(CAVE, None)).unwrap();
+    assert_eq!(
+        c.events.definition(EVENT).unwrap().level_path.as_deref(),
+        Some("/Game/Maps/KalebDungeon/L_KalebDungeon"),
+        "the zone's default level"
+    );
+}
+
 #[test]
 fn a_deathmatch_names_a_level_of_its_zone_and_its_own_schedules() {
     let rows = |zone: ZoneId, level: &str, number: i16| {
@@ -475,6 +573,43 @@ fn a_deathmatch_names_a_level_of_its_zone_and_its_own_schedules() {
         refusal(rows(ARENA, ARENA_LEVEL, 2)).2,
         EventProblem::UnknownSchedule(2)
     );
+}
+
+/// The 17:00 round of Deathmatch has characters of level 65 (PN 9.3.1, PN 15.0.0): a round of a schedule named in
+/// `schedule_levels` has its level, every other round and a start without a schedule the room's own; the Snowball
+/// War is read as such, and a death match is none.
+#[test]
+fn a_round_of_a_named_schedule_has_its_own_character_level() {
+    let mut rows = configured(
+        "deathmatch",
+        &format!(
+            r#"{{"level_path": "{ARENA_LEVEL}", "character_level": 85,
+                "schedule_levels": [{{"schedule_number": 2, "character_level": 65}}]}}"#
+        ),
+    );
+    rows.definitions[0].zone = Some(ARENA);
+    rows.schedules = vec![schedule(EVENT, 1, "daily"), schedule(EVENT, 2, "daily")];
+    let c = build(rows).unwrap();
+    let EventConfig::Deathmatch(config) = &c.events.definition(EVENT).unwrap().config else {
+        panic!("a death match");
+    };
+    let level = |schedule| config.character_level_of(schedule).map(NonZeroU8::get);
+    assert_eq!(level(Some(2)), Some(65));
+    assert_eq!(level(Some(1)), Some(85));
+    assert_eq!(level(None), Some(85));
+    assert!(!config.snow_war);
+
+    let mut rows = configured(
+        "deathmatch",
+        &format!(r#"{{"level_path": "{ARENA_LEVEL}", "snow_war": true}}"#),
+    );
+    rows.definitions[0].zone = Some(ARENA);
+    let c = build(rows).unwrap();
+    let EventConfig::Deathmatch(config) = &c.events.definition(EVENT).unwrap().config else {
+        panic!("a death match");
+    };
+    assert!(config.snow_war);
+    assert_eq!(config.character_level_of(Some(1)), None);
 }
 
 #[test]
@@ -1087,6 +1222,7 @@ fn a_dungeon_slot_spawns_the_entry_of_its_difficulty() {
         },
         radius_cm: 0.0,
         is_final_boss: false,
+        is_held: false,
         source: None,
         difficulty,
         npc: NpcId(npc),
@@ -1117,4 +1253,29 @@ fn a_dungeon_slot_spawns_the_entry_of_its_difficulty() {
             .collect();
         assert_eq!(found, expected, "{level} {difficulty}");
     }
+}
+
+/// K390 (3): the fixed skill bar of an event level (`content.event_default_skill`) is read in slot order and found
+/// by the level's short name or its package path.
+#[test]
+fn an_event_level_has_its_skill_bar_in_slot_order() {
+    use ro_content::MagicId;
+    use ro_content::event::EventSkillRow;
+    let row = |position, magic| EventSkillRow {
+        level_name: "L_MountRace".to_owned(),
+        position,
+        magic: MagicId(magic),
+    };
+    let c = build(EventRows {
+        default_skills: vec![row(1, 29_960_750), row(0, 29_960_744)],
+        ..war()
+    })
+    .unwrap();
+    let bar = [MagicId(29_960_744), MagicId(29_960_750)];
+    assert_eq!(c.events.default_skills("L_MountRace"), bar);
+    assert_eq!(
+        c.events.default_skills("/Game/Maps/MountRace/L_MountRace"),
+        bar
+    );
+    assert!(c.events.default_skills("L_Dorion").is_empty());
 }

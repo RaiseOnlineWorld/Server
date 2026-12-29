@@ -31,6 +31,8 @@ None.
 | `line_number` | — | smallint | number of the line within the prize, from 1 | — | — | no | guessed | server: new |
 | `item_id` | `ITEM_ID` | integer | item; 900000000 (Coin) = gold | — | — | no | observed | clan socket record |
 | `item_count` | `COUNT` | integer | pieces, or the gold | — | — | no | observed | clan socket record |
+| `row_status` | — | text | status of the row's values: `verified`, `observed` or `guessed`; observed for the 70 recorded 21:00 prizes, guessed for the other hours (10 and 30 prizes) | — | — | no | verified | P9-490, content/0564 |
+| `row_basis` | — | text | source of the row's values, and which of them are guessed | — | — | no | verified | P9-490, content/0564 |
 
 ### 2a. Guessed columns
 
@@ -53,6 +55,7 @@ none
 | Check | `lucky_draw_reward_group_number_check` | `group_number > 0` | |
 | Check | `lucky_draw_reward_line_number_check` | `line_number > 0` | |
 | Check | `lucky_draw_reward_item_count_check` | `item_count > 0` | |
+| Check | `lucky_draw_reward_row_status_check` | `row_status` verified, observed or guessed, and `row_basis` not empty | no value without a source (R-PROTO-10, P9-490) |
 | Checked reference | none (no database key) | `item_id` -> `content.item(item_id)`: checked by the loader (ruling P70) | |
 
 ## 4. Decisions

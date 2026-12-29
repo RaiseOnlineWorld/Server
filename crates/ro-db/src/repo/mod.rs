@@ -17,6 +17,7 @@ mod character;
 pub mod character_export;
 mod chat_report;
 pub mod clan;
+mod collection_race;
 pub mod content_edit;
 mod delete;
 pub mod dungeon_entry;
@@ -48,6 +49,7 @@ pub mod points;
 mod premium;
 mod profession;
 mod quest;
+pub mod quest_log;
 mod quest_reset;
 mod quest_txn;
 mod ranking;
@@ -67,8 +69,9 @@ pub use account::{
     AccountAuthority, AccountRepo, AccountRow, CreateAccountError, PgAccountRepo, valid_login_name,
 };
 pub use account_event::{
-    AccountEventKind, AccountEventRow, AccountEventSource, AddressPrefix, KickRow, LOGIN_KEEP_DAYS,
-    NewAccountEvent, NewGmEvent, NewKick, NewPlayEvent, PgAccountEvents,
+    AccountEventKind, AccountEventRow, AccountEventSource, AddressPrefix, KickEntry, KickRow,
+    KickToClear, LOGIN_KEEP_DAYS, NewAccountEvent, NewGmEvent, NewKick, NewPlayEvent,
+    PgAccountEvents,
 };
 pub use account_hardware::{
     DOUBTFUL_ABOVE_ACCOUNTS, MACHINES_PER_ACCOUNT, PgAccountHardware, SeenMachine,
@@ -97,6 +100,10 @@ pub use character::{
 };
 pub use chat_report::{ChatReport, PgChatReports};
 pub use clan::{ClanRepo, PgClanRepo};
+pub use collection_race::{
+    COUNTER_PARTY_SIZES, CollectionRaceRepo, CounterRow, RaceCompletion, RaceCounter, RaceRunRow,
+    RacerRow, StoredRace,
+};
 pub use delete::PgCharacterDeletion;
 pub use dungeon_entry::{DungeonCharges, DungeonEntryRepo, DungeonPrices, UsedEntries};
 pub use economy_log::{
@@ -134,7 +141,7 @@ pub use identity::{
 };
 pub use item::{
     AwakeChange, GoldChange, ItemDecrement, ItemOpRecord, ItemRepo, ItemRepoError, ItemTxnRecord,
-    NewItemRow, PgItemRepo, Place, RewardWrite, ShopOrderDelivery, ShopOrderPurchase,
+    NewItemRow, PgItemRepo, Place, PricePoints, RewardWrite, ShopOrderDelivery, ShopOrderPurchase,
     ShopOrderWrite,
 };
 pub use king_election::{
@@ -160,9 +167,10 @@ pub use quest::{
     OpenQuestRow, OwedCleared, OwedMark, OwedPoints, QUEST_COUNTERS, QuestChange, QuestCount,
     QuestJobError, QuestJobRecord, QuestRow, QuestSave, SaveReport,
 };
+pub use quest_log::{PgQuestLog, QUEST_LOG_PURGE_BATCH, QuestLogRow};
 pub use quest_reset::{AccountQuestReset, DailyQuestReset, QuestResets};
 pub use quest_txn::{QUEST_REFUSED, QuestCompletion, QuestWrite, WheelSpin};
-pub use ranking::{RankingRepo, SeasonPlace, StoredScore, StoredSeason};
+pub use ranking::{RankingRepo, SeasonPlace, SeasonPrize, StoredScore, StoredSeason};
 pub use recoverable_item::{
     KeptItem, RECOVERY_NOT_CLAIMABLE, RecoverableItem, RecoverableItems, RecoverableSource,
     RecoveryWrite,

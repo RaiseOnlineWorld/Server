@@ -381,3 +381,52 @@ async fn malformed_revive_requests_are_refused() {
     );
     assert!(h.instance.player(h.viewer).unwrap().player.is_dead());
 }
+
+/// P9-482: in a room with two teams the town revive goes to the team's side, where the room placed the
+/// player, not to its nation's: teams mix nations outside the nation wars. The viewer is put into the team
+/// of the other side.
+#[tokio::test]
+async fn a_team_room_revive_lands_at_the_points_of_the_team() {
+    use std::num::NonZeroU8;
+
+    use ro_game::world::{HomePlace, RoomKey, RoomPlace, RoomSeat, TEAM_A, TEAM_B, side_of_team};
+    use ro_util::{EventId, ZoneId};
+
+    let (mut h, _) = dead_away(17).await;
+    let nation = h.instance.player(h.viewer).unwrap().player.nation;
+    let (team, side) = match nation {
+        Nation::Karus => (TEAM_B, Nation::Elmorad),
+        _ => (TEAM_A, Nation::Karus),
+    };
+    assert_ne!(side, nation, "the team's side is not the player's nation");
+    let team = NonZeroU8::new(team).unwrap();
+    assert_eq!(side_of_team(team), Some(side));
+    let zone = ZoneId(crate::common::DORION);
+    h.instance.player_mut(h.viewer).unwrap().room = Some(RoomSeat {
+        run: ro_db::EventRoomRunId(7),
+        key: RoomKey { zone, room: 1 },
+        event: EventId(-6),
+        room_type: None,
+        team: Some(team),
+        home: HomePlace {
+            zone,
+            channel: None,
+            place: RoomPlace {
+                position: Vec3::ZERO,
+                rotation_yaw: 0.0,
+            },
+        },
+    });
+    later(&mut h, Duration::from_millis(11_280));
+    pawn_rpcs(&mut h, &[regene()]);
+    let player = &h.instance.player(h.viewer).unwrap().player;
+    assert_eq!(player.unit.life, Life::Alive);
+    let (center, radius) = town_of(side);
+    let at = player.unit.position;
+    let rounding = 2.0 * center.abs().max_element() * f32::EPSILON;
+    assert!(
+        (at - center).truncate().length() <= radius + rounding,
+        "{at} is not at the point of the team's side"
+    );
+    assert_eq!(at.z, center.z);
+}

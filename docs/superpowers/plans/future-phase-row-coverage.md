@@ -233,6 +233,27 @@ The triages parked these rows in phase 8 because no captured flow sent them. The
 | 3 | 6 (moderation) | `MPC.Client_UpdatePunishment`, `PC.JailEscape`, `MPC.Client_TeleportBlockStatusRep` | K114 puts GM punishments in Phase 6 (G-P1-24). |
 | 1 | 5 (random quests) | `MPC.TestRandomizeQuestPool` | A test RPC of the random quest pool. |
 
+## Rerun of the phase 8 rows on the joined catalog (P9-520, 2026-12-28)
+
+Phase 8 Task 1 asks for this scan again after the merge of `phase-7/push` into `phase-8-ahead`, every new, gone or
+taken-back phase 8 row given an owner. Run on `phase-9-ahead` (532deca14), where Phases 7 and 8 are joined and closed (K378,
+K379) and K383 (P9-533) moved every row of Phases 6 to 8 that was not implemented and tested at their close to phase 9. A
+script read the 385 record ids of the phase 8 lists above (the NFT list included; the table above says 386, its combat line
+31 where its list holds 30) and the phase and `impl` of every row of `docs/protocol/implementation-matrix.md`.
+
+| What became of the scan's phase 8 rows | Rows | Owner |
+| --- | ---: | --- |
+| phase 8, implemented and tested | 313 | done (Phase 8 closed) |
+| taken back by an earlier phase, implemented (`MPC.TyLooatMagic`, `NPC_C.AIFlyAtack`, `SSC.Client_ExchangeItemRunResult` to 4; `MPC.AddInfoLogWindow` to 5; `MPC.Client_TeleportBlockStatusRep`, `MPC.Client_UpdatePunishment`, `SSC.Client_CommandPm` to 6) | 7 | done |
+| moved to phase 9 (K363, K383) and implemented since | 13 | done |
+| moved to phase 9, still `none` (50) or `stub` (2: `nmt:Failure`, `nmt:SecurityViolation`) | 52 | Phase 9: each row's catalog note names its move; the phase 9 totals of the matrix count them |
+| gone from the catalog | 0 | – |
+| **All** | **385** | |
+
+Phase 8 rows the scan did not have (tagged 8 since, by triage or a take-over): **59, all implemented and tested**. Phase 8 now
+holds 372 rows, every one implemented and tested; no phase 8 row is left without an owner. Phase 9 holds 177 rows: 83
+`none`, 4 `stub`, 90 implemented.
+
 ## Keeping this list current
 
 This list is a snapshot. When the catalog changes (a take-back, a K206 re-tag, a new record), rerun the scan before a phase plan is written. Read `phase` from every message record of `catalog/` (for example with Python `tomllib`), check the per-phase totals against `docs/protocol/implementation-matrix.md`, and give each new row a system in the tables above.

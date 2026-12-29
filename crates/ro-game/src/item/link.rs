@@ -12,7 +12,8 @@
 //! nothing.
 //!
 //! **The limits** are the official body's (`Server_UserItemShowWithRegion_Implementation` 0x1456D6580):
-//! a line of at most 100 characters, nothing from a muted player, and one item in 20 seconds; an
+//! a line of at most 100 characters, nothing from a muted player, and one item in 20 seconds (also the
+//! official patch notes 1.3.0, "Added 20 second cooldown for the item link system on chat"; P9-189); an
 //! earlier one is answered with the text and the seconds left. The body also asks the player's chat
 //! punishments, which come with the moderation (phase 6).
 

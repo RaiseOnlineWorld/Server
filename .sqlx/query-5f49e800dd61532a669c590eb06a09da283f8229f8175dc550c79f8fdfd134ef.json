@@ -1,0 +1,158 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT rank_reward_id, ranking_index, zone_id, nation, player_job, item_id, item_duration, item_count, rune_type, item_flag, item_expiration_time, drop_rate FROM content.rank_reward ORDER BY rank_reward_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "rank_reward_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "rank_reward_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ranking_index",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "ranking_index"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "player_job",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "player_job"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "item_duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "item_duration"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "rune_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "rune_type"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "item_flag",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "item_expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "item_expiration_time"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "drop_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rank_reward",
+            "name": "drop_rate"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5f49e800dd61532a669c590eb06a09da283f8229f8175dc550c79f8fdfd134ef"
+}

@@ -341,3 +341,33 @@ name = "TCP_FRAME_TYPE_PARTY_TARGET_SET"
 value = { str = "plain" }
 source = "copied from the layer of 2026-12-04, not checked in this build (Phase 6)"
 status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_EQUIP_DURATION"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 9, K383 G8)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_WEAPON_DURATIONS"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 9, K383 G8)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_CHARACTER_HELPER_SET_TARGET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 9, K383 G8)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_TIME_DAMAGE_ACTOR"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 9, K383 G7; never recorded)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_BASE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 9, K383 G7; never recorded)"
+status = "guessed"

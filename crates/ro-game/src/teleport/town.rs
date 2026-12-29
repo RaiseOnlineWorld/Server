@@ -4,8 +4,9 @@
 //! captures the official server answered it 25–67 ms later with the s2c 0x05 self transform,
 //! selector 3, at a spot within the RandomRadius of the nation's town point. That was 3 of 3:
 //! official session 2 Lunaskar (twice) and the 2026-12-04 Dorion capture. The UDP RPC
-//! `CharacterHelperComponent_C.TownForce` is no town return (sent once, at a death, without effect;
-//! G-P4-197); it is decoded and logged only.
+//! `CharacterHelperComponent_C.TownForce`, the assistant's forced return (sent once, at a death, without
+//! effect; G-P4-197), is served as this town return with every check below (K385 section F, controller ruling,
+//! `guessed`; `Instance::helper_town_force`).
 //!
 //! **Checks (compute), in this order:**
 //! 0. Dead (Phase 3 Task 26, G-Q-71). A dead player has no town return but its revive
@@ -69,6 +70,7 @@
 
 use crate::buff::BuffType;
 use crate::effect::Effect;
+use crate::event::castle_war::war::CastleWarView;
 use crate::instance::{Instance, InstancePlayer};
 use crate::nav::{NavValidator, onto_mesh};
 use crate::player::Player;
@@ -78,8 +80,9 @@ use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 use glam::Vec3;
 use ro_content::ground::PLAYER_HALF_HEIGHT_CM;
 use ro_content::placement::{choose_point, random_point_within};
-use ro_content::{Content, GroundGrids, MsKey, StartPoint};
+use ro_content::{Content, GroundGrids, MsKey, Nation, StartPoint};
 use ro_protocol::{TcpMessage, facts};
+use ro_util::{ClanId, ZoneId};
 use std::time::{Duration, Instant};
 
 use crate::movement::Placement;
@@ -304,7 +307,44 @@ pub(crate) fn combat_window(content: &Content) -> Duration {
 /// The town points of `player`'s nation and level in the instance's level that have ground under them
 /// ([`TownPoint::on_ground`]; empty without a zone or a point): below the castle town's `PlayerLevelCap` the
 /// nation's camp (K343, `ZoneTable::town_points_at`).
+///
+/// In the castle war's zone while the war runs, a player of the clan that holds the crystal comes back at the points
+/// inside the castle (`IsZoneOwnerArea`, RE G5E-Q2, K390 (3)); one of them is drawn at random like any town landing
+/// (`guessed`).
 pub(crate) fn points_of(instance: &Instance, player: &Player) -> Vec<TownPoint> {
+    if let Some(inside) = holder_points(instance, player) {
+        return inside;
+    }
+    points_of_side(instance, player, player.nation)
+}
+
+/// Whether a player of `clan` in zone `here` on the level `level_path` holds the castle of the war `view`: the war runs
+/// there ([`CastleWarView::runs_on`]) and its status names the clan as the holder (the attacker at the crystal, else the
+/// owner).
+fn holds_the_castle(
+    view: &CastleWarView,
+    (here, level_path): (ZoneId, &str),
+    clan: Option<ClanId>,
+) -> bool {
+    view.runs_on(here, level_path) && clan.is_some() && view.status.holder == clan
+}
+
+/// The landing disks inside the castle for `player`, when it holds the castle ([`holds_the_castle`]); `None` else,
+/// or when the level marks no such point.
+fn holder_points(instance: &Instance, player: &Player) -> Option<Vec<TownPoint>> {
+    let zone = instance.zone()?;
+    let view = zone.castle_war.as_ref()?;
+    let clan = player.clan.as_ref().map(|tag| tag.id);
+    if !holds_the_castle(view, (zone.zone, &zone.level_path), clan) {
+        return None;
+    }
+    let content = instance.content();
+    let inside = floor::landing_disks(content.zones.zone_owner_points(&zone.level_path), content);
+    (!inside.is_empty()).then_some(inside)
+}
+
+/// [`points_of`] at the points of `side` instead of the player's nation: a team room's revive (P9-482).
+pub(crate) fn points_of_side(instance: &Instance, player: &Player, side: Nation) -> Vec<TownPoint> {
     instance
         .zone()
         .map(|zone| {
@@ -312,7 +352,7 @@ pub(crate) fn points_of(instance: &Instance, player: &Player) -> Vec<TownPoint> 
             floor::landing_disks(
                 content
                     .zones
-                    .town_points_at(&zone.level_path, player.nation, player.level),
+                    .town_points_at(&zone.level_path, side, player.level),
                 content,
             )
         })
@@ -432,6 +472,49 @@ mod tests {
         center: Vec3::new(-103_610.45, -2891.3936, -56.871857),
         radius_cm: 1880.2515,
     };
+
+    // K390 (3), RE G5E-Q2: only the holder of a running war on its own level comes back inside the castle; K399 (1):
+    // the war's zone is 5000, whose Narungard channels are not the castle.
+    #[test]
+    fn only_the_holder_of_a_running_war_comes_back_inside_the_castle() {
+        use crate::event::castle_war::war::WarStatus;
+        use ro_protocol::enums::ECastleDefenseWarStatement;
+
+        const CASTLE: &str = "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar";
+        let war = (ZoneId(5000), CASTLE);
+        let view = |statement, holder: Option<i32>| CastleWarView {
+            status: WarStatus {
+                statement,
+                next_change: None,
+                holder: holder.map(ClanId),
+            },
+            owner_clan_name: String::new(),
+            zone: Some(war.0),
+            level_path: Some(CASTLE.to_owned()),
+        };
+        let running = view(ECastleDefenseWarStatement::Running, Some(7));
+        assert!(holds_the_castle(&running, war, Some(ClanId(7))));
+        assert!(
+            !holds_the_castle(&running, war, Some(ClanId(8))),
+            "another clan"
+        );
+        assert!(!holds_the_castle(&running, war, None), "no clan");
+        assert!(
+            !holds_the_castle(
+                &running,
+                (ZoneId(5000), "/Game/Maps/Narungard/L_Narungard"),
+                Some(ClanId(7))
+            ),
+            "Narungard's channels"
+        );
+        let over = view(ECastleDefenseWarStatement::Finished, Some(7));
+        assert!(
+            !holds_the_castle(&over, war, Some(ClanId(7))),
+            "the war is over"
+        );
+        let free = view(ECastleDefenseWarStatement::Running, None);
+        assert!(!holds_the_castle(&free, war, None), "nobody holds it");
+    }
 
     /// Review Minor 5: the landing is the teleport to a drawn spot, and no point means no landing.
     #[test]

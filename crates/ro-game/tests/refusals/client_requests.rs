@@ -34,14 +34,21 @@ async fn is_dropped<R: ro_protocol::rep::Rpc>(rpc: &R) -> bool {
 }
 
 /// A line that does not come over the chat service would go around the mute, the length and the rate
-/// limits. The lines on TCP 0x27 end at the connection already (`endpoint/refusals.rs`).
+/// limits. The lines on TCP 0x27 end at the connection already (`endpoint/refusals.rs`). A whisper on the
+/// zone connection is refused too (K384 (1)): its answer `Client_ReceivePMMessage` is never sent.
 // covers: rpc:SocialSystemComponent_C.Server_CreateEmoteMessage
+// covers: rpc:SocialSystemComponent_C.Server_CreatePrivateMessage
 #[tokio::test]
 async fn a_chat_line_over_the_zone_connection_reaches_nobody() {
     let line = social::ServerCreateEmoteMessageParams {
         message: Some(FString::new("waves")),
     };
     assert!(is_dropped(&line).await);
+    let whisper = social::ServerCreatePrivateMessageParams {
+        to_player_id: Some(1),
+        message: Some(FString::new("hello")),
+    };
+    assert!(is_dropped(&whisper).await);
 }
 
 /// The client says by itself that a teleport is over, that its world is loaded or what it wants checked:
@@ -100,14 +107,13 @@ async fn a_special_box_call_gives_nothing() {
 }
 
 /// What a player could use against others or for itself: a console command, a maximum HP of its own
-/// choice, an animation for everybody, the way to town of a client that never existed.
+/// choice, an animation for everybody.
 // covers: rpc:MMOPlayerController_C.ServerExecRPC rpc:MMOPlayerController_C.ServerRMC
 // covers: rpc:SocialSystemComponent_C.TestOTPLambdaMethod
 // covers: rpc:ModularPlayerCharacter_C.Server_SetAreaMaxHPBonus
 // covers: rpc:ModularPlayerCharacter_C.serverRunMontage rpc:MMOPlayerController_C.ServerPlayerAnFx
 // covers: rpc:MMOPlayerController_C.ServerSendPing
 // covers: rpc:MMOPlayerController_C.ServerOpenSystemRemovePlayer
-// covers: rpc:CharacterHelperComponent_C.TownForce
 #[tokio::test]
 async fn a_leftover_request_changes_nothing() {
     let command = pc::ServerExecRpcParams {
@@ -135,6 +141,15 @@ async fn a_shop_reload_request_is_refused() {
     assert!(is_dropped(&reload).await);
 }
 
+/// Phase 9 (K383, group G11): the deal notice of the marketplace is the server's own half of a deal
+/// (the own orders, the line, the refresh, `docs/phase-6/re-market.md`); no shipped client sends it, so
+/// a client that does gets nothing of it and is counted (`low`).
+// covers: rpc:ModularPlayerCharacter_C.NotifyAuctionHouseUser
+#[tokio::test]
+async fn a_deal_notice_from_a_client_is_refused() {
+    assert!(is_dropped(&pawn::NotifyAuctionHouseUserParams {}).await);
+}
+
 /// Every ro_violations_total sample, whatever its kind.
 fn every_violation(metrics: &PrometheusHandle) -> f64 {
     metrics
@@ -149,8 +164,9 @@ fn every_violation(metrics: &PrometheusHandle) -> f64 {
 /// Phase 8 Task 15 (K363, P8-MGATE-2): every client sends `ServerSetSpectatorLocation` once at its login,
 /// while its controller has no pawn yet, and the official server answers nothing
 /// (`docs/phase-8/refusals.md`). It is an `expected` refusal: counted once per call, no violation of any
-/// kind, no answer, nothing changes, whatever its body is. Two logins: one with the body the client
-/// sends, one with a body that does not decode.
+/// kind, no answer, nothing changes, whatever its body is, and the log gets one `debug` line, no warning
+/// (K385 section F: the recordings hold it once per session at load). Two logins: one with the body the
+/// client sends, one with a body that does not decode.
 // covers: rpc:MMOPlayerController_C.ServerSetSpectatorLocation
 #[tokio::test]
 async fn the_spectator_location_of_every_login_is_expected_and_counted() {
@@ -187,8 +203,27 @@ async fn the_spectator_location_of_every_login_is_expected_and_counted() {
         let mark = h.client.delivered.len();
         let (channel, object) = target(&h, class);
         let bunch = h.client.object_calls(channel, &object, &[body]);
+        // K385 section F: every client sends it at load, so it makes no noise in the log either.
+        let log = crate::nft::Captured::default();
+        let guard = log.install();
         h.send(&[bunch]);
         h.update();
+        drop(guard);
+        let text = log.text();
+        assert!(
+            !text.lines().any(|line| {
+                (line.contains("WARN") || line.contains("ERROR"))
+                    && (line.contains("refused") || line.contains("Spectator"))
+            }),
+            "{what}: no warning at load: {text}"
+        );
+        assert_eq!(
+            text.lines()
+                .filter(|line| line.contains("DEBUG") && line.contains("client request refused"))
+                .count(),
+            1,
+            "{what}: one debug line, the vacuum guard of the capture: {text}"
+        );
         assert_eq!(
             sample(&metrics, "ro_refused_calls_total", "level=\"expected\""),
             1.0,

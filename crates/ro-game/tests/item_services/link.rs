@@ -355,6 +355,8 @@ fn told_kinds(s: &Services, mark: usize) -> Vec<Kind> {
 
 fn punish(s: &mut Services, kind: Kind) {
     let row = PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner: PunishmentOwner::Character(s.player().character),
         kind: i16::from(u8::from(kind)),
@@ -410,7 +412,10 @@ async fn a_muted_player_shows_no_item_and_writes_no_text_of_a_clan() {
             .filter(|c| {
                 matches!(
                     c,
-                    ClanCommand::Notice(_) | ClanCommand::Rename(_) | ClanCommand::Create(_)
+                    ClanCommand::Notice(_)
+                        | ClanCommand::Rename(_)
+                        | ClanCommand::RenameWithItem(_)
+                        | ClanCommand::Create(_)
                 )
             })
             .count();

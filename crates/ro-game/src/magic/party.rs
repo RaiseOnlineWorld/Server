@@ -11,10 +11,9 @@
 //!   warp of the whole party (`Recall`, the `Summoning Scroll`) without another member here is refused
 //!   before any charge ([`needs_others`]).
 //!
-//! A member in another instance (another channel or zone) is no target: World's party view names it, but
-//! a skill lands in its own instance only (the party warps' "from any distance" ends at the instance;
-//! across instances is open: P9-406, carried to Phase 7 Task 1, section "Carried by the Phase 6 close audit" of
-//! `docs/superpowers/plans/2026-12-22-phase-7-event.md`). A member that is not in the game is in no
+//! A member in another instance is no target: a skill lands in its own instance only, and a party plays in
+//! one zone and channel (K357 (4), P9-406: a member that changes zone or channel leaves the party, so the party
+//! warps' "from any distance" never needs to cross instances). A member that is not in the game is in no
 //! instance. Which members are in the party is World's view as the instance last heard it
 //! ([`crate::instance::Instance::party_of`]).
 

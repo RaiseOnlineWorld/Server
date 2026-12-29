@@ -55,15 +55,24 @@ impl<R> Clans<R> {
                 clan,
                 applicant,
                 at,
+                replaces,
             } => {
                 let character = applicant.character;
                 self.applicants.insert(character, applicant);
                 let id = made.application?;
-                self.state(clan)?.applications.push(ClanApplicationRow {
+                let applications = &mut self.state(clan)?.applications;
+                // K357 (7), P9-426: the oldest went in the same commit.
+                if let Some(oldest) = replaces {
+                    applications.retain(|a| a.character != oldest);
+                }
+                applications.push(ClanApplicationRow {
                     id,
                     character,
                     created_at: at,
                 });
+                if replaces.is_some() {
+                    self.forget_strangers();
+                }
                 Some(Vec::new())
             }
             ClanNote::Banked { clan, item } => {
@@ -91,6 +100,10 @@ impl<R> Clans<R> {
             }
             ClanNote::BankClosed { holder } => {
                 self.bank_lock.release(holder);
+                Some(Vec::new())
+            }
+            ClanNote::PremiumsEnded { ended } => {
+                self.premium_ends_told.extend(ended);
                 Some(Vec::new())
             }
             ClanNote::BankEnded { ended } => {
@@ -219,10 +232,35 @@ impl<R> Clans<R> {
                 self.state(clan)?.clan.recruitment = recruitment;
                 Some(Vec::new())
             }
-            ClanChange::Rename { clan, to, .. } => {
+            // K392: the name waits; nobody sees it before it shows.
+            ClanChange::Rename {
+                clan,
+                to,
+                price,
+                shows_at,
+                ..
+            } => {
+                let state = self.state(clan)?;
+                super::building::pay(state, price)?;
+                state.clan.pending_name = Some(to);
+                state.clan.pending_name_at = Some(shows_at);
+                Some(Vec::new())
+            }
+            ClanChange::ShowName { clan, to, .. } => {
                 let state = self.state(clan)?;
                 state.clan.name = to;
+                state.clan.pending_name = None;
+                state.clan.pending_name_at = None;
                 state.clan.name_changed_at = Some(at);
+                Some(state.members.iter().map(|m| m.character).collect())
+            }
+            // The characters are the database's; the members are disconnected by the server (`ro-server` clans)
+            // and load the new nation at their next entry.
+            ClanChange::Nation(change) => {
+                let state = self.state(change.clan)?;
+                super::building::pay(state, change.price)?;
+                state.clan.nation = change.to;
+                state.clan.is_premium_nation_change_used |= change.free;
                 Some(state.members.iter().map(|m| m.character).collect())
             }
             ClanChange::DropApplication { clan, character } => {
@@ -434,6 +472,15 @@ impl<R> Clans<R> {
                 .iter()
                 .map(|(holder, reason)| (*holder, ClanEvent::BankClosed(*reason)))
                 .collect(),
+            // P9-417: our text (`guessed`, registered).
+            ClanNote::PremiumsEnded { ended } => ended
+                .iter()
+                .flat_map(|(clan, _)| {
+                    self.each(*clan, || {
+                        ClanEvent::Word("The Clan Premium of your clan has ended.")
+                    })
+                })
+                .collect(),
             ClanNote::AllyDenied { parent, .. } => {
                 let asked = self.clans.get(parent).map(|state| state.clan.leader);
                 let no = ClanEvent::Word("The other clan does not want an alliance.");
@@ -504,11 +551,40 @@ impl<R> Clans<R> {
             ClanChange::Notice { clan, notice } => {
                 self.each(*clan, || ClanEvent::Notice(notice.clone()))
             }
-            ClanChange::Rename { clan, to, .. } => {
+            // K392: our words (guessed); the name itself is told when it shows.
+            ClanChange::Rename { clan, .. } => self.each(*clan, || {
+                ClanEvent::Word("Your clan has a new name. It will show in a few minutes.")
+            }),
+            ClanChange::ShowName { clan, to, .. } => {
                 self.each(*clan, || ClanEvent::Renamed(to.clone()))
             }
+            // K391 (2): our words (guessed); the server disconnects the members after them.
+            ClanChange::Nation(change) => self.each(change.clan, || {
+                ClanEvent::Word(
+                    "Your clan has moved to the other nation. You will be disconnected; log in again in 10 minutes.",
+                )
+            }),
             ClanChange::FinishUpgrade { clan, .. } => self.each(*clan, || {
                 ClanEvent::Word("A building of your clan is finished.")
+            }),
+            // P9-425: the works and purchases of a clan have no line of the client; ours (`guessed`).
+            ClanChange::BuyMaterial { clan, .. } => self.each(*clan, || {
+                ClanEvent::Word("Your clan bought in the clan shop.")
+            }),
+            ClanChange::DonateMaterial { clan, .. } => self.each(*clan, || {
+                ClanEvent::Word("A member donated materials to your clan.")
+            }),
+            ClanChange::Cape { clan, .. } => {
+                self.each(*clan, || ClanEvent::Word("Your clan has a new cape."))
+            }
+            ClanChange::StartUpgrade { clan, .. } => self.each(*clan, || {
+                ClanEvent::Word("A building of your clan is being built.")
+            }),
+            ClanChange::SpeedUp { clan, .. } => self.each(*clan, || {
+                ClanEvent::Word("The construction of your clan was sped up.")
+            }),
+            ClanChange::Repair { clan, .. } => self.each(*clan, || {
+                ClanEvent::Word("A building of your clan was repaired.")
             }),
             ClanChange::ActivateBonus { clan, .. } => self.each(*clan, || {
                 ClanEvent::Word("A bonus of your clan was activated.")

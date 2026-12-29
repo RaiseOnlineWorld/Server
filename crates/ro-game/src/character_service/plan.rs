@@ -3,12 +3,13 @@
 
 use std::time::{Duration, Instant};
 
+use ro_content::quest::opposite_quested_skill;
 use ro_content::{
     ClassStart, Content, CountKey, GoldKey, MagicId, MsKey, Nation, PlayerClass, PremiumKind, Race,
 };
 use ro_db::{
-    IdentityChange, ResetPoints, ServiceChange, SkillMove, SkillTreeMapping, SkillUnlockChange,
-    StoredIdentity, valid_character_name,
+    IdentityChange, RaceMapping, ResetPoints, ServiceChange, SkillMove, SkillTreeMapping,
+    SkillUnlockChange, StoredIdentity, valid_character_name,
 };
 use ro_protocol::enums::{EPremiumType, ServerEconomyReason};
 use ro_util::{Gold, ItemId};
@@ -219,7 +220,24 @@ pub fn nation(player: &Player, content: &Content, to: Nation) -> Result<Planned,
 
 /// The change of the whole account of `player` to the nation `to` (K163).
 pub(crate) fn nation_change(player: &Player, content: &Content, to: Nation) -> IdentityChange {
-    let races = character::nation_mapping(content, player.nation, to);
+    let (races, trees) = nation_counterparts(content, player.nation, to);
+    IdentityChange::Nation {
+        account: player.account,
+        nation: i32::from(u8::from(to)),
+        races,
+        trees,
+    }
+}
+
+/// What a nation change from `from` to `to` makes of every character, whoever's it is (K163; the whole-clan change
+/// of K391 (2) uses it for every member account): the counterpart of each race, and the classes whose skill bar is
+/// translated because the counterpart class has the same skill tree.
+pub(crate) fn nation_counterparts(
+    content: &Content,
+    from: Nation,
+    to: Nation,
+) -> (Vec<RaceMapping>, Vec<SkillTreeMapping>) {
+    let races = character::nation_mapping(content, from, to);
     let class_of = |race: i32| {
         let race = Race::try_from(u8::try_from(race).ok()?).ok()?;
         let mut rows = content.classes.starts();
@@ -236,22 +254,22 @@ pub(crate) fn nation_change(player: &Player, content: &Content, to: Nation) -> I
         }
         trees.extend(skill_tree(content, from, to));
     }
-    IdentityChange::Nation {
-        account: player.account,
-        nation: i32::from(u8::from(to)),
-        races,
-        trees,
-    }
+    (races, trees)
 }
 
-/// The skills of the class `from` as those of `to`; `None` when the two have not the same skill tree.
+/// The skills of the class `from` as those of `to`; `None` when the two have not the same skill tree. A quest skill
+/// takes the counterpart the client's own table names (`GetOppositeQuestedSkillBySkillNum`, P9-008) over the one of
+/// the tree's order.
 fn skill_tree(content: &Content, from: PlayerClass, to: PlayerClass) -> Option<SkillTreeMapping> {
     let skills = content.magic.tree_counterparts(from, to)?;
     Some(SkillTreeMapping {
         class: i32::from(u8::from(from)),
         skills: skills
             .into_iter()
-            .map(|(old, new)| (old.0, new.0))
+            .map(|(old, new)| {
+                let new = opposite_quested_skill(old).unwrap_or(new);
+                (old.0, new.0)
+            })
             .collect(),
     })
 }

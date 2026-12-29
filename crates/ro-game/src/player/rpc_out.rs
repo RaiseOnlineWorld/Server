@@ -217,6 +217,19 @@ pub fn set_hud(hud_class: NetGuid) -> pc::ClientSetHudParams {
     }
 }
 
+/// `ClientReceiveLocalizedMessage(Message, Switch, ...)` after a gameplay event (P9-509 group G12): the message
+/// class `class` (`ModularPlayerCharacter_C`), `Switch` 4 as in every official call, and no player states and no
+/// context object (`guessed`: the recorded names are masked).
+pub fn localized_message(class: NetGuid) -> pc::ClientReceiveLocalizedMessageParams {
+    pc::ClientReceiveLocalizedMessageParams {
+        message: Some(object(class)),
+        switch: i32::try_from(facts::UDP_LOCALIZED_MESSAGE_SWITCH).ok(),
+        related_player_state_1: None,
+        related_player_state_2: None,
+        optional_object: None,
+    }
+}
+
 /// `ClientVoiceHandshakeComplete()` of PostLogin.
 pub fn voice_handshake_complete() -> pc::ClientVoiceHandshakeCompleteParams {
     pc::ClientVoiceHandshakeCompleteParams {}
@@ -227,6 +240,20 @@ pub fn enable_network_voice() -> pc::ClientEnableNetworkVoiceParams {
     pc::ClientEnableNetworkVoiceParams {
         b_enable: facts::UDP_JOIN_NETWORK_VOICE_ENABLED,
     }
+}
+
+/// `ClientUpdateMultipleLevelsStreamingStatus(LevelStatuses)` of `AGameModeBase::ReplicateStreamingStatus`,
+/// with the list left empty: every official send carries 1 bit, the parameter at its default (K385 section F,
+/// guessed), and no level of ours streams a sublevel from the server (`zone::streaming`).
+pub fn levels_streaming_status() -> pc::ClientUpdateMultipleLevelsStreamingStatusParams {
+    pc::ClientUpdateMultipleLevelsStreamingStatusParams {
+        level_statuses: None,
+    }
+}
+
+/// `ClientFlushLevelStreaming()`, the end of `AGameModeBase::ReplicateStreamingStatus` (K385 section F).
+pub fn flush_level_streaming() -> pc::ClientFlushLevelStreamingParams {
+    pc::ClientFlushLevelStreamingParams {}
 }
 
 /// `ClientCapBandwidth(Cap)`: the connection's CurrentNetSpeed.

@@ -121,7 +121,7 @@ impl Instance {
     /// into another zone, or a GM's move through Task 29's `ZoneTransfer` seam): the instance's RNG
     /// draws the arrival spot, the player keeps it with its pending transfer, and World is asked for
     /// the transfer. A player whose transfer is under way already keeps that one.
-    pub(super) fn start_transfer(
+    pub(in crate::instance) fn start_transfer(
         &mut self,
         unit: UnitRef,
         zone: ro_util::ZoneId,

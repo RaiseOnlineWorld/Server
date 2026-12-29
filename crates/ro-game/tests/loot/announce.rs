@@ -5,9 +5,10 @@
 
 use ro_content::test_support::ContentBuilder;
 use ro_content::{DropRate, DropReward, DropSlotDef, Item, ItemBase, ItemDef, RuneLayout};
-use ro_game::gm::{GmNotice, GmNoticeScope};
+use ro_game::gm::{DROP_TARGET, GmNotice, GmNoticeScope};
 use ro_game::item::{Container, ItemTxnFailure};
 use ro_game::loot::container::EntryState;
+use ro_protocol::enums::EShoutItemInfoType;
 use ro_util::ItemId;
 use tokio::sync::mpsc;
 
@@ -114,8 +115,25 @@ async fn a_unique_pick_up_is_announced_to_everyone_after_its_commit() {
     assert_eq!(held(&h, UNIQUE), 1);
     let character = name(&h);
     assert!(!character.is_empty(), "vacuum guard: the viewer has a name");
+    let mut notice = banners.try_recv().unwrap();
+    // K384 (6): the card of a box's drop (its kind and target text guessed, RE K384.1).
+    let shout = notice.shout.take().expect("the shout-iteminfo card");
     assert_eq!(
-        banners.try_recv().unwrap(),
+        (
+            shout.player_name.as_str(),
+            shout.item,
+            shout.kind,
+            shout.target_name.as_str()
+        ),
+        (
+            character.as_str(),
+            UNIQUE,
+            EShoutItemInfoType::ItemDropGood,
+            DROP_TARGET
+        )
+    );
+    assert_eq!(
+        notice,
         GmNotice {
             to: GmNoticeScope::Everyone,
             text: format!(
@@ -123,6 +141,7 @@ async fn a_unique_pick_up_is_announced_to_everyone_after_its_commit() {
                  item: {UNIQUE_NAME}"
             ),
             top: true,
+            shout: None,
         }
     );
     assert!(banners.try_recv().is_err(), "one banner");

@@ -70,6 +70,8 @@ Decided in K237: an incremental backup every hour, on the same machine for now.
 - **The economy log** keeps its rows `db.economy_log_keep_days` days (default 30, K276). Once a day the server
   removes the older ones in batches of 10,000 through `game.purge_economy_log` (the server role may call it,
   never delete a row itself) and logs how many went.
+- **The quest log** keeps its rows `db.quest_log_keep_days` days (default 90, K388), removed the same way through
+  `game.purge_quest_log`.
 - **How long they are kept** (K276; `deploy.conf`): full copies 7 days, hourly ones 1 day, and always the two newest
   full ones. Room: about 8 times the size of the database.
 - The backups are not encrypted, like the database beside them; only root and postgres can read them.
@@ -114,12 +116,15 @@ A backup that was never restored is a hope. Each drill is written down here with
 | A deployment stops when a save is missing (stop the database, then the server) | before the opening | never | – |
 | A deployment with an approved change; the same with a wrong one goes back | before the first such release | never | – |
 | Upgrade of a restored production copy by the next release (G-P8-07) | before each release with a migration | never | – |
+| The migration order at a join (P9-343): a database that ran one branch gets the other branch's lower-numbered migrations after its own and must equal a fresh one. CI runs it for the Phase 5 join (`ro-db` `migrate::a_branch_joined_late_gives_the_database_of_a_fresh_build`, scope `db`); before a shared database is upgraded at a join, restore a copy of it, migrate the copy with the joined set and `compare` it with a fresh database built in version order | at each join of branches, before a shared database is upgraded | – | – |
 
 After the monthly drill: `sudo touch /var/backups/rizeonline/DRILL`, so the monitoring knows.
 
 ## Rules for migrations (K213 (2))
 
 - A migration only adds. A removal comes one release later, when nothing reads the old form any more.
+- A migration never depends on a migration of a branch that has not joined yet (P9-343): at the join the lower-numbered
+  migrations of the other branch run after it on a database that already ran its own branch.
 - A migration changes nobody's gold, Cash, points, levels or items: `deploy.sh` compares and goes back when it
   does. The exception (K237 (4)): the change was written down in `ops/expected-changes/` and approved by the user
   beforehand; then exactly that change is accepted, per account, character and item, and anything else goes back.

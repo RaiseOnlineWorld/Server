@@ -37,11 +37,15 @@ pub enum EventModuleKind {
     Bonus,
     /// `hunting_race`: the most kills of a week (K233 (1)).
     HuntingRace,
+    /// `collection_race`: a Collection Race Plus scenario (K391 (1)).
+    CollectionRace,
+    /// `five_clan`: the Five Clan crystal of Titan's Arena (K394).
+    FiveClan,
 }
 
 impl EventModuleKind {
     /// Every module.
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 14] = [
         Self::BossTime,
         Self::BossHourWindow,
         Self::TeamWar,
@@ -54,6 +58,8 @@ impl EventModuleKind {
         Self::Seasonal,
         Self::Bonus,
         Self::HuntingRace,
+        Self::CollectionRace,
+        Self::FiveClan,
     ];
 
     /// The stored name.
@@ -71,6 +77,8 @@ impl EventModuleKind {
             Self::Seasonal => "seasonal",
             Self::Bonus => "bonus",
             Self::HuntingRace => "hunting_race",
+            Self::CollectionRace => "collection_race",
+            Self::FiveClan => "five_clan",
         }
     }
 
@@ -290,7 +298,7 @@ impl EventDefinition {
         // A bonus without a length would run until somebody remembers it, and a race would never pay.
         if matches!(
             module,
-            EventModuleKind::Bonus | EventModuleKind::HuntingRace
+            EventModuleKind::Bonus | EventModuleKind::HuntingRace | EventModuleKind::CollectionRace
         ) && row.duration_minutes.is_none()
         {
             return Err(EventProblem::MissingColumn {

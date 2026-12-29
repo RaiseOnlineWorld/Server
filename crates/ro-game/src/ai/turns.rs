@@ -11,8 +11,9 @@
 //! **A scripted cast** has one clock per row. A health row fires as soon as the health enters its share, so
 //! with the first damage for a share that begins high (observed: 13 of 15 fights of the Snowman), and then
 //! after each of its waits; a time row waits from the start of the fight. The wait columns are read as
-//! seconds times `MonsterTurnWaitPercent` (K243: 100 until a boss fight is recorded; the Snowman, the one monster ever recorded, casts about
-//! four times as often as its columns say in seconds). The skill's own
+//! seconds times `MonsterTurnWaitPercent` (K243, K407 (4): 100 until a boss fight is recorded); a turn with a measured
+//! wait (`content.npc_turn_wait`: the Snowman's two, which cast about four times as often as their columns say)
+//! waits that instead of its columns ([`ro_content::AgreeNumbers::measured_waits`]). The skill's own
 //! cooldown holds no turn back (observed). When a cast starts, the monster stands and its skill
 //! is shown; a throw lands after `MonsterThrowDelayMs`, an area after `MonsterAreaHitDelayMs`, or after
 //! `MonsterAreaWarningMs` when its row names a mark on the ground, at the place it was shown at. The areas
@@ -89,6 +90,8 @@ pub struct ShownSkill {
     pub animation: Option<Arc<str>>,
     /// Where an area will land; `None` for a throw.
     pub area: Option<Vec3>,
+    /// The mark on the ground of its row, shown with an area (P9-457 A3).
+    pub mark: ro_content::GroundMark,
 }
 
 /// What the turns do in one think.
@@ -160,6 +163,7 @@ pub(super) fn step(
                 magic: casting.cast.magic,
                 animation: profile.animation_of(&casting.cast),
                 area: Some(place),
+                mark: profile.mark_of(&casting.cast),
             });
         }
         return out;
@@ -200,6 +204,7 @@ pub(super) fn step(
         out.shows = Some(ShownSkill {
             magic: cast.magic,
             animation: profile.animation_of(cast),
+            mark: profile.mark_of(cast),
             area: match casting.aim {
                 MonsterAim::Place { center, .. } => Some(center),
                 MonsterAim::Unit(_) | MonsterAim::Players { .. } => None,

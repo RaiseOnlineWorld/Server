@@ -31,7 +31,8 @@ use tempfile::TempDir;
 
 /// The tables the import fills and their rows (table documents, field "Rows").
 const IMPORTED: [(&str, i64); 10] = [
-    ("item", 27682),
+    // the item rows of build 2026-12-23 (its ITEMEXT dumps; 29 more than 12-04, P9-460)
+    ("item", 27711),
     ("rewindable_upgrade", 65),
     ("rewindable_upgrade_material", 147),
     ("upgrade_external_booster", 28),

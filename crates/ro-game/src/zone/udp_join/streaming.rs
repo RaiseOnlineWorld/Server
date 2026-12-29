@@ -20,6 +20,8 @@ pub(super) fn decode_level_visibility(
             pc::ServerUpdateLevelVisibilityParams::CLASS,
             pc::ServerUpdateLevelVisibilityParams::NAME,
         ) => {
+            // An absent entry is the engine's default struct, which names no level (no package name): no
+            // request, so it stays refused.
             let entry = params::<pc::ServerUpdateLevelVisibilityParams>(payload)?
                 .level_visibility
                 .ok_or(DecodeError::InvalidLength {

@@ -31,8 +31,10 @@
 //! back in time.
 //!
 //! **Distance.** Horizontal (X/Y, Unreal Z is up): the movement component's speeds cap ground speed,
-//! falling is driven by gravity (guessed, register). Vertical movement is not checked (G-P8-12: the
-//! height rule waits for the client's jump height and gravity, RE8-9).
+//! falling is driven by gravity (guessed, register). **Height (P9-521, K397 (2)):** a move that passes may rise
+//! at most one step, one jump and the horizontal allowance of the same measurement ([`super::rise`], RE8-9);
+//! falling stays free. A rise beyond it is refused as `InvalidPosition`, from the anchor and from every point of
+//! the history, as the distance is.
 //!
 //! **The navmesh (Phase 8 Task 18).** The check never refuses a move for where it ends: a position
 //! beside the level's navmesh is only counted (`zone::tcp_session::movement`,
@@ -244,6 +246,21 @@ pub fn check_move(
         Some(measure) if !from_anchor.exceeded() => measure,
         _ => from_anchor,
     };
+    if !measure.exceeded()
+        && let Some(measure) =
+            rise_refusal(&anchor, from_anchor, basis.history, next, now, current, cfg)
+    {
+        return match speed.unwired {
+            Some(unwired) => MoveVerdict::AcceptUnjudged(ViolationCandidate { measure, unwired }),
+            None => MoveVerdict::Reject(
+                violation(
+                    ViolationKind::InvalidPosition,
+                    "move higher than a step, a jump and a slope allow",
+                ),
+                measure,
+            ),
+        };
+    }
     if measure.exceeded() {
         return match speed.unwired {
             Some(unwired) => MoveVerdict::AcceptUnjudged(ViolationCandidate { measure, unwired }),
@@ -257,6 +274,32 @@ pub fn check_move(
         };
     }
     MoveVerdict::Accept
+}
+
+/// The horizontal measurement of the first point, the anchor or a point of the history, from which the move to
+/// `next` rises more than [`super::rise`] allows; `None` when it rises within every one.
+fn rise_refusal(
+    anchor: &AcceptedMove,
+    from_anchor: SpeedMeasure,
+    history: &MoveHistory,
+    next: Vec3,
+    now: Instant,
+    current: f32,
+    cfg: &SpeedCheckConfig,
+) -> Option<SpeedMeasure> {
+    if super::rise::rises_too_far(anchor, next, &from_anchor) {
+        return Some(from_anchor);
+    }
+    let slack = history.slack();
+    let mut cap_since = current;
+    for point in history.points().rev() {
+        cap_since = cap_since.max(point.cap_cm_per_s);
+        let measure = measure_from(&point.at, next, now, cap_since, slack, cfg);
+        if super::rise::rises_too_far(&point.at, next, &measure) {
+            return Some(measure);
+        }
+    }
+    None
 }
 
 fn violation(kind: ViolationKind, detail: &'static str) -> Violation {

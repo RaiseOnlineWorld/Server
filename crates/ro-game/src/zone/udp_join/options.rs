@@ -86,6 +86,7 @@ impl UdpSession {
                 OptionCall::Forbidden(p) => {
                     self.write_progression_on(PawnTarget::Own, p.as_ref(), zone)?;
                 }
+                OptionCall::KingTitle(p) => self.write_state_call(&p, zone)?,
             }
         }
         Ok(())

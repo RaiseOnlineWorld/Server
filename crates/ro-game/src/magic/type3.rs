@@ -33,8 +33,12 @@
 //! target wears by `FirstDamage` percent ([`crate::equipment::repair_worn`]). 51 (the set triggers'
 //! area damage, `Red Dragon Bonehook` and `Last Rage`) changes each target's HP by `FirstDamage`
 //! percent of that target's own maximum HP, without F9 (K323, the user 2026-12-25: "Hedefin maks.
-//! HP'si"; guessed, registered: the texts name only the percent). Every other direct type is not
-//! built and refuses the effect (registered: 26; 201 is built as an arrow's second effect only,
+//! HP'si"; guessed, registered: the texts name only the percent). 26 outside the six arrow-area
+//! skills (`Poisonous Mushroom`'s poison, landed by its placed actor, P9-153) runs 1's arithmetic: its
+//! row holds `Havoc`'s numbers (`TimeDamage` -500, `Duration` 20, element 4), and the data's 20 s count
+//! against its text's 10 (K241 (2); guessed, registered). The six arrow-area rows of 26 deal through
+//! the arrow leg only ([`crate::combat::skill_damage::is_arrow_area_skill`]). Every other direct type is
+//! not built and refuses the effect (registered; 201 is built as an arrow's second effect only,
 //! [`super::type2`]).
 
 use std::time::Duration;
@@ -60,6 +64,9 @@ const DIRECT_MP: i32 = 2;
 const DIRECT_HP_OVER_TIME: i32 = 5;
 /// `direct_type` 8: damage that returns HP to the caster.
 const DIRECT_DRAIN: i32 = 8;
+/// `direct_type` 26 outside the six arrow-area skills: `Poisonous Mushroom`'s poison on whoever steps
+/// on the mushroom, run as 1 (P9-153, guessed).
+const DIRECT_PLACED_HP: i32 = 26;
 /// The drains whose text says "HP Drain works on players only": `Fire Release` (30161709, 30162693,
 /// 30319181, 30320293) and `Vampiric Shock` (30162021, 30154877, 30319493, 30320541). No column tells
 /// them from the other drains, so they stand here by number (Phase 4 Task 38c, from the text).
@@ -159,8 +166,9 @@ pub fn restores_over_time(row: &MagicType3) -> bool {
 
 /// Whether [`plan`] builds `row` (module documentation): a row it does not build refuses every
 /// target, so a skill whose first effect it is is refused before anything is charged (the cast's
-/// gate 0, Task 25 re-review n-2). Not built: the direct types without a model (26 outside the six
-/// arrow-area skills, 201, …), a repair of nothing and a direct type 2 row that changes nothing.
+/// gate 0, Task 25 re-review n-2). Not built: the direct types without a model (201, …), the six
+/// arrow-area skills' rows of 26 (dealt through the arrow leg), a repair of nothing and a direct type 2
+/// row that changes nothing.
 pub fn builds(row: &MagicType3) -> bool {
     match row.direct_type {
         POTION_HP
@@ -178,6 +186,7 @@ pub fn builds(row: &MagicType3) -> bool {
             row.first_damage != 0 || (row.damage_over_time != 0 && row.duration_seconds > 0)
         }
         DIRECT_REPAIR => row.first_damage > 0,
+        DIRECT_PLACED_HP => !crate::combat::skill_damage::is_arrow_area_skill(row.magic_id.0),
         _ => false,
     }
 }
@@ -249,7 +258,7 @@ pub fn plan(
                 });
             }
         }
-        DIRECT_HP | DIRECT_HP_OVER_TIME | DIRECT_CURSE => {
+        DIRECT_HP | DIRECT_HP_OVER_TIME | DIRECT_CURSE | DIRECT_PLACED_HP => {
             if amount > 0 {
                 out.push(VitalChange::Hp(amount));
             } else if amount < 0 {

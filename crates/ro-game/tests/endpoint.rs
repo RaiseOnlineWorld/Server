@@ -1268,6 +1268,8 @@ async fn restart_response_moves_the_attached_link_to_the_new_address() {
         .cookie
         .expect("the Ack carries the authorised cookie");
 
+    // The old address goes quiet, as at a real change of address (P9-598: 2 s, guessed).
+    f.clock.advance(Duration::from_secs(2));
     // From the new address: a connection datagram gets a RestartHandshake...
     let new = UdpClient::new(server).await;
     new.send(&any_datagram(50)).await;
@@ -1571,6 +1573,7 @@ async fn a_teleport_login_is_resolved_by_its_hash_and_waits_for_the_old_zone() {
             rotation_yaw: row.rotation_yaw,
             level: row.level,
             experience: row.experience,
+            writes_level_and_experience: true,
             health: row.health,
             mana: row.mana,
             appearance: row.appearance.clone(),

@@ -18,6 +18,7 @@ mod unshown;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::time::{Duration, Instant};
 
+use ro_db::clan::ClanAuthority;
 use ro_protocol::TcpMessage;
 use ro_protocol::enums::ETradeType;
 use ro_protocol::facts;
@@ -29,7 +30,7 @@ use crate::item::{ItemCall, ItemTxnFailure, TxnId};
 use crate::moderation::punishment::Forbidden;
 use crate::player::Player;
 use crate::trade::wire::{CANCEL_REQUEST, TradeCall};
-use crate::trade::{Offer, TradeRpc};
+use crate::trade::{Offer, TradeRpc, event};
 use crate::unit::PlayerId;
 use crate::zone::channel_info::fact_i32;
 
@@ -79,10 +80,14 @@ pub(super) enum Stage {
 #[derive(Debug)]
 pub(super) struct Trade {
     pub(super) sides: [PlayerId; 2],
+    /// The window: the player trade (`Normal`) or an event window ([`crate::trade::event`]).
+    pub(super) kind: ETradeType,
     pub(super) stage: Stage,
     pub(super) offers: [Offer; 2],
     /// Which side confirmed the offers as they are; a change of an offer clears both.
     pub(super) confirmed: [bool; 2],
+    /// Which side of an event window pressed Ready after both confirmed (status `PVPREADY`).
+    pub(super) ready: [bool; 2],
     /// A purchase at a stall (`stall.rs`, Phase 6 Task 16a): side 0 sells, side 1 buys. It has no window and
     /// goes straight to its Exchange; its end is the stall's.
     pub(super) sale: Option<Sale>,
@@ -234,6 +239,7 @@ impl Instance {
             TradeRpc::Item { slot, count } => self.trade_item(id, slot, count),
             TradeRpc::Gold { amount } => self.trade_gold(id, amount),
             TradeRpc::Decide { kind } => self.trade_decide(id, kind),
+            TradeRpc::Ready { kind } => self.trade_ready(id, kind),
         }
     }
 
@@ -251,10 +257,47 @@ impl Instance {
         self.trades.open.get(&key).map(|trade| trade.sides)
     }
 
+    /// The kind of the trade of `player` and which of its sides pressed Ready. Test support only.
+    #[doc(hidden)]
+    pub fn trade_kind_of(&self, player: PlayerId) -> Option<(ETradeType, [bool; 2])> {
+        let key = self.trades.key_of(player)?;
+        self.trades
+            .open
+            .get(&key)
+            .map(|trade| (trade.kind, trade.ready))
+    }
+
+    /// What `player` leads, as an event window asks ([`event::leaders_fit`]).
+    fn leads(&self, player: PlayerId) -> event::Leads {
+        let Some(placed) = self.players.get(player) else {
+            return event::Leads::default();
+        };
+        let player = &placed.player;
+        event::Leads {
+            clan: player
+                .clan
+                .as_ref()
+                .map(|clan| (clan.id, clan.authority == ClanAuthority::Leader)),
+            party: player.party.map(|party| (party.id, party.leader)),
+        }
+    }
+
     /// The pawn of `player` as a client names it, once it has one. Test support only.
     #[doc(hidden)]
     pub fn pawn_ref(&self, player: PlayerId) -> Option<ObjectRef> {
         self.pawn_of(player)
+    }
+
+    /// The player `id` dropped the player `removed` from its clan PvP roster (`Server_ClanMemberRemoved`, R20):
+    /// the partner of its trade window, when it has one, hears that the player leaves its clan PvP list (K403
+    /// (1), R15: [`crate::trade::wire::member_removed`]).
+    pub(in crate::instance) fn tell_partner_member_removed(&mut self, id: PlayerId, removed: i32) {
+        let Some(sides) = self.trade_of(id) else {
+            return;
+        };
+        let partner = if sides[0] == id { sides[1] } else { sides[0] };
+        let row = crate::trade::wire::member_removed(removed);
+        self.trade_call(partner, TradeCall::AcceptedList(Box::new(row)));
     }
 
     /// Queues a trade record for `player`.
@@ -322,7 +365,7 @@ impl Instance {
                 .get(&key)
                 .is_some_and(|t| t.sides == [asked, id])
         {
-            self.trade_agree(id, ETradeType::Normal);
+            self.trade_agree(id, kind);
             return;
         }
         let Some(pawn) = self.pawn_of(id) else {
@@ -331,9 +374,11 @@ impl Instance {
         };
         let inserted = self.trades.insert(Trade {
             sides: [id, asked],
+            kind,
             stage: Stage::Asked(now),
             offers: [Offer::default(), Offer::default()],
             confirmed: [false, false],
+            ready: [false, false],
             sale: None,
             unshown: [Unshown::default(), Unshown::default()],
         });
@@ -342,7 +387,7 @@ impl Instance {
             return;
         }
         if let Some(placed) = self.players.get(asked) {
-            let call = placed.player.trade_asked(pawn);
+            let call = placed.player.trade_asked(pawn, kind);
             self.trade_call(asked, call);
         }
     }
@@ -355,8 +400,8 @@ impl Instance {
         kind: ETradeType,
         now: Instant,
     ) -> Option<&'static str> {
-        if kind != ETradeType::Normal {
-            return Some("a trade of another kind (phase 7)");
+        if !event::is_served(kind) {
+            return Some("a trade of a kind not served (kind 4 never reaches the wire, RE-C7-7)");
         }
         let Some(asker) = self.players.get(id) else {
             return Some("no such player");
@@ -402,6 +447,18 @@ impl Instance {
         if !self.may_trade_together(&asker.player, &target.player) {
             return Some("too far or an enemy");
         }
+        let room = self
+            .session
+            .content
+            .zones
+            .definition(self.def.zone)
+            .map(|zone| zone.room_type);
+        if !event::room_allows(kind, room) {
+            return Some("the 1vs1 is asked only in no room (canUse1v1Request)");
+        }
+        if !event::leaders_fit(kind, self.leads(id), self.leads(asked)) {
+            return Some("the event window needs two leaders");
+        }
         if self.trades.blocked.contains(&asked) {
             return Some(BLOCKED);
         }
@@ -416,10 +473,7 @@ impl Instance {
         let Some(trade) = self.trades.open.get(&key) else {
             return;
         };
-        if kind != ETradeType::Normal
-            || !matches!(trade.stage, Stage::Asked(_))
-            || trade.sides[1] != id
-        {
+        if kind != trade.kind || !matches!(trade.stage, Stage::Asked(_)) || trade.sides[1] != id {
             tracing::debug!(?id, "trade agree out of place: ignored");
             return;
         }
@@ -497,9 +551,11 @@ mod tests {
     fn asked(sides: [PlayerId; 2]) -> Trade {
         Trade {
             sides,
+            kind: ETradeType::Normal,
             stage: Stage::Asked(Instant::now()),
             offers: [Offer::default(), Offer::default()],
             confirmed: [false, false],
+            ready: [false, false],
             sale: None,
             unshown: [Unshown::default(), Unshown::default()],
         }

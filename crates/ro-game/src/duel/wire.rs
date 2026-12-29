@@ -8,6 +8,7 @@ use ro_protocol::enums::{DualWinnerMode, PlayerContorllerMessage};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::ue::{ObjectRef, Vector};
+use ro_util::ItemId;
 
 use super::DuelRefusal;
 use crate::player::Player;
@@ -30,6 +31,10 @@ pub enum WindowState {
     ReadyStep = 5,
 }
 
+/// `ItemId` of `ClinetCommandModePvpTradeOkey` while no item is staked (RE fbb9c637e,
+/// `docs/phase-9/re-g11-market-loot-fishing-rpcs.md`: nothing staked is `0, 0`, a gold stake `0, gold`).
+pub const NO_STAKE_ITEM: i32 = 0;
+
 /// A duel record.
 #[derive(Debug, Clone, PartialEq)]
 pub enum DuelCall {
@@ -39,6 +44,9 @@ pub enum DuelCall {
     Window(pc::ClinetPvPCommandModeStartBeginUiParams),
     /// `ClinetPvPCommandModeStartUI(State)`: a step of the window.
     State(pc::ClinetPvPCommandModeStartUiParams),
+    /// `ClinetCommandModePvpTradeOkey(ItemId, TradeGold)`: the other one's confirmed stake, as the window
+    /// shows it (`PvpDuel_C.DuelTargetPlayerInfo`).
+    PartnerStake(pc::ClinetCommandModePvpTradeOkeyParams),
     /// `ClinetCommandModeCancel()`: the window closes.
     WindowClosed,
     /// `ClinetCommandModeStart(TargetPlayer, CombatLocation)`: the duel starts, the ring is drawn.
@@ -59,6 +67,7 @@ impl DuelCall {
             Self::Asked(_) => pc::ClinetCommandModeIsAgreeParams::NAME,
             Self::Window(_) => pc::ClinetPvPCommandModeStartBeginUiParams::NAME,
             Self::State(_) => pc::ClinetPvPCommandModeStartUiParams::NAME,
+            Self::PartnerStake(_) => pc::ClinetCommandModePvpTradeOkeyParams::NAME,
             Self::WindowClosed => pc::ClinetCommandModeCancelParams::NAME,
             Self::Started(_) => pc::ClinetCommandModeStartParams::NAME,
             Self::Stopped => pc::ClinetCommandStopParams::NAME,
@@ -72,6 +81,15 @@ impl DuelCall {
         Self::State(pc::ClinetPvPCommandModeStartUiParams {
             // The enum is `repr(u8)`: the cast is its wire value.
             state: Some(state as u8),
+        })
+    }
+
+    /// The other one's confirmed stake: the item number of its staked item ([`NO_STAKE_ITEM`] for none)
+    /// and its gold.
+    pub fn partner_stake(item: Option<ItemId>, gold: i64) -> Self {
+        Self::PartnerStake(pc::ClinetCommandModePvpTradeOkeyParams {
+            item_id: Some(item.map_or(NO_STAKE_ITEM, |item| item.0)),
+            trade_gold: Some(gold),
         })
     }
 

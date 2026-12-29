@@ -1,0 +1,220 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT scenario_id, title, duration_seconds, maximum_completions, per_user_limit, is_completion_notice, count_per_completion, minimum_level, maximum_level, minimum_awake_level, maximum_awake_level, minimum_game_master_level, maximum_game_master_level, minimum_gear_score, maximum_gear_score, created_by, extract(epoch FROM created_at)::bigint AS \"created_at!\", extract(epoch FROM updated_at)::bigint AS \"updated_at!\" FROM content.collection_race_scenario ORDER BY scenario_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "scenario_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "scenario_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "duration_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "duration_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "maximum_completions",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "maximum_completions"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "per_user_limit",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "per_user_limit"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "is_completion_notice",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "is_completion_notice"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "count_per_completion",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "count_per_completion"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "minimum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "minimum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "maximum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "maximum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "minimum_awake_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "minimum_awake_level"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "maximum_awake_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "maximum_awake_level"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "minimum_game_master_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "minimum_game_master_level"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "maximum_game_master_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "maximum_game_master_level"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "minimum_gear_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "minimum_gear_score"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "maximum_gear_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "maximum_gear_score"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "created_by",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.collection_race_scenario",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "created_at!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "updated_at!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "48234b7fbef5365d58239e7ec5feab8ef296a7a77320f390b059064bd165675d"
+}

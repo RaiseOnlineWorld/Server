@@ -26,7 +26,7 @@ use ro_import::registry::RegistrySteps;
 use ro_util::{ClientBuild, Exp, ItemId, NpcId, ZoneId};
 use sqlx::AssertSqlSafe;
 
-const BUILD: &str = "2026-12-17";
+const BUILD: &str = "2026-12-23";
 const DORION: &str = "/Game/Maps/Dorion/L_Dorion";
 
 /// The mappings of the tables the loader reads: 14a, 14b (`item`), 14f, 14g, 14j (`map_replicated_actor`;

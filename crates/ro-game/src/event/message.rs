@@ -16,11 +16,16 @@ use tokio::sync::{mpsc, oneshot};
 
 use super::castle_war::owner::CastleOwner;
 use super::collection_race::hunt::HuntRules;
+use super::collection_race::plus::CollectionRaceRpc;
+use super::collection_race::progress::RaceEvent;
+use super::collection_race::race::{RaceWatch, RacerFacts};
+use super::notice::EventCall;
 use super::registration::{PlayerFacts, RegistrationNotice, RegistrationRpc};
 use super::run::{RunKey, RunSetup};
 use super::script::{EventScripts, Winner};
 use crate::instance::InstanceId;
 use crate::reward::choice::Participant;
+use crate::world::event::lucky_draw::details::LuckyDetails;
 use crate::world::event::lucky_draw::{HoldId, SeatHold};
 use crate::world::ranking::message::RankingInput;
 
@@ -40,6 +45,22 @@ pub enum EventInput {
     Paid {
         /// Which.
         run: RunKey,
+    },
+    /// The item lines each member was paid with the result, for its gift window (`GiftWidget`); sent after
+    /// [`Self::Paid`].
+    Gifts {
+        /// Which.
+        run: RunKey,
+        /// Per member, its item lines; a member without one is not listed.
+        gifts: Vec<(CharacterId, Vec<ro_db::RewardItem>)>,
+    },
+    /// The winners of the room's pool, each with the line it won (P9-556), for
+    /// `Client_GiveResultEventCompeteMatchReward`; sent after [`Self::Paid`], only when somebody won.
+    PoolWinners {
+        /// Which.
+        run: RunKey,
+        /// The winners in the order of the draws.
+        winners: Vec<(CharacterId, ro_content::event::reward::PoolLine)>,
     },
     /// An operator stops the room without a result.
     Stop {
@@ -66,8 +87,33 @@ pub enum EventInput {
     Announce(Announcement),
     /// Count the kills for the hunting race by these rules; `None` = no race runs (Task 31).
     Hunt(Option<HuntRules>),
+    /// What the running Collection Race Plus counts; `None` = no race runs (K391 (1)).
+    Race(Option<Arc<RaceWatch>>),
+    /// A record of the Collection Race Plus for a player of the instance; dropped when it is not here.
+    RaceTell {
+        /// The player.
+        character: CharacterId,
+        /// The record.
+        call: Box<EventCall>,
+    },
     /// Who holds the castle, for the game state (Task 26); an instance starts with nobody.
     Castle(CastleOwner),
+    /// The status of Sevenfold, as every client is told it (K390 (3)); `None` = no occurrence ran yet.
+    Sevenfold(Option<super::sevenfold::SevenfoldView>),
+    /// The status of the castle war, as every client is told it, with its zone (K390 (3)); `None` = no war ran yet.
+    CastleWar(Option<super::castle_war::war::CastleWarView>),
+    /// What the instances need of the Five Clan crystal (K394); `None` = no fight ran yet.
+    FiveClan(Option<super::five_clan::FiveClanView>),
+    /// A crystal of the Five Clan fight fell: every player of its clan in the fight's zone dies (K394).
+    FiveClanFall {
+        /// The clan of the crystal's base.
+        clan: ro_util::ClanId,
+    },
+    /// The war, or the Five Clan fight, refuses this player its zone: it is sent out (K390 (3), K394).
+    PutOut {
+        /// The player.
+        character: CharacterId,
+    },
     /// Where the instance sends what its players ask of the events: before anything else.
     Connect(EventReporter),
     /// How is this player? The answer is dropped when it is not here.
@@ -105,6 +151,17 @@ pub enum LuckyInput {
         code: Option<LuckyDrawResultType>,
         /// Its tickets; `None` = they did not change.
         tickets: Option<u32>,
+    },
+    /// The round the player held tickets of was drawn (K403 (1), matrix-86 #67): `Client_LuckyDrawRollingResult`.
+    Rolled(CharacterId),
+    /// The details of the running round for the player's window (`GetLuckyDrawDetails`).
+    Details {
+        /// The player.
+        character: CharacterId,
+        /// The round; `None` = none sells tickets.
+        details: Option<Box<LuckyDetails>>,
+        /// The request's `IsRefresh`, repeated.
+        is_refresh: bool,
     },
 }
 
@@ -171,6 +228,73 @@ pub struct Announcement {
 /// From an instance to the director.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EventReport {
+    /// The Sevenfold monument fell to the last hit of a player of this clan and nation (K390 (3)); the director's
+    /// machine takes the first one only.
+    /// A player entered the castle war's zone and asks for its seat (K390 (3)); a refusal puts it out.
+    WarEntry {
+        /// The player.
+        character: CharacterId,
+        /// Where it is.
+        instance: crate::instance::InstanceId,
+        /// Its clan and the clan's name; `None` = it has none.
+        clan: Option<(super::castle_war::war::WarClan, String)>,
+        /// A punishment keeps it out of the war.
+        is_punished: bool,
+    },
+    /// A player of this clan left the castle war's zone.
+    WarLeft {
+        /// The clan.
+        clan: ro_util::ClanId,
+    },
+    /// A player entered the Five Clan fight's zone and asks for its clan's base (K394); a refusal puts it out.
+    FiveClanEntry {
+        /// The player.
+        character: CharacterId,
+        /// Where it is.
+        instance: crate::instance::InstanceId,
+        /// Its clan; `None` = it has none.
+        clan: Option<super::five_clan::FiveClanEntrant>,
+        /// A punishment keeps it out of the fight.
+        is_punished: bool,
+    },
+    /// A player of this clan left the Five Clan fight's zone.
+    FiveClanLeft {
+        /// The clan.
+        clan: ro_util::ClanId,
+    },
+    /// The crystal of this base of the Five Clan fight was destroyed (K394).
+    FiveClanCrystal {
+        /// The base, 1 = the first.
+        base: u8,
+    },
+    /// A player died on the Five Clan fight's map: it costs a death right.
+    FiveClanDeath {
+        /// The player.
+        character: CharacterId,
+        /// Where it is.
+        instance: crate::instance::InstanceId,
+    },
+    /// The boss of the Five Clan fight has this share of its health, percent, lower than before.
+    FiveClanBoss {
+        /// Percent of its health.
+        percent: u8,
+    },
+    /// The boss of the Five Clan fight died to a player of this clan; `None` = to nobody of a clan.
+    FiveClanBossDied {
+        /// The killer's clan.
+        clan: Option<ro_util::ClanId>,
+    },
+    /// A player of this clan destroyed the castle's crystal (K390 (3)).
+    CrystalDestroyed {
+        /// The clan.
+        clan: ro_util::ClanId,
+    },
+    MonumentFell {
+        /// The clan and nation of the hitter.
+        owner: super::sevenfold::Owner,
+        /// The name of its clan; empty without one.
+        owner_clan_name: String,
+    },
     /// A room has its result. Nothing is paid yet.
     Finished(Box<RoomResult>),
     /// An attached run has nothing left to do in this instance.
@@ -201,6 +325,13 @@ pub enum EventReport {
         /// Its king's title adds a ticket to the bought one.
         has_free_ticket: bool,
     },
+    /// A player's window asks for the details of the running round (`GetLuckyDrawDetails`).
+    LuckyDetails {
+        /// The player.
+        by: CharacterId,
+        /// The request's `IsRefresh`, repeated in the answer.
+        is_refresh: bool,
+    },
     /// What became of the payment of a seat.
     LuckyPaid {
         /// The round.
@@ -230,6 +361,35 @@ pub enum EventReport {
         /// The time of the tick.
         at: Timestamp,
     },
+    /// The Collection Race Plus (K391 (1)).
+    Race(RaceReport),
+}
+
+/// What an instance tells the event service of the Collection Race Plus.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RaceReport {
+    /// A request of the race window, with what the instance knows of the player.
+    Request {
+        /// The player.
+        character: CharacterId,
+        /// What it asks.
+        request: CollectionRaceRpc,
+        /// Its level, gear and professions now.
+        facts: RacerFacts,
+    },
+    /// What the players of one tick did that the race counts.
+    Did(Vec<RaceDeed>),
+}
+
+/// Something a player did that the race counts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RaceDeed {
+    /// The player.
+    pub character: CharacterId,
+    /// What.
+    pub event: RaceEvent,
+    /// Its party size then, 1 = alone.
+    pub party_size: usize,
 }
 
 /// The result of a room.

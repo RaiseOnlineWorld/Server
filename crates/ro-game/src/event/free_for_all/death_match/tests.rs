@@ -5,6 +5,8 @@ const ALI: CharacterId = CharacterId(1);
 const BORA: CharacterId = CharacterId(2);
 const CEM: CharacterId = CharacterId(3);
 const DENIZ: CharacterId = CharacterId(4);
+const WARRIOR: CharacterClass = CharacterClass::Warrior;
+const ROGUE: CharacterClass = CharacterClass::Rogue;
 
 fn rules() -> MatchRules {
     MatchRules {
@@ -22,7 +24,7 @@ fn fight(rules: MatchRules) -> (Match, Instant) {
     let mut game = Match::new(rules, start);
     for character in [ALI, BORA, CEM, DENIZ] {
         game.enter(character, start).unwrap();
-        game.chose(character);
+        game.chose(character, WARRIOR);
     }
     (game, start + rules.preparation)
 }
@@ -129,8 +131,9 @@ fn a_leaver_has_no_place_and_keeps_its_score() {
     assert_eq!(places(&game)[0], ALI);
     // It comes back as itself: nobody fights it, and it fights nobody, before it chose again.
     assert!(!game.may_attack(BORA, ALI, after(now, 5)));
-    assert_eq!(game.may_choose(ALI, false, after(now, 5)), Ok(()));
-    game.chose(ALI);
+    // A new stay chooses freely, the class of before too.
+    assert_eq!(game.may_choose(ALI, WARRIOR, false, after(now, 5)), Ok(()));
+    game.chose(ALI, WARRIOR);
     assert!(game.may_attack(BORA, ALI, after(now, 5)));
 }
 
@@ -155,20 +158,42 @@ fn who_leaves_three_times_stays_out() {
 fn a_living_fighter_keeps_its_character() {
     let (game, now) = fight(rules());
     let before = now - Duration::from_secs(1);
-    assert_eq!(game.may_choose(ALI, false, before), Ok(()));
+    assert_eq!(game.may_choose(ALI, WARRIOR, false, before), Ok(()));
     assert_eq!(
-        game.may_choose(ALI, false, now),
+        game.may_choose(ALI, ROGUE, false, now),
         Err(ChoiceRefusal::Fighting)
     );
-    assert_eq!(game.may_choose(ALI, true, now), Ok(()));
+    assert_eq!(game.may_choose(ALI, ROGUE, true, now), Ok(()));
     assert_eq!(
-        game.may_choose(ALI, true, after(now, 900)),
+        game.may_choose(ALI, ROGUE, true, after(now, 900)),
         Err(ChoiceRefusal::Over)
     );
     assert_eq!(
-        game.may_choose(CharacterId(99), true, now),
+        game.may_choose(CharacterId(99), ROGUE, true, now),
         Err(ChoiceRefusal::NotInside)
     );
+}
+
+/// PN 10.0.0 (122): a dead fighter must choose another class than the one it died with; before the fight the
+/// same class may be picked again, and after the new choice the rule follows the new class.
+#[test]
+fn a_dead_fighter_must_choose_another_class() {
+    let (mut game, now) = fight(rules());
+    let before = now - Duration::from_secs(1);
+    assert_eq!(game.may_choose(ALI, WARRIOR, false, before), Ok(()));
+    game.died(ALI, Some(BORA), now);
+    assert_eq!(
+        game.may_choose(ALI, WARRIOR, true, now),
+        Err(ChoiceRefusal::SameClass)
+    );
+    assert_eq!(game.may_choose(ALI, ROGUE, true, now), Ok(()));
+    game.chose(ALI, ROGUE);
+    game.died(ALI, Some(BORA), after(now, 10));
+    assert_eq!(
+        game.may_choose(ALI, ROGUE, true, after(now, 10)),
+        Err(ChoiceRefusal::SameClass)
+    );
+    assert_eq!(game.may_choose(ALI, WARRIOR, true, after(now, 10)), Ok(()));
 }
 
 #[test]

@@ -296,3 +296,126 @@ evidence = "92778e8dd: a scripted turn no longer asks the skill's cooldown, only
 ids = [29951407]
 date = "2026-12-23"
 evidence = "92778e8dd: a scripted turn no longer asks the skill's cooldown, only a swing's skill has one (ai/turns.rs castable); test only_a_swings_skill_has_a_cooldown"
+
+# Moved from monsters-closed.toml with build 2026-12-23 (P9-460): its level export places the Snowman (62002), their
+# caster, in the Manki111 slots of Dorion (the New Year group of content 0542).
+[[check]]
+ids = [29951060]
+finding = "wrong"
+what = "wrong: official casts 2.7 to 13.8 s apart (median 4.3), ours never below 16.5 s, because the cooldown of 18.3 s less 10 % stops the turn; and the columns are read as 10 to 20 s; wrong: official casts at 95 % and at 5 % of the health, ours only from 10 to 90 %; text against data: the text promises a stun, the data holds none (its twin 29951061 did not stun on the official server); note: the first step of its damage over time came 0.3 to 0.7 s after the hit, ours after 2 s; note: its success_rate is 0, yet 4 of 4 official casts hit: the column is no chance to hit"
+where = "p4-mobs crates/ro-game/src/ai/turns.rs:325 (cooldown), :175 (health share); migrations/content/0130:8"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951061]
+finding = "wrong"
+what = "wrong: official casts 1.9 to 7.3 s apart (median 3.8), ours 10 to 20 s, and the cooldown (2.25 s) is longer than the shortest official gap; wrong: official casts at 95 % and at 5 % of the health, ours only from 10 to 90 %; text against data: the text promises a stun, the data holds none and the official recording shows none (2 casts); note: the first step of its damage over time came 0.3 to 0.7 s after the hit, ours after 2 s"
+where = "p4-mobs crates/ro-game/src/ai/turns.rs:325 (cooldown), :175 (health share); migrations/content/0130:8"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #1 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29951063]
+finding = "text-against-data"
+what = "the text promises a stun; the data holds no stun row (and no text stun), so none lands; its twin 29951061 did not stun on the official server"
+where = "crates/ro-game/src/magic/riders.rs:28-30 (TEXT_STUNS),47-53,80; data build 2026-12-23: no MAGIC_TYPE4 row"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #6 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29951078, 29951079]
+finding = "text-against-data"
+what = "the text says lightning; the row's element is 1 (fire): fire resistance protects, not lightning; the engine follows the row"
+where = "crates/ro-game/src/magic/type3.rs:457-461 (the resistance of the row's element); data build 2026-12-23: MAGIC_TYPE3 Attribute 1"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #9 (wrong, 2026-12-22)
+[[check]]
+ids = [29951138]
+finding = "correct"
+what = "a scripted turn no longer asks the skill's cooldown: the rows' own waits (from 15 s) set the pace"
+where = "crates/ro-game/src/ai/turns.rs:316-325 (castable asks no cooldown); test only_a_swings_skill_has_a_cooldown"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #12 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29951141]
+finding = "text-against-data"
+what = "the text says poison; the row's element is 1 (fire), so fire resistance counts; note: the text and the row's name say the damage runs on the players standing in the circle, ours gives the damage over time to whoever stood there at the landing, also after leaving (a type-3 row, no placed actor); no official recording of this skill"
+where = "crates/ro-game/src/magic/type3.rs:457-461 (the resistance of the row's element); data build 2026-12-23: MAGIC_TYPE3 Attribute 1; crates/ro-game/src/magic/type3.rs:352-400 (over_time on the landing's victims)"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #15 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29951145]
+finding = "text-against-data"
+what = "the text says venom; the row's element is 1 (fire); the engine follows the row"
+where = "crates/ro-game/src/magic/type3.rs:457-461 (the resistance of the row's element); data build 2026-12-23: MAGIC_TYPE3 Attribute 1"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #16 (text-against-data, 2026-12-22)
+[[check]]
+ids = [29951146, 29951147]
+finding = "text-against-data"
+what = "the text says poison or venom; the row's element is 1 (fire), so the damage over time shows as burning and poison resistance does nothing; the engine follows the row"
+where = "crates/ro-game/src/magic/type3.rs:457-461 (the resistance of the row's element); data build 2026-12-23: MAGIC_TYPE3 Attribute 1"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #17 (wrong, 2026-12-22)
+[[check]]
+ids = [29951148]
+finding = "correct"
+what = "a scripted turn no longer asks the skill's cooldown: the rows' own waits (from 3 s) set the pace; some rows stay held (DebuffMode 4)"
+where = "crates/ro-game/src/ai/turns.rs:316-325 (castable asks no cooldown); test only_a_swings_skill_has_a_cooldown"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #24 (wrong, 2026-12-22)
+[[check]]
+ids = [29951407]
+finding = "correct"
+what = "a scripted turn no longer asks the skill's cooldown: the rows' own waits (from 10 s) set the pace"
+where = "crates/ro-game/src/ai/turns.rs:316-325 (castable asks no cooldown); test only_a_swings_skill_has_a_cooldown"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #30 (wrong, 2026-12-22)
+[[check]]
+ids = [29951060]
+finding = "wrong"
+what = "the cooldown no longer holds the turn back, and the first damage-over-time step comes after 0.5 s (official 0.3 to 0.7 s); still wrong: the health row fires only from 10 to 90 % of the health (data HpPercent 0.9, MinHpPercent 0.1), the official Snowman cast at 5 to 95 %; the waits are read as 10 to 20 s (official gaps 2.7 to 13.8 s, median 4.3), kept by K243 (2) until a boss fight is recorded (P9-258); text against data: the text promises a stun, the data holds none"
+where = "crates/ro-content/src/ai/turn.rs:89-95,237-249 (the health window from the data); crates/ro-game/src/ai/turns.rs:175-178,218-229,316-325; crates/ro-game/src/magic/type3.rs:92 (FIRST_DAMAGE_STEP); migrations/content/0130_monster_skill_settings.sql:8; docs/phase-5/monster-stats-measured.md:144"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #31 (wrong, 2026-12-22)
+[[check]]
+ids = [29951061]
+finding = "wrong"
+what = "the cooldown no longer holds the turn back, and the first damage-over-time step comes after 0.5 s (official 0.3 to 0.7 s); still wrong: the health row fires only from 10 to 90 % of the health (data HpPercent 0.9, MinHpPercent 0.1), the official Snowman cast at 5 to 95 %; the waits are read as 10 to 20 s (official gaps 1.9 to 7.3 s, median 3.8), kept by K243 (2) until a boss fight is recorded (P9-258); text against data: the text promises a stun, the data holds none and the official recording shows none"
+where = "crates/ro-content/src/ai/turn.rs:89-95,237-249 (the health window from the data); crates/ro-game/src/ai/turns.rs:175-178,218-229,316-325; crates/ro-game/src/magic/type3.rs:92 (FIRST_DAMAGE_STEP); migrations/content/0130_monster_skill_settings.sql:8; docs/phase-5/monster-stats-measured.md:144"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

@@ -29,7 +29,7 @@ use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::structs::ZoneNetworkChannel;
 use ro_protocol::udp::{self, SocialGameStateCRep};
 use ro_protocol::ue::{ObjectExport, ObjectPath, ObjectRef};
-use ro_protocol::wire_dump::{Flow, Outcome, WireDump, WireEvent, WireReceiver, format_event};
+use ro_protocol::wire_dump::{Flow, WireDump, WireEvent, WireReceiver, format_event};
 use ro_protocol::{FString, facts};
 use ro_util::{CharacterId, Clock, ManualClock, ZoneId};
 use std::net::{Ipv4Addr, SocketAddr};

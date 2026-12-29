@@ -452,6 +452,10 @@ const ANSWERS: [(&str, &str); 45] = [
     ),
     ("The purchase was refused.", "Satın alma reddedildi."),
     (
+        "This purchase is still running. Look in your orders box in a moment.",
+        "Bu satın alma hâlâ sürüyor. Biraz sonra siparişlerinize bakın.",
+    ),
+    (
         "This character cannot receive a gift.",
         "Bu karaktere hediye gönderilemez.",
     ),
@@ -466,10 +470,6 @@ const ANSWERS: [(&str, &str); 45] = [
     (
         "This is a character of your own account. It can take the order out of the orders box itself.",
         "Bu karakter kendi hesabınızda. Siparişi bekleyenlerden kendisi alabilir.",
-    ),
-    (
-        "This character cannot use the product.",
-        "Bu karakter ürünü kullanamaz.",
     ),
     (
         "A free piece of a premium cannot be given alone. Give the premium.",

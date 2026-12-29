@@ -315,3 +315,89 @@ async fn no_password_reaches_a_log() {
         assert!(!text.contains(secret), "{secret}");
     }
 }
+
+/// K395: a reset of the item protection password that began on the panel warns an account with an e-mail address by
+/// a plain mail without a link; an account without one gets none, and a refused request sends none.
+#[tokio::test]
+async fn a_begun_protection_reset_warns_the_address_by_mail() {
+    let f = fixture().await;
+    let ali = f.logged_in().await;
+    let request = "/panel/seal-reset/request";
+    f.submit(&ali, request, &[("present", PASSWORD)]).await;
+    assert_eq!(f.gateway.changes(), [Asked::RequestReset(f.ali.id)]);
+    assert!(f.mails().await.is_empty(), "no address, no mail");
+    assert!(
+        f.accounts
+            .set_email(f.ali.id, Some("ali@example.org".to_owned()))
+    );
+    f.submit(&ali, request, &[("present", "wrong-password")])
+        .await;
+    assert!(
+        f.mails().await.is_empty(),
+        "a refused request sends nothing"
+    );
+    f.submit(&ali, request, &[("present", PASSWORD)]).await;
+    let mails = f.mails().await;
+    assert_eq!(mails.len(), 1, "{mails:?}");
+    assert_eq!(mails[0].to, "ali@example.org");
+    assert!(
+        mails[0].text.contains("item protection password"),
+        "the reset is named"
+    );
+    assert!(!mails[0].text.contains("http"), "no link");
+    assert_eq!(
+        f.gateway.changes().len(),
+        2,
+        "the reset itself runs as before"
+    );
+}
+
+/// K397 (5): a changed account password warns an account with an e-mail address by a plain mail without a link;
+/// an account without one gets none, and a refused change sends none.
+#[tokio::test]
+async fn a_changed_account_password_warns_the_address_by_mail() {
+    let f = fixture().await;
+    assert!(
+        f.accounts
+            .set_email(f.ali.id, Some("ali@example.org".to_owned()))
+    );
+    let ali = f.logged_in().await;
+    let csrf = f.csrf(&ali).await;
+    let wrong = [
+        ("csrf", csrf.as_str()),
+        ("present", "wrong-password"),
+        ("new", "another-password"),
+        ("again", "another-password"),
+    ];
+    f.post(&ali, "/panel/password", &wrong).await;
+    assert!(f.mails().await.is_empty(), "a refused change sends nothing");
+    let mut fields = vec![("csrf", csrf.as_str())];
+    fields.extend_from_slice(&NEW);
+    f.post(&ali, "/panel/password", &fields).await;
+    let mails = f.mails().await;
+    assert_eq!(mails.len(), 1, "vacuum guard: {mails:?}");
+    assert_eq!(mails[0].to, "ali@example.org");
+    assert_eq!(mails[0].subject, "Your account password was changed");
+    assert!(
+        mails[0].text.contains("account panel"),
+        "the change is named"
+    );
+    assert!(!mails[0].text.contains("http"), "no link");
+}
+
+/// K397 (5): without an e-mail address a changed account password sends no mail.
+#[tokio::test]
+async fn a_changed_account_password_without_an_address_sends_no_mail() {
+    let f = fixture().await;
+    let ali = f.logged_in().await;
+    let csrf = f.csrf(&ali).await;
+    let mut fields = vec![("csrf", csrf.as_str())];
+    fields.extend_from_slice(&NEW);
+    let changed = f.post(&ali, "/panel/password", &fields).await;
+    assert_eq!(
+        changed.location(),
+        "/panel/security",
+        "vacuum guard: changed"
+    );
+    assert!(f.mails().await.is_empty());
+}

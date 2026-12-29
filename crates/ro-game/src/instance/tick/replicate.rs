@@ -54,6 +54,17 @@ impl Instance {
             return;
         };
         zone.fold();
+        // The class of the localized messages gets its NetGUID on the first tick one is due, after the joins.
+        let wants_class = self.players.values().any(|record| {
+            record
+                .conn
+                .as_ref()
+                .and_then(|conn| conn.udp.as_ref())
+                .is_some_and(|session| session.has_localized_messages())
+        });
+        if wants_class {
+            zone.ensure_localized_message_class();
+        }
         let zone: &crate::zone::world_actors::ZoneNet = zone;
         // `zone` is borrowed from the instance, so the probe is reached by its field.
         if let Some(probe) = self.probe.as_deref() {

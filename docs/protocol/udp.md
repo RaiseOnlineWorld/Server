@@ -45,6 +45,89 @@
 | bReplicates |  | 1 | bool |  |  |  |  | Component replicates (UActorComponent::bReplicates) | cdo | verified | base + build layer | yes |
 | bIsActive |  | 2 | bool |  |  |  |  | Component is active (UActorComponent::bIsActive, RepNotify OnRep\_IsActive) | cdo | verified | base + build layer | yes |
 
+## BP\_CastleDefenseWarInteractableDoor\_C
+
+- Path: /Game/MMO/AI/BP\_CastleDefenseWarInteractableDoor.BP\_CastleDefenseWarInteractableDoor\_C
+- Checksum: 0x035597b1
+- Net field count: 190
+- Source: RE CW-DOOR 2641c0ab4 (docs/phase-9/re-cw-door-doorstatus-netcache.md on phase-4-item, read live in the castle war's room of zone 5000) and RE G5E-Q2 (re-g5e-q2-cw-door-respawn.md): super AICharacter\_C (chain AICharacter\_C, MMOCharacter\_C, MyCharacter\_C, MMO\_Native\_Player, Character, Pawn, Actor, the one BP\_NPC\_Base\_C shares); the class net cache is BP\_NPC\_Base\_C's first 189 entries (tools/build-layer/cache-2026-12-23.json, indices 0..188, AICharacter\_C's AIFlyAtack last) and DoorStatus (CPF\_Net \| CPF\_RepNotify, OnRep\_DoorStatus), the only replicated property the class owns; no net function. So its RepLayout is BP\_NPC\_Base\_C's commands up to FiveClanCrystalVisability (handle 69) and DoorStatus at 70. The package path is the level export's (/Game/MMO/AI/BP\_CastleDefenseWarInteractableDoor). A placed actor (bNetLoadOnClient): the server opens each door by its path under the persistent level, without spawn information (status `observed`)
+- Build layer: RE CW-DOOR 2641c0ab4 (read live in client build 2026-12-23, the castle war's room of zone 5000) and RE G5E-Q2: the class net cache is BP\_NPC\_Base\_C's first 189 entries (AICharacter\_C's chain) and DoorStatus (index 189), so its RepLayout is BP\_NPC\_Base\_C's commands up to FiveClanCrystalVisability and DoorStatus after them; the checksum is computed, not captured: AICharacter\_C's 0x5347882e is BP\_NPC\_Base\_C's 0x3d06ca97 unfolded by the two properties BP\_NPC\_Base\_C owns \[SpawnSSid int32, IsNpcSleep bool\] (a class folds only the properties it owns, CoreNet.cpp:181-184), and DoorStatus bool is folded onto it (tools/build-layer/class\_checksum.py); no recording of the castle war exists (status `guessed`), changes: checksum, fields/bReplicateMovement/handle, fields/bHidden/handle, fields/bTearOff/handle, fields/bCanBeDamaged/handle, fields/RemoteRole/handle, fields/AttachmentReplication.AttachParent/handle, fields/AttachmentReplication.LocationOffset/handle, fields/AttachmentReplication.RelativeScale3D/handle, fields/AttachmentReplication.RotationOffset/handle, fields/AttachmentReplication.AttachSocket/handle, fields/AttachmentReplication.AttachComponent/handle, fields/ReplicatedMovement/handle, fields/Owner/handle, fields/Role/handle, fields/Instigator/handle, fields/RemoteViewPitch16/handle, fields/RemoteViewPitch/handle, fields/PlayerState/handle, fields/Controller/handle, fields/ReplicatedBasedMovement.BaseID/handle, fields/ReplicatedBasedMovement.bRelativeRotation/handle, fields/ReplicatedBasedMovement.bServerHasBaseComponent/handle, fields/ReplicatedBasedMovement.bServerHasVelocity/handle, fields/ReplicatedBasedMovement.BoneName/handle, fields/ReplicatedBasedMovement.MovementBase/handle, fields/ReplicatedBasedMovement.Location/handle, fields/ReplicatedBasedMovement.Rotation/handle, fields/ReplicatedBasedMovement.MovementBaseInterfaceData.PhysicsObjectOwner/handle, fields/ReplicatedServerLastTransformUpdateTimeStamp/handle, fields/ReplayLastTransformUpdateTimeStamp/handle, fields/ReplicatedGravityDirection/handle, fields/AnimRootMotionTranslationScale/handle, fields/bIsCrouched/handle, fields/bProxyIsJumpForceApplied/handle, fields/bProxyIsCharacterMovementActive/handle, fields/ReplicatedMovementMode/handle, fields/JumpMaxHoldTime/handle, fields/JumpMaxCount/handle, fields/RepRootMotion.Animation/handle, fields/RepRootMotion.bIsActive/handle, fields/RepRootMotion.bRelativePosition/handle, fields/RepRootMotion.bRelativeRotation/handle, fields/RepRootMotion.position/handle, fields/RepRootMotion.Location/handle, fields/RepRootMotion.Rotation/handle, fields/RepRootMotion.MovementBase/handle, fields/RepRootMotion.PhysicsObjectOwner/handle, fields/RepRootMotion.MovementBaseBoneName/handle, fields/RepRootMotion.AuthoritativeRootMotion/handle, fields/RepRootMotion.Acceleration/handle, fields/RepRootMotion.LinearVelocity/handle, fields/m\_bInvisibilityType/handle, fields/m\_bResHpType/bits, fields/m\_bResHpType/handle, fields/m\_BoxDropType/handle, fields/ArenaIs/handle, fields/IRep/handle, fields/TeamID/handle, fields/AIHpTurn/handle, fields/SpawnerPlayerID/handle, fields/SpawnerPartyID/handle, fields/SpawnerClanID/handle, fields/IsPlayerHelper/handle, fields/hp/handle, fields/MaxHp/handle, fields/mana/handle, fields/MaxMana/handle, fields/m\_TotalGearScore/handle, fields/m\_bMerchantState/handle, fields/FiveClanCrystalVisability/handle, fields/DoorStatus/handle, net\_field\_count
+- Phase: 9
+- Codec: `ro_protocol::udp::BpCastleDefenseWarInteractableDoorCRep`
+
+| Field | Client name | Handle | Type | Bits | Condition | Unit | Range | Meaning | Value source | Status | Provenance | Codec |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bReplicateMovement |  | 1 | bool |  |  |  |  | Actor replicates ReplicatedMovement | cdo | observed | base + build layer | yes |
+| bHidden |  | 2 | bool |  |  |  |  | Actor hidden in game | cdo | observed | base + build layer | yes |
+| bTearOff |  | 3 | bool |  |  |  |  | Actor torn off (no further replication) | cdo | observed | base + build layer | yes |
+| bCanBeDamaged |  | 4 | bool |  |  |  |  | Actor can take damage | cdo | observed | base + build layer | yes |
+| RemoteRole |  | 5 | enum:ENetRole | 3 |  |  |  | ENetRole the receiving client holds after role swap | role:remote | observed | base + build layer | yes |
+| AttachmentReplication.AttachParent |  | 6 | object |  | custom |  |  | Attach parent actor | cdo | observed | base + build layer | yes |
+| AttachmentReplication.LocationOffset |  | 7 | vector\_q100 |  | custom | uu | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Attach location offset | cdo | observed | base + build layer | yes |
+| AttachmentReplication.RelativeScale3D |  | 8 | vector\_q100 |  | custom | ratio | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Attach relative scale | cdo | observed | base + build layer | yes |
+| AttachmentReplication.RotationOffset |  | 9 | rotator |  | custom | deg | 0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps) | Attach rotation offset | cdo | observed | base + build layer | yes |
+| AttachmentReplication.AttachSocket |  | 10 | fname |  | custom |  |  | Attach socket name | cdo | observed | base + build layer | yes |
+| AttachmentReplication.AttachComponent |  | 11 | object |  | custom |  |  | Attach component | cdo | observed | base + build layer | yes |
+| ReplicatedMovement |  | 12 | rep\_movement |  | simulated_or_physics |  |  | Location/rotation/velocity snapshot (FRepMovement) | world:ReplicatedMovement | observed | base + build layer | yes |
+| Owner |  | 13 | object |  |  |  |  | The NPC's AIController | ref:Owner | observed | base + build layer | yes |
+| Role |  | 14 | enum:ENetRole | 3 |  |  |  | Server-side ENetRole (Authority); client swaps with RemoteRole | role:authority | observed | base + build layer | yes |
+| Instigator |  | 15 | object |  |  |  |  | The NPC itself | ref:Instigator | observed | base + build layer | yes |
+| RemoteViewPitch16 |  | 16 | u16 |  | skip_owner | 1/65536 turn | 0..=65535 | Remote view pitch (uint16) | cdo | observed | base + build layer | yes |
+| RemoteViewPitch |  | 17 | u8 |  | replay_only | 1/256 turn | 0..=255 | Remote view pitch (byte) | cdo | observed | base + build layer | yes |
+| PlayerState |  | 18 | object |  |  |  |  | Player state (none for NPCs) | cdo | observed | base + build layer | yes |
+| Controller |  | 19 | object |  |  |  |  | Possessing AIController (same NetGUID as Owner) | ref:Controller | observed | base + build layer | yes |
+| ReplicatedBasedMovement.BaseID |  | 20 | u16 |  | simulated_only | id | 0..=65535 | Based-movement BaseID | cdo | observed | base + build layer | yes |
+| ReplicatedBasedMovement.bRelativeRotation |  | 21 | bool |  | simulated_only |  |  | Based-movement bRelativeRotation | cdo | observed | base + build layer | yes |
+| ReplicatedBasedMovement.bServerHasBaseComponent |  | 22 | bool |  | simulated_only |  |  | Based-movement bServerHasBaseComponent | cdo | observed | base + build layer | yes |
+| ReplicatedBasedMovement.bServerHasVelocity |  | 23 | bool |  | simulated_only |  |  | Based-movement bServerHasVelocity | cdo | observed | base + build layer | yes |
+| ReplicatedBasedMovement.BoneName |  | 24 | fname |  | simulated_only |  |  | Based-movement BoneName | cdo | observed | base + build layer | yes |
+| ReplicatedBasedMovement.MovementBase |  | 25 | object |  | simulated_only |  |  | Based-movement MovementBase | cdo | observed | base + build layer | yes |
+| ReplicatedBasedMovement.Location |  | 26 | vector\_q100 |  | simulated_only | uu | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Based-movement Location | cdo | observed | base + build layer | yes |
+| ReplicatedBasedMovement.Rotation |  | 27 | rotator |  | simulated_only | deg | 0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps) | Based-movement Rotation | cdo | observed | base + build layer | yes |
+| ReplicatedBasedMovement.MovementBaseInterfaceData.PhysicsObjectOwner |  | 28 | object |  | simulated_only |  |  | Based-movement MovementBaseInterfaceData.PhysicsObjectOwner | cdo | observed | base + build layer | yes |
+| ReplicatedServerLastTransformUpdateTimeStamp |  | 29 | f32 |  | simulated_only_no_replay | s | any finite f32 | Server movement timestamp | cdo | observed | base + build layer | yes |
+| ReplayLastTransformUpdateTimeStamp |  | 30 | f32 |  | replay_only | s | any finite f32 | Replay movement timestamp | cdo | observed | base + build layer | yes |
+| ReplicatedGravityDirection |  | 31 | vector\_qnormal |  | simulated_only | unit vector | each component -1..=1 (FVector\_NetQuantizeNormal) | Gravity direction | cdo | observed | base + build layer | yes |
+| AnimRootMotionTranslationScale |  | 32 | f32 |  | simulated_only | ratio | any finite f32 | Root motion translation scale | cdo | observed | base + build layer | yes |
+| bIsCrouched |  | 33 | bool |  | simulated_only |  |  | Crouched | cdo | observed | base + build layer | yes |
+| bProxyIsJumpForceApplied |  | 34 | bool |  | simulated_only |  |  | Jump force applied | cdo | observed | base + build layer | yes |
+| bProxyIsCharacterMovementActive |  | 35 | bool |  | simulated_only |  |  | CharacterMovement component active | world:bProxyIsCharacterMovementActive | observed | base + build layer | yes |
+| ReplicatedMovementMode |  | 36 | u8 |  | simulated_only | packed code (EMovementMode in the low bits, custom mode in the high bits) | 0..=255 | EMovementMode packed byte (1 = MOVE\_Walking) | world:ReplicatedMovementMode | observed | base + build layer | yes |
+| JumpMaxHoldTime |  | 37 | f32 |  | never | s | any finite f32 | Jump max hold time | cdo | observed | base + build layer | yes |
+| JumpMaxCount |  | 38 | i32 |  | never | count | 0..=i32::MAX | Jump max count | cdo | observed | base + build layer | yes |
+| RepRootMotion.Animation |  | 39 | object |  | simulated_only |  |  | Root-motion montage Animation | cdo | observed | base + build layer | yes |
+| RepRootMotion.bIsActive |  | 40 | bool |  | simulated_only |  |  | Root-motion montage bIsActive | cdo | observed | base + build layer | yes |
+| RepRootMotion.bRelativePosition |  | 41 | bool |  | simulated_only |  |  | Root-motion montage bRelativePosition | cdo | observed | base + build layer | yes |
+| RepRootMotion.bRelativeRotation |  | 42 | bool |  | simulated_only |  |  | Root-motion montage bRelativeRotation | cdo | observed | base + build layer | yes |
+| RepRootMotion.position |  | 43 | f32 |  | simulated_only | s | any finite f32 | Root-motion montage position | cdo | observed | base + build layer | yes |
+| RepRootMotion.Location |  | 44 | vector\_q100 |  | simulated_only | uu | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Root-motion montage Location | cdo | observed | base + build layer | yes |
+| RepRootMotion.Rotation |  | 45 | rotator |  | simulated_only | deg | 0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps) | Root-motion montage Rotation | cdo | observed | base + build layer | yes |
+| RepRootMotion.MovementBase |  | 46 | object |  | simulated_only |  |  | Root-motion montage MovementBase | cdo | observed | base + build layer | yes |
+| RepRootMotion.PhysicsObjectOwner |  | 47 | object |  | simulated_only |  |  | Root-motion montage PhysicsObjectOwner | cdo | observed | base + build layer | yes |
+| RepRootMotion.MovementBaseBoneName |  | 48 | fname |  | simulated_only |  |  | Root-motion montage MovementBaseBoneName | cdo | observed | base + build layer | yes |
+| RepRootMotion.AuthoritativeRootMotion |  | 49 | root\_motion\_source\_group |  | simulated_only |  |  | Root-motion montage AuthoritativeRootMotion | cdo | observed | base + build layer | yes |
+| RepRootMotion.Acceleration |  | 50 | vector\_q10 |  | simulated_only | uu/s² | any finite f64 per component; quantized to 1 decimal (FVector\_NetQuantize10, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Root-motion montage Acceleration | cdo | observed | base + build layer | yes |
+| RepRootMotion.LinearVelocity |  | 51 | vector\_q10 |  | simulated_only | uu/s | any finite f64 per component; quantized to 1 decimal (FVector\_NetQuantize10, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Root-motion montage LinearVelocity | cdo | observed | base + build layer | yes |
+| m\_bInvisibilityType |  | 52 | u8 |  |  | code | 0..=255 | Invisibility type | cdo | observed | base + build layer | yes |
+| m\_bResHpType |  | 53 | enum:PlayerResHpType | 5 |  |  |  | PlayerResHpType (standing/sitting/dead/gathering) | world:m\_bResHpType | observed | base + build layer | yes |
+| m\_BoxDropType |  | 54 | u8 |  |  | code | 0..=255 | Box drop type | cdo | observed | base + build layer | yes |
+| ArenaIs |  | 55 | enum:ArenaType | 4 |  |  |  | ArenaType the pawn stands in | cdo | observed | base + build layer | yes |
+| IRep |  | 56 | i64 |  |  | id | type range; 0 = none | Replication id of the NPC | world:IRep | observed | base + build layer | yes |
+| TeamID |  | 57 | u8 |  |  | id | 0..=255 | Team id | cdo | observed | base + build layer | yes |
+| AIHpTurn |  | 58 | u8 |  |  | opaque (stored by the client, not computed by the server) | 0..=255 | AI hp turn | cdo | observed | base + build layer | yes |
+| SpawnerPlayerID |  | 59 | i32 |  |  | id | type range; 0 = none | Spawner player id | cdo | observed | base + build layer | yes |
+| SpawnerPartyID |  | 60 | i32 |  |  | id | type range; 0 = none | Spawner party id | cdo | observed | base + build layer | yes |
+| SpawnerClanID |  | 61 | i32 |  |  | id | type range; 0 = none | Spawner clan id | cdo | observed | base + build layer | yes |
+| IsPlayerHelper |  | 62 | bool |  |  |  |  | Player-helper NPC flag | cdo | observed | base + build layer | yes |
+| hp |  | 63 | i32 |  |  | points | 0..=i32::MAX | Current HP of the NPC | world:hp | observed | base + build layer | yes |
+| MaxHp |  | 64 | i32 |  |  | points | 0..=i32::MAX | Max HP of the NPC | world:MaxHp | observed | base + build layer | yes |
+| mana |  | 65 | i32 |  | owner_only | points | 0..=i32::MAX | Current mana (owner only on open) | world:mana | guessed | base + build layer | yes |
+| MaxMana |  | 66 | i32 |  | owner_only | points | 0..=i32::MAX | Max mana (owner only on open) | world:MaxMana | guessed | base + build layer | yes |
+| m\_TotalGearScore |  | 67 | i32 |  |  | points (gear score) | 0..=i32::MAX | Total gear score (sum over equipped items) | world:m\_TotalGearScore | observed | base + build layer | yes |
+| m\_bMerchantState |  | 68 | enum:MerchantState | 2 |  |  |  | MerchantState | cdo | observed | base + build layer | yes |
+| FiveClanCrystalVisability |  | 69 | i32 |  |  | code | i32::MIN..=i32::MAX | Five-clan crystal visibility | cdo | observed | base + build layer | yes |
+| DoorStatus |  | 70 | bool |  |  |  |  | the gate is open (true) or closed (false); the client plays the Open or Close timeline and the lever's Ac or Kapa sequence in OnRep\_DoorStatus; false at the war's start (all four placed doors, RE CW-DOOR) | world: the gate's state in the castle war (ro\_game::event::castle\_war::gates) | observed | base + build layer | yes |
+
 ## BP\_NPC\_Base\_C
 
 - Path: /Game/MMO/AI/AIBehaviorToolkit/Blueprints/BP\_NPC\_Base.BP\_NPC\_Base\_C
@@ -241,6 +324,35 @@
 | BoxType |  | 16 | u8 |  |  | code | 0..=255; never sent in the 120 captured opens (the default 0) | the box mode the monster's death hands to the box: NpcTable.m\_iItem as OnNpcDropBoxSpawn's BoxType (0 one roll for the owner, above 0 one roll per player around the corpse) | none: the writer leaves it at its default 0, as every captured box | guessed | base + build layer | yes |
 | OwnerID |  | 17 | fstring |  |  |  |  | the name of the box's owner: the loot owner's character name (pBoxPlayer, docs/phase-3/formulas-progression-loot.md 5.1) | character: name of the loot owner | observed | base + build layer | yes |
 | OwnerParty |  | 18 | i32 |  |  | id | -1 = no party; captured -1, 299, 305, 389 | the party of the box's owner, -1 when the owner is in no party | party: id of the loot owner's party, or -1 | observed | base + build layer | yes |
+
+## FiveClansTownArena\_C
+
+- Path: /Game/MMO/AdvancedSocialSystem/Blueprints/FiveClansTownArena.FiveClansTownArena\_C
+- Checksum: 0x7ee03db2
+- Net field count: 11
+- Source: RE-TA-1 bffa5cb65 and RE-TA-6 915eb638b (docs/phase-9/re-ta-1-4-titans-arena.md, re-ta-5-6-arena-netcache-popup.md on phase-4-item): super Actor (a Blueprint class); the class net cache is exactly 11 entries, the 10 Actor properties and CurrentGateState (CPF\_Net, RepNotify OnRep\_CurrentGateState), no net function; InTownPlayersCount and RegisteredPlayers are server-side Blueprint state (not CPF\_Net) and are not catalogued. RE-TA e7f115e8c (docs/phase-9/re-ta-arena-networkchecksum-gate-netcache.md) read the class live in zone 2500 and confirms it: CurrentGateState is the only CPF\_Net own property (net cache index 10) and no function is FUNC\_Net; GateActor\_Child\_C and GateActor\_C replicate nothing of their own (no entry here). So FRepLayout::InitFromClass numbers CurrentGateState 16 after the 15 AActor commands (RepLayout.cpp:6104). The class network checksum is not in the cooked asset: 0x7ee03db2 is the AActor checksum 0x295e1466 folded with \[CurrentGateState bool\] by the G-P1-06 algorithm (tools/build-layer/class\_checksum.py, which gives the captured 0xd9acb8d3 of DropBox\_C and 0xa012a0a3 of SocialSystemComponent\_C). A placed actor: level export v11 finds the five in L\_ClanBoss\_5v5 (FiveClansTownArena\_C\_1, \_2, \_3, \_5, \_7, each naming its PlayerTown), which corrects RE-TA-1/6's reading that the game mode spawns them; the server opens each by its path under the persistent level, without spawn information. Its box (the Volume component) is the base area. The firewall itself is the placed GateActor\_Child\_C the arena references, which follows CurrentGateState in the client (RE fix-forward 6dea7e7aa). The client's popup "You have entered/left a teleport block area" comes from the box's own overlap in the client (RE-TA-5): nothing is sent for it (status `observed`)
+- Build layer: RE-TA-6 915eb638b (read in client build 2026-12-23) and RE-TA e7f115e8c (read live in zone 2500): the class net cache is the 10 Actor properties and CurrentGateState (index 10); the checksum is computed (G-P1-06, tools/build-layer/class\_checksum.py), not captured: no official recording of Titan's Arena exists (status `guessed`), changes: checksum, fields/bReplicateMovement/handle, fields/bHidden/handle, fields/bTearOff/handle, fields/bCanBeDamaged/handle, fields/RemoteRole/handle, fields/AttachmentReplication.AttachParent/handle, fields/AttachmentReplication.LocationOffset/handle, fields/AttachmentReplication.RelativeScale3D/handle, fields/AttachmentReplication.RotationOffset/handle, fields/AttachmentReplication.AttachSocket/handle, fields/AttachmentReplication.AttachComponent/handle, fields/ReplicatedMovement/handle, fields/Owner/handle, fields/Role/handle, fields/Instigator/handle, fields/CurrentGateState/handle, net\_field\_count
+- Phase: 9
+- Codec: `ro_protocol::udp::FiveClansTownArenaCRep`
+
+| Field | Client name | Handle | Type | Bits | Condition | Unit | Range | Meaning | Value source | Status | Provenance | Codec |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bReplicateMovement |  | 1 | bool |  |  |  |  | Actor replicates ReplicatedMovement | cdo | observed | base + build layer | yes |
+| bHidden |  | 2 | bool |  |  |  |  | Actor hidden in game | cdo | observed | base + build layer | yes |
+| bTearOff |  | 3 | bool |  |  |  |  | Actor torn off (no further replication) | cdo | observed | base + build layer | yes |
+| bCanBeDamaged |  | 4 | bool |  |  |  |  | Actor can take damage | cdo | observed | base + build layer | yes |
+| RemoteRole |  | 5 | enum:ENetRole | 3 |  |  |  | ENetRole the receiving client holds after role swap | role:remote | observed | base + build layer | yes |
+| AttachmentReplication.AttachParent |  | 6 | object |  | custom |  |  | Attach parent actor | cdo | observed | base + build layer | yes |
+| AttachmentReplication.LocationOffset |  | 7 | vector\_q100 |  | custom | uu | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Attach location offset | cdo | observed | base + build layer | yes |
+| AttachmentReplication.RelativeScale3D |  | 8 | vector\_q100 |  | custom | ratio | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Attach relative scale | cdo | observed | base + build layer | yes |
+| AttachmentReplication.RotationOffset |  | 9 | rotator |  | custom | deg | 0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps) | Attach rotation offset | cdo | observed | base + build layer | yes |
+| AttachmentReplication.AttachSocket |  | 10 | fname |  | custom |  |  | Attach socket name | cdo | observed | base + build layer | yes |
+| AttachmentReplication.AttachComponent |  | 11 | object |  | custom |  |  | Attach component | cdo | observed | base + build layer | yes |
+| ReplicatedMovement |  | 12 | rep\_movement |  | simulated_or_physics |  |  | Location/rotation/velocity snapshot (FRepMovement) | world:ReplicatedMovement | observed | base + build layer | yes |
+| Owner |  | 13 | object |  |  |  |  | Owning actor (none for the arena) | ref:Owner | observed | base + build layer | yes |
+| Role |  | 14 | enum:ENetRole | 3 |  |  |  | Server-side ENetRole (Authority); client swaps with RemoteRole | role:authority | observed | base + build layer | yes |
+| Instigator |  | 15 | object |  |  |  |  | Instigating pawn (none for the arena) | ref:Instigator | observed | base + build layer | yes |
+| CurrentGateState |  | 16 | bool |  |  |  |  | the base's firewall stands: on its OnRep the client switches the gate's collision and visibility (RE-TA-2) | world: the base's gate (ro\_game::event::titan\_base) | observed | base + build layer | yes |
 
 ## MMOGame\_C
 
@@ -1044,18 +1156,18 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ScenarioId |  | i32 |  |  |  |  |  | verified | base |
-| EventStartUnixTimeUTC |  | i32 |  |  |  |  |  | verified | base |
-| EventExpireUnixTimeUTC |  | i32 |  |  |  |  |  | verified | base |
-| bAccepted |  | bool |  |  |  |  |  | verified | base |
-| CompletedCount |  | i32 |  |  |  |  |  | verified | base |
-| EventCompletedTotal |  | i32 |  |  |  |  |  | verified | base |
-| AcceptUnixTimeUTC |  | i32 |  |  |  |  |  | verified | base |
-| KillId |  | i32 |  |  |  |  |  | verified | base |
-| KillCounters |  | array:struct:CollectionRacePlusKillCounter |  |  |  |  |  | verified | base |
-| GatherCounters |  | array:struct:CollectionRacePlusGatherCounter |  |  |  |  |  | verified | base |
-| FishCounters |  | array:struct:CollectionRacePlusFishCounter |  |  |  |  |  | verified | base |
-| Scenario |  | struct:CollectionRacePlusScenario |  |  |  |  |  | verified | base |
+| ScenarioId |  | i32 |  |  |  | the scenario of the running race | server: the race (content.collection\_race\_scenario.scenario\_id) | verified | base |
+| EventStartUnixTimeUTC |  | i32 |  | s (Unix time, UTC) |  | when the race began | server: the start of the race run | verified | base |
+| EventExpireUnixTimeUTC |  | i32 |  | s (Unix time, UTC) |  | when the race ends | server: the end of the race run | verified | base |
+| bAccepted |  | bool |  |  |  | 1 = the player accepted the race and its counters run | server: the player of the race | verified | base |
+| CompletedCount |  | i32 |  | completions | 0..=PerUserLimit | how often the player completed the race | server: the player of the race | verified | base |
+| EventCompletedTotal |  | i32 |  | completions | 0..=MaxCompletions | the completions of the race in all | server: the race | verified | base |
+| AcceptUnixTimeUTC |  | i32 |  | s (Unix time, UTC) |  | when the player accepted; 0 = not accepted | server: the player of the race | verified | base |
+| KillId |  | i32 |  |  |  | the rule the kill counters are shown for: the first kill rule of the scenario; 0 = none | server: the scenario | guessed | base |
+| KillCounters |  | array:struct:CollectionRacePlusKillCounter |  |  |  | the player's kills, one counter per monster of each kill rule | server: the player of the race | verified | base |
+| GatherCounters |  | array:struct:CollectionRacePlusGatherCounter |  |  |  | the player's gatherings, one counter per object of each gather rule | server: the player of the race | verified | base |
+| FishCounters |  | array:struct:CollectionRacePlusFishCounter |  |  |  | the player's fish, one counter per fish rule | server: the player of the race | verified | base |
+| Scenario |  | struct:CollectionRacePlusScenario |  |  |  | the scenario the window shows: gates, rules and rewards | content: collection\_race\_scenario and its rule tables | verified | base |
 
 ## CollectionRacePlusConsumeRule
 
@@ -1063,8 +1175,8 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| KillId |  | i32 |  |  |  |  |  | verified | base |
-| Targets |  | array:struct:CollectionRacePlusConsumeTarget |  |  |  |  |  | verified | base |
+| KillId |  | i32 |  |  |  | the rule number of the scenario (content kill\_id) | content: collection\_race\_scenario\_consume\_target.kill\_id | verified | base |
+| Targets |  | array:struct:CollectionRacePlusConsumeTarget |  |  |  | the targets of the rule | content: collection\_race\_scenario\_consume\_target | verified | base |
 
 ## CollectionRacePlusConsumeTarget
 
@@ -1072,15 +1184,15 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Num |  | i32 |  |  |  |  |  | verified | base |
-| Solo |  | i32 |  |  |  |  |  | verified | base |
-| Party2 |  | i32 |  |  |  |  |  | verified | base |
-| Party3 |  | i32 |  |  |  |  |  | verified | base |
-| Party4 |  | i32 |  |  |  |  |  | verified | base |
-| Party5 |  | i32 |  |  |  |  |  | verified | base |
-| Party6 |  | i32 |  |  |  |  |  | verified | base |
-| Party7 |  | i32 |  |  |  |  |  | verified | base |
-| Party8 |  | i32 |  |  |  |  |  | verified | base |
+| Num |  | i32 |  |  |  | the item to use up | content: collection\_race\_scenario\_consume\_target.item\_id | verified | base |
+| Solo |  | i32 |  | pieces | \>= 0 | the pieces needed alone | content: collection\_race\_scenario\_consume\_target | verified | base |
+| Party2 |  | i32 |  | pieces | \>= 0 | the pieces needed in a party of 2 | content: collection\_race\_scenario\_consume\_target | verified | base |
+| Party3 |  | i32 |  | pieces | \>= 0 | the pieces needed in a party of 3 | content: collection\_race\_scenario\_consume\_target | verified | base |
+| Party4 |  | i32 |  | pieces | \>= 0 | the pieces needed in a party of 4 | content: collection\_race\_scenario\_consume\_target | verified | base |
+| Party5 |  | i32 |  | pieces | \>= 0 | the pieces needed in a party of 5 | content: collection\_race\_scenario\_consume\_target | verified | base |
+| Party6 |  | i32 |  | pieces | \>= 0 | the pieces needed in a party of 6 | content: collection\_race\_scenario\_consume\_target | verified | base |
+| Party7 |  | i32 |  | pieces | \>= 0 | the pieces needed in a party of 7 | content: collection\_race\_scenario\_consume\_target | verified | base |
+| Party8 |  | i32 |  | pieces | \>= 0 | the pieces needed in a party of 8 | content: collection\_race\_scenario\_consume\_target | verified | base |
 
 ## CollectionRacePlusFishCounter
 
@@ -1088,9 +1200,9 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| KillId |  | i32 |  |  |  |  |  | verified | base |
-| CatchCount |  | i32 |  |  |  |  |  | verified | base |
-| EscapeCount |  | i32 |  |  |  |  |  | verified | base |
+| KillId |  | i32 |  |  |  | the rule number of the scenario (content kill\_id) | content: collection\_race\_scenario\_fish\_rule.kill\_id | verified | base |
+| CatchCount |  | i32 |  | fish | \>= 0 | the fish the player caught | server: the player of the race | verified | base |
+| EscapeCount |  | i32 |  | fish | \>= 0 | the fish that got away from the player | server: the player of the race | verified | base |
 
 ## CollectionRacePlusFishRule
 
@@ -1098,9 +1210,9 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| KillId |  | i32 |  |  |  |  |  | verified | base |
-| CatchCount |  | i32 |  |  |  |  |  | verified | base |
-| EscapeCount |  | i32 |  |  |  |  |  | verified | base |
+| KillId |  | i32 |  |  |  | the rule number of the scenario (content kill\_id) | content: collection\_race\_scenario\_fish\_rule.kill\_id | verified | base |
+| CatchCount |  | i32 |  | fish | \>= 0 | the fish to catch | content: collection\_race\_scenario\_fish\_rule.catch\_count | verified | base |
+| EscapeCount |  | i32 |  | fish | \>= 0 | the fish that must get away | content: collection\_race\_scenario\_fish\_rule.escape\_count | verified | base |
 
 ## CollectionRacePlusGatherCounter
 
@@ -1108,9 +1220,9 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| KillId |  | i32 |  |  |  |  |  | verified | base |
-| ObjectId |  | i32 |  |  |  |  |  | verified | base |
-| Count |  | i32 |  |  |  |  |  | verified | base |
+| KillId |  | i32 |  |  |  | the rule number of the scenario (content kill\_id) | content: collection\_race\_scenario\_gather\_target.kill\_id | verified | base |
+| ObjectId |  | i32 |  |  |  | the gathering object | content: gathering\_object.gathering\_object\_id | verified | base |
+| Count |  | i32 |  | gatherings | \>= 0 | the player's gatherings from it | server: the player of the race | verified | base |
 
 ## CollectionRacePlusGatherRule
 
@@ -1118,8 +1230,8 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| KillId |  | i32 |  |  |  |  |  | verified | base |
-| Targets |  | array:struct:CollectionRacePlusGatherTarget |  |  |  |  |  | verified | base |
+| KillId |  | i32 |  |  |  | the rule number of the scenario (content kill\_id) | content: collection\_race\_scenario\_gather\_target.kill\_id | verified | base |
+| Targets |  | array:struct:CollectionRacePlusGatherTarget |  |  |  | the targets of the rule | content: collection\_race\_scenario\_gather\_target | verified | base |
 
 ## CollectionRacePlusGatherTarget
 
@@ -1127,8 +1239,8 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ObjectId |  | i32 |  |  |  |  |  | verified | base |
-| Count |  | i32 |  |  |  |  |  | verified | base |
+| ObjectId |  | i32 |  |  |  | the gathering object | content: collection\_race\_scenario\_gather\_target.gathering\_object\_id | verified | base |
+| Count |  | i32 |  | gatherings | \>= 1 | the gatherings needed | content: collection\_race\_scenario\_gather\_target.required\_count | verified | base |
 
 ## CollectionRacePlusKillCounter
 
@@ -1136,16 +1248,27 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| KillId |  | i32 |  |  |  |  |  | verified | base |
-| Ssid |  | i32 |  |  |  |  |  | verified | base |
-| Solo |  | i32 |  |  |  |  |  | verified | base |
-| Party2 |  | i32 |  |  |  |  |  | verified | base |
-| Party3 |  | i32 |  |  |  |  |  | verified | base |
-| Party4 |  | i32 |  |  |  |  |  | verified | base |
-| Party5 |  | i32 |  |  |  |  |  | verified | base |
-| Party6 |  | i32 |  |  |  |  |  | verified | base |
-| Party7 |  | i32 |  |  |  |  |  | verified | base |
-| Party8 |  | i32 |  |  |  |  |  | verified | base |
+| KillId |  | i32 |  |  |  | the rule number of the scenario (content kill\_id) | content: collection\_race\_scenario\_kill\_target.kill\_id | verified | base |
+| Ssid |  | i32 |  |  |  | the monster | content: npc\_template.npc\_id | verified | base |
+| Solo |  | i32 |  | kills | \>= 0 | the kills made alone | server: the player's kills of that monster by party size | verified | base |
+| Party2 |  | i32 |  | kills | \>= 0 | the kills made in a party of 2 | server: the player's kills of that monster by party size | verified | base |
+| Party3 |  | i32 |  | kills | \>= 0 | the kills made in a party of 3 | server: the player's kills of that monster by party size | verified | base |
+| Party4 |  | i32 |  | kills | \>= 0 | the kills made in a party of 4 | server: the player's kills of that monster by party size | verified | base |
+| Party5 |  | i32 |  | kills | \>= 0 | the kills made in a party of 5 | server: the player's kills of that monster by party size | verified | base |
+| Party6 |  | i32 |  | kills | \>= 0 | the kills made in a party of 6 | server: the player's kills of that monster by party size | verified | base |
+| Party7 |  | i32 |  | kills | \>= 0 | the kills made in a party of 7 | server: the player's kills of that monster by party size | verified | base |
+| Party8 |  | i32 |  | kills | \>= 0 | the kills made in a party of 8 | server: the player's kills of that monster by party size | verified | base |
+
+## CollectionRacePlusKillProgress
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame\_1701.h: struct //Script/RiseOnline/CollectionRacePlusKillProgress (4 members, 0x10); the element of ModularPlayerCharacter\_C.SendClinetCollectionRacePlusPartyCountChange.KillProgress (docs/phase-9/re-reb2-collectionrace-luckystatus.md row 14) (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ssid |  | i32 |  |  |  | the monster of the kill target, as KillTarget.Ssid | content: collection\_race\_scenario\_kill\_target.npc\_id | verified | base |
+| RequiredKills |  | i32 |  | kills | \>= 0 | the kills the player's party size needs now | content: the needed count of the target for the party size | verified | base |
+| CurrentKills |  | i32 |  | kills | \>= 0 | the player's kills of the monster at that party size | server: the player's counter of the party size | verified | base |
+| BowlOnly |  | bool |  |  |  | 1 = only kills inside the bowl count | content: collection\_race\_scenario\_kill\_target.is\_bowl\_only | guessed | base |
 
 ## CollectionRacePlusKillRule
 
@@ -1153,8 +1276,8 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| KillId |  | i32 |  |  |  |  |  | verified | base |
-| Targets |  | array:struct:CollectionRacePlusKillTarget |  |  |  |  |  | verified | base |
+| KillId |  | i32 |  |  |  | the rule number of the scenario (content kill\_id) | content: collection\_race\_scenario\_kill\_target.kill\_id | verified | base |
+| Targets |  | array:struct:CollectionRacePlusKillTarget |  |  |  | the targets of the rule | content: collection\_race\_scenario\_kill\_target | verified | base |
 
 ## CollectionRacePlusKillTarget
 
@@ -1162,16 +1285,16 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| BowlOnly |  | bool |  |  |  |  |  | verified | base |
-| Ssid |  | i32 |  |  |  |  |  | verified | base |
-| Solo |  | i32 |  |  |  |  |  | verified | base |
-| Party2 |  | i32 |  |  |  |  |  | verified | base |
-| Party3 |  | i32 |  |  |  |  |  | verified | base |
-| Party4 |  | i32 |  |  |  |  |  | verified | base |
-| Party5 |  | i32 |  |  |  |  |  | verified | base |
-| Party6 |  | i32 |  |  |  |  |  | verified | base |
-| Party7 |  | i32 |  |  |  |  |  | verified | base |
-| Party8 |  | i32 |  |  |  |  |  | verified | base |
+| BowlOnly |  | bool |  |  |  | 1 = only kills inside the bowl count | content: collection\_race\_scenario\_kill\_target.is\_bowl\_only | guessed | base |
+| Ssid |  | i32 |  |  |  | the monster | content: collection\_race\_scenario\_kill\_target.npc\_id | verified | base |
+| Solo |  | i32 |  | kills | \>= 0 | the kills needed alone | content: collection\_race\_scenario\_kill\_target | verified | base |
+| Party2 |  | i32 |  | kills | \>= 0 | the kills needed in a party of 2 | content: collection\_race\_scenario\_kill\_target | verified | base |
+| Party3 |  | i32 |  | kills | \>= 0 | the kills needed in a party of 3 | content: collection\_race\_scenario\_kill\_target | verified | base |
+| Party4 |  | i32 |  | kills | \>= 0 | the kills needed in a party of 4 | content: collection\_race\_scenario\_kill\_target | verified | base |
+| Party5 |  | i32 |  | kills | \>= 0 | the kills needed in a party of 5 | content: collection\_race\_scenario\_kill\_target | verified | base |
+| Party6 |  | i32 |  | kills | \>= 0 | the kills needed in a party of 6 | content: collection\_race\_scenario\_kill\_target | verified | base |
+| Party7 |  | i32 |  | kills | \>= 0 | the kills needed in a party of 7 | content: collection\_race\_scenario\_kill\_target | verified | base |
+| Party8 |  | i32 |  | kills | \>= 0 | the kills needed in a party of 8 | content: collection\_race\_scenario\_kill\_target | verified | base |
 
 ## CollectionRacePlusReqProfession
 
@@ -1179,9 +1302,9 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Profession |  | i32 |  |  |  |  |  | verified | base |
-| MinLevel |  | i32 |  |  |  |  |  | verified | base |
-| MaxLevel |  | i32 |  |  |  |  |  | verified | base |
+| Profession |  | i32 |  | enum |  | the profession a participant needs: the craft type | content: collection\_race\_scenario\_profession.crafting\_type | verified | base |
+| MinLevel |  | i32 |  |  |  | the lowest level of the profession | content: collection\_race\_scenario\_profession.minimum\_level | verified | base |
+| MaxLevel |  | i32 |  |  |  | the highest level of the profession | content: collection\_race\_scenario\_profession.maximum\_level | verified | base |
 
 ## CollectionRacePlusReward
 
@@ -1189,10 +1312,10 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CollectionRacePlusRewardType | Type | enum:ECollectionRacePlusRewardType | 2 |  |  |  |  | verified | base |
-| Rate |  | i32 |  |  |  |  |  | verified | base |
-| Item |  | struct:CollectionRacePlusRewardItem |  |  |  |  |  | verified | base |
-| Items |  | array:struct:CollectionRacePlusRewardItem |  |  |  |  |  | verified | base |
+| CollectionRacePlusRewardType | Type | enum:ECollectionRacePlusRewardType | 2 | enum |  | 0 = an item by its own chance, 1 = one drawn from a pool | content: collection\_race\_scenario\_reward.reward\_type | verified | base |
+| Rate |  | i32 |  | basis points | 1..=10000 | the chance of the line out of 10 000 | content: collection\_race\_scenario\_reward.rate\_basis\_points | guessed | base |
+| Item |  | struct:CollectionRacePlusRewardItem |  |  |  | the item of an item line | content: collection\_race\_scenario\_reward | verified | base |
+| Items |  | array:struct:CollectionRacePlusRewardItem |  |  |  | the items of a pool line; empty for an item line | content: collection\_race\_scenario\_reward (one pool) | verified | base |
 
 ## CollectionRacePlusRewardItem
 
@@ -1200,12 +1323,12 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Rate |  | i32 |  |  |  |  |  | verified | base |
-| Num |  | i32 |  |  |  |  |  | verified | base |
-| Count |  | i32 |  |  |  |  |  | verified | base |
-| Duration |  | i32 |  |  |  |  |  | verified | base |
-| ItemFlag | Flag | i32 |  |  |  |  |  | guessed | base |
-| Expiration |  | i32 |  |  |  |  |  | verified | base |
+| Rate |  | i32 |  |  |  | the chance of the item when the reward is drawn | server: the reward rule of the scenario | guessed | base |
+| Num |  | i32 |  |  |  | the item number | content: item.item\_id | verified | base |
+| Count |  | i32 |  | pieces | \>= 1 | the pieces of the item | server: the reward rule of the scenario | verified | base |
+| Duration |  | i32 |  | hours |  | the rental time of the item; 0 = for good | server: the reward rule of the scenario | guessed | base |
+| ItemFlag | Flag | i32 |  |  |  | the item flag, as InventorySlotInfo.bFlag | server: the reward rule of the scenario | guessed | base |
+| Expiration |  | i32 |  | s (Unix time) |  | when the item expires; 0 = never | server: the reward rule of the scenario | guessed | base |
 
 ## CollectionRacePlusRewardRule
 
@@ -1213,8 +1336,8 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| KillId |  | i32 |  |  |  |  |  | verified | base |
-| rewards |  | array:struct:CollectionRacePlusReward |  |  |  |  |  | verified | base |
+| KillId |  | i32 |  |  |  | the rule number of the scenario (content kill\_id) | content: collection\_race\_scenario\_reward.kill\_id | verified | base |
+| rewards |  | array:struct:CollectionRacePlusReward |  |  |  | the reward lines of the rule | content: collection\_race\_scenario\_reward | verified | base |
 
 ## CollectionRacePlusScenario
 
@@ -1242,10 +1365,10 @@
 | ConsumeRules |  | array:struct:CollectionRacePlusConsumeRule |  |  |  | the items a completion consumes |  | verified | base |
 | GatherRules |  | array:struct:CollectionRacePlusGatherRule |  |  |  | the gathering a completion needs |  | verified | base |
 | FishRules |  | array:struct:CollectionRacePlusFishRule |  |  |  | the fish a completion needs |  | verified | base |
-| RewardRules |  | array:struct:CollectionRacePlusRewardRule |  |  |  |  |  | verified | base |
-| CreatedBy |  | i32 |  |  |  |  |  | verified | base |
-| CreatedAt |  | date\_time |  |  |  |  |  | verified | base |
-| UpdatedAt |  | date\_time |  |  |  |  |  | verified | base |
+| RewardRules |  | array:struct:CollectionRacePlusRewardRule |  |  |  | the rewards of a completion, by rule | content: collection\_race\_scenario\_reward | verified | base |
+| CreatedBy |  | i32 |  |  |  | who wrote the scenario | content: collection\_race\_scenario.created\_by | guessed | base |
+| CreatedAt |  | date\_time |  |  |  | when the scenario was written | content: collection\_race\_scenario.created\_at | verified | base |
+| UpdatedAt |  | date\_time |  |  |  | when the scenario was last changed | content: collection\_race\_scenario.updated\_at | verified | base |
 
 ## Color
 
@@ -1299,6 +1422,28 @@
 | Droprate |  | i32 |  | weight | i32 | the lot's weight | content: exchange\_reward weight | guessed | base |
 | Status |  | bool |  |  |  | whether the lot is in use | content: exchange\_reward is\_active | guessed | base |
 
+## EventCompleteMatchReward
+
+- Source: live reflection of client build 3794 = 17.0.1: struct EventCompleteMatchReward (2 members), the element of MMO\_Native\_Player.Client\_GiveResultEventCompeteMatchReward.rewardList (docs/phase-9/re-g1-2-competematchreward-eventgift.md, correction banner); member order as the reflection lists it (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PlayerName |  | ftext\_source |  |  |  | the name of the player these rewards go to | the player's name | guessed | base |
+| rewardList |  | array:struct:ExchangeRewardItemInfo |  |  |  | the items this player gets, one entry per reward | the match's reward lines | verified | base |
+
+## EventGift
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame\_1701.h: struct //Script/RiseOnline/EventGift (6 members, 0x28); the element of MMOPlayerState\_C.GiftWidget.Gift per the bp-dump (docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md); the same struct holds the win, loss and draw gifts of an event room (GearScoreBasedGift, LevelBasedGift) and the calendar rewards (Event\_Calendar\_RewardInfo) (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ItemId |  | i32 |  | id | i32; an item of content.item | the item given (item table id) | the reward line | verified | base |
+| ItemName |  | fstring |  |  |  | the item's name as the window shows it | the item's name | guessed | base |
+| Count |  | i32 |  | count | i32; above 0 | the pieces given | the reward line | verified | base |
+| Duration |  | i32 |  | points |  | the item's durability (the charges of an item of kind 255), as InventorySlotInfo.Duration | the reward line | guessed | base |
+| ExpirationTime |  | i32 |  | s |  | when a timed item expires (unix seconds, 0 = permanent), as InventorySlotInfo.ExpirationTime | the reward line | guessed | base |
+| bFlag |  | u8 |  | flags | 0..=255 | the item state flag (ItemFlag), as InventorySlotInfo.bFlag | the reward line | guessed | base |
+
 ## ExchangeRewardItemInfo
 
 - Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ExchangeRewardItemInfo (8 members); array elements and byte enums from SDK-Ingame.h (status `verified`)
@@ -1320,54 +1465,54 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TitleTag |  | enum:EExternalTitleTag | 5 |  |  |  |  | verified | base |
-| Stat\_Str |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| Stat\_Dex |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| Stat\_Hp |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| Stat\_Int |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| Stat\_Mp |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| MaxHp |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| MaxMP |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| WeightBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| PhysicalAP |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| PhysicalDefense |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstWarriorPhyAP |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstRoguePhyAP |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstMagePhyAP |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstPriestPhyAP |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstAllMonstersPhyAP |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstWarriorPhyDef |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstRoguePhyDef |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstMagePhyDef |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstPriestPhyDef |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| AgainstAllMonstersPhyDef |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| FireResistance |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| ColdResistance |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| LightResistance |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| MagicResistance |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| DiseaseResistance |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| PoisonResistance |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| FireDamage |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| IceDamage |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| LightningDamage |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| PoisonDamage |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| HealingBooster |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| BattlePointBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| GatheringXPBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| CraftingXPBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| XpBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| GoldBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| FreeAhTax |  | bool |  |  |  |  |  | verified | base |
-| FreeMerchantTax |  | bool |  |  |  |  |  | verified | base |
-| FreeAllTax |  | bool |  |  |  |  |  | verified | base |
-| CraftingCooldownReduce |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| CraftingCostPriceReduce |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| GatheringTurnSpeedBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| CraftingProcessTimeBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| DifferentGatheringReduceBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| GatheringDoubleDropRateBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| GatheringDoubleXPRateBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
-| CraftingDoubleXPRateBonus |  | struct:ExtraBonusInfo |  |  |  |  |  | verified | base |
+| TitleTag |  | enum:EExternalTitleTag | 5 | EExternalTitleTag | 0..=15 | the title the block belongs to (EExternalTitleTag: King, Queen, Prince and the court roles to Scholar); None for an empty block | world: the king's title World names for the player (HeldTitles.king) | verified | base |
+| Stat\_Str |  | struct:ExtraBonusInfo |  |  |  | the strength stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| Stat\_Dex |  | struct:ExtraBonusInfo |  |  |  | the dexterity stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| Stat\_Hp |  | struct:ExtraBonusInfo |  |  |  | the health (HP) stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| Stat\_Int |  | struct:ExtraBonusInfo |  |  |  | the intelligence stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| Stat\_Mp |  | struct:ExtraBonusInfo |  |  |  | the magic power (MP) stat bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| MaxHp |  | struct:ExtraBonusInfo |  |  |  | the maximum HP bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| MaxMP |  | struct:ExtraBonusInfo |  |  |  | the maximum MP bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| WeightBonus |  | struct:ExtraBonusInfo |  |  |  | the carry weight bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| PhysicalAP |  | struct:ExtraBonusInfo |  |  |  | the physical attack power bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| PhysicalDefense |  | struct:ExtraBonusInfo |  |  |  | the physical defense bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstWarriorPhyAP |  | struct:ExtraBonusInfo |  |  |  | the physical attack bonus against warriors the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstRoguePhyAP |  | struct:ExtraBonusInfo |  |  |  | the physical attack bonus against rogues the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstMagePhyAP |  | struct:ExtraBonusInfo |  |  |  | the physical attack bonus against mages the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstPriestPhyAP |  | struct:ExtraBonusInfo |  |  |  | the physical attack bonus against priests the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstAllMonstersPhyAP |  | struct:ExtraBonusInfo |  |  |  | the physical attack bonus against monsters the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstWarriorPhyDef |  | struct:ExtraBonusInfo |  |  |  | the physical defense bonus against warriors the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstRoguePhyDef |  | struct:ExtraBonusInfo |  |  |  | the physical defense bonus against rogues the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstMagePhyDef |  | struct:ExtraBonusInfo |  |  |  | the physical defense bonus against mages the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstPriestPhyDef |  | struct:ExtraBonusInfo |  |  |  | the physical defense bonus against priests the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| AgainstAllMonstersPhyDef |  | struct:ExtraBonusInfo |  |  |  | the physical defense bonus against monsters the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| FireResistance |  | struct:ExtraBonusInfo |  |  |  | the fire resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| ColdResistance |  | struct:ExtraBonusInfo |  |  |  | the cold (ice) resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| LightResistance |  | struct:ExtraBonusInfo |  |  |  | the lightning resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| MagicResistance |  | struct:ExtraBonusInfo |  |  |  | the magic resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| DiseaseResistance |  | struct:ExtraBonusInfo |  |  |  | the disease resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| PoisonResistance |  | struct:ExtraBonusInfo |  |  |  | the poison resistance bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| FireDamage |  | struct:ExtraBonusInfo |  |  |  | the fire damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| IceDamage |  | struct:ExtraBonusInfo |  |  |  | the ice damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| LightningDamage |  | struct:ExtraBonusInfo |  |  |  | the lightning damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| PoisonDamage |  | struct:ExtraBonusInfo |  |  |  | the poison damage bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| HealingBooster |  | struct:ExtraBonusInfo |  |  |  | the healing booster bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| BattlePointBonus |  | struct:ExtraBonusInfo |  |  |  | the battle point bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| GatheringXPBonus |  | struct:ExtraBonusInfo |  |  |  | the gathering experience bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| CraftingXPBonus |  | struct:ExtraBonusInfo |  |  |  | the crafting experience bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| XpBonus |  | struct:ExtraBonusInfo |  |  |  | the monster experience bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| GoldBonus |  | struct:ExtraBonusInfo |  |  |  | the bonus on gold dropped by monsters the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| FreeAhTax |  | bool |  | bool | 0 or 1 | whether the title frees its holder from the auction-house tax | content: the title's bonus kinds (FreeAhTax) | verified | base |
+| FreeMerchantTax |  | bool |  | bool | 0 or 1 | whether the title frees its holder from the merchant (player shop) tax | content: the title's bonus kinds (FreeMerchantTax) | verified | base |
+| FreeAllTax |  | bool |  | bool | 0 or 1 | whether the title frees its holder from every trade tax | content: the title's bonus kinds (FreeAllTax) | verified | base |
+| CraftingCooldownReduce |  | struct:ExtraBonusInfo |  |  |  | the crafting cooldown reduction the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| CraftingCostPriceReduce |  | struct:ExtraBonusInfo |  |  |  | the crafting cost price reduction the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| GatheringTurnSpeedBonus |  | struct:ExtraBonusInfo |  |  |  | the gathering turn speed bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| CraftingProcessTimeBonus |  | struct:ExtraBonusInfo |  |  |  | the crafting process time bonus the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| DifferentGatheringReduceBonus |  | struct:ExtraBonusInfo |  |  |  | the reduction of the different-gathering penalty the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| GatheringDoubleDropRateBonus |  | struct:ExtraBonusInfo |  |  |  | the bonus on the chance of a double gathering drop the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| GatheringDoubleXPRateBonus |  | struct:ExtraBonusInfo |  |  |  | the bonus on the chance of double gathering experience the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
+| CraftingDoubleXPRateBonus |  | struct:ExtraBonusInfo |  |  |  | the bonus on the chance of double crafting experience the title gives (an ExtraBonusInfo; empty, Tag None, when the title gives none) | content: the title's bonuses (content.king\_title bonus rows) | verified | base |
 
 ## ExtraBonusInfo
 
@@ -1375,9 +1520,9 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tag |  | enum:EExternalBonusTypes | 6 |  |  |  |  | verified | base |
-| Value |  | i32 |  |  |  |  |  | verified | base |
-| IsPercent |  | bool |  |  |  |  |  | verified | base |
+| Tag |  | enum:EExternalBonusTypes | 6 | EExternalBonusTypes | the values of EExternalBonusTypes | the bonus kind the member carries (EExternalBonusTypes); None when the member carries no bonus | content: the bonus kind | verified | base |
+| Value |  | i32 |  | points or percent (IsPercent) | i32 | the amount of the bonus: points, or a percent when IsPercent is set | content: the bonus value | verified | base |
+| IsPercent |  | bool |  | bool | 0 or 1 | whether Value is a percent rather than points | content: the bonus's percent flag | verified | base |
 
 ## FindPartyInfo
 
@@ -1562,6 +1707,21 @@
 | sPercent |  | array:i32 |  |  |  | content.monster\_drop\_slot.drop\_rate of the slots 1 to 12, of 10,000 (docs/data/tables/monster\_drop\_slot.md; docs/phase-3/blockers.md, capture of 2026-12-12) | content: monster\_drop\_slot.drop\_rate | verified | base |
 | RuinType |  | array:i32 |  |  |  | content.monster\_drop\_slot.rune\_type of the slots 1 to 12 (docs/data/tables/monster\_drop\_slot.md) | content: monster\_drop\_slot.rune\_type | verified | base |
 
+## LeaderBoard
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame.h: struct //Script/RiseOnline/LeaderBoard (8 members, 0x30); the element of MMOPlayerState\_C.Update\_DM\_LeaderBoard.LeaderBoard (docs/phase-7/re-events.md 7-20) (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kills |  | i32 |  | kills | \>= 0 | the players it killed in the match | server: the death match board | verified | base |
+| Deaths |  | i32 |  | deaths | \>= 0 | how often it died in the match | server: the death match board | verified | base |
+| BattlePoints |  | i32 |  | points | \>= 0 | the points of the match, by which the places are taken | server: the death match board (kills times the points of a kill) | guessed | base |
+| RealPlayerName |  | fstring |  |  |  | the player's own name (the prepared character carries it too) | character: name | verified | base |
+| PlayerID |  | i32 |  |  |  | the player's number on the board | character: id | guessed | base |
+| PlayerClass |  | enum:ClassRace | 8 | enum |  | the race and class of the character it plays: chooses the picture | character: race (of the prepared character) | verified | base |
+| PlayerNation |  | enum:Nation | 3 | enum |  | the player's nation | character: nation | verified | base |
+| ClanID |  | i32 |  |  |  | the player's clan; 0 = none | character: clan | verified | base |
+
 ## LinearColor
 
 - Source: dump-20261204-193545-Ingame.jsonl: struct //Script/CoreUObject/LinearColor (4 members); array elements and byte enums from SDK-Ingame.h (status `verified`)
@@ -1579,11 +1739,11 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UserId |  | i32 |  |  |  |  |  | verified | base |
-| AccountID |  | i32 |  |  |  |  |  | verified | base |
-| UserName |  | fstring |  |  |  |  |  | verified | base |
-| TicketCount |  | i32 |  |  |  |  |  | verified | base |
-| PlayerWalletAddress |  | fstring |  |  |  |  |  | verified | base |
+| UserId |  | i32 |  |  |  | the character of a player in the draw; the server sends no participant (other players' identities stay on the server) |  | guessed | base |
+| AccountID |  | i32 |  |  |  | the account of that player; never sent |  | guessed | base |
+| UserName |  | fstring |  |  |  | the name of that player; never sent |  | guessed | base |
+| TicketCount |  | i32 |  |  |  | the tickets of that player; never sent |  | guessed | base |
+| PlayerWalletAddress |  | fstring |  |  |  | the wallet address of that player (NFT); never sent |  | guessed | base |
 
 ## LuckyDrawParticipateItemGroupInfo
 
@@ -1591,8 +1751,8 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| RewardID |  | i32 |  |  |  |  |  | verified | base |
-| procItemArray |  | array:struct:LuckyDrawParticipateItemInfo |  |  |  |  |  | verified | base |
+| RewardID |  | i32 |  |  |  | the prize the group is, 1 = drawn first; 0 for the price of a ticket |  | guessed | base |
+| procItemArray |  | array:struct:LuckyDrawParticipateItemInfo |  |  |  | the item lines of the group |  | verified | base |
 
 ## LuckyDrawParticipateItemInfo
 
@@ -1600,13 +1760,13 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ItemNum |  | i32 |  |  |  |  |  | verified | base |
-| ItemCount |  | i32 |  |  |  |  |  | verified | base |
-| ItemDuration |  | i32 |  |  |  |  |  | verified | base |
-| ItemExpiration |  | i32 |  |  |  |  |  | verified | base |
-| ItemRental |  | i32 |  |  |  |  |  | verified | base |
-| ItemFlag |  | i32 |  |  |  |  |  | verified | base |
-| IsNFTItem |  | bool |  |  |  |  |  | verified | base |
+| ItemNum |  | i32 |  |  |  | the item; 900000000 (Coin) = gold |  | verified | base |
+| ItemCount |  | i32 |  |  |  | pieces, or the gold |  | verified | base |
+| ItemDuration |  | i32 |  |  |  | the item's own duration (its durability), as the clan socket's DURATION |  | guessed | base |
+| ItemExpiration |  | i32 |  |  |  | when the item expires, Unix seconds; 0 = never (as the clan socket's EXP, always 0) |  | guessed | base |
+| ItemRental |  | i32 |  |  |  | the rental time of the item; 0 = not rented (as the clan socket's RENTAL, always 0) |  | guessed | base |
+| ItemFlag |  | i32 |  |  |  | the ItemFlag of the item (as the clan socket's FLAG, always 0) |  | guessed | base |
+| IsNFTItem |  | bool |  |  |  | whether the item is an NFT item; always false |  | guessed | base |
 
 ## LuckyDrawRollResult
 
@@ -1614,9 +1774,9 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Status |  | i32 |  |  |  |  |  | verified | base |
-| winnerList |  | array:struct:LuckyDrawParticipantInfo |  |  |  |  |  | verified | base |
-| rewardList |  | array:struct:LuckyDrawParticipateItemGroupInfo |  |  |  |  |  | verified | base |
+| Status |  | i32 |  |  |  | the result kind of the roll, a value of the client's LuckyDrawResultType |  | guessed | base |
+| winnerList |  | array:struct:LuckyDrawParticipantInfo |  |  |  | the winners of the draw (character id, account id, name, tickets, wallet); sent empty here (Phase 7 Task 30a) |  | verified | base |
+| rewardList |  | array:struct:LuckyDrawParticipateItemGroupInfo |  |  |  | the reward groups of the draw; sent empty here (guessed) |  | verified | base |
 
 ## LuckyDrawSettings
 
@@ -2096,7 +2256,7 @@
 | PunishmentEndAt |  | i32 |  |  |  | the end, Unix seconds (docs/data/tables/character\_punishment.md) | character\_punishment: ends\_at | verified | base |
 | AffectIP |  | bool |  |  |  | whether the address is punished too (docs/data/tables/character\_punishment.md) | character\_punishment: is\_ip\_address\_affected | verified | base |
 | AffectHardware |  | bool |  |  |  | whether the machine is punished too (docs/data/tables/character\_punishment.md) | character\_punishment: is\_hardware\_affected | verified | base |
-| PunishmentParameters |  | fstring |  |  |  |  |  | verified | base |
+| PunishmentParameters |  | fstring |  |  |  | server-side text of the punishment that the client never reads; sent empty | empty: the server's own parameters column holds only the jail's mark | verified | base |
 
 ## QuestStatusCPP
 
@@ -2346,6 +2506,17 @@
 | G |  | f32 |  |  |  |  |  | verified | base |
 | B |  | f32 |  |  |  |  |  | verified | base |
 
+## SpinBoardSpinGroupInfo
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame\_17.h: struct //Script/RiseOnline/SpinBoardSpinGroupInfo (4 members, 0x20); the element of Client\_GetSpinboardGroups.GroupDetails per the bp-dump of SocialSystemComponent\_C (inner StructProperty SpinBoardSpinGroupInfo, ElementSize 32), docs/phase-9/re-g3-g4-luckydraw-spinboard-gifts.md (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GroupType |  | i32 |  | id | 1..=5 in the window | the wheel's number (content.spin\_board\_group.group\_type); the window picks its picture and the balance field by it | content.spin\_board\_group.group\_type | verified | base |
+| GroupName |  | fstring |  |  |  | the wheel's name | content.spin\_board\_group.group\_name | verified | base |
+| ReqPriceType |  | enum:SpinBoardPriceType | 3 |  |  | what one spin is paid with | content.spin\_board\_group.price\_type | verified | base |
+| ReqPrice |  | i32 |  | count | i32; above 0 | the price of one spin, in that currency | content.spin\_board\_group.price | verified | base |
+
 ## Transform
 
 - Source: dump-20261204-193545-Ingame.jsonl: struct //Script/CoreUObject/Transform (3 members); array elements and byte enums from SDK-Ingame.h; member meanings: UE 5.8.2 engine source Core/Public/Math/TransformNonVectorized.h (FTransform: rotation, translation, 3D scale) (status `verified`)
@@ -2358,20 +2529,20 @@
 
 ## USER\_RANKING
 
-- Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/USER\_RANKING (12 members); array elements and byte enums from SDK-Ingame.h (status `verified`)
+- Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/USER\_RANKING (12 members); array elements and byte enums from SDK-Ingame.h; the meanings of m\_socketID, m\_bEventRoom, m\_bZone and m\_iLoyaltyPremiumBonus from the build-17 SDK header (RE 3daca1a05, docs/phase-9/re-p9-497-user-ranking-struct.md); what the window reads: RE 7-20 (docs/phase-7/re-events.md) (status `verified`)
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| m\_socketID |  | i32 |  |  |  | the player's id, as MMOPartyFrame.PlayerID (guessed; the window does not read it) | character: id | verified | base |
+| m\_socketID |  | i32 |  |  |  | the player's connection (socket) id, not its character id; the window does not read it | session: the player's session slot (session\_idx), our connection id | guessed | base |
 | PlayerName |  | fstring |  |  |  | the player's name; the window finds the own line by it | character: name | verified | base |
-| m\_bEventRoom |  | i32 |  |  |  |  |  | verified | base |
-| m\_bZone |  | i32 |  |  |  | the zone of the ranking | instance: zone | verified | base |
+| m\_bEventRoom |  | i32 |  |  |  | the event room the player is in, an id and not a bool (RE 3daca1a05); 0 = none, the open world | character: the room number of its event-room seat (the 0x31 block's RoomID), 0 outside a room | guessed | base |
+| m\_bZone |  | i32 |  |  |  | the zone id of the ranking, an id and not a bool (RE 3daca1a05) | instance: zone | verified | base |
 | m\_bNation |  | u8 |  |  |  | the player's nation (Nation) | character: nation | verified | base |
 | m\_class |  | u8 |  |  |  | the player's class (EPlayerClass) | character: class | verified | base |
 | m\_ClanId |  | i32 |  |  |  | the player's clan | character: clan | verified | base |
 | m\_ClanName |  | fstring |  |  |  | the name of the clan; empty = the window shows none | character: clan | verified | base |
 | m\_iLoyaltyDaily |  | i32 |  | battle points |  | the points of the ranking, by which the list is sorted | instance: ranking of the zone | verified | base |
-| m\_iLoyaltyPremiumBonus |  | i32 |  |  |  |  |  | verified | base |
+| m\_iLoyaltyPremiumBonus |  | i32 |  | battle points |  | the premium's loyalty bonus of the line (RE 3daca1a05, the SDK name); the window does not read it | constant: 0; the line's points (m\_iLoyaltyDaily) already hold the premium's part | guessed | base |
 | m\_KillCount |  | i32 |  | kills |  | the players it killed in the zone | instance: ranking of the zone | verified | base |
 | m\_DeathCount |  | i32 |  | deaths |  | how often a player killed it in the zone | instance: ranking of the zone | verified | base |
 
@@ -2415,38 +2586,38 @@
 
 ## ZoneInfo
 
-- Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ZoneInfo (28 members); array elements and byte enums from SDK-Ingame.h (status `verified`)
+- Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ZoneInfo (28 members); array elements and byte enums from SDK-Ingame.h. Meanings (K383 G9): the zone-rules row the server also sends field for field in TCP s2c 0x35/0x01 zone\_info (catalog/tcp/opcodes/login.toml) and keeps in content.zone\_definition; docs/phase-9/re-g9-2-reloadzoneclinet-zoneinfo.md (phase-4-item 1b4d68da8) (status `verified`)
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| m\_zoneType |  | enum:ZoneAbilityType | 4 |  |  |  |  | verified | base |
-| m\_zoneFlags |  | i32 |  |  |  |  |  | verified | base |
-| m\_byTariff |  | u8 |  |  |  |  |  | verified | base |
-| m\_byMinLevel |  | u8 |  |  |  |  |  | verified | base |
-| m\_byMaxLevel |  | u8 |  |  |  |  |  | verified | base |
-| m\_nZoneNumber |  | i32 |  |  |  |  |  | verified | base |
-| m\_GenaralChatID |  | i32 |  |  |  |  |  | verified | base |
-| m\_TradeChatIDChatID |  | i32 |  |  |  |  |  | verified | base |
-| ZoneName |  | fstring |  |  |  |  |  | verified | base |
-| m\_LoyaltySource |  | i32 |  |  |  |  |  | verified | base |
-| m\_LoyaltyTarget |  | i32 |  |  |  |  |  | verified | base |
-| m\_PvpCoinDrop |  | bool |  |  |  |  |  | verified | base |
-| bIsAddLoyaltyMonthly |  | bool |  |  |  |  |  | verified | base |
-| ZF\_TradeOtherNation |  | bool |  |  |  |  |  | verified | base |
-| ZF\_TradeSameNation |  | bool |  |  |  |  |  | verified | base |
-| ZF\_TradePlayerMercant |  | u8 |  |  |  |  |  | verified | base |
-| ZF\_TalkOtherNation |  | bool |  |  |  |  |  | verified | base |
-| ZF\_TalkSameNation |  | bool |  |  |  |  |  | verified | base |
-| ZF\_AtackSameNation |  | bool |  |  |  |  |  | verified | base |
-| ZF\_AtackOtherNation |  | bool |  |  |  |  |  | verified | base |
-| ZF\_WarZone |  | bool |  |  |  |  |  | verified | base |
-| ZF\_FriendlyNpc |  | bool |  |  |  |  |  | verified | base |
-| ZF\_ClanUpdate |  | bool |  |  |  |  |  | verified | base |
-| ZF\_BlinkEnabled |  | bool |  |  |  |  |  | verified | base |
-| ZF\_PkZone |  | bool |  |  |  |  |  | verified | base |
-| ZF\_PkEventZone |  | bool |  |  |  |  |  | verified | base |
-| ZF\_EventZone |  | bool |  |  |  |  |  | verified | base |
-| ZF\_BlockPawn |  | bool |  |  |  |  |  | verified | base |
+| m\_zoneType |  | enum:ZoneAbilityType | 4 |  |  | the zone kind, a ZoneAbilityType value (0 Neutral, 1 PVP, 2 Spectator, 3-5 Siege1-3, 6 SiegeDisabled, 7 CaitharosArena, 8 PVPNeutralNPCs) (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column zone\_type) |  | verified | base |
+| m\_zoneFlags |  | i32 |  |  |  | the zone flag bitfield column of the zone table (unit flags) (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column zone\_flags) |  | verified | base |
+| m\_byTariff |  | u8 |  |  |  | the zone trade tax rate in percent (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column tariff) |  | verified | base |
+| m\_byMinLevel |  | u8 |  |  |  | the minimum character level allowed in the zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column minimum\_level) |  | verified | base |
+| m\_byMaxLevel |  | u8 |  |  |  | the maximum character level allowed in the zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column maximum\_level) |  | verified | base |
+| m\_nZoneNumber |  | i32 |  |  |  | the zone id (7000 = Dorion 1) (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column zone\_id) |  | verified | base |
+| m\_GenaralChatID |  | i32 |  |  |  | the general chat channel id of the zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column general\_chat\_id) |  | verified | base |
+| m\_TradeChatIDChatID |  | i32 |  |  |  | the trade chat channel id of the zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column trade\_chat\_id) |  | verified | base |
+| ZoneName |  | fstring |  |  |  | the display name of the zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column zone\_name) |  | verified | base |
+| m\_LoyaltySource |  | i32 |  |  |  | the national points the killer gains in this zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column loyalty\_source) |  | verified | base |
+| m\_LoyaltyTarget |  | i32 |  |  |  | the national points change of the killed player in this zone (negative = loss) (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column loyalty\_target) |  | verified | base |
+| m\_PvpCoinDrop |  | bool |  |  |  | whether killed players drop coins in PvP (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_pvp\_coin\_drop) |  | verified | base |
+| bIsAddLoyaltyMonthly |  | bool |  |  |  | whether PvP national points also count toward the monthly points (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_add\_loyalty\_monthly) |  | verified | base |
+| ZF\_TradeOtherNation |  | bool |  |  |  | whether trading with the other nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_trade\_other\_nation) |  | verified | base |
+| ZF\_TradeSameNation |  | bool |  |  |  | whether trading with the own nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_trade\_same\_nation) |  | verified | base |
+| ZF\_TradePlayerMercant |  | u8 |  |  |  | the player merchant stall permission mode, kept raw (only 1 seen; guessed) (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column trade\_player\_merchant) |  | verified | base |
+| ZF\_TalkOtherNation |  | bool |  |  |  | whether chat with the other nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_talk\_other\_nation) |  | verified | base |
+| ZF\_TalkSameNation |  | bool |  |  |  | whether chat with the own nation is allowed (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_talk\_same\_nation) |  | verified | base |
+| ZF\_AtackSameNation |  | bool |  |  |  | whether same-nation PvP is allowed (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_attack\_same\_nation) |  | verified | base |
+| ZF\_AtackOtherNation |  | bool |  |  |  | whether cross-nation PvP is allowed (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_attack\_other\_nation) |  | verified | base |
+| ZF\_WarZone |  | bool |  |  |  | whether the zone is a war zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_war\_zone) |  | verified | base |
+| ZF\_FriendlyNpc |  | bool |  |  |  | whether the NPCs are friendly to both nations (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_friendly\_npc) |  | verified | base |
+| ZF\_ClanUpdate |  | bool |  |  |  | whether clan management operations are allowed (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_clan\_update) |  | verified | base |
+| ZF\_BlinkEnabled |  | bool |  |  |  | whether the spawn-protection blink after zone entry or respawn is on (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_blink\_enabled) |  | verified | base |
+| ZF\_PkZone |  | bool |  |  |  | whether the zone is a player-kill zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_player\_kill\_zone) |  | verified | base |
+| ZF\_PkEventZone |  | bool |  |  |  | whether the zone is a player-kill event zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_player\_kill\_event\_zone) |  | verified | base |
+| ZF\_EventZone |  | bool |  |  |  | whether the zone is an event zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_event\_zone) |  | verified | base |
+| ZF\_BlockPawn |  | bool |  |  |  | whether pawns block each other (collision between players) in the zone (the same rule as the TCP s2c 0x35/0x01 zone\_info field; content.zone\_definition column is\_block\_pawn) |  | verified | base |
 
 ## ZoneNetWorkOnlineServer
 

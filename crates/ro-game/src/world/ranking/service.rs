@@ -13,8 +13,10 @@
 //! days of a month (docs/research/web/2026-12-22-open-rules.md section 9), so without a rule no season ends by
 //! itself. One whose end passed while the server was down ends once, at the boot.
 //!
-//! **Not here:** the ranking the client's window shows, which is that of the zone ([`crate::zone_ranking`]), and
-//! rewards for places.
+//! **The rank rewards** of the places are parked in the same transaction ([`super::prize`], P9-480); the online
+//! winners' instances are told after it.
+//!
+//! **Not here:** the ranking the client's window shows, which is that of the zone ([`crate::zone_ranking`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
@@ -24,7 +26,7 @@ use std::time::{Duration, Instant};
 
 use jiff::Timestamp;
 use ro_content::{Content, KingTitleId, Nation, PlayerClass, Race};
-use ro_db::{CharacterRow, DbError, KingTitleHolder, SeasonPlace, StoredSeason};
+use ro_db::{CharacterRow, DbError, KingTitleHolder, SeasonPlace, SeasonPrize, StoredSeason};
 use ro_util::{CharacterId, Clock};
 use tokio::sync::{mpsc, oneshot};
 use tokio::time::MissedTickBehavior;
@@ -299,6 +301,9 @@ impl RankingService {
     /// [`DbError`]: the server must not let players in then.
     pub async fn boot(deps: RankingDeps, commands: RankingCommands) -> Result<Self, DbError> {
         let now = wall(&*deps.clock);
+        for (row, why) in deps.content.rank_rewards.unpaid() {
+            tracing::warn!(rank_reward_id = row, %why, "a rank reward row is not paid");
+        }
         let season = deps
             .ledger
             .open_season(now, next_end(deps.rule.as_ref(), now))
@@ -568,10 +573,12 @@ impl RankingService {
                 })
             })
             .collect();
+        let content = &self.deps.content;
+        let prizes = super::prize::season_prizes(&content.rank_rewards, &content.items, &places);
         let next_end = next_end(self.deps.rule.as_ref(), now);
         let ledger = &self.deps.ledger;
         let next: StoredSeason = match ledger
-            .close_season(closed.0, &places, now, next_end)
+            .close_season(closed.0, &places, &prizes, now, next_end)
             .await?
         {
             Some(next) => next,
@@ -598,9 +605,32 @@ impl RankingService {
             season = closed.0,
             next = next.id,
             places = places.len(),
+            prizes = prizes.len(),
             "season of the battle points ended"
         );
+        self.tell_prizes(&prizes).await;
         Ok(())
+    }
+
+    /// Tells the instances of the online winners that their rank rewards wait (P9-480). Who is not online, or
+    /// whose instance takes nothing now, gets them at the next entry.
+    async fn tell_prizes(&self, prizes: &[SeasonPrize]) {
+        if prizes.is_empty() {
+            return;
+        }
+        let Some(instances) = self.deps.halls.instances().await else {
+            return;
+        };
+        for prize in prizes {
+            let character = prize.character;
+            let place = self
+                .online
+                .get(&character)
+                .and_then(|id| instances.iter().find(|instance| instance.id == *id));
+            if let Some(place) = place {
+                let _ = send(place, InstanceInput::RewardParked { character }).await;
+            }
+        }
     }
 
     async fn take_command(&mut self, command: Command) {

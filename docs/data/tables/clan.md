@@ -7,7 +7,7 @@
 | Kind | dynamic (server-written) |
 | Task group | Phase 6, Task 3 |
 | Approval | approved 2026-12-22 (K231 (2)) |
-| Migration | `migrations/game/0230_clan.sql`, `migrations/game/0511_clan_bank_gold.sql` |
+| Migration | `migrations/game/0230_clan.sql`, `migrations/game/0511_clan_bank_gold.sql`, `migrations/game/0920_clan_waits.sql` |
 | Rows | none at install |
 
 ## 1. Sources
@@ -51,6 +51,8 @@ HDKO (K40): not used.
 | `created_at` | `ClansDataStruct.CreateTime` | timestamptz | — | no | verified |
 | `name_changed_at` | — | timestamptz | — | yes | guessed |
 | `disbanded_at` | — | timestamptz | NULL = the clan lives | yes | guessed |
+| `pending_name` | — | text | a bought name that does not show yet (section 8) | yes | guessed |
+| `pending_name_at` | — | timestamptz | when `pending_name` becomes the name (section 8) | yes | guessed |
 
 A guessed column is ours: the client defines nothing for it.
 
@@ -69,6 +71,8 @@ A guessed column is ours: the client defines nothing for it.
 | `clan_alliance_check` | CHECK (alliance_parent_clan_id <> clan_id) |
 | `clan_disbanded_check` | CHECK (disbanded_at IS NULL OR (gold = 0 AND battle_points = 0 AND cash = 0 AND action_points = 0 AND bank_gold = 0 AND alliance_parent_clan_id IS NULL)) |
 | `clan_name_key` | unique index (lower(name COLLATE "C")) WHERE disbanded_at IS NULL |
+| `clan_pending_name_check` | CHECK ((pending_name IS NULL) = (pending_name_at IS NULL) AND (pending_name IS NULL OR char_length(pending_name) BETWEEN 3 AND 21)) |
+| `clan_pending_name_key` | unique index (lower(pending_name COLLATE "C")) WHERE disbanded_at IS NULL AND pending_name IS NOT NULL |
 | `clan_leader_character_id_key` | unique index (leader_character_id) WHERE disbanded_at IS NULL |
 | `clan_alliance_parent_clan_id_key` | unique index (alliance_parent_clan_id) |
 | `clan_leader_character_id_idx` | index (leader_character_id) |
@@ -109,3 +113,26 @@ Client build of 17.0.0 (`docs/data/official-schema-check.md` 3.1, PN 17.0.0): th
 - The diary: `ClanCurrency` 5 `BankGold`, `ClanLogEvent` 24 `CoinsDeposited` and 25 `CoinsWithdrawn`; the sum of its rows is the balance.
 - At most 2,100,000,000, as the personal bank (guessed, a setting).
 - **Who uses the bank at the moment is no column:** one member at a time, in the memory of the clans' owner, for 2 minutes (guessed, `BankRules::session`). A restart frees every bank.
+
+## 8. The wait of a bought name (approved 2026-12-27, K392; migration game/0920)
+
+The official forum guide (read for K391 (3)): a clan's new name costs 2,750 Rise Cash from the clan's donations, needs no
+scroll, and shows 15 to 20 minutes after the purchase. The two columns keep the wait over a restart.
+
+| New name | Original | Type | Meaning | Null | Status |
+|---|---|---|---|---|---|
+| `pending_name` | — | text | the bought name; the same rule as `name` | yes | guessed |
+| `pending_name_at` | — | timestamptz | when it becomes `name` | yes | guessed |
+
+- The purchase writes both columns and pays in one transaction (`ClanChange::Rename`, diary `Renamed` with the Rise Cash
+  row); the clans' sweep makes the name `name` once `pending_name_at` has passed (`ClanChange::ShowName`, diary
+  `NameShown`, `name_changed_at` set), and both columns become NULL again.
+- A waiting name is taken: no founder and no other clan gets it. `clan_pending_name_key` keeps two waiting names apart;
+  that a waiting name is no other clan's shown name, and the reverse, is checked under a transaction-level advisory lock
+  on the folded name, which a founding takes too.
+- One name waits at a time (guessed). The delay is the setting `social.clan_rename_delay_s`, 900 s (guessed inside the
+  official 15 to 20 minutes). A name bought with the Clan Name Change Scroll waits the same (guessed).
+- The clan nation change (K391 (2)) changes `nation` in the transaction that moves every member account
+  (`game.account.login_paused_until`, [`account.md`](account.md)); diary `NationChanged` with its Rise Cash row. While
+  Clan Premium runs, the first change is free (PN 17.0.0, observed; G10N-Q1) and sets `is_premium_nation_change_used`;
+  the diary row then has no amount.

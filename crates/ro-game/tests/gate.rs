@@ -603,16 +603,43 @@ impl std::io::Write for Captured {
     }
 }
 
+/// P9-401: a GUID the level does not know (17.0.1 changed 20 of them) is never silent: it is answered with
+/// s2c 0x38 [`RejectReason::GateUnknown`] ("[Err-15]", our code, guessed) and logged at `warn` with the
+/// GUID and the level, so a gate that does not work can be found in the log; the Low violation stays.
 #[tokio::test]
 async fn unknown_gate_guid_is_refused() {
     let mut g = Gates::new().await;
-    g.request(TO_LUNASKAR, "FFFFFFFF-FFFFFFFF-FFFFFFFF-FFFFFFFF");
+    let log = Captured::default();
+    {
+        let _guard = log.install();
+        g.request(TO_LUNASKAR, "FFFFFFFF-FFFFFFFF-FFFFFFFF-FFFFFFFF");
+    }
+    refused(&g.answers().await, RejectReason::GateUnknown);
     // Not ASCII: no gate has such a GUID.
     g.request(TO_LUNASKAR, "Ğ");
+    refused(&g.answers().await, RejectReason::GateUnknown);
     assert!(g.requests().is_empty());
-    assert!(g.answers().await.is_empty(), "no answer");
     assert_eq!(g.violations(), 2.0);
     assert_eq!(g.count("malformed_packet"), 0.0);
+    assert_eq!(RejectReason::GateUnknown as u8, 15);
+    let text = log.text();
+    // The gate's own line; the violation record repeats the text in its `detail` field under its own target.
+    let lines: Vec<&str> = text
+        .lines()
+        .filter(|l| {
+            l.contains("ro_game::teleport::gate:")
+                && l.contains("gate request names no gate of the level")
+        })
+        .collect();
+    assert_eq!(lines.len(), 1, "{text}");
+    assert!(lines[0].contains("WARN"), "{}", lines[0]);
+    for field in [
+        "gate_guid=FFFFFFFF-FFFFFFFF-FFFFFFFF-FFFFFFFF",
+        "level=",
+        "character_id=",
+    ] {
+        assert!(lines[0].contains(field), "{field}: {}", lines[0]);
+    }
 }
 
 // covers: tcp:0x05:gate_teleport_request

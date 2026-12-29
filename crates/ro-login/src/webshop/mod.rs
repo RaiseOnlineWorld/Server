@@ -40,6 +40,7 @@ mod icons;
 mod order_routes;
 pub mod page;
 mod pages;
+mod requests;
 mod script;
 pub mod texts;
 mod tickets;
@@ -56,7 +57,7 @@ use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use rand::CryptoRng;
-use ro_content::Content;
+use ro_content::{Content, ContentHandle};
 use ro_util::Clock;
 use ro_util::credential::SessionKey;
 use ro_util::source_limit::SourceRate;
@@ -69,6 +70,7 @@ pub use assets::ShopAssets;
 pub use cart_routes::GIFT_MESSAGE_CHARS;
 pub use gateway::{
     OrderGift, ShopFailure, ShopFuture, ShopGateway, ShopOrder, ShopSession, ShopWallet,
+    TOTAL_CHANGED_TEXT,
 };
 pub use pages::MAX_PAGE_TOKENS;
 pub use tickets::{DEFAULT_TICKET_PATH, TICKET_BODY_LIMIT_BYTES, TicketPlace, TicketPlaceError};
@@ -90,13 +92,19 @@ const FORGED_WINDOW: Duration = Duration::from_secs(10);
 pub struct ShopState {
     host: String,
     gateway: Arc<dyn ShopGateway>,
+    /// The content of the start, or the server's current content once [`ShopState::following`] is set.
     content: Arc<Content>,
+    /// The server's current content (P9-527): every request reads its products from it, so a GM's edit of a
+    /// product reaches the shop with the reload.
+    current: Option<ContentHandle>,
     assets: ShopAssets,
     /// [`STYLESHEET_PATH`].
     stylesheet: Bytes,
     rng: Mutex<Box<dyn CryptoRng + Send>>,
     pages: Mutex<pages::Pages>,
     carts: Mutex<cart::Carts>,
+    /// The request keys of purchases and gifts (P9-614).
+    requests: Mutex<requests::RequestKeys>,
     calls: Arc<calls::CallLimit>,
     /// The pages of each address that named no live session ([`ShopState::open_for`]).
     forged: Mutex<SourceRate>,
@@ -124,8 +132,8 @@ fn forged_sessions(limits: &LoginLimits, now: Instant) -> SourceRate {
 }
 
 impl ShopState {
-    /// The shop of `host`, its world side `gateway`, the content (a snapshot: a content reload needs a
-    /// restart of the shop), the local design folder, the injected RNG of the page tokens and the
+    /// The shop of `host`, its world side `gateway`, the content (a snapshot, until [`ShopState::following`]
+    /// names the server's current content), the local design folder, the injected RNG of the page tokens and the
     /// injected clock of the call limit (R-ARCH-8).
     pub fn new(
         host: String,
@@ -139,6 +147,7 @@ impl ShopState {
             host,
             gateway,
             content,
+            current: None,
             stylesheet: Bytes::from(format!(
                 "{}\n{}",
                 if assets.styles().is_empty() {
@@ -152,11 +161,27 @@ impl ShopState {
             rng: Mutex::new(rng),
             pages: Mutex::new(pages::Pages::default()),
             carts: Mutex::new(cart::Carts::default()),
+            requests: Mutex::new(requests::RequestKeys::default()),
             calls: Arc::new(calls::CallLimit::default()),
             forged: Mutex::new(forged_sessions(&LoginLimits::default(), clock.now())),
             clock,
             tickets: None,
         }
+    }
+
+    /// The shop that reads its products from the server's current content (P9-527): a reload, a GM's edit of a
+    /// product among them, reaches its next request.
+    #[must_use]
+    pub fn following(mut self, current: ContentHandle) -> Self {
+        self.current = Some(current);
+        self
+    }
+
+    /// The content a request works with: one snapshot, taken once per request (P9-527).
+    pub(crate) fn content(&self) -> Arc<Content> {
+        self.current
+            .as_ref()
+            .map_or_else(|| Arc::clone(&self.content), ContentHandle::snapshot)
     }
 
     /// The shop that also serves the support ticket pages at `place`, on `store` (K308 (6)).
@@ -239,15 +264,15 @@ impl ShopState {
         })
     }
 
-    /// The page token of `session`: the one it has (one per session, so no session can push out
-    /// another's, review M-7), else a new one.
-    fn issue_page(&self, session: SessionKey, user_id: i64) -> String {
+    /// The page token of `session`, opened from `from`: the one it has (one per session, so no session can
+    /// push out another's, review M-7), else a new one, which keeps `from` (K407 (3), module `pages`).
+    fn issue_page(&self, session: SessionKey, user_id: i64, from: Option<IpAddr>) -> String {
         // Drawn before the lookup, so that the lookup and the insert are one step: two first opens of a
         // session at once get the same token (re-review N-5).
         let mut bytes = [0u8; PAGE_TOKEN_BYTES];
         locked(&self.rng).fill_bytes(&mut bytes);
         let drawn: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
-        locked(&self.pages).token_for(session, user_id, drawn)
+        locked(&self.pages).token_for(session, user_id, from, drawn)
     }
 
     /// Counts a call of the account `user_id`, which runs until the answer is dropped.
@@ -300,10 +325,22 @@ pub fn router(state: Arc<ShopState>) -> Router {
     })
 }
 
+/// The Content-Security-Policy of the shop (P9-611): scripts, styles, pictures, fonts and calls from the
+/// shop itself only, no plugin, no `<base>`, no frame around it, forms to the shop only. Scripts and styles
+/// keep `'unsafe-inline'`: the official page's markup, which the shop copies, calls its script from
+/// `onclick` attributes built per product (`shopCartSet(5)`) and hides parts with `style` attributes. A
+/// nonce or hash covers no such attribute, and a hash beside `'unsafe-inline'` would switch
+/// `'unsafe-inline'` off in a browser of CSP 2 and later, so neither is used. What the policy still stops is
+/// any script, picture or call from another host (no outside text leaves through a request) and every
+/// other kind of embed; every outside text is escaped as before.
+pub const SHOP_CONTENT_POLICY: &str = "default-src 'none'; script-src 'self' 'unsafe-inline'; \
+     style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; \
+     form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
+
 /// The headers of every shop answer (review M-2): the page holds a page token, so it is never
 /// cached (only a design file that is served says otherwise itself, area review C-1) and never
 /// named in a `Referer`; a design file is never sniffed into another type; no
-/// page frames the shop.
+/// page frames the shop; the content policy [`SHOP_CONTENT_POLICY`] (P9-611).
 async fn protective_headers(request: Request, next: Next) -> Response {
     let mut response = next.run(request).await;
     let headers = response.headers_mut();
@@ -319,6 +356,10 @@ async fn protective_headers(request: Request, next: Next) -> Response {
         HeaderValue::from_static("nosniff"),
     );
     headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    headers.insert(
+        header::CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static(SHOP_CONTENT_POLICY),
+    );
     response
 }
 

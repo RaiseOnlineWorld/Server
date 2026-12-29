@@ -126,6 +126,7 @@ impl<C: UdpConnector> Endpoint<C> {
         let mut expired = Vec::new();
         let mut transmit = Vec::new();
         let (mut logging_in, mut attached) = (0usize, 0usize);
+        self.awaited.clear();
         for (id, link) in &mut self.links {
             let idle_limit = if link.short_timeout {
                 idle_timeout
@@ -156,6 +157,11 @@ impl<C: UdpConnector> Endpoint<C> {
                 }
                 LinkState::Attaching { .. } | LinkState::Attached { .. } => {
                     attached = attached.saturating_add(1);
+                    if now.saturating_duration_since(link.last_seen)
+                        >= super::handshake::RESTART_QUIET
+                    {
+                        self.awaited.insert(link.client_id);
+                    }
                 }
             }
         }
@@ -206,6 +212,9 @@ impl<C: UdpConnector> Endpoint<C> {
         };
         if self.by_addr.get(&link.addr) == Some(&id) {
             self.by_addr.remove(&link.addr);
+        }
+        if self.by_cookie.get(&link.cookie) == Some(&id) {
+            self.by_cookie.remove(&link.cookie);
         }
         if self.recently_closed.len() < MAX_RECENTLY_CLOSED {
             self.recently_closed.insert(link.addr, now);

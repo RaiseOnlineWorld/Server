@@ -264,13 +264,21 @@ pub struct MagicType5 {
     pub required_stone_count: i32,
 }
 
-/// `MAGIC_TYPE6`: a transformation (one row, no skill; only the name is resolved).
+/// `MAGIC_TYPE6`: a transformation into a monster (one row, no skill names it). The units of three columns are
+/// resolved (P9-464, `docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md`); the GM window edits
+/// them (K371 (2)). No skill runs a transformation yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MagicType6 {
     /// `magic_id`.
     pub magic_id: MagicId,
     /// `name` of the form.
     pub name: String,
+    /// `size`: the form's model scale, percent (100 = unchanged).
+    pub size_percent: i32,
+    /// `duration`: how long the form lasts, seconds.
+    pub duration_seconds: i32,
+    /// `skill_success_rate`: the chance of the skill, percent.
+    pub skill_success_rate_percent: i32,
 }
 
 /// `MAGIC_TYPE7`: taunt and sleep.

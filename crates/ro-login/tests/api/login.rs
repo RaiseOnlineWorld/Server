@@ -359,3 +359,27 @@ async fn a_banned_account_is_refused_with_its_own_text() {
         .assert_refusal(StatusCode::OK, facts::HTTP_REFUSAL_CREDENTIALS);
     assert_eq!(f.world.opened.lock().unwrap().len(), 1, "no new session");
 }
+
+/// K391 (2), K392: a clan nation change pauses the logins of every member account (10 minutes, official forum guide):
+/// the right password is refused with our text until the pause ends, and no session opens meanwhile.
+#[tokio::test]
+async fn a_paused_account_cannot_log_in_until_its_pause_ends() {
+    let f = fixture(auto_register(true));
+    f.token("Mover", "right-pw").await;
+    let opened = f.world.opened.lock().unwrap().len();
+    let account = f.account("Mover").await;
+    let now = jiff::Timestamp::from_millisecond(START_MILLIS).unwrap();
+    let until = now + jiff::SignedDuration::from_mins(10);
+    assert!(f.accounts.pause_login(account.id, until));
+    f.login("Mover", "right-pw")
+        .await
+        .assert_refusal(StatusCode::OK, facts::HTTP_REFUSAL_LOGIN_PAUSED);
+    // A wrong password learns nothing of the pause.
+    f.login("Mover", "wrong")
+        .await
+        .assert_refusal(StatusCode::OK, facts::HTTP_REFUSAL_CREDENTIALS);
+    assert_eq!(f.world.opened.lock().unwrap().len(), opened);
+    f.clock.advance(std::time::Duration::from_secs(10 * 60));
+    f.token("Mover", "right-pw").await;
+    assert_eq!(f.world.opened.lock().unwrap().len(), opened + 1);
+}

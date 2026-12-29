@@ -54,9 +54,10 @@ mod window;
 
 use crate::player::Authority;
 use glam::Vec3;
+use ro_protocol::enums::EShoutItemInfoType;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
-use ro_util::{CharacterId, NpcId, ZoneId};
+use ro_util::{CharacterId, ItemId, NpcId, ZoneId};
 use tokio::sync::oneshot;
 
 pub use audit::GmAudit;
@@ -72,6 +73,7 @@ pub use premium::PremiumOrder;
 pub use quests::QuestOrder;
 pub use rpc::{GM_RPC_PREFIX, GmCall, GmDecodeError, decode_gm_call, is_full_gm, is_gm_rpc};
 pub use rpc_phase3::decode_pawn_gm_call;
+pub use server_command::reload_magic_asked;
 pub use server_command::{EventOrder, MAX_EVENT_MINUTES, Sanction, SanctionOrder, Teams};
 pub use spawn::{MAX_GM_SPAWN_COUNT, SpawnOrder};
 pub use target::{AttackValues, TargetCall};
@@ -100,6 +102,27 @@ pub fn notice_in_bounds(text: &str) -> bool {
     (1..=MAX_NOTICE_CHARS).contains(&text.chars().count())
 }
 
+/// The key of a notice's text as the client's `FText` in `GlobalMessageClinet`: a Blueprint-style literal.
+/// Guessed: no recording shows the record.
+pub const GLOBAL_MESSAGE_KEY: &str = "ServerAnnouncement";
+
+/// The colour of a notice in the chat window (`GlobalMessageClinet.Color`, linear RGBA): a warm yellow. Guessed.
+pub const GLOBAL_MESSAGE_COLOR: [f32; 4] = [1.0, 0.8, 0.0, 1.0];
+
+/// `GlobalMessageClinet(MessageLog, Color)`: a server announcement that the client prints in its chat window
+/// in the given colour (K403 (4); `docs/phase-9/re-matrix86-modularplayer-31-45.md` #43). No recording shows
+/// the official server sending it, so the moment (every GM notice), the key and the colour are `guessed`.
+pub fn global_message(text: &str) -> pawn::GlobalMessageClinetParams {
+    let [r, g, b, a] = GLOBAL_MESSAGE_COLOR;
+    pawn::GlobalMessageClinetParams {
+        message_log: Some(ro_protocol::ue::SourceText::literal(
+            GLOBAL_MESSAGE_KEY,
+            text,
+        )),
+        color: Some(ro_protocol::structs::LinearColor { r, g, b, a }),
+    }
+}
+
 /// A GM notice for the clan sockets of `characters` (the players of one instance with a
 /// connection): the server wiring hands it to the side services, which send the clan-socket
 /// `notice-message` banner (official session 3 S3.2; [`crate::instance::Instance::set_gm_notices`]).
@@ -111,7 +134,36 @@ pub struct GmNotice {
     pub text: String,
     /// The top banner (`ShowTopNotice`); otherwise the other placement.
     pub top: bool,
+    /// The clan socket's `shout-iteminfo` card that replaces the banner, for a rare item (K384 (6)); `None` for a
+    /// plain notice.
+    pub shout: Option<ItemShout>,
 }
+
+/// A rare item told to everybody as the clan socket's `shout-iteminfo` card (K384 (6), RE K384.1,
+/// `docs/phase-9/re-k384-1-chat-itemshare-clan-shout-iteminfo.md`): who, which item, how and where.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ItemShout {
+    /// `player_name`: the name of the player.
+    pub player_name: String,
+    /// `item_num`: the item it got.
+    pub item: ItemId,
+    /// `shout_type`: how it got it.
+    pub kind: EShoutItemInfoType,
+    /// `target_name`: the station (`BlackSmith`, `Exchange`, `Crafting`), or [`DROP_TARGET`] for a box.
+    pub target_name: String,
+    /// `base_zoneid`: the zone.
+    pub zone: ZoneId,
+    /// `zone_id`: the wire number of the zone's channel (`zone + channel - 1`).
+    pub zone_number: ZoneId,
+    /// `zone_name`: the channel's display name ("Dorion 7").
+    pub zone_name: String,
+}
+
+/// `target_name` of an upgrade's card: the blacksmith (official, RE K384.1: the upgrade cards carry it).
+pub const UPGRADE_TARGET: &str = "BlackSmith";
+/// `target_name` of a box's card: the card of a monster's drop was never recorded (only the stations'), so the
+/// text is ours (`guessed`, K384 (6)).
+pub const DROP_TARGET: &str = "Drop";
 
 /// Whose clan sockets a [`GmNotice`] reaches.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -289,6 +341,13 @@ pub enum GmAction {
         character: CharacterId,
         /// Hidden; otherwise shown again.
         hide: bool,
+    },
+    /// K368 (P9-452): the macro watch of `character` for the GM `gm`, armed or ended (`ClientSpyMod`).
+    Spy {
+        /// The watched character.
+        character: CharacterId,
+        /// The GM who watches.
+        gm: CharacterId,
     },
 }
 

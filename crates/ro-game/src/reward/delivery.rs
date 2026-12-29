@@ -1,9 +1,7 @@
-//! The item transactions of rewards, planned and started by the player's instance.
-//!
-//! - [`plan_delivery`]: as many waiting lines as fit now. What does not fit stays where it is.
-//! - [`plan_claim`]: an online player takes the reward of an event. What does not fit into the bag, and
-//!   what a save delivers, is written as waiting in the same transaction, so a full bag never loses a reward
-//!   and never stops the claim.
+//! The item transactions of rewards, planned and started by the player's instance: [`plan_delivery`], as
+//! many waiting lines as fit now. What does not fit stays where it is. (An online player's own claim of an
+//! event reward was planned too and never used; it was removed, P9-485: every event reward is the server's
+//! write and waits in the pending store.)
 //!
 //! An item is made when it is delivered: its time starts then, and its binding is the one the reward was
 //! stored with. An end that is a fixed date and has passed meanwhile stays that date; the sweep of ended
@@ -11,10 +9,7 @@
 
 use jiff::{SignedDuration, Timestamp};
 use ro_content::ItemTable;
-use ro_db::{
-    EventKey, PendingReward, RewardBasis, RewardContent, RewardItem, RewardLineRow, RewardSource,
-    RewardWrite,
-};
+use ro_db::{PendingReward, RewardContent, RewardItem, RewardSource, RewardWrite};
 use ro_protocol::enums::{EGiveItemType, EGoldLossType, ItemFlag};
 use ro_util::Gold;
 
@@ -240,31 +235,4 @@ pub fn plan_delivery(
         delivery.start = Some((growing.finish(write), rows));
     }
     delivery
-}
-
-/// Plans that `player` takes the reward `lines` of the event `key` (module documentation). The database
-/// refuses it when the reward was paid before, by this way or by the server's own write.
-pub fn plan_claim(
-    player: &Player,
-    key: EventKey,
-    basis: RewardBasis,
-    lines: &[RewardLineRow],
-    items: &ItemTable,
-    gold_carry_cap: Gold,
-    now: Timestamp,
-) -> ItemTxn {
-    let reason = reason_of(key.source().0);
-    let mut growing = Growing::new(player, items, gold_carry_cap, now, reason);
-    let mut waiting = Vec::new();
-    for line in lines {
-        // A line that can never be given is kept too: it is promised, and the operator finds it there.
-        if !matches!(growing.add(&line.content), Tried::Taken) {
-            waiting.push(*line);
-        }
-    }
-    growing.finish(RewardWrite::Claim {
-        key,
-        basis,
-        waiting,
-    })
 }

@@ -7,8 +7,9 @@ use super::{Stage, TradeEnd, Unshown};
 use crate::instance::Instance;
 use crate::item::{Container, SlotRef};
 use crate::moderation::punishment::Forbidden;
+use crate::trade::event;
 use crate::trade::offer::OfferRefusal;
-use crate::trade::wire::{SIDE_OWN, SIDE_PARTNER, SIDE_REFUSED, TradeCall};
+use crate::trade::wire::{READY_OWN_READY, READY_PARTNER_READY, SIDE_REFUSED, TradeCall};
 use crate::unit::PlayerId;
 
 /// The inventory slot of a wire index; `None` outside the inventory.
@@ -48,8 +49,9 @@ impl Instance {
         let at = inventory_slot(slot).ok_or(OfferRefusal::Pieces)?;
         let count = u32::try_from(count).map_err(|_| OfferRefusal::Pieces)?;
         let trade = self.trades.open.get(&key).ok_or(OfferRefusal::Pieces)?;
-        if trade.confirmed[own] {
-            // The official body refuses an offer after the own confirmation (status OKEY).
+        if trade.confirmed[own] || !event::takes_items(trade.kind) {
+            // The official body refuses an offer after the own confirmation (status OKEY); the clan window
+            // has no item grid (`guessed`, [`event`]).
             return Err(OfferRefusal::Pieces);
         }
         let partner = trade.player(other);
@@ -139,6 +141,7 @@ impl Instance {
         let Some(trade) = self.trades.open.get_mut(&key) else {
             return;
         };
+        trade.ready = [false, false];
         if std::mem::take(&mut trade.confirmed).contains(&true) {
             trade.unshown = [Unshown::window(), Unshown::window()];
             return;
@@ -149,12 +152,20 @@ impl Instance {
 
     /// `ServerTradeDecide(TradeType, PlayersCount)`: the player confirms the offers both windows show. It
     /// counts only while its window shows both offers as they are: nothing waits to be told, and the client
-    /// has received every trade record sent to it.
+    /// has received every trade record sent to it. In an event window it is the OK button, and both OKs
+    /// open the ready step instead of an Exchange ([`event`]).
     pub(super) fn trade_decide(&mut self, id: PlayerId, kind: ETradeType) {
         let Some((key, own, other)) = self.open_trade(id) else {
             return;
         };
-        if kind != ETradeType::Normal {
+        let window = self.trades.open.get(&key).map(|trade| trade.kind);
+        if window != Some(kind) {
+            tracing::debug!(
+                ?id,
+                ?kind,
+                ?window,
+                "trade decide of another window: ignored"
+            );
             return;
         }
         let shows_all = self
@@ -198,19 +209,55 @@ impl Instance {
             None => return,
         };
         // A window that waits to be shown again tells the confirmation itself.
-        for (player, whose, waits) in [
-            (id, SIDE_OWN, false),
-            (partner, SIDE_PARTNER, partner_waits),
-        ] {
+        for (player, own, waits) in [(id, true, false), (partner, false, partner_waits)] {
             if let Some(placed) = self.players.get(player)
                 && !waits
             {
-                let call = placed.player.trade_decided(whose);
+                let call = placed.player.trade_confirmed(own, kind);
                 self.trade_call(player, call);
             }
         }
-        if both {
+        if both && event::is_event(kind) {
+            // The stake stays where it is: both windows open the ready step ([`event`]).
+            for player in [id, partner] {
+                if let Some(placed) = self.players.get(player) {
+                    let call = placed.player.trade_ready_activated(kind);
+                    self.trade_call(player, call);
+                }
+            }
+        } else if both {
             self.commit_trade(key, false);
+        }
+    }
+
+    /// `ServerTradeReady(TradeType)`: the Ready button of an event window, which counts once both sides
+    /// gave their OK (status `PVPREADY` after `OKEY`): the player hears its own Ready, the partner the
+    /// partner's (`ReadyDecideClinetSend` 3 and 4). A second press changes nothing. The fight both ready
+    /// sides go to is native and not built ([`event`], RE-C7-5); anything else is out of place and ignored.
+    pub(super) fn trade_ready(&mut self, id: PlayerId, kind: ETradeType) {
+        let Some((key, own, other)) = self.open_trade(id) else {
+            tracing::debug!(?id, "trade ready without an open window: ignored");
+            return;
+        };
+        let Some(trade) = self.trades.open.get_mut(&key) else {
+            return;
+        };
+        if trade.kind != kind
+            || !event::is_event(kind)
+            || trade.confirmed != [true, true]
+            || trade.ready[own]
+        {
+            tracing::debug!(?id, ?kind, window = ?trade.kind, "trade ready out of place: ignored");
+            return;
+        }
+        trade.ready[own] = true;
+        let partner = trade.player(other);
+        tracing::debug!(?id, ?kind, ready = ?trade.ready, "event window side ready");
+        for (player, state) in [(id, READY_OWN_READY), (partner, READY_PARTNER_READY)] {
+            if let Some(placed) = self.players.get(player) {
+                let call = placed.player.trade_ready_decided(state, kind);
+                self.trade_call(player, call);
+            }
         }
     }
 

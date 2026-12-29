@@ -12,9 +12,11 @@ use super::*;
 const GAINS: [(i32, i32, i32, i32, i32); 11] = [
     (810_411_300, 11, 100, 1, 50),
     (810_411_400, 11, 60, 1, 60),
-    (810_411_500, 11, 30, 1, 70),
-    (810_411_800, 11, 20, 1, 75),
-    (810_411_900, 11, 15, 1, 85),
+    // Build 2026-12-23 (P9-460): the Epic, Unique and Legendary XP Boost (MAGIC 30028686, 30028685, 30028684) give
+    // 50, 40 and 30 % (their MAGIC_TYPE4 `ExpPct`, 30, 20 and 15 in build 2026-12-04; their texts say the same).
+    (810_411_500, 11, 50, 1, 70),
+    (810_411_800, 11, 40, 1, 75),
+    (810_411_900, 11, 30, 1, 85),
     (800_051_000, 11, 20, 0, 75),
     (800_052_000, 11, 50, 0, 55),
     (800_027_000, 55, 10, 60, 100),
@@ -35,10 +37,8 @@ const REPAIRS: [(i32, i32); 8] = [
     (650_006_200, 10),
 ];
 
-/// Sold bag items that no magic uses up: each works by a request or a rule of its own. Watcher (508220001, the
-/// scroll of `/playerinfo`, `ro_game::instance::EQUIPMENT_VIEW_COUPON`) joins them in a test that imports client
-/// build 2026-12-17 or later: this test imports build 2026-12-04, which has no such item ([`OF_A_LATER_BUILD`]).
-const WITHOUT_A_MAGIC: [(i32, &str); 16] = [
+/// Sold bag items that no magic uses up: each works by a request or a rule of its own.
+const WITHOUT_A_MAGIC: [(i32, &str); 17] = [
     (379_258_000, "Lucky Charm: laid into the anvil"),
     (
         389_041_000,
@@ -50,6 +50,10 @@ const WITHOUT_A_MAGIC: [(i32, &str); 16] = [
         "Quiver of Eternity: carried, a shot takes no arrow (item/quiver.rs)",
     ),
     (508_150_105, "Tome of Destruction: the rune socket"),
+    (
+        508_220_001,
+        "Watcher: the scroll of `/playerinfo` (`ro_game::instance::EQUIPMENT_VIEW_COUPON`)",
+    ),
     (700_011_001, "Bag Expansion: worn as a bag"),
     (700_012_001, "Material Bag: worn as a bag"),
     (800_751_000, "Magical Looter: looting"),
@@ -66,10 +70,9 @@ const WITHOUT_A_MAGIC: [(i32, &str); 16] = [
     (810_413_000, "Magic Puppet: the player helper"),
 ];
 
-/// Products on sale whose item the imported build 2026-12-04 does not have, with that item: content/0292 (G-P8-71)
-/// puts product 548 "Watcher" on sale with item 508220001 of client build 2026-12-17 in every database since the
-/// switch to that build (K272 (2)). Its item cannot be judged here; every other sold item must be in the content.
-const OF_A_LATER_BUILD: [(i32, i32); 1] = [(548, 508_220_001)];
+/// Products on sale whose item the imported build does not have, with that item: none since this test imports
+/// the served build 2026-12-23 (P9-460), which has the Watcher's item 508220001 (content/0292, G-P8-71).
+const OF_A_LATER_BUILD: [(i32, i32); 0] = [];
 
 /// Sold bag items without an effect on this server (K241: all of them get one). An item that is built moves
 /// to the list above, in the same change.

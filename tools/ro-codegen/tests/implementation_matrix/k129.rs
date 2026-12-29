@@ -196,12 +196,13 @@ fn k129_moved_records_belong_to_phase_three() {
     // five of the final review less `TyLooatMagic`, which Phase 4 Task 31 took back, and
     // `MoveItemFailed`, Phase 4 Task 23, and `RobBagExpansionSlots`, Phase 4 Task 35), 1 to phase 6
     // (Task 30), 2 to phase 4 (the final review)
-    // and 1 taken back into phase 4. Of the 21, K363 carried 2 on to phase 9 (K366 (5)).
+    // and 1 taken back into phase 4. Of the 21, K363 carried 2 on to phase 9 (K366 (5)); K398 (1) closed both
+    // as never sent, back in phase 8 (matrix audit M2).
     assert_eq!(
         (checked, moved_on, moved_to_six, moved_to_four, taken_back),
         (66, 21, 1, 2, 1)
     );
-    assert_eq!(carried, 2);
+    assert_eq!(carried, 0);
     // The phase-8 `NPC.` copy of the gate-cost error stays (pre-flight m6).
     assert_eq!(
         phase_of(&matrix, "rpc:NPC_C.Client_GateTeleportCostError"),
@@ -311,24 +312,28 @@ fn records_assigned_elsewhere_have_their_phase() {
                 // (K366 (5)): the official server sends them; they are researched and built there.
                 0x84 => Some(match m.name.as_str() {
                     "actor_merchant_state_update" => 6,
-                    // Phase 4 Task 33: the official server does not send it (phase 8), then K363.
-                    "actor_player_helper_flag_update" => 9,
+                    // Phase 4 Task 33: the official server does not send it (phase 8), then K363;
+                    // K386 closed it as never sent, back in phase 8.
+                    "actor_player_helper_flag_update" => 8,
                     "actor_team_id_update" | "actor_ai_hp_turn_update" => 7,
                     // Task 29 moved the stance record pending evidence (phase 8): the official sit
-                    // was carried by s2c 0x18, and no session holds an s2c 0x84. Then K363.
-                    "actor_invisibility_update" | "actor_res_hp_type_update" => 9,
+                    // was carried by s2c 0x18, and no session holds an s2c 0x84. Then K363, and K386
+                    // closed it as never sent, back in phase 8.
+                    "actor_invisibility_update" | "actor_res_hp_type_update" => 8,
                     // The final review moved the four HP and MP records pending evidence (phase 8;
-                    // K171 (5), G-P3-47: a monster's HP travels as its UDP `hp`). Then K363.
+                    // K171 (5), G-P3-47: a monster's HP travels as its UDP `hp`). Then K363, and
+                    // K386 closed them as never sent, back in phase 8.
                     "actor_hp_update"
                     | "actor_hp_update_alt"
                     | "actor_mp_update"
-                    | "actor_mp_update_alt" => 9,
+                    | "actor_mp_update_alt" => 8,
                     _ => 3,
                 }),
                 // Task 24 moved the never-captured HP and MP records to phase 8 pending evidence
-                // (G-P3-71: session A of 2026-12-12 holds none); K363 carried them to phase 9.
-                0x07 => Some(9),
-                0x15 if m.name == "name_message_hp_1" || m.name == "name_message_mp" => Some(9),
+                // (G-P3-71: session A of 2026-12-12 holds none); K363 carried them to phase 9, and K398 (1)
+                // closed them as never sent, back in phase 8.
+                0x07 => Some(8),
+                0x15 if m.name == "name_message_hp_1" || m.name == "name_message_mp" => Some(8),
                 0x15 | 0x26 => Some(3),
                 // The final review moved the never-captured stun and trigger records pending
                 // evidence (K171 (5), G-P3-85, G-P3-87); Phase 4 Task 38c took the stun back.
@@ -338,8 +343,8 @@ fn records_assigned_elsewhere_have_their_phase() {
                 _ if opcode.group == "combat" => Some(3),
                 0x29 if m.name != "equip_item_visual_multicast" => Some(3),
                 // Task 22 moved the observers' durability record to phase 8 pending evidence;
-                // K363 carried it to phase 9.
-                0x34 if m.name == "item_durability_update_actor" => Some(9),
+                // K363 carried it to phase 9, and K398 (1) closed it as never sent, back in phase 8.
+                0x34 if m.name == "item_durability_update_actor" => Some(8),
                 0x30 | 0x34 => Some(3),
                 // Phase 4 Task 35: the rune system is built in phase 5 (K210 (2)).
                 0x40 => Some(5),
@@ -449,9 +454,11 @@ fn closing_the_next_phase_fails_while_a_row_is_open() {
         .find(|(phase, t)| **phase > closed && t.total > t.done)
         .map(|(phase, t)| (*phase, *t))
         .unwrap();
+    // only the closed phase changes: the current client of the table still decides which rows are done
+    // (a row gone from the current build is done), and its unnamed messages stay
     c.matrix = Some(ro_codegen::model::MatrixSettings {
         closed_phase: next,
-        ..Default::default()
+        ..c.matrix.clone().unwrap_or_default()
     });
     let matrix = Matrix::new(&c, &TestEvidence::scan(&root()).unwrap());
     let offenders = matrix.open_in_closed_phases();
@@ -460,7 +467,12 @@ fn closing_the_next_phase_fails_while_a_row_is_open() {
         .iter()
         .filter(|row| row.contains(&marker))
         .collect();
-    assert_eq!(open.len(), open_totals.total - open_totals.done);
+    // the rows of that phase that are not done, and its messages no source names ([[unnamed]], K385)
+    let unnamed = c
+        .matrix
+        .as_ref()
+        .map_or(0, |s| s.unnamed.iter().filter(|u| u.phase == next).count());
+    assert_eq!(open.len(), open_totals.total - open_totals.done + unnamed);
     // Only that phase's rows are offenders: the done phases close cleanly.
     assert_eq!(open.len(), offenders.len());
     // Vacuum guard: the open phase has open rows, so closing it fails.

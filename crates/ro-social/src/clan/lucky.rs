@@ -19,9 +19,22 @@
 //!
 //! **Not trusted** (R-PROTO-7): a request is read into [`LuckyRequest`]; the items a `join` lists are
 //! dropped here, because the price comes from the server's table only.
+//!
+//! **The catalog's records** (P9-495, `catalog/socketio/events.toml`): the request is read through the generated
+//! `Lucky`, and every answer goes out as its own generated record ([`LuckyPayload`]); the shapes inside a draw, a
+//! player and a winner are the catalog's `json` keys, written by the types of this module.
 
-use serde::Serialize;
+use ro_protocol::sio::StringOrNumber;
+use ro_protocol::socketio::{
+    Lucky, LuckyDetail, LuckyJoinedList, LuckyJoinedNews, LuckyLine, LuckyList, LuckyParticipants,
+    LuckyWinners,
+};
+use serde::{Serialize, Serializer};
 use serde_json::Value;
+use socketioxide::extract::SocketRef;
+
+use super::SERVICE;
+use crate::sio::{self, SioTap};
 
 /// The event the client emits.
 pub const REQUEST_EVENT: &str = "lucky";
@@ -76,18 +89,21 @@ pub enum LuckyRequestError {
 }
 
 /// A number above 0 as the client writes it: text of digits. The plain number is taken as well.
-fn draw_number(request: &Value) -> Result<i64, LuckyRequestError> {
-    let number = match request.get("id") {
-        Some(Value::String(text))
+fn draw_number(id: Option<&StringOrNumber>) -> Result<i64, LuckyRequestError> {
+    let number = match id {
+        Some(StringOrNumber::String(text))
             if text.len() <= MAXIMUM_DIGITS && text.bytes().all(|b| b.is_ascii_digit()) =>
         {
             text.parse().ok()
         }
-        Some(Value::Number(number)) => number.as_i64(),
+        Some(StringOrNumber::Number(number)) => Some(*number),
         _ => None,
     };
     number.filter(|n| *n > 0).ok_or(LuckyRequestError::NoDraw)
 }
+
+/// The actions that name a draw.
+const DRAW_ACTIONS: [&str; 4] = ["detail", "participants", "winners", "join"];
 
 impl LuckyRequest {
     /// The `action` of the request.
@@ -111,15 +127,22 @@ impl LuckyRequest {
             .get("action")
             .and_then(Value::as_str)
             .ok_or(LuckyRequestError::NoAction)?;
-        match action {
-            "list" if payload.get("status").and_then(Value::as_str) == Some("active") => {
-                Ok(Self::List)
-            }
+        // A key of the wrong type: the draw number, when the action names one; else the action is not served.
+        let Ok(request) = serde_json::from_value::<Lucky>(payload.clone()) else {
+            return Err(if DRAW_ACTIONS.contains(&action) {
+                LuckyRequestError::NoDraw
+            } else {
+                LuckyRequestError::UnknownAction
+            });
+        };
+        let id = request.id.as_ref();
+        match request.action.as_str() {
+            "list" if request.status.as_deref() == Some("active") => Ok(Self::List),
             "joined" => Ok(Self::Joined),
-            "detail" => draw_number(payload).map(|id| Self::Detail { id }),
-            "participants" => draw_number(payload).map(|id| Self::Participants { id }),
-            "winners" => draw_number(payload).map(|id| Self::Winners { id }),
-            "join" => draw_number(payload).map(|id| Self::Join { id }),
+            "detail" => draw_number(id).map(|id| Self::Detail { id }),
+            "participants" => draw_number(id).map(|id| Self::Participants { id }),
+            "winners" => draw_number(id).map(|id| Self::Winners { id }),
+            "join" => draw_number(id).map(|id| Self::Join { id }),
             _ => Err(LuckyRequestError::UnknownAction),
         }
     }
@@ -291,9 +314,9 @@ pub struct WinnerEntry {
     pub rewards: Vec<PrizeItem>,
 }
 
-/// What the server sends on [`REPLY_EVENT`]; `action` names the kind.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(tag = "action", rename_all = "snake_case")]
+/// What the server sends on [`REPLY_EVENT`]; `action` names the kind. It is written as its catalog record
+/// ([`Self::to_payload`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LuckyReply {
     /// The running draws.
     List {
@@ -329,7 +352,6 @@ pub enum LuckyReply {
     /// The winners of a draw, prize 1 first.
     Winners {
         /// `winnersData`.
-        #[serde(rename = "winnersData")]
         winners: Vec<WinnerEntry>,
         /// Always [`REQUEST_EVENT`].
         event: &'static str,
@@ -347,6 +369,122 @@ pub enum LuckyReply {
         /// Always [`REQUEST_EVENT`].
         event: &'static str,
     },
+}
+
+/// The JSON of a shape inside a record. The types of this module always write one; a failure is a bug, logged.
+fn json_of<T: Serialize>(value: &T) -> Value {
+    serde_json::to_value(value).unwrap_or_else(|error| {
+        tracing::error!(%error, "lucky draw payload not written");
+        Value::Null
+    })
+}
+
+fn json_list<T: Serialize>(values: &[T]) -> Vec<Value> {
+    values.iter().map(json_of).collect()
+}
+
+/// A number of the window, as the catalog's record holds it.
+fn wide(number: u32) -> i64 {
+    i64::from(number)
+}
+
+/// One answer on [`REPLY_EVENT`] as the catalog's record of its kind (P9-495).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LuckyPayload {
+    /// `lucky_list`.
+    List(LuckyList),
+    /// `lucky_detail`.
+    Detail(LuckyDetail),
+    /// `lucky_participants`.
+    Participants(LuckyParticipants),
+    /// `lucky_joined_list`.
+    Joined(LuckyJoinedList),
+    /// `lucky_winners`.
+    Winners(LuckyWinners),
+    /// `lucky_joined_news`.
+    News(LuckyJoinedNews),
+    /// `lucky_line`.
+    Line(LuckyLine),
+}
+
+impl LuckyPayload {
+    /// A line the window shows as a popup.
+    pub fn line(is_success: bool, text: &str) -> Self {
+        let kind = if is_success { "success" } else { "error" };
+        Self::Line(LuckyLine::new(kind.to_owned(), text.to_owned()))
+    }
+
+    /// Emits it to `socket`; the wire log knows the record by its type.
+    pub(crate) fn emit(&self, tap: &SioTap, socket: &SocketRef) {
+        match self {
+            Self::List(p) => sio::emit(tap, socket, SERVICE, LuckyList::EVENT, p),
+            Self::Detail(p) => sio::emit(tap, socket, SERVICE, LuckyDetail::EVENT, p),
+            Self::Participants(p) => sio::emit(tap, socket, SERVICE, LuckyParticipants::EVENT, p),
+            Self::Joined(p) => sio::emit(tap, socket, SERVICE, LuckyJoinedList::EVENT, p),
+            Self::Winners(p) => sio::emit(tap, socket, SERVICE, LuckyWinners::EVENT, p),
+            Self::News(p) => sio::emit(tap, socket, SERVICE, LuckyJoinedNews::EVENT, p),
+            Self::Line(p) => sio::emit(tap, socket, SERVICE, LuckyLine::EVENT, p),
+        }
+    }
+}
+
+impl Serialize for LuckyPayload {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::List(p) => p.serialize(s),
+            Self::Detail(p) => p.serialize(s),
+            Self::Participants(p) => p.serialize(s),
+            Self::Joined(p) => p.serialize(s),
+            Self::Winners(p) => p.serialize(s),
+            Self::News(p) => p.serialize(s),
+            Self::Line(p) => p.serialize(s),
+        }
+    }
+}
+
+impl LuckyReply {
+    /// The catalog's record of the answer.
+    pub fn to_payload(&self) -> LuckyPayload {
+        match self {
+            Self::List { results, .. } => LuckyPayload::List(LuckyList::new(json_list(results))),
+            Self::Detail {
+                results,
+                total_ticket,
+                ..
+            } => LuckyPayload::Detail(LuckyDetail::new(
+                json_of(results.as_ref()),
+                i64::try_from(*total_ticket).unwrap_or(i64::MAX),
+            )),
+            Self::Participants { results, .. } => {
+                LuckyPayload::Participants(LuckyParticipants::new(json_list(results)))
+            }
+            Self::Joined { results, .. } => {
+                LuckyPayload::Joined(LuckyJoinedList::new(json_list(results)))
+            }
+            Self::Winners { winners, .. } => {
+                LuckyPayload::Winners(LuckyWinners::new(json_list(winners)))
+            }
+            Self::LuckyJoined {
+                max_joiner,
+                active_lucky_id,
+                current_joiner,
+                results,
+                ..
+            } => LuckyPayload::News(LuckyJoinedNews::new(
+                wide(*max_joiner),
+                *active_lucky_id,
+                wide(*current_joiner),
+                json_list(results),
+            )),
+        }
+    }
+}
+
+/// Written as its catalog record, so every sender of a reply writes the catalog's keys.
+impl Serialize for LuckyReply {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        self.to_payload().serialize(s)
+    }
 }
 
 #[cfg(test)]

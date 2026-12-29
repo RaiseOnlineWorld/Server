@@ -8,8 +8,8 @@ use jiff::Timestamp;
 use ro_db::moderation::PunishmentRow;
 use ro_db::{
     CharacterRepo, CharacterRow, DbError, KingElectionRepo, KingNote, KingTitleHolder,
-    KingTitleRepo, PastKing, PgCharacterRepo, PgPool, RankingRepo, SeasonPlace, StoredCandidate,
-    StoredElection, StoredElectionTimes, StoredScore, StoredSeason, StoredVote,
+    KingTitleRepo, PastKing, PgCharacterRepo, PgPool, RankingRepo, SeasonPlace, SeasonPrize,
+    StoredCandidate, StoredElection, StoredElectionTimes, StoredScore, StoredSeason, StoredVote,
 };
 use ro_util::{AccountId, CharacterId};
 
@@ -28,11 +28,12 @@ pub trait RankingLedger: Send + Sync {
     /// Everybody with battle points ([`RankingRepo::scores`]).
     fn scores(&self, open: i64) -> RankingFuture<'_, Vec<StoredScore>>;
 
-    /// Ends a season ([`RankingRepo::close_season`]).
+    /// Ends a season and parks its rank rewards ([`RankingRepo::close_season`]).
     fn close_season<'a>(
         &'a self,
         id: i64,
         places: &'a [SeasonPlace],
+        prizes: &'a [SeasonPrize],
         at: Timestamp,
         ends_at: Option<Timestamp>,
     ) -> RankingFuture<'a, Option<StoredSeason>>;
@@ -162,10 +163,11 @@ impl RankingLedger for PgRankingLedger {
         &'a self,
         id: i64,
         places: &'a [SeasonPlace],
+        prizes: &'a [SeasonPrize],
         at: Timestamp,
         ends_at: Option<Timestamp>,
     ) -> RankingFuture<'a, Option<StoredSeason>> {
-        Box::pin(self.rankings.close_season(id, places, at, ends_at))
+        Box::pin(self.rankings.close_season(id, places, prizes, at, ends_at))
     }
 
     fn king_holders(&self) -> RankingFuture<'_, Vec<KingTitleHolder>> {

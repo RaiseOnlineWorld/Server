@@ -61,18 +61,22 @@ const GROUP: [&str; 23] = [
     "quest_rule_override",
 ];
 
-/// The imported tables of the group and their rows (table documents, field "Rows").
+/// The imported tables of the group and their rows in build 2026-12-23 (P9-460): its QUEST_MANAGER dump has 128
+/// more registrations than 12-04 (799), and its pak data 140 new assets under /Game/MMO/Quests: 128 quests
+/// (60 LunaskarQuest2026, 60 ProteanQuest2026, 4 Haddar, 4 Haggard: 855) and 12 NewImage packages; their
+/// tasks, slots, premium rules and rewards come with them. The parity check below holds each count to the
+/// snapshot.
 const IMPORTED: [(&str, i64); 12] = [
-    ("content.quest", 727),
-    ("content.quest_bring_task", 646),
-    ("content.quest_bring_task_slot", 522),
-    ("content.quest_kill_task", 626),
-    ("content.quest_kill_task_slot", 1391),
-    ("content.quest_registration", 671),
+    ("content.quest", 855),
+    ("content.quest_bring_task", 692),
+    ("content.quest_bring_task_slot", 629),
+    ("content.quest_kill_task", 714),
+    ("content.quest_kill_task_slot", 1606),
+    ("content.quest_registration", 799),
     ("content.quest_required_equipment", 52),
-    ("content.quest_required_premium", 224),
+    ("content.quest_required_premium", 240),
     ("content.quest_required_zone", 4),
-    ("content.quest_reward_item", 1275),
+    ("content.quest_reward_item", 1557),
     ("content.skill_quest", 140),
     ("content.skill_quest_cost_item", 280),
 ];
@@ -80,9 +84,12 @@ const IMPORTED: [(&str, i64); 12] = [
 /// Imported with the group because the quest tables refer to them (groups 14b, 14c and 14f; the
 /// seeded content.zone_definition of 14f exists after the migration and needs no import).
 const REFERRED: [(&str, &str, i64); 3] = [
-    ("item", "content.item", 27682),
-    ("magic", "content.magic", 1891),
-    ("npc_template", "content.npc_template", 1098),
+    // the item rows of build 2026-12-23 (its ITEMEXT dumps; 29 more than 12-04, P9-460)
+    ("item", "content.item", 27711),
+    // MAGIC of build 2026-12-23: 3 rows more than 12-04
+    ("magic", "content.magic", 1894),
+    // monster-info of build 2026-12-23: 1 row more than 12-04
+    ("npc_template", "content.npc_template", 1099),
 ];
 
 /// The tables without rows: registry history, dynamic, schema-only and the operator's tables.
@@ -203,12 +210,13 @@ async fn the_registry_numbers_every_quest_path_in_byte_order(group: &ImportedGro
     let pool = group.db.pool();
     let assets = source::assets(&snapshot());
     let ids = source::expected_ids(&assets, &source::registrations(&snapshot()));
-    // vacuum guard: 727 assets and the one path only QUEST_MANAGER names (quest_map.md section 6)
-    assert_eq!(ids.len(), 728);
+    // vacuum guard: 855 assets (build 2026-12-23) and the one path only QUEST_MANAGER names (quest_map.md
+    // section 6)
+    assert_eq!(ids.len(), 856);
     let stored: BTreeMap<String, i64> = texts(
         pool,
-        "SELECT quest_path || ' ' || quest_id FROM content.quest_map WHERE first_build = '2026-12-04' \
-         AND last_seen_build = '2026-12-04' AND removed_in_build IS NULL",
+        "SELECT quest_path || ' ' || quest_id FROM content.quest_map WHERE first_build = '2026-12-23' \
+         AND last_seen_build = '2026-12-23' AND removed_in_build IS NULL",
     )
     .await
     .iter()
@@ -219,18 +227,20 @@ async fn the_registry_numbers_every_quest_path_in_byte_order(group: &ImportedGro
     .collect();
     assert_eq!(stored, ids);
     assert_eq!(ids[QUEST_50_KILL], 1);
-    assert_eq!(ids[QUEST_WITHOUT_ASSET], 524);
+    // 529 in build 2026-12-23: five of its new paths sort before it (the four of Haddar and
+    // Haggard/Kesme/DefeatGloomgongs); 524 in 12-04
+    assert_eq!(ids[QUEST_WITHOUT_ASSET], 529);
     // the copies: from the asset, NULL for the path without asset
     assert_eq!(
         texts(
             pool,
             "SELECT quest_id || ' ' || coalesce(name, '-') || ' ' || coalesce(quest_hash::text, '-') || ' ' \
-             || coalesce(quest_nation::text, '-') FROM content.quest_map WHERE quest_id IN (1, 524) ORDER BY 1"
+             || coalesce(quest_nation::text, '-') FROM content.quest_map WHERE quest_id IN (1, 529) ORDER BY 1"
         )
         .await,
         [
             "1 Objectives: Kill 50 enemies daily (Chest of Development) 2003522335 1",
-            "524 - - -"
+            "529 - - -"
         ]
     );
     assert_eq!(
@@ -242,7 +252,7 @@ async fn the_registry_numbers_every_quest_path_in_byte_order(group: &ImportedGro
         .await,
         0
     );
-    // every registration resolves; only 524 has no quest row (quest_registration.md section 3)
+    // every registration resolves; only 529 has no quest row (quest_registration.md section 3)
     assert_eq!(
         texts(
             pool,
@@ -250,15 +260,15 @@ async fn the_registry_numbers_every_quest_path_in_byte_order(group: &ImportedGro
              LEFT JOIN content.quest q USING (quest_id) WHERE q.quest_id IS NULL"
         )
         .await,
-        ["524"]
+        ["529"]
     );
     let report = &group.import.registries;
     assert_eq!(report.len(), 1);
     assert_eq!(
         report[0].lines,
         [
-            "new: 728 quest ids (1 .. 728), in the byte order of their paths",
-            "728 paths in the build: 728 new, 0 removed, 0 moved, 728 quest ids in all",
+            "new: 856 quest ids (1 .. 856), in the byte order of their paths",
+            "856 paths in the build: 856 new, 0 removed, 0 moved, 856 quest ids in all",
         ]
     );
 }
@@ -481,7 +491,8 @@ async fn the_sample_rows_hold_the_documented_values(group: &ImportedGroup) {
         (
             "SELECT string_agg(number_of_kills || '/' || number_of_kills_rogue_class_assassin, ' ' ORDER BY task_number) \
              FROM content.quest_kill_task k JOIN content.quest_map m USING (quest_id) WHERE m.quest_path = '/Game/MMO/Quests/Haddar/85Quest/Kesme/SweepingUndeads.SweepingUndeads'",
-            "20/16 20/20 20/20",
+            // build 2026-12-23 sets every count of the quest to 10 (12-04: "20/16 20/20 20/20")
+            "10/10 10/10 10/10",
         ),
         (
             "SELECT slot_name FROM content.quest_kill_task_slot s JOIN content.quest_map m USING (quest_id) \
@@ -635,11 +646,12 @@ async fn the_dropped_list_covers_every_other_export(group: &ImportedGroup) {
         .filter(|(table, _)| table == "content.quest")
         .map(|(_, d)| (d.path.as_str(), d.count))
         .collect();
-    // 4002 exports of 65 other types in 28 widget packages; the 867 quest and skill quest exports
-    assert_eq!(dropped["exports[*]"], 4002);
-    assert_eq!(dropped["exports[*].Flags"], 867);
-    assert_eq!(dropped["exports[*].Class"], 867);
-    assert_eq!(dropped["exports[*].Properties.Name.LocalizedString"], 727);
+    // build 2026-12-23: 4024 exports of 67 other types in 40 widget packages (the 12 NewImage packages are new;
+    // 12-04: 4002, 65, 28); the 995 quest and skill quest exports (855 + 140)
+    assert_eq!(dropped["exports[*]"], 4024);
+    assert_eq!(dropped["exports[*].Flags"], 995);
+    assert_eq!(dropped["exports[*].Class"], 995);
+    assert_eq!(dropped["exports[*].Properties.Name.LocalizedString"], 855);
 }
 
 async fn a_second_import_of_the_same_build_changes_nothing(group: &ImportedGroup) {
@@ -668,7 +680,7 @@ async fn a_second_import_of_the_same_build_changes_nothing(group: &ImportedGroup
     );
     assert_eq!(
         again.registries[0].lines,
-        ["728 paths in the build: 0 new, 0 removed, 0 moved, 728 quest ids in all"]
+        ["856 paths in the build: 0 new, 0 removed, 0 moved, 856 quest ids in all"]
     );
 }
 

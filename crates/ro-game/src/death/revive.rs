@@ -20,7 +20,8 @@
 //! RE-16, server Blueprint entry 188251); it arrives with these calls and is served beside them.
 //! `CharacterHelperComponent_C.TownForce` is no revive either: the client sent it once, at the moment its
 //! player died while the assistant ran, and the player stayed dead for 18 minutes (official recording
-//! 2026-12-22, G-P4-197; the town button sends c2s 0x05/0x01).
+//! 2026-12-22, G-P4-197; the town button sends c2s 0x05/0x01). It is served as the town return, which
+//! drops a dead player's request (K385 section F).
 //!
 //! **The landing** (K98 O-3): a spot drawn with the instance's RNG (R-ARCH-8) within the
 //! RandomRadius of a town point of the player's nation in the level, as the town return's

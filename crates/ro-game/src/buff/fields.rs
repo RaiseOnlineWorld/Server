@@ -29,7 +29,7 @@ const PERCENT: i64 = 100;
 pub struct FieldInputs {
     /// Added to the six resistances (fire, cold, lightning, magic, disease, poison).
     pub resistances: [i32; 6],
-    /// Added to `m_byDaggerRAmount` and `m_byBowRAmount` (neutral 100).
+    /// Added to `m_byDaggerRAmount` (neutral 100); the bow defence is not touched (P9-575).
     pub weapon_kind_percent: i32,
     /// A monster's `m_sACAmount` (a player's flat defence is the recalc's `m_BonusDefance`).
     pub defence: i32,
@@ -194,8 +194,9 @@ pub fn write_player_fields(f: &FieldInputs, fields: &mut CombatFields) {
     );
     fields.magic_power = fields.magic_power.saturating_add(f.magic_power).max(0);
     fields.block_magic |= f.block_magic > 0;
+    // `BuffType` 45 (Toxic Dagger) lowers the dagger defence only (RE fcd31dc66: its tooltip and its one
+    // `SpecialAmount`; HDKO's bow part is not Rise's, P9-575). `m_byBowRAmount` has no buff input.
     fields.dagger_r_amount = fields.dagger_r_amount.saturating_add(f.weapon_kind_percent);
-    fields.bow_r_amount = fields.bow_r_amount.saturating_add(f.weapon_kind_percent);
 }
 
 /// The damage-body inputs of a **monster** (no recalc runs for it): the player's fields plus

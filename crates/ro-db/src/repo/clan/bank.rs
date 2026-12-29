@@ -72,7 +72,7 @@ pub(super) async fn move_balances(
 }
 
 /// The clan pays `price`; a purchase that costs nothing still has its diary row.
-async fn pay(
+pub(super) async fn pay(
     tx: &mut sqlx::PgConnection,
     clan: ClanId,
     by: CharacterId,
@@ -268,6 +268,7 @@ pub(super) async fn change(
             price,
             materials,
             ends_at,
+            total_seconds,
         } => {
             lock_clan(tx, *clan).await?;
             pay(tx, *clan, *by, ClanLogEvent::UpgradeStarted, *price, at).await?;
@@ -275,7 +276,8 @@ pub(super) async fn change(
             for material in materials {
                 use_material(tx, *clan, *by, event, *material, at).await?;
             }
-            start_upgrade(tx, *clan, *building_id, *from_level, *ends_at).await
+            let from = (*from_level, *total_seconds);
+            start_upgrade(tx, *clan, *building_id, from, *ends_at).await
         }
         ClanChange::FinishUpgrade {
             clan,
@@ -506,31 +508,35 @@ async fn start_upgrade(
     tx: &mut sqlx::PgConnection,
     clan: ClanId,
     building_id: i32,
-    from_level: i32,
+    (from_level, total_seconds): (i32, i32),
     ends_at: Timestamp,
 ) -> Result<(), ClanError> {
     let ends = ends_at.as_microsecond();
     let done = if from_level == 0 {
         // No row is level 0; one that exists is being built already.
         sqlx::query!(
-            "INSERT INTO game.clan_building (clan_id, building_id, level, upgrade_ends_at)
-             VALUES ($1, $2, 0, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond')
+            "INSERT INTO game.clan_building
+                 (clan_id, building_id, level, upgrade_ends_at, upgrade_total_seconds)
+             VALUES ($1, $2, 0, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond', $4)
              ON CONFLICT (clan_id, building_id) DO NOTHING",
             clan.0,
             building_id,
             ends,
+            total_seconds,
         )
         .execute(tx)
         .await?
     } else {
         sqlx::query!(
             "UPDATE game.clan_building
-             SET upgrade_ends_at = TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'
+             SET upgrade_ends_at = TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond',
+                 upgrade_total_seconds = $5
              WHERE clan_id = $1 AND building_id = $2 AND level = $3 AND upgrade_ends_at IS NULL",
             clan.0,
             building_id,
             from_level,
             ends,
+            total_seconds,
         )
         .execute(tx)
         .await?
@@ -548,7 +554,8 @@ async fn finish_upgrade(
 ) -> Result<(), ClanError> {
     lock_clan(tx, clan).await?;
     let done = sqlx::query!(
-        "UPDATE game.clan_building SET level = level + 1, upgrade_ends_at = NULL, sped_up_seconds = 0
+        "UPDATE game.clan_building SET level = level + 1, upgrade_ends_at = NULL, sped_up_seconds = 0,
+                upgrade_total_seconds = NULL
          WHERE clan_id = $1 AND building_id = $2 AND level = $3
            AND upgrade_ends_at <= TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'",
         clan.0,

@@ -61,6 +61,8 @@ async fn a_player_whose_gifts_are_forbidden_buys_no_ticket() {
             .count()
     };
     let row = PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner: PunishmentOwner::Character(s.player().character),
         kind: i16::from(u8::from(Kind::EarnEventGiftPunishment)),

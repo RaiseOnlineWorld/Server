@@ -22,43 +22,43 @@ Other pages: [buffs and debuffs by type](skills/buff-types.md), [what the items 
 
 | Who uses it | Skills | none | stub | implemented | tested | verified | text differs | played |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| class skills | 1255 | 25 | 18 | 260 | 952 | 0 | 129 | 36 |
-| item skills | 437 | 48 | 0 | 43 | 346 | 0 | 9 | 1 |
+| class skills | 1255 | 15 | 6 | 260 | 974 | 0 | 172 | 36 |
+| item skills | 437 | 48 | 0 | 43 | 346 | 0 | 9 | 4 |
 | monster skills | 128 | 23 | 4 | 2 | 99 | 0 | 27 | 0 |
-| no user found | 71 | 71 | 0 | 0 | 0 | 0 | 6 | 0 |
-| all | 1891 | 167 | 22 | 305 | 1397 | 0 | 171 | 37 |
+| no user found | 74 | 74 | 0 | 0 | 0 | 0 | 6 | 0 |
+| all | 1894 | 160 | 10 | 305 | 1419 | 0 | 214 | 40 |
 
 What a player can get today (in the class tree, by a skill quest, or from an item with a source):
 
 | Obtainable | Skills | none | stub | implemented | tested | verified | text differs | played |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| class skills | 1226 | 19 | 18 | 254 | 935 | 0 | 129 | 36 |
+| class skills | 1226 | 9 | 6 | 254 | 957 | 0 | 168 | 36 |
 | item skills | 253 | 35 | 0 | 39 | 179 | 0 | 4 | 1 |
 
 By class line and nation:
 
 | Class line | Skills | none | stub | implemented | tested | verified | text differs | played |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| warrior, Lunaskar | 106 | 3 | 1 | 6 | 96 | 0 | 12 | 0 |
-| warrior, Protean | 106 | 3 | 1 | 6 | 96 | 0 | 13 | 0 |
-| rogue, Lunaskar | 118 | 2 | 2 | 8 | 106 | 0 | 16 | 18 |
-| rogue, Protean | 118 | 2 | 2 | 8 | 106 | 0 | 17 | 18 |
-| mage, Lunaskar | 207 | 32 | 2 | 26 | 147 | 0 | 9 | 0 |
-| mage, Protean | 181 | 4 | 2 | 26 | 149 | 0 | 8 | 0 |
-| priest, Lunaskar | 227 | 7 | 4 | 90 | 126 | 0 | 27 | 0 |
-| priest, Protean | 226 | 6 | 4 | 90 | 126 | 0 | 27 | 0 |
+| warrior, Lunaskar | 106 | 2 | 1 | 6 | 97 | 0 | 17 | 0 |
+| warrior, Protean | 106 | 2 | 1 | 6 | 97 | 0 | 18 | 0 |
+| rogue, Lunaskar | 118 | 0 | 2 | 8 | 108 | 0 | 20 | 18 |
+| rogue, Protean | 118 | 0 | 2 | 8 | 108 | 0 | 21 | 18 |
+| mage, Lunaskar | 207 | 31 | 0 | 26 | 150 | 0 | 10 | 0 |
+| mage, Protean | 181 | 3 | 0 | 26 | 152 | 0 | 8 | 0 |
+| priest, Lunaskar | 227 | 6 | 0 | 90 | 131 | 0 | 39 | 0 |
+| priest, Protean | 226 | 5 | 0 | 90 | 131 | 0 | 39 | 0 |
 
 ## What the checks found
 
-Each skill was compared by hand with its text, its rows and the code; the page of its package holds the finding. The states above come from the engine alone and know nothing of this: **engine: whole** counts the skills it carries out part by part although a person found something wrong or missing. The client that counts today: **17.0.0**.
+Each skill was compared by hand with its text, its rows and the code; the page of its package holds the finding. The states above come from the engine alone and know nothing of this: **engine: whole** counts the skills it carries out part by part although a person found something wrong or missing. The client that counts today: **17.0.1**.
 
 | Who uses it | correct | correct on a branch | cannot be judged | text against data | missing | wrong | fixed since | not checked | engine: whole | to check again |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| class skills | 556 | 0 | 19 | 129 | 60 | 18 | 473 | 0 | 54 | 1255 |
-| item skills | 94 | 49 | 21 | 9 | 49 | 3 | 212 | 0 | 14 | 437 |
-| monster skills | 27 | 0 | 17 | 27 | 37 | 2 | 18 | 0 | 16 | 128 |
-| no user found | 0 | 0 | 54 | 6 | 9 | 0 | 2 | 0 | 0 | 71 |
-| all | 677 | 49 | 111 | 171 | 155 | 23 | 705 | 0 | 84 | 1891 |
+| class skills | 656 | 0 | 19 | 172 | 60 | 6 | 342 | 0 | 52 | 977 |
+| item skills | 99 | 49 | 21 | 9 | 49 | 0 | 210 | 0 | 11 | 423 |
+| monster skills | 37 | 0 | 17 | 27 | 37 | 2 | 8 | 0 | 16 | 89 |
+| no user found | 0 | 0 | 54 | 6 | 11 | 0 | 3 | 0 | 0 | 68 |
+| all | 792 | 49 | 111 | 214 | 157 | 8 | 563 | 0 | 79 | 1557 |
 
 ## Kinds of effects
 
@@ -66,12 +66,13 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 
 | Kind | What | Skills | built | inert | not done | Source | Tests | Phase |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `action-254` | `Provoke`, new in client 17.0.1 (MAGIC 30318808 to 30318810, Moral 26, type 18 skill type 254): by its name a taunt that turns the target on the caster | 3 | 0 | 0 | 3 | guessed | none | 11 |
 | `action-255` | `Mark the Weakling`: marks the player with the lowest defence near | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 7 |
 | `arrow-area` | an arrow shower on an area (six skills) | 6 | 6 | 0 | 0 | RE | ro-game::magic | 3 |
 | `arrow-hit` | an arrow or a thrown weapon | 82 | 82 | 0 | 0 | RE | ro-game::magic | 3 |
 | `buff-1` | maximum HP | 70 | 70 | 0 | 0 | capture | ro-game::buffs | 3 |
 | `buff-10` | magic attack | 14 | 14 | 0 | 0 | guessed | ro-game::buffs | 4 |
-| `buff-11` | experience gain (XP boosts) | 7 | 7 | 0 | 0 | guessed | ro-game::premium | 4 |
+| `buff-11` | experience gain (XP boosts) | 7 | 7 | 0 | 0 | guessed | ro-game::buffs, ro-game::premium | 4 |
 | `buff-13` | weapon damage (Basic Attack Scroll) | 1 | 1 | 0 | 0 | HDKO | none | 3 |
 | `buff-14` | armour defence (Basic Defense Scroll) | 1 | 1 | 0 | 0 | HDKO | none | 3 |
 | `buff-16` | gold gain (food) | 3 | 3 | 0 | 0 | guessed | ro-game::premium | 4 |
@@ -81,7 +82,7 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `buff-177` | critical chance | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
 | `buff-18` | attack up, defence down (`Frenzy`) | 4 | 4 | 0 | 0 | guessed | ro-game::buffs, ro-game::recalc | 4 |
 | `buff-180` | immortal for some seconds | 1 | 1 | 0 | 0 | guessed | ro-game::magic_types | 4 |
-| `buff-181` | resistances down | 11 | 0 | 11 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-181` | resistances down | 11 | 11 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-182` | woodcutting experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs, ro-game::npc_spawn_real | 5 |
 | `buff-183` | woodcutting speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs, ro-game::item_services, ro-game::npc_spawn_real | 5 |
 | `buff-185` | quarrying experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs, ro-game::npc_spawn_real | 5 |
@@ -107,11 +108,11 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `buff-213` | experience from monsters (food) | 4 | 4 | 0 | 0 | guessed | ro-game::premium | 4 |
 | `buff-214` | maximum MP (`Skipjack`) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-215` | shuffles the skill bar (`Confuse`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
-| `buff-215-monster` | `Confuse` on a monster: the entry lands, but a monster has no skill bar to shuffle | 2 | 0 | 2 | 0 | guessed | none | 4 |
+| `buff-215-monster` | `Confuse` on a monster: the entry lands, but a monster has no skill bar to shuffle | 2 | 0 | 2 | 0 | guessed | none | 11 |
 | `buff-217` | less healing and energy gain (`Missing Recovery`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
 | `buff-218` | no teleport (`TP Block`) | 3 | 3 | 0 | 0 | guessed | ro-game::magic_types | 4 |
 | `buff-219` | a barrier against magic | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
-| `buff-220` | wider area damage (`Warrior's Surge`) | 2 | 0 | 2 | 0 | guessed | none | 4 |
+| `buff-220` | wider area damage (`Warrior's Surge`) | 2 | 0 | 2 | 0 | guessed | none | 11 |
 | `buff-221` | attack up, defence and resistances down (`Rampage`) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-222` | heals a share of the damage dealt (`Vital Surge`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
 | `buff-223` | attack against monsters (food) | 4 | 4 | 0 | 0 | guessed | ro-game::buffs | 4 |
@@ -128,23 +129,22 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `buff-233` | defence against staffs (scroll) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-234` | defence against every weapon (scroll) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-236` | shorter debuffs | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 7 |
-| `buff-237` | a random weapon defence | 1 | 0 | 1 | 0 | guessed | none | 7 |
-| `buff-238` | healing doubled (set proc) | 2 | 0 | 2 | 0 | guessed | none | 7 |
-| `buff-240` | reflects damage taken (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
-| `buff-241` | clears the cooldowns (`Red Dragon Claw`) (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
+| `buff-237` | a random weapon defence | 1 | 0 | 1 | 0 | guessed | none | 11 |
+| `buff-238` | healing doubled (set proc) | 2 | 0 | 2 | 0 | guessed | none | 11 |
+| `buff-240` | reflects damage taken (set proc) | 1 | 0 | 1 | 0 | guessed | none | 11 |
+| `buff-241` | clears the cooldowns (`Red Dragon Claw`) (set proc) | 1 | 0 | 1 | 0 | guessed | none | 11 |
 | `buff-242` | HP when hit (set proc) | 2 | 2 | 0 | 0 | guessed | none | 7 |
 | `buff-243` | defence when hit (set proc) | 2 | 2 | 0 | 0 | guessed | none | 7 |
 | `buff-244` | magic attack | 5 | 5 | 0 | 0 | guessed | ro-game::buffs | 4 |
-| `buff-245` | healing doubled with `Minor Sacrifice` and potions (set proc) | 2 | 0 | 2 | 0 | guessed | none | 7 |
-| `buff-246` | 5% HP when hit (set proc) | 3 | 0 | 3 | 0 | guessed | none | 7 |
-| `buff-247` | blocks a basic attack (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
-| `buff-248` | absorbs the first hit (`Last Bastion`) | 3 | 2 | 1 | 0 | guessed | ro-game::magic_types | 4 |
-| `buff-249` | 5% HP when hit (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
+| `buff-245` | healing doubled with `Minor Sacrifice` and potions (set proc) | 2 | 0 | 2 | 0 | guessed | none | 11 |
+| `buff-246` | 5% HP when hit (set proc) | 3 | 0 | 3 | 0 | guessed | none | 11 |
+| `buff-247` | blocks a basic attack (set proc) | 1 | 0 | 1 | 0 | guessed | none | 11 |
+| `buff-248` | absorbs the first hit (`Last Bastion`) | 3 | 2 | 1 | 0 | guessed | ro-game::magic_types | 11 |
+| `buff-249` | 5% HP when hit (set proc) | 1 | 0 | 1 | 0 | guessed | none | 11 |
 | `buff-25` | reflects the first physical hit | 6 | 6 | 0 | 0 | guessed | ro-game::magic_types | 4 |
-| `buff-250` | cures the party when a debuff lands (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
-| `buff-251` | half the damage at full HP (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
+| `buff-250` | cures the party when a debuff lands (set proc) | 1 | 0 | 1 | 0 | guessed | none | 11 |
+| `buff-251` | half the damage at full HP (set proc) | 1 | 0 | 1 | 0 | guessed | none | 11 |
 | `buff-252` | weapon defences halved (`Fragility`) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 4 |
-| `buff-252-monster` | weapon defences halved (`Fragility`) on a monster, whose weapon-kind defences are its own fields | 2 | 0 | 2 | 0 | guessed | none | 4 |
 | `buff-253` | the next hit burns MP (`Mana Judgment`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
 | `buff-29` | immune to debuffs (`Zealot`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic | 4 |
 | `buff-30` | sends debuffs back (`Reflective Shield`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic | 4 |
@@ -152,7 +152,7 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `buff-33` | attack and defence potions | 6 | 6 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-4` | attack | 17 | 17 | 0 | 0 | capture | ro-game::buffs | 3 |
 | `buff-40` | slower movement | 86 | 86 | 0 | 0 | RE | ro-game::audit, ro-game::buffs | 3 |
-| `buff-45` | dagger and bow defence down | 4 | 4 | 0 | 0 | HDKO | none | 3 |
+| `buff-45` | dagger defence down (RE fcd31dc66: the tooltip and the one SpecialAmount; no bow part, P9-575) | 4 | 4 | 0 | 0 | RE | none | 3 |
 | `buff-47` | stun | 14 | 14 | 0 | 0 | RE | ro-game::buffs | 3 |
 | `buff-55` | battle point gain (Scroll of Valor) | 4 | 4 | 0 | 0 | guessed | ro-game::premium | 4 |
 | `buff-6` | faster movement | 47 | 47 | 0 | 0 | RE | ro-content::phase3_npc_magic_real, ro-game::audit, ro-game::buffs | 3 |
@@ -164,7 +164,7 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `damage-over-time` | damage over time (poison, fire, bleeding) | 173 | 173 | 0 | 0 | HDKO | ro-game::magic | 3 |
 | `dash` | rushes forward (`Slide`, `Fast as Lightning`) | 4 | 4 | 0 | 0 | guessed | ro-game::magic_types | 3 |
 | `detection` | sees invisible enemies (`Sharp Eye`) | 4 | 4 | 0 | 0 | guessed | ro-game::magic_types | 3 |
-| `direct-type-201` | the explosion of `Explosive Bolt` | 2 | 0 | 0 | 2 | guessed | none | 4 |
+| `direct-type-201` | the explosion of `Explosive Bolt` | 2 | 0 | 0 | 2 | guessed | none | 11 |
 | `direct-type-35` | a repair of the worn items (Repair Hammer, repair food) | 8 | 8 | 0 | 0 | guessed | none | 4 |
 | `direct-type-51` | damage as a percent of each target's own maximum HP (the set procs; K323) | 3 | 3 | 0 | 0 | guessed | ro-game::magic | 8 |
 | `drain` | the part of a drain that heals the caster | 14 | 14 | 0 | 0 | guessed | ro-game::magic | 3 |
@@ -177,30 +177,30 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `mana-over-time` | MP restored over time (food, the MP Recovery potions, `direct_type` 2) | 6 | 6 | 0 | 0 | guessed | ro-game::magic | 4 |
 | `melee-area` | a weapon hit on every enemy around the target | 8 | 8 | 0 | 0 | guessed | ro-game::magic | 3 |
 | `melee-hit` | a weapon hit on one target | 266 | 266 | 0 | 0 | RE | ro-game::magic | 4 |
-| `missing-row-type-1` | a weapon skill without its row (`Transformation Skill`) | 1 | 0 | 1 | 0 | guessed | none | 4 |
-| `missing-row-type-18` | a pet or mount without its row (26 times `Otto`) | 26 | 0 | 26 | 0 | guessed | none | 4 |
-| `missing-row-type-25` | an effect type without a table | 2 | 0 | 2 | 0 | guessed | none | 4 |
-| `missing-row-type-4` | a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns | 11 | 0 | 11 | 0 | guessed | ro-content::phase3_npc_magic_real | 4 |
-| `monster-summon` | summons random bosses (`Sigil of Monster Summon`) | 1 | 0 | 0 | 1 | guessed | none | 7 |
+| `missing-row-type-1` | a weapon skill without its row (`Transformation Skill`) | 1 | 0 | 1 | 0 | guessed | none | 11 |
+| `missing-row-type-18` | a pet or mount without its row (26 times `Otto`) | 26 | 0 | 26 | 0 | guessed | none | 11 |
+| `missing-row-type-25` | an effect type without a table | 2 | 0 | 2 | 0 | guessed | none | 11 |
+| `missing-row-type-4` | a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns | 11 | 0 | 11 | 0 | guessed | ro-content::phase3_npc_magic_real | 11 |
+| `monster-summon` | summons random bosses (`Sigil of Monster Summon`) | 1 | 0 | 0 | 1 | guessed | none | 11 |
 | `mount` | rides the registered mount (played 2026-12-21) | 44 | 44 | 0 | 0 | capture | ro-game::animals | 4 |
 | `party-members` | the caster's party beside the caster | 129 | 129 | 0 | 0 | guessed | none | 6 |
-| `passive` | a passive that nothing reads | 11 | 0 | 11 | 0 | RE | ro-game::magic_types | 4 |
+| `passive` | a passive without a point body: an event (a kill, low HP) puts its row on the player, `Deadly Touch` is read learned; the others nothing reads | 11 | 10 | 1 | 0 | RE | ro-game::magic_types | 11 |
 | `passive-damage-taken` | a passive that lowers the damage taken | 26 | 26 | 0 | 0 | RE | ro-game::combat | 3 |
 | `passive-stats` | a passive that raises stats by its points | 36 | 36 | 0 | 0 | RE | ro-game::magic | 4 |
 | `pet` | summons the registered pet | 39 | 39 | 0 | 0 | guessed | ro-game::animals | 4 |
-| `placed-actor` | an actor on the ground: trap, aura, shield, portal, healing circle | 29 | 18 | 0 | 11 | guessed | none | 4 |
+| `placed-actor` | an actor on the ground: trap, aura, shield, portal, healing circle | 29 | 18 | 0 | 11 | guessed | none | 11 |
 | `restore-over-time` | HP and MP restored over time | 1 | 1 | 0 | 0 | HDKO | ro-game::magic | 3 |
 | `resurrect` | revives a dead friend in place | 8 | 8 | 0 | 0 | RE | ro-game::magic_types | 3 |
 | `sacrifice` | the caster's own HP given up (`Blood Sacrifice`: for a party member since Phase 6 Task 7b) | 2 | 2 | 0 | 0 | guessed | none | 3 |
-| `self-revive` | revives the dead caster (Resurrection Scroll) | 1 | 0 | 0 | 1 | RE | none | 4 |
+| `self-revive` | revives the dead caster (Resurrection Scroll) | 1 | 0 | 0 | 1 | RE | none | 11 |
 | `sleep` | the monster sleeps until it is hit | 10 | 10 | 0 | 0 | guessed | ro-game::magic_types | 3 |
 | `stealth-1` | invisible until the caster moves (`Vanish`) | 4 | 4 | 0 | 0 | guessed | ro-game::magic_types | 3 |
 | `stealth-2` | invisible until the caster attacks (`Camouflage`) | 7 | 7 | 0 | 0 | capture | ro-game::magic_types | 3 |
 | `stealth-5` | invisible with the party (`Invisible Curtain`) | 2 | 2 | 0 | 0 | guessed | none | 3 |
 | `taunt` | the monster attacks the caster | 8 | 8 | 0 | 0 | guessed | ro-game::magic_types | 3 |
 | `unnamed-buff-2` | a defence row its skill does not name (`ClanBoss 1`) | 1 | 1 | 0 | 0 | guessed | none | 7 |
-| `unnamed-buff-40` | the slow of a placed actor's own skill (`Icy Trail`, `Poisonous Mushroom`, `Freezing Aura`) | 3 | 0 | 3 | 0 | guessed | none | 4 |
-| `unnamed-buff-5` | a curse of monsters whose row the skill does not name | 5 | 0 | 5 | 0 | guessed | none | 7 |
+| `unnamed-buff-40` | the slow of a placed actor's own skill (`Icy Trail`, `Poisonous Mushroom`, `Freezing Aura`) | 3 | 0 | 3 | 0 | guessed | none | 11 |
+| `unnamed-buff-5` | a curse of monsters whose row the skill does not name | 5 | 0 | 5 | 0 | guessed | none | 11 |
 | `unnamed-buff-7` | a stat row its skill does not name (`Marauder` and seven more) | 8 | 8 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `warp-1` | to the town | 12 | 12 | 0 | 0 | guessed | none | 6 |
 | `warp-12` | brings a party member | 6 | 6 | 0 | 0 | guessed | none | 6 |
@@ -210,7 +210,7 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `warp-26` | swaps places with the target | 3 | 3 | 0 | 0 | guessed | ro-game::magic_types | 6 |
 | `warp-30` | steps back | 4 | 4 | 0 | 0 | guessed | none | 3 |
 | `warp-35` | brings the whole party | 1 | 1 | 0 | 0 | guessed | none | 6 |
-| `warp-59` | the jump of an event | 1 | 0 | 0 | 1 | guessed | none | 7 |
+| `warp-59` | the jump of an event | 1 | 0 | 0 | 1 | guessed | none | 11 |
 
 ## Findings
 
@@ -222,41 +222,40 @@ Sorted by the number of skills a player can get, then by the skills of monsters.
 
 | Open kind | What | Obtainable skills | Monster skills | Phase | Proposal |
 | --- | --- | --- | --- | --- | --- |
-| never cast: set proc not built | the procs of worn sets: at low HP, when hit, when hitting | 23 | 0 | 7 | Phase 7, with the chances and the targets the RE session is asked for under `buff-238` |
-| `buff-181` | resistances down | 11 | 0 | 4 | Build now: the resistances have their input |
-| `passive` | a passive that nothing reads | 10 | 0 | 4 | Build now: the warrior's 14 shield passives are built on branch phase-4/skills-warrior-rogue (`write_passives`); the low-HP and after-a-kill passives need RE |
-| `placed-actor` | an actor on the ground: trap, aura, shield, portal, healing circle | 7 | 0 | 4 | Needs the capture of one official placed skill (G-P3-135) |
-| `buff-246` | 5% HP when hit (set proc) | 3 | 0 | 7 | With the set procs |
-| `buff-215-monster` | `Confuse` on a monster: the entry lands, but a monster has no skill bar to shuffle | 2 | 0 | 4 | – |
-| `buff-220` | wider area damage (`Warrior's Surge`) | 2 | 0 | 4 | After RE |
-| `buff-238` | healing doubled (set proc) | 2 | 0 | 7 | With the set procs |
-| `buff-245` | healing doubled with `Minor Sacrifice` and potions (set proc) | 2 | 0 | 7 | With the set procs |
-| `buff-252-monster` | weapon defences halved (`Fragility`) on a monster, whose weapon-kind defences are its own fields | 2 | 0 | 4 | – |
-| `direct-type-201` | the explosion of `Explosive Bolt` | 2 | 0 | 4 | Build now once the RE answer is there |
-| `missing-row-type-25` | an effect type without a table | 2 | 0 | 4 | After RE |
-| `buff-237` | a random weapon defence | 1 | 0 | 7 | With the set procs |
-| `buff-240` | reflects damage taken (set proc) | 1 | 0 | 7 | With the set procs |
-| `buff-241` | clears the cooldowns (`Red Dragon Claw`) (set proc) | 1 | 0 | 7 | With the set procs |
-| `buff-247` | blocks a basic attack (set proc) | 1 | 0 | 7 | With the set procs |
-| `buff-248` | absorbs the first hit (`Last Bastion`) | 1 | 0 | 4 | Build now |
-| `buff-249` | 5% HP when hit (set proc) | 1 | 0 | 7 | With the set procs |
-| `buff-251` | half the damage at full HP (set proc) | 1 | 0 | 7 | With the set procs |
-| never cast: no monster casts it | the scripted turns of the monsters (`npc_agree_mode`) do not run, and no stat row names a skill | 0 | 23 | 4 | Built on branch phase-4/p4-monster-skills |
-| `unnamed-buff-5` | a curse of monsters whose row the skill does not name | 0 | 4 | 7 | With the monster skills |
-| `missing-row-type-4` | a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns | 0 | 1 | 4 | Decided (K241 (4), K244 (2)): the row is copied from a twin skill, marked guessed, through one content table; the beginner `Dash` since K318 (content/0186) |
-| `buff-250` | cures the party when a debuff lands (set proc) | 0 | 0 | 7 | With the set procs |
-| `missing-row-type-18` | a pet or mount without its row (26 times `Otto`) | 0 | 0 | 4 | Nothing uses them: leave refused |
-| `missing-row-type-1` | a weapon skill without its row (`Transformation Skill`) | 0 | 0 | 4 | Transformations have no working row either: leave refused |
-| `monster-summon` | summons random bosses (`Sigil of Monster Summon`) | 0 | 0 | 7 | With the bosses of Phase 7; the list of monsters is in no table (G-P3-136) |
-| `self-revive` | revives the dead caster (Resurrection Scroll) | 0 | 0 | 4 | Needs its carrier (G-P3-134): the client's path is stripped |
-| `unnamed-buff-40` | the slow of a placed actor's own skill (`Icy Trail`, `Poisonous Mushroom`, `Freezing Aura`) | 0 | 0 | 4 | With the placed actors |
-| `warp-59` | the jump of an event | 0 | 0 | 7 | With its event |
-| never cast: no effect | the skill names no effect type | 0 | 0 | 4 | The trails, the mushroom and the auras belong to a placed actor; the rest are empty rows |
-| never cast: nobody casts it | no table names a user | 0 | 0 | 8 | Nothing to build until a user turns up |
+| never cast: set proc not built | the procs of worn sets: at low HP, when hit, when hitting | 23 | 0 | 11 | Phase 7, with the chances and the targets the RE session is asked for under `buff-238` |
+| `placed-actor` | an actor on the ground: trap, aura, shield, portal, healing circle | 7 | 0 | 11 | Needs the capture of one official placed skill (G-P3-135) |
+| `buff-246` | 5% HP when hit (set proc) | 3 | 0 | 11 | With the set procs |
+| `buff-215-monster` | `Confuse` on a monster: the entry lands, but a monster has no skill bar to shuffle | 2 | 0 | 11 | – |
+| `buff-220` | wider area damage (`Warrior's Surge`) | 2 | 0 | 11 | After RE |
+| `buff-238` | healing doubled (set proc) | 2 | 0 | 11 | With the set procs |
+| `buff-245` | healing doubled with `Minor Sacrifice` and potions (set proc) | 2 | 0 | 11 | With the set procs |
+| `direct-type-201` | the explosion of `Explosive Bolt` | 2 | 0 | 11 | Build now once the RE answer is there |
+| `missing-row-type-25` | an effect type without a table | 2 | 0 | 11 | After RE |
+| `buff-237` | a random weapon defence | 1 | 0 | 11 | With the set procs |
+| `buff-240` | reflects damage taken (set proc) | 1 | 0 | 11 | With the set procs |
+| `buff-241` | clears the cooldowns (`Red Dragon Claw`) (set proc) | 1 | 0 | 11 | With the set procs |
+| `buff-247` | blocks a basic attack (set proc) | 1 | 0 | 11 | With the set procs |
+| `buff-248` | absorbs the first hit (`Last Bastion`) | 1 | 0 | 11 | Build now |
+| `buff-249` | 5% HP when hit (set proc) | 1 | 0 | 11 | With the set procs |
+| `buff-251` | half the damage at full HP (set proc) | 1 | 0 | 11 | With the set procs |
+| never cast: no monster casts it | the scripted turns of the monsters (`npc_agree_mode`) do not run, and no stat row names a skill | 0 | 23 | 11 | Built on branch phase-4/p4-monster-skills |
+| `unnamed-buff-5` | a curse of monsters whose row the skill does not name | 0 | 4 | 11 | With the monster skills |
+| `missing-row-type-4` | a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns | 0 | 1 | 11 | Decided (K241 (4), K244 (2)): the row is copied from a twin skill, marked guessed, through one content table; the beginner `Dash` since K318 (content/0186) |
+| `action-254` | `Provoke`, new in client 17.0.1 (MAGIC 30318808 to 30318810, Moral 26, type 18 skill type 254): by its name a taunt that turns the target on the caster | 0 | 0 | 11 | Nothing to build while no table names a user and the action is not known; P9-460 found it with the snapshot of 2026-12-23 |
+| `buff-250` | cures the party when a debuff lands (set proc) | 0 | 0 | 11 | With the set procs |
+| `missing-row-type-18` | a pet or mount without its row (26 times `Otto`) | 0 | 0 | 11 | Nothing uses them: leave refused |
+| `missing-row-type-1` | a weapon skill without its row (`Transformation Skill`) | 0 | 0 | 11 | Transformations have no working row either: leave refused |
+| `monster-summon` | summons random bosses (`Sigil of Monster Summon`) | 0 | 0 | 11 | With the bosses of Phase 7; the list of monsters is in no table (G-P3-136) |
+| `passive` | a passive without a point body: an event (a kill, low HP) puts its row on the player, `Deadly Touch` is read learned; the others nothing reads | 0 | 0 | 11 | Built: the low-HP and after-a-kill passives (`magic::passive`, Phase 4 Task 38c, conditions guessed from the texts) and `Deadly Touch` (`magic::critical`); the rest (`Higher Magic` 29951236, no effect type) has no source |
+| `self-revive` | revives the dead caster (Resurrection Scroll) | 0 | 0 | 11 | Needs its carrier (G-P3-134): the client's path is stripped |
+| `unnamed-buff-40` | the slow of a placed actor's own skill (`Icy Trail`, `Poisonous Mushroom`, `Freezing Aura`) | 0 | 0 | 11 | With the placed actors |
+| `warp-59` | the jump of an event | 0 | 0 | 11 | With its event |
+| never cast: no effect | the skill names no effect type | 0 | 0 | 11 | The trails, the mushroom and the auras belong to a placed actor; the rest are empty rows |
+| never cast: nobody casts it | no table names a user | 0 | 0 | 11 | Nothing to build until a user turns up |
 
 ### Class skills a player can get
 
-Sorted by the level that opens them: a low level touches every player of the class. 220 skills in 85 different ones.
+Sorted by the level that opens them: a low level touches every player of the class. 235 skills in 87 different ones.
 
 | Skill | Numbers | Who | State | Open parts | Check | Phase | Page |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -266,6 +265,7 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Quick Shot | 30311884, 30324804 | class 202, 207, level 1 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Smash | 30149366, 30153302, 30310902, 30322710 | class 101, 105, 201, 205, level 1 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Hurl | 30149825, 30323297 | class 105, 205, level 2 | tested |  | text against data | – | [warrior](skills/warrior.md) |
+| Thunder Shock | 30162008 | class 109, level 2 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
 | Scratch | 30154410, 30159138, 30311882, 30324802 | class 102, 107, 202, 207, level 3 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Long Shot | 30159667, 30325331 | class 107, 207, level 4 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Protection | 30155564, 30321228, 30322340 | class 111, 211, 212, level 4 | tested |  | text against data | – | [priest-2](skills/priest-2.md) |
@@ -282,22 +282,23 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Swift Blow | 30161048, 30326328 | class 108, 208, level 12 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Club Strike II | 30155556, 30155592, 30155967, 30156604, 30156704, 30156951, 30321220, 30321384, 30321631, 30322231, 30322268, 30322368 | class 111, 112, 211, 212, level 14 | tested |  | text against data | – | [priest-2](skills/priest-2.md) |
 | Energy Regeneration | 30155589, 30156637, 30321381, 30322429 | class 111, 112, 211, 212, level 16 | implemented |  | missing | – | [priest-1](skills/priest-1.md) |
-| Weak Spot | 30155961, 30156945, 30321625, 30322225 | class 111, 112, 211, 212, level 18 | stub | `buff-181` | missing | 4 | [priest-2](skills/priest-2.md) |
+| Weak Spot | 30155961, 30156945, 30321625, 30322225 | class 111, 112, 211, 212, level 18 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
 | Club Strike III | 30155647, 30155958, 30155995, 30156595, 30156631, 30156942, 30321275, 30321311, 30321622, 30322222, 30322259, 30322423 | class 111, 112, 211, 212, level 20 | tested |  | text against data | – | [priest-1](skills/priest-1.md) |
+| Maim | 30149871, 30323215 | class 105, 205, level 20 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Thunder Cage | 30154913, 30320577 | class 110, 210, level 20 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
 | Thunder Cage | 30161993, 30319593 | class 109, 209, level 20 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
 | Enlightenment | 30155591, 30321383 | class 111, 211, level 24 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Riposte | 30149866, 30323210 | class 105, 205, level 24 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Rush I | 30325682 | class 207, level 24 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Taunt | 30149697, 30323681 | class 105, 205, level 24 | tested |  | text against data | – | [warrior](skills/warrior.md) |
-| Toxic Dagger | 30161027, 30326307 | class 108, 208, level 25 | implemented |  | wrong | – | [rogue](skills/rogue.md) |
 | Restoration | 30155645, 30321309 | class 111, 211, level 28 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Fatal Blow | 30161028, 30326308 | class 108, 208, level 32 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Restoring | 30155646, 30321310 | class 111, 211, level 32 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
+| Sharp Eye | 30159880, 30160992, 30325672, 30326656 | class 107, 108, 207, 208, level 32 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Awe | 30155588, 30156636, 30321380, 30322428 | class 111, 112, 211, 212, level 36 | implemented |  | missing | – | [priest-1](skills/priest-1.md) |
 | Impressive Shot | 30160075, 30325355 | class 107, 207, level 36 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Sleep | 30155949, 30156933, 30321613, 30322213 | class 111, 112, 211, 212, level 36 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
-| Toxic Dagger | 30160043, 30325707 | class 107, 207, level 36 | implemented |  | wrong | – | [rogue](skills/rogue.md) |
+| Impact | 30155625, 30155940, 30155974, 30156609, 30156988, 30157022, 30321254, 30321289, 30321604, 30322302, 30322401, 30322652 | class 111, 112, 211, 212, level 40 | tested |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Shocking Breath | 30154825, 30320617 | class 110, 210, level 40 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
 | Shocking Breath | 30162033, 30319505 | class 109, 209, level 40 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
 | Remedy | 30155637, 30321301 | class 111, 211, level 42 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
@@ -305,97 +306,94 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Execution | 30149782, 30323254 | class 105, 205, level 44 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Fatal Blow | 30160044, 30325708 | class 107, 207, level 44 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Superior Healing | 30155628, 30321292 | class 111, 211, level 46 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
+| Curse | 30155870, 30321662 | class 111, 211, level 48 | tested |  | text against data | – | [priest-2](skills/priest-2.md) |
 | Windcutter | 30160122, 30325274 | class 107, 207, level 48 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Exclusive Healing | 30155619 | class 111, level 52 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Fire Burst | 30160070, 30325350 | class 107, 207, level 52 | tested |  | text against data | – | [rogue](skills/rogue.md) |
+| Havoc | 30159079, 30324231 | class 106, 206, level 52 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Lullaby | 30155864, 30156976, 30321656, 30322640 | class 111, 112, 211, 212, level 54 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
-| Shield | 29951241, 29951242 | class 112, 212, level 56 | none | `placed-actor` | missing | 4 | [priest-1](skills/priest-1.md) |
-| Ultimate Endurance | 30156022, 30321174 | class 111, 211, level 56 | implemented |  | wrong | – | [priest-2](skills/priest-2.md) |
-| TestSkill | 30321632 | class 211, level 58 | none | `placed-actor` | cannot be judged | 4 | [priest-2](skills/priest-2.md) |
-| Assasination | 30161375, 30326655 | class 108, 208, level 60 | none | `passive` | fixed | 4 | [rogue](skills/rogue.md) |
-| Avoidance | 30159343, 30324495 | class 106, 206, level 60 | none | `passive` | fixed | 4 | [warrior](skills/warrior.md) |
+| Shield | 29951241, 29951242 | class 112, 212, level 56 | none | `placed-actor` | missing | 11 | [priest-1](skills/priest-1.md) |
+| Ultimate Endurance | 30156022, 30321174 | class 111, 211, level 56 | implemented |  | text against data | – | [priest-2](skills/priest-2.md) |
+| TestSkill | 30321632 | class 211, level 58 | none | `placed-actor` | cannot be judged | 11 | [priest-2](skills/priest-2.md) |
 | Bloodwind | 30160119, 30325271 | class 107, 207, level 60 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Juggernaut | 30159006, 30324286 | class 106, 206, level 60 | tested |  | text against data | – | [warrior](skills/warrior.md) |
-| Meditation | 30154767, 30320559 | class 110, 210, level 60 | none | `passive` | fixed | 4 | [mage-2](skills/mage-2.md) |
 | Pray | 30155542, 30156654, 30321334, 30322318 | class 111, 112, 211, 212, level 60 | implemented |  | missing | – | [priest-1](skills/priest-1.md) |
 | Shelter | 30156019, 30321171 | class 111, 211, level 60 | tested |  | text against data | – | [priest-2](skills/priest-2.md) |
 | Sun Blast | 30161703 | class 109, level 60 | tested |  | text against data | – | [mage-1](skills/mage-1.md) |
-| Undying | 30156927, 30322591 | class 112, 212, level 60 | none | `passive` | fixed | 4 | [priest-1](skills/priest-1.md) |
-| Misfortune | 30156965, 30322629 | class 112, 212, level 62 | stub | `buff-181` | missing | 4 | [priest-2](skills/priest-2.md) |
-| Deadly Touch | 30160899, 30326691 | class 108, 208, level 64 | none | `passive` | fixed | 4 | [rogue](skills/rogue.md) |
+| Massive Impact | 30156925, 30322589 | class 112, 212, level 61 | tested |  | text against data | – | [priest-1](skills/priest-1.md) |
+| Misfortune | 30156965, 30322629 | class 112, 212, level 62 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
+| Skewer | 30159341, 30324493 | class 106, 206, level 62 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Swap | 30154865, 30320529 | class 110, 210, level 65 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
 | Wand of Lightning | 30154866, 30320530 | class 110, 210, level 65 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
-| Fragility | 30156902, 30322566 | class 112, 212, level 70 | stub | `buff-252-monster` | fixed | 4 | [priest-1](skills/priest-1.md) |
+| Stunning Bolt | 30161095, 30326375 | class 108, 208, level 68 | tested |  | text against data | – | [rogue](skills/rogue.md) |
+| Hellraiser | 30158992, 30324272 | class 106, 206, level 70 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Smite | 30158997, 30324277 | class 106, 206, level 70 | tested |  | text against data | – | [warrior](skills/warrior.md) |
-| Warrior's Surge | 30159304, 30324584 | class 106, 206, level 70 | none | `buff-220` | missing | 4 | [warrior](skills/warrior.md) |
-| Healing Circle | 30156643, 30322307 | class 112, 212, level 72 | none | `placed-actor` | missing | 4 | [priest-1](skills/priest-1.md) |
+| Superior Impact | 30156912, 30322576 | class 112, 212, level 70 | tested |  | text against data | – | [priest-1](skills/priest-1.md) |
+| Warrior's Surge | 30159304, 30324584 | class 106, 206, level 70 | none | `buff-220` | missing | 11 | [warrior](skills/warrior.md) |
+| Healing Circle | 30156643, 30322307 | class 112, 212, level 72 | none | `placed-actor` | missing | 11 | [priest-1](skills/priest-1.md) |
+| Spectral Spear | 30158995, 30324275 | class 106, 206, level 72 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Fire Trail | 30162737, 30320209 | class 110, 210, level 75 | implemented |  | missing | – | [mage-1](skills/mage-1.md) |
 | Mark the Weakling | 30161359, 30326639 | class 108, 208, level 75 | tested |  | missing | – | [rogue](skills/rogue.md) |
-| Whirlwind | 30158994, 30324274 | class 106, 206, level 75 | none | `placed-actor` | missing | 4 | [warrior](skills/warrior.md) |
-| Keen Strike | 30156904, 30322568 | class 112, 212, level 80 | tested |  | wrong | – | [priest-1](skills/priest-1.md) |
-| Magic Weakness | 30154809, 30320473 | class 110, 210, level 80 | stub | `buff-181` | missing | 4 | [mage-2](skills/mage-2.md) |
+| Whirlwind | 30158994, 30324274 | class 106, 206, level 75 | none | `placed-actor` | missing | 11 | [warrior](skills/warrior.md) |
+| Keen Strike | 30156904, 30322568 | class 112, 212, level 80 | tested |  | text against data | – | [priest-1](skills/priest-1.md) |
+| Magic Weakness | 30154809, 30320473 | class 110, 210, level 80 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Smoke Bomb | 30161295, 30326575 | class 108, 208, level 80 | tested |  | missing | – | [rogue](skills/rogue.md) |
-| Zealot | 30157047, 30322199 | class 112, 212, level 80 | implemented |  | wrong | – | [priest-2](skills/priest-2.md) |
 | Baton of Lightning | 30154864, 30320528 | class 110, 210, level 82 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
-| Explosive Bolt | 30161146, 30326298 | class 108, 208, level 82 | stub | `direct-type-201` | fixed | 4 | [rogue](skills/rogue.md) |
-| Blood Sacrifice | 30158949, 30324613 | class 106, 206, level 85 | stub | `missing-row-type-25` | fixed | 4 | [warrior](skills/warrior.md) |
-| Confuse | 30161350, 30326630 | class 108, 208, level 85 | stub | `buff-215-monster` | fixed | 4 | [rogue](skills/rogue.md) |
+| Explosive Bolt | 30161146, 30326298 | class 108, 208, level 82 | stub | `direct-type-201` | fixed | 11 | [rogue](skills/rogue.md) |
+| Blood Sacrifice | 30158949, 30324613 | class 106, 206, level 85 | stub | `missing-row-type-25` | correct | 11 | [warrior](skills/warrior.md) |
+| Confuse | 30161350, 30326630 | class 108, 208, level 85 | stub | `buff-215-monster` | fixed | 11 | [rogue](skills/rogue.md) |
 | Ice Spray | 30154891, 30320171 | class 110, 210, level 85 | tested |  | wrong | – | [mage-1](skills/mage-1.md) |
 | Lightning Spray | 30154857, 30320521 | class 110, 210, level 85 | tested |  | wrong | – | [mage-2](skills/mage-2.md) |
-| Magic Curse | 30154808, 30320472 | class 110, 210, level 85 | stub | `buff-181` | missing | 4 | [mage-2](skills/mage-2.md) |
-| Reflective Shield | 30156905, 30322569 | class 112, 212, level 85 | implemented |  | wrong | – | [priest-1](skills/priest-1.md) |
+| Magic Curse | 30154808, 30320472 | class 110, 210, level 85 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Scorching Spray | 30162734, 30320206 | class 110, 210, level 85 | tested |  | wrong | – | [mage-1](skills/mage-1.md) |
 
 ### Item skills a player can get
 
-What the web shop sells comes first, then what the NPC shops sell, then the rest. 46 skills in 46 different ones.
+What the web shop sells comes first, then what the NPC shops sell, then the rest. 43 skills in 43 different ones.
 
 | Skill | Numbers | Who | State | Open parts | Check | Phase | Page |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Dash(Alpha) | 30028519 | item 379129000 Movement Speed Boost (NPC shop; quest; web shop 169) | tested |  | text against data | – | [items-boosts](skills/items-boosts.md) |
-| Epic XP Boost | 30028686 | item 810411500 Epic XP Boost (chest; web shop 184) | tested |  | wrong | – | [items-professions](skills/items-professions.md) |
-| Legendary XP Boost | 30028684 | item 810411900 Legendary XP Boost (chest; quest; web shop 290) | tested |  | wrong | – | [items-professions](skills/items-professions.md) |
-| Unique XP Boost | 30028685 | item 810411800 Unique XP Boost (chest; web shop 275) | tested |  | wrong | – | [items-professions](skills/items-professions.md) |
 | Last Rage | 30028744 | 11 more sets; item 379068000 Golden Bar (NPC shop; chest; drop); set Nyra_25 (at 10% HP); set Nyra_26 (at 10% HP); set Nyra_27 (at 10% HP); set Nyra_28 (at 10% HP); set Nyra_29 (at 10% HP); set Nyra_30 (at 10% HP) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
 | Monster Skill | 30028745 | item 379068000 Golden Bar (NPC shop; chest; drop) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
 | Red Dragon Bonehook | 30028743 | 19 more sets; item 379068000 Golden Bar (NPC shop; chest; drop); set Red Dragon Bonehook (+10) (hitting a player); set Red Dragon Bonehook (+10)_Regenerated (hitting a player); set Red Dragon Bonehook (+7) (hitting a player); set Red Dragon Bonehook (+7.1)_Regenerated (hitting a player); set Red Dragon Bonehook (+7.2)_Regenerated (hitting a player); set Red Dragon Bonehook (+7.3)_Regenerated (hitting a player) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
-| Accessory Passive Bonus | 30028709 | set Acc_PlusChaos (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Accessory Passive Bonus | 30028710 | set Acc_PlusChaos (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Accessory Passive Bonus | 30028711 | set Acc_PlusDivine (hit by a player) | none | `buff-238` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028712 | set Acc_PlusDivine (hit by a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028713 | 4 more sets; set Acc_PlusDivine (hit by a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028714 | set Acc_PlusBlue (hitting a player) | none | `buff-245` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028715 | set Acc_PlusWarlord (hitting a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Accessory Passive Bonus | 30028716 | set Acc_PlusWarlord (hitting a player) | none | `buff-246` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028717 | set Acc_PlusWillpower (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Accessory Passive Bonus | 30028718 | set Acc_PlusChaos (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Accessory Passive Bonus | 30028719 | set Acc_PlusWarlord (hitting a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Accessory Passive Bonus | 30028720 | set Acc_PlusChaos (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Accessory Passive Bonus | 30028721 | set Acc_PlusWillpower (hit by a player) | none | `buff-248` | missing | 4, 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028723 | set Acc_PlusSpirit (hit by a player) | none | `buff-249` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028724 | set Acc_PlusStorm (hit by a player) | none | `buff-240` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028725 | set Acc_PlusTrue (hit by a player) | none | `buff-251` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028726 | 2 more sets; set Acc_PlusBlue (hitting a player); set Acc_PlusSpirit (hit by a player) | none | `buff-247` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028727 | set Acc_PlusDivine (hit by a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028728 | set Acc_PlusDivine (hit by a player); set Acc_PlusTrue (hit by a player) | none | `buff-238` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028729 | set Acc_PlusBlue (hitting a player); set Acc_PlusStorm (hit by a player) | none | `buff-245` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028730 | set Acc_PlusDivine (hit by a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028731 | 6 more sets; set Acc_PlusChaos (hitting a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028732 | set Acc_PlusWarlord (hitting a player) | none | `buff-246` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Accessory Passive Bonus | 30028733 | set Acc_PlusBlue (hitting a player); set Acc_PlusChaos (hitting a player); set Acc_PlusWarlord (hitting a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028709 | set Acc_PlusChaos (hit by a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Accessory Passive Bonus | 30028710 | set Acc_PlusChaos (hit by a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Accessory Passive Bonus | 30028711 | set Acc_PlusDivine (hit by a player) | none | `buff-238` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028712 | set Acc_PlusDivine (hit by a player) | none |  | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028713 | 4 more sets; set Acc_PlusDivine (hit by a player) | none |  | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028714 | set Acc_PlusBlue (hitting a player) | none | `buff-245` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028715 | set Acc_PlusWarlord (hitting a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Accessory Passive Bonus | 30028716 | set Acc_PlusWarlord (hitting a player) | none | `buff-246` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028717 | set Acc_PlusWillpower (hit by a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Accessory Passive Bonus | 30028718 | set Acc_PlusChaos (hit by a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Accessory Passive Bonus | 30028719 | set Acc_PlusWarlord (hitting a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Accessory Passive Bonus | 30028720 | set Acc_PlusChaos (hit by a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Accessory Passive Bonus | 30028721 | set Acc_PlusWillpower (hit by a player) | none | `buff-248` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028723 | set Acc_PlusSpirit (hit by a player) | none | `buff-249` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028724 | set Acc_PlusStorm (hit by a player) | none | `buff-240` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028725 | set Acc_PlusTrue (hit by a player) | none | `buff-251` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028726 | 2 more sets; set Acc_PlusBlue (hitting a player); set Acc_PlusSpirit (hit by a player) | none | `buff-247` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028727 | set Acc_PlusDivine (hit by a player) | none |  | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028728 | set Acc_PlusDivine (hit by a player); set Acc_PlusTrue (hit by a player) | none | `buff-238` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028729 | set Acc_PlusBlue (hitting a player); set Acc_PlusStorm (hit by a player) | none | `buff-245` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028730 | set Acc_PlusDivine (hit by a player) | none |  | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028731 | 6 more sets; set Acc_PlusChaos (hitting a player) | none |  | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028732 | set Acc_PlusWarlord (hitting a player) | none | `buff-246` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Accessory Passive Bonus | 30028733 | set Acc_PlusBlue (hitting a player); set Acc_PlusChaos (hitting a player); set Acc_PlusWarlord (hitting a player) | none |  | missing | 11 | [items-boosts](skills/items-boosts.md) |
 | Attack Scroll Plus | 30028484 | item 800024000 Attack Scroll Plus (event) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | Great HP Recovery Potion | 30029867 | item 650012180 Great HP Recovery Potion (crafting) | implemented |  | text against data | – | [items-restore](skills/items-restore.md) |
-| Random Defense Skill | 30028746 | 9 more sets; set Nyra_27 (by itself); set Nyra_28 (by itself); set Nyra_29 (by itself); set Nyra_30 (by itself); set Nyra_31 (by itself); set Nyra_32 (by itself) | none | `buff-237` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Red Dragon Aegis | 30028738 | 19 more sets; set Red Dragon Aegis (+10) (hit by a player); set Red Dragon Aegis (+10)_Regenerated (hit by a player); set Red Dragon Aegis (+7) (hit by a player); set Red Dragon Aegis (+7.1)_Regenerated (hit by a player); set Red Dragon Aegis (+7.2)_Regenerated (hit by a player); set Red Dragon Aegis (+7.3)_Regenerated (hit by a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Red Dragon Ashrend | 30028708 | 19 more sets; set Red Dragon Ashrend (+10) (hitting a player); set Red Dragon Ashrend (+10)_Regenerated (hitting a player); set Red Dragon Ashrend (+7) (hitting a player); set Red Dragon Ashrend (+7.1)_Regenerated (hitting a player); set Red Dragon Ashrend (+7.2)_Regenerated (hitting a player); set Red Dragon Ashrend (+7.3)_Regenerated (hitting a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Red Dragon Blazetail | 30028742 | 19 more sets; set Red Dragon Blazetail (+10) (hitting a player); set Red Dragon Blazetail (+10)_Regenerated (hitting a player); set Red Dragon Blazetail (+7) (hitting a player); set Red Dragon Blazetail (+7.1)_Regenerated (hitting a player); set Red Dragon Blazetail (+7.2)_Regenerated (hitting a player); set Red Dragon Blazetail (+7.3)_Regenerated (hitting a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Red Dragon Breath | 30028737 | 19 more sets; TargetAction 1 without a skill quest: closed as a player's own skill (K221); set Red Dragon Breath (+10) (hit by a player); set Red Dragon Breath (+10)_Regenerated (hit by a player); set Red Dragon Breath (+7) (hit by a player); set Red Dragon Breath (+7.1)_Regenerated (hit by a player); set Red Dragon Breath (+7.2)_Regenerated (hit by a player); set Red Dragon Breath (+7.3)_Regenerated (hit by a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Red Dragon Claw | 30028735 | 19 more sets; set Red Dragon Claw (+10) (hitting a player); set Red Dragon Claw (+10)_Regenerated (hitting a player); set Red Dragon Claw (+7) (hitting a player); set Red Dragon Claw (+7.1)_Regenerated (hitting a player); set Red Dragon Claw (+7.2)_Regenerated (hitting a player); set Red Dragon Claw (+7.3)_Regenerated (hitting a player) | none | `buff-241` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Red Dragon Deathsong | 30028739 | 19 more sets; set Red Dragon Deathsong (+10) (hitting a player); set Red Dragon Deathsong (+10)_Regenerated (hitting a player); set Red Dragon Deathsong (+7) (hitting a player); set Red Dragon Deathsong (+7.1)_Regenerated (hitting a player); set Red Dragon Deathsong (+7.2)_Regenerated (hitting a player); set Red Dragon Deathsong (+7.3)_Regenerated (hitting a player) | none | `buff-246` | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Red Dragon Pyrestorm | 30028734 | 25 more sets; set Red Dragon Pyrestorm (+1) (hit by a player); set Red Dragon Pyrestorm (+10) (hit by a player); set Red Dragon Pyrestorm (+10)_Regenerated (hit by a player); set Red Dragon Pyrestorm (+2) (hit by a player); set Red Dragon Pyrestorm (+3) (hit by a player); set Red Dragon Pyrestorm (+4) (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Red Dragon Pyrestorm | 30028740 | 25 more sets; TargetAction 1 without a skill quest: closed as a player's own skill (K221); set Red Dragon Pyrestorm (+1) (hit by a player); set Red Dragon Pyrestorm (+10) (hit by a player); set Red Dragon Pyrestorm (+10)_Regenerated (hit by a player); set Red Dragon Pyrestorm (+2) (hit by a player); set Red Dragon Pyrestorm (+3) (hit by a player); set Red Dragon Pyrestorm (+4) (hit by a player) | none | `buff-181` | missing | 4, 7 | [items-boosts](skills/items-boosts.md) |
-| Red Dragon Pyrestorm | 30028741 | 25 more sets; set Red Dragon Pyrestorm (+1) (hit by a player); set Red Dragon Pyrestorm (+10) (hit by a player); set Red Dragon Pyrestorm (+10)_Regenerated (hit by a player); set Red Dragon Pyrestorm (+2) (hit by a player); set Red Dragon Pyrestorm (+3) (hit by a player); set Red Dragon Pyrestorm (+4) (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Red Dragon Spear | 30028736 | 19 more sets; set Red Dragon Spear (+10) (hitting a player); set Red Dragon Spear (+10)_Regenerated (hitting a player); set Red Dragon Spear (+7) (hitting a player); set Red Dragon Spear (+7.1)_Regenerated (hitting a player); set Red Dragon Spear (+7.2)_Regenerated (hitting a player); set Red Dragon Spear (+7.3)_Regenerated (hitting a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
+| Random Defense Skill | 30028746 | 9 more sets; set Nyra_27 (by itself); set Nyra_28 (by itself); set Nyra_29 (by itself); set Nyra_30 (by itself); set Nyra_31 (by itself); set Nyra_32 (by itself) | none | `buff-237` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Red Dragon Aegis | 30028738 | 19 more sets; set Red Dragon Aegis (+10) (hit by a player); set Red Dragon Aegis (+10)_Regenerated (hit by a player); set Red Dragon Aegis (+7) (hit by a player); set Red Dragon Aegis (+7.1)_Regenerated (hit by a player); set Red Dragon Aegis (+7.2)_Regenerated (hit by a player); set Red Dragon Aegis (+7.3)_Regenerated (hit by a player) | none |  | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Red Dragon Ashrend | 30028708 | 19 more sets; set Red Dragon Ashrend (+10) (hitting a player); set Red Dragon Ashrend (+10)_Regenerated (hitting a player); set Red Dragon Ashrend (+7) (hitting a player); set Red Dragon Ashrend (+7.1)_Regenerated (hitting a player); set Red Dragon Ashrend (+7.2)_Regenerated (hitting a player); set Red Dragon Ashrend (+7.3)_Regenerated (hitting a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Red Dragon Blazetail | 30028742 | 19 more sets; set Red Dragon Blazetail (+10) (hitting a player); set Red Dragon Blazetail (+10)_Regenerated (hitting a player); set Red Dragon Blazetail (+7) (hitting a player); set Red Dragon Blazetail (+7.1)_Regenerated (hitting a player); set Red Dragon Blazetail (+7.2)_Regenerated (hitting a player); set Red Dragon Blazetail (+7.3)_Regenerated (hitting a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Red Dragon Breath | 30028737 | 19 more sets; TargetAction 1 without a skill quest: closed as a player's own skill (K221); set Red Dragon Breath (+10) (hit by a player); set Red Dragon Breath (+10)_Regenerated (hit by a player); set Red Dragon Breath (+7) (hit by a player); set Red Dragon Breath (+7.1)_Regenerated (hit by a player); set Red Dragon Breath (+7.2)_Regenerated (hit by a player); set Red Dragon Breath (+7.3)_Regenerated (hit by a player) | none |  | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Red Dragon Claw | 30028735 | 19 more sets; set Red Dragon Claw (+10) (hitting a player); set Red Dragon Claw (+10)_Regenerated (hitting a player); set Red Dragon Claw (+7) (hitting a player); set Red Dragon Claw (+7.1)_Regenerated (hitting a player); set Red Dragon Claw (+7.2)_Regenerated (hitting a player); set Red Dragon Claw (+7.3)_Regenerated (hitting a player) | none | `buff-241` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Red Dragon Deathsong | 30028739 | 19 more sets; set Red Dragon Deathsong (+10) (hitting a player); set Red Dragon Deathsong (+10)_Regenerated (hitting a player); set Red Dragon Deathsong (+7) (hitting a player); set Red Dragon Deathsong (+7.1)_Regenerated (hitting a player); set Red Dragon Deathsong (+7.2)_Regenerated (hitting a player); set Red Dragon Deathsong (+7.3)_Regenerated (hitting a player) | none | `buff-246` | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Red Dragon Pyrestorm | 30028734 | 25 more sets; set Red Dragon Pyrestorm (+1) (hit by a player); set Red Dragon Pyrestorm (+10) (hit by a player); set Red Dragon Pyrestorm (+10)_Regenerated (hit by a player); set Red Dragon Pyrestorm (+2) (hit by a player); set Red Dragon Pyrestorm (+3) (hit by a player); set Red Dragon Pyrestorm (+4) (hit by a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Red Dragon Pyrestorm | 30028740 | 25 more sets; TargetAction 1 without a skill quest: closed as a player's own skill (K221); set Red Dragon Pyrestorm (+1) (hit by a player); set Red Dragon Pyrestorm (+10) (hit by a player); set Red Dragon Pyrestorm (+10)_Regenerated (hit by a player); set Red Dragon Pyrestorm (+2) (hit by a player); set Red Dragon Pyrestorm (+3) (hit by a player); set Red Dragon Pyrestorm (+4) (hit by a player) | none |  | missing | 11 | [items-boosts](skills/items-boosts.md) |
+| Red Dragon Pyrestorm | 30028741 | 25 more sets; set Red Dragon Pyrestorm (+1) (hit by a player); set Red Dragon Pyrestorm (+10) (hit by a player); set Red Dragon Pyrestorm (+10)_Regenerated (hit by a player); set Red Dragon Pyrestorm (+2) (hit by a player); set Red Dragon Pyrestorm (+3) (hit by a player); set Red Dragon Pyrestorm (+4) (hit by a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
+| Red Dragon Spear | 30028736 | 19 more sets; set Red Dragon Spear (+10) (hitting a player); set Red Dragon Spear (+10)_Regenerated (hitting a player); set Red Dragon Spear (+7) (hitting a player); set Red Dragon Spear (+7.1)_Regenerated (hitting a player); set Red Dragon Spear (+7.2)_Regenerated (hitting a player); set Red Dragon Spear (+7.3)_Regenerated (hitting a player) | none |  | missing | 11 | [items-restore](skills/items-restore.md) |
 | Small HP Recovery Potion | 30029870 | item 650012150 Small HP Recovery Potion (crafting) | implemented |  | text against data | – | [items-restore](skills/items-restore.md) |
 | Stealth Potion | 30075636 | item 650012705 Stealth Potion (crafting) | tested |  | text against data | – | [items-other](skills/items-other.md) |
 
@@ -405,80 +403,80 @@ The open zones first, in the order Lunaskar, Protean, Death Valley, Dorion. 70 s
 
 | Skill | Numbers | Who | State | Open parts | Check | Phase | Page |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Curse I | 29979225 | 1 more monsters; 40056 Harpy: its skill list [Lunaskar Kingdom; Protean Kingdom; Protean Kingdom, open]; 40058 Scavenging Harpy: its skill list [Lunaskar Kingdom; Protean Kingdom; Protean Kingdom, open]; 40060 Ravenous Harpy: its skill list [Lunaskar Kingdom; Protean Kingdom; Protean Kingdom, open]; 60012 Scavenging Harpy: its skill list [Death Valley; Death Valley, open]; 60013 Ravenous Harpy: its skill list [Death Valley; Death Valley, open]; 70002 Mountain Harpie: its skill list / with an ordinary hit, about 1 in 5 [Haddar Lighlands; Hagard Castle]; observed: official capture of 2026-12-12: 46 curses after 237 swings (docs/phase-4/re-monster-skills.md) | stub | `unnamed-buff-5` | correct | 7 | [monsters-open](skills/monsters-open.md) |
-| Curse II | 29979224 | 40061 Harpy Queen: its skill list [Protean Kingdom; Protean Kingdom, open]; 60010 Diviner: its skill list [Arden Valley; Death Valley; Death Valley, open]; 70003 Cunning Harpie: its skill list / with an ordinary hit, about 1 in 5 [Haddar Lighlands; Hagard Castle]; 70005 Wingrend: its skill list [Haddar Lighlands; Hagard Castle]; 70007 Overseer: its skill list [Haddar Lighlands; Hagard Castle]; observed: official capture of 2026-12-12: 4 curses after 25 swings (docs/phase-4/re-monster-skills.md) | stub | `unnamed-buff-5` | correct | 7 | [monsters-open](skills/monsters-open.md) |
-| Acid_FLY_2, Flying Skill. Etkisi; Sadece Hasar. | 29951139 | 20003 Cobra King: again and again, 10 m [placed nowhere]; 20103 Cobra King: again and again, 10 m [Death Valley; Death Valley, open] | none |  | missing | 4 | [monsters-open](skills/monsters-open.md) |
-| Curse III | 29979223 | 60016 Undead King: its skill list [Death Valley; Death Valley, open]; 60017 Deathlord: its skill list [Death Valley; Death Valley, open]; 70010 Undead King: its skill list [Haddar Lighlands; Hagard Castle] | stub | `unnamed-buff-5` | cannot be judged | 7 | [monsters-open](skills/monsters-open.md) |
+| Curse I | 29979225 | 1 more monsters; 40056 Harpy: its skill list [Lunaskar Kingdom; Lunaskar Kingdom, open; Protean Kingdom; Protean Kingdom, open]; 40058 Scavenging Harpy: its skill list [Lunaskar Kingdom; Lunaskar Kingdom, open; Protean Kingdom; Protean Kingdom, open]; 40060 Ravenous Harpy: its skill list [Lunaskar Kingdom; Lunaskar Kingdom, open; Protean Kingdom; Protean Kingdom, open]; 60012 Scavenging Harpy: its skill list [Death Valley; Death Valley, open]; 60013 Ravenous Harpy: its skill list [Death Valley; Death Valley, open]; 70002 Mountain Harpie: its skill list / with an ordinary hit, about 1 in 5 [Haddar Lighlands; Hagard Castle]; observed: official capture of 2026-12-12: 46 curses after 237 swings (docs/phase-4/re-monster-skills.md) | stub | `unnamed-buff-5` | correct | 11 | [monsters-open](skills/monsters-open.md) |
+| Curse II | 29979224 | 40061 Harpy Queen: its skill list [Protean Kingdom; Protean Kingdom, open]; 60010 Diviner: its skill list [Arden Valley; Death Valley; Death Valley, open]; 70003 Cunning Harpie: its skill list / with an ordinary hit, about 1 in 5 [Haddar Lighlands; Hagard Castle]; 70005 Wingrend: its skill list [Haddar Lighlands; Hagard Castle]; 70007 Overseer: its skill list [Haddar Lighlands; Hagard Castle]; observed: official capture of 2026-12-12: 4 curses after 25 swings (docs/phase-4/re-monster-skills.md) | stub | `unnamed-buff-5` | correct | 11 | [monsters-open](skills/monsters-open.md) |
+| Acid_FLY_2, Flying Skill. Etkisi; Sadece Hasar. | 29951139 | 20003 Cobra King: again and again, 10 m [placed nowhere]; 20103 Cobra King: again and again, 10 m [Death Valley; Death Valley, open] | none |  | missing | 11 | [monsters-open](skills/monsters-open.md) |
+| Curse III | 29979223 | 60016 Undead King: its skill list [Death Valley; Death Valley, open]; 60017 Deathlord: its skill list [Death Valley; Death Valley, open]; 70010 Undead King: its skill list [Haddar Lighlands; Hagard Castle] | stub | `unnamed-buff-5` | cannot be judged | 11 | [monsters-open](skills/monsters-open.md) |
 | Dik_Tas_Fx_Target_Alan, Hedefi seçtiği bölgeye atıyor (Mage Alanı gibi) Etkisi; Sadece Hasar ve Mini slow. | 29951143 | 20004 Overlord: below 50% HP, 50 m / its skill list [placed nowhere]; 20104 Overlord: below 50% HP, 50 m / its skill list [Death Valley; Death Valley, open] | tested |  | missing | – | [monsters-open](skills/monsters-open.md) |
 | Gift Rain | 29951063 | 62001 Santa Claus: below 90% HP, 30 m / its skill list [Death Valley, open]; 62005 Santa Claus: below 90% HP, 30 m / its skill list [placed nowhere] | tested |  | text against data | – | [monsters-open](skills/monsters-open.md) |
 | Random_Alan_Meteor_Tekli, Etraf da random olarak düşüyor 15-20 saniye. Etkisi; Mini küçük alan olsun bu zaten tek mızrak atıyor. düştüğü yerde damage vursun yeter. | 29951146 | 200001 Gece_Muhafizi: below 50% HP, 30 m / its skill list [placed nowhere]; 20005 Bloodspiller: below 50% HP, 30 m / its skill list [placed nowhere]; 20105 Bloodspiller: below 50% HP, 30 m / its skill list [Death Valley; Death Valley, open]; 20222 Plague Beast: below 50% HP, 30 m / its skill list [placed nowhere]; 891700 Cobrak: below 50% HP, 30 m / its skill list [placed nowhere] | tested |  | text against data | – | [monsters-open](skills/monsters-open.md) |
-| Random_Tekli_Mızrak, Etraf da random olarak düşüyor 15-20 saniye. Etkisi; Mini küçük alan olsun bu zaten tek mızrak atıyor. düştüğü yerde damage vursun yeter. | 29951149 | 20001 Centaur Chieftain: at random times [placed nowhere]; 20101 Centaur Chieftain: at random times [Death Valley; Death Valley, open] | none |  | missing | 4 | [monsters-open](skills/monsters-open.md) |
-| RazorClaw Flying Skill. | 29951156 | 20008 Razorclaw: again and again, 10 m / every 5 s, 30 m [Death Valley; Death Valley, open] | none |  | missing | 4 | [monsters-open](skills/monsters-open.md) |
+| Random_Tekli_Mızrak, Etraf da random olarak düşüyor 15-20 saniye. Etkisi; Mini küçük alan olsun bu zaten tek mızrak atıyor. düştüğü yerde damage vursun yeter. | 29951149 | 20001 Centaur Chieftain: at random times [placed nowhere]; 20101 Centaur Chieftain: at random times [Death Valley; Death Valley, open] | none |  | missing | 11 | [monsters-open](skills/monsters-open.md) |
+| RazorClaw Flying Skill. | 29951156 | 20008 Razorclaw: again and again, 10 m / every 5 s, 30 m [Death Valley; Death Valley, open] | none |  | missing | 11 | [monsters-open](skills/monsters-open.md) |
 | Spider_Queen_Multi_Attack, Etraf da bulunan 10 kişiye atıyor. Etkisi; Hasar ve Stun. | 29951154 | 20009 Spider Queen: below 50% HP, 50 m / its skill list [placed nowhere]; 20109 Spider Queen: below 50% HP, 50 m / its skill list [Death Valley; Death Valley, open] | tested |  | missing | – | [monsters-open](skills/monsters-open.md) |
 | Target_Alan, Hedefi seçtiği bölgeye atıyor (Mage Alanı gibi) Etkisi; içinde durdukları süre boyunca Sürekli Artan bir damage. | 29951141 | 20003 Cobra King: below 30% HP, 10 m / its skill list [placed nowhere]; 20103 Cobra King: below 30% HP, 10 m / its skill list [Death Valley; Death Valley, open] | tested |  | text against data | – | [monsters-open](skills/monsters-open.md) |
 | Target_Alan_Meteor, Hedefi seçtiği bölgeye atıyor (Mage Alanı gibi) Etkisi; Sadece Hasar. | 29951147 | 200001 Gece_Muhafizi: again and again, 30 m / its skill list [placed nowhere]; 20005 Bloodspiller: again and again, 30 m / its skill list [placed nowhere]; 20105 Bloodspiller: again and again, 30 m / its skill list [Death Valley; Death Valley, open]; 20222 Plague Beast: again and again, 30 m / its skill list [placed nowhere]; 891700 Cobrak: again and again, 30 m / its skill list [placed nowhere] | tested |  | text against data | – | [monsters-open](skills/monsters-open.md) |
 | Target_Spider_Queen_ALAN, Hedefi seçtiği bölgeye atıyor (Mage Alanı gibi) Etkisi; Hasar ve Slow. | 29951155 | 20009 Spider Queen: at random times, 50 m / its skill list [placed nowhere]; 20109 Spider Queen: at random times, 50 m / its skill list [Death Valley; Death Valley, open] | tested |  | missing | – | [monsters-open](skills/monsters-open.md) |
 | Target_Toplu_FX_Bloodspiller_2, Mage 18 Skill'i gibi direkt adamın içinde patlıyor. Etkisi; Sadece Hasar. | 29951145 | 200001 Gece_Muhafizi: at random times / its skill list [placed nowhere]; 20005 Bloodspiller: at random times / its skill list [placed nowhere]; 20105 Bloodspiller: at random times / its skill list [Death Valley; Death Valley, open]; 20222 Plague Beast: at random times / its skill list [placed nowhere]; 891700 Cobrak: at random times / its skill list [placed nowhere] | tested |  | text against data | – | [monsters-open](skills/monsters-open.md) |
 | Tas_Yagdirma_FX_Random, Bu skill karakterin merkez noktasında çıksın.. zaten büyük bir alana etki ediyor. Etkisi; Hasar ve Mini Slow. (Yani adamlar yine koşabilsin normal ama bu taşın içinde ekran sallanacağı için yavaş koşsun hız 500 ise 400'e düşsün.) Tam normal slow olmayacak! | 29951144 | 20004 Overlord: at random times, 50 m / its skill list [placed nowhere]; 20104 Overlord: at random times, 50 m / its skill list [Death Valley; Death Valley, open] | tested |  | missing | – | [monsters-open](skills/monsters-open.md) |
-| Toplu_Target_Random_FX, Mage 18 gibi birden adamın içinde patlıyor. Etkisi; Anlık Damage ve Zehir, FX'in süresi ne kadarsa Zehir süreside o kadar olacak. | 29951142 | 20003 Cobra King: again and again, 10 m [placed nowhere]; 20103 Cobra King: again and again, 10 m [Death Valley; Death Valley, open] | none |  | missing | 4 | [monsters-open](skills/monsters-open.md) |
-| Venom_Acid_Fly_TARGET, Fly skill adama değdiğinde adam da çıkacak FX. | 29951140 | 20003 Cobra King: again and again, 10 m [placed nowhere]; 20103 Cobra King: again and again, 10 m [Death Valley; Death Valley, open] | none | `missing-row-type-4` | missing | 4 | [monsters-open](skills/monsters-open.md) |
+| Toplu_Target_Random_FX, Mage 18 gibi birden adamın içinde patlıyor. Etkisi; Anlık Damage ve Zehir, FX'in süresi ne kadarsa Zehir süreside o kadar olacak. | 29951142 | 20003 Cobra King: again and again, 10 m [placed nowhere]; 20103 Cobra King: again and again, 10 m [Death Valley; Death Valley, open] | none |  | missing | 11 | [monsters-open](skills/monsters-open.md) |
+| Venom_Acid_Fly_TARGET, Fly skill adama değdiğinde adam da çıkacak FX. | 29951140 | 20003 Cobra King: again and again, 10 m [placed nowhere]; 20103 Cobra King: again and again, 10 m [Death Valley; Death Valley, open] | none | `missing-row-type-4` | missing | 11 | [monsters-open](skills/monsters-open.md) |
 | solod4Alan Skili | 29951079 | 21001 Thunderbreath: at random times, 10 m / its skill list [Death Valley; Death Valley, open]; 21002 Thunderbreath: at random times, 10 m / its skill list [placed nowhere]; 90040 Diabolic Dragon: at random times, 10 m / its skill list [Dragon's Lair]; 90066 Diabolic Dragon: at random times, 10 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-open](skills/monsters-open.md) |
 | solod4Alan Skili 2 | 29951078 | 21001 Thunderbreath: every 120 s, 10 m / its skill list [Death Valley; Death Valley, open]; 21002 Thunderbreath: every 120 s, 10 m / its skill list [placed nowhere]; 90040 Diabolic Dragon: every 120 s, 10 m / its skill list [Dragon's Lair]; 90066 Diabolic Dragon: every 120 s, 10 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-open](skills/monsters-open.md) |
-| solod4AlanSkili Kitlemeli | 29951075 | 21001 Thunderbreath: every 5 s, 20 m [Death Valley; Death Valley, open]; 21002 Thunderbreath: every 5 s, 20 m [placed nowhere]; 90040 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair]; 90066 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair] | none |  | missing | 4 | [monsters-open](skills/monsters-open.md) |
-| solod4Fly Kilitlemeli2 | 29951076 | 21001 Thunderbreath: again and again, 10 m [Death Valley; Death Valley, open]; 21002 Thunderbreath: again and again, 10 m [placed nowhere]; 90040 Diabolic Dragon: again and again, 10 m [Dragon's Lair]; 90066 Diabolic Dragon: again and again, 10 m [Dragon's Lair] | none |  | missing | 4 | [monsters-open](skills/monsters-open.md) |
+| solod4AlanSkili Kitlemeli | 29951075 | 21001 Thunderbreath: every 5 s, 20 m [Death Valley; Death Valley, open]; 21002 Thunderbreath: every 5 s, 20 m [placed nowhere]; 90040 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair]; 90066 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair] | none |  | missing | 11 | [monsters-open](skills/monsters-open.md) |
+| solod4Fly Kilitlemeli2 | 29951076 | 21001 Thunderbreath: again and again, 10 m [Death Valley; Death Valley, open]; 21002 Thunderbreath: again and again, 10 m [placed nowhere]; 90040 Diabolic Dragon: again and again, 10 m [Dragon's Lair]; 90066 Diabolic Dragon: again and again, 10 m [Dragon's Lair] | none |  | missing | 11 | [monsters-open](skills/monsters-open.md) |
+| Charcoal Throw | 29951061 | 62002 Snowman: below 90% HP, 6 m / its skill list / seen in fights, every 2 to 7 s [Dorion, open]; observed: official recording of 2026-12-22: 29 casts of the Snowman; damage at once and over time, no stun although the text names one | tested |  | wrong | – | [monsters-open](skills/monsters-open.md) |
+| Snowball Explosion | 29951060 | 62002 Snowman: below 90% HP, 30 m / its skill list / seen in fights, first cast 0 to 3 s after the first damage, then every 3 to 14 s [Dorion, open]; observed: official recording of 2026-12-22: 33 casts of the Snowman; damage at once and over time, no stun | tested |  | wrong | – | [monsters-open](skills/monsters-open.md) |
 | Alan Skili | 29951070 | 12036 Diabolic Dragon: at random times, 10 m / its skill list [placed nowhere] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | Alan Skili 2 | 29951069 | 12036 Diabolic Dragon: every 120 s, 10 m / its skill list [placed nowhere] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | Balrog | 29951762 | 94011 Thalgor: below 90% HP, 40 m / its skill list [placed nowhere] | tested |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
-| Charcoal Throw | 29951061 | 62002 Snowman: below 90% HP, 6 m / its skill list / seen in fights, every 2 to 7 s [placed nowhere]; observed: official recording of 2026-12-22: 29 casts of the Snowman; damage at once and over time, no stun although the text names one | tested |  | wrong | – | [monsters-closed](skills/monsters-closed.md) |
 | ClanBoss 1 | 29951059 | 96001 Shallow Fever: at random times, 10 m / its skill list [Clan Boss]; 96002 Shallow Fever: at random times, 10 m / its skill list [Clan Boss]; 96003 Shallow Fever: at random times, 10 m / its skill list [Clan Boss]; 96004 Shallow Fever: at random times, 10 m / its skill list [Clan Boss]; 96005 Shallow Fever: at random times, 10 m / its skill list [Clan Boss]; 96006 Shallow Fever: at random times, 10 m / its skill list [Clan Boss] | implemented |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
 | ClanBoss 3 | 29951057 | 96001 Shallow Fever: below 50% HP, 10 m / its skill list [Clan Boss]; 96002 Shallow Fever: below 50% HP, 10 m / its skill list [Clan Boss]; 96003 Shallow Fever: below 50% HP, 10 m / its skill list [Clan Boss]; 96004 Shallow Fever: below 50% HP, 10 m / its skill list [Clan Boss]; 96005 Shallow Fever: below 50% HP, 10 m / its skill list [Clan Boss]; 96006 Shallow Fever: below 50% HP, 10 m / its skill list [Clan Boss] | tested |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
 | Curse | 29951764 | 94011 Thalgor: below 90% HP, 40 m / its skill list [placed nowhere] | tested |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
-| Curse IV | 29979222 | 70025 Lord of the Undead: its skill list [Haddar Lighlands; Hagard Castle] | stub | `unnamed-buff-5` | cannot be judged | 7 | [monsters-closed](skills/monsters-closed.md) |
-| Fire Ranger | 29979084 | 92015 Goblin Scout: at random times, 10 m [Darkness Cavern]; 92115 Goblin Scout: at random times, 10 m [Darkness Cavern]; 92215 Goblin Scout: at random times, 10 m [Darkness Cavern]; 92315 Goblin Scout: at random times, 10 m [Darkness Cavern]; 92415 Goblin Scout: at random times, 10 m [Darkness Cavern] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
-| Fly Kilitlemeli | 29951067 | 12036 Diabolic Dragon: again and again, 10 m [placed nowhere] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
-| Fly Kilitlemeli2 | 29951066 | 12036 Diabolic Dragon: every 5 s, 20 m [placed nowhere] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
+| Curse IV | 29979222 | 70025 Lord of the Undead: its skill list [Haddar Lighlands; Hagard Castle] | stub | `unnamed-buff-5` | cannot be judged | 11 | [monsters-closed](skills/monsters-closed.md) |
+| Fire Ranger | 29979084 | 92015 Goblin Scout: at random times, 10 m [Darkness Cavern]; 92115 Goblin Scout: at random times, 10 m [Darkness Cavern]; 92215 Goblin Scout: at random times, 10 m [Darkness Cavern]; 92315 Goblin Scout: at random times, 10 m [Darkness Cavern]; 92415 Goblin Scout: at random times, 10 m [Darkness Cavern] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
+| Fly Kilitlemeli | 29951067 | 12036 Diabolic Dragon: again and again, 10 m [placed nowhere] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
+| Fly Kilitlemeli2 | 29951066 | 12036 Diabolic Dragon: every 5 s, 20 m [placed nowhere] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
 | Frosthorn | 29951440 | 20012 Frosthorn: at random times, 10 m / its skill list [placed nowhere] | tested |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
 | Gorkhan | 29951442 | 20013 Gor'Khan: at random times, 10 m / its skill list [placed nowhere] | tested |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
-| Ice Ranger | 29979083 | 8 more monsters; 92014 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 92114 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 92214 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 92314 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 92414 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 95115 Goblin Rogue: at random times, 10 m [placed nowhere] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
+| Ice Ranger | 29979083 | 8 more monsters; 92014 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 92114 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 92214 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 92314 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 92414 Goblin Rogue: at random times, 10 m [Darkness Cavern]; 95115 Goblin Rogue: at random times, 10 m [placed nowhere] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
 | KalebBosu | 29951433 | 95301 Kaleb: below 90% HP, 10 m / its skill list [Kaleb's Dungeon]; 95302 Kaleb: below 90% HP, 10 m / its skill list [Kaleb's Dungeon]; 95303 Kaleb: below 90% HP, 10 m / its skill list [Kaleb's Dungeon]; 95304 Kaleb: below 90% HP, 10 m / its skill list [Kaleb's Dungeon]; 95305 Kaleb: below 90% HP, 10 m / its skill list [Kaleb's Dungeon] | tested |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
-| Magic Ranger | 29979081 | 13 more monsters; 92016 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 92116 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 92216 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 92316 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 92416 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 95041 Goblin Ranger: at random times, 10 m [Kaleb's Dungeon] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
+| Magic Ranger | 29979081 | 13 more monsters; 92016 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 92116 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 92216 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 92316 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 92416 Goblin Ranger: at random times, 10 m [Darkness Cavern]; 95041 Goblin Ranger: at random times, 10 m [Kaleb's Dungeon] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
 | Mana Infusion | 29951766 | 94011 Thalgor: below 90% HP, 40 m / its skill list [placed nowhere]; TargetAction 1 without a skill quest: closed as a player's own skill (K221) | implemented |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
-| Poison Ranger | 29979082 | 4 more monsters; 92013 Goblin Archer: at random times, 10 m [Darkness Cavern]; 92113 Goblin Archer: at random times, 10 m [Darkness Cavern]; 92213 Goblin Archer: at random times, 10 m [Darkness Cavern]; 92313 Goblin Archer: at random times, 10 m [Darkness Cavern]; 92413 Goblin Archer: at random times, 10 m [Darkness Cavern]; 95031 Goblin Archer: at random times, 10 m [Kaleb's Dungeon] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
+| Poison Ranger | 29979082 | 4 more monsters; 92013 Goblin Archer: at random times, 10 m [Darkness Cavern]; 92113 Goblin Archer: at random times, 10 m [Darkness Cavern]; 92213 Goblin Archer: at random times, 10 m [Darkness Cavern]; 92313 Goblin Archer: at random times, 10 m [Darkness Cavern]; 92413 Goblin Archer: at random times, 10 m [Darkness Cavern]; 95031 Goblin Archer: at random times, 10 m [Kaleb's Dungeon] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
 | Retribution | 29951763 | 94011 Thalgor: below 90% HP, 40 m / its skill list [placed nowhere] | tested |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
-| Snowball Explosion | 29951060 | 62002 Snowman: below 90% HP, 30 m / its skill list / seen in fights, first cast 0 to 3 s after the first damage, then every 3 to 14 s [placed nowhere]; observed: official recording of 2026-12-22: 33 casts of the Snowman; damage at once and over time, no stun | tested |  | wrong | – | [monsters-closed](skills/monsters-closed.md) |
 | Weaken | 29951765 | 94011 Thalgor: below 90% HP, 40 m / its skill list [placed nowhere] | tested |  | missing | – | [monsters-closed](skills/monsters-closed.md) |
 | solod1Alan Skili | 29951094 | 90037 Diabolic Dragon: at random times, 10 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod1Alan Skili 2 | 29951093 | 90037 Diabolic Dragon: every 120 s, 10 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
-| solod1AlanSkili Kitlemeli | 29951090 | 90037 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
-| solod1Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951054 | 91033 Lizard Dragon: every 5 s, 30 m [Land of Despair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
-| solod1Fly Kilitlemeli2 | 29951091 | 90037 Diabolic Dragon: again and again, 10 m [Dragon's Lair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
+| solod1AlanSkili Kitlemeli | 29951090 | 90037 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
+| solod1Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951054 | 91033 Lizard Dragon: every 5 s, 30 m [Land of Despair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
+| solod1Fly Kilitlemeli2 | 29951091 | 90037 Diabolic Dragon: again and again, 10 m [Dragon's Lair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
 | solod1Random_Alan_Meteor_Tekli, Etraf da random olarak düşüyor 15-20 saniye. Etkisi; Mini küçük alan olsun bu zaten tek mızrak atıyor. düştüğü yerde damage vursun yeter. | 29951042 | 70024 Bloodspiller: below 50% HP, 30 m / its skill list [Haddar Lighlands; Hagard Castle]; 90033 Venomspiller: below 50% HP, 30 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod1Target_Alan_Meteor, Hedefi seçtiği bölgeye atıyor (Mage Alanı gibi) Etkisi; Sadece Hasar. | 29951043 | 70024 Bloodspiller: again and again, 30 m / its skill list [Haddar Lighlands; Hagard Castle]; 90033 Venomspiller: again and again, 30 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod2Alan Skili | 29951089 | 90038 Diabolic Dragon: at random times, 10 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod2Alan Skili 2 | 29951088 | 90038 Diabolic Dragon: every 120 s, 10 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
-| solod2AlanSkili Kitlemeli | 29951085 | 90038 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
-| solod2Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951051 | 91034 Lizard Dragon: every 5 s, 30 m [Land of Despair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
-| solod2Fly Kilitlemeli2 | 29951086 | 90038 Diabolic Dragon: again and again, 10 m [Dragon's Lair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
+| solod2AlanSkili Kitlemeli | 29951085 | 90038 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
+| solod2Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951051 | 91034 Lizard Dragon: every 5 s, 30 m [Land of Despair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
+| solod2Fly Kilitlemeli2 | 29951086 | 90038 Diabolic Dragon: again and again, 10 m [Dragon's Lair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
 | solod2Random_Alan_Meteor_Tekli, Etraf da random olarak düşüyor 15-20 saniye. Etkisi; Mini küçük alan olsun bu zaten tek mızrak atıyor. düştüğü yerde damage vursun yeter. | 29951103 | 90034 Venomspiller: below 50% HP, 30 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod2Target_Alan_Meteor, Hedefi seçtiği bölgeye atıyor (Mage Alanı gibi) Etkisi; Sadece Hasar. | 29951040 | 90034 Venomspiller: again and again, 30 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod2Target_Toplu_FX_Bloodspiller_2, Mage 18 Skill'i gibi direkt adamın içinde patlıyor. Etkisi; Sadece Hasar. | 29951041 | 70024 Bloodspiller: at random times / its skill list [Haddar Lighlands; Hagard Castle]; 90033 Venomspiller: at random times / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod2Target_Toplu_FX_Bloodspiller_2, Mage 18 Skill'i gibi direkt adamın içinde patlıyor. Etkisi; Sadece Hasar. | 29951102 | 90034 Venomspiller: at random times / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod3Alan Skili | 29951084 | 90039 Diabolic Dragon: at random times, 10 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod3Alan Skili 2 | 29951083 | 90039 Diabolic Dragon: every 120 s, 10 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
-| solod3AlanSkili Kitlemeli | 29951080 | 90039 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
-| solod3Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951048 | 91035 Lizard Dragon: every 5 s, 30 m [Land of Despair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
-| solod3Fly Kilitlemeli2 | 29951081 | 90039 Diabolic Dragon: again and again, 10 m [Dragon's Lair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
+| solod3AlanSkili Kitlemeli | 29951080 | 90039 Diabolic Dragon: every 5 s, 20 m [Dragon's Lair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
+| solod3Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951048 | 91035 Lizard Dragon: every 5 s, 30 m [Land of Despair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
+| solod3Fly Kilitlemeli2 | 29951081 | 90039 Diabolic Dragon: again and again, 10 m [Dragon's Lair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
 | solod3Random_Alan_Meteor_Tekli, Etraf da random olarak düşüyor 15-20 saniye. Etkisi; Mini küçük alan olsun bu zaten tek mızrak atıyor. düştüğü yerde damage vursun yeter. | 29951100 | 90035 Venomspiller: below 50% HP, 30 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod3Target_Alan_Meteor, Hedefi seçtiği bölgeye atıyor (Mage Alanı gibi) Etkisi; Sadece Hasar. | 29951101 | 90035 Venomspiller: again and again, 30 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod3Target_Toplu_FX_Bloodspiller_2, Mage 18 Skill'i gibi direkt adamın içinde patlıyor. Etkisi; Sadece Hasar. | 29951099 | 90035 Venomspiller: at random times / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
-| solod4Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951045 | 91036 Lizard Dragon: every 5 s, 30 m [Land of Despair]; 91236 Lizard Dragon: every 5 s, 30 m [Land of Despair] | none |  | missing | 4 | [monsters-closed](skills/monsters-closed.md) |
+| solod4Fire_Ball_Fly_Lizard, Flying Skill. Etkisi; Hasar. | 29951045 | 91036 Lizard Dragon: every 5 s, 30 m [Land of Despair]; 91236 Lizard Dragon: every 5 s, 30 m [Land of Despair] | none |  | missing | 11 | [monsters-closed](skills/monsters-closed.md) |
 | solod4Random_Alan_Meteor_Tekli, Etraf da random olarak düşüyor 15-20 saniye. Etkisi; Mini küçük alan olsun bu zaten tek mızrak atıyor. düştüğü yerde damage vursun yeter. | 29951097 | 90036 Venomspiller: below 50% HP, 30 m / its skill list [Dragon's Lair]; 90065 Venomspiller: below 50% HP, 30 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod4Target_Alan_Meteor, Hedefi seçtiği bölgeye atıyor (Mage Alanı gibi) Etkisi; Sadece Hasar. | 29951098 | 90036 Venomspiller: again and again, 30 m / its skill list [Dragon's Lair]; 90065 Venomspiller: again and again, 30 m / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 | solod4Target_Toplu_FX_Bloodspiller_2, Mage 18 Skill'i gibi direkt adamın içinde patlıyor. Etkisi; Sadece Hasar. | 29951096 | 90036 Venomspiller: at random times / its skill list [Dragon's Lair]; 90065 Venomspiller: at random times / its skill list [Dragon's Lair] | tested |  | text against data | – | [monsters-closed](skills/monsters-closed.md) |
 
 ### Skills without a way to get them
 
-Class skills in no tree and no quest, and items without a source. They wait until a source turns up. 31 skills in 17 different ones.
+Class skills in no tree and no quest, and items without a source. They wait until a source turns up. 35 skills in 19 different ones.
 
 | Skill | Numbers | Who | State | Open parts | Check | Phase | Page |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -487,18 +485,20 @@ Class skills in no tree and no quest, and items without a source. They wait unti
 | Friend Teleport Scroll | 30028185 | item 800018000 Zar (no source found); item 810411100 Friend Teleport Scroll (no source found) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Massive Slow | 29960750 | event L_MountRace; item 660001110 Massive Slow (no source found) | tested |  | text against data | – | [items-boosts](skills/items-boosts.md) |
 | Otto | 30076511, 30076576, 30076577, 30076578, 30076579, 30076580 | item 508149410 Otto (no source found); item 508149420 Otto (no source found); item 508149430 Otto (no source found); item 508149440 Otto (no source found); item 508149450 Otto (no source found); item 508149460 Otto (no source found) | tested |  | missing | – | [items-other](skills/items-other.md) |
-| Resurrection Scroll | 30065628 | item 810410900 Resurrection Scroll (no source found) | none | `self-revive` | missing | 4 | [items-other](skills/items-other.md) |
-| Sigil of Monster Summon | 30076814 | item 800028000 Sigil of Monster Summon (no source found) | none | `monster-summon` | missing | 7 | [items-other](skills/items-other.md) |
-| Skil1 | 30024803, 30024805, 30024806, 30024807, 30024808, 30024809, 30024810, 30024811, 30024812, 30024813 | item 660001200 Skill10 (no source found); item 660001210 Skill1 (no source found); item 660001220 Skill1 (no source found); item 660001230 Skill1 (no source found); item 660001240 Skill1 (no source found); item 660001250 Skill1 (no source found); item 660001260 Skill1 (no source found); item 660001270 Dispel (no source found); item 660001280 Skill1 (no source found); item 660001300 Skill1 (no source found) | none | `missing-row-type-4` | cannot be judged | 4 | [items-other](skills/items-other.md) |
+| Resurrection Scroll | 30065628 | item 810410900 Resurrection Scroll (no source found) | none | `self-revive` | missing | 11 | [items-other](skills/items-other.md) |
+| Sigil of Monster Summon | 30076814 | item 800028000 Sigil of Monster Summon (no source found) | none | `monster-summon` | missing | 11 | [items-other](skills/items-other.md) |
+| Skil1 | 30024803, 30024805, 30024806, 30024807, 30024808, 30024809, 30024810, 30024811, 30024812, 30024813 | item 660001200 Skill10 (no source found); item 660001210 Skill1 (no source found); item 660001220 Skill1 (no source found); item 660001230 Skill1 (no source found); item 660001240 Skill1 (no source found); item 660001250 Skill1 (no source found); item 660001260 Skill1 (no source found); item 660001270 Dispel (no source found); item 660001280 Skill1 (no source found); item 660001300 Skill1 (no source found) | none | `missing-row-type-4` | cannot be judged | 11 | [items-other](skills/items-other.md) |
 | Thunderstruck | 29960748 | event L_MountRace; item 660001130 Thunderstruck (no source found) | tested |  | text against data | – | [items-boosts](skills/items-boosts.md) |
 | Thunderstruck | 29961180 | item 660001290 Freezing Bolt (no source found) | tested |  | text against data | – | [items-restore](skills/items-restore.md) |
-| Zıplama | 30024817 | item 660001160 Mount Skill (no source found) | none | `warp-59` | missing | 7 | [items-other](skills/items-other.md) |
-| Accessory Passive Bonus | 30028722 | class 110, level 2 | none | `buff-250` | missing | 7 | [mage-2](skills/mage-2.md) |
-| Aura | 29951237 | class 112, level 56 | none | `placed-actor` | missing | 4 | [priest-1](skills/priest-1.md) |
-| GateSkill | 29951239 | class 112, level 56 | none | `placed-actor` | missing | 4 | [priest-1](skills/priest-1.md) |
-| HealShield | 29951240 | class 112, level 56 | none | `placed-actor` | missing | 4 | [priest-1](skills/priest-1.md) |
-| Higher Magic | 29951236 | class 110, level 60 | none | `passive` | missing | 4 | [mage-2](skills/mage-2.md) |
-| Curse X | 29951243 | class 209, level 62 | none | `placed-actor` | missing | 4 | [mage-2](skills/mage-2.md) |
+| Zıplama | 30024817 | item 660001160 Mount Skill (no source found) | none | `warp-59` | missing | 11 | [items-other](skills/items-other.md) |
+| Accessory Passive Bonus | 30028722 | class 110, level 2 | none | `buff-250` | missing | 11 | [mage-2](skills/mage-2.md) |
+| Aura | 29951237 | class 112, level 56 | none | `placed-actor` | missing | 11 | [priest-1](skills/priest-1.md) |
+| GateSkill | 29951239 | class 112, level 56 | none | `placed-actor` | missing | 11 | [priest-1](skills/priest-1.md) |
+| HealShield | 29951240 | class 112, level 56 | none | `placed-actor` | missing | 11 | [priest-1](skills/priest-1.md) |
+| Higher Magic | 29951236 | class 110, level 60 | none | `passive` | missing | 11 | [mage-2](skills/mage-2.md) |
+| Curse X | 29951243 | class 209, level 62 | none | `placed-actor` | missing | 11 | [mage-2](skills/mage-2.md) |
+| Fatal Arrow | 30161089, 30326369 | class 108, 208, level 70 | tested |  | text against data | – | [rogue](skills/rogue.md) |
+| Keen Strike I | 30156903, 30322567 | class 112, 212, level 70 | tested |  | text against data | – | [priest-1](skills/priest-1.md) |
 
 ### No user found
 
@@ -510,16 +510,16 @@ Each package has its own page and its own review file `data/skill-matrix/reviews
 
 | Package | What | Skills | Different ones | Text differs |
 | --- | --- | --- | --- | --- |
-| [warrior](skills/warrior.md) | Warrior, Warlord | 212 | 89 | 11 |
-| [rogue](skills/rogue.md) | Rogue, Bounty Hunter | 236 | 105 | 16 |
+| [warrior](skills/warrior.md) | Warrior, Warlord | 212 | 89 | 16 |
+| [rogue](skills/rogue.md) | Rogue, Bounty Hunter | 236 | 105 | 19 |
 | [mage-1](skills/mage-1.md) | Magician, Archmage: the free skills and the first two trees | 234 | 97 | 2 |
-| [mage-2](skills/mage-2.md) | Magician, Archmage: the third tree and the master skills | 123 | 63 | 5 |
-| [priest-1](skills/priest-1.md) | Priest, Paladin: the free skills, the first tree and the master skills | 211 | 70 | 11 |
-| [priest-2](skills/priest-2.md) | Priest, Paladin: the second and third tree | 239 | 69 | 4 |
+| [mage-2](skills/mage-2.md) | Magician, Archmage: the third tree and the master skills | 123 | 63 | 6 |
+| [priest-1](skills/priest-1.md) | Priest, Paladin: the free skills, the first tree and the master skills | 211 | 70 | 16 |
+| [priest-2](skills/priest-2.md) | Priest, Paladin: the second and third tree | 239 | 69 | 7 |
 | [items-restore](skills/items-restore.md) | Items: potions, food and what else changes HP and MP | 75 | 68 | 3 |
 | [items-boosts](skills/items-boosts.md) | Items: food and scrolls that give a combat or movement buff, set procs | 92 | 92 | 5 |
 | [items-professions](skills/items-professions.md) | Items: food and scrolls for professions, experience and gold | 66 | 66 | 0 |
 | [items-other](skills/items-other.md) | Items: mounts, pets, emotes, warps, stealth, cures | 204 | 187 | 1 |
-| [monsters-open](skills/monsters-open.md) | Monsters of the open zones | 49 | 49 | 7 |
-| [monsters-closed](skills/monsters-closed.md) | Monsters of the zones that are not open | 79 | 79 | 20 |
-| [without-user](skills/without-user.md) | Skills nobody uses, and skills of placed actors | 71 | 38 | 1 |
+| [monsters-open](skills/monsters-open.md) | Monsters of the open zones | 51 | 51 | 7 |
+| [monsters-closed](skills/monsters-closed.md) | Monsters of the zones that are not open | 77 | 77 | 20 |
+| [without-user](skills/without-user.md) | Skills nobody uses, and skills of placed actors | 74 | 39 | 1 |

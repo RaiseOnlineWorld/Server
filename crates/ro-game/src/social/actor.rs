@@ -102,6 +102,12 @@ pub enum Topic {
     Members,
     /// A request its instance follows by its number ([`Port::send_asked`]): a refusal names it (P9-293).
     Asked(AskId),
+    /// The clan's notice of the day (`Server_UpdateClanNotice`): a refusal the client has a code for is
+    /// `Client_UpdateClanNoticeError` (matrix-86 #71, `docs/phase-9/re-matrix86-g-ssc-leftovers.md` Q4).
+    ClanNotice,
+    /// A clan rename paid with the rename item (`Server_ClanNameChangeRequest`): a refusal is
+    /// `Client_ClanNameChangeResult` with the client's code (matrix-86 #65).
+    ClanRename,
 }
 
 /// How memory followed a commit.

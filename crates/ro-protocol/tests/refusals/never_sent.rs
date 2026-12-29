@@ -182,6 +182,7 @@ fn users(
 // covers: rpc:NPC_C.UpdateExpClinet rpc:NPC_C.UpdateInventoryNativeGiveItem
 // covers: rpc:NPC_C.UpdateInventoryNativeRobItemClinet rpc:NPC_C.ahmedtest
 // covers: rpc:NPC_C.bpf__MultiCast__pf rpc:NPC_C.bpf__runOnOwnerClinet__pf
+// covers: rpc:NPC_C.sendPlayerDeathMatchInitPacket
 // covers: rpc:SocialSystemComponent_C.Client_GetNFTBonusChangeMenu
 // covers: rpc:SocialSystemComponent_C.Client_NFTBonusSetResult tcp:0x02:position_set_facing_yaw
 // covers: tcp:0x27:chat_party_message rpc:MMOPlayerState_C.ClinetClanMessagePM
@@ -223,6 +224,38 @@ fn users(
 // covers: tcp:0x27:chat_gm_message_28
 // covers: rpc:CharacterHelperComponent_C.StartHelperClinet
 // covers: rpc:SocialSystemComponent_C.Client_DropTestRequest
+// covers: tcp:0x27:chat_say_receive tcp:0x27:chat_yell_receive tcp:0x27:chat_general_receive
+// covers: tcp:0x27:chat_clan_receive tcp:0x27:chat_private_receive
+// covers: rpc:SocialSystemComponent_C.Client_CreateMessage
+// covers: rpc:SocialSystemComponent_C.Client_ReceiveLocalMessage
+// covers: rpc:SocialSystemComponent_C.Client_ReceiveNetworkMessage
+// covers: rpc:SocialSystemComponent_C.Client_ReceivePMMessage
+// covers: rpc:ModularPlayerCharacter_C.ReceiveLoot
+// covers: rpc:ModularPlayerCharacter_C.MoveItemFailed rpc:ModularPlayerCharacter_C.MultiCastAHPazar
+// covers: tcp:0x84:actor_hp_update
+// covers: tcp:0x84:actor_hp_update_alt
+// covers: tcp:0x84:actor_res_hp_type_update
+// covers: tcp:0x84:actor_mp_update
+// covers: tcp:0x84:actor_mp_update_alt
+// covers: tcp:0x84:actor_invisibility_update
+// covers: tcp:0x84:actor_player_helper_flag_update
+// covers: tcp:0x84:actor_team_id_update
+// covers: tcp:0x84:actor_ai_hp_turn_update
+// covers: tcp:0x84:actor_merchant_state_update
+// covers: rpc:ModularPlayerCharacter_C.ClinetMonsterLocation
+// covers: rpc:ModularPlayerCharacter_C.Client_UpdateSkillCooldownReduceOrAdd
+// covers: tcp:0x07:hp_set tcp:0x07:mp_set tcp:0x13:char_state_full_init tcp:0x15:name_message_hp_1
+// covers: tcp:0x15:name_message_mp tcp:0x36:game_loading_screen tcp:0x17:client_mode_flag_toggle
+// covers: tcp:0x34:item_durability_update_actor rpc:MMOPlayerController_C.ClinetTravelZone
+// covers: rpc:MMOPlayerController_C.ClientMessage rpc:MMOPlayerController_C.ClientTeamMessage
+// covers: rpc:ModularPlayerCharacter_C.ClinetDeatNotice
+// covers: rpc:ModularPlayerCharacter_C.MoveInventoryStackClinet
+// covers: rpc:ChatAreaMaradon_C.ReloadZoneClinet rpc:ChatArea_Base_C.ReloadZoneClinet
+// covers: rpc:NPC_C.MulticastAgreeReSpawmEmit rpc:NPC_C.MulticastAgreeReSpawmNiagara
+// covers: rpc:NPC_C.Multi_PlayMontage rpc:NPC_C.Multi_PlaySound
+// covers: rpc:MMOOnlineBeaconClientServer.ClientGetUserInfo
+// covers: rpc:MMOOnlineBeaconClientServer.ClientGetUserInfoFailed
+// covers: rpc:ModularPlayerCharacter_C.NationChangeTest rpc:ModularPlayerCharacter_C.RaceTest
 #[test]
 fn no_production_code_builds_a_message_that_is_never_sent() {
     let sources = sources();
@@ -251,10 +284,53 @@ fn no_production_code_builds_a_message_that_is_never_sent() {
             "tcp:0x27:chat_party_message" => Some("ChatPartyMessage"),
             "tcp:0x27:chat_gm_message_27" => Some("ChatGmMessage27"),
             "tcp:0x27:chat_gm_message_28" => Some("ChatGmMessage28"),
+            // K384 (1): the zone's chat copies.
+            "tcp:0x27:chat_say_receive" => Some("ChatSayReceive"),
+            "tcp:0x27:chat_yell_receive" => Some("ChatYellReceive"),
+            "tcp:0x27:chat_general_receive" => Some("ChatGeneralReceive"),
+            "tcp:0x27:chat_clan_receive" => Some("ChatClanReceive"),
+            "tcp:0x27:chat_private_receive" => Some("ChatPrivateReceive"),
+            // K386: the s2c 0x84 records.
+            "tcp:0x84:actor_hp_update" => Some("ActorHpUpdate"),
+            "tcp:0x84:actor_hp_update_alt" => Some("ActorHpUpdateAlt"),
+            "tcp:0x84:actor_res_hp_type_update" => Some("ActorResHpTypeUpdate"),
+            "tcp:0x84:actor_mp_update" => Some("ActorMpUpdate"),
+            "tcp:0x84:actor_mp_update_alt" => Some("ActorMpUpdateAlt"),
+            "tcp:0x84:actor_invisibility_update" => Some("ActorInvisibilityUpdate"),
+            "tcp:0x84:actor_player_helper_flag_update" => Some("ActorPlayerHelperFlagUpdate"),
+            "tcp:0x84:actor_team_id_update" => Some("ActorTeamIdUpdate"),
+            "tcp:0x84:actor_ai_hp_turn_update" => Some("ActorAiHpTurnUpdate"),
+            "tcp:0x84:actor_merchant_state_update" => Some("ActorMerchantStateUpdate"),
+            // K398 (1): never seen in the official sessions although their triggers happened.
+            "tcp:0x07:hp_set" => Some("HpSet"),
+            "tcp:0x07:mp_set" => Some("MpSet"),
+            "tcp:0x13:char_state_full_init" => Some("CharStateFullInit"),
+            "tcp:0x15:name_message_hp_1" => Some("NameMessageHp1"),
+            "tcp:0x15:name_message_mp" => Some("NameMessageMp"),
+            "tcp:0x36:game_loading_screen" => Some("GameLoadingScreen"),
+            "tcp:0x17:client_mode_flag_toggle" => Some("ClientModeFlagToggle"),
+            "tcp:0x34:item_durability_update_actor" => Some("ItemDurabilityUpdateActor"),
             _ => None,
         };
         if let Some(variant) = variant {
             assert!(!tcp(variant), "{}", row.record);
+            continue;
+        }
+        // K403 (1): the engine control messages without a server-side trigger. A sender would name the message's
+        // variant; `DestructionInfo` has no codec, so nothing can build it.
+        if let Some(name) = row.record.strip_prefix("nmt:") {
+            let variant = match name {
+                "NetGUIDAssign" => Some("NmtMessage::NetGuidAssign"),
+                "GameSpecific" => Some("NmtMessage::GameSpecific"),
+                "DestructionInfo" => None,
+                _ => panic!("tell this test how the server would build {}", row.record),
+            };
+            if let Some(variant) = variant {
+                let used = sources.iter().any(|(path, text)| {
+                    !path.components().any(|c| c.as_os_str() == "generated") && names(text, variant)
+                });
+                assert!(!used, "{}", row.record);
+            }
             continue;
         }
         let Some(rpc) = row.record.strip_prefix("rpc:") else {

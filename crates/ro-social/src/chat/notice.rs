@@ -7,7 +7,7 @@
 //! sockets (their `handshake_login` named the character), so it sends them; the server wiring
 //! hands the notices in through the [`NoticeSink`].
 
-use ro_protocol::socketio::NoticeMessage;
+use ro_protocol::socketio::{NoticeMessage, ShoutItem};
 use tokio::sync::mpsc;
 
 use super::{ChatTask, Command, SERVICE, deliver};
@@ -31,6 +31,28 @@ pub struct ServerNotice {
     pub text: String,
     /// The top banner (`ShowTopNotice`); otherwise the other placement.
     pub top: bool,
+    /// The `shout-iteminfo` card sent instead of the banner, for a rare item (K384 (6)).
+    pub shout: Option<ItemShout>,
+}
+
+/// A rare item for the clan socket's `shout-iteminfo` card (catalog `shout_item`; RE K384.1): the server wiring
+/// fills it from the game's announcement.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ItemShout {
+    /// The name of the player.
+    pub player_name: String,
+    /// The item.
+    pub item: i32,
+    /// How it got it: a value of `EShoutItemInfoType`.
+    pub kind: i32,
+    /// The station (`BlackSmith`, `Exchange`, `Crafting`) or the game's text for a drop.
+    pub target_name: String,
+    /// The zone.
+    pub zone: i32,
+    /// The wire number of the zone's channel.
+    pub zone_number: i32,
+    /// The channel's display name ("Dorion 7").
+    pub zone_name: String,
 }
 
 /// Whose clan sockets get a notice.
@@ -61,6 +83,10 @@ impl NoticeSink {
 impl ChatTask {
     /// Emits `notice-message` to the verified clan sockets `notice` addresses.
     pub(super) fn notice(&mut self, notice: &ServerNotice) {
+        if let Some(shout) = &notice.shout {
+            self.shout(&notice.to, shout);
+            return;
+        }
         let position = if notice.top {
             POSITION_TOP
         } else {
@@ -90,6 +116,37 @@ impl ChatTask {
             position,
             sockets,
             "server notice sent to the clan sockets"
+        );
+    }
+
+    /// Emits the `shout-iteminfo` card of `shout` to the verified clan sockets `to` addresses (K384 (6)).
+    fn shout(&mut self, to: &NoticeScope, shout: &ItemShout) {
+        let card = ShoutItem::new(
+            shout.player_name.clone(),
+            shout.target_name.clone(),
+            shout.item.to_string(),
+            shout.kind.to_string(),
+            shout.zone.to_string(),
+            shout.zone_number.to_string(),
+            shout.zone_name.clone(),
+        );
+        let mut sockets = 0_usize;
+        for clan in self.clan_sockets.values() {
+            let addressed = match to {
+                NoticeScope::Everyone => true,
+                NoticeScope::Characters(characters) => characters.contains(&clan.character),
+            };
+            if addressed && clan.socket.connected() {
+                sio::emit(&clan.tap, &clan.socket, CLAN, ShoutItem::EVENT, &card);
+                sockets += 1;
+            }
+        }
+        tracing::debug!(
+            service = SERVICE,
+            item_id = shout.item,
+            kind = shout.kind,
+            sockets,
+            "item shout sent to the clan sockets"
         );
     }
 }

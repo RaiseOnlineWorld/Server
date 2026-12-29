@@ -388,3 +388,111 @@ fn blueprint_member_names_lose_their_suffix() {
     );
     assert_eq!(blueprint_member("SSid"), "SSid");
 }
+
+// K390 (3), RE G5E-Q1: the castle war's crystal and doors and the Sevenfold monument are placed pawns with one spawn.
+#[test]
+fn the_pawns_of_the_world_events_have_one_spawn_and_their_nation() {
+    let crystal = actor(
+        1,
+        "BP_CastleDefenseWarCrystal_C",
+        "BP_CastleDefenseWarCrystal_C_1",
+        json!({"RootComponent": reference(2), "SSid": 200002, "SpawnSSid": 200002, "SpawnNation": "Nation::KARUS",
+            "ActorRespawnTime": 0.0, "ActorDisappearTime": 0.0, "ReSpawn": true, "RespawnTime": 20.0,
+            "OnDeathDisappearTime": 60.0,
+            "Tags": ["PawnAtack"], "m_unitType": "UnitType::UnitMonster", "m_bNation": "Nation::NONE"}),
+    );
+    let door = actor(
+        3,
+        "BP_CastleDefenseWarInteractableDoor_C",
+        "BP_CastleDefenseWarInteractableDoor_C_1",
+        json!({"RootComponent": reference(4), "SSid": 200000, "SpawnSSid": 200000, "SpawnNation": "Nation::KARUS",
+            "ActorRespawnTime": 3600.0, "RespawnTime": 20.0, "OnDeathDisappearTime": 60.0,
+            "DoorStatus": false, "DoorControl": false}),
+    );
+    let level = read(vec![
+        crystal,
+        root(2, 1, [1.0, 1.0, 1.0], Some(0.0)),
+        door,
+        root(4, 3, [2.0, 2.0, 2.0], Some(90.0)),
+    ]);
+    let [crystal, door] = level.spawners.as_slice() else {
+        panic!("{level:?}")
+    };
+    assert_eq!(crystal.class, SpawnerClass::CastleWarCrystal);
+    assert_eq!(
+        crystal.spawns,
+        Spawns::Pawn {
+            npc_id: 200_002,
+            respawn_time_seconds: 20.0,
+            disappear_time_seconds: 60.0
+        }
+    );
+    assert!(crystal.slot.is_none());
+    assert_eq!(
+        Value::Object(crystal.parameters.clone()),
+        json!({"spawn_nation": "KARUS"})
+    );
+    assert_eq!(door.class, SpawnerClass::CastleWarDoor);
+    assert_eq!(
+        door.spawns,
+        Spawns::Pawn {
+            npc_id: 200_000,
+            respawn_time_seconds: 3600.0,
+            disappear_time_seconds: 60.0
+        }
+    );
+}
+
+#[test]
+fn a_pawn_whose_two_npc_numbers_differ_is_refused() {
+    let monument = actor(
+        1,
+        "BP_SevenfoldMonument_C",
+        "BP_SevenfoldMonument_C_3",
+        json!({"RootComponent": reference(2), "SSid": 65002, "SpawnSSid": 65003, "SpawnNation": "Nation::NONE",
+            "ActorRespawnTime": 0.0, "RespawnTime": 20.0, "OnDeathDisappearTime": 60.0}),
+    );
+    let error = read_error(vec![monument, root(2, 1, [1.0, 1.0, 1.0], Some(0.0))]);
+    assert!(
+        error.contains("SSid 65002 differs from SpawnSSid 65003"),
+        "{error}"
+    );
+}
+
+// Export v10 (K390 (3)): a Five Clan crystal of Titan's Arena is a placed pawn with its NPC and kill points.
+#[test]
+fn a_five_clan_crystal_has_one_spawn_its_nation_and_kill_points() {
+    let crystal = actor(
+        1,
+        "ATeam_Kristal_C",
+        "ATeam_Kristal_C_1",
+        json!({"RootComponent": reference(2), "SSid": 4317, "SpawnSSid": 4317, "SpawnSSid_Mage": 4317,
+            "SpawnNation": "Nation::NONE", "KillPoint": 25, "ActorRespawnTime": 30.0, "RespawnTime": 20.0,
+            "OnDeathDisappearTime": 60.0, "bHidden": true, "MapName": "", "RoomActor": null}),
+    );
+    // Its base names it: `PlayerTown_C.FiveClanCrystal` (export v10), which ties the crystal to the base.
+    let base = actor(
+        3,
+        "PlayerTown_C",
+        "PlayerTown_C_1",
+        json!({"FiveClanCrystal": {"ObjectName": "ATeam_Kristal_C'L_Test:PersistentLevel.ATeam_Kristal_C_1'",
+            "ObjectPath": format!("{LEVEL}.1")}}),
+    );
+    let level = read(vec![crystal, root(2, 1, [1.0, 1.0, 1.0], Some(0.0)), base]);
+    let [crystal] = level.spawners.as_slice() else {
+        panic!("{level:?}")
+    };
+    assert_eq!(crystal.class, SpawnerClass::FiveClanCrystal);
+    assert_eq!(
+        crystal.spawns,
+        Spawns::Pawn {
+            npc_id: 4317,
+            respawn_time_seconds: 30.0,
+            disappear_time_seconds: 60.0
+        }
+    );
+    assert_eq!(
+        Value::Object(crystal.parameters.clone()),
+        json!({"spawn_nation": "NONE", "kill_points": 25, "base_actor": "PlayerTown_C_1"})
+    );
+}

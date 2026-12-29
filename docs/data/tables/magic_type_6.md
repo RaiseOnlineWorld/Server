@@ -36,9 +36,9 @@ Rise columns are `NOT NULL`: no source row has a null or a missing key. "Data" =
 | `magic_id` | `iNum` | integer | Skill this row belongs to (obfuscated number, see `magic.md` 4.1) | — | — | no | verified | schema, RAM | always 30056957 |
 | `name` | `Name` | text | Name of the form | — | — | no | verified | RAM | 1 distinct |
 | `description` | `Description` | text | Text of the form | — | — | no | verified | RAM | 1 distinct |
-| `size` | `Size` | integer | Model size, 180; probably percent | unresolved | — | no | guessed | name only | always 180 |
+| `size` | `Size` | integer | The transformed model's scale (100 = unchanged; 180 for the Harpy Queen) | unresolved | — | no | guessed | P9-464 RE (`docs/phase-9/re-p9-464-server-updateskilltype6-transform-table.md`) | always 180 |
 | `transform_id` | `TransformID` | integer | Form to turn into, 2200 | — | — | no | guessed | not a key of MonsterInfoDb; target table unknown | always 2200 |
-| `duration` | `Duration` | integer | Duration, 3600 | unresolved | — | no | guessed | seconds in the sibling tables, not proven here | always 3600 |
+| `duration` | `Duration` | integer | How long the form lasts (3600 = one hour) | unresolved | — | no | guessed | P9-464 RE | always 3600 |
 | `maximum_health` | `MaxHp` | integer | Maximum HP of the form | — | — | no | guessed | only one row exists and it holds 0 | always 0 |
 | `maximum_mana` | `MaxMp` | integer | Maximum MP of the form | — | — | no | guessed | only one row exists and it holds 0 | always 0 |
 | `movement_speed` | `Speed` | integer | Movement speed of the form | — | — | no | guessed | only one row exists and it holds 0 | always 0 |
@@ -56,13 +56,13 @@ Rise columns are `NOT NULL`: no source row has a null or a missing key. "Data" =
 | `allowed_classes` | `Class` | integer | Classes that may use it: 1111, probably one digit per class; not an `EPlayerClass` value | — | — | no | guessed | value only | always 1111 |
 | `own_skill_use` | `UserSkillUse` | integer | By its name: own skills work while transformed; 1 | — | — | no | guessed | name only | always 1 |
 | `required_item_code` | `NeedItem` | integer | Item requirement code, 2; not an item number | — | — | no | guessed | value only | always 2 |
-| `skill_success_rate` | `SkillSuccessRate` | integer | Success rate of skills while transformed | unresolved | — | no | guessed | only one row exists and it holds 0 | always 0 |
+| `skill_success_rate` | `SkillSuccessRate` | integer | The skill's success chance | unresolved | — | no | guessed | P9-464 RE | always 0 |
 | `monster_friendly` | `MonsterFriendly` | integer | By its name: monsters do not attack the form; 1 | — | — | no | guessed | name only | always 1 |
 | `allowed_nation` | `Nation` | integer | Nation that may use it: 0 = `ALL` | — | Nation | no | guessed | name; the value exists in SDK enum `Nation` | always 0 |
 
 ### 2a. Guessed columns
 
-`size`, `transform_id`, `duration`, `maximum_health`, `maximum_mana`, `movement_speed`, `attack_speed`, `total_hit`, `total_defense`, `total_hit_rate`, `total_evasion_rate`, `total_fire_resistance`, `total_cold_resistance`, `total_lightning_resistance`, `total_magic_resistance`, `total_disease_resistance`, `total_poison_resistance`, `allowed_classes`, `own_skill_use`, `required_item_code`, `skill_success_rate`, `monster_friendly`, `allowed_nation`. The values are exact; only their meaning is a guess. They are the observation list for the combat phase (K33).
+`size`, `transform_id`, `duration`, `maximum_health`, `maximum_mana`, `movement_speed`, `attack_speed`, `total_hit`, `total_defense`, `total_hit_rate`, `total_evasion_rate`, `total_fire_resistance`, `total_cold_resistance`, `total_lightning_resistance`, `total_magic_resistance`, `total_disease_resistance`, `total_poison_resistance`, `allowed_classes`, `own_skill_use`, `required_item_code`, `skill_success_rate`, `monster_friendly`, `allowed_nation`. The values are exact; only their meaning is a guess. They are the observation list for the combat phase (K33). Since P9-464 (migration content 0570) the units of `size`, `duration` and `skill_success_rate` come from the RE of the client's table, and the game's GM window edits these three (`EditTable::MagicType6`); no skill runs a transformation yet.
 
 ### 2b. Source columns not imported
 

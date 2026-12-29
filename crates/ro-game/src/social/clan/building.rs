@@ -11,7 +11,8 @@
 //! - **The Warehouse** takes what the chosen price list uses, and the blueprints; nothing comes out again
 //!   but as a price (client text C14).
 //!
-//! What a stopped construction gives back, and what the speed-ups do, is not known (R9): refused.
+//! What a stopped construction gives back is not known (R9): refused. The speed-ups and the clan shop are
+//! built (`super::speed_up`, the clan shop of the clan socket; P9-421).
 
 use jiff::{SignedDuration, Timestamp};
 use ro_content::clan_building::{ClanBuildingPrice, ClanEffect};
@@ -140,6 +141,7 @@ impl<R> Clans<R> {
             price: cost,
             materials,
             ends_at: at.checked_add(time).map_err(|_| SocialRefusal::Invalid)?,
+            total_seconds: price.upgrade_seconds,
         };
         Ok(alone(change, at))
     }
@@ -418,19 +420,24 @@ impl<R> Clans<R> {
                 price,
                 materials,
                 ends_at,
+                total_seconds,
                 ..
             } => {
                 let state = self.state(clan)?;
                 pay(state, price)?;
                 use_up(state, &materials)?;
                 match row_of(state, building_id) {
-                    Some(row) => row.upgrade_ends_at = Some(ends_at),
+                    Some(row) => {
+                        row.upgrade_ends_at = Some(ends_at);
+                        row.upgrade_total_seconds = Some(total_seconds);
+                    }
                     None => {
                         state.buildings.push(ClanBuildingRow {
                             building_id,
                             level: 0,
                             upgrade_ends_at: Some(ends_at),
                             sped_up_seconds: 0,
+                            upgrade_total_seconds: Some(total_seconds),
                             bonus_uses: 0,
                             bonus_ends_at: None,
                             bonus_available_at: None,
@@ -451,6 +458,7 @@ impl<R> Clans<R> {
                 row.level = row.level.checked_add(1)?;
                 row.upgrade_ends_at = None;
                 row.sped_up_seconds = 0;
+                row.upgrade_total_seconds = None;
                 if let Some(grade) = grade {
                     state.clan.grade = grade;
                 }
@@ -506,7 +514,8 @@ impl<R> Clans<R> {
                 let state = self.state(clan)?;
                 pay(state, price)?;
                 state.clan.premium_ends_at = Some(until);
-                // A purchase after the last premium ended gives the free faction change again.
+                // A purchase after the last premium ended gives the free faction change again (`guessed`,
+                // registered; P9-420 (5)).
                 state.clan.is_premium_nation_change_used &= from.is_some_and(|end| end > at);
                 Some(everybody(state))
             }

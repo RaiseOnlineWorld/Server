@@ -260,6 +260,8 @@ pub enum DirectorAction {
         ticket: RunTicket,
         /// The event.
         event: EventId,
+        /// The schedule that started it (`event_run.schedule_number`); `None` = an operator or a script.
+        schedule: Option<i16>,
     },
     /// Boot: close the open row `run_id` (`server_stop`).
     CloseStored {

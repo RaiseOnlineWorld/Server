@@ -38,7 +38,10 @@ impl Instance {
     /// The member `character` if it is here: placed in this instance and not leaving it (K223 (3)).
     fn member_here(&self, character: CharacterId) -> Option<(PlayerId, &Player)> {
         let id = self.player_id(character)?;
-        let placed = self.players.get(id).filter(|placed| !placed.is_leaving())?;
+        let placed = self
+            .players
+            .get(id)
+            .filter(|placed| super::party::takes_part_here(placed))?;
         Some((id, &placed.player))
     }
 

@@ -25,6 +25,13 @@ Then, on the integration branch only:
 python tools/capture-content/generate.py --chances out/for-generator/proposed-chances.csv --exp-gold out/for-generator/proposed-exp-gold.csv --monsters out/for-generator/monster-values.csv out/for-generator/proposed-level-limits.csv
 ```
 
+and, last, the K400 calibration, which refits every monster value and drop chance nobody measured from all the
+measurements and writes one migration ([monster-calibration.md](monster-calibration.md)):
+
+```
+python tools/monster-calibration/calibrate.py
+```
+
 ## Rules
 
 - **Nothing is written to a database, and no migration is made here.** The summary shows what the generator would change (`generate.plan`), compared with the tracked files of `--root`.

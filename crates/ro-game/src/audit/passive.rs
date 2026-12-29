@@ -82,6 +82,14 @@ pub(super) fn part(content: &Content, def: &MagicDef) -> Option<Part> {
             "moves an input of the recalc",
         ));
     }
+    // An event (a kill, low HP) puts its row on the player, or the critical chance reads it learned.
+    if let Some(what) = content
+        .magic
+        .type4_row_of(def.base.magic_id)
+        .and_then(|row| crate::magic::passive::trigger(def, row))
+    {
+        return Some(Part::new(PartKind::Passive, Support::Built, what));
+    }
     Some(Part::new(
         PartKind::Passive,
         Support::Inert,

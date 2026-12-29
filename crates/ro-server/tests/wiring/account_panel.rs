@@ -457,6 +457,7 @@ async fn the_panel_serves_on_its_own_listener() {
             registration: true,
             mail: ro_server::config::PanelMail::Log,
             mail_dir: std::path::PathBuf::from("tmp/panel-mail"),
+            trusted_proxy: None,
         });
         cfg
     };

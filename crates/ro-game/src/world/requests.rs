@@ -150,8 +150,15 @@ impl<C: CharacterRepo + 'static> World<C> {
                     tracing::info!(session = %key, "session closed");
                 }
             }
-            Request::EndAccount { account, reply } => {
-                self.end_account(account, "its password was changed");
+            Request::GmSessions { reply } => {
+                let _ = reply.send(Ok(self.sessions.gm_accounts()));
+            }
+            Request::EndAccount {
+                account,
+                cause,
+                reply,
+            } => {
+                self.end_account(account, cause);
                 let _ = reply.send(Ok(()));
             }
             Request::KickAccountCharacter { account, reply } => {

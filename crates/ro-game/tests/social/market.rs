@@ -8,6 +8,7 @@ use ro_db::market::{
     MarketRecord, MarketRows,
 };
 use ro_db::{ItemOpRecord, ItemRepo, MarketRepo, Place, ReasonCode};
+use ro_game::event::castle_war::tax::CollectedTax;
 use ro_game::social::market::{
     Market, MarketRules, MerchantKey, MerchantKind, Merchants, NewLines, NewOrders, OrderTerms,
     Shelf, Spot, spawn_sweep,
@@ -69,6 +70,8 @@ struct Bazaar {
     handle: MarketHandle,
     wire: mpsc::UnboundedReceiver<Sent>,
     merchants: watch::Receiver<Merchants>,
+    /// What the owner tells the castle's ledger of the tax (P9-491).
+    taxes: mpsc::UnboundedReceiver<CollectedTax>,
     stages: Vec<Stage>,
     who: [CharacterId; 3],
 }
@@ -132,7 +135,8 @@ impl Bazaar {
             }
         }
         let reads = Arc::new(Semaphore::new(Semaphore::MAX_PERMITS));
-        let (handle, wire, merchants) = open(&market, &reads, &commits, &clock, 100_000).await;
+        let (handle, wire, merchants, taxes) =
+            open(&market, &reads, &commits, &clock, 100_000).await;
         Self {
             clock,
             characters,
@@ -142,6 +146,7 @@ impl Bazaar {
             handle,
             wire,
             merchants,
+            taxes,
             stages,
             who,
         }
@@ -149,7 +154,7 @@ impl Bazaar {
 
     /// The process starts again: the owner loads what the database holds.
     async fn restart_owner(&mut self) {
-        let (handle, wire, merchants) = open(
+        let (handle, wire, merchants, taxes) = open(
             &self.market,
             &self.reads,
             &self.commits,
@@ -160,6 +165,7 @@ impl Bazaar {
         self.handle = handle;
         self.wire = wire;
         self.merchants = merchants;
+        self.taxes = taxes;
     }
 
     fn ask(&self, by: usize, command: MarketCommand) -> Ask {
@@ -204,6 +210,11 @@ impl Bazaar {
             Ok(MarketAnswer::Listed(id)) => id,
             other => panic!("not listed: {other:?}"),
         }
+    }
+
+    /// The taxes told to the castle's ledger since the last look.
+    fn taxes_told(&mut self) -> Vec<CollectedTax> {
+        std::iter::from_fn(|| self.taxes.try_recv().ok()).collect()
     }
 
     async fn own(&self, who: usize) -> Arc<Shelf> {
@@ -288,6 +299,7 @@ async fn open(
     MarketHandle,
     mpsc::UnboundedReceiver<Sent>,
     watch::Receiver<Merchants>,
+    mpsc::UnboundedReceiver<CollectedTax>,
 ) {
     let repo = Arc::new(HeldReads {
         market: market.clone(),
@@ -295,10 +307,12 @@ async fn open(
     });
     let (tx, wire) = mpsc::unbounded_channel();
     let serials = Box::new(CountingSerials::starting_at(first_serial));
+    let (taxes, told) = mpsc::unbounded_channel();
     let owner = Market::load(repo, Arc::new(content()), MarketRules::default(), serials)
         .await
         .unwrap()
-        .refusing_orders_for([NOT_ORDERED]);
+        .refusing_orders_for([NOT_ORDERED])
+        .reporting_tax(taxes);
     let deps = ActorDeps {
         route: Arc::new(Wire(tx)),
         commits: commits.clone(),
@@ -306,7 +320,7 @@ async fn open(
         queue: number(8),
     };
     let merchants = owner.merchants();
-    (spawn(owner, deps).0, wire, merchants)
+    (spawn(owner, deps).0, wire, merchants, told)
 }
 
 /// Orders made in the middle of the zone's second channel.
@@ -409,6 +423,42 @@ async fn a_sale_goes_the_whole_way() {
     assert_eq!((back[0].0, back[0].1.1), (ClaimReason::Cancelled, 18));
     assert_eq!(b.does(SELLER, cancel).await, Err(SocialRefusal::NoListing));
     b.is_whole(ALL_GOLD - 4, 40).await;
+}
+
+/// P9-491 (Phase 7 Task 23b): the tax of a committed sale, bought from a listing or given to a buy order, is told
+/// to the castle's ledger once, after the commit; a listing and a refused purchase tell nothing.
+#[tokio::test(start_paused = true)]
+async fn a_committed_sale_tells_its_tax_once() {
+    let stack = potions(1, 40);
+    let more = potions(2, 20);
+    let mut b = Bazaar::new([&[stack, more], &[], &[]], [true; 3]).await;
+    let listing = b.sells(stack, 30, 10).await;
+    let too_many = b.does(BUYER, buy(listing, 31, 10)).await;
+    assert!(too_many.is_err(), "{too_many:?}");
+    assert_eq!(
+        b.taxes_told(),
+        [],
+        "a listing and a refused purchase tell nothing"
+    );
+
+    b.does(BUYER, buy(listing, 12, 10)).await.unwrap();
+    // Vacuum guard: the sale took its tax, 3 % of 120 rounded up.
+    assert_eq!(b.in_box(SELLER).await, [(ClaimReason::Sold, (116, 4))]);
+    b.does(OTHER, order_of("other", POTION, 20, 10))
+        .await
+        .unwrap();
+    let line = *b.own(OTHER).await.listings.keys().next().unwrap();
+    let fill = MarketCommand::Fill {
+        listing: line,
+        item: more,
+        count: 15,
+        unit_price: 10,
+    };
+    b.does(SELLER, fill).await.unwrap();
+    let tax = |gold| CollectedTax::of_committed_sale(Gold(gold)).unwrap();
+    // 3 % of 150 rounded up.
+    assert_eq!(b.taxes_told(), [tax(4), tax(5)]);
+    b.is_whole(ALL_GOLD - 9, 60).await;
 }
 
 /// Both see the last piece. One gets it; the other keeps the gold and hears that it is sold.
@@ -749,6 +799,14 @@ async fn a_sale_of_one_gold_leaves_no_empty_entry() {
     b.does(BUYER, buy(listing, 1, 1)).await.unwrap();
     assert!(b.own(SELLER).await.is_empty());
     b.is_whole(ALL_GOLD - 1, 1).await;
+    // P9-430: the gold the tax took is logged at the sale, as a collected entry logs it: the price and the
+    // tax apart, together nothing for the seller.
+    let log = b.characters.economy_log(b.who[SELLER]);
+    let gold: Vec<_> = log
+        .iter()
+        .filter_map(|r| Some((r.reason, r.gold_delta?)))
+        .collect();
+    assert_eq!(gold, [(4, 1), (1022, -1)]);
 }
 
 /// Many small deliveries fill one entry, and the order gives back what is left of its deposit.
@@ -779,7 +837,8 @@ async fn an_order_is_filled_and_ends() {
     assert_eq!(too_many, Err(SocialRefusal::TooFewLeft));
     let own = b.does(BUYER, fill(potions(1, 37), 1)).await;
     assert_eq!(own, Err(SocialRefusal::OwnListing));
-    assert_eq!(b.in_box(SELLER).await, [(ClaimReason::Sold, (97, 3)); 3]);
+    // K357 (6), P9-428: the gold of the three fills of one order collects in one entry.
+    assert_eq!(b.in_box(SELLER).await, [(ClaimReason::Sold, (291, 9))]);
     b.does(BUYER, MarketCommand::Cancel { listing })
         .await
         .unwrap();
@@ -812,6 +871,28 @@ async fn the_box_is_booked_before_it_is_needed() {
         .await
         .unwrap();
     b.does(BUYER, buy(listing, 1, 1)).await.unwrap();
+}
+
+/// P9-431: the first part delivered to a stackable order takes the slot the order booked for it, also when the
+/// rest of the box is booked.
+#[tokio::test(start_paused = true)]
+async fn a_first_part_uses_the_slot_its_order_booked() {
+    let mut b = Bazaar::new([&[potions(1, 40)], &[], &[]], [true; 3]).await;
+    let Ok(MarketAnswer::Listed(listing)) = b.does(BUYER, order(POTION, 30, 1)).await else {
+        panic!("not ordered");
+    };
+    // 1 + 255 of 256 booked.
+    b.does(BUYER, order(SWORD, 255, 1)).await.unwrap();
+    let fill = MarketCommand::Fill {
+        listing,
+        item: potions(1, 40),
+        count: 1,
+        unit_price: 1,
+    };
+    b.does(SELLER, fill).await.unwrap();
+    let bought = b.in_box(BUYER).await;
+    assert_eq!(bought.len(), 1, "{bought:?}");
+    assert_eq!(bought[0].1.1, 1);
 }
 
 /// `a_buy_order_of_a_full_box_still_takes_its_goods`: the slot an order booked is there for its goods.
@@ -945,6 +1026,7 @@ async fn timed_goods_end_in_the_market() {
                 serial,
                 slot: slot_number,
                 duration: 0,
+                flag: i16::from(u8::from(sword(serial).flag)),
             },
             expires_at: None,
         };

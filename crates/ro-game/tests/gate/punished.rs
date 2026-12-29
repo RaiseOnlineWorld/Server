@@ -15,6 +15,8 @@ fn punish(g: &mut Gates) {
     let now = Timestamp::from_millisecond(g.z.clock.unix_millis()).unwrap();
     let character = g.z.character;
     let rows = [PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner: PunishmentOwner::Character(character),
         kind: i16::from(u8::from(Kind::TeleportPunishment)),

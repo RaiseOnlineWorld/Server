@@ -25,6 +25,7 @@ fn monster(slot: &str, n: u16, difficulty: u8, npc: NpcId, count: u16) -> Dungeo
         placement: point.placement,
         radius_cm: point.radius_cm,
         is_final_boss: false,
+        is_held: false,
         source: None,
         difficulty: Some(difficulty),
         npc,
@@ -164,6 +165,60 @@ fn a_monster_that_cannot_be_spawned_does_not_keep_the_boss_away() {
     // The easy monster has no combat values: what is left of the difficulty is the boss.
     let d = dungeon(monsters(), &[OTHER_MONSTER, BOSS], 0, 4);
     assert_eq!(templates(&d.w), [BOSS]);
+}
+
+/// A switched-off slot the room brings itself (RE P9-015), in the easy difficulty.
+fn held(slot: &str, n: u16, npc: NpcId, count: u16) -> DungeonMonster {
+    DungeonMonster {
+        is_held: true,
+        ..monster(slot, n, 0, npc, count)
+    }
+}
+
+/// Kills every living body, a tick each, and ticks once more for what the deaths call.
+fn kill_everyone(d: &mut Dungeon, at: &mut u64) {
+    for body in d.w.alive() {
+        d.w.kill(body);
+        *at += 100;
+        d.w.tick_at(ms(*at));
+    }
+    *at += 100;
+    d.w.tick_at(ms(*at));
+}
+
+/// RE P9-015: a `2ndBoss` slot comes only when the boss before it is dead, and once; the final boss after the
+/// last of them.
+#[test]
+fn a_second_boss_comes_after_the_boss_before_it_and_only_once() {
+    let monsters = vec![
+        monster("A", 1, 0, MONSTER, 2),
+        held("2ndBoss", 3, OTHER_MONSTER, 1),
+        held("2ndBoss2", 4, OTHER_MONSTER, 2),
+        final_boss(0),
+    ];
+    let mut d = dungeon(monsters, &[MONSTER, OTHER_MONSTER, BOSS], 0, 4);
+    assert_eq!(templates(&d.w), [MONSTER; 2], "the held slots wait");
+    let mut at = 100;
+    kill_everyone(&mut d, &mut at);
+    assert_eq!(templates(&d.w), [OTHER_MONSTER], "the first held slot");
+    // It comes once: nothing more, and no boss, however long the room waits.
+    at = 600_000;
+    d.w.tick_at(ms(at));
+    assert_eq!(templates(&d.w), [OTHER_MONSTER]);
+    kill_everyone(&mut d, &mut at);
+    assert_eq!(templates(&d.w), [OTHER_MONSTER; 2], "the second held slot");
+    kill_everyone(&mut d, &mut at);
+    assert_eq!(templates(&d.w), [BOSS]);
+    d.w.tick_at(secs(3_600));
+    assert_eq!(templates(&d.w), [BOSS], "no held slot comes again");
+    assert!(d.told.try_recv().is_err(), "not finished yet");
+    let boss = d.w.alive()[0];
+    d.w.kill(boss);
+    d.w.tick_at(secs(3_601));
+    assert_eq!(
+        d.told.try_recv().unwrap(),
+        DungeonRequest::Finished { room: ROOM }
+    );
 }
 
 #[test]

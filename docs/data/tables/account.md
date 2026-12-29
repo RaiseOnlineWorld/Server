@@ -5,7 +5,7 @@
 | Kind | dynamic |
 | Task group | 14a |
 | Table status | guessed (Rise has no server-side account struct) |
-| Approval | 2026-12-07, K68; columns `email` and `sub` 2026-12-10, K123; column `seal_password_hash` 2026-12-20, K193 (2) and K194; column `cash` 2026-12-21, K203 (1) and K204 (1); `email` unique 2026-12-24, K309 (2) (`docs/data/tables/_approvals.md`) |
+| Approval | 2026-12-07, K68; columns `email` and `sub` 2026-12-10, K123; column `seal_password_hash` 2026-12-20, K193 (2) and K194; column `cash` 2026-12-21, K203 (1) and K204 (1); `email` unique 2026-12-24, K309 (2); column `login_paused_until` 2026-12-27, K392 (`docs/data/tables/_approvals.md`) |
 | Extractor | none |
 | Rows | written by the login service |
 
@@ -46,10 +46,11 @@
 | `sub` | `sub` (session token claim) | uuid | subject: a stable identifier of the account | — | — | no | guessed | K123 (game 0017); a random UUID drawn by the default `gen_random_uuid()` at creation (auto-register included); existing rows got one each in the migration; the official value's derivation is not known; personal data, never logged |
 | `seal_password_hash` | — (`ProtectionPassword` of `Server_ProtectItem`; the user: "SealPassword") | text | argon2id hash (PHC string with its own salt and parameters) of the password that locks and unlocks the items of the account | — | — | yes | guessed | server: new; K193 (2), K194 (game 0047); NULL = the account never protected an item. Created once, by the first protection, in the transaction of that item; afterwards only the account web panel replaces it, with the old one or after a reset of 72 hours (K233 (3), [`web-panel.md`](../../phase-8/web-panel.md)). 4 to 9 decimal digits, checked before the hash is made; the readable password is never stored or logged |
 | `cash` | — (the shop's "Rise Cash" balance) | bigint | the account's Rise Cash: what the web shop sells products for | Rise Cash | — | no | guessed | server: new; K203 (1), K204 (1) (game 0051); default 0, never negative. Changed only by a web shop purchase (in the purchase's own transaction) and by the admin command `cash_give`; every change writes an economy log row (kind 3). Not kept in memory: no game packet carries it (the client shows it only in the shop page), so the shop reads it when it serves a page and a purchase takes it with a conditional update |
+| `login_paused_until` | — | timestamptz | no login of the account before this time: the pause of a clan nation change | — | — | yes | guessed | server: new; K392 (game 0920). The whole-clan nation change (K391 (2)) sets it to its commit time plus 10 minutes (the official forum guide's stop of the logins) for every member account in its transaction; `/login` refuses a paused account with `http.refusal.login_paused` after the password check. NULL or a past time: no pause. Read only at the login, never kept in memory |
 
 ### 2a. Guessed columns
 
-`password_hash`, `status`, `created_at`, `last_login_at`, `email`, `sub`, `seal_password_hash`, `cash`; that `authority` is kept per account. `bank_money` is observed, not guessed: the field and its account scope are both in Rise.
+`password_hash`, `status`, `created_at`, `last_login_at`, `email`, `sub`, `seal_password_hash`, `cash`, `login_paused_until`; that `authority` is kept per account. `bank_money` is observed, not guessed: the field and its account scope are both in Rise.
 
 ### 2b. Source columns not imported
 

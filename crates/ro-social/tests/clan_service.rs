@@ -619,6 +619,17 @@ async fn the_windows_of_other_clans_get_the_keys_they_read() {
             &listed,
             open,
         ),
+        // P9-342: the clan browser's own list, the open clans in a random order (one clan here).
+        (
+            json!({"order": "rand"}),
+            "",
+            &listed,
+            ClanSearch::Open {
+                grade: 0,
+                level: 0,
+                points: 0,
+            },
+        ),
         (
             json!({"type": "ranking"}),
             "ranking",
@@ -841,4 +852,66 @@ async fn the_gate_is_offered_no_shared_pvp_server() {
     client.emit("teleport-event", go).await;
     client.expect_quiet().await;
     assert!(owner.asked.lock().unwrap().is_empty());
+}
+
+/// K392: the price question of the name window is answered with the clan's 2,750 Rise Cash (official forum guide);
+/// a new name is a rename for that Rise Cash, the scroll's event a rename with the scroll (K384 (5)). A request that
+/// is neither is malformed and asks nothing.
+// covers: socketio:clan.c2s.clan_name_change socketio:clan.c2s.clan_name_change_item
+// covers: socketio:clan.s2c.clan_name_change_price
+#[tokio::test]
+async fn the_name_window_gets_its_price_and_asks_for_the_new_name() {
+    let server = start().await;
+    let owner = Arc::new(Owner::default());
+    server.clans.open(owner.clone());
+    let (mut client, _) = connect(&server, KNOWN_SESSION).await;
+    let ask = json!({"action": "price", "self": "clanname"});
+    let price = answer(&mut client, "clan-name-change", ask).await;
+    let expected = json!({
+        "event": "clan-name-change", "self": "clanname", "price": 2_750, "currency": "cash",
+    });
+    assert_eq!(price, expected);
+    client
+        .emit("clan-name-change", json!({"name": "Foxes"}))
+        .await;
+    client
+        .emit("clan-name-change-item", json!({"name": "Bears"}))
+        .await;
+    for malformed in [json!({}), json!({"action": "pay"}), json!({"name": 7})] {
+        client.emit("clan-name-change", malformed).await;
+    }
+    client.emit("clan-name-change-item", json!({})).await;
+    client.expect_quiet().await;
+    let asked = owner.asked.lock().unwrap().clone();
+    assert_eq!(
+        asked,
+        [
+            (KNOWN_CHARACTER, ClanAct::Rename("Foxes".to_owned())),
+            (KNOWN_CHARACTER, ClanAct::RenameWithItem("Bears".to_owned())),
+        ]
+    );
+}
+
+/// K384 (5), built by guess (K384.2): the Clan Faction Change window's price question is answered with the guessed
+/// cost and the clan's Rise Cash; any other action asks the owner for the change of the whole clan (K391 (2)). A
+/// request whose action is no text is malformed and asks nothing.
+// covers: socketio:clan.c2s.nation_change socketio:clan.s2c.nation_change_price
+#[tokio::test]
+async fn the_faction_change_window_gets_its_price_and_asks_for_the_change() {
+    let server = start().await;
+    let owner = Arc::new(Owner::default());
+    server.clans.open(owner.clone());
+    let (mut client, _) = connect(&server, KNOWN_SESSION).await;
+    let price = answer(&mut client, "nation-change", json!({"action": "price"})).await;
+    assert_eq!(
+        price,
+        json!({"event": "nation-change", "price": 24_000, "balance": wolves().balances.cash})
+    );
+    client
+        .emit("nation-change", json!({"action": "confirm"}))
+        .await;
+    client.emit("nation-change", json!({"action": 1})).await;
+    client.expect_quiet().await;
+    let asked = owner.asked.lock().unwrap().clone();
+    assert_eq!(asked, [(KNOWN_CHARACTER, ClanAct::ChangeNation)]);
 }

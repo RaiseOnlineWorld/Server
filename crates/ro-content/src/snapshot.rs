@@ -5,9 +5,10 @@
 //! with what it found; so a tick never sees two contents, and no two instances need to change at the
 //! same moment.
 //!
-//! **What a reload may change** ([`ReplaceRefused`]): values. The build, the web shop's products and what
-//! exists (items, skills, NPCs) stay, because characters, bodies and orders name them by number. More
-//! than that takes a restart.
+//! **What a reload may change** ([`ReplaceRefused`]): values, the web shop's products among them (P9-527: the
+//! shop reads them from the current content at each request, and an order binds the product it was paid for
+//! by its hash). The build and what exists (items, skills, NPCs) stay, because characters, bodies and orders
+//! name them by number. More than that takes a restart.
 //!
 //! **The old content** is not freed by whoever lets go of it last, which could be a tick: freeing it takes
 //! as long as dropping every table. The handle keeps it until nobody else holds it
@@ -42,9 +43,6 @@ pub enum ReplaceRefused {
         /// How many are gone.
         count: usize,
     },
-    /// The web shop's products differ; the shop's pages keep those of the start.
-    #[error("the web shop's products differ; they change with a restart")]
-    CashShop,
 }
 
 /// The current content, shared: a clone is the same handle. A tick takes one snapshot at its start and
@@ -164,9 +162,6 @@ fn may_follow(current: &Content, new: &Content) -> Result<(), ReplaceRefused> {
                 count: gone.len(),
             });
         }
-    }
-    if new.cash_shop != current.cash_shop {
-        return Err(ReplaceRefused::CashShop);
     }
     Ok(())
 }

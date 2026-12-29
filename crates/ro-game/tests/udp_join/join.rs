@@ -26,10 +26,42 @@ async fn welcome_names_the_level_and_the_game_mode() {
     assert_eq!(welcome.redirect_url.to_text().unwrap(), "");
 }
 
+/// K403 (1), P9-509: three control messages have no server-side trigger (UE 5.8 sends `NMT_NetGUIDAssign` from no
+/// server code, `NMT_GameSpecific` only for a game that defines one, `NMT_DestructionInfo` only for a destroyed
+/// level-placed actor): a whole join and a second of ticks send none of them.
+// covers: nmt:NetGUIDAssign nmt:GameSpecific nmt:DestructionInfo
+#[tokio::test]
+async fn a_join_sends_no_control_message_without_a_server_trigger() {
+    let mut h = Harness::new().await;
+    h.join();
+    for _ in 0..30 {
+        h.tick();
+    }
+    // Every control message the client got decodes: `NMT_DestructionInfo` has no codec (its payload is an opaque
+    // stream), so reading them all also proves that none came.
+    let msgs = h.client.control_messages();
+    assert!(
+        msgs.iter().any(|m| matches!(m, NmtMessage::Welcome(_))),
+        "vacuum guard: the client read the join's control messages"
+    );
+    let unsent: Vec<_> = msgs
+        .iter()
+        .filter(|m| {
+            matches!(
+                m,
+                NmtMessage::NetGuidAssign(_) | NmtMessage::GameSpecific(_)
+            )
+        })
+        .collect();
+    assert!(unsent.is_empty(), "{unsent:?}");
+}
+
 // covers: nmt:Netspeed nmt:Join rpc:MMOPlayerController_C.ClinetLoginPlayerController
 // covers: rpc:MMOPlayerController_C.ClientSetHUD
 // covers: rpc:MMOPlayerController_C.ClientVoiceHandshakeComplete
 // covers: rpc:MMOPlayerController_C.ClientEnableNetworkVoice
+// covers: rpc:MMOPlayerController_C.ClientUpdateMultipleLevelsStreamingStatus
+// covers: rpc:MMOPlayerController_C.ClientFlushLevelStreaming
 // covers: rpc:MMOPlayerController_C.ClientCapBandwidth rpc:MMOPlayerController_C.ClinetSendNft
 // covers: rpc:MMOPlayerController_C.ClientRestart rpc:MMOPlayerController_C.ClientSetViewTarget
 // covers: rpc:MMOPlayerController_C.ClientSetCameraMode rpc:MMOPlayerController_C.ClientSetRotation
@@ -65,6 +97,8 @@ async fn join_opens_the_player_and_world_channels_in_the_official_order() {
         "ClientSetHUD",
         "ClientVoiceHandshakeComplete",
         "ClientEnableNetworkVoice",
+        "ClientUpdateMultipleLevelsStreamingStatus",
+        "ClientFlushLevelStreaming",
         "ClientCapBandwidth",
         "ClinetSendNft",
         "open MMOPlayerState_C",
@@ -89,6 +123,12 @@ async fn join_opens_the_player_and_world_channels_in_the_official_order() {
     let rpcs = h.rpcs_since(0);
     let get = |name: &str| rpcs.iter().find(|(_, n, ..)| *n == name).unwrap().2.clone();
     let cap = decode::<pc::ClientCapBandwidthParams>(&get("ClientCapBandwidth"));
+    // K385 section F: the official status carries 1 bit, the list at its default (empty).
+    let streaming = decode::<pc::ClientUpdateMultipleLevelsStreamingStatusParams>(&get(
+        "ClientUpdateMultipleLevelsStreamingStatus",
+    ));
+    assert_eq!(streaming.level_statuses, None);
+    let _flush = decode::<pc::ClientFlushLevelStreamingParams>(&get("ClientFlushLevelStreaming"));
     assert_eq!(cap.cap, Some(100_000));
     let login =
         decode::<pc::ClinetLoginPlayerControllerParams>(&get("ClinetLoginPlayerController"));

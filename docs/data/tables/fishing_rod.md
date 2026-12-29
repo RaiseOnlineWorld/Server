@@ -10,7 +10,7 @@ Mapping: [`../mapping/fishing_rod.toml`](../mapping/fishing_rod.toml). Group sou
 | Table status | verified |
 | Approval | approved 2026-12-07 (K70; `_approvals.md`) |
 | Extractor | `pak_data_asset` (class = MMOFishEquip); contract: [profession-sources.md](../profession-sources.md) |
-| Rows | 29 -> 29 |
+| Rows | 29 -> 29 (build 2026-12-04); 59 -> 59, 33 of them `Enhanced` (build 2026-12-23, 17.0.1, `fishing_17_0_1`, P9-471) |
 
 ## 1. Sources
 

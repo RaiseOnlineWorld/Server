@@ -5,7 +5,7 @@
 
 use std::time::Instant;
 
-use ro_content::{SpawnEntryDef, SpawnPointId};
+use ro_content::{Placement, SpawnEntryDef, SpawnPointId};
 
 use super::boss;
 use super::placement;
@@ -57,6 +57,21 @@ impl SpawnManager {
                 |wake| matches!(wake, Wake::Respawn { npc: n, .. } if *n == npc),
             )
             .is_some()
+    }
+
+    /// Takes back the corpse end and the respawn of the body `npc` and draws a placement at its spawn point, for a body
+    /// that comes back now (the castle war's gates when the crystal falls, K390 (3)); `None` for a body without a spawn
+    /// point.
+    pub(crate) fn bring_back(
+        &mut self,
+        npc: NpcKey,
+        rng: &mut impl rand::Rng,
+    ) -> Option<Placement> {
+        let body = *self.bodies.get(npc)?;
+        let point = self.points.get(body.point)?;
+        let placement = placement::draw(point, rng);
+        self.queue.forget(npc);
+        Some(placement)
     }
 
     /// Forgets `npc`: its bookkeeping and every wake that names it.

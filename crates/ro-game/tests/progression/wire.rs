@@ -278,6 +278,75 @@ async fn skill_points_and_presets_are_answered() {
     assert_eq!(all[0].by_str, Some(u16::try_from(s.strength + 4).unwrap()));
 }
 
+/// K403 (2) (matrix-86 #54, #55): after a spent stat point the client gets `SendMyInfo` with its five stats,
+/// the counter and the level's maximum as decimal texts and the free stat points; after a spent skill point
+/// `SendSkillPoint` with every skill point column as a byte and its class. A refused stat point sends neither.
+// covers: rpc:ModularPlayerCharacter_C.SendMyInfo rpc:ModularPlayerCharacter_C.SendSkillPoint
+#[tokio::test]
+async fn a_point_change_sends_the_own_values() {
+    let mut w = wire().await;
+    w.set(30, 1234);
+    w.player_mut().stat_points = 1;
+    w.player_mut().skill_points[0] = 6;
+    let mark = w.mark();
+    w.pawn_rpc(&pawn::PointChangeServerParams {
+        type_value: Some(0),
+    });
+    let info = w.calls::<pawn::SendMyInfoParams>(mark);
+    assert_eq!(info.len(), 1, "one after the spent point");
+    let stats = w.player().stats;
+    let byte = |value: i32| Some(u8::try_from(value).unwrap());
+    assert_eq!(
+        (
+            info[0].stat_str,
+            info[0].stat_sta,
+            info[0].stat_dex,
+            info[0].stat_int,
+            info[0].stat_cha
+        ),
+        (
+            byte(stats.strength),
+            byte(stats.stamina),
+            byte(stats.dexterity),
+            byte(stats.intelligence),
+            byte(stats.charisma)
+        )
+    );
+    // A zero travels as an absent parameter.
+    assert_eq!(info[0].stat_point.unwrap_or(0), 0);
+    assert_eq!(info[0].exp.as_ref().unwrap().to_text().unwrap(), "1234");
+    assert_eq!(
+        info[0].max_exp.as_ref().unwrap().to_text().unwrap(),
+        max_exp(30).to_string()
+    );
+    // No free point now: refused, nothing sent.
+    let mark = w.mark();
+    w.pawn_rpc(&pawn::PointChangeServerParams {
+        type_value: Some(1),
+    });
+    assert!(w.calls::<pawn::SendMyInfoParams>(mark).is_empty());
+    // A skill point.
+    let mark = w.mark();
+    w.pawn_rpc(&pawn::SkillPointChangeServerParams {
+        type_value: Some(5),
+    });
+    let skills = w.calls::<pawn::SendSkillPointParams>(mark);
+    assert_eq!(skills.len(), 1);
+    let columns: Vec<u8> = w
+        .player()
+        .skill_points
+        .iter()
+        .map(|v| u8::try_from(*v).unwrap())
+        .collect();
+    assert_eq!(skills[0].skill_point.as_deref(), Some(columns.as_slice()));
+    assert_eq!(skills[0].class, Some(u8::from(w.player().class)));
+    assert_eq!(
+        (columns[0], columns[5]),
+        (5, 1),
+        "vacuum guard: the point moved"
+    );
+}
+
 // covers: rpc:ModularPlayerCharacter_C.Server_SetDisableXPGain
 #[tokio::test]
 async fn disabled_xp_gain_option_comes_from_the_client() {
@@ -387,4 +456,40 @@ async fn the_reset_command_answers_with_the_client_code() {
         (skills[0].succes.unwrap_or(0), skills[0].new_skill_point),
         (0, Some(42))
     );
+}
+
+/// P9-509 group G12 (`docs/phase-9/re-clientreceivelocalizedmessage-switch.md`): an experience change is followed by
+/// one `ClientReceiveLocalizedMessage` on the controller, with `Switch` 4 and the message class
+/// `ModularPlayerCharacter_C`, as the official server's calls; a tick without such an event sends none.
+// covers: rpc:MMOPlayerController_C.ClientReceiveLocalizedMessage
+#[tokio::test]
+async fn an_experience_change_is_followed_by_a_localized_message() {
+    use ro_net_ue::NetGuid;
+    use ro_protocol::rpcs::mmo_player_controller_c as pc;
+    let mut w = wire().await;
+    let viewer = w.h.viewer;
+    w.set(82, 4_133_225_673);
+    let mark = w.mark();
+    w.h.ack();
+    let none =
+        w.h.controller_calls_since::<pc::ClientReceiveLocalizedMessageParams>(mark);
+    assert!(none.is_empty(), "vacuum guard: nothing happened");
+    let mark = w.mark();
+    w.gain(viewer, 4692);
+    let told =
+        w.h.controller_calls_since::<pc::ClientReceiveLocalizedMessageParams>(mark);
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].switch, Some(4));
+    assert!(told[0].related_player_state_1.is_none());
+    assert!(told[0].optional_object.is_none());
+    let class = told[0].message.as_ref().unwrap().net_guid;
+    let name =
+        w.h.instance
+            .zone()
+            .unwrap()
+            .netguids()
+            .lookup(NetGuid(class))
+            .and_then(|object| object.path.as_ref())
+            .and_then(|path| path.name.to_text().ok());
+    assert_eq!(name.as_deref(), Some("ModularPlayerCharacter_C"));
 }

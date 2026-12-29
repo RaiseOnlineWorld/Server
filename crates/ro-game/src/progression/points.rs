@@ -475,15 +475,20 @@ pub fn stat_preset(player: &Player, preset: [i32; 5]) -> Result<(Stats, i32), Po
 
 /// Checks `AllSkillPointPreset` of `player`: the four categories (5 … 8) after it and the free
 /// points left (guessed: every category at least its current points, the increases paid from the
-/// free points, each category within the single-point checks' limits).
+/// free points, each category within the single-point checks' limits). While a death match or a
+/// snow war runs (`special_mode`) it is refused like the single point (P9-599).
 ///
 /// # Errors
-/// [`PointRefusal::PresetDoesNotFit`].
+/// [`PointRefusal::SpecialMode`], [`PointRefusal::PresetDoesNotFit`].
 pub fn skill_preset(
     player: &Player,
     preset: [i32; 4],
     level_cap: i64,
+    special_mode: bool,
 ) -> Result<([i32; 4], i32), PointRefusal> {
+    if special_mode {
+        return Err(PointRefusal::SpecialMode);
+    }
     let mut used: i32 = 0;
     for (category, value) in CATEGORIES.into_iter().zip(preset) {
         let current = category_points(player, category);

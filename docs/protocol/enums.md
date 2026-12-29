@@ -519,6 +519,8 @@ The first name of a value is the Rust variant, later names are associated consta
 | ClanLogEvent::CoinsDeposited |  | 24 | variant \`CoinsDeposited\` |
 | ClanLogEvent::CoinsWithdrawn |  | 25 | variant \`CoinsWithdrawn\` |
 | ClanLogEvent::SpedUp |  | 26 | variant \`SpedUp\` |
+| ClanLogEvent::NationChanged |  | 27 | variant \`NationChanged\` |
+| ClanLogEvent::NameShown |  | 28 | variant \`NameShown\` |
 
 ## ClassRace (`ClassRace`)
 
@@ -41473,6 +41475,17 @@ The first name of a value is the Rust variant, later names are associated consta
 | Protean\_Emu::Kayik\_Kurek | Protean\_Emu::NewEnumerator65 | 49 | variant \`KayikKurek\` |
 | Protean\_Emu::Kayiktan\_Atlama | Protean\_Emu::NewEnumerator66 | 50 | variant \`KayiktanAtlama\` |
 | Protean\_Emu::Protean\_MAX |  | 51 | not generated (\`\_MAX\`) |
+
+## QuestLogEvent (`QuestLogEvent`)
+
+- Source: docs/phase-5/re-quests.md R10 (b): Quest.QuestCancelAndAddLog type 1 at the accept (with the giver NPC), type 2 at the abandon (no NPC); the client has no other type. Stored in game.quest\_log (K388) (status `verified`)
+- Client name: QuestLogEvent
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| QuestLogEvent::Accepted |  | 1 | variant \`Accepted\` |
+| QuestLogEvent::Abandoned |  | 2 | variant \`Abandoned\` |
 
 ## ReplicationType (`ReplicationType`)
 

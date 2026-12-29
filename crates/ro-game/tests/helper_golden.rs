@@ -340,6 +340,74 @@ fn every_premium_but_elite_allows_the_helper_and_gives_the_free_time() {
     }
 }
 
+// Row P9-573 (P6-C12, G-P4-51): every premium row of the build holds 0 gift hours, so nothing reads one in
+// play. A row with some gives them as the free time of each daily period, in place of the setting
+// (`docs/data/tables/character_helper.md` rule 6), once a period, and the Elite row still gives none.
+#[test]
+fn a_premium_row_with_gift_hours_gives_them_once_a_period() {
+    const GIFT_HOURS: u32 = 3;
+    const ELITE: u8 = ro_protocol::enums::EPremiumType::ElitePremium as u8;
+    const GIFTED: u8 = 2;
+    const WITHOUT_GIFT: u8 = 3;
+    let mut rows = ro_content::test_support::server_premiums();
+    let mut gifted = 0;
+    for (kind, row) in &mut rows {
+        assert_eq!(
+            row.daily_row_assistant_gift_hours, 0,
+            "the build's row {}",
+            kind.0
+        );
+        if kind.0 == ELITE || kind.0 == GIFTED {
+            row.daily_row_assistant_gift_hours = GIFT_HOURS;
+            gifted += 1;
+        }
+    }
+    assert_eq!(gifted, 2, "the Elite row and one other carry the gift");
+    let mut builder = common::content_builder(common::dorion())
+        .mechanic(ro_content::MechanicKey::HelperFreeDailyMinutes, "90");
+    for (kind, row) in rows {
+        builder = builder.premium(kind, row);
+    }
+    for band in ro_content::test_support::server_premium_bands() {
+        builder = builder.premium_band(band);
+    }
+    let content = builder.build().unwrap();
+    let own = |kind: u8| {
+        let row = AccountPremium {
+            premium_type: i16::from(kind),
+            active_server: 0,
+            expires_at: jiff::Timestamp::from_second(1_000).unwrap(),
+            is_active: true,
+        };
+        Premiums::from_stored(&[row], 0, ro_game::server_number::ServerNumber::DEVELOPMENT)
+    };
+    assert_eq!(free_time_s(&own(GIFTED), &content), GIFT_HOURS * HOUR);
+    assert_eq!(
+        free_time_s(&own(WITHOUT_GIFT), &content),
+        90 * 60,
+        "the setting"
+    );
+    assert_eq!(
+        free_time_s(&own(ELITE), &content),
+        0,
+        "Elite allows no helper"
+    );
+    let free = free_time_s(&own(GIFTED), &content);
+    let mut time = HelperTime::default();
+    time.enter_period(PERIOD_END_MS, free, RESET);
+    assert_eq!(time.free_left_s, GIFT_HOURS * HOUR);
+    assert_eq!(time.mode(), Some(Mode::FreeMode));
+    time.spend(HOUR);
+    time.enter_period(PERIOD_END_MS, free, RESET);
+    assert_eq!(time.free_left_s, (GIFT_HOURS - 1) * HOUR, "once a period");
+    time.enter_period(PERIOD_END_MS + 1, free, RESET);
+    assert_eq!(
+        time.free_left_s,
+        GIFT_HOURS * HOUR,
+        "again in the next period"
+    );
+}
+
 #[test]
 fn a_run_counts_whole_seconds() {
     let start = Instant::now();

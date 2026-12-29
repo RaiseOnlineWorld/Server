@@ -84,6 +84,10 @@ impl Instance {
         let Some(view) = self.parties.view_of(character).cloned() else {
             return;
         };
+        // Counted before the meter is kept, which looks at every member here (P9-412).
+        if !self.party_request_allowed(character, now, "damage meter requests too fast") {
+            return;
+        }
         self.keep_meter();
         match request {
             MeterRequest::Reset => self.parties.meter.reset_by(character, &view, at),

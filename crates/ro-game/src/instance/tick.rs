@@ -66,6 +66,7 @@ impl Instance {
         #[cfg(feature = "tick-spans")]
         let _tick = tracing::trace_span!("tick").entered();
         self.tick_at = now;
+        self.send_waiting_gm_audit();
         phase!("input", {
             self.take_content();
             self.input_phase();

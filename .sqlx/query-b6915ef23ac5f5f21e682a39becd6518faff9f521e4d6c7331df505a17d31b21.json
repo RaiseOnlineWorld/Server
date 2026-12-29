@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT completed_total FROM game.collection_race_run WHERE event_serial = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "completed_total",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.collection_race_run",
+            "name": "completed_total"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b6915ef23ac5f5f21e682a39becd6518faff9f521e4d6c7331df505a17d31b21"
+}

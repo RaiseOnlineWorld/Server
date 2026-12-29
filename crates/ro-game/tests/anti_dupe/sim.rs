@@ -232,6 +232,8 @@ mod bank;
 mod build;
 #[path = "sim/chests.rs"]
 mod chests;
+#[path = "sim/clan.rs"]
+mod clan;
 #[path = "sim/commit.rs"]
 mod commit;
 #[path = "sim/fixture.rs"]
@@ -246,6 +248,8 @@ mod packs;
 mod quests;
 #[path = "sim/requests.rs"]
 mod requests;
+#[path = "sim/rewards.rs"]
+mod rewards;
 #[path = "sim/stall.rs"]
 mod stall;
 #[path = "sim/steps.rs"]
@@ -255,6 +259,7 @@ mod trade;
 
 pub use bank::BankStats;
 use bank::{is_bank_transfer, logged};
+pub use clan::{BANK_SLOTS, ClanStats, FOUNDER, LEADER, MATERIAL, MEMBER};
 use fixture::no_runes;
 pub use fixture::{content, inv, ready};
 pub use market::{MarketSide, MarketStats, Stores, entries};
@@ -330,7 +335,8 @@ pub struct Job {
     partner: Option<usize>,
     /// The whole trade, on the job of its first side (which also holds the answer).
     trade: Option<ro_db::TradeRecord>,
-    /// The market's half of a payment (Phase 6 Task 15), until it is written.
+    /// The owner's half of a payment of the market (Phase 6 Task 15) or of a clan (P9-416), until it is
+    /// written.
     social: Option<market::Payment>,
 }
 
@@ -640,6 +646,9 @@ pub struct Channel {
     jobs: mpsc::Receiver<PersistJob>,
     /// The password checks of its players: [`AntiDupeSim::protect`] answers them.
     checks: mpsc::Receiver<SealCheck>,
+    /// The questions of its players for their waiting rewards (`game.pending_reward`, G-P8-73): each step
+    /// answers them from the database while the desk is open ([`AntiDupeSim::reward_desk_open`]).
+    reward_queries: mpsc::Receiver<ro_game::reward::desk::RewardQuery>,
 }
 
 /// Where a character is.
@@ -738,6 +747,11 @@ pub struct AntiDupeSim {
     orders: Vec<(i64, AccountId)>,
     /// The market, in the runs that have one (Phase 6 Task 15).
     pub market: Option<MarketSide>,
+    /// The clans, in the runs that have them (P9-416).
+    pub clan: Option<clan::ClanSide>,
+    /// Whether the steps answer the questions for waiting rewards (G-P8-73); closed, the questions are
+    /// dropped unanswered, as by a desk whose database failed, and the instances ask again later.
+    pub reward_desk_open: bool,
 }
 
 fn channel(
@@ -750,6 +764,7 @@ fn channel(
     let (world_tx, _) = mpsc::channel(1);
     let (persist, jobs) = PersistHandle::unattached(NonZeroUsize::new(4096).unwrap());
     let (desk, checks) = mpsc::channel(4);
+    let (reward_desk, reward_queries) = mpsc::channel(16);
     let number = u16::try_from(index + 1).unwrap();
     let deps = InstanceDeps {
         config: InstanceConfig {
@@ -791,7 +806,7 @@ fn channel(
             permissive_equip: true,
             seal_desk: Some(desk),
             shop_key: Some(shop_key()),
-            rewards: None,
+            rewards: Some(reward_desk),
         },
     };
     let def = InstanceDef {
@@ -829,6 +844,7 @@ fn channel(
         inbound,
         jobs,
         checks,
+        reward_queries,
     }
 }
 

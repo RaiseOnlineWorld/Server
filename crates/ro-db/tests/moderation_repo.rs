@@ -55,6 +55,38 @@ fn give(owner: PunishmentOwner, kind: i16, from: i64, until: Option<i64>) -> Pun
     }
 }
 
+/// P9-140: a stored punishment is read with its `AffectIP` and `AffectHardware`, which `Client_UpdatePunishment` sends.
+#[tokio::test]
+async fn a_punishment_is_read_with_what_it_affects() {
+    let (world, gm) = with_gm().await;
+    let repo = PgModeration::new(world.db.pool().clone());
+    let account = world.cast.a.account;
+    let ban = PunishmentOrder::Give {
+        owner: PunishmentOwner::Account(account),
+        kind: BAN,
+        starts_at: at(10),
+        ends_at: None,
+        machine: true,
+    };
+    let change = PunishmentChange {
+        gm,
+        order: ban,
+        at: at(10),
+    };
+    let ban = repo.change(&change).await.unwrap().unwrap();
+    let rows = repo.punishments(account, None).await.unwrap();
+    assert_eq!(rows.len(), 1, "vacuum guard: the ban is read");
+    assert_eq!(rows[0].id, ban.id);
+    assert_eq!((rows[0].affect_ip, rows[0].affect_hardware), (false, true));
+    sqlx::query("UPDATE game.character_punishment SET is_ip_address_affected = true WHERE character_punishment_id = $1")
+        .bind(ban.id)
+        .execute(world.db.pool())
+        .await
+        .unwrap();
+    let rows = repo.punishments(account, None).await.unwrap();
+    assert!(rows[0].affect_ip);
+}
+
 #[tokio::test]
 async fn an_account_ban_is_read_for_every_character() {
     let (world, gm) = with_gm().await;

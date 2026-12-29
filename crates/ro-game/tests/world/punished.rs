@@ -15,6 +15,8 @@ fn at(seconds: i64) -> Timestamp {
 
 fn row(owner: PunishmentOwner, kind: Kind, from: i64, until: Option<i64>) -> PunishmentRow {
     PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner,
         kind: i16::from(u8::from(kind)),

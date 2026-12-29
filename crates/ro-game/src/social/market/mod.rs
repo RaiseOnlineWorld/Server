@@ -48,11 +48,12 @@ use jiff::{SignedDuration, Timestamp};
 use ro_content::{Content, ContentHandle};
 use ro_db::market::{ClaimId, Goods, ListingId, ListingRow, MarketChange, MarketRows};
 use ro_db::{CharacterItem, DbError, MarketRepo};
-use ro_util::{CharacterId, ItemId};
-use tokio::sync::watch;
+use ro_util::{CharacterId, Gold, ItemId};
+use tokio::sync::{mpsc, watch};
 
 use super::actor::{Followed, Handle, Owner, Reading, Step, Topic};
 use super::{SocialCommitted, SocialInput, SocialRefusal, SocialUpdate};
+use crate::event::castle_war::tax::CollectedTax;
 use crate::item::{ItemInstance, SerialSource};
 
 pub(in crate::social) use judge::stored;
@@ -61,7 +62,7 @@ pub use merchant::{
     Alive, Merchant, MerchantKey, MerchantKind, MerchantLine, Merchants, NewMerchant, Spot,
 };
 pub use orders::NewOrders;
-pub use rules::{MarketRules, may_not_be_sold};
+pub use rules::{MarketRules, OrderLimits, may_not_be_sold};
 pub use shelf::Shelf;
 pub use sweep::{SWEEP_CLOCK, spawn_sweep};
 
@@ -201,6 +202,9 @@ pub struct Market<R> {
     signs: RefCell<BTreeMap<CharacterId, Alive>>,
     /// The items nobody may order.
     not_ordered: BTreeSet<ItemId>,
+    /// Where the tax of a committed sale goes: the castle owner's share (Phase 7 Task 23b, P9-491); `None` = nobody
+    /// hears it.
+    taxes: Option<mpsc::UnboundedSender<CollectedTax>>,
 }
 
 impl<R> std::fmt::Debug for Market<R> {
@@ -237,6 +241,7 @@ impl<R: MarketRepo + 'static> Market<R> {
             merchants: watch::Sender::new(Merchants::default()),
             signs: RefCell::default(),
             not_ordered: BTreeSet::new(),
+            taxes: None,
         };
         for (character, shelf) in shelf::by_character(rows) {
             market.put(character, shelf);
@@ -261,6 +266,17 @@ impl<R> Market<R> {
         self
     }
 
+    /// The market that tells the tax of every committed sale to `taxes` (the event service's ledger of the castle
+    /// owner's share, Phase 7 Task 23b, P9-491). Nobody pays more for it: the share is taken out of the tax the
+    /// sale books anyway (`ServerEconomyReason::MarketTax`).
+    #[must_use]
+    pub fn reporting_tax(self, taxes: mpsc::UnboundedSender<CollectedTax>) -> Self {
+        Self {
+            taxes: Some(taxes),
+            ..self
+        }
+    }
+
     /// The same following `source`: from its next message on, the owner judges with the items of the last
     /// reload ([`Owner::take_content`], Phase 8 Task 22): their stack limits, and so the room in a box.
     #[must_use]
@@ -281,6 +297,20 @@ impl<R> Market<R> {
             self.shelves.remove(&character);
         } else {
             self.shelves.insert(character, Arc::new(shelf));
+        }
+    }
+
+    /// Tells the tax of the committed `change` to whoever collects the castle owner's share: a purchase from a
+    /// listing and an item given to a buy order carry one; every other step none. A receiver that is gone takes
+    /// nothing (the share is not collected then, and nobody pays more).
+    fn report_tax(&self, change: &MarketChange) {
+        let tax = match change {
+            MarketChange::Buy { tax, .. } | MarketChange::Fill { tax, .. } => *tax,
+            _ => return,
+        };
+        if let (Some(taxes), Some(tax)) = (&self.taxes, CollectedTax::of_committed_sale(Gold(tax)))
+        {
+            let _ = taxes.send(tax);
         }
     }
 
@@ -419,7 +449,11 @@ impl<R: MarketRepo + 'static> Owner for Market<R> {
             _ => MarketAnswer::Done,
         };
         let changed = match made {
-            SocialCommitted::Market(made) => self.follow(note, made),
+            SocialCommitted::Market(made) => {
+                // Committed: the tax is booked, whether memory follows or reads again.
+                self.report_tax(&note.change);
+                self.follow(note, made)
+            }
             SocialCommitted::Clan(_) | SocialCommitted::Nothing => {
                 tracing::error!("a market change was answered by another service");
                 None
@@ -452,7 +486,11 @@ impl<R: MarketRepo + 'static> Owner for Market<R> {
     fn refused_about(&self, topic: Topic, reason: SocialRefusal) -> SocialInput {
         let ask = match topic {
             Topic::Asked(ask) => Some(ask),
-            Topic::Other | Topic::Bank(_) | Topic::Members => None,
+            Topic::Other
+            | Topic::Bank(_)
+            | Topic::Members
+            | Topic::ClanNotice
+            | Topic::ClanRename => None,
         };
         SocialInput::MarketRefused(reason, ask)
     }

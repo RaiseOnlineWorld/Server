@@ -78,6 +78,22 @@ pub trait ActorDirectory: Send + Sync + 'static {
         let _ = from;
         self.session_character(key)
     }
+
+    /// The id of the character the live session of `key` plays, asked again by a socket that was bound to it
+    /// (P9-594): only the session, not the whole character, which the server reads from the database. With
+    /// `from`, the address rule of [`Self::session_character_from`] holds. The default asks for the whole
+    /// character.
+    fn session_plays(
+        &self,
+        key: &SessionKey,
+        from: Option<IpAddr>,
+    ) -> BoxFuture<'static, Option<i64>> {
+        let whole = match from {
+            Some(from) => self.session_character_from(key, from),
+            None => self.session_character(key),
+        };
+        Box::pin(async move { whole.await.map(|character| character.id) })
+    }
 }
 
 /// A directory that knows no session: no socket gets a `handshake_login`.

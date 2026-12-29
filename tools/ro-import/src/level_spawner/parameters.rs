@@ -88,6 +88,21 @@ pub fn parameters(
                 f64::from(props.float_property("TargetAlan")?).into(),
             );
         }
+        SpawnerClass::CastleWarCrystal
+        | SpawnerClass::CastleWarDoor
+        | SpawnerClass::SevenfoldMonument => {
+            put(
+                "spawn_nation",
+                props.member("SpawnNation", "Nation")?.into(),
+            );
+        }
+        SpawnerClass::FiveClanCrystal => {
+            put(
+                "spawn_nation",
+                props.member("SpawnNation", "Nation")?.into(),
+            );
+            put("kill_points", props.int("KillPoint")?.into());
+        }
         SpawnerClass::Boss | SpawnerClass::HourWindowBoss => {}
     }
     Ok(map)

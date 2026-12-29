@@ -9,21 +9,26 @@
 
 use std::time::Instant;
 
-use ro_protocol::enums::{EDungeonDifficulty, ETradeType, MmoESystemMessageType};
+use ro_protocol::enums::{
+    ECollectionRacePlusResultCode, EDungeonDifficulty, ETradeType, EevtRoomType,
+    MmoESystemMessageType,
+};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::mmo_player_state_c as ps;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
-use ro_protocol::structs::ClientEventsStatus;
+use ro_protocol::structs::{ClientEventsStatus, LeaderBoard};
 use ro_protocol::tcp::{EventNotify, EventScoreUpdate};
 use ro_protocol::text::Utf8String;
 use ro_protocol::{FString, TcpMessage};
 use ro_util::ZoneId;
 
+use super::free_for_all::character_swap::CharacterChoice;
 use super::message::{Announcement, StatusLine};
 use super::run::EventRun;
 use super::script::Winner;
 use super::vote::Tally;
+use crate::progression::PawnTarget;
 use crate::world::event::status::wire_event_id;
 
 /// `TeamNotifierWithWidget.MsgType`, a free style name of the client's widget; none (`guessed`: which names
@@ -59,8 +64,19 @@ pub enum EventCall {
     Ranking(Box<pc::ClientGetPlayerRankingParams>),
     /// `Client_LuckyDrawResult(resultType)` on the `SocialSystemComponent` (Phase 7 Task 30a).
     Lucky(social::ClientLuckyDrawResultParams),
+    /// `Client_LuckyDrawInterplayResult(InterplayResult)` on the `SocialSystemComponent`: the acknowledgement of a
+    /// participation (matrix-86 row 66, RE 110952233).
+    LuckyInterplay(social::ClientLuckyDrawInterplayResultParams),
+    /// `Client_LuckyDrawRollingResult(rollingResult)` on the `SocialSystemComponent`: the round was drawn (K403 (1),
+    /// matrix-86 #67; the client stores the struct and reads none of it).
+    LuckyRolled(Box<social::ClientLuckyDrawRollingResultParams>),
     /// `Client_UpdateClientTicketCount(NewTicketCount)` on the `SocialSystemComponent`.
     Tickets(social::ClientUpdateClientTicketCountParams),
+    /// `Client_SetLuckyDrawDetails(ldSettings, IsRefresh)` on the `SocialSystemComponent`: the running round
+    /// (K363).
+    LuckyDetails(Box<social::ClientSetLuckyDrawDetailsParams>),
+    /// `Client_GetSpinboardGroups(GroupDetails)` on the `SocialSystemComponent`: the wheels of the spin board.
+    SpinGroups(Box<social::ClientGetSpinboardGroupsParams>),
     /// `Client_StartSurrenderVote(…)` on the controller: a vote to give up began, or its voices changed (Task 16).
     SurrenderVote(pc::ClientStartSurrenderVoteParams),
     /// `Client_ChangeStateSurrenderVoteEnable(…)` on the controller: the player's own choice.
@@ -71,6 +87,53 @@ pub enum EventCall {
     InactiveVote(ps::TeamAfkVoteParams),
     /// `ClinetGetPlayerRank(…)` on the `SocialSystemComponent`: the ranking of the zone.
     Rank(Box<social::ClinetGetPlayerRankParams>),
+    /// `GiftWidget(…)` on the PlayerState: the gift window of a room's result.
+    Gifts(Box<ps::GiftWidgetParams>),
+    /// `Client_GiveResultEventCompeteMatchReward(rewardList)` on the pawn: the winners of a room's pool
+    /// ([`super::gifts::pool_winners`], P9-556).
+    PoolWinners(Box<pawn::ClientGiveResultEventCompeteMatchRewardParams>),
+    /// `SendClinetCollectionRacePlusAcceptResult(…)` on the pawn: the answer to an acceptance of the Collection
+    /// Race Plus ([`super::collection_race::plus`]).
+    RaceAccepted(pawn::SendClinetCollectionRacePlusAcceptResultParams),
+    /// `SendClinetCollectionRacePlusCompleteResult(…)` on the pawn: the answer to a completion.
+    RaceCompleted(pawn::SendClinetCollectionRacePlusCompleteResultParams),
+    /// `SendClinetUpdateCollectionRacePlusAll(…)` on the pawn: the race and the player's state in it.
+    RaceStatus(Box<pawn::SendClinetUpdateCollectionRacePlusAllParams>),
+    /// `SendClinetUpdateCollectionRacePlusTask(…)` on the pawn: a kill counter changed.
+    RaceTask(pawn::SendClinetUpdateCollectionRacePlusTaskParams),
+    /// `SendClinetUpdateCollectionRacePlusGather(…)` on the pawn: a gather counter changed.
+    RaceGather(pawn::SendClinetUpdateCollectionRacePlusGatherParams),
+    /// `SendClinetUpdateCollectionRacePlusFish(…)` on the pawn: the fish counter changed.
+    RaceFish(pawn::SendClinetUpdateCollectionRacePlusFishParams),
+    /// `SendClinetCollectionRacePlusPartyCountChange(…)` on the pawn: the player's party size changed.
+    RaceParty(pawn::SendClinetCollectionRacePlusPartyCountChangeParams),
+    /// `sendPlayerDeathMatchInitPacket(JobID, gender)` on a pawn, a multicast: the prepared character the player of
+    /// `on` plays now ([`super::free_for_all::character_swap`]).
+    PreparedCharacter {
+        /// The pawn: the player's own, or that of another player its connection sees.
+        on: PawnTarget,
+        /// The record.
+        call: pawn::SendPlayerDeathMatchInitPacketParams,
+    },
+    /// `Update_DM_LeaderBoard(…)` on the PlayerState: the board of a death match.
+    Board(Box<ps::UpdateDmLeaderBoardParams>),
+    /// `removeAllPartyTournement()` on the PlayerState: the client wipes its party-tournament registrations
+    /// (its `isRegisteredToPvP`) when a round begins and when it ends (RE p9-051: the event-room graphs call it
+    /// at `ClientEventStartNotify` and at the finish; that the server sends it with both is `guessed`).
+    RegistrationsCleared(ps::RemoveAllPartyTournementParams),
+    /// `ClientEventStartNotifyMount(EventDurationSec)` on the PlayerState: the start notice of a mount race, with
+    /// its seconds left (the race grants no mount, RE g1-mr).
+    MountStart(ps::ClientEventStartNotifyMountParams),
+    /// `ClientUpdateRaceRank(PlayersRankTablosu)` on the PlayerState: the riders of a mount race, first place
+    /// first (K390 (3)).
+    RaceRank(ps::ClientUpdateRaceRankParams),
+    /// `Client_SevenFoldStatusUpdate(…)` on the controller: the status of Sevenfold (K390 (3)).
+    Sevenfold(Box<pc::ClientSevenFoldStatusUpdateParams>),
+    /// `Client_CastleDefenseWarStatusUpdate(…)` on the controller: the status of the castle war (K390 (3)).
+    CastleWar(Box<pc::ClientCastleDefenseWarStatusUpdateParams>),
+    /// `SetFiveClanCrystalClass(CrystalClass)` on the pawn: the class of the Five Clan crystal the player's team fights
+    /// for (RE FC-CLASS e4c3a5d56, K394).
+    FiveClanCrystal(pawn::SetFiveClanCrystalClassParams),
 }
 
 impl EventCall {
@@ -88,13 +151,78 @@ impl EventCall {
             Self::Text(_) => social::ClientReceiveSystemMessageParams::NAME,
             Self::Ranking(_) => pc::ClientGetPlayerRankingParams::NAME,
             Self::Rank(_) => social::ClinetGetPlayerRankParams::NAME,
+            Self::Gifts(_) => ps::GiftWidgetParams::NAME,
+            Self::PoolWinners(_) => pawn::ClientGiveResultEventCompeteMatchRewardParams::NAME,
             Self::Lucky(_) => social::ClientLuckyDrawResultParams::NAME,
+            Self::LuckyInterplay(_) => social::ClientLuckyDrawInterplayResultParams::NAME,
+            Self::LuckyRolled(_) => social::ClientLuckyDrawRollingResultParams::NAME,
             Self::Tickets(_) => social::ClientUpdateClientTicketCountParams::NAME,
+            Self::LuckyDetails(_) => social::ClientSetLuckyDrawDetailsParams::NAME,
+            Self::SpinGroups(_) => social::ClientGetSpinboardGroupsParams::NAME,
             Self::SurrenderVote(_) => pc::ClientStartSurrenderVoteParams::NAME,
             Self::SurrenderChoice(_) => pc::ClientChangeStateSurrenderVoteEnableParams::NAME,
             Self::SurrenderEnded(_) => pc::ClientSurrenderVoteCompleteParams::NAME,
             Self::InactiveVote(_) => ps::TeamAfkVoteParams::NAME,
+            Self::RaceAccepted(_) => pawn::SendClinetCollectionRacePlusAcceptResultParams::NAME,
+            Self::RaceCompleted(_) => pawn::SendClinetCollectionRacePlusCompleteResultParams::NAME,
+            Self::RaceStatus(_) => pawn::SendClinetUpdateCollectionRacePlusAllParams::NAME,
+            Self::RaceTask(_) => pawn::SendClinetUpdateCollectionRacePlusTaskParams::NAME,
+            Self::RaceGather(_) => pawn::SendClinetUpdateCollectionRacePlusGatherParams::NAME,
+            Self::RaceFish(_) => pawn::SendClinetUpdateCollectionRacePlusFishParams::NAME,
+            Self::RaceParty(_) => pawn::SendClinetCollectionRacePlusPartyCountChangeParams::NAME,
+            Self::PreparedCharacter { .. } => pawn::SendPlayerDeathMatchInitPacketParams::NAME,
+            Self::Board(_) => ps::UpdateDmLeaderBoardParams::NAME,
+            Self::RegistrationsCleared(_) => ps::RemoveAllPartyTournementParams::NAME,
+            Self::MountStart(_) => ps::ClientEventStartNotifyMountParams::NAME,
+            Self::RaceRank(_) => ps::ClientUpdateRaceRankParams::NAME,
+            Self::Sevenfold(_) => pc::ClientSevenFoldStatusUpdateParams::NAME,
+            Self::CastleWar(_) => pc::ClientCastleDefenseWarStatusUpdateParams::NAME,
+            Self::FiveClanCrystal(_) => pawn::SetFiveClanCrystalClassParams::NAME,
         }
+    }
+
+    /// `SetFiveClanCrystalClass` naming `class`, the reference of a crystal's class (`TSubclassOf<MMO_Native_Player>`,
+    /// sent as an object reference; RE FC-CLASS).
+    pub fn five_clan_crystal(class: ro_protocol::ue::ObjectRef) -> Self {
+        Self::FiveClanCrystal(pawn::SetFiveClanCrystalClassParams {
+            crystal_class: Some(class),
+        })
+    }
+
+    /// The answer to an acceptance of the Collection Race Plus.
+    pub fn race_accepted(scenario: i32, code: ECollectionRacePlusResultCode) -> Self {
+        Self::RaceAccepted(pawn::SendClinetCollectionRacePlusAcceptResultParams {
+            scenario_id: Some(scenario),
+            result_code: Some(code),
+        })
+    }
+
+    /// The answer to a completion of the Collection Race Plus that paid nothing.
+    pub fn race_completed(scenario: i32, code: ECollectionRacePlusResultCode) -> Self {
+        Self::RaceCompleted(pawn::SendClinetCollectionRacePlusCompleteResultParams {
+            scenario_id: Some(scenario),
+            result_code: Some(code),
+            rewards: Some(Vec::new()),
+        })
+    }
+
+    /// The prepared character `choice` the player of `on` plays now.
+    pub fn prepared_character(on: PawnTarget, choice: CharacterChoice) -> Self {
+        Self::PreparedCharacter {
+            on,
+            call: pawn::SendPlayerDeathMatchInitPacketParams {
+                job_id: Some(choice.job),
+                gender: Some(choice.sex.to_wire()),
+            },
+        }
+    }
+
+    /// The board of a death match; `is_over` = the match ended and this is its last board.
+    pub fn board(is_over: bool, lines: Vec<LeaderBoard>) -> Self {
+        Self::Board(Box::new(ps::UpdateDmLeaderBoardParams {
+            is_event_finished: is_over,
+            leader_board: Some(lines),
+        }))
     }
 
     /// A pause began (`true`) or is over, with the name of the player that pressed the button.
@@ -110,6 +238,24 @@ impl EventCall {
         Self::ResumesIn(ps::ClinetEventResumeWaitStatusParams {
             new_second: Some(wire(u64::from(seconds))),
         })
+    }
+
+    /// The riders of a mount race, first place first. Each is named by its character id: the client matches it with
+    /// its own local `PlayerId`, which it sets from the character data (RE ca60ee7d1: Rise never replicates it).
+    pub fn race_rank(riders: &[ro_util::CharacterId]) -> Self {
+        Self::RaceRank(ps::ClientUpdateRaceRankParams {
+            players_rank_tablosu: Some(
+                riders
+                    .iter()
+                    .filter_map(|rider| i32::try_from(rider.0).ok())
+                    .collect(),
+            ),
+        })
+    }
+
+    /// The registrations of the party tournament are over: the round begins or ends.
+    pub fn registrations_cleared() -> Self {
+        Self::RegistrationsCleared(ps::RemoveAllPartyTournementParams {})
     }
 
     /// The answer to a registration.
@@ -210,6 +356,17 @@ impl EventRun {
             my_team_id: Some(team.unwrap_or(0)),
             difficulty: Some(setup.difficulty.unwrap_or(EDungeonDifficulty::Normal)),
         }))
+    }
+
+    /// `ClientEventStartNotifyMount`: the start notice of a mount race, with the race's seconds left (RE g1-mr: the
+    /// race grants no mount); `None` for every other room ([`EevtRoomType::MountRace`]).
+    pub fn mount_start_notify(&self, now: Instant) -> Option<EventCall> {
+        let is_race = self.setup().room_type == Some(EevtRoomType::MountRace);
+        is_race.then(|| {
+            EventCall::MountStart(ps::ClientEventStartNotifyMountParams {
+                event_duration_sec: Some(wire(self.seconds_left(now).unwrap_or(0))),
+            })
+        })
     }
 
     /// `OnClientScoreUpdate`: the scores as they are.

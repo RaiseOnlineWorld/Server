@@ -174,8 +174,8 @@ target=<path?query> headers=[["<name>","<value>"],…]]`. RPC parameters: a `u8`
 as its `Debug` text (`Some(…)`, or `None` when it was not sent).
 
 ```text
-2026-12-10 14:02:11.481 [RPC-IN rec=rpc:MMOPlayerController_C.AntiCheatMessageToServer impl=none phase=8 peer=char:42 outcome=not_served class=MMOPlayerController_C object=actor idx=95 name=AntiCheatMessageToServer bits=49 len=7 params={Message=ByteProperty[4]:deadbeef} hex=0900bc5b7ddf01]
-2026-12-10 14:02:11.513 [RPC-OUT rec=rpc:MMOPlayerState_C.ClientUpdateRaceRank impl=none phase=7 peer=char:42 outcome=sent class=MMOPlayerState_C object=actor idx=129 name=ClientUpdateRaceRank bits=1 len=1 params={PlayersRankTablosu=absent} hex=00]
+2026-12-10 14:02:11.481 [RPC-IN rec=rpc:MMOPlayerController_C.AntiCheatMessageToClient impl=none phase=11 peer=char:42 outcome=not_served class=MMOPlayerController_C object=actor idx=95 name=AntiCheatMessageToClient bits=49 len=7 params={Message=ByteProperty[4]:deadbeef} hex=0900bc5b7ddf01]:deadbeef} hex=0900bc5b7ddf01]
+2026-12-10 14:02:11.513 [RPC-OUT rec=rpc:ModularPlayerCharacter_C.ChatWhoResponse impl=none phase=11 peer=char:42 outcome=sent class=ModularPlayerCharacter_C object=actor idx=129 name=ChatWhoResponse bits=1 len=1 params={NumberOfPlayers=None} hex=00]
 ```
 
 Grep one RPC or one record:
@@ -206,10 +206,10 @@ named at `error`, once: a player of an instance that did not stop in time is nam
 unless the writer reports its final save committed during the drain (the instance stopped late,
 G-P8-28) or named it itself.
 
-Every step is bounded: the whole shutdown takes at most `persistence.drain_deadline_s` + 45 s (75 s
-with the committed configuration; `ro_server::shutdown::WORST_CASE_FIXED`, 5 s of it for the events that
-end with the server (Phase 7 Task 5), 5 s for the owners of clans, market and friends to finish and 5 s for
-World to name the players of an instance that did not stop). Set a service manager's
+Every step is bounded: the whole shutdown takes at most `persistence.drain_deadline_s` + 50 s (80 s
+with the committed configuration; `ro_server::shutdown::WORST_CASE_FIXED`, 5 s of it for the events
+that end with the server (Phase 7 Task 5), 5 s for World to name the open rooms (Phase 7 Task 4a), 5 s for the owners of clans, market and friends to finish and
+5 s for World to name the players of an instance that did not stop). Set a service manager's
 stop timeout above it (systemd's default `TimeoutStopSec` is 90 s). On Windows a console close or a
 system shutdown leaves the process only a few seconds; a longer drain is cut by the system. The
 process exits with an error when a save was lost (`unsaved` > 0 or the writer was gone) or when a task

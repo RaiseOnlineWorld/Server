@@ -15,7 +15,7 @@ use crate::tasks::TaskEnd;
 fn the_documented_worst_case_holds() {
     assert_eq!(
         WORST_CASE_FIXED,
-        ACCEPT_STOP_LIMIT * 2
+        ACCEPT_STOP_LIMIT * 3
             + EVENT_STOP_LIMIT
             + SOCIAL_STOP_LIMIT
             + INSTANCE_STOP_LIMIT
@@ -23,19 +23,19 @@ fn the_documented_worst_case_holds() {
             + ADMIN_STOP_LIMIT
             + POOL_CLOSE_LIMIT
     );
-    // Phase 7 Task 5 added the event service's 5 s to Phase 8's 40 s.
-    assert_eq!(WORST_CASE_FIXED, Duration::from_secs(45));
+    // Phase 7 added the event service's 5 s (Task 5) and the open rooms' 5 s (Task 4a) to Phase 8's 40 s.
+    assert_eq!(WORST_CASE_FIXED, Duration::from_secs(50));
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     for (file, statement) in [
         (
             "docs/tools/logging.md",
-            "`persistence.drain_deadline_s` + 45 s (75 s",
+            "`persistence.drain_deadline_s` + 50 s (80 s",
         ),
         (
             "docs/phase-1/guessed-values.md",
-            "Worst case `drain_deadline_s` + 45 s (75 s",
+            "Worst case `drain_deadline_s` + 50 s (80 s",
         ),
-        ("crates/ro-server/src/shutdown.rs", "30 s + 45 s = 75 s"),
+        ("crates/ro-server/src/shutdown.rs", "30 s + 50 s = 80 s"),
     ] {
         let text = std::fs::read_to_string(root.join(file)).unwrap();
         assert!(text.contains(statement), "{file}: {statement}");

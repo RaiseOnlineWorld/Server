@@ -101,7 +101,8 @@ use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::tables::ClassInfo;
 use ro_protocol::tcp::{ActorSpawnFullListEntries, ActorSpawnFullListEntriesCharacter};
 use ro_protocol::udp::{
-    self, ChatAreaBaseCRep, ChatAreaMaradonCRep, NativeObjectBaseActorCRep, NpcCRep,
+    self, ChatAreaBaseCRep, ChatAreaMaradonCRep, FiveClansTownArenaCRep, NativeObjectBaseActorCRep,
+    NpcCRep,
 };
 use ro_protocol::ue::{
     ObjectPath as WirePath, ObjectRef, PackedVector, RepMovement, RotatorBytes, SoftObjectPath,
@@ -204,6 +205,8 @@ pub(crate) enum LevelRep {
     ChatAreaMaradon(Box<ChatAreaMaradonCRep>),
     ChatAreaBase(Box<ChatAreaBaseCRep>),
     GatheringNode(Box<NativeObjectBaseActorCRep>),
+    /// A base of Titan's Arena and its firewall (RE-TA-1, RE-TA-6).
+    TownArena(Box<FiveClansTownArenaCRep>),
 }
 
 impl LevelRep {
@@ -213,6 +216,7 @@ impl LevelRep {
             Self::ChatAreaMaradon(rep) => rep.as_ref(),
             Self::ChatAreaBase(rep) => rep.as_ref(),
             Self::GatheringNode(rep) => rep.as_ref(),
+            Self::TownArena(rep) => rep.as_ref(),
         }
     }
 
@@ -222,6 +226,7 @@ impl LevelRep {
             Self::ChatAreaMaradon(rep) => rep.as_mut(),
             Self::ChatAreaBase(rep) => rep.as_mut(),
             Self::GatheringNode(rep) => rep.as_mut(),
+            Self::TownArena(rep) => rep.as_mut(),
         }
     }
 }
@@ -273,6 +278,7 @@ fn level_class(name: &str) -> Result<&'static ClassInfo, ZoneSetupError> {
         &udp::CHAT_AREA_MARADON_C,
         &udp::CHAT_AREA_BASE_C,
         &udp::NATIVE_OBJECT_BASE_ACTOR_C,
+        &udp::FIVE_CLANS_TOWN_ARENA_C,
     ]
     .into_iter()
     .find(|c| c.name == name)
@@ -416,6 +422,11 @@ impl LevelActors {
                 rep.remote_role.set(ENetRole::RoleSimulatedProxy);
                 rep.role.set(ENetRole::RoleAuthority);
                 LevelRep::GatheringNode(Box::new(rep))
+            } else if class.name == udp::FIVE_CLANS_TOWN_ARENA_C.name {
+                let mut rep = FiveClansTownArenaCRep::default();
+                rep.remote_role.set(ENetRole::RoleSimulatedProxy);
+                rep.role.set(ENetRole::RoleAuthority);
+                LevelRep::TownArena(Box::new(rep))
             } else {
                 let mut rep = ChatAreaBaseCRep::default();
                 rep.remote_role.set(ENetRole::RoleSimulatedProxy);
@@ -470,6 +481,22 @@ impl LevelActors {
                 true
             }
             _ => false,
+        }
+    }
+
+    /// Sets whether the firewall of the Titan's Arena base `name` stands (`CurrentGateState`, RE-TA-2); nothing for
+    /// a name that is no base.
+    pub(crate) fn set_arena_gate(&mut self, name: &str, up: bool) {
+        let place = self
+            .actors
+            .binary_search_by(|actor| actor.name.as_str().cmp(name));
+        if let Ok(index) = place
+            && let Some(LevelActorNet {
+                rep: LevelRep::TownArena(rep),
+                ..
+            }) = self.actors.get_mut(index)
+        {
+            rep.current_gate_state.set(up);
         }
     }
 

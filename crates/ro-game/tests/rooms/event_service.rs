@@ -40,6 +40,8 @@ use ro_util::ClientBuild;
 
 #[path = "castle.rs"]
 mod castle;
+#[path = "collection_race.rs"]
+mod collection_race;
 #[path = "hunting.rs"]
 mod hunting;
 #[path = "lucky_draw.rs"]
@@ -70,6 +72,8 @@ struct Runs {
     loses_answer: Mutex<bool>,
     /// The rows of the castles (`game.event_state`).
     castles: Mutex<Vec<(EventStateKey, ro_db::CastleState)>>,
+    /// The deposits of the tax share that reached a castle's balance (P9-491).
+    deposits: Mutex<Vec<(EventStateKey, ro_db::TaxDeposit)>>,
 }
 
 struct Row {
@@ -104,6 +108,20 @@ impl Runs {
 
     fn castle_row(&self, key: EventStateKey, state: ro_db::CastleState) {
         self.castles.lock().unwrap().push((key, state));
+    }
+
+    /// The deposits the balances took, in their order.
+    fn deposits(&self) -> Vec<(EventStateKey, ro_db::TaxDeposit)> {
+        self.deposits.lock().unwrap().clone()
+    }
+
+    /// The balance of the castle of `key`.
+    fn balance(&self, key: EventStateKey) -> Option<ro_util::Gold> {
+        let castles = self.castles.lock().unwrap();
+        castles
+            .iter()
+            .find(|(at, _)| *at == key)
+            .map(|(_, state)| state.balance)
     }
 
     fn change<T>(&self, run: EventRunId, change: impl FnOnce(&mut Row) -> T) -> Option<T> {
@@ -272,6 +290,59 @@ impl RunLedger for Runs {
             .map(|(_, state)| *state);
         ready(Ok(row))
     }
+
+    fn change_owner<'a>(
+        &'a self,
+        key: EventStateKey,
+        _: i16,
+        change: &'a ro_db::OwnerChange,
+        _: Timestamp,
+    ) -> RunFuture<'a, Result<bool, DbError>> {
+        let mut castles = self.castles.lock().unwrap();
+        let row = castles.iter_mut().find(|(at, _)| *at == key);
+        let done = match row {
+            Some((_, state)) if state.owner == change.from => {
+                state.owner = change.to;
+                state.alliance = change.alliance;
+                true
+            }
+            Some(_) => false,
+            None if change.from.is_none() => {
+                castles.push((
+                    key,
+                    ro_db::CastleState {
+                        owner: change.to,
+                        alliance: change.alliance,
+                        balance: ro_util::Gold(0),
+                    },
+                ));
+                true
+            }
+            None => false,
+        };
+        ready(Ok(done))
+    }
+
+    /// As `EventStateRepo::collect_tax`: only for the owner of the row, up to the cap.
+    fn collect_tax<'a>(
+        &'a self,
+        key: EventStateKey,
+        deposit: &'a ro_db::TaxDeposit,
+        _: Timestamp,
+    ) -> RunFuture<'a, Result<Option<ro_util::Gold>, DbError>> {
+        let mut castles = self.castles.lock().unwrap();
+        let row = castles
+            .iter_mut()
+            .find(|(at, state)| *at == key && state.owner == Some(deposit.owner));
+        let Some((_, state)) = row else {
+            return ready(Ok(None));
+        };
+        let cap = deposit.cap.map_or(i64::MAX, |cap| cap.0);
+        let room = cap.saturating_sub(state.balance.0).max(0);
+        state.balance = ro_util::Gold(state.balance.0 + deposit.gold.0.min(room));
+        self.deposits.lock().unwrap().push((key, *deposit));
+        ready(Ok(Some(state.balance)))
+    }
 }
 
 /// The instances of the test answer the questions of the service while the test waits.
@@ -296,6 +367,7 @@ fn facts() -> PlayerFacts {
         occupied: None,
         is_in_pool: false,
         has_given_up: false,
+        has_mount: true,
     }
 }
 
@@ -465,6 +537,7 @@ struct Scene {
     runs: Arc<Runs>,
     rounds: Arc<Rounds>,
     hunts: Arc<Hunts>,
+    races: Arc<collection_race::Races>,
     hall: Hall,
     events: EventDirectorHandle,
 }
@@ -495,6 +568,19 @@ async fn scene_all(
     hunts: Arc<Hunts>,
     content: Arc<Content>,
 ) -> Scene {
+    scene_taxed(f, runs, rounds, hunts, content, None).await
+}
+
+/// The service that hears the tax of the market's sales from `taxes` (P9-491).
+async fn scene_taxed(
+    f: Fixture,
+    runs: Arc<Runs>,
+    rounds: Arc<Rounds>,
+    hunts: Arc<Hunts>,
+    content: Arc<Content>,
+    taxes: Option<mpsc::UnboundedReceiver<ro_game::event::castle_war::tax::CollectedTax>>,
+) -> Scene {
+    let races = Arc::new(collection_race::Races::default());
     let (events, inbox) = EventDirectorHandle::channel();
     let service = EventService::boot(
         EventDeps {
@@ -506,7 +592,10 @@ async fn scene_all(
             rng: Box::new(StdRng::seed_from_u64(5)),
             lucky: rounds.clone(),
             hunts: hunts.clone(),
+            races: races.clone(),
             lucky_news: None,
+            castle_war_news: None,
+            taxes,
             seeds: Box::new(StdRng::seed_from_u64(6)),
             scripts: Arc::new(DataOnlyEvents),
             zone: EventZone::parse("Etc/GMT-3").unwrap(),
@@ -522,6 +611,7 @@ async fn scene_all(
         runs,
         rounds,
         hunts,
+        races,
         hall: Hall::default(),
         events,
     }
@@ -1282,9 +1372,11 @@ async fn the_orderly_stop_pays_who_could_still_come_back() {
     let gifts = ro_game::reward::choice::Payments {
         now: vec![pay(ali.character)],
         late: vec![pay(kaan.character)],
+        drawn: Vec::new(),
     };
     let result = ro_game::world::event::RoomResult::default();
-    s.f.keeper.pay(room.run, &roll, result, gifts).await;
+    let payment = s.f.keeper.pay(room.run, &roll, result, gifts).await;
+    assert_eq!(payment.paid(), [ali.character]);
     assert_eq!(s.f.ledger.paid(room.run), [ali.character]);
     s.events.shut_down().await;
     assert_eq!(

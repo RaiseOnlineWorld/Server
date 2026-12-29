@@ -5,8 +5,18 @@
 //! **The wheels have fixed numbers in the window:** 1 free, 2 bronze, 3 silver, 4 gold key, 5 coins. The number
 //! chooses the picture beside the price and the field of `balance` under it: `free`, `bronze`, `gold`, `platinum`
 //! and `coin`. So a wheel that costs coins has to be number 5, or the player reads a key count.
+//!
+//! **The catalog's records** (P9-495, `catalog/socketio/events.toml`): the request is read through the generated
+//! `Spin`, and every answer goes out as its own generated record ([`SpinPayload`]).
 
+use ro_protocol::sio::StringOrNumber;
+use ro_protocol::socketio::{Spin, SpinBalance, SpinGames, SpinHistory, SpinLine, SpinWon};
+use serde::{Serialize, Serializer};
 use serde_json::{Value, json};
+use socketioxide::extract::SocketRef;
+
+use super::SERVICE;
+use crate::sio::{self, SioTap};
 
 /// The event the client emits.
 pub const REQUEST_EVENT: &str = "spin";
@@ -37,17 +47,20 @@ pub enum SpinAsk {
 impl SpinAsk {
     /// Reads the payload of a `spin` event; `None` = it is none the client sends.
     pub fn read(payload: &Value) -> Option<Self> {
+        let request = serde_json::from_value::<Spin>(payload.clone()).ok()?;
         // The client writes every number as text.
-        let wheel = |key: &str| match payload.get(key)? {
-            Value::String(text) if text.bytes().all(|b| b.is_ascii_digit()) => text.parse().ok(),
-            Value::Number(number) => i16::try_from(number.as_i64()?).ok().filter(|n| *n >= 0),
-            _ => None,
+        let wheel = |key: Option<&StringOrNumber>| match key? {
+            StringOrNumber::String(text) if text.bytes().all(|b| b.is_ascii_digit()) => {
+                text.parse().ok()
+            }
+            StringOrNumber::Number(number) => i16::try_from(*number).ok().filter(|n| *n >= 0),
+            StringOrNumber::String(_) => None,
         };
-        match payload.get("action")?.as_str()? {
+        match request.action.as_str() {
             "games" => Some(Self::Games),
             "balance" => Some(Self::Balance),
-            "play" => wheel("id").map(|wheel| Self::Play { wheel }),
-            "history" => wheel("game_id").map(|wheel| Self::History { wheel }),
+            "play" => wheel(request.id.as_ref()).map(|wheel| Self::Play { wheel }),
+            "history" => wheel(request.game_id.as_ref()).map(|wheel| Self::History { wheel }),
             _ => None,
         }
     }
@@ -122,9 +135,51 @@ pub enum SpinAnswer {
     Refused(String),
 }
 
+/// One answer on [`REPLY_EVENT`] as the catalog's record of its kind (P9-495).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SpinPayload {
+    /// `spin_games`.
+    Games(SpinGames),
+    /// `spin_balance`.
+    Balance(SpinBalance),
+    /// `spin_won`.
+    Won(SpinWon),
+    /// `spin_history`.
+    History(SpinHistory),
+    /// `spin_line`.
+    Line(SpinLine),
+}
+
+impl SpinPayload {
+    /// Emits it to `socket`; the wire log knows the record by its type.
+    pub(crate) fn emit(&self, tap: &SioTap, socket: &SocketRef) {
+        match self {
+            Self::Games(p) => sio::emit(tap, socket, SERVICE, SpinGames::EVENT, p),
+            Self::Balance(p) => sio::emit(tap, socket, SERVICE, SpinBalance::EVENT, p),
+            Self::Won(p) => sio::emit(tap, socket, SERVICE, SpinWon::EVENT, p),
+            Self::History(p) => sio::emit(tap, socket, SERVICE, SpinHistory::EVENT, p),
+            Self::Line(p) => sio::emit(tap, socket, SERVICE, SpinLine::EVENT, p),
+        }
+    }
+}
+
+impl Serialize for SpinPayload {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Games(p) => p.serialize(s),
+            Self::Balance(p) => p.serialize(s),
+            Self::Won(p) => p.serialize(s),
+            Self::History(p) => p.serialize(s),
+            Self::Line(p) => p.serialize(s),
+        }
+    }
+}
+
 impl SpinAnswer {
-    /// The payload of `spin-message`.
-    pub fn to_json(&self) -> Value {
+    /// The catalog's record of the answer.
+    pub fn to_payload(&self) -> SpinPayload {
+        /// Keys are not sold here: their wheels are off.
+        const NO_KEYS: i64 = 0;
         match self {
             Self::Games(wheels) => {
                 let games: Vec<Value> = wheels
@@ -134,24 +189,27 @@ impl SpinAnswer {
                         json!({ "id": id, "pool": pool })
                     })
                     .collect();
-                json!({ "action": "games", "games": games })
+                SpinPayload::Games(SpinGames::new(games))
             }
-            // Keys are not sold here: their wheels are off.
-            Self::Balance(coins) => json!({
-                "action": "balance",
-                "coin": coins,
-                "free": 0,
-                "bronze": 0,
-                "gold": 0,
-                "platinum": 0,
-            }),
-            Self::Won(reward) => json!({ "action": "play", "reward": reward.shown() }),
-            Self::History(past) => {
-                let results: Vec<Value> = past.iter().map(SpinReward::past).collect();
-                json!({ "action": "history", "results": results })
+            Self::Balance(coins) => {
+                SpinPayload::Balance(SpinBalance::new(*coins, NO_KEYS, NO_KEYS, NO_KEYS, NO_KEYS))
             }
-            Self::Refused(text) => json!({ "type": "error", "message": text }),
+            Self::Won(reward) => SpinPayload::Won(SpinWon::new(reward.shown())),
+            Self::History(past) => SpinPayload::History(SpinHistory::new(
+                past.iter().map(SpinReward::past).collect(),
+            )),
+            Self::Refused(text) => {
+                SpinPayload::Line(SpinLine::new("error".to_owned(), text.clone()))
+            }
         }
+    }
+
+    /// The payload of `spin-message` as JSON.
+    pub fn to_json(&self) -> Value {
+        serde_json::to_value(self.to_payload()).unwrap_or_else(|error| {
+            tracing::error!(%error, "spin board payload not written");
+            Value::Null
+        })
     }
 }
 

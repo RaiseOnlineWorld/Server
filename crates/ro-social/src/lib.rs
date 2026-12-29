@@ -39,14 +39,18 @@ use tokio::sync::{mpsc, watch};
 use tokio_rustls::TlsAcceptor;
 
 pub use actor::{ActorDirectory, ClanCharacter, NoActors, SessionKey};
-pub use auction::{MarketGood, MarketList, MarketSeller, MarketService, MarketSlot};
+pub use auction::{
+    MarketGood, MarketList, MarketSeller, MarketService, MarketSlot, registration_hash,
+};
 pub use chat::binding::{
     ChatDirectory, ChatGroup, ChatHandshake, ChatIdentity, ChatScope, NoChatDirectory,
 };
 pub use chat::identity::IdentityKey;
 pub use chat::limit::ChatLimits;
 pub use chat::mute::{Mute, MuteSink, MutedLines};
-pub use chat::notice::{NoticeScope, NoticeSink, POSITION_OTHER, POSITION_TOP, ServerNotice};
+pub use chat::notice::{
+    ItemShout, NoticeScope, NoticeSink, POSITION_OTHER, POSITION_TOP, ServerNotice,
+};
 pub use chat::presence::{Presence, PresenceSink, PresenceUpdate};
 pub use clan::ClanSockets;
 pub use clan::boss::{BossAsk, BossDesk, BossRoom};
@@ -223,6 +227,7 @@ impl SocialServer {
                 auction: auction::AuctionState {
                     market: market.clone(),
                     directory: Arc::clone(&directory),
+                    lookups: Arc::new(std::sync::Mutex::new(cfg.rate())),
                 },
             },
         );
@@ -233,7 +238,22 @@ impl SocialServer {
         let clans = ClanSockets::new(clan_io.clone(), clan_slot.clone());
         let desk = companions::DeskSlot::default();
         let companions = CompanionSockets::new(clan_io.clone(), desk.clone());
-        let sessions = SessionSockets::new(clan_io.clone(), chat_io.clone(), links.ends.clone());
+        let (subevent_layer, subevent_io) = sio::socket_io();
+        let sessions = SessionSockets::new(
+            clan_io.clone(),
+            chat_io.clone(),
+            subevent_io.clone(),
+            links.ends.clone(),
+        );
+        // P9-499: the subevent sign-in looks its session up like the clan socket, with its own budget per address.
+        subevent::attach(
+            &subevent_io,
+            Arc::new(subevent::SubeventState::new(
+                Arc::clone(&directory),
+                cfg.rate(),
+                wire.clone(),
+            )),
+        );
         clan::attach(
             &clan_io,
             Arc::new(clan::ClanState {
@@ -249,11 +269,6 @@ impl SocialServer {
                 clans: clan_slot,
                 market: market.clone(),
             }),
-        );
-        let (subevent_layer, subevent_io) = sio::socket_io();
-        subevent::attach(
-            &subevent_io,
-            Arc::new(subevent::SubeventState::new(wire.clone())),
         );
         let (events_layer, events_io) = sio::socket_io();
         game_events::attach(&events_io, wire);

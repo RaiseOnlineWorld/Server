@@ -43,12 +43,13 @@ fn full_counts() {
     assert!(beacon.iter().all(|r| r.index.is_none()));
     // The 17 of 2026-12-17 and the 2 of 2026-12-23 have no index in this build.
     assert_eq!(cached.iter().filter(|r| r.index.is_none()).count(), 17 + 2);
-    // 11 imported classes and the 11 written by hand (see HAND_WRITTEN): in Phase 1 the generic
+    // 11 imported classes and the 13 written by hand (see HAND_WRITTEN): in Phase 1 the generic
     // `Actor` RepLayout (G-P1-02) and the four classes the server exports by path (G-P1-06), in
     // Phase 3 Task 17 the spawned NPCs' `BP_NPC_Base_C` and the loot box `DropBox_C`, in Phase 4
     // Task 11b the anvil `Bp_Anvil_C`, Task 13 the pet `Pet_C`, in Phase 5 Task 15b the gathering
-    // nodes' `NativeObjectBaseActor_C`, in Phase 6 Task 17 the hired merchant `MerchantProxy_C`.
-    assert_eq!(c.udp_classes.len(), 11 + 11);
+    // nodes' `NativeObjectBaseActor_C`, in Phase 6 Task 17 the hired merchant `MerchantProxy_C`, in Phase 9 the bases of
+    // Titan's Arena `FiveClansTownArena_C` and the castle war's doors `BP_CastleDefenseWarInteractableDoor_C`.
+    assert_eq!(c.udp_classes.len(), 11 + 13);
     let phase1: Vec<&str> = c
         .udp_classes
         .iter()
@@ -157,8 +158,14 @@ fn full_counts() {
     // which leaves 27. Phases 6 and 7 typed the parameters of their records since (the parties, the clans, the
     // market, the events), which leaves the nine of p7-test14: SendSkillPoint.SkillPoint,
     // ClientPartyListTarget.Level, ServerPartyListTarget.Level, GlobalMessageClinet.MessageLog, LootError.Failed,
-    // UpdateInventoryBanka.ItemsArray, GiftWidget.Gift and RoomType, Update_DM_LeaderBoard.LeaderBoard.
-    assert_eq!(untyped_bp.len(), 9, "{untyped_bp:#?}");
+    // UpdateInventoryBanka.ItemsArray, GiftWidget.Gift and RoomType, Update_DM_LeaderBoard.LeaderBoard. Phase 9
+    // group G2 typed Update_DM_LeaderBoard.LeaderBoard, which leaves 8, and group G4 typed GiftWidget.Gift
+    // (struct EventGift) and RoomType (commit e7e07429c), which leaves 6. The live reflection of build 3794
+    // typed the two FText the server sends, ClientPartyListTarget.Level and GlobalMessageClinet.MessageLog, as
+    // ftext_source (Phase 9 live rows), which leaves 4; ServerPartyListTarget.Level stays: the client
+    // chooses its text form. K403/K404 typed LootError.Failed as ftext_source (commit 007871987, P9-504),
+    // which leaves 3.
+    assert_eq!(untyped_bp.len(), 3, "{untyped_bp:#?}");
     // The engine declares the movement bytes uint8: plain and established (udp-fixes.toml).
     let mv = c
         .rpcs
@@ -175,7 +182,7 @@ fn full_counts() {
         (RepTy::Int(ro_codegen::model::IntTy::U8), None)
     );
     // Build values are no constants (R-PROTO-11): the constants importer finds none, so its file
-    // holds no record. The 101 constants of the catalog are written by hand: 44 of the UDP packet
+    // holds no record. The 103 constants of the catalog are written by hand: 44 of the UDP packet
     // layer (catalog/udp/packet.toml, Phase 1 Task 8, commit e0cc9c0) and the 57 TCP frame kinds
     // (catalog/tcp/frame_types.toml, K94 P3; Phase 2 added s2c 0x38, commit 6473578, Task 25,
     // s2c 0x24, commit 9eebb93, Task 23, and s2c 0x27/0x27, Task 29; Phase 3 Task 19 added s2c
@@ -188,7 +195,9 @@ fn full_counts() {
     // the two rune socket results (206edcf91), Phase 6 the clan's membership record (2f979327d), the merchant
     // state 0x84/0x06 (fef75ae50) and Task 7 the party's 0x08/0x04 member skill removal (f7222567f) and 0x27/0x31
     // target (56349f543), Phase 7 the event notice, its score and the squad signal (71b08c571, aeaf1621a): 57; a
-    // value that varies by build is `per_build` and lives in the build layer (validated below).
+    // value that varies by build is `per_build` and lives in the build layer (validated below). Phase 9 group G7
+    // added s2c 0x25/0x03 and 0x81/0x01 (d22ef0c16): 59; group G8 the frame kinds of s2c 0x08/0x05, 0x08/0x06 and
+    // 0x08/0x07 (4034ff599): 62.
     let constants_file = std::fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog/udp/constants.toml"),
     )
@@ -197,7 +206,7 @@ fn full_counts() {
         !constants_file.contains("[[constant]]"),
         "build values are no constants (R-PROTO-11)"
     );
-    assert_eq!(c.constants.len(), 44 + 57);
+    assert_eq!(c.constants.len(), 44 + 62);
     let errors: Vec<_> = validate(&c)
         .into_iter()
         .filter(|f| f.severity() == Severity::Error)
@@ -206,7 +215,7 @@ fn full_counts() {
 }
 
 /// The files of `catalog/udp` written by hand, not by these importers (each says so in its header).
-const HAND_WRITTEN: [&str; 15] = [
+const HAND_WRITTEN: [&str; 17] = [
     // Session-level observations (Phase 0 Task 6).
     "facts.toml",
     // The UDP packet layer below the channels (Phase 1 Task 8, commit e0cc9c0).
@@ -233,6 +242,10 @@ const HAND_WRITTEN: [&str; 15] = [
     // The hired merchant (Phase 6 Task 17): in no table of the prototype either.
     "classes/merchant_proxy_c.toml",
     "rpcs/merchant_proxy_c.toml",
+    // The bases of Titan's Arena (Phase 9, RE-TA-6): in no table of the prototype.
+    "classes/five_clans_town_arena_c.toml",
+    // The castle war's doors (Phase 9, CW-DOOR): in no table of the prototype.
+    "classes/bp_castle_defense_war_interactable_door_c.toml",
 ];
 
 fn files_below(dir: &Path) -> BTreeMap<String, String> {

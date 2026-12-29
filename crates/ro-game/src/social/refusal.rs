@@ -65,6 +65,9 @@ pub enum SocialRefusal {
     /// No living clan has this number.
     #[error("no such clan")]
     NoSuchClan,
+    /// The new notice of the day is the one in force.
+    #[error("the notice is the same")]
+    SameNotice,
     /// The character has asked this clan already.
     #[error("applied already")]
     AppliedAlready,
@@ -240,6 +243,21 @@ pub enum SocialRefusal {
     /// The item is not in the Clan Bank.
     #[error("no such item in the Clan Bank")]
     NoBankItem,
+    /// A bought name of the clan does not show yet (K392).
+    #[error("a new name of the clan waits")]
+    NameWaits,
+    /// A character of a member account wears an item (clan nation change, official forum guide).
+    #[error("a character of a member account wears an item")]
+    NationWorn,
+    /// A character of a member account is in another clan (clan nation change, official forum guide).
+    #[error("a character of a member account is in another clan")]
+    NationOtherClan,
+    /// A character of a member account has an accepted quest (clan nation change, guessed).
+    #[error("a character of a member account has an accepted quest")]
+    NationQuests,
+    /// A character of a member account has no counterpart in the other nation.
+    #[error("a character of a member account has no counterpart in the other nation")]
+    NationNoCounterpart,
 }
 
 impl SocialRefusal {
@@ -265,6 +283,9 @@ impl SocialRefusal {
             Self::TargetHasClan => "This player is in a clan already.",
             Self::NotHere => "This player is not here.",
             Self::NoSuchClan => "This clan does not exist.",
+            Self::SameNotice => {
+                "You have entered an announcement that is the same as the active announcement."
+            }
             Self::AppliedAlready => "You have asked this clan already.",
             Self::LeaderStays => "Name another leader first, or end the clan.",
             Self::NotYet => "Not possible yet.",
@@ -324,6 +345,18 @@ impl SocialRefusal {
             Self::BankSlotTaken => "This slot of the Clan Bank is taken.",
             Self::BankTooPoor => "The Clan Bank does not have that many coins.",
             Self::NoBankItem => "This item is no longer in the Clan Bank.",
+            // The clan's name and nation changes (K391, K392): our words, no official text is known (guessed).
+            Self::NameWaits => "The new name of your clan will show soon.",
+            Self::NationWorn => {
+                "Every character of every member must take off all items, costumes and tools included."
+            }
+            Self::NationOtherClan => {
+                "A character of a member is in another clan. It must leave that clan first."
+            }
+            Self::NationQuests => "A character of a member has an accepted quest.",
+            Self::NationNoCounterpart => {
+                "A character of a member cannot be moved to the other nation."
+            }
         }
     }
 
@@ -343,6 +376,18 @@ impl From<&SocialRepoError> for SocialRefusal {
             }
             SocialRepoError::Conflict(what) if *what == ro_db::clan::CANNOT_JOIN => {
                 Self::OtherNation
+            }
+            SocialRepoError::Conflict(what) if *what == ro_db::clan::NATION_WORN => {
+                Self::NationWorn
+            }
+            SocialRepoError::Conflict(what) if *what == ro_db::clan::NATION_OTHER_CLAN => {
+                Self::NationOtherClan
+            }
+            SocialRepoError::Conflict(what) if *what == ro_db::clan::NATION_QUESTS => {
+                Self::NationQuests
+            }
+            SocialRepoError::Conflict(what) if *what == ro_db::clan::NATION_NO_COUNTERPART => {
+                Self::NationNoCounterpart
             }
             SocialRepoError::Conflict(what) => Self::Conflict(what),
             SocialRepoError::NameTaken => Self::NameTaken,

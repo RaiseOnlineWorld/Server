@@ -44,8 +44,9 @@ impl SkillQuest {
 
     /// Whether `other` opens the same skill for the other nation. The data names no pair, but each nation
     /// has 70 skill quests, and they pair off one to one by asset name, class and level; the skills' names,
-    /// point categories, needed points and prices agree in all 70 pairs of build 2026-12-04. (The client has
-    /// a table of its own for this, `GetOppositeQuestedSkillBySkillNum`; it was not compared.)
+    /// point categories, needed points and prices agree in all 70 pairs of build 2026-12-04. The client's own table
+    /// (`GetOppositeQuestedSkillBySkillNum`, [`super::opposite_quested_skill`]) wins over this rule; it is kept only
+    /// for a skill the table does not name.
     pub(super) fn is_counterpart_of(&self, other: &Self) -> bool {
         self.nation != other.nation
             && counterpart_class(self.class) == Some(other.class)

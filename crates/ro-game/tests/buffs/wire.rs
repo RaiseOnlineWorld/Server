@@ -10,6 +10,7 @@ use std::time::Duration;
 use glam::Vec3;
 use ro_game::effect::Effect;
 use ro_game::instance::ActorIdRange;
+use ro_game::item::{Container, ItemInstance, SlotRef};
 use ro_game::movement::{MountSpeed, SpeedModifiers, SpeedSlot};
 use ro_game::npc::NpcConfig;
 use ro_game::persist::PersistHandle;
@@ -19,7 +20,7 @@ use ro_game::zone::world_actors::ZoneSetup;
 use ro_protocol::enums::{UserStatus, UserStatusBehaviour};
 use ro_protocol::tcp::{BpU8U32U8Update, MagicType4Damage, PartyMemberStatusUpdate};
 use ro_protocol::{Dir, TcpMessage, decode_tcp};
-use ro_util::ZoneId;
+use ro_util::{ItemId, ItemSerial, ZoneId};
 
 use crate::harness::{CASTING, on_self};
 use crate::remote::{Harness, VIEWER, tuning};
@@ -79,8 +80,17 @@ fn buff_records_round_trip_and_refuse_malformed_frames() {
 }
 
 /// The viewer with every test buff on its bar (instant self buffs) and a monster 3 m east.
-async fn viewer() -> Harness {
-    let mut builder = crate::world::content_at(20_000, VIEWER + Vec3::X * 300.0);
+pub(crate) async fn viewer() -> Harness {
+    viewer_with(|builder| builder).await
+}
+
+/// [`viewer`] whose content `edit` adds to.
+pub(crate) async fn viewer_with(
+    edit: impl FnOnce(
+        ro_content::test_support::ContentBuilder,
+    ) -> ro_content::test_support::ContentBuilder,
+) -> Harness {
+    let mut builder = edit(crate::world::content_at(20_000, VIEWER + Vec3::X * 300.0));
     let skills = every_buff();
     let ids: Vec<i32> = skills.iter().map(|s| s.0.magic_id.0).collect();
     for (base, rows) in skills {
@@ -625,6 +635,64 @@ async fn a_running_buff_is_refused_with_the_official_text() {
             kinds(&msgs).contains(&"0x23"),
             told.is_empty(),
             "skill {skill}: {msgs:?}"
+        );
+    }
+}
+
+/// An item buff outside its item's levels (live play 2026-12-28: a level 80 character pressed `Exp Scroll
+/// %20`, whose item has `ReqLevelMax` 75, and was refused without a line) is refused with the client's
+/// level line before the failed 0x20, the piece kept; inside them it lands (vacuum guard).
+// covers-skill: buff-11
+#[tokio::test]
+async fn an_item_outside_its_levels_is_refused_with_the_level_line() {
+    let scroll = crate::item_rows::def(skills::SCROLL_ITEM, |d| {
+        d.item.kind = 255;
+        d.item.duration = 1;
+        d.item.required_level = 0;
+        d.required_maximum_level = 75;
+    });
+    let mut h = viewer_with(|builder| builder.item_def(scroll)).await;
+    let slot = SlotRef::new(Container::Inventory, 0).unwrap();
+    let piece = ItemInstance::plain(ItemSerial(1), ItemId(skills::SCROLL_ITEM), 1, 1);
+    h.instance
+        .player_mut(h.viewer)
+        .unwrap()
+        .inventory
+        .place(slot, piece, false)
+        .unwrap();
+    for (level, told) in [
+        (
+            80,
+            vec!["Your level= 80 must be Minimum =0  Maximum= 75 !!", "0x20"],
+        ),
+        (
+            76,
+            vec!["Your level= 76 must be Minimum =0  Maximum= 75 !!", "0x20"],
+        ),
+        (75, vec![]),
+    ] {
+        h.instance.player_mut(h.viewer).unwrap().level = level;
+        h.clock.advance(Duration::from_secs(2));
+        h.send_tcp(TcpMessage::SkillCast(on_self(CASTING, skills::SCROLL)));
+        let msgs = h.tcp.drain().await;
+        assert_eq!(refusals(&msgs), told, "level {level}: {msgs:?}");
+        assert_eq!(
+            kinds(&msgs).contains(&"0x23"),
+            told.is_empty(),
+            "level {level}: {msgs:?}"
+        );
+        let left = h
+            .instance
+            .player(h.viewer)
+            .unwrap()
+            .player
+            .inventory
+            .get(slot)
+            .map_or(0, |item| item.duration);
+        let kept = i32::from(!told.is_empty());
+        assert_eq!(
+            left, kept,
+            "level {level}: the use is kept only when refused"
         );
     }
 }

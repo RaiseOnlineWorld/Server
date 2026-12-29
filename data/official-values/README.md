@@ -22,7 +22,8 @@ Tests (plain Python): `python -m unittest discover -s tools/capture-content`. In
 | File | Written by | Holds |
 |---|---|---|
 | `family-estimates.csv` | `tools/monster-family/estimate.py` | the K355 estimates of the guessed values nobody measured (K357 (1)): HP, attack and defence by monster family; they stand in front of the rule of K244 (3) and behind any measurement |
-| `decided-values.csv` | hand | monster values with a source other than a measurement (K268): the M1 fit of K267. A decided value stands in front of a measurement, the outdated rule and the filling rule |
+| `calibrated-values.csv`, `calibration/` | `tools/monster-calibration/calibrate.py` | the K400 calibration: every HP, attack, defence, attack delay, MP, experience and gold nobody measured, refitted from all measurements after each recording; they stand in front of the family estimates and the rule, behind any measurement or decision; `calibration/floors.csv` the floors of the heavy test, `calibration/last-run.md` the fit (docs/tools/monster-calibration.md) |
+| `decided-values.csv` | hand | monster values with a source other than a measurement (K268): the M1 fit of K267, the later measurements of K362, the Harpies' experience calculated from the recording of 2026-12-22 (K242 (5), content 0161). A decided value stands in front of a measurement, the outdated rule and the filling rule |
 | `decided-chances.csv` | hand | chances with a source other than a count of looted boxes: the Skill Book (K236, patch notes), the publisher's lists for the Snowman and Ayaz Ata (patch 17.0.0, forum), Aarvad Essence at 15 % everywhere (K243 (3)), and the quest item slots (`last-run.md` counts them) that keep the 50 % of K172 (`placeholder`) |
 | `measured-chances.csv`, `measured-values.csv` | generator | every measurement kept so far, the better one where two exist |
 | `drop-chances.csv` | generator | the chance each named slot has now; a slot without a row has 0. `ro-import copy-drops` starts new slots with it |
@@ -47,6 +48,7 @@ Tests (plain Python): `python -m unittest discover -s tools/capture-content`. In
 - **A decided value** (`decided-values.csv`, K268) wins over a measurement, over the outdated rule and over the rule of K244 (3). It needs a source and a status (`observed`, `verified` or `guessed`) and a monster we have a row of; its basis in the migration is `decided: <source>`. The measurement stays in `measured-values.csv`.
 - **Attack and defence nobody measured** follow the rule of K244 (3), `tools/capture-content/rules.py`: `confidence` `rule`, status `guessed`. A measurement replaces it.
 - **A family estimate** (K355, K357 (1); `family-estimates.csv`) stands in front of that rule, for HP (rule r2) too: `confidence` `family`, status `guessed`, its basis starting with `K355`, dated 2026-12-26. Run `python tools/monster-family/estimate.py` before this generator; a measurement, a decided value and a value with a source of its own win over an estimate (`docs/research/monster-stats/2026-12-26-family-estimates.md`).
+- **The calibration** (K400; `calibrated-values.csv`) stands in front of the family estimates and the rule: `confidence` `calibrated`, status `guessed`, its basis starting with `K400 fit to <day>`, dated with the newest measurement the fit used. `tools/monster-calibration/calibrate.py` writes the file, runs this generator's plan and writes the migration `9NNN_monster_calibration.sql` itself; run it after this generator. It also fits the drop chances of every unmeasured slot of the served lists (`build-2026-12-17/fitted-chances.csv`, merged into that folder's `drop-chances.csv`).
 - **A gold level limit** is written only when the measured range refutes ours; the general rule (none from 31 levels above) is in code.
 - **No private data:** the generator refuses a text with an address, a file name or a key.
 
@@ -54,7 +56,7 @@ Tests (plain Python): `python -m unittest discover -s tools/capture-content`. In
 
 The files above hold the slots of the older lists (build 2026-12-04). The lists of build 2026-12-17 (RATE_INFO_MONSTER,
 RATE_INFO_MONSTER_POOL of `data/builds/2026-12-17`) number some slots differently, so their measured chances have a
-folder and a migration of their own, written by `tools/drop-list-chances/generate.py`:
+folder and a migration of their own, written by `tools/drop-list-chances/generate.py` (its first migration is content 9004; a later run whose migration differs takes the next free number of the block, so an applied migration is never rewritten):
 
 ```
 bash C:/rizeonline/.superpowers/scripts/capture-lock.sh droprates python tools/drop-list-chances/export_boxes.py ^
@@ -69,6 +71,7 @@ python tools/drop-list-chances/generate.py --summary tools/drop-list-chances/out
 | `member-weights.csv` | per (group, item) of every group that fired: fires, finds, share, interval; written only for a group whose every member is measured |
 | `not-in-lists.csv` | items the boxes held that no entry of the monster gives: reported, never imported |
 | `drop-chances.csv` | the copy's chance file on the 2026-12-17 lists (same columns as the one above): its rows that still name the same slot, the hand-set rows on the slot their item or group moved to, and the measured rows. `ro-import copy-drops` must read it instead of the one above from the build switch on |
+| `fitted-chances.csv` | written by `tools/monster-calibration` (K400): the chances its fit gave the slots without a measured or sourced one, merged into `drop-chances.csv` as `guessed` rows whose basis starts with `K400 fit`; `generate.py` keeps such a row until a measurement or a decision names its slot |
 | `renamed-targets.csv` | hand-kept, with a source: entries whose item itself changed in the new list (the Snowman's slot 7: 800653000 became 800655000, K266 (3)) |
 | `last-run.md` | the readable report, with the moved chances and the entries that most need more recording |
 

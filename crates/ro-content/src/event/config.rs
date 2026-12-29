@@ -45,6 +45,10 @@ pub enum EventConfig {
     Bonus(BonusConfig),
     /// The most kills of a week.
     HuntingRace(HuntingRaceConfig),
+    /// A Collection Race Plus scenario.
+    CollectionRace(CollectionRaceConfig),
+    /// The Five Clan crystal.
+    FiveClan(FiveClanConfig),
 }
 
 /// The official rule for leaving a running event: whoever leaves it `leaves` times within
@@ -132,7 +136,7 @@ pub struct TeamWarConfig {
     pub leave_ban: Option<LeaveBan>,
 }
 
-/// `mount_race`.
+/// `mount_race` (Phase 7 Task 18, K390 (3)).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, default)]
 pub struct MountRaceConfig {
@@ -140,6 +144,39 @@ pub struct MountRaceConfig {
     pub completion_reward_count: Option<NonZeroU8>,
     /// `None` = leaving has no penalty.
     pub leave_ban: Option<LeaveBan>,
+    /// The box of the finish line (`MountRace_EndPoint` of `L_MountRace`); `None` = the race cannot be
+    /// judged and is not run. The race gives no mount: everybody rides its own (RE g1-mr).
+    pub finish: Option<RaceBox>,
+    /// The most riders of one race; `None` = the free-for-all setting (official guide F 16917: 20 per map).
+    pub maximum_players: Option<NonZeroU8>,
+    /// How long the riders wait at the gate before it opens, seconds; `None` = the event's preparation minutes
+    /// (official guide F 16917: 30 s).
+    pub gate_wait_s: Option<NonZeroU16>,
+    /// The check points (`GiftBox_C` of `L_MountRace`, RE c1cc5c485): where each stands and how near a rider comes
+    /// to take it. Empty until the level export carries them.
+    pub gift_boxes: Vec<GiftBox>,
+    /// What a check point gives, one of them at random: the race skills' use items (`GiveItems` of `GiftBox_C`).
+    pub gift_items: Vec<i32>,
+}
+
+/// A check point of the mount race: a sphere a rider takes its gift in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GiftBox {
+    /// Its middle, whole centimetres.
+    pub center_cm: [i32; 3],
+    /// The radius of its `Sphere`, centimetres.
+    pub radius_cm: NonZeroU16,
+}
+
+/// An upright box of a level, without rotation, whole centimetres.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RaceBox {
+    /// Its middle.
+    pub center_cm: [i32; 3],
+    /// From the middle to a side, each above 0.
+    pub half_extent_cm: [NonZeroU16; 3],
 }
 
 /// The level of the room characters in the rounds of one schedule.
@@ -170,6 +207,11 @@ pub struct DeathmatchConfig {
     /// Rounds with another level.
     #[serde(default)]
     pub schedule_levels: Vec<ScheduleLevel>,
+    /// The room is a Snowball War: the death match in snowball mode (PN 17.0.0), whose characters are the
+    /// snowball set of `deathmatch_character_data` (RE P9-129: `DMCharacterData` preset 3) and whose zone announces
+    /// the snow war mode (s2c 0x35 `is_snow_war_mode_active`).
+    #[serde(default)]
+    pub snow_war: bool,
     /// A player who leaves this often cannot come back into the room.
     #[serde(default)]
     pub expelled_after_leaves: Option<NonZeroU8>,
@@ -230,7 +272,7 @@ pub struct DungeonConfig {
 }
 
 /// `castle_war`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CastleWarConfig {
     /// The holder of the monument wins after this many minutes without a capture.
@@ -246,6 +288,10 @@ pub struct CastleWarConfig {
     /// The most gold the tax balance of the castle grows to; `None` = no limit.
     #[serde(default)]
     pub maximum_tax_balance: Option<NonZeroU64>,
+    /// The level of its zone it is fought on, in a room of its own (K399 (1): `L_CastleDefenceWar`, an event level of
+    /// zone 5000, whose default level is Narungard); `None` = the zone's default level.
+    #[serde(default)]
+    pub level_path: Option<String>,
 }
 
 /// `hunting_race`. The prizes are the placement rows of the event in `content.event_completion_reward`.
@@ -258,6 +304,96 @@ pub struct HuntingRaceConfig {
     pub levels_below: u8,
     /// The kills a player needs for a place.
     pub minimum_kills: NonZeroU32,
+}
+
+/// `collection_race`: the scenario the race runs (K391 (1), `content.collection_race_scenario`). Its rules, gates
+/// and rewards are the scenario's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CollectionRaceConfig {
+    /// `scenario_id`.
+    pub scenario_id: i32,
+}
+
+/// `five_clan`: the fight for the boss of Titan's Arena (official patch notes 10.0.0 item 32 and 10.0.4; K394 with the
+/// controller note of 2026-12-28; `docs/phase-9/world-events-plan.md`). The first clans of the ranking take a base and
+/// a crystal each; a destroyed crystal kills the players of its clan on the map; so many crystal losses put the clan
+/// out for so many hours, and so many deaths a character; below one share of the boss's health nobody enters any
+/// more, below a second one only the clan with the most players stays; the boss's death to that clan wins.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FiveClanConfig {
+    /// The first clans of the ranking that take part, one base each (official: 5).
+    pub maximum_clans: NonZeroU8,
+    /// Seats of one clan (`DungeonsInfoDT` of the arena: 5 clan players).
+    pub clan_seats: NonZeroU16,
+    /// The crystal losses that put a clan out (official: 3).
+    pub crystal_losses: NonZeroU8,
+    /// How long a clan or a character stays out, hours (official: 5).
+    pub out_hours: NonZeroU16,
+    /// The NPC of the crystals (4317: the `SpawnSSid` of the five `ATeam_Kristal_C` placed in `L_ClanBoss_5v5`).
+    pub crystal_npc_id: i32,
+    /// The deaths a character has before it is out (official: 5).
+    pub death_rights: NonZeroU8,
+    /// The boss of the arena (the level's one boss point: Balrog 21005).
+    pub boss_npc_id: i32,
+    /// Below this share of its health, percent, nobody enters any more (official: 50).
+    pub closed_below_percent: u8,
+    /// Below this share, percent, only the clan with the most players on the map stays (official: 20).
+    pub last_clan_below_percent: u8,
+    /// A player dead longer than this, seconds, is put out and may enter again (official: 2 minutes).
+    pub dead_out_seconds: NonZeroU16,
+    /// The bases in their order, base 1 first: each the placed `FiveClansTownArena_C` whose box is the base area
+    /// and the `PlayerTown_C` it belongs to (level export v11).
+    pub bases: Vec<FiveClanBase>,
+}
+
+/// One base of Titan's Arena (level export v11): the placed `FiveClansTownArena_C` (its `PlayerTown` property names
+/// the base) and its box, the `Volume` component at scale 1.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FiveClanBase {
+    /// The placed `FiveClansTownArena_C`, by its actor name.
+    pub arena: String,
+    /// The base's `PlayerTown_C`, by its actor name: its start point and the crystal that names it.
+    pub town: String,
+    /// The box's centre in the level, cm.
+    pub center_cm: [i32; 3],
+    /// The box's half extent along its own axes, cm.
+    pub half_extent_cm: [i32; 3],
+    /// The box's yaw, degrees.
+    pub yaw_deg: i32,
+}
+
+impl FiveClanConfig {
+    fn checked(self) -> Result<Self, EventProblem> {
+        percent("closed_below_percent", self.closed_below_percent)?;
+        percent("last_clan_below_percent", self.last_clan_below_percent)?;
+        let most = usize::from(self.maximum_clans.get());
+        if self.bases.len() > most {
+            return Err(EventProblem::Configuration(format!(
+                "bases: {} are more than maximum_clans {most}",
+                self.bases.len()
+            )));
+        }
+        if let Some(base) = self
+            .bases
+            .iter()
+            .find(|base| base.half_extent_cm.iter().any(|half| *half <= 0))
+        {
+            return Err(EventProblem::Configuration(format!(
+                "bases: the box of {} has no positive half extent",
+                base.arena
+            )));
+        }
+        if self.last_clan_below_percent > self.closed_below_percent {
+            return Err(EventProblem::Configuration(format!(
+                "last_clan_below_percent: {} is above closed_below_percent {}",
+                self.last_clan_below_percent, self.closed_below_percent
+            )));
+        }
+        Ok(self)
+    }
 }
 
 /// A module without settings: only `{}` is right.
@@ -314,6 +450,8 @@ impl EventConfig {
             EventModuleKind::Seasonal => Self::Seasonal(read(text)?),
             EventModuleKind::Bonus => Self::Bonus(BonusConfig::checked(read(text)?)?),
             EventModuleKind::HuntingRace => Self::HuntingRace(read(text)?),
+            EventModuleKind::CollectionRace => Self::CollectionRace(read(text)?),
+            EventModuleKind::FiveClan => Self::FiveClan(FiveClanConfig::checked(read(text)?)?),
         })
     }
 
@@ -331,7 +469,9 @@ impl EventConfig {
             | Self::CastleWar(_)
             | Self::Seasonal(_)
             | Self::Bonus(_)
-            | Self::HuntingRace(_) => None,
+            | Self::HuntingRace(_)
+            | Self::CollectionRace(_)
+            | Self::FiveClan(_) => None,
         }
     }
 
@@ -339,6 +479,7 @@ impl EventConfig {
     pub fn level_path(&self) -> Option<&str> {
         match self {
             Self::Deathmatch(c) => Some(&c.level_path),
+            Self::CastleWar(c) => c.level_path.as_deref(),
             _ => None,
         }
     }
@@ -353,6 +494,22 @@ impl EventConfig {
                 .collect(),
             _ => Vec::new(),
         }
+    }
+}
+
+impl DeathmatchConfig {
+    /// The level of the room characters of a round of `schedule` (`event_schedule.schedule_number`; `None` = a start
+    /// by an operator or a script): the level of its round in [`Self::schedule_levels`], else
+    /// [`Self::character_level`]. `None` = the players keep their own character.
+    pub fn character_level_of(&self, schedule: Option<i16>) -> Option<NonZeroU8> {
+        schedule
+            .and_then(|number| {
+                self.schedule_levels
+                    .iter()
+                    .find(|round| round.schedule_number == number)
+            })
+            .map(|round| round.character_level)
+            .or(self.character_level)
     }
 }
 

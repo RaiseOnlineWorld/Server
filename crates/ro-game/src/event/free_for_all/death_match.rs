@@ -9,6 +9,13 @@
 //! **Who is inside.** A player who left keeps its score for a return, but has no place while it is away.
 //! Whoever left `expelled_after_leaves` times does not come back (PN 10.0.3).
 //!
+//! **Another class after a death** (official, PN 10.0.0 (122): "The ability to play the same class continuously in the
+//! Deathmatch event has been removed. Now you will have to choose another class when you die."): a dead fighter's new
+//! character must be of another class than the one it died with. "Class" is read as the class family of the
+//! prepared character (Warrior, Rogue, Mage, Priest: the thousands of its job), not the single job: the client's window
+//! greys out the whole family after a death (RE, peer 1bdb3fa00). The choice before the fight and the first choice of
+//! a stay are free (`guessed`).
+//!
 //! **The same victim again and again** counts like any other (K252 (3)): no limit of the official server is known. A
 //! match in which a player has most of its kills from one victim is only written to the log, in one line
 //! ([`Match::suspicious_pairs`]), for the operator.
@@ -18,6 +25,7 @@ use std::collections::BTreeMap;
 use std::num::NonZeroU8;
 use std::time::{Duration, Instant};
 
+use ro_content::CharacterClass;
 use ro_content::event::config::EventConfig;
 use ro_content::event::definition::EventDefinition;
 use ro_util::CharacterId;
@@ -96,6 +104,9 @@ pub enum ChoiceRefusal {
     /// A living player in the fight keeps its character (guessed): a change would heal it.
     #[error("no change of character during the fight")]
     Fighting,
+    /// A dead fighter picks the class it died with (PN 10.0.0 (122)).
+    #[error("a dead fighter must choose another class")]
+    SameClass,
     /// The match is over.
     #[error("the match is over")]
     Over,
@@ -125,6 +136,8 @@ struct Fighter {
     is_inside: bool,
     /// It has chosen a character.
     has_character: bool,
+    /// The class of the character it plays in this stay.
+    class: Option<CharacterClass>,
 }
 
 /// One running match.
@@ -189,6 +202,7 @@ impl Match {
         fighter.is_inside = true;
         // A new stay begins as the player's own character and chooses again.
         fighter.has_character = false;
+        fighter.class = None;
         self.is_board_stale = true;
         Ok(())
     }
@@ -209,14 +223,15 @@ impl Match {
         self.is_board_stale = true;
     }
 
-    /// Whether the player may choose a character now: before the fight, as long as it has none, and while it
-    /// is dead.
+    /// Whether the player may choose a character of `class` now: before the fight, as long as it has none, and
+    /// while it is dead, then of another class than the one it died with.
     ///
     /// # Errors
     /// [`ChoiceRefusal`].
     pub fn may_choose(
         &self,
         character: CharacterId,
+        class: CharacterClass,
         is_dead: bool,
         now: Instant,
     ) -> Result<(), ChoiceRefusal> {
@@ -228,14 +243,18 @@ impl Match {
         match self.phase(now) {
             MatchPhase::Over => Err(ChoiceRefusal::Over),
             MatchPhase::Fight if fighter.has_character && !is_dead => Err(ChoiceRefusal::Fighting),
+            MatchPhase::Fight if fighter.has_character && fighter.class == Some(class) => {
+                Err(ChoiceRefusal::SameClass)
+            }
             MatchPhase::Fight | MatchPhase::Preparation => Ok(()),
         }
     }
 
-    /// The player plays a prepared character now.
-    pub fn chose(&mut self, character: CharacterId) {
+    /// The player plays a prepared character of `class` now.
+    pub fn chose(&mut self, character: CharacterId, class: CharacterClass) {
         if let Some(fighter) = self.fighters.get_mut(&character) {
             fighter.has_character = true;
+            fighter.class = Some(class);
         }
     }
 

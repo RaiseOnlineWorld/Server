@@ -12,9 +12,10 @@ status = "guessed"
 sub_id = 0x00
 direction = "s2c"
 name = "hp_set"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: HP_SET (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x145640110. Status: never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence: never captured (absent from the 15 sessions, docs/phase-3/observation-offline.md section 2, and from session A of 2026-12-12, the official session 173003: ro-pcap walk-tcp of its 6 zone streams: no s2c 0x07 and no s2c 0x15 other than sub 2, which it holds 1206 times); the official server sends the own HP and MP as s2c 0x08/0x00, 0x08/0x01 and s2c 0x15/0x02 scope 0, which Task 24 sends. Taken back by the task whose capture shows one. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
+source = "tcp-field-matrix.json: HP_SET (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x145640110. Status: never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence: never captured (absent from the 15 sessions, docs/phase-3/observation-offline.md section 2, and from session A of 2026-12-12, the official session 173003: ro-pcap walk-tcp of its 6 zone streams: no s2c 0x07 and no s2c 0x15 other than sub 2, which it holds 1206 times); the official server sends the own HP and MP as s2c 0x08/0x00, 0x08/0x01 and s2c 0x15/0x02 scope 0, which Task 24 sends. Taken back by the task whose capture shows one. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -39,9 +40,10 @@ note = "Evidence (captured values removed): MMOClient_Handle_0x07_HpMpSet @0x145
 sub_id = 0x01
 direction = "s2c"
 name = "mp_set"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: MP_SET (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x145640110. Status: never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence: never captured (absent from the 15 sessions, docs/phase-3/observation-offline.md section 2, and from session A of 2026-12-12, the official session 173003: ro-pcap walk-tcp of its 6 zone streams: no s2c 0x07 and no s2c 0x15 other than sub 2, which it holds 1206 times); the official server sends the own HP and MP as s2c 0x08/0x00, 0x08/0x01 and s2c 0x15/0x02 scope 0, which Task 24 sends. Taken back by the task whose capture shows one. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
+source = "tcp-field-matrix.json: MP_SET (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x145640110. Status: never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence: never captured (absent from the 15 sessions, docs/phase-3/observation-offline.md section 2, and from session A of 2026-12-12, the official session 173003: ro-pcap walk-tcp of its 6 zone streams: no s2c 0x07 and no s2c 0x15 other than sub 2, which it holds 1206 times); the official server sends the own HP and MP as s2c 0x08/0x00, 0x08/0x01 and s2c 0x15/0x02 scope 0, which Task 24 sends. Taken back by the task whose capture shows one. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -73,9 +75,10 @@ status = "verified"
 sub_id = 0x01
 direction = "s2c"
 name = "char_state_full_init"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: CHAR_STATE_FULL_INIT (data/tcp-field-layouts/op10-op19-stats-skills.json), handler 0x145647DF0. Status: never captured (D1); client disassembly at the handler address, 55/55 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Full character stat snapshot, positional: 34 u32 after the CHA base byte, each passed as a positional parameter to MMO_Native_Player vtable+0x1050 (0x1457B1E10) whose client branch stores it into the named member. Field set = sub 0x02 minus the per-target bonus bytes/AP/AC/item-gain bytes, plus XP/gold/BP/max-weight bonuses. Owning phase 8 (K121 U-1, Phase 3 Task 22, docs/phase-3/row-triage.md): moved pending evidence: the official session 2026-12-12 holds no s2c 0x13/0x01 (its six zone TCP streams carry 266 s2c 0x13/0x02 and no other 0x13 sub-opcode); every stat push of Phase 3 uses 0x13/0x02. Taken back by the task whose capture shows a 0x13/0x01. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
+source = "tcp-field-matrix.json: CHAR_STATE_FULL_INIT (data/tcp-field-layouts/op10-op19-stats-skills.json), handler 0x145647DF0. Status: never captured (D1); client disassembly at the handler address, 55/55 fields cite client code in their evidence; no layout rests on Node code alone. Description (captured values removed): Full character stat snapshot, positional: 34 u32 after the CHA base byte, each passed as a positional parameter to MMO_Native_Player vtable+0x1050 (0x1457B1E10) whose client branch stores it into the named member. Field set = sub 0x02 minus the per-target bonus bytes/AP/AC/item-gain bytes, plus XP/gold/BP/max-weight bonuses. Owning phase 8 (K121 U-1, Phase 3 Task 22, docs/phase-3/row-triage.md): moved pending evidence: the official session 2026-12-12 holds no s2c 0x13/0x01 (its six zone TCP streams carry 266 s2c 0x13/0x02 and no other 0x13 sub-opcode); every stat push of Phase 3 uses 0x13/0x02. Taken back by the task whose capture shows a 0x13/0x01. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -1208,9 +1211,10 @@ status = "verified"
 sub_id = 0x01
 direction = "s2c"
 name = "name_message_hp_1"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: NAME_MESSAGE (data/tcp-field-layouts/op10-op19-stats-skills.json), handler 0x14563BE00. Status: never captured (D1); layout read from handler 0x14563BE00: sub, scope u8, u32, u16-prefixed string (ANSI widening 0x141418080), then for sub 1/2 u8, u8, u64, u32 (written to MMO_Native_Player.hp +0x1054 when hp > 0) and for sub 3 u8, u64, u32 (written to MMO_Native_Player.mana +0x1060); the matrix had one layout with an FString. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence: never captured: no s2c 0x15/0x01 or 0x15/0x03 in the 15 sessions (docs/phase-3/blockers.md, R3-06 projectile leg) nor in session A of 2026-12-12 (ro-pcap walk-tcp of the official session 173003, 6 zone streams: no s2c 0x07 and no s2c 0x15 other than sub 2, which it holds 1206 times); the official server reports a unit's HP as s2c 0x15/0x02, which Task 24 sends. Taken back by the task whose capture shows one. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
+source = "tcp-field-matrix.json: NAME_MESSAGE (data/tcp-field-layouts/op10-op19-stats-skills.json), handler 0x14563BE00. Status: never captured (D1); layout read from handler 0x14563BE00: sub, scope u8, u32, u16-prefixed string (ANSI widening 0x141418080), then for sub 1/2 u8, u8, u64, u32 (written to MMO_Native_Player.hp +0x1054 when hp > 0) and for sub 3 u8, u64, u32 (written to MMO_Native_Player.mana +0x1060); the matrix had one layout with an FString. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence: never captured: no s2c 0x15/0x01 or 0x15/0x03 in the 15 sessions (docs/phase-3/blockers.md, R3-06 projectile leg) nor in session A of 2026-12-12 (ro-pcap walk-tcp of the official session 173003, 6 zone streams: no s2c 0x07 and no s2c 0x15 other than sub 2, which it holds 1206 times); the official server reports a unit's HP as s2c 0x15/0x02, which Task 24 sends. Taken back by the task whose capture shows one. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -1350,9 +1354,10 @@ value_source = "MMO_Native_Player.hp (+0x1054)"
 sub_id = 0x03
 direction = "s2c"
 name = "name_message_mp"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: NAME_MESSAGE (data/tcp-field-layouts/op10-op19-stats-skills.json), handler 0x14563BE00. Status: never captured (D1); layout read from handler 0x14563BE00: sub, scope u8, u32, u16-prefixed string (ANSI widening 0x141418080), then for sub 1/2 u8, u8, u64, u32 (written to MMO_Native_Player.hp +0x1054 when hp > 0) and for sub 3 u8, u64, u32 (written to MMO_Native_Player.mana +0x1060); the matrix had one layout with an FString. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence: never captured: no s2c 0x15/0x01 or 0x15/0x03 in the 15 sessions (docs/phase-3/blockers.md, R3-06 projectile leg) nor in session A of 2026-12-12 (ro-pcap walk-tcp of the official session 173003, 6 zone streams: no s2c 0x07 and no s2c 0x15 other than sub 2, which it holds 1206 times); the official server reports a unit's HP as s2c 0x15/0x02, which Task 24 sends. Taken back by the task whose capture shows one. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K398", reason = "K398 (1): never in the six official sessions of 2026-12-22 to 2026-12-26 nor in the 15 before, although its trigger happened there; a recording that shows it reopens the row (compare_catalog.py --reopen)" }
+source = "tcp-field-matrix.json: NAME_MESSAGE (data/tcp-field-layouts/op10-op19-stats-skills.json), handler 0x14563BE00. Status: never captured (D1); layout read from handler 0x14563BE00: sub, scope u8, u32, u16-prefixed string (ANSI widening 0x141418080), then for sub 1/2 u8, u8, u64, u32 (written to MMO_Native_Player.hp +0x1054 when hp > 0) and for sub 3 u8, u64, u32 (written to MMO_Native_Player.mana +0x1060); the matrix had one layout with an FString. Owning phase 8 (K121 U-1, Phase 3 Task 24, docs/phase-3/row-triage.md): moved pending evidence: never captured: no s2c 0x15/0x01 or 0x15/0x03 in the 15 sessions (docs/phase-3/blockers.md, R3-06 projectile leg) nor in session A of 2026-12-12 (ro-pcap walk-tcp of the official session 173003, 6 zone streams: no s2c 0x07 and no s2c 0x15 other than sub 2, which it holds 1206 times); the official server reports a unit's HP as s2c 0x15/0x02, which Task 24 sends. Taken back by the task whose capture shows one. Owning phase 8 (K398 (1): never_sent; sent back from phase 9 by the matrix audit M2, 2026-12-28). K398 (1) (2026-12-28): never sent."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]

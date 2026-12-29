@@ -3,6 +3,7 @@
 
 use super::*;
 use crate::config::PanelConfig;
+use crate::forwarded::{self, TrustedProxy};
 use crate::panel::editor::{self, EditorState};
 use crate::panel::{self, PanelState};
 
@@ -12,6 +13,7 @@ pub struct PanelListener {
     listener: TcpListener,
     tls: Option<Arc<ServerConfig>>,
     limits: LoginLimits,
+    trusted_proxy: Option<Arc<TrustedProxy>>,
 }
 
 impl PanelListener {
@@ -30,6 +32,7 @@ impl PanelListener {
             listener: bind(cfg.bind).await?,
             tls,
             limits: cfg.limits.clone(),
+            trusted_proxy: cfg.trusted_proxy.clone().map(Arc::new),
         })
     }
 
@@ -83,12 +86,23 @@ impl PanelListener {
         }
         // Pages are small, but some ask the database: the login API's share of requests for each address.
         let requests = RequestRate::new(&self.limits, Arc::clone(&clock));
+        let limited = pages.layer(axum::middleware::from_fn_with_state(
+            requests,
+            request_rate::limit,
+        ));
+        // Behind a trusted proxy the visitor's address replaces the proxy's before any limit reads it
+        // (P9-618): the outermost layer runs first. The connection places still count the connection's
+        // address (loopback, a proxy on this machine, is never limited by address).
+        let served = match self.trusted_proxy {
+            Some(proxy) => limited.layer(axum::middleware::from_fn_with_state(
+                proxy,
+                forwarded::client_address,
+            )),
+            None => limited,
+        };
         let app = App {
             clock,
-            served: pages.layer(axum::middleware::from_fn_with_state(
-                requests,
-                request_rate::limit,
-            )),
+            served,
             busy,
             shop: None,
         };

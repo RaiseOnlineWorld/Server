@@ -36,10 +36,12 @@ const LEVEL_ACTOR_MAPPINGS: [&str; 15] = [
     "map_fishing_area_spline_point",
 ];
 
-/// The rows of each mapping of [`LEVEL_ACTOR_MAPPINGS`] in the real v3 level file (130,057 in all; the
-/// 14i counts are the table documents' "Rows", the 14f counts those of group_14f).
+/// The rows of each mapping of [`LEVEL_ACTOR_MAPPINGS`] in the real level file of the served build
+/// [`BUILD`] (2026-12-23, P9-460; 176,105 in all). They are the counts group_14f and group_14i expect
+/// of the imported tables of that build; the 12-04 file gave 130,057 (188, 56, 140, 349, 588, 8, 3,387,
+/// 17,221, 98,101, 4,593, 8, 148, 2,361, 2,398, 511).
 const LEVEL_ACTOR_ROWS: [usize; 15] = [
-    188, 56, 140, 349, 588, 8, 3_387, 17_221, 98_101, 4_593, 8, 148, 2_361, 2_398, 511,
+    190, 57, 165, 354, 588, 8, 4_519, 22_775, 130_831, 5_935, 8, 197, 3_139, 6_744, 595,
 ];
 
 /// What one part read: its rows (also those before an error), its dropped list, or its error.
@@ -283,7 +285,7 @@ fn a_block_with_an_unknown_part_gets_its_own_error_in_a_shared_run() {
     reason = "the digests and times are the recorded comparison"
 )]
 #[test]
-#[ignore = "reads the 194 MB level file once per part and once shared: 16 passes, several minutes (category full)"]
+#[ignore = "reads the 359 MB level file once per part and once shared: 16 passes, several minutes (category full)"]
 fn every_level_actor_part_reads_the_same_in_a_shared_pass_on_the_real_level_file() {
     let snapshot =
         Snapshot::open(&repository().join("data/builds").join(BUILD), &build(BUILD)).unwrap();
@@ -321,5 +323,5 @@ fn every_level_actor_part_reads_the_same_in_a_shared_pass_on_the_real_level_file
         assert_eq!(alone.rows.len(), expected_rows, "{name}");
         compared += alone.rows.len();
     }
-    assert_eq!(compared, 130_057);
+    assert_eq!(compared, 176_105);
 }

@@ -774,9 +774,9 @@ value_source = "server skill id"
 sub_id = 0x03
 direction = "s2c"
 name = "magic_type3_stun_time_damage_actor"
-phase = 8
-impl = "none"
-source = "tcp-field-matrix.json: MAGIC_TYPE3_STUN_TIME_DAMAGE_ACTOR (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145640B70. Status: never captured (D1); client disassembly at the handler address, 4/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured; the stun is a buff entry (`BuffType` 47, Task 28) that fills the freeze slot, and the record's receivers and timing are open (G-P3-87). Take-back: a capture of a stun on a player or a monster that holds this sub-opcode moves it to the phase then in progress."
+phase = 9
+impl = "implemented"
+source = "tcp-field-matrix.json: MAGIC_TYPE3_STUN_TIME_DAMAGE_ACTOR (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145640B70. Status: never captured (D1); client disassembly at the handler address, 4/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured; the stun is a buff entry (`BuffType` 47, Task 28) that fills the freeze slot, and the record's receivers and timing are open (G-P3-87). Take-back: a capture of a stun on a player or a monster that holds this sub-opcode moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Built in phase 9 (K383, G7): when one landing gives a player a damage over time and a stun of the same skill, the player gets this record in place of 0x25/0x01 and 0x25/0x02, its observers the 0x02 (instance::buffs stun_landed; guessed, never captured)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -815,9 +815,9 @@ status = "guessed"
 sub_id = 0x01
 direction = "s2c"
 name = "magic_trigger_update_base"
-phase = 8
-impl = "none"
-source = "tcp-field-matrix.json: MAGIC_TRIGGER_UPDATE_BASE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress."
+phase = 9
+impl = "implemented"
+source = "tcp-field-matrix.json: MAGIC_TRIGGER_UPDATE_BASE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Built in phase 9 (K383, G7): a trigger whose charges go back to none (it fired, a clearing trigger took them, its owner died) is told with this record, the client's OnUpdateMagicTrigger(base, 0) (instance::triggers; guessed: that the official server uses it and not update_charge with 0, never captured)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -833,9 +833,9 @@ note = "Evidence (captured values removed): Lambda 0x14562F920: edx=[cap+8], r8d
 sub_id = 0x02
 direction = "s2c"
 name = "magic_trigger_clear"
-phase = 8
+phase = 11
 impl = "none"
-source = "tcp-field-matrix.json: MAGIC_TRIGGER_CLEAR (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress."
+source = "tcp-field-matrix.json: MAGIC_TRIGGER_CLEAR (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -896,9 +896,9 @@ note = "Evidence (captured values removed): Lambda: r8d=[cap+0xC]."
 sub_id = 0x04
 direction = "s2c"
 name = "magic_trigger_execute"
-phase = 8
+phase = 11
 impl = "none"
-source = "tcp-field-matrix.json: MAGIC_TRIGGER_EXECUTE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress."
+source = "tcp-field-matrix.json: MAGIC_TRIGGER_EXECUTE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]

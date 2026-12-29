@@ -20,7 +20,7 @@ use ro_protocol::enums::EZoneRankWindowType;
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::structs::UserRanking;
-use ro_util::{CharacterId, ZoneId};
+use ro_util::{CharacterId, ClanId, ZoneId};
 
 use crate::game_day::{DAILY_RESET_MINUTE_UTC, GameDay, game_day};
 use crate::player::Player;
@@ -44,27 +44,40 @@ pub enum RankingRpc {
     Reset,
 }
 
+/// What `m_bEventRoom` says outside an event room (RE 3daca1a05; `guessed`: the 0x31 block says none with -1).
+pub const NO_EVENT_ROOM: i32 = 0;
+
 /// Who a line is about, as it was at its last kill or death.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RankedPlayer {
     /// The character.
     pub character: CharacterId,
+    /// Its connection id, the session slot (`session_idx`) it holds in the instance: the row's `m_socketID`
+    /// (RE 3daca1a05, P9-497), which is not the character id.
+    pub connection: u32,
+    /// The number of the event room it is in; [`NO_EVENT_ROOM`] outside one (`m_bEventRoom`).
+    pub event_room: i32,
     /// Its name.
     pub name: String,
     /// Its nation.
     pub nation: Nation,
     /// `EPlayerClass`.
     pub class: u8,
+    /// Its clan, number and name; `None` = it is in none (P9-498).
+    pub clan: Option<(ClanId, String)>,
 }
 
 impl RankedPlayer {
-    /// The line's view of `player`.
+    /// The line's view of `player`: the clan is the one its instance was last told of.
     pub fn of(player: &Player) -> Self {
         Self {
             character: player.character,
+            connection: player.session.session_idx,
+            event_room: player.room.map_or(NO_EVENT_ROOM, |seat| seat.key.room),
             name: player.name.clone(),
             nation: player.nation,
             class: u8::from(player.class),
+            clan: player.clan.as_ref().map(|tag| (tag.id, tag.name.clone())),
         }
     }
 }
@@ -174,17 +187,18 @@ impl Line {
     fn row(&self, zone: ZoneId) -> UserRanking {
         let wire = |number: u32| i32::try_from(number).unwrap_or(i32::MAX);
         UserRanking {
-            // A character id beyond the wire's range names nobody.
-            m_socket_id: i32::try_from(self.who.character.0).unwrap_or(0),
+            // A slot beyond the wire's range names no connection; the window does not read it.
+            m_socket_id: i32::try_from(self.who.connection).unwrap_or(0),
             player_name: FString::new(&self.who.name),
-            m_b_event_room: 0,
+            m_b_event_room: self.who.event_room,
             m_b_zone: zone.0,
             m_b_nation: u8::from(self.who.nation),
             m_class: self.who.class,
-            // The clans are Phase 6; an empty name shows none.
-            m_clan_id: 0,
-            m_clan_name: FString::new(""),
+            // Without a clan: 0 and an empty name, which the window shows as none (catalog `USER_RANKING`).
+            m_clan_id: self.who.clan.as_ref().map_or(0, |(id, _)| id.0),
+            m_clan_name: FString::new(self.who.clan.as_ref().map_or("", |(_, name)| name.as_str())),
             m_i_loyalty_daily: i32::try_from(self.points).unwrap_or(i32::MAX),
+            // The premium's part is in `m_iLoyaltyDaily` already (`guessed`, catalog `USER_RANKING`).
             m_i_loyalty_premium_bonus: 0,
             m_kill_count: wire(self.kills),
             m_death_count: wire(self.deaths),
@@ -266,9 +280,13 @@ mod tests {
     fn player(character: i64, nation: Nation) -> RankedPlayer {
         RankedPlayer {
             character: CharacterId(character),
+            // The tests below name a line by its connection; here it is the character's number.
+            connection: u32::try_from(character).unwrap(),
+            event_room: NO_EVENT_ROOM,
             name: format!("Player{character}"),
             nation,
             class: 101,
+            clan: None,
         }
     }
 
@@ -366,6 +384,61 @@ mod tests {
         assert_eq!(
             RankingView::empty().rank().next_rank_refresh_time,
             Some(0.0)
+        );
+    }
+
+    // Row P9-497: `m_socketID` is the connection id (the session slot), not the character id, and
+    // `m_bEventRoom` the room number (RE 3daca1a05).
+    #[test]
+    fn a_line_names_the_connection_and_the_event_room_of_its_player() {
+        let mut ranking = ZoneRanking::default();
+        let mut roomed = player(1_000_001, Nation::Karus);
+        roomed.connection = 7;
+        roomed.event_room = 3;
+        ranking.killed(roomed, player(2, Nation::Elmorad), 50, noon());
+        ranking.killed(
+            player(4, Nation::Karus),
+            player(2, Nation::Elmorad),
+            40,
+            noon(),
+        );
+        let view = ranking.view(CharacterId(1_000_001), Nation::Karus, ZONE, noon());
+        let lines: Vec<(i32, i32, i32)> = view
+            .lunaskar
+            .iter()
+            .map(|row| (row.m_socket_id, row.m_b_event_room, row.m_b_zone))
+            .collect();
+        assert_eq!(
+            lines,
+            [(7, 3, ZONE.0), (4, NO_EVENT_ROOM, ZONE.0)],
+            "the slot and room of the first line, the slot and no room of the second"
+        );
+        assert_eq!(view.own_place, 1, "the ranking still keys by the character");
+    }
+
+    // Row P9-498.
+    #[test]
+    fn a_line_carries_the_clan_of_its_player() {
+        let mut ranking = ZoneRanking::default();
+        let mut clanned = player(1, Nation::Karus);
+        clanned.clan = Some((ClanId(77), "Guards".to_owned()));
+        ranking.killed(clanned, player(2, Nation::Elmorad), 50, noon());
+        ranking.killed(
+            player(3, Nation::Karus),
+            player(2, Nation::Elmorad),
+            40,
+            noon(),
+        );
+        let view = ranking.view(CharacterId(1), Nation::Karus, ZONE, noon());
+        let clans: Vec<(i32, FString)> = view
+            .lunaskar
+            .iter()
+            .map(|row| (row.m_clan_id, row.m_clan_name.clone()))
+            .collect();
+        assert_eq!(
+            clans,
+            [(77, FString::new("Guards")), (0, FString::new(""))],
+            "the clan of the first line, none for the second"
         );
     }
 }

@@ -109,11 +109,16 @@ async fn a_cape_is_paid_once() {
     ] {
         assert_eq!(f.refused(by, ClanCommand::BuyCape(cape)).await, reason);
     }
+    let _ = f.events();
     let first = f.ask(f.leader, ClanCommand::BuyCape(CAPE));
     let second = f.ask(f.leader, ClanCommand::BuyCape(CAPE));
     let answers = [first.await.unwrap(), second.await.unwrap()];
     let bought = answers.iter().filter(|a| a.is_ok()).count();
     assert_eq!(bought, 1, "{answers:?}");
+    // P9-425: every member hears it once (text ours, `guessed`).
+    let cape = ClanEvent::Word("Your clan has a new cape.");
+    let heard = f.events().into_iter().filter(|(_, event)| *event == cape);
+    assert_eq!(heard.count(), 3);
     let clan = f.clans.read(f.clan).await.unwrap().unwrap();
     assert_eq!(
         (clan.clan.cape_id, clan.clan.balances.gold),
@@ -335,6 +340,14 @@ async fn the_windows_list_clans_and_applications() {
     assert_eq!(f.found(f.stranger, named("WOL")).await, [f.clan]);
     assert_eq!(f.found(f.stranger, named("")).await, [f.clan, bears]);
     assert!(f.found(f.stranger, named("fox")).await.is_empty());
+    // P9-422: a search text longer than the longest name (21 letters, C2) is not folded against every
+    // clan; it finds nothing.
+    assert_eq!(f.found(f.stranger, named(&"w".repeat(21))).await, []);
+    assert!(
+        f.found(f.stranger, named(&"wolves".repeat(4)))
+            .await
+            .is_empty()
+    );
     let open = |level| ClanQuery::Open {
         grade: 0,
         level,

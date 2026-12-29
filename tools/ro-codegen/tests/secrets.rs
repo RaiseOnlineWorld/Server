@@ -255,7 +255,7 @@ fn raw_socketio_objects_print_their_keys_only() {
     use ro_protocol::socketio::{LuckyDrawOpen, LuckyDrawOpenReply};
     let request: LuckyDrawOpen =
         serde_json::from_str(r#"{"slot":"raw-sentinel","count":"raw-sentinel"}"#).unwrap();
-    let reply = LuckyDrawOpenReply::new(true, "session-visible".into(), request.0.clone());
+    let reply = LuckyDrawOpenReply::new(true, "session-visible".into());
     let printed = format!(
         "{request:?}
 {reply:?}"
@@ -420,7 +420,7 @@ const CREDENTIAL_MARKS: [&str; 13] = [
 
 /// Fields whose name matches a credential mark but whose value is no secret, reviewed one by one:
 /// (record kind, record key, field path, why it is no secret).
-const NOT_SECRET: [(&str, &str, &str, &str); 20] = [
+const NOT_SECRET: [(&str, &str, &str, &str); 21] = [
     (
         "tcp",
         "actor_transform/gate_teleport_request",
@@ -522,6 +522,12 @@ const NOT_SECRET: [(&str, &str, &str, &str); 20] = [
         "LuckyDrawParticipantInfo",
         "TicketCount",
         "number of lucky draw tickets",
+    ),
+    (
+        "socketio_event",
+        "lucky_detail",
+        "total_ticket",
+        "number of lucky draw tickets the draw has sold",
     ),
     (
         "struct",

@@ -233,6 +233,7 @@ internal sealed class Runner
                 throw new ExportException($"{exporter.ActorsWithoutRoot.Count} placed actors lost their root component: the usmap does not fit their native class (docs/tools/ro-uexport.md section 5a): {string.Join(", ", exporter.ActorsWithoutRoot.Take(5))}");
             }
 
+            exporter.AddRuntimeClassDefaults(LevelClasses.RuntimeClassAssets);
             foreach (var line in exporter.ClassDefaultLines())
             {
                 w.WriteLine(Json.Compact(line));
@@ -259,6 +260,13 @@ internal sealed class Runner
         }
 
         _counts["levelActorsPerLevel"] = perLevel;
+        var placedPerLevel = new JObject();
+        foreach (var (level, counts) in exporter.PlacedClassCountsPerLevel)
+        {
+            placedPerLevel[level] = ToJson(counts);
+        }
+
+        _counts["placedClassesPerLevel"] = placedPerLevel;
         _counts["resolvedPropertiesPerStep"] = ToJson(exporter.StepCounts);
         _counts["missingNativeDefaults"] = ToJson(exporter.MissingNativeDefaults);
         _counts["suspiciousDecodes"] = new JArray(exporter.SuspiciousExports);

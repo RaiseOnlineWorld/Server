@@ -29,6 +29,16 @@ pub struct AccountRow {
     /// The account's subject, a random UUID drawn at creation (the `sub` claim, K123), in the
     /// hyphenated lower-case text form. Personal data: never logged.
     pub sub: String,
+    /// No login before this time: the pause of a clan nation change (K391 (2), K392); `None` or a past time:
+    /// none.
+    pub login_paused_until: Option<Timestamp>,
+}
+
+impl AccountRow {
+    /// Whether a login of the account waits at `now`.
+    pub fn is_login_paused(&self, now: Timestamp) -> bool {
+        self.login_paused_until.is_some_and(|until| until > now)
+    }
 }
 
 impl std::fmt::Debug for AccountRow {
@@ -45,6 +55,7 @@ impl std::fmt::Debug for AccountRow {
             .field("bank_money", &self.bank_money)
             .field("email", &self.email.as_ref().map(|_| "<redacted>"))
             .field("sub", &"<redacted>")
+            .field("login_paused_until", &self.login_paused_until)
             .finish()
     }
 }
@@ -137,6 +148,7 @@ struct RawAccount {
     bank_money: i64,
     email: Option<String>,
     sub: String,
+    paused_micros: Option<i64>,
 }
 
 impl TryFrom<RawAccount> for AccountRow {
@@ -159,6 +171,10 @@ impl TryFrom<RawAccount> for AccountRow {
             bank_money: raw.bank_money,
             email: raw.email,
             sub: raw.sub,
+            login_paused_until: raw
+                .paused_micros
+                .map(|m| timestamp("login_paused_until", m))
+                .transpose()?,
         })
     }
 }
@@ -177,6 +193,30 @@ impl PgAccountRepo {
     pub(super) fn pool(&self) -> &PgPool {
         &self.pool
     }
+
+    /// The stored authority of each of `accounts` whose account is active, in one query (P9-620): the
+    /// server compares it with the authority the GMs' sessions began with. A closed or unknown account
+    /// is not named.
+    ///
+    /// # Errors
+    /// [`DbError`].
+    pub async fn authorities(
+        &self,
+        accounts: &[AccountId],
+    ) -> Result<Vec<(AccountId, i32)>, DbError> {
+        let ids: Vec<i64> = accounts.iter().map(|account| account.0).collect();
+        let rows = sqlx::query!(
+            "SELECT account_id, authority FROM game.account
+             WHERE account_id = ANY($1::int8[]) AND status = 'active'",
+            &ids[..],
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| (AccountId(row.account_id), row.authority))
+            .collect())
+    }
 }
 
 impl AccountRepo for PgAccountRepo {
@@ -192,7 +232,8 @@ impl AccountRepo for PgAccountRepo {
                 r#"SELECT account_id, login_name, password_hash, authority, nation, status,
                        (extract(epoch FROM created_at) * 1000000)::bigint AS "created_micros!",
                        (extract(epoch FROM last_login_at) * 1000000)::bigint AS last_login_micros,
-                       bank_money, email, sub::text AS "sub!"
+                       bank_money, email, sub::text AS "sub!",
+                       (extract(epoch FROM login_paused_until) * 1000000)::bigint AS paused_micros
                    FROM game.account
                    WHERE lower(login_name COLLATE "C") = lower($1::text COLLATE "C")"#,
                 login
@@ -219,7 +260,8 @@ impl AccountRepo for PgAccountRepo {
                    RETURNING account_id, login_name, password_hash, authority, nation, status,
                        (extract(epoch FROM created_at) * 1000000)::bigint AS "created_micros!",
                        (extract(epoch FROM last_login_at) * 1000000)::bigint AS last_login_micros,
-                       bank_money, email, sub::text AS "sub!""#,
+                       bank_money, email, sub::text AS "sub!",
+                       (extract(epoch FROM login_paused_until) * 1000000)::bigint AS paused_micros"#,
                 login,
                 hash
             )

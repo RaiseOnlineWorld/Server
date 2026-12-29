@@ -27,7 +27,7 @@ const REPORTER: CharacterId = CharacterId(1);
 const OTHER: CharacterId = CharacterId(2);
 const GONE: CharacterId = CharacterId(3);
 
-const EVERY_GATE: [Forbidden; 13] = [
+const EVERY_GATE: [Forbidden; 14] = [
     Forbidden::Login,
     Forbidden::Whisper,
     Forbidden::Speech,
@@ -39,6 +39,7 @@ const EVERY_GATE: [Forbidden; 13] = [
     Forbidden::SoloDungeon,
     Forbidden::GroupDungeon,
     Forbidden::CastleWar,
+    Forbidden::TitanWar,
     Forbidden::Sevenfold,
     Forbidden::Warehouse,
 ];
@@ -49,12 +50,49 @@ fn at(second: i64) -> Timestamp {
 
 fn row(owner: PunishmentOwner, kind: Kind, from: i64, until: Option<i64>) -> PunishmentRow {
     PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner,
         kind: i16::from(u8::from(kind)),
         starts_at: at(from),
         ends_at: until.map(at),
     }
+}
+
+/// P9-140 (RE `re-p9-140-punishment-model.md`): `Client_UpdatePunishment` carries the stored row's details: the
+/// group, the kind, the times and its `AffectIP` and `AffectHardware`; the parameters, which the client never reads,
+/// go empty.
+#[test]
+fn the_punishment_notice_carries_the_stored_details() {
+    use ro_protocol::enums::EPunishmentGroups;
+    let zone = ro_game::server_zone::ServerZone::default();
+    let plain = Punishments::from_rows(&[row(ACCOUNT, Kind::TradePunishment, 0, Some(600))]);
+    let shown = plain.notice(Kind::TradePunishment, at(1), zone).unwrap();
+    let details = shown.punishment_details.unwrap();
+    assert_eq!(
+        (details.affect_ip, details.affect_hardware),
+        (false, false),
+        "vacuum guard: a plain row"
+    );
+    let flagged = PunishmentRow {
+        affect_ip: true,
+        affect_hardware: true,
+        ..row(ACCOUNT, Kind::TradePunishment, 0, Some(600))
+    };
+    let shown = Punishments::from_rows(&[flagged])
+        .notice(Kind::TradePunishment, at(1), zone)
+        .unwrap();
+    assert_eq!(shown.punishment_type, Some(Kind::TradePunishment));
+    let details = shown.punishment_details.unwrap();
+    assert_eq!(details.punishment_group, EPunishmentGroups::Account);
+    assert_eq!(details.punishment_type, Kind::TradePunishment);
+    assert_eq!((details.affect_ip, details.affect_hardware), (true, true));
+    assert_eq!(
+        details.punishment_end_at,
+        zone.wire_end(at(600).as_second())
+    );
+    assert_eq!(details.punishment_parameters, FString::default());
 }
 
 /// What a single punishment of `kind` forbids while it holds.
@@ -133,6 +171,7 @@ fn each_punishment_of_an_event_or_a_dungeon_covers_itself_alone() {
         (Kind::PunishmentSoloDungeon, Forbidden::SoloDungeon),
         (Kind::PunishmentGroupDungeon, Forbidden::GroupDungeon),
         (Kind::PunishmentCastleDefenseWar, Forbidden::CastleWar),
+        (Kind::PunishmentTitanWar, Forbidden::TitanWar),
         (Kind::PunishmentSevenFold, Forbidden::Sevenfold),
     ] {
         assert_eq!(forbidden(kind), [gate]);

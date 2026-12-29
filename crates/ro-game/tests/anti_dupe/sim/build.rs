@@ -100,6 +100,8 @@ impl AntiDupeSim {
             memory_uses: BTreeMap::new(),
             orders: Vec::new(),
             market: None,
+            clan: None,
+            reward_desk_open: true,
         };
         let hash = PasswordHash::new(
             "$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$Zml4dHVyZWZpeHR1cmU",

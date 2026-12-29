@@ -303,17 +303,6 @@ pub struct ItemTxnRecord {
 /// [`super::pending_reward`]). The items and the gold it gives are the transaction's own.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RewardWrite {
-    /// The character takes the reward of an event: the claim that the server's own write uses too, so one of
-    /// the two pays. Refused as a conflict when it exists ([`REWARD_TAKEN`]).
-    Claim {
-        /// The event.
-        key: super::event_reward::EventKey,
-        /// Why these lines.
-        basis: super::event_reward::RewardBasis,
-        /// The lines the transaction does not give itself: no room in the bag, or experience and points,
-        /// which a save delivers.
-        waiting: Vec<super::pending_reward::RewardLineRow>,
-    },
     /// Waiting lines are delivered: each row once, or the whole transaction is refused ([`REWARD_TAKEN`]).
     Deliver {
         /// `pending_reward_id` of each line, no number twice.
@@ -337,6 +326,45 @@ pub enum RewardWrite {
     /// The transaction pays for a spin and gives its prize (Phase 7 Task 28). Refused as a conflict when the limit of
     /// the day is reached ([`SPIN_REFUSED`]).
     Spin(super::spin::SpinCount),
+    /// The transaction takes battle points and experience as its price (P9-481; plan Phase 7 Task 7 and its rule
+    /// 4), and pays for spins of a wheel when `spin` says so (refused like [`Self::Spin`]). Refused as a conflict
+    /// when the stored values do not cover the price ([`PRICE_REFUSED`]).
+    Points {
+        /// The price.
+        price: PricePoints,
+        /// The spins it pays for, if it is a spin.
+        spin: Option<super::spin::SpinCount>,
+    },
+}
+
+impl RewardWrite {
+    /// The spins the transaction pays for, with whatever price.
+    pub fn spin(&self) -> Option<&super::spin::SpinCount> {
+        match self {
+            Self::Spin(spin) => Some(spin),
+            Self::Points { spin, .. } => spin.as_ref(),
+            _ => None,
+        }
+    }
+}
+
+/// Battle points and experience an item transaction takes as a price (P9-481). Both are taken relative to
+/// the stored values and only when these cover them, so two writers never overwrite each other.
+///
+/// - **Battle points** are a difference everywhere ([`super::points`]): `carried`, what the character earned
+///   since its last write, is written before the price, and memory leaves it out of every later save.
+/// - **Experience** is stored as a number by every save: the character's saves leave level and experience
+///   out while the price waits and after an unknown outcome ([`super::character::CharacterSnapshot::writes_level_and_experience`]),
+///   and a save that writes them goes before the price, so the stored experience is the one memory checked.
+///   It is the experience within the level, so a price never lowers the level.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PricePoints {
+    /// The unsaved difference of the character's points, written first; `None` = nothing to carry.
+    pub carried: Option<super::points::PointDelta>,
+    /// Battle points (`loyalty`) taken, 0 or above.
+    pub battle_points: i64,
+    /// Experience taken, 0 or above.
+    pub experience: i64,
 }
 
 impl ItemTxnRecord {
@@ -450,6 +478,9 @@ pub const ORDER_NOT_WAITING: &str = "the order is not a waiting order of the acc
 pub const ACTION_POINTS_REFUSED: &str = "the character's Action Points would fall below 0";
 /// The conflict of a reward that was paid or delivered before.
 pub const REWARD_TAKEN: &str = "the reward was paid or delivered before";
+/// The conflict of a price in battle points or experience the stored values do not cover (P9-481).
+pub const PRICE_REFUSED: &str =
+    "the character's battle points or experience do not cover the price";
 /// The conflict of a key for a room that cannot be entered (any more).
 pub const ENTRY_REFUSED: &str = "the room is not open or the character is in a room";
 /// The conflict of a ticket for a lucky draw that is over, or of one too many.

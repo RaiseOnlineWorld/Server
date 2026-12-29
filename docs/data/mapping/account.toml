@@ -91,3 +91,9 @@ note = "argon2id PHC string of the password that locks and unlocks the account's
 target = "cash"
 ty = "bigint"
 note = "the account's Rise Cash, spent in the web shop; never negative, default 0 (K203 (1), K204 (1); game 0051)"
+
+[[column]]
+target = "login_paused_until"
+ty = "timestamptz"
+nullable = true
+note = "no login of the account before this time: the 10-minute pause of a whole-clan nation change (K391 (2), K392; game 0920); NULL or a past time = no pause"

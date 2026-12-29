@@ -12,8 +12,8 @@
 #
 # Task 27 notes: `session_key` params are `secret` (their generated Debug is redacted; never log them).
 # `pazar_items.binds_session` is our choice: Node binds the auction socket by character_id, the session key
-# is only declared as the binding key here. In the lucky draw replies the echoed request keys are applied
-# last and can therefore override `success` and `sessionId` (as Node's `...data` does).
+# is only declared as the binding key here. The lucky draw replies echo nothing of the request (P9-499: Node's
+# `...data` let a client set `success` and `sessionId` and reflected any JSON back to it).
 #
 # Conventions: `name` is the payload type (snake_case), `event` the Socket.IO event name on the wire,
 # `json_name` the key in the JSON object. The vocabulary of a service lists the event names that the record of
@@ -294,22 +294,22 @@ meaning = "The clan of the character; null when the character has none. Recorded
 service = "clan"
 direction = "c2s"
 name = "get_server"
-phase = 6
-impl = "stub"
+phase = 9
+impl = "implemented"
 event = "get-server"
 meaning = "The client asks for the name of the shard; the payload is an empty object."
-source = "docs/phase-0/socketio-spike.md (payload {} seen once from a real client); prototype docs/auxiliary-sockets.md 6.2"
+source = "docs/phase-0/socketio-spike.md (payload {} seen once from a real client); prototype docs/auxiliary-sockets.md 6.2 Owning phase 9 (K383: moved from phase 6, open at its close; P9-533)."
 status = "observed"
 
 [[socketio_event]]
 service = "clan"
 direction = "s2c"
 name = "server_info"
-phase = 6
-impl = "stub"
+phase = 9
+impl = "implemented"
 event = "message"
 meaning = "Reply to get-server: the name of the shard."
-source = "prototype docs/auxiliary-sockets.md 6.2 (captured); Node social-model.js:281-283; the spike answered it and the client accepted it"
+source = "prototype docs/auxiliary-sockets.md 6.2 (captured); Node social-model.js:281-283; the spike answered it and the client accepted it Owning phase 9 (K383: moved from phase 6, open at its close; P9-533)."
 status = "observed"
 
 [[socketio_event.params]]
@@ -323,7 +323,7 @@ meaning = "Which part of the clan state the message is about."
 name = "server"
 json_name = "server"
 type = "string"
-meaning = "Name of the shard. The value is ours (K22), see docs/phase-1/guessed-values.md."
+meaning = "Name of the shard: the `shard_name` of the server's own row of game.game_server (K116), which the operator sets. The development seed's name is ours (K22, K91 (8)), see docs/phase-1/guessed-values.md."
 status = "guessed"
 
 [[socketio_event]]
@@ -543,15 +543,23 @@ name = "get_clan"
 phase = 6
 impl = "implemented"
 event = "get-clan"
-meaning = "The client asks for one clan with its members."
-source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+meaning = "The client asks for one clan with its members (ClanOverview_C, `id` and `hash`), or the dungeon window asks for the clan boss of the own clan (Dungeon_C, `self` `dungeon` without `id`, answered with clan_dungeon_reply)."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads; the dungeon window's form: Dungeon_C.FuncDungeonEmit (docs/phase-7/re-dungeons.md, The clan boss; docs/phase-9/re-p9-342-clan-party-socket-requests.md, P9-342, K383)"
 status = "verified"
 
 [[socketio_event.params]]
 name = "clan_id"
 json_name = "id"
 type = "string_or_number"
-meaning = "Number of the clan."
+optional = true
+meaning = "Number of the clan. Absent in the dungeon window's form."
+
+[[socketio_event.params]]
+name = "window"
+json_name = "self"
+type = "string"
+optional = true
+meaning = "Which window asks: `dungeon` (the literal of the client's emit) for the clan boss of the own clan; absent when a clan is named."
 
 [[socketio_event.params]]
 name = "hash"
@@ -1035,19 +1043,50 @@ meaning = "`new`: members of the own party as n/8; the server knows it itself."
 service = "clan"
 direction = "c2s"
 name = "nation_change"
-phase = 6
+phase = 9
 impl = "implemented"
-refusal = { level = "low", answer = "none", decision = "K376", reason = "the keys of the official answer (the price of the change) are not known: no recording and no RE read gives them, so the request is refused for now; research row P9-470" }
 event = "nation-change"
-meaning = "The client asks for the price of a change of the faction."
-source = "client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes"
-status = "verified"
+meaning = "The Clan Faction Change window (ClanNation / Nation_ChangingWD): the whole clan moves to the other nation, paid with the clan's donated Rise Cash. `{action: \"price\"}` is answered with the cost and the clan's Rise Cash (nation_change_price). Any other action (`confirm` by the research's guess) asks the leader's change (K391 (2)): every member account with all of its characters goes through the character nation change, offline members included, without the scroll, all or nothing in one transaction. It is refused with a named reason when a character of a member account wears anything (cosmetics and gathering tools included), is in another clan, or has an accepted quest (the last guessed), and while the clan has an ally or a castle war runs (guessed). The member accounts cannot log in for 10 minutes (official) and the online members are disconnected. While the clan's Clan Premium runs, one change is free (PN 17.0.0, observed); later ones are paid. The skills unlocked in the old race have to be unlocked again; those of the other race unlocked earlier stay (official forum guide)."
+source = "client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; the flow and its requirements: the official forum, read in docs/phase-9/re-k384-2-clan-nation-name-change.md (K384.2, on phase-4-item). Built by guess, K384 (5)."
+status = "guessed"
 
 [[socketio_event.params]]
 name = "action"
 json_name = "action"
 type = "string"
-meaning = "`price`."
+meaning = "`price`: the window asks what the change costs (the client's literal). Any other value asks for the change (the research guesses `confirm`)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "nation_change_price"
+phase = 9
+impl = "implemented"
+event = "message"
+meaning = "Reply to nation-change with `action` `price`: what the change costs in the clan's donated Rise Cash and how much the clan holds. The shape is a guess (K384 (5), K384.2: \"the current Rise Cash cost + the clan's current donation balance\")."
+source = "no recording and no RE read of the answer: built by best guess from docs/phase-9/re-k384-2-clan-nation-name-change.md (K384.2); docs/phase-8/guessed-values.md (Clan name and nation change)"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "nation-change"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "price"
+json_name = "price"
+type = "i64"
+meaning = "The Rise Cash the clan must hold as donation for the change: the fact socketio.clan.nation_change.price (no official number is published, guessed)."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "balance"
+json_name = "balance"
+type = "i64"
+meaning = "The Rise Cash the clan holds now (its donated balance)."
+status = "guessed"
 
 [[socketio_event]]
 service = "clan"
@@ -1218,6 +1257,13 @@ type = "string_or_number"
 optional = true
 meaning = "Battle points of the clan's join rule."
 
+[[socketio_event.params]]
+name = "order"
+json_name = "order"
+type = "string"
+optional = true
+meaning = "`rand` asks for the clans in a random order (the clan browser's own list, `ClanRequestList_C.ClanGetRequest`, docs/phase-9/re-p9-342-clan-party-socket-requests.md); absent from the other windows' requests."
+
 [[socketio_event]]
 service = "clan"
 direction = "c2s"
@@ -1298,22 +1344,103 @@ meaning = "`buy` with a purchase."
 service = "clan"
 direction = "c2s"
 name = "clan_name_change"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 event = "clan-name-change"
-meaning = "The clan gets another name. Keys: name, or action (`price`) with self (`clanname`) for the price. What it costs is not known: not modeled yet, logged by name. With the name-change item the client sends the event clan-name-change-item {name}."
-source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows)"
+meaning = "The clan gets another name: `{action: \"price\", self: \"clanname\"}` asks what it costs (answered with clan_name_change_price), `{name}` asks for the new name. It costs 2,750 Rise Cash from the clan's donations and no scroll (official forum guide, K391 (3), K392); the new name shows 15 to 20 minutes later (official; the server's delay is the setting social.clan_rename_delay_s, guessed), it is reserved at once. The leader and the ranks with the right to change the clan's look may ask (ClanRight::Look, guessed)."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes; the item: docs/phase-9/re-p9-041-052-053-060.md (P9-041). Owning phase 9 (K383: moved from phase 6, open at its close; P9-533); built by guess, K384 (5)."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+optional = true
+meaning = "`price`: the window asks what a new name costs; absent with `name`."
+status = "verified"
+
+[[socketio_event.params]]
+name = "window"
+json_name = "self"
+type = "string"
+optional = true
+meaning = "`clanname` with `action` `price`: the window that asks (the literal of the client's emit)."
+status = "verified"
+
+[[socketio_event.params]]
+name = "name"
+json_name = "name"
+type = "string"
+optional = true
+meaning = "The new name of the clan; the server checks it as a founding name (length, characters, free)."
 status = "verified"
 
 [[socketio_event]]
 service = "clan"
 direction = "c2s"
+name = "clan_name_change_item"
+phase = 9
+impl = "implemented"
+event = "clan-name-change-item"
+meaning = "The clan gets another name with the Clan Name Change Scroll (810410300), which the change uses up (K384 (5)); the same checks and the same delay before the name shows as clan-name-change (the delay for the scroll is guessed)."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the key the client writes; the item: docs/phase-9/re-p9-041-052-053-060.md (P9-041). K384 (5)."
+status = "verified"
+
+[[socketio_event.params]]
+name = "name"
+json_name = "name"
+type = "string"
+meaning = "The new name of the clan."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_name_change_price"
+phase = 9
+impl = "implemented"
+event = "message"
+meaning = "Reply to clan-name-change with `action` `price`: what a new name costs. The shape is a guess (K384 (5)): the keys of the clan window's other price answer (the clan boss store's `price` and `currency`, docs/phase-7/re-dungeons.md), with the request's `self` echoed."
+source = "no recording and no RE read of the answer: built by best guess, K384 (5); docs/phase-8/guessed-values.md (Clan name and nation change)"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "clan-name-change"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "window"
+json_name = "self"
+type = "string"
+fixed = "clanname"
+meaning = "Echo of the `self` key of the request."
+
+[[socketio_event.params]]
+name = "price"
+json_name = "price"
+type = "i64"
+meaning = "How many of `currency` a new name costs: the fact socketio.clan.name_change.price (2,750 Rise Cash, official forum guide)."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "currency"
+json_name = "currency"
+type = "string"
+fixed = "cash"
+meaning = "What pays: `cash`, the clan's donated Rise Cash (the price is official, the text of the key is guessed)."
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
 name = "character_shortcuts"
-phase = 6
+phase = 11
 impl = "none"
 event = "character-shortcuts"
 meaning = "Shortcuts of the character; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused."
-source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
+source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "guessed"
 
 [[socketio_event]]
@@ -1324,8 +1451,15 @@ phase = 7
 impl = "implemented"
 event = "guild-boss"
 meaning = "The clan boss: `action` `open` (the leader) or `join`. The answer is the state of the room in a `message` with `event` `guild-boss` and `guild_status` (ro-social clan/boss.rs)."
-source = "client Blueprint bytecode of UserInterface/Dungeon/Dungeon (docs/phase-7/re-dungeons.md, The clan boss)"
+source = "client Blueprint bytecode of UserInterface/Dungeon/Dungeon (docs/phase-7/re-dungeons.md, The clan boss); the request keys: Dungeon_C.FuncGuildOpenEmit and FuncJoin (docs/phase-9/re-p9-342-clan-party-socket-requests.md, P9-342)"
 status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`open`: the leader opens the room of the clan boss (Dungeon_C.FuncGuildOpenEmit); `join`: a member enters the open room (Dungeon_C.FuncJoin). Any other value is refused as malformed."
+status = "verified"
 
 [[socketio_event]]
 service = "clan"
@@ -1338,6 +1472,97 @@ meaning = "The START button of the clan boss window: `controltype` `START` opens
 source = "client Blueprint bytecode of Dungeon_C, the emit with the key `controltype` and the literal `START` (docs/phase-9/re-u9-u10-u11-u15-ranking-guildboss-recovery.md U11)"
 status = "guessed"
 
+[[socketio_event.params]]
+name = "control_type"
+json_name = "controltype"
+type = "string"
+meaning = "The button of the window: `START` (the literal of the client's emit) opens the room as `guild-boss` `action` `open` does. Any other value is refused as malformed."
+status = "verified"
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_dungeon_reply"
+phase = 9
+impl = "implemented"
+event = "message"
+meaning = "Reply to get-clan with `self` `dungeon` (get_clan, the dungeon window's form): the clan boss of the own clan, inside `clan`."
+source = "client Blueprint bytecode of UserInterface/Dungeon/Dungeon: the window reads clan.guild_status and clan.guild_boss of the get-clan answer (docs/phase-7/re-dungeons.md, The clan boss). P9-342, P9-502 (K383)."
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "get-clan"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "window"
+json_name = "self"
+type = "string"
+fixed = "dungeon"
+meaning = "Echo of the `self` key of the request: the dungeon window."
+
+[[socketio_event.params]]
+name = "clan"
+json_name = "clan"
+type = "object"
+meaning = "The clan boss of the own clan."
+
+[[socketio_event.params.fields]]
+name = "guild_status"
+json_name = "guild_status"
+type = "i32"
+meaning = "The room of the clan boss, one of the values of guild_boss_state.guild_status: below 0 it is being opened (the window shows \"Please wait\"), 0 there is none (\"START (Grade n)\" for the leader, \"CLOSED (Grade n)\" for the others), above 0 members may enter (\"Join\")."
+
+[[socketio_event.params.fields]]
+name = "guild_boss"
+json_name = "guild_boss"
+type = "i64"
+meaning = "Whether the clan has an entry to the clan boss: 0 none, and the leader's window then asks the store for the price of one (`store` `type` `guild_boss`, `only_price` 1). The server always writes the fact socketio.clan.dungeon.guild_boss (1: every clan has its free entry of the day; no source, guessed, P9-502, docs/phase-8/guessed-values.md)."
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "guild_boss_state"
+phase = 9
+impl = "implemented"
+event = "message"
+meaning = "The room of the clan boss changed: pushed to the clan's members, and so the answer to guild-boss and guild-boss-control. The state is at the top level, not in `clan`."
+source = "client Blueprint bytecode of UserInterface/Dungeon/Dungeon: the window reads guild_status at the top level of the `guild-boss` push (docs/phase-7/re-dungeons.md, The clan boss, which corrects 7-26). P9-342 (K383)."
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "guild-boss"
+meaning = "The part of the clan state this message is about: the clan boss."
+
+[[socketio_event.params]]
+name = "guild_status"
+json_name = "guild_status"
+type = "i32"
+meaning = "The room of the clan boss. The window reads only the sign (below 0, 0, above 0); the numbers the official server writes were never recorded, so -1 and 1 are ours."
+status = "guessed"
+
+[[socketio_event.params.values]]
+name = "starting"
+value = -1
+meaning = "The room is being opened: the window shows \"Please wait\" (any value below 0; -1 is ours)."
+
+[[socketio_event.params.values]]
+name = "closed"
+value = 0
+meaning = "There is no room: \"START (Grade n)\" for the leader, \"CLOSED (Grade n)\" for the others."
+
+[[socketio_event.params.values]]
+name = "open"
+value = 1
+meaning = "Members may enter: \"Join\" (any value above 0; 1 is ours)."
+
 [[socketio_event]]
 service = "clan"
 direction = "c2s"
@@ -1348,6 +1573,54 @@ event = "kingdom"
 meaning = "The king, the election and the titles of the king: `action` and `self` choose the page, the answer is `king-message` (ro-social clan/king.rs). A candidate's `note` comes with `join` and `applicant_note` and is kept (K258 (1)). The treasury, the tax, the notices and the bonus events are refused."
 source = "client Blueprint bytecode of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code)"
 status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "The page or the deed: `current`, `next`, `applicant`, `kingdoms`, `titles`, `logs`, `buffs`, `options`, `applicant_note`, `join`, `vote` or `manage`; another is refused."
+
+[[socketio_event.params]]
+name = "marker"
+json_name = "self"
+type = "json"
+optional = true
+meaning = "The window part that sends it (`activite`, `voting`, `allvoting`, `titles` and the rest); the answer repeats it when it is one of the client's, else an empty text. Read as JSON: only a known text is repeated."
+
+[[socketio_event.params]]
+name = "member_id"
+json_name = "member_id"
+type = "string_or_number"
+optional = true
+meaning = "`join` and `vote`: the character named as candidate or voted for; text of digits."
+
+[[socketio_event.params]]
+name = "note"
+json_name = "note"
+type = "string"
+optional = true
+meaning = "`join`: the leader's note for the candidate; `applicant_note`: the candidate's or the king's own note. Absent or null = empty; at most 1,020 bytes."
+
+[[socketio_event.params]]
+name = "operation"
+json_name = "do"
+type = "string"
+optional = true
+meaning = "`manage`: `add_title` or `remove_title`; `buff_active`, `send_gold`, `notice` and `tax` are refused."
+
+[[socketio_event.params]]
+name = "id"
+json_name = "id"
+type = "string_or_number"
+optional = true
+meaning = "`manage`: the title (`EExternalTitleTag`); text of digits."
+
+[[socketio_event.params]]
+name = "nick"
+json_name = "nick"
+type = "string"
+optional = true
+meaning = "`manage` with `add_title`: the name of the character that gets the title; at most 64 bytes."
 
 [[socketio_event]]
 service = "clan"
@@ -1360,6 +1633,33 @@ meaning = "The lucky draw window: `action` asks for the list, one draw's details
 source = "client Blueprint bytecode of the lucky draw widgets (docs/phase-7/re-daily.md)"
 status = "guessed"
 
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`list`, `detail`, `participants`, `winners`, `joined` or `join`; another is refused."
+
+[[socketio_event.params]]
+name = "status"
+json_name = "status"
+type = "string"
+optional = true
+meaning = "`list`: `active`, the running draws (no other value is served)."
+
+[[socketio_event.params]]
+name = "id"
+json_name = "id"
+type = "string_or_number"
+optional = true
+meaning = "`detail`, `participants`, `winners` and `join`: the running draw (the `id` of a draw); text of at most 19 digits, above 0."
+
+[[socketio_event.params]]
+name = "items"
+json_name = "items"
+type = "json"
+optional = true
+meaning = "`join`: the items the client lists for the price; never read, the price is the server's own (R-PROTO-7)."
+
 [[socketio_event]]
 service = "clan"
 direction = "c2s"
@@ -1370,6 +1670,496 @@ event = "spin"
 meaning = "The spin board window: `action` asks for the wheels, the balance and the history, or spins one wheel (`play`); the answer is `spin-message` (ro-social clan/spin, Phase 7 Task 28)."
 source = "client Blueprint bytecode of the Spin widget (docs/phase-7/re-events.md, docs/phase-7/re-daily.md)"
 status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`games`, `balance`, `play` or `history`; another is refused."
+
+[[socketio_event.params]]
+name = "id"
+json_name = "id"
+type = "string_or_number"
+optional = true
+meaning = "`play`: the wheel (1 to 5 in the window); text of digits."
+
+[[socketio_event.params]]
+name = "game_id"
+json_name = "game_id"
+type = "string_or_number"
+optional = true
+meaning = "`history`: the wheel; text of digits."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "lucky_list"
+phase = 9
+impl = "implemented"
+event = "lucky-message"
+meaning = "P9-495: The running draws: the answer to `list`."
+source = "clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs"
+status = "observed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "list"
+meaning = "What the message answers."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "lucky"
+meaning = "Always `lucky`."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One object per draw, one draw: id (the running draw), lucky_id (the kind), title, requirements (type GOLD or ITEM, item_id, quantity), rewards (each a list `reward` of ITEM_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text), current_joiner, min_joiner, max_joiner, max_unique_user (tickets a player, guessed), expiration (Unix seconds), remaining_time (seconds, not below 0), status (`active`), is_complete (0)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "lucky_detail"
+phase = 9
+impl = "implemented"
+event = "lucky-message"
+meaning = "P9-495: One draw: the answer to `detail`."
+source = "clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs"
+status = "observed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "detail"
+meaning = "What the message answers."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "lucky"
+meaning = "Always `lucky`."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json"
+meaning = "The draw, one draw: id (the running draw), lucky_id (the kind), title, requirements (type GOLD or ITEM, item_id, quantity), rewards (each a list `reward` of ITEM_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text), current_joiner, min_joiner, max_joiner, max_unique_user (tickets a player, guessed), expiration (Unix seconds), remaining_time (seconds, not below 0), status (`active`), is_complete (0)."
+
+[[socketio_event.params]]
+name = "total_ticket"
+json_name = "total_ticket"
+type = "i64"
+meaning = "Every ticket the draw has sold."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "lucky_participants"
+phase = 9
+impl = "implemented"
+event = "lucky-message"
+meaning = "P9-495: The players of a draw: the answer to `participants`."
+source = "clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs"
+status = "observed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "participants"
+meaning = "What the message answers."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "lucky"
+meaning = "Always `lucky`."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "At most 50 players, most tickets first: name, character_id, total (the tickets). No account data."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "lucky_joined_list"
+phase = 9
+impl = "implemented"
+event = "lucky-message"
+meaning = "P9-495: The draws the player is in: the answer to `joined`. Only the empty list was recorded; that a full one holds draws is guessed."
+source = "clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "joined"
+meaning = "What the message answers."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "lucky"
+meaning = "Always `lucky`."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One object per draw the player holds a ticket of, one draw: id (the running draw), lucky_id (the kind), title, requirements (type GOLD or ITEM, item_id, quantity), rewards (each a list `reward` of ITEM_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text), current_joiner, min_joiner, max_joiner, max_unique_user (tickets a player, guessed), expiration (Unix seconds), remaining_time (seconds, not below 0), status (`active`), is_complete (0)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "lucky_winners"
+phase = 9
+impl = "implemented"
+event = "lucky-message"
+meaning = "P9-495: The winners of a finished draw: the answer to `winners`, prize 1 first."
+source = "client window code WBP_LuckyDraw_Wnd_RollResult (docs/phase-7/re-events.md 7-39, docs/phase-9/re-c3-p9-131-luckydraw-join-winners.md); no record shows the answer"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "winners"
+meaning = "What the message answers."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "lucky"
+meaning = "Always `lucky`."
+
+[[socketio_event.params]]
+name = "winners_data"
+json_name = "winnersData"
+type = "json_list"
+meaning = "One object per winner: name, deposit (the tickets it had), rewards (the lines of what it won: ITEM_ID, COUNT, DURATION, EXP, FLAG, RENTAL, all text)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "lucky_joined_news"
+phase = 9
+impl = "implemented"
+event = "lucky-message"
+meaning = "P9-495: Sent to every verified clan socket when a ticket was sold, at most once a second per draw."
+source = "clan socket records of December 2026 (docs/phase-7/re-daily.md); ro-social clan/lucky.rs"
+status = "observed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "lucky_joined"
+meaning = "What the message is about."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "lucky"
+meaning = "Always `lucky`."
+
+[[socketio_event.params]]
+name = "max_joiner"
+json_name = "max_joiner"
+type = "i64"
+meaning = "The most players of the draw."
+
+[[socketio_event.params]]
+name = "active_lucky_id"
+json_name = "active_lucky_id"
+type = "i64"
+meaning = "The running draw."
+
+[[socketio_event.params]]
+name = "current_joiner"
+json_name = "current_joiner"
+type = "i64"
+meaning = "The players in it."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "At most 50 players, most tickets first: name, character_id, total (the tickets)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "lucky_line"
+phase = 9
+impl = "implemented"
+event = "lucky-message"
+meaning = "P9-495: A line the window shows as a popup, whatever the action: a refused `join`. Our own texts (guessed)."
+source = "client window code WBP_LuckyDraw_Wnd_RollResult (docs/phase-7/re-events.md 7-39, docs/phase-9/re-c3-p9-131-luckydraw-join-winners.md); no record shows the answer"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+meaning = "Title of the text: `success` or `error`."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "The text the client shows."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "spin_games"
+phase = 9
+impl = "implemented"
+event = "spin-message"
+meaning = "P9-495: The wheels: the answer to `games`."
+source = "client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, \"The windows' own code\"); no official socket shows it; ro-social clan/spin.rs"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "games"
+meaning = "What the message answers."
+
+[[socketio_event.params]]
+name = "games"
+json_name = "games"
+type = "json_list"
+meaning = "One object per wheel: id (its number; 5 is the wheel paid with coins), pool (its items: icon_id the item number, reward_qty, DURATION, EXP, RENTAL, FLAG, all text)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "spin_balance"
+phase = 9
+impl = "implemented"
+event = "spin-message"
+meaning = "P9-495: What the player can pay with: the answer to `balance`, and sent after a won spin."
+source = "client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, \"The windows' own code\"); no official socket shows it; ro-social clan/spin.rs"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "balance"
+meaning = "What the message answers."
+
+[[socketio_event.params]]
+name = "coin"
+json_name = "coin"
+type = "i64"
+meaning = "The player's gold, for the wheel 5."
+
+[[socketio_event.params]]
+name = "free"
+json_name = "free"
+type = "i64"
+meaning = "Keys of the wheel 1; always 0: its wheel is off."
+
+[[socketio_event.params]]
+name = "bronze"
+json_name = "bronze"
+type = "i64"
+meaning = "Keys of the wheel 2; always 0: its wheel is off."
+
+[[socketio_event.params]]
+name = "gold"
+json_name = "gold"
+type = "i64"
+meaning = "Keys of the wheel 3, which the window reads under this name; always 0: its wheel is off."
+
+[[socketio_event.params]]
+name = "platinum"
+json_name = "platinum"
+type = "i64"
+meaning = "Keys of the wheel 4, which the window reads under this name; always 0: its wheel is off."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "spin_won"
+phase = 9
+impl = "implemented"
+event = "spin-message"
+meaning = "P9-495: The result of a spin, which is in the bag: the answer to `play`."
+source = "client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, \"The windows' own code\"); no official socket shows it; ro-social clan/spin.rs"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "play"
+meaning = "What the message answers."
+
+[[socketio_event.params]]
+name = "reward"
+json_name = "reward"
+type = "json"
+meaning = "The item won: icon_id (the item number), reward_qty, DURATION, EXP, RENTAL, FLAG, all text."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "spin_history"
+phase = 9
+impl = "implemented"
+event = "spin-message"
+meaning = "P9-495: The player's last results, newest first: the answer to `history`."
+source = "client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, \"The windows' own code\"); no official socket shows it; ro-social clan/spin.rs"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "history"
+meaning = "What the message answers."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One object per result: item_id (text), reward_qty (a number), DURATION, EXP, RENTAL, FLAG (text)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "spin_line"
+phase = 9
+impl = "implemented"
+event = "spin-message"
+meaning = "P9-495: A line the window shows as a popup: why there is no spin; nothing was taken. Our own texts (guessed)."
+source = "client window code of Spin and Spin_List (docs/phase-7/re-events.md 7-22, \"The windows' own code\"); no official socket shows it; ro-social clan/spin.rs"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+meaning = "Title of the text: always `error`."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "The text the client shows."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "king_current"
+phase = 9
+impl = "implemented"
+event = "king-message"
+meaning = "P9-495: The kings or the open election in the kingdom window; `action` and `self` repeat the request and choose the page that takes it."
+source = "client window code of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code); no official socket shows it; ro-social clan/king.rs"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "The action of the request."
+
+[[socketio_event.params]]
+name = "marker"
+json_name = "self"
+type = "string"
+meaning = "The `self` of the request when it is one of the client's, else empty."
+
+[[socketio_event.params]]
+name = "current"
+json_name = "current"
+type = "json"
+optional = true
+meaning = "`current`: the kings by nation (lunaskar, protean, old_lunaskar, old_protean, each an object with name; absent without a king) and lunaskar_note, protean_note; `next`: the open election (status, created_at, join_at, vote_at, end_at, selected_at, vote {level, bp, lbp, premium, premium_text}); absent without one."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "king_list"
+phase = 9
+impl = "implemented"
+event = "king-message"
+meaning = "P9-495: A list of the kingdom window; `action` and `self` repeat the request and choose the page that takes it."
+source = "client window code of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code); no official socket shows it; ro-social clan/king.rs"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "The action of the request."
+
+[[socketio_event.params]]
+name = "marker"
+json_name = "self"
+type = "string"
+meaning = "The `self` of the request when it is one of the client's, else empty."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "`applicant`: the candidates (id, name, level, class, clan_name, note, vote_percent, is_online); `kingdoms`: the past kings (end_at and an object protean or lunaskar with name); `titles`: the titles (id, title, slug, description, text, characters: the holder as a candidate row with title_id); `logs` and `buffs`: empty."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "king_line"
+phase = 9
+impl = "implemented"
+event = "king-message"
+meaning = "P9-495: A line the window shows as a popup, with the action and `self` of the request. Our own texts (guessed)."
+source = "client window code of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code); no official socket shows it; ro-social clan/king.rs"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "The action of the request."
+
+[[socketio_event.params]]
+name = "marker"
+json_name = "self"
+type = "string"
+meaning = "The `self` of the request when it is one of the client's, else empty."
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+meaning = "Title of the text: `success` or `error`."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "The text the client shows."
 
 [[socketio_event]]
 service = "clan"
@@ -2570,80 +3360,80 @@ meaning = "One object per zone, all texts: ZoneName, ZonePort (sent back with th
 service = "clan"
 direction = "s2c"
 name = "shout_item"
-phase = 6
-impl = "none"
+phase = 9
+impl = "implemented"
 event = "shout-iteminfo"
-meaning = "Tells every player that somebody got a rare item."
-source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+meaning = "Tells every player that somebody got a notable item: who, which item, how (shout_type) and where. K384 (6): the server sends it for its rare-drop and high-upgrade announcements instead of the notice-message banner."
+source = "recorded clan sockets of the official client (shapes, 2026-12-22; 30 cards with values, RE K384.1 docs/phase-9/re-k384-1-chat-itemshare-clan-shout-iteminfo.md: names are personal and are not kept); the enum of shout_type: EShoutItemInfoType (docs/phase-4/RE-live-results.md A7). Owning phase 9 (K383: moved from phase 6, open at its close; P9-533); built K384 (6)."
 status = "observed"
 
 [[socketio_event.params]]
 name = "player_name"
 json_name = "player_name"
 type = "string"
-meaning = "Name of the player."
+meaning = "Name of the player who got the item."
 
 [[socketio_event.params]]
 name = "target_name"
 json_name = "target_name"
 type = "string"
-meaning = "What the item came from."
-status = "guessed"
+meaning = "The station where it happened: `BlackSmith` (an upgrade; seen with shout_type 4 and 5), `Exchange` (an item exchange) or `Crafting` (a craft; both seen with 2). A box's drop was never recorded: the server writes `Drop` (guessed, K384 (6))."
 
 [[socketio_event.params]]
 name = "item_id"
 json_name = "item_num"
 type = "string"
-meaning = "The item."
+meaning = "The number of the item (content.item item_id) as text: the result of the upgrade, exchange or craft."
 
 [[socketio_event.params]]
 name = "shout_type"
 json_name = "shout_type"
 type = "string"
-meaning = "Why it is told; 2, 4 and 5 were seen."
-status = "guessed"
+meaning = "How the item was got, a value of the client's EShoutItemInfoType as text: 1 to 3 a drop (bad, good, perfect), 4 to 6 an upgrade (fail, success, draw), 7 to 9 a dismantle. Seen: 2 (Exchange, Crafting), 4 and 5 (BlackSmith). The server writes 5 for a high upgrade and 2 for a rare drop (the drop's own value never recorded, guessed)."
 
 [[socketio_event.params]]
 name = "base_zone_id"
 json_name = "base_zoneid"
 type = "string"
-meaning = "The main zone it happened in."
+meaning = "The zone it happened in, without the channel (7000 Dorion in every record), as text."
 
 [[socketio_event.params]]
 name = "zone_id"
 json_name = "zone_id"
 type = "string"
-meaning = "The zone it happened in, with the channel."
+meaning = "The wire zone number of the channel it happened in (zone + channel - 1: 7006 is Dorion 7), as text."
 
 [[socketio_event.params]]
 name = "zone_name"
 json_name = "zone_name"
 type = "string"
-meaning = "Display name of the zone."
+meaning = "Display name of the channel, \"<Zone> n\" (\"Dorion 7\")."
 
 [[socketio_event.params]]
 name = "room_type"
 json_name = "room_type"
 type = "string"
-meaning = "The kind of room; 5 in every record."
-status = "guessed"
+fixed = "5"
+meaning = "The kind of room of the card: 5 in all 30 recorded cards, written as recorded (its enum is not named by the client)."
+status = "observed"
 
 [[socketio_event.params]]
 name = "proc_index"
 json_name = "proc_idx"
 type = "string"
-meaning = "A number of the server that sent it."
-status = "guessed"
+fixed = "1"
+meaning = "The announcement's process index: 1 in all 30 recorded cards, written as recorded."
+status = "observed"
 
 [[socketio_event]]
 service = "clan"
 direction = "s2c"
 name = "shout_monster"
-phase = 6
+phase = 11
 impl = "none"
 event = "shout-monsterinfo"
 meaning = "Tells every player that a special monster appeared or was killed."
-source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
 status = "observed"
 
 [[socketio_event.params]]
@@ -3054,9 +3844,10 @@ note = "The key is observed; its meaning follows from its name and Node's use of
 [[socketio_event.params]]
 name = "hash"
 json_name = "hash"
-type = "json"
-ignored = true
-ignored_reason = "an MD5 the client makes of a fixed text, the character id and the session key (client bytecode); the session key itself decides, so it adds nothing"
+type = "string"
+meaning = "The registration's check: the MD5 (32 hex digits) of the client salt, the character id as a decimal number and the session key, joined without a separator in that order. The server computes it again and binds nothing when it differs (R-PROTO-7, P9-592); the salt is a constant every client holds, so it proves a well-formed claim, not a secret."
+note = "RE MMOPlayerController_C 'Socket Connected Auction_contller': hash = MMOUtility::GetMD5Sum(Text.Format(\"<salt>{1}{2}\", {1} = character_id, {2} = MMOInstance.MySessionKey)) (docs/phase-9/re-p9-592-chat-socket-identity-token.md, peer 34e599ac0)"
+status = "verified"
 secret = true
 
 # One wire event with three shapes: {MessageType}, {MessageType, PazarType, ZoneId} and
@@ -3191,11 +3982,11 @@ meaning = "The text is the whole name, not a part of it."
 service = "subevent"
 direction = "c2s"
 name = "sub_event_auth"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 event = "Server_SubEventAuth"
-meaning = "The client authenticates the subevent socket with its session key; the server binds the socket to that session."
-source = "client binary string (event name); Node luckydraw-socket-server.js:86-93 (payload and binding)"
+meaning = "The client authenticates the subevent socket with its session key; the server looks the session up and binds the socket to its character (P9-499)."
+source = "client binary string (event name); Node luckydraw-socket-server.js:86-93 (payload and binding) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
 binds_session = "session_key"
 
@@ -3210,28 +4001,28 @@ meaning = "Session key of the login session of the client."
 service = "subevent"
 direction = "s2c"
 name = "sub_event_auth_result"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 event = "Client_SubEventAuthResult"
-meaning = "Sent on connect and as the answer to the auth event: whether the client is accepted."
-source = "client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload)"
+meaning = "The answer to the auth event: whether the session key names a live session that selected a character. Nothing is sent on connect (P9-499)."
+source = "client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
 
 [[socketio_event.params]]
 name = "success"
 json_name = "success"
 type = "bool"
-meaning = "Whether the authentication succeeded."
+meaning = "Whether the authentication succeeded: true for a live session, false for every other key."
 
 [[socketio_event]]
 service = "subevent"
 direction = "s2c"
 name = "sub_event_list"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 event = "Client_SubEventList"
-meaning = "Sent on connect and as the answer to the auth event: the running sub events. The stub has none."
-source = "client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload)"
+meaning = "Sent after a successful auth event only: the running sub events. The server runs none (no window of the client needs the list, RE 7-24)."
+source = "client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
 
 [[socketio_event.params]]
@@ -3244,11 +4035,12 @@ meaning = "One entry per running sub event."
 service = "subevent"
 direction = "c2s"
 name = "lucky_draw_open"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
+refusal = { level = "low", answer = "socketio:subevent.s2c.lucky_draw_open_reply", decision = "K219", reason = "plan Phase 7 Task 30b and P9-499: the separate lucky draw service is a frame only; the draw runs over the clan socket and the zone, no window of the client needs this service (RE 7-24), so its draw requests are refused and logged and the client is told so" }
 event = "Server_LuckyDrawOpen"
-meaning = "The client opens a lucky draw. The content is kept because the reply copies it."
-source = "client binary string (event name); Node luckydraw-socket-server.js:94-98"
+meaning = "The client opens a lucky draw. Its keys are not known, so it is kept as any object and never read; nothing of it goes back to the client (P9-499)."
+source = "client binary string (event name); Node luckydraw-socket-server.js:94-98 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
 raw_object = true
 
@@ -3256,63 +4048,64 @@ raw_object = true
 service = "subevent"
 direction = "s2c"
 name = "lucky_draw_open_reply"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 event = "Client_LuckyDrawInterplayResult"
-meaning = "Reply to the open event: success and a session id, then every key of the request, which wins over them."
-source = "client binary string (event name); Node luckydraw-socket-server.js:94-98 (the request is spread last)"
+meaning = "Reply to the open event, sent as its refusal: no draw session was opened. The request is not echoed (P9-499)."
+source = "client binary string (event name); Node luckydraw-socket-server.js:94-98 (the request is spread last) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
-echoes_request_of = "lucky_draw_open"
 
 [[socketio_event.params]]
 name = "success"
 json_name = "success"
 type = "bool"
-meaning = "Whether the draw was opened."
+meaning = "Whether the draw was opened: always false, the request is refused."
 
 [[socketio_event.params]]
 name = "session_id"
 json_name = "sessionId"
 type = "string"
-meaning = "Id of the draw session the server created."
+meaning = "Id of the draw session the server created: empty, as none is created."
 
 [[socketio_event]]
 service = "subevent"
 direction = "c2s"
 name = "lucky_draw_close"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
+refusal = { level = "low", answer = "socketio:subevent.s2c.lucky_draw_close_reply", decision = "K219", reason = "plan Phase 7 Task 30b and P9-499: the separate lucky draw service is a frame only (RE 7-24), so its draw requests are refused and logged and the client is told so" }
 event = "Server_LuckyDrawClose"
 meaning = "The client closes the lucky draw; the payload is not read."
-source = "client binary string (event name); Node luckydraw-socket-server.js:99-102"
+source = "client binary string (event name); Node luckydraw-socket-server.js:99-102 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
 
 [[socketio_event]]
 service = "subevent"
 direction = "s2c"
 name = "lucky_draw_close_reply"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 event = "Client_LuckyDrawRollingResult"
-meaning = "Reply to the close event: the session ended."
-source = "client binary string (event name); Node luckydraw-socket-server.js:99-102"
+meaning = "Reply to the close event, sent as its refusal: no draw session of the socket ended."
+source = "client binary string (event name); Node luckydraw-socket-server.js:99-102 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
 
 [[socketio_event.params]]
 name = "ended"
 json_name = "ended"
 type = "bool"
-meaning = "Whether the draw session ended."
+meaning = "Whether the draw session ended: always false, the request is refused."
 
 [[socketio_event]]
 service = "subevent"
 direction = "c2s"
 name = "lucky_draw_session"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
+refusal = { level = "low", answer = "socketio:subevent.s2c.lucky_draw_session_reply", decision = "K219", reason = "plan Phase 7 Task 30b and P9-499: the separate lucky draw service is a frame only (RE 7-24), so its draw requests are refused and logged and the client is told so" }
 event = "Server_LuckyDrawSession"
-meaning = "The client asks for the result of its lucky draw session. The content is kept because the reply copies it."
-source = "client binary string (event name); Node luckydraw-socket-server.js:103-105"
+meaning = "The client asks for the result of its lucky draw session. Its keys are not known, so it is kept as any object and never read; nothing of it goes back to the client (P9-499)."
+source = "client binary string (event name); Node luckydraw-socket-server.js:103-105 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
 raw_object = true
 
@@ -3320,50 +4113,50 @@ raw_object = true
 service = "subevent"
 direction = "s2c"
 name = "lucky_draw_session_reply"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 event = "Client_LuckyDrawResult"
-meaning = "Reply to the session event: success and the rewards (none in the stub), then every key of the request, which wins over them."
-source = "client binary string (event name); Node luckydraw-socket-server.js:103-105 (the request is spread last)"
+meaning = "Reply to the session event, sent as its refusal: no result and no reward. The request is not echoed (P9-499)."
+source = "client binary string (event name); Node luckydraw-socket-server.js:103-105 (the request is spread last) Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
-echoes_request_of = "lucky_draw_session"
 
 [[socketio_event.params]]
 name = "success"
 json_name = "success"
 type = "bool"
-meaning = "Whether the session result is valid."
+meaning = "Whether the session result is valid: always false, the request is refused."
 
 [[socketio_event.params]]
 name = "rewards"
 json_name = "rewards"
 type = "json_list"
-meaning = "The rewards of the draw."
+meaning = "The rewards of the draw: always empty, the request is refused."
 
 [[socketio_event]]
 service = "subevent"
 direction = "c2s"
 name = "lucky_draw_clean_session"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
+refusal = { level = "low", answer = "socketio:subevent.s2c.lucky_draw_clean_reply", decision = "K219", reason = "plan Phase 7 Task 30b and P9-499: the separate lucky draw service is a frame only (RE 7-24), so its draw requests are refused and logged and the client is told so" }
 event = "Server_LuckyDrawCleanSession"
 meaning = "The client discards its lucky draw session; the payload is not read."
-source = "client binary string (event name); Node luckydraw-socket-server.js:106-108"
+source = "client binary string (event name); Node luckydraw-socket-server.js:106-108 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
 
 [[socketio_event]]
 service = "subevent"
 direction = "s2c"
 name = "lucky_draw_clean_reply"
-phase = 7
-impl = "stub"
+phase = 9
+impl = "implemented"
 event = "Client_LuckyDrawResult"
-meaning = "Reply to the clean event: the session was removed."
-source = "client binary string (event name); Node luckydraw-socket-server.js:106-108"
+meaning = "Reply to the clean event, sent as its refusal: no draw session of the socket was removed."
+source = "client binary string (event name); Node luckydraw-socket-server.js:106-108 Owning phase 9 (K383: moved from phase 7, open at its close; P9-533). Built P9-499 (K219 (7))."
 status = "guessed"
 
 [[socketio_event.params]]
 name = "cleaned"
 json_name = "cleaned"
 type = "bool"
-meaning = "Whether the session was removed."
+meaning = "Whether the session was removed: always false, the request is refused."

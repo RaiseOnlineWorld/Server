@@ -22,6 +22,7 @@ mod cash_shop;
 mod character;
 mod clan_building;
 mod clan_cape;
+mod collection_race;
 mod deathmatch;
 mod drops;
 mod edits;
@@ -43,6 +44,7 @@ mod premium;
 mod profession;
 mod quest;
 mod quest_area;
+mod rank_reward;
 mod rune;
 mod sign_in;
 mod skill_area;
@@ -92,6 +94,18 @@ pub async fn load_content_in(conn: &mut PgConnection) -> Result<Content, Content
         return Err(ContentError::Isolation(isolation));
     }
     edits::read_with_edits(conn).await
+}
+
+/// The Collection Race Plus scenarios alone, as [`load_content`] reads them (K391 (1)): for a check of the seven
+/// tables without the rest of the content.
+///
+/// # Errors
+/// [`ContentError`] of the database.
+pub async fn load_collection_races(
+    pool: &PgPool,
+) -> Result<crate::collection_race::ScenarioTable, ContentError> {
+    let mut conn = pool.acquire().await?;
+    collection_race::read_collection_races(&mut conn).await
 }
 
 fn is_database_fault(error: &ContentError) -> bool {
@@ -161,6 +175,8 @@ async fn read_over(
         runes: rune::read_runes(conn).await?,
         title_bonuses: gear::read_title_bonuses(conn).await?,
         king_titles: king_title::read_king_titles(conn).await?,
+        rank_rewards: rank_reward::read_rank_rewards(conn).await?,
+        collection_races: collection_race::read_collection_races(conn).await?,
         upgrades,
         anvils: anvil::read_anvils(conn).await?,
         cash_shop: cash_shop::read_cash_shop(conn).await?,

@@ -24,6 +24,7 @@ use std::time::{Duration, Instant};
 use ro_db::CharacterAutoLoot;
 use ro_protocol::enums::{AutoLootItemGroup, EItemClassQuality, LocamatifEnum};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
+use ro_protocol::rpcs::mmo_player_state_c as ps;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::structs::AutoLootSettings;
@@ -74,6 +75,9 @@ pub enum OptionCall {
     /// `Client_UpdatePunishment` on the own pawn: the client's line about what a punishment forbids (Phase 6
     /// Task 19).
     Forbidden(Box<pawn::ClientUpdatePunishmentParams>),
+    /// `Client_KingTitleChange` on the own PlayerState: the king's title changed
+    /// ([`crate::player::titles::king_title_change`]).
+    KingTitle(ps::ClientKingTitleChangeParams),
 }
 
 /// Whether others may look at a player's equipment, and whether the player changed it in this entry (then

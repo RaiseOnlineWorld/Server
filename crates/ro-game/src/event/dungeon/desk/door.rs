@@ -32,7 +32,8 @@ use crate::game_day::{GameDay, game_day};
 use crate::instance::InstanceInput;
 use crate::reward::choice::{Participant, payments};
 use crate::world::event::{
-    EnterRoomError, LedgerFuture, OpenedRoom, RoomKeeper, RoomMember, RoomPlan, RoomResult,
+    EnterRoomError, LedgerFuture, OpenedRoom, RoomKeeper, RoomMember, RoomPayment, RoomPlan,
+    RoomResult,
 };
 use crate::world::{HomePlace, RoomEntrant, RoomPlace, WorldHandle};
 
@@ -541,10 +542,15 @@ impl Door {
                 &mut **rng,
             )
         };
-        self.keeper
+        let payment = self
+            .keeper
             .pay(room.run, &roll, RoomResult::default(), paid)
             .await;
-        let line = DungeonLine::Finished(self.rules.linger.as_secs());
+        let line = match payment {
+            RoomPayment::Paid(_) => DungeonLine::Finished(self.rules.linger.as_secs()),
+            // The database refused the end for good (P9-484): the run is not shown as paid.
+            RoomPayment::Unpaid => DungeonLine::Failed,
+        };
         for character in roll.inside {
             self.tell(character, DungeonNotice::Line(line)).await;
         }

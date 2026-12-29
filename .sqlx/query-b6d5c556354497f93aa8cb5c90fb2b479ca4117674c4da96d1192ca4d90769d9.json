@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_name FROM content.map_level_setting WHERE is_reset_position ORDER BY level_name COLLATE \"C\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_level_setting",
+            "name": "level_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b6d5c556354497f93aa8cb5c90fb2b479ca4117674c4da96d1192ca4d90769d9"
+}

@@ -1136,3 +1136,30 @@ max = 100"]),
         "{text}"
     );
 }
+
+/// `migrate` applies every pending migration to the database `--db` names and nothing else (the scratch database of
+/// the mutation runner, P9-550). It has no default: without `--db` it refuses, even with `RO_DB_URL` set, so it never
+/// migrates the development database by accident.
+#[tokio::test]
+async fn migrate_applies_the_migrations_to_the_named_database_only() {
+    let db = TestDb::pooled_empty().await;
+    assert_eq!(
+        ro_db::schema_versions_match(db.pool()).await.unwrap(),
+        ro_db::SchemaStatus::Behind,
+        "vacuum guard: the database starts empty"
+    );
+    let cli = Cli::new();
+    let refused = cli.run(&["migrate"], Some(db.url()));
+    assert_eq!(code(&refused), 2, "{}", all_text(&refused));
+    assert_eq!(
+        ro_db::schema_versions_match(db.pool()).await.unwrap(),
+        ro_db::SchemaStatus::Behind,
+        "RO_DB_URL alone migrates nothing"
+    );
+    let applied = cli.run(&["migrate", "--db", db.url()], None);
+    assert_eq!(code(&applied), 0, "{}", all_text(&applied));
+    assert_eq!(
+        ro_db::schema_versions_match(db.pool()).await.unwrap(),
+        ro_db::SchemaStatus::UpToDate
+    );
+}

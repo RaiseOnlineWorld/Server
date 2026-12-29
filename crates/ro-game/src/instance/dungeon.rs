@@ -431,6 +431,7 @@ impl Instance {
         }
         let content = Arc::clone(&self.session.content);
         let mut slots = Vec::new();
+        let mut held: Vec<SpawnPointId> = Vec::new();
         let mut has_final_boss = false;
         for monster in content
             .dungeons
@@ -450,6 +451,13 @@ impl Instance {
                 has_final_boss = true;
                 continue;
             }
+            if monster.is_held {
+                // The room brings it later (RE P9-015).
+                if !held.contains(&monster.point) {
+                    held.push(monster.point.clone());
+                }
+                continue;
+            }
             let bodies = self.spawns.bring_dungeon_slot(monster, &mut self.rng, now);
             slots.push(StartedSlot {
                 id: monster.point.clone(),
@@ -464,7 +472,7 @@ impl Instance {
             .map_or((NORMAL_PERCENT, NORMAL_PERCENT), |difficulty| {
                 (difficulty.exp_percent, difficulty.gold_percent)
             });
-        let run = DungeonRun::new(slots, has_final_boss, percents.0, percents.1);
+        let run = DungeonRun::new(slots, has_final_boss, percents.0, percents.1).with_held(held);
         tracing::info!(
             zone_id = start.room.zone.0,
             room_id = start.room.room,
@@ -497,12 +505,53 @@ impl Instance {
             told: BTreeSet::new(),
             report_at: None,
         };
-        let calls_boss = room.run.starts_with_the_boss();
+        let opened = room.run.opens();
         let start = room.start.clone();
         self.dungeons.run = Some(room);
-        if calls_boss {
-            self.call_final_boss(&start, now);
+        self.follow_run(&start, opened, now);
+    }
+
+    /// What a step of the run calls: the next held slot (each once, RE P9-015), the final boss, the end.
+    fn follow_run(&mut self, start: &DungeonStart, mut step: Killed, now: Instant) {
+        loop {
+            if step.is_finished
+                && let Some(room) = self.dungeons.run.as_mut()
+            {
+                room.report_at = Some(now);
+            }
+            if step.calls_boss {
+                self.call_final_boss(start, now);
+            }
+            let Some(point) = step.calls_held.take() else {
+                return;
+            };
+            let bodies = self.call_held_slot(start, &point, now);
+            let Some(room) = self.dungeons.run.as_mut() else {
+                return;
+            };
+            step = room.run.held_came(point, bodies);
         }
+    }
+
+    /// The switched-off slot `point` that the room brings itself (`ForceSpawn`, RE P9-015).
+    fn call_held_slot(&mut self, start: &DungeonStart, point: &SpawnPointId, now: Instant) -> u32 {
+        let content = Arc::clone(&self.session.content);
+        let mut bodies: u32 = 0;
+        for monster in content
+            .dungeons
+            .monsters(&start.level_path, start.difficulty)
+            .filter(|m| m.is_held && m.point == *point && content.npc_stats.is_combat_ready(m.npc))
+        {
+            bodies =
+                bodies.saturating_add(self.spawns.bring_dungeon_slot(monster, &mut self.rng, now));
+        }
+        tracing::info!(
+            room_id = start.room.room,
+            slot = %point,
+            bodies,
+            "a held boss slot of the dungeon appears"
+        );
+        bodies
     }
 
     fn call_final_boss(&mut self, start: &DungeonStart, now: Instant) {
@@ -549,9 +598,6 @@ impl Instance {
         if killed == Killed::default() {
             return;
         }
-        if killed.is_finished {
-            room.report_at = Some(now);
-        }
         let start = room.start.clone();
         if let Some(source) = &killed.source {
             self.tell_room(&DungeonCall::source_defeated(source));
@@ -559,9 +605,7 @@ impl Instance {
         if killed.poison_ends {
             self.tell_room(&DungeonCall::poison(false));
         }
-        if killed.calls_boss {
-            self.call_final_boss(&start, now);
-        }
+        self.follow_run(&start, killed, now);
     }
 
     /// Whether a dungeon's run goes on in this instance (K354 (2): a death here loses no experience).

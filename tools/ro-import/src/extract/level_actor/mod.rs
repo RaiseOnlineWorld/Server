@@ -205,6 +205,16 @@ pub(super) struct Export<'a> {
     top: usize,
 }
 
+impl Export<'_> {
+    /// The package the export is stored in: `level` itself, or its cell `<level>/_Generated_/<cell>`.
+    pub fn package(&self, level: &str) -> String {
+        match &self.cell {
+            Some(cell) => format!("{level}{CELL_FOLDER}{cell}"),
+            None => level.to_owned(),
+        }
+    }
+}
+
 /// A level line: the level path and its exports in export order.
 pub(super) struct Level<'a> {
     /// `/Game/Maps/Dorion/L_Dorion`

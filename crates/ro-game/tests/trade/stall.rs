@@ -373,6 +373,41 @@ async fn a_stall_ends_with_its_owner() {
     }
 }
 
+/// P9-434 (`shutdown_closes_attended_stalls_without_loss`): a shutdown ends an attended stall with its owner;
+/// its goods never left the bag, so nothing is written for them but the owner's final save. The owner is the
+/// connected viewer: a player without a connection leaves without a final save (`Instance::leave`).
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn a_shutdown_closes_an_attended_stall_without_loss() {
+    let mut t = beside_a_partner().await;
+    let owner = t.h.viewer;
+    t.h.move_to(owner, STAND);
+    t.set_items(
+        owner,
+        &[(inv(0), potions(21, 10)), (inv(1), sword(22))],
+        500,
+    );
+    t.stall(owner, open(wares()));
+    assert!(
+        t.h.instance.stall_lines(owner).is_some(),
+        "vacuum guard: the stall is open"
+    );
+    let owner_character = t.h.instance.player(owner).unwrap().player.character;
+    while t.jobs.try_recv().is_ok() {}
+    t.h.input(InstanceInput::Shutdown);
+    assert!(t.h.instance.is_stopped());
+    assert_eq!(t.h.instance.player_count(), 0, "both players leave");
+    assert!(t.h.instance.stall_lines(owner).is_none());
+    let mut final_saves = Vec::new();
+    while let Ok(job) = t.jobs.try_recv() {
+        match job {
+            PersistJob::FinalSave { snapshot, .. } => final_saves.push(snapshot.id),
+            PersistJob::Trade(job) => panic!("goods of the stall moved at the shutdown: {job:?}"),
+            _ => {}
+        }
+    }
+    assert_eq!(final_saves, [owner_character], "the owner's final save");
+}
+
 impl Trade {
     fn leave_partner(&mut self) {
         let character = self.partner_player().character;
@@ -539,7 +574,8 @@ async fn a_stall_opens_only_where_and_with_what_it_may() {
 
 /// The viewer sells and the partner looks, buys and goes: what the owner's client hears of it.
 // covers: rpc:ModularPlayerCharacter_C.ServerPazarKurNativeV2 rpc:ModularPlayerCharacter_C.ServerGetPazarItem rpc:ModularPlayerCharacter_C.PazaraBakiyor
-// covers: rpc:ModularPlayerCharacter_C.PazarItemCekilldi rpc:ModularPlayerCharacter_C.MultiCastPazarPreview tcp:0x84:actor_merchant_state_update
+// covers: rpc:ModularPlayerCharacter_C.PazarItemCekilldi rpc:ModularPlayerCharacter_C.MultiCastPazarPreview
+// covers: tcp:0x84:actor_merchant_state_update
 #[tokio::test(flavor = "current_thread", start_paused = true)]
 async fn the_owner_hears_of_its_buyer() {
     let mut t = beside_a_partner().await;
@@ -552,19 +588,26 @@ async fn the_owner_hears_of_its_buyer() {
     });
     let preview = t.calls::<pawn::MultiCastPazarPreviewParams>(mark);
     assert_eq!(preview[0].new_pazar_preview.as_ref().unwrap()[0].gold, 3);
-    let states: Vec<_> =
-        t.h.tcp
-            .drain()
-            .await
-            .into_iter()
-            .filter_map(|message| match message {
-                ro_protocol::TcpMessage::ActorMerchantStateUpdate(update) => {
-                    Some(update.merchant_state)
-                }
-                _ => None,
-            })
-            .collect();
-    assert_eq!(states, [MerchantState::MerchantStateSelling]);
+    // K386: no s2c 0x84/0x06; the pawn's replicated `m_bMerchantState` carries the state.
+    let sent = t.h.tcp.drain().await;
+    assert!(
+        !sent.iter().any(|message| matches!(
+            message,
+            ro_protocol::TcpMessage::ActorMerchantStateUpdate(_)
+        )),
+        "{sent:?}"
+    );
+    let ids = ro_game::player::PlayerActorIds {
+        controller: ro_net_ue::NetGuid(801),
+        pawn: ro_net_ue::NetGuid(802),
+        state: ro_net_ue::NetGuid(803),
+    };
+    let mut rep = udp::ModularPlayerCharacterCRep::default();
+    t.viewer().replicate_remote(&ids, &mut rep);
+    assert_eq!(
+        rep.m_b_merchant_state.value(),
+        Some(&MerchantState::MerchantStateSelling)
+    );
 
     let (partner, name) = (t.partner, t.partner_player().name.clone());
     let owner = t.viewer_pawn();

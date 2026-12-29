@@ -12,7 +12,7 @@ mod social_support;
 
 use ro_db::market::{
     BoxEntry, ClaimContent, ClaimId, ClaimReason, Destination, Goods, ListingId, ListingKind,
-    MarketChange, MarketRecord, MarketRows, NewListing, Offer, PlaceRow, StallRow,
+    MarketChange, MarketRecord, MarketRows, NewListing, Offer, PlaceRow, SaleReasons, StallRow,
 };
 use ro_db::{
     CharacterRepo, ItemOpRecord, ItemRepo, ItemRepoError, ItemTxnRecord, MARKET_CLAIM_CONTAINER,
@@ -26,6 +26,14 @@ use social_support::*;
 const DURATION: i32 = 7;
 const L1: ListingId = ListingId(501);
 const L2: ListingId = ListingId(502);
+
+/// The economy reasons of a sale (the game's `EGoldLossType::Pazar` and `ServerEconomyReason::MarketTax`).
+fn sold() -> SaleReasons {
+    SaleReasons {
+        sold: reason(4),
+        tax: reason(1022),
+    }
+}
 
 fn sale(
     id: ListingId,
@@ -44,6 +52,7 @@ fn sale(
             serial,
             slot,
             duration: DURATION,
+            flag: 0,
         },
         expires_at: Some(at(1_000)),
     }
@@ -103,6 +112,7 @@ fn buy(
             amount,
             tax,
             to,
+            reasons: sold(),
         },
     )
 }
@@ -269,33 +279,65 @@ async fn sale_steps(
     );
     assert_eq!(entry(characters, buyer).await.0, GOLD - 12_000);
 
-    // At a merchant the goods go into the bag: 5 join a stack there, 3 get a slot.
+    // P9-437: the goods of a marketplace listing never go into the bag, whatever the record says (a
+    // merchant's go only there).
     stock(items, buyer, vec![create(bag(4), item(41, POTION, 95))]).await;
     let into = vec![
         set(bag(4), 41, 95, 100),
         create(bag(5), item(42, POTION, 3)),
     ];
-    let paid = side(buyer, into, POTION, -8_000);
-    market
-        .commit(&buy(paid, L1, 1_000, 8, 0, Destination::Bag))
-        .await
-        .unwrap();
-    assert_eq!(
-        entry(characters, buyer).await.1,
-        [(41, INVENTORY, 4, 100), (42, INVENTORY, 5, 3)]
+    let to_bag = buy(
+        side(buyer, into, POTION, -8_000),
+        L1,
+        1_000,
+        8,
+        0,
+        Destination::Bag,
     );
-    // The whole rest keeps its serial.
-    let rest = side(
-        buyer,
-        vec![create(bag(6), item(21, POTION, 10))],
-        POTION,
-        -10_000,
+    conflict(market.commit(&to_bag).await);
+    // 8 more as a part, then the whole rest, which keeps its serial; both into the box.
+    let boxed = |slot, serial| Destination::Box { slot, serial };
+    let part = buy(
+        side(buyer, vec![], POTION, -8_000),
+        L1,
+        1_000,
+        8,
+        0,
+        boxed(1, 32),
     );
-    market
-        .commit(&buy(rest, L1, 1_000, 10, 0, Destination::Bag))
+    market.commit(&part).await.unwrap();
+    let rest = buy(
+        side(buyer, vec![], POTION, -10_000),
+        L1,
+        1_000,
+        10,
+        0,
+        boxed(2, 21),
+    );
+    market.commit(&rest).await.unwrap();
+    let bought: Vec<_> = in_box(market, buyer)
         .await
-        .unwrap();
+        .into_iter()
+        .map(|e| e.2)
+        .collect();
+    assert_eq!(bought, [(31, 12), (32, 8), (21, 10)]);
     assert!(market.listing(L1).await.unwrap().is_none());
+    // K357 (6), P9-428: the gold of one listing collects in one open entry, as goods do: the three sales of
+    // L1 are one entry of their sums, with the newest buyer's name.
+    let sold: Vec<_> = in_box(market, seller)
+        .await
+        .into_iter()
+        .filter(|entry| entry.1 == ClaimReason::Sold)
+        .collect();
+    assert_eq!(sold.len(), 1);
+    assert_eq!(sold[0].2, (29_640, 360));
+    let paid = market.claims(seller).await.unwrap();
+    let paid = paid
+        .iter()
+        .find(|row| row.reason == ClaimReason::Sold)
+        .unwrap();
+    let pieces = paid.sold.as_ref().map(|sold| (sold.item_id, sold.amount));
+    assert_eq!(pieces, Some((POTION, 30)));
 
     // The sword comes back unsold and is taken out of the box, once.
     market.commit(&close(L2, seller, 9)).await.unwrap();
@@ -311,21 +353,21 @@ async fn sale_steps(
     let sold = in_box(market, seller).await[0];
     conflict(
         market
-            .commit(&collect(side(buyer, vec![], POTION, 11_640), sold.0))
+            .commit(&collect(side(buyer, vec![], POTION, 29_640), sold.0))
             .await,
     );
     conflict(
         market
-            .commit(&collect(side(seller, vec![], POTION, 12_000), sold.0))
+            .commit(&collect(side(seller, vec![], POTION, 30_000), sold.0))
             .await,
     );
-    let gold = collect(side(seller, vec![], POTION, 11_640), sold.0);
+    let gold = collect(side(seller, vec![], POTION, 29_640), sold.0);
     market.commit(&gold).await.unwrap();
     conflict(market.commit(&gold).await);
     assert_eq!(
         entry(characters, seller).await,
         (
-            GOLD + 11_640,
+            GOLD + 29_640,
             vec![(11, INVENTORY, 0, 10), (12, INVENTORY, 1, 1)]
         )
     );
@@ -447,6 +489,27 @@ async fn refusals(
         );
         assert_eq!(everything(market, characters, cast).await, before, "{what}");
     }
+    // P9-548, P9-549 (mutations P9-427-M1, M2): a buy of more pieces than the listing has left, or at another price, is
+    // refused by the purchase check itself, before a later step could refuse it for another reason (or not at all).
+    for (what, refused) in [
+        (
+            "one piece too many",
+            buy(pay(-410), L1, 10, 41, 0, boxed(0, 31)),
+        ),
+        ("another price", buy(pay(-90), L1, 9, 10, 0, boxed(0, 31))),
+    ] {
+        let result = market.commit(&refused).await;
+        assert!(
+            matches!(
+                result,
+                Err(SocialRepoError::Conflict(
+                    "the listing has another price or too few pieces"
+                ))
+            ),
+            "{what}: {result:?}"
+        );
+        assert_eq!(everything(market, characters, cast).await, before, "{what}");
+    }
     // A listing whose time has passed cannot be bought.
     let mut late = buy(pay(-100), L1, 10, 10, 0, boxed(0, 31));
     late.at = at(1_000);
@@ -489,7 +552,15 @@ async fn refusals(
             serial: 51,
             duration: DURATION,
         },
+        reasons: sold(),
+        flag: 0,
     };
+    // P9-437: a stack whose stored flag is not the one the game judged sellable is refused.
+    let mut flagged = fill.clone();
+    if let MarketChange::Fill { flag, .. } = &mut flagged {
+        *flag = 1;
+    }
+    conflict(market.commit(&record(given.clone(), flagged)).await);
     market.commit(&record(given, fill)).await.unwrap();
     assert_eq!(in_box(market, seller).await.len(), boxes);
 }
@@ -521,6 +592,8 @@ async fn order_steps(
                 amount,
                 tax,
                 to,
+                reasons: sold(),
+                flag: 0,
             },
         )
     };
@@ -1163,6 +1236,7 @@ async fn duration_steps(market: &impl MarketRepo, items: &impl ItemRepo, cast: &
         serial: 11,
         slot: 0,
         duration: 2,
+        flag: 0,
     };
     market.commit(&list(give(0, 11), vec![worn])).await.unwrap();
     let row = market.listing(L1).await.unwrap().unwrap();
@@ -1181,6 +1255,8 @@ async fn duration_steps(market: &impl MarketRepo, items: &impl ItemRepo, cast: &
             serial: 12,
             duration: 3,
         },
+        reasons: sold(),
+        flag: 0,
     };
     let made = market.commit(&record(give(1, 12), fill)).await.unwrap();
     // The numbers a step answers are those of the entries it made, each in its owner's box.
@@ -1213,6 +1289,130 @@ async fn goods_keep_the_duration_memory_knows_in_memory() {
     duration_steps(&*world.market, &*world.characters, &world.cast).await;
 }
 
+/// P9-604: a sale lists only the stored item the game judged: with the judged flag, unexpired and not of the test
+/// shop; the database refuses any other, whatever the game sent.
+async fn judged_sale_steps(market: &impl MarketRepo, items: &impl ItemRepo, cast: &Cast) {
+    let seller = cast.a.id;
+    let mut flagged = item(11, SWORD, 1);
+    flagged.item_flag = 3;
+    let mut test_shop = item(12, SWORD, 1);
+    test_shop.is_test_shop_item = true;
+    let mut expired = item(13, SWORD, 1);
+    // The listing runs at `at(10)`.
+    expired.expires_at = Some(at(10));
+    let stored = vec![
+        create(bag(0), flagged),
+        create(bag(1), test_shop),
+        create(bag(2), expired),
+        create(bag(3), item(14, SWORD, 1)),
+    ];
+    stock(items, seller, stored).await;
+    let give = |slot, serial| side(seller, vec![delete(bag(slot), serial, 1)], SWORD, 0);
+    for (slot, serial) in [(0, 11), (1, 12), (2, 13)] {
+        let line = sale(L1, SWORD, 10, 1, serial, 0);
+        conflict(market.commit(&list(give(slot, serial), vec![line])).await);
+        assert!(market.listing(L1).await.unwrap().is_none(), "{serial}");
+    }
+    // Vacuum guard: the plain sword with the judged flag is listed.
+    let line = sale(L1, SWORD, 10, 1, 14, 0);
+    market.commit(&list(give(3, 14), vec![line])).await.unwrap();
+    assert!(market.listing(L1).await.unwrap().is_some());
+}
+
+#[tokio::test]
+async fn a_sale_lists_only_the_judged_item() {
+    let world = pg().await;
+    judged_sale_steps(&world.market, &world.items, &world.cast).await;
+}
+
+#[tokio::test]
+async fn a_sale_lists_only_the_judged_item_in_memory() {
+    let world = mem().await;
+    // In memory the characters are the item repository.
+    judged_sale_steps(&*world.market, &*world.characters, &world.cast).await;
+}
+
+/// P9-605: delivered pieces join a stack in the box only when the whole stored item matches: the flag, the test
+/// shop mark, the end of a timed item and the runes, not the item number alone; another stack of the same item
+/// stays apart.
+async fn joined_stack_steps(market: &impl MarketRepo, items: &impl ItemRepo, cast: &Cast) {
+    let (buyer, seller) = (cast.a.id, cast.b.id);
+    let mut timed = item(12, POTION, 5);
+    timed.expires_at = Some(at(1_000));
+    let mut test_shop = item(13, POTION, 5);
+    test_shop.is_test_shop_item = true;
+    let mut runed = item(14, POTION, 5);
+    runed.runes[0].value = 3;
+    let mut flagged = item(15, POTION, 5);
+    flagged.item_flag = 3;
+    let stored = vec![
+        create(bag(0), item(11, POTION, 10)),
+        create(bag(1), timed),
+        create(bag(2), test_shop),
+        create(bag(3), runed),
+        create(bag(4), flagged),
+        create(bag(5), item(16, POTION, 5)),
+    ];
+    stock(items, seller, stored).await;
+    let placed = list(
+        side(buyer, vec![], POTION, -100_000),
+        vec![order(L1, POTION, 1_000, 100)],
+    );
+    market.commit(&placed).await.unwrap();
+    let fill = |ops, amount, to, flag| {
+        record(
+            side(seller, ops, POTION, 0),
+            MarketChange::Fill {
+                listing: L1,
+                unit_price: 1_000,
+                amount,
+                tax: 0,
+                to,
+                reasons: sold(),
+                flag,
+            },
+        )
+    };
+    let first = BoxEntry::New {
+        slot: 0,
+        serial: 11,
+        duration: DURATION,
+    };
+    market
+        .commit(&fill(vec![delete(bag(0), 11, 10)], 10, first, 0))
+        .await
+        .unwrap();
+    let claim = in_box(market, buyer).await[0].0;
+    let join = BoxEntry::Join {
+        claim,
+        slot: 0,
+        serial: 11,
+        from: 10,
+    };
+    for (slot, serial, flag) in [(1, 12, 0), (2, 13, 0), (3, 14, 0), (4, 15, 3)] {
+        let other = fill(vec![delete(bag(slot), serial, 5)], 5, join, flag);
+        conflict(market.commit(&other).await);
+        assert_eq!(in_box(market, buyer).await[0].2, (11, 10), "{serial}");
+    }
+    // Vacuum guard: the same item joins.
+    let same = fill(vec![delete(bag(5), 16, 5)], 5, join, 0);
+    market.commit(&same).await.unwrap();
+    assert_eq!(in_box(market, buyer).await[0].2, (11, 15));
+}
+
+#[tokio::test]
+async fn only_the_same_item_joins_a_stack() {
+    let world = pg().await;
+    joined_stack_steps(&world.market, &world.items, &world.cast).await;
+}
+
+#[tokio::test]
+async fn only_the_same_item_joins_a_stack_in_memory() {
+    let world = mem().await;
+    // In memory the characters are the item repository.
+    joined_stack_steps(&*world.market, &*world.characters, &world.cast).await;
+}
+
 /// The read after a lost answer sees how the record ended: it waits while the record still runs. The
 /// record is held between its last statement and its commit by a transaction of the test that has done the
 /// same steps.
@@ -1242,4 +1442,39 @@ async fn holdings_wait_for_a_record_that_still_runs() {
     running.commit().await.unwrap();
     let rows = reading.await.unwrap().unwrap();
     assert_eq!(rows.listings[0].unit_price, 11);
+}
+
+/// P9-427-M3, M4: the write's own guard. Under the row lock the purchase check refuses a stale sale first (P9-548), so
+/// the SQL guard of the write is reached only by a write that read another number of pieces than the row holds: the
+/// last-piece delete and the part-sale update then touch nothing and name that guard (`PIECES_MOVED`).
+#[tokio::test]
+async fn a_write_that_read_another_number_of_pieces_touches_nothing() {
+    let world = pg().await;
+    on_sale(&world, 40).await;
+    let pool = world.db.pool();
+    let left = || async {
+        sqlx::query_scalar::<_, i32>(
+            "SELECT amount_left FROM game.market_listing WHERE market_listing_id = $1",
+        )
+        .bind(L1.0)
+        .fetch_optional(pool)
+        .await
+        .unwrap()
+    };
+    assert_eq!(left().await, Some(40), "vacuum guard: the listing holds 40");
+    let guard = "the locked listing does not hold the pieces the check saw";
+    // The last pieces as a write that read 41 left: the delete finds no row with 41.
+    let last = ro_db::market::lower_for_test(pool, L1, 41, 41).await;
+    assert!(
+        matches!(last, Err(SocialRepoError::Conflict(why)) if why == guard),
+        "{last:?}"
+    );
+    assert_eq!(left().await, Some(40), "the delete touched nothing");
+    // A part as a write that read 50 left: the update finds no row with more than 45.
+    let part = ro_db::market::lower_for_test(pool, L1, 50, 45).await;
+    assert!(
+        matches!(part, Err(SocialRepoError::Conflict(why)) if why == guard),
+        "{part:?}"
+    );
+    assert_eq!(left().await, Some(40), "the update touched nothing");
 }

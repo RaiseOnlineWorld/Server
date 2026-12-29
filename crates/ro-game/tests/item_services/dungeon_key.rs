@@ -238,6 +238,8 @@ async fn a_punished_player_asks_for_no_dungeon() {
         };
         let now = Timestamp::from_millisecond(s.h.clock.unix_millis()).unwrap();
         let row = PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
             id: 1,
             owner: PunishmentOwner::Character(s.player().character),
             kind: i16::from(u8::from(kind)),

@@ -4,16 +4,18 @@ use ro_content::BonusKind;
 use ro_content::event::definition::EventModuleKind;
 use ro_content::event::schedule::ChannelScope;
 use ro_db::EventRunId;
-use ro_util::{EventId, ZoneId};
+use ro_util::{CharacterId, EventId, ZoneId};
 use tokio::sync::{mpsc, oneshot};
 
 use super::super::bonus::event_of;
 use super::super::director::{EndCause, RunOrigin, RunScope, RunTicket, StartRefusal};
 use super::super::keeper::retried;
+use super::super::status::wire_event_id;
 use super::{EventService, answer};
 use crate::event::bonus::{BonusCommand, BonusOrder};
 use crate::event::message::EventInput;
 use crate::event::module::is_built;
+use crate::event::registration::RegistrationRpc;
 use crate::event::run::RunKey;
 use crate::event::script::EventScriptSource;
 
@@ -42,6 +44,9 @@ pub enum EventCommandError {
     /// The catalog has no event for this kind of bonus.
     #[error("no event is set up for this bonus")]
     NoBonusEvent,
+    /// No occurrence of the event takes registrations now.
+    #[error("the event {0:?} takes no registration now")]
+    NotRegistering(String),
     /// The event director has ended.
     #[error("the event director has stopped")]
     Gone,
@@ -97,6 +102,11 @@ pub(super) enum Command {
     SetScores {
         room: i64,
         scores: [u32; 2],
+        reply: oneshot::Sender<Result<(), EventCommandError>>,
+    },
+    Register {
+        character: CharacterId,
+        event: String,
         reply: oneshot::Sender<Result<(), EventCommandError>>,
     },
     Bonus {
@@ -206,6 +216,26 @@ impl EventDirectorHandle {
         .await?
     }
 
+    /// Registers `character` for the open registration of the event with this code or number, as its client's request
+    /// would (K399 (1): the operator's way into the castle war's room). The checks of a client's request apply, and the
+    /// player reads the answer in its client.
+    ///
+    /// # Errors
+    /// [`EventCommandError`]: also when no occurrence of the event takes registrations now.
+    pub async fn register(
+        &self,
+        character: CharacterId,
+        event: &str,
+    ) -> Result<(), EventCommandError> {
+        let event = event.to_owned();
+        self.ask(|reply| Command::Register {
+            character,
+            event,
+            reply,
+        })
+        .await?
+    }
+
     /// A game master's order about the bonus events: in one channel, or on the whole server.
     ///
     /// # Errors
@@ -272,6 +302,14 @@ impl EventService {
             } => {
                 let set = self.set_room_scores(room, scores).await;
                 answer(reply, set);
+            }
+            Command::Register {
+                character,
+                event,
+                reply,
+            } => {
+                let asked = self.register_for(character, &event).await;
+                answer(reply, asked);
             }
             Command::Bonus {
                 command,
@@ -358,6 +396,31 @@ impl EventService {
             return Ok(());
         }
         self.director.start_now(definition.id, origin, now)?;
+        Ok(())
+    }
+
+    /// The operator's registration of `character` for `event` (a code or a number): the client's request, made for it.
+    async fn register_for(
+        &mut self,
+        character: CharacterId,
+        event: &str,
+    ) -> Result<(), EventCommandError> {
+        let events = &self.deps.content.events;
+        let definition = event
+            .parse::<i32>()
+            .ok()
+            .and_then(|number| events.definition(EventId(number)))
+            .or_else(|| events.by_code(event))
+            .ok_or_else(|| EventCommandError::UnknownEvent(event.to_owned()))?;
+        let id = definition.id;
+        let wire = wire_event_id(id)
+            .filter(|_| self.registrations.takes(id))
+            .ok_or_else(|| EventCommandError::NotRegistering(definition.code.clone()))?;
+        let request = RegistrationRpc::Register {
+            event: wire,
+            accept_unbalanced: true,
+        };
+        self.registration_asked(character, request).await;
         Ok(())
     }
 

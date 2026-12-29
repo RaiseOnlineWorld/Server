@@ -218,6 +218,9 @@ pub enum CashShopError {
     /// No such character (or account) row.
     #[error("no such character")]
     NoCharacter,
+    /// The account that acts is closed or banned (P9-586): a session it still holds changes nothing.
+    #[error("the account is closed")]
+    AccountClosed,
     /// The database failed.
     #[error(transparent)]
     Db(#[from] DbError),
@@ -377,8 +380,9 @@ impl PgCashShop {
     /// purchase holds its buyer while its order names the recipient.
     ///
     /// # Errors
-    /// [`CashShopError::NotWaiting`] for any other order; [`DbError::CommitUnknown`] when the refusal
-    /// may stand although its commit was not confirmed.
+    /// [`CashShopError::NotWaiting`] for any other order; [`CashShopError::AccountClosed`] when the
+    /// recipient's account is closed or banned; [`DbError::CommitUnknown`] when the refusal may stand
+    /// although its commit was not confirmed.
     pub async fn refuse_gift(&self, refusal: &GiftRefusal) -> Result<(), CashShopError> {
         let GiftRefusal {
             account,
@@ -408,6 +412,14 @@ impl PgCashShop {
         )
         .fetch_all(&mut *tx)
         .await?;
+        // A closed or banned recipient refuses nothing, though a panel session of it may live on (P9-586).
+        sqlx::query_scalar!(
+            "SELECT account_id FROM game.account WHERE account_id = $1 AND status = 'active'",
+            account.0,
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(CashShopError::AccountClosed)?;
         // A premium goes back with its free pieces (K256 (3)), and only while none of them was sent; a piece
         // alone is not refused, as it is not given away alone (`shop_box.rs`). The premium first, then its
         // pieces, the order of the gift away too.

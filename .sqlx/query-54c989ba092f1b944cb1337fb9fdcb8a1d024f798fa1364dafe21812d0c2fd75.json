@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.clan_building\n                 (clan_id, building_id, level, upgrade_ends_at, upgrade_total_seconds)\n             VALUES ($1, $2, 0, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond', $4)\n             ON CONFLICT (clan_id, building_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "54c989ba092f1b944cb1337fb9fdcb8a1d024f798fa1364dafe21812d0c2fd75"
+}

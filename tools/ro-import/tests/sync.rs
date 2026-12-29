@@ -77,11 +77,11 @@ async fn import_mini_snapshot_reaches_parity() {
     );
     assert_eq!(
         texts(db.pool(), "SELECT table_name || ' ' || client_build || ' ' || row_count || ' ' || length(source_sha256) FROM content.import_meta ORDER BY 1").await,
-        ["content.rank_row 2026-12-04 3 64", "content.shop_row 2026-12-04 3 64"]
+        ["content.rank_row 2026-12-23 3 64", "content.shop_row 2026-12-23 3 64"]
     );
     assert_eq!(
         texts(db.pool(), "SELECT client_build FROM content.build_info").await,
-        ["2026-12-04"]
+        ["2026-12-23"]
     );
 }
 

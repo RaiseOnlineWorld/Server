@@ -51,8 +51,9 @@ async fn run(pool: &PgPool, sql: &str) {
     tx.commit().await.unwrap();
 }
 
-/// A measured value carries K238 (or the rule of K244, or a family estimate of K355) in its basis, a decided one
-/// (decided-values.csv, K268, K362) its decision.
+/// A measured value carries K238 (or the rule of K244, a family estimate of K355, or the calibration of K400) in its
+/// basis, a decided one (decided-values.csv, K268, K362) its decision, with its point where it names one
+/// (`decided: K242 (5): ...`).
 #[tokio::test]
 async fn a_migrated_database_holds_every_official_monster_value_with_its_evidence() {
     let db = TestDb::pooled().await;
@@ -68,7 +69,7 @@ async fn a_migrated_database_holds_every_official_monster_value_with_its_evidenc
             db.pool(),
             &format!(
                 "SELECT ((to_jsonb(s) ->> '{column}')::numeric = {value}) || ' ' || v.value_status || ' ' \
-                     || (v.value_basis ~ '^(K2(38|44) |K355 |decided: K[23][0-9]{{2}}:)') \
+                     || (v.value_basis ~ '^(K2(38|44) |K355 |K400 |decided: K[23][0-9]{{2}}( \\([0-9]+\\))?:)') \
                  FROM content.npc_stat s JOIN content.npc_stat_value_status v USING (npc_id) \
                  WHERE npc_id = {npc} AND v.column_name = '{column}'"
             ),

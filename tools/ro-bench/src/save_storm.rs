@@ -287,6 +287,7 @@ fn final_save(row: &CharacterRow, n: usize) -> Result<CharacterSnapshot> {
         rotation_yaw: 45.0,
         level: 1,
         experience: 500,
+        writes_level_and_experience: true,
         health: 40,
         mana: 20,
         appearance: row.appearance.clone(),
@@ -320,8 +321,8 @@ fn final_save(row: &CharacterRow, n: usize) -> Result<CharacterSnapshot> {
         helper: None,
         auto_loot: None,
         hides_equipment_info: None,
-        quests: ro_db::QuestSave::default(),
         points: None,
+        quests: ro_db::QuestSave::default(),
         settled_rewards: Vec::new(),
     })
 }

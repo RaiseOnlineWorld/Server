@@ -380,6 +380,31 @@ async fn special_modes_switch_the_point_requests_off() {
         );
         assert_eq!(w.player().skill_points, PRIEST_82);
         assert_eq!(w.player().gold, Gold(RICH));
+        // P9-599: the preset of all four categories is refused as the single point is.
+        let mark = w.mark();
+        w.pawn_rpc(&one_more_in_the_third());
+        let presets = w.calls::<pawn::ClientSkillPointPresetResultParams>(mark);
+        assert_eq!(presets.len(), 1, "{events:?}");
+        assert!(!presets[0].b_success, "{events:?}");
+        assert_eq!(w.player().skill_points, PRIEST_82);
+    }
+    // Vacuum guard: outside the special modes the same preset is taken.
+    let mut w = priest(PRIEST_82, RICH, ServerEvents::default()).await;
+    let mark = w.mark();
+    w.pawn_rpc(&one_more_in_the_third());
+    let presets = w.calls::<pawn::ClientSkillPointPresetResultParams>(mark);
+    assert_eq!(presets.len(), 1);
+    assert!(presets[0].b_success);
+    assert_eq!(w.player().skill_points[5..9], [60, 68, 3, 10]);
+}
+
+/// The Priest's preset of [`PRIEST_82`] with one point more in the third category.
+fn one_more_in_the_third() -> pawn::AllSkillPointPresetParams {
+    pawn::AllSkillPointPresetParams {
+        point_page1: Some(60),
+        point_page2: Some(68),
+        point_page3: Some(3),
+        point_page4: Some(10),
     }
 }
 

@@ -34,7 +34,9 @@ async fn rows(
                   (extract(epoch FROM alliance_left_at) * 1000000)::bigint AS left_us,
                   (extract(epoch FROM premium_ends_at) * 1000000)::bigint AS premium_us,
                   (extract(epoch FROM created_at) * 1000000)::bigint AS "created_us!",
-                  (extract(epoch FROM name_changed_at) * 1000000)::bigint AS renamed_us
+                  (extract(epoch FROM name_changed_at) * 1000000)::bigint AS renamed_us,
+                  pending_name,
+                  (extract(epoch FROM pending_name_at) * 1000000)::bigint AS pending_us
            FROM game.clan
            WHERE disbanded_at IS NULL AND ($1::int4 IS NULL OR clan_id = $1)"#,
         id
@@ -72,6 +74,8 @@ async fn rows(
                 is_premium_nation_change_used: r.is_premium_nation_change_used,
                 created_at: timestamp("created_at", r.created_us)?,
                 name_changed_at: optional("name_changed_at", r.renamed_us)?,
+                pending_name: r.pending_name,
+                pending_name_at: optional("pending_name_at", r.pending_us)?,
             };
             let state = ClanState {
                 clan,
@@ -146,7 +150,7 @@ pub(super) async fn clans(pool: PgPool, id: Option<ClanId>) -> Result<Vec<ClanSt
         }
     }
     let buildings = sqlx::query!(
-        r#"SELECT clan_id, building_id, level, bonus_uses, sped_up_seconds,
+        r#"SELECT clan_id, building_id, level, bonus_uses, sped_up_seconds, upgrade_total_seconds,
                   (extract(epoch FROM bonus_ends_at) * 1000000)::bigint AS bonus_ends_us,
                   (extract(epoch FROM bonus_available_at) * 1000000)::bigint AS bonus_available_us,
                   (extract(epoch FROM upgrade_ends_at) * 1000000)::bigint AS ends_us
@@ -162,6 +166,7 @@ pub(super) async fn clans(pool: PgPool, id: Option<ClanId>) -> Result<Vec<ClanSt
             level: r.level,
             upgrade_ends_at: optional("upgrade_ends_at", r.ends_us)?,
             sped_up_seconds: r.sped_up_seconds,
+            upgrade_total_seconds: r.upgrade_total_seconds,
             bonus_uses: r.bonus_uses,
             bonus_ends_at: optional("bonus_ends_at", r.bonus_ends_us)?,
             bonus_available_at: optional("bonus_available_at", r.bonus_available_us)?,

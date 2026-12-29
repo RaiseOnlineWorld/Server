@@ -107,6 +107,18 @@ pub fn aggressive() -> AiProfile {
     }
 }
 
+/// The content of [`Types::new`] with `skills` (K371's reload test builds it twice).
+pub(crate) fn content_of(skills: Vec<Skill>) -> ContentBuilder {
+    let mut builder: ContentBuilder = world::content(MONSTER_HP).level(82, Exp(MAX_EXP_82));
+    for item in ITEMS {
+        builder = builder.item_def(stackable(item));
+    }
+    for (base, rows) in skills {
+        builder = builder.magic_def(base, rows);
+    }
+    builder
+}
+
 /// The caster's world.
 pub struct Types {
     /// The instance.
@@ -127,10 +139,8 @@ impl Types {
         profile: Option<AiProfile>,
         more: impl FnOnce(ContentBuilder) -> ContentBuilder,
     ) -> Self {
-        let mut builder: ContentBuilder = world::content(MONSTER_HP).level(82, Exp(MAX_EXP_82));
-        for item in ITEMS {
-            builder = builder.item_def(stackable(item));
-        }
+        let ids: Vec<i32> = skills.iter().map(|s| s.0.magic_id.0).collect();
+        let mut builder = content_of(skills);
         if let Some(profile) = profile {
             // A profile goes by its template id only when its row name is that id
             // (`AiProfileTable::new`).
@@ -139,10 +149,6 @@ impl Types {
                 ..profile
             };
             builder = builder.ai_profile(world::MONSTER, profile);
-        }
-        let ids: Vec<i32> = skills.iter().map(|s| s.0.magic_id.0).collect();
-        for (base, rows) in skills {
-            builder = builder.magic_def(base, rows);
         }
         let mut w = World::new(more(builder), 1);
         let p = w.add_player(CASTER, 300.0);

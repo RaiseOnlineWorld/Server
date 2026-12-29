@@ -25,7 +25,8 @@ fn round_trip(dir: Dir, msg: &TcpMessage) {
 
 // covers: tcp:0x19:skill_cast_phase_broadcast tcp:0x20:magic_attack_result
 // covers: tcp:0x25:magic_type3_time_damage_self tcp:0x81:magic_trigger_update_charge
-// covers: tcp:0x25:magic_type3_stun_actor
+// covers: tcp:0x25:magic_type3_stun_actor tcp:0x25:magic_type3_stun_time_damage_actor
+// covers: tcp:0x81:magic_trigger_update_base
 #[test]
 fn cast_records_round_trip_and_refuse_short_frames() {
     let caster = (ActorId::new(9007).unwrap(), ReplicationType::PlayerRep);
@@ -79,6 +80,27 @@ fn cast_records_round_trip_and_refuse_short_frames() {
     );
     round_trip(Dir::S2C, &stunned);
     round_trip(Dir::S2C, &records::trigger_charge(30_154_864, 3));
+    let both = records::stunned_over_time(caster, MagicId(SUPERIOR_IMPACT));
+    let TcpMessage::MagicType3StunTimeDamageActor(s) = &both else {
+        panic!()
+    };
+    assert_eq!(
+        (s.actor_id, s.actor_realm, s.skill_id),
+        (9007, ReplicationType::PlayerRep, SUPERIOR_IMPACT)
+    );
+    round_trip(Dir::S2C, &both);
+    let reset = records::trigger_reset(30_154_864);
+    let TcpMessage::MagicTriggerUpdateBase(r) = &reset else {
+        panic!()
+    };
+    assert_eq!(r.trigger_base_num, 30_154_864);
+    round_trip(Dir::S2C, &reset);
+    for msg in [&stunned, &both, &reset] {
+        assert!(
+            ro_game::player::tcp_out::framing(msg).is_some(),
+            "{msg:?}: a catalog frame kind, else it is never sent"
+        );
+    }
 }
 
 // covers: tcp:0x19:skill_cast

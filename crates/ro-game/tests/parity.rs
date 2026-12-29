@@ -24,6 +24,8 @@
 
 #[path = "common/mod.rs"]
 mod common;
+#[path = "support/dealt.rs"]
+mod dealt;
 #[path = "support/drop.rs"]
 mod drop;
 #[path = "common/item_rows.rs"]
@@ -51,6 +53,8 @@ mod stats;
 
 #[path = "parity/death.rs"]
 mod death;
+#[path = "parity/deterministic_damage.rs"]
+mod deterministic_damage;
 #[path = "parity/lower_bounds.rs"]
 mod lower_bounds;
 #[path = "parity/unit_drop.rs"]

@@ -147,6 +147,74 @@ fn a_maximum_hp_debuff_reaches_a_monster_as_the_audit_says() {
     assert_eq!(c.w.monster().unit.max_health, 8_000);
 }
 
+/// A percent of what the holder has: the resistances of `BuffType` 181 (`Magic Weakness`, columns 70) on a
+/// player and on a monster, and a monster's weapon-kind defences under `Fragility` (252, `SpecialAmount`
+/// 50). The engine scales them (`buffs::combat_buffs::a_resistance_curse_lowers_fire_cold_and_lightning_by_its_percent`);
+/// a probe holder without any called both inert until the S1 sweep (2026-12-28).
+#[test]
+fn a_percent_of_what_the_holder_has_is_built() {
+    let weakness = row(181, |r| {
+        r.resistances.fire = 70;
+        r.resistances.cold = 70;
+        r.resistances.lightning = 70;
+    });
+    for holder in [BuffHolder::Player, BuffHolder::Monster] {
+        let audit = buff(&weakness, holder);
+        assert_eq!(audit.support, Support::Built, "{holder:?}");
+        assert!(
+            audit
+                .changes
+                .iter()
+                .any(|c| c.name == "fire resistance %" && c.by == -30),
+            "{holder:?}: {:?}",
+            audit.changes
+        );
+    }
+    let fragility = row(252, |r| r.special_amount = 50);
+    assert_eq!(
+        buff(&fragility, BuffHolder::Monster).support,
+        Support::Built
+    );
+    // Vacuum guard: a row of the kind whose columns are neutral changes nothing.
+    let neutral = row(181, |_| {});
+    assert_eq!(buff(&neutral, BuffHolder::Monster).support, Support::Inert);
+}
+
+/// The passives an event starts or the critical chance reads learned (`ro_game::magic::passive`, tested by
+/// `magic_types::class_passives`) are built: low HP (176, `Undying`), a kill (175, `Warlord's Instinct`)
+/// and `Deadly Touch` (178); a passive row neither reads stays inert (S1 sweep 2026-12-28: the audit
+/// called all of them inert).
+#[test]
+fn the_passives_an_event_starts_are_built() {
+    let page = i32::from(u8::from(PlayerClass::Warlord)) * 10 + 8;
+    for (kind, said) in [
+        (176, Some("its row on the player at low HP")),
+        (175, Some("its row on the player after a kill")),
+        (
+            178,
+            Some("a chance of a critical skill hit while learned, not with a bow"),
+        ),
+        // Vacuum guard: `Devotion`'s kind starts on no event.
+        (179, None),
+    ] {
+        let content = content((
+            base(ID, page, 1, SkillMoral::MoralSelf, (0, 0)),
+            vec![MagicEffect::Buff(row(kind, |r| r.duration_seconds = 10))],
+        ));
+        let def = content.magic.get(MagicId(ID)).unwrap();
+        let audit = audit(&content, def, Caster::Player);
+        let part = &audit.parts[0];
+        assert_eq!(part.kind, PartKind::Passive, "{kind}");
+        match said {
+            Some(said) => {
+                assert_eq!(part.support, Support::Built, "{kind}");
+                assert_eq!(part.detail, said, "{kind}");
+            }
+            None => assert_eq!(part.support, Support::Inert, "{kind}"),
+        }
+    }
+}
+
 /// The displayed defence of the test's player as a `class` with `points` in category 6.
 fn defence(class: PlayerClass, points: i32) -> i32 {
     let mut c = Cast::new(crate::harness::every_skill(), 10_000);
@@ -221,7 +289,7 @@ fn said_and_cast(in_swing: bool, in_turn: bool) -> (bool, bool) {
             maximum_trigger_count: 1,
             spawns: Vec::new(),
             animation: Some("/Game/Monster/Test/Attack.Attack".into()),
-            marked: false,
+            mark: ro_content::GroundMark::default(),
             numbers: AgreeNumbers {
                 wait_s: 2.0,
                 places: 1,

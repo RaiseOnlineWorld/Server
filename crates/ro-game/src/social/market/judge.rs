@@ -156,12 +156,14 @@ impl<R: MarketRepo + 'static> Market<R> {
         let (row, price) = self.open(by, listing, ListingKind::Sale, (unit_price, count), at)?;
         let goods = row.item.as_ref().ok_or(SocialRefusal::NoListing)?;
         let is_whole = price.amount == row.amount_left;
+        let reasons = EconomyReason::sale_reasons().ok_or(SocialRefusal::Invalid)?;
         let change = |to| MarketChange::Buy {
             listing,
             unit_price: price.unit_price,
             amount: price.amount,
             tax: price.tax,
             to,
+            reasons,
         };
         if row.in_stall {
             let held = ItemInstance::from_stored(goods).map_err(|_| SocialRefusal::Invalid)?;
@@ -270,6 +272,8 @@ impl<R: MarketRepo + 'static> Market<R> {
             amount: price.amount,
             tax: price.tax,
             to,
+            reasons: EconomyReason::sale_reasons().ok_or(SocialRefusal::Invalid)?,
+            flag: i16::from(u8::from(item.flag)),
         };
         pays(
             side,

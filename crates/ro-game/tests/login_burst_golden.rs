@@ -254,6 +254,7 @@ fn events_of(m: &tcp::ZoneInfo) -> ServerEvents {
         snow_war: m.is_snow_war_mode_active,
         castle_war: m.is_castle_defense_war_active,
         global_server: m.is_global_server,
+        death_match_preset: Some(m.death_match_preset_event_id),
     }
 }
 

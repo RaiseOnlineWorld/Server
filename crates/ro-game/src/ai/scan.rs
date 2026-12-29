@@ -281,6 +281,16 @@ impl<'a> AiView<'a> {
         npc.unit.position - Vec3::new(0.0, 0.0, half)
     }
 
+    /// `spot`, drawn around the home of `npc` (a wander point), moved across onto the level's navmesh
+    /// (P9-467, K372 (4), [`crate::nav::onto_mesh`]): its X and Y become those of the mesh point
+    /// nearest to its feet, the body's half height below the spot; its Z stays, the steps put the body
+    /// on the ground. A spot farther than [`crate::nav::PROJECT_CM`] from the mesh, or a level without
+    /// one, keeps it as drawn.
+    pub fn onto_mesh(&self, npc: &Npc, spot: Vec3) -> Vec3 {
+        let half = npc.unit.position.z - self.npc_feet(npc).z;
+        crate::nav::onto_mesh(self.view.nav(), spot, spot.z - half)
+    }
+
     /// Whether a monster with its feet at `eyes` sees the feet `at` (Phase 8 Task 18): whether the
     /// level's navmesh lets a body walk that straight line ([`crate::nav::NavValidator::line_of_sight`],
     /// stricter than sight, registered); always without a navmesh.

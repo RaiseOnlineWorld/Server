@@ -656,7 +656,8 @@ pub async fn drop_database(admin: &PgConnectOptions, name: &str) -> Result<(), S
 }
 
 /// Drops generated database `name` on a connection of its own: `force` ends its sessions first;
-/// without it a connected session makes the drop fail. A template is unmarked first.
+/// without it a connected session makes the drop fail. A template is unmarked first, unless it is
+/// invalid ([`drop_statements`]).
 async fn drop_generated(admin: &PgConnectOptions, name: &str, force: bool) -> Result<(), String> {
     if !is_droppable_name(name) {
         return Err(format!(
@@ -667,24 +668,51 @@ async fn drop_generated(admin: &PgConnectOptions, name: &str, force: bool) -> Re
         .connect()
         .await
         .map_err(|e| format!("cannot connect to drop {name}: {e}"))?;
+    let template = name.starts_with(LEGACY_TEMPLATE_PREFIX) || name.starts_with(TEMPLATE_PREFIX);
     let mut result = Ok(());
-    if name.starts_with(LEGACY_TEMPLATE_PREFIX) || name.starts_with(TEMPLATE_PREFIX) {
-        result = exec(
-            &mut conn,
-            format!("ALTER DATABASE \"{name}\" WITH IS_TEMPLATE false"),
-        )
-        .await;
+    let mut invalid = false;
+    if template {
+        match is_invalid(&mut conn, name).await {
+            Ok(found) => invalid = found,
+            Err(e) => result = Err(e),
+        }
     }
     if result.is_ok() {
-        let with = if force { " WITH (FORCE)" } else { "" };
-        result = exec(
-            &mut conn,
-            format!("DROP DATABASE IF EXISTS \"{name}\"{with}"),
-        )
-        .await;
+        for sql in drop_statements(name, template, invalid, force) {
+            result = exec(&mut conn, sql).await;
+            if result.is_err() {
+                break;
+            }
+        }
     }
     let _ = conn.close().await;
     result
+}
+
+/// Whether database `name` is invalid: a `DROP DATABASE` that was cut off leaves it with
+/// `datconnlimit = -2`. A missing database is not invalid.
+async fn is_invalid(conn: &mut PgConnection, name: &str) -> Result<bool, String> {
+    // runtime: test support (K81)
+    sqlx::query_scalar::<_, bool>("SELECT datconnlimit = -2 FROM pg_database WHERE datname = $1")
+        .bind(name)
+        .fetch_optional(&mut *conn)
+        .await
+        .map(|found| found.unwrap_or(false))
+        .map_err(|e| format!("validity of {name}: {e}"))
+}
+
+/// The statements that drop generated database `name`, in order. A template is unmarked first,
+/// as Postgres drops no template; an invalid one is not, as Postgres alters no invalid database
+/// ("cannot alter invalid database") but drops it, and the drop that left it invalid had already
+/// unmarked it.
+fn drop_statements(name: &str, template: bool, invalid: bool, force: bool) -> Vec<String> {
+    let mut statements = Vec::with_capacity(2);
+    if template && !invalid {
+        statements.push(format!("ALTER DATABASE \"{name}\" WITH IS_TEMPLATE false"));
+    }
+    let with = if force { " WITH (FORCE)" } else { "" };
+    statements.push(format!("DROP DATABASE IF EXISTS \"{name}\"{with}"));
+    statements
 }
 
 /// The pool index in a pool database name (`None` for a rollback database).
@@ -2120,6 +2148,31 @@ impl Drop for TestDb {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_invalid_template_is_dropped_without_the_alter_postgres_refuses() {
+        let name = "rizeonline_tpl_0123456789abcdef_0123456789abcdef";
+        assert_eq!(
+            drop_statements(name, true, false, true),
+            [
+                format!("ALTER DATABASE \"{name}\" WITH IS_TEMPLATE false"),
+                format!("DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)"),
+            ]
+        );
+        assert_eq!(
+            drop_statements(name, true, true, true),
+            [format!("DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)")]
+        );
+        let pool = "rizeonline_pool_0123456789abcdef_7";
+        assert_eq!(
+            drop_statements(pool, false, false, false),
+            [format!("DROP DATABASE IF EXISTS \"{pool}\"")]
+        );
+        assert_eq!(
+            drop_statements(pool, false, true, false),
+            [format!("DROP DATABASE IF EXISTS \"{pool}\"")]
+        );
+    }
 
     fn m(
         schema: &'static str,

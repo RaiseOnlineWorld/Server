@@ -22,8 +22,11 @@
 //!
 //! **Join order** (capture `zone-20261204-141121-multi` frames 1450–1486, pinned by the golden
 //! test): PlayerController open; `ClinetLoginPlayerController`; `ClientSetHUD`;
-//! `ClientVoiceHandshakeComplete` + `ClientEnableNetworkVoice` + `ClientCapBandwidth` +
-//! `ClinetSendNft`; PlayerState open; `ClientRestart`; `ClientSetViewTarget` +
+//! `ClientVoiceHandshakeComplete` + `ClientEnableNetworkVoice` +
+//! `ClientUpdateMultipleLevelsStreamingStatus` + `ClientFlushLevelStreaming` + `ClientCapBandwidth` +
+//! `ClinetSendNft` (the two streaming calls are not in that capture: the recordings of 2026-12-22 to -26
+//! hold them with the voice at every join, K385 section F, in the engine's `GenericPlayerInitialization`
+//! order); PlayerState open; `ClientRestart`; `ClientSetViewTarget` +
 //! `ClientSetCameraMode` + `ClientSetRotation`; pawn open; `ChangeAbilty` (unreliable);
 //! `PlayerPostBegin` + `Client_SetAutoLootingOptionsResult`; the PlayerController's `Pawn` property;
 //! SocialGameState_C open; the level's placed actors (Task 35, [`level_actors`]) that interest
@@ -131,6 +134,7 @@ mod actors;
 mod appearance;
 mod calls;
 mod clan;
+mod close;
 mod companions;
 mod death;
 mod duel;
@@ -141,6 +145,7 @@ mod gm;
 mod helper;
 mod items;
 mod join_write;
+mod localized;
 mod loot;
 mod npc_skill;
 mod options;
@@ -157,6 +162,11 @@ mod streaming;
 mod sub_objects;
 mod trade;
 mod upgrade;
+
+pub use close::{
+    CLOSE_REASON, KickNotice, LOGIN_CLOSE_REASON, LOGIN_REFUSED_TEXT, SECURITY_VIOLATION_TEXT,
+    SHUTDOWN_KEY, SHUTDOWN_TEXT,
+};
 
 use actors::{ActorChannel, ActorKey, Open, PlayerActors, Reply, SentRecord, Stage};
 use calls::{Call, decode_call, params, params_into, rpc_block, sub_object_class};
@@ -202,9 +212,12 @@ impl SessionError {
         )
     }
 
-    /// Whether what the client itself sent broke the connection (R-SEC-3).
+    /// Whether what the client itself sent broke the connection (R-SEC-3). Bad packets faster than the quota
+    /// are not: anybody can send them from the player's address (P9-593), so they put nothing on its ladder.
     pub fn is_client_fault(&self) -> bool {
-        matches!(self, Self::Conn(_)) && !self.is_overflow()
+        matches!(self, Self::Conn(_))
+            && !self.is_overflow()
+            && !matches!(self, Self::Conn(ConnError::BadPacketRate))
     }
 }
 
@@ -322,6 +335,8 @@ pub struct UdpSession {
     refusals: RefusalLog,
     /// The classes of the actors the client could not build, each counted once.
     failed_classes: Vec<&'static str>,
+    /// The `ClientReceiveLocalizedMessage` calls due after this tick's events (`localized.rs`).
+    localized_messages: u8,
 }
 
 /// `CurrentNetSpeed` for a client's requested rate (`udp.net_driver.min/max_client_rate`).
@@ -442,6 +457,7 @@ impl UdpSession {
             client_rows: VecDeque::new(),
             refusals: RefusalLog::default(),
             failed_classes: Vec::new(),
+            localized_messages: 0,
         })
     }
 
@@ -466,6 +482,37 @@ impl UdpSession {
     /// Opens the client's captcha window for `kind`, in this tick's replicate phase.
     pub(crate) fn ask_captcha(&mut self, kind: ro_protocol::enums::ECaptchaType) {
         self.replies.push(Reply::Captcha(kind));
+    }
+
+    /// Opens the client's captcha window of the check of the keys (kind 5) through the pawn's
+    /// `ClientRandomMacroCaptcha()`, in this tick's replicate phase (K403 (1)).
+    pub(crate) fn ask_random_check(&mut self) {
+        self.replies.push(Reply::RandomCheck);
+    }
+
+    /// Apply phase: `ClientReceiveMacroReporting(ReporterId, IsGMReporter)` on the controller, a report about
+    /// this player passed on to its client, which lists its reporters and opens its macro-report captcha by
+    /// itself (P9-450).
+    pub(crate) fn report_macro(&mut self, reporter: i32, by_gm: bool) {
+        self.replies.push(Reply::MacroReport { reporter, by_gm });
+    }
+
+    /// Apply phase: `ClientZblock()` on the pawn, the block of the Z key of a detected macro (K363, P9-450).
+    pub(crate) fn block_z_key(&mut self) {
+        self.replies.push(Reply::ZBlock);
+    }
+
+    /// Apply phase: `ReloadMagicClinet()` on the social component, after the server read its skill tables again
+    /// (K371).
+    pub(crate) fn reload_magic(&mut self) {
+        if !self.replies.contains(&Reply::ReloadMagic) {
+            self.replies.push(Reply::ReloadMagic);
+        }
+    }
+
+    /// Apply phase: `ClientSpyMod(GMID)` on the pawn, the toggle of the macro watch (K368, P9-452).
+    pub(crate) fn spy(&mut self, gmid: i32) {
+        self.replies.push(Reply::Spy(gmid));
     }
 
     /// Development only (K278): `repeat` sends of `call` on the player's own pawn channel, in this

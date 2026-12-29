@@ -52,6 +52,10 @@ pub struct PunishmentRow {
     pub starts_at: Timestamp,
     /// When it ends; `None`: never.
     pub ends_at: Option<Timestamp>,
+    /// `is_ip_address_affected` (`AffectIP`).
+    pub affect_ip: bool,
+    /// `is_hardware_affected` (`AffectHardware`); a machine ban of another account ([`machine_bans`]) has it.
+    pub affect_hardware: bool,
 }
 
 /// What a GM orders.
@@ -365,7 +369,8 @@ pub(crate) async fn fetch(
     let rows = sqlx::query!(
         r#"SELECT character_punishment_id, account_id, character_id, punishment_type,
                   (extract(epoch FROM starts_at) * 1000000)::bigint AS "starts_us!",
-                  (extract(epoch FROM ends_at) * 1000000)::bigint AS "ends_us?"
+                  (extract(epoch FROM ends_at) * 1000000)::bigint AS "ends_us?",
+                  is_ip_address_affected, is_hardware_affected
            FROM game.character_punishment
            WHERE account_id = $1 OR character_id = $2::int8
            ORDER BY character_punishment_id"#,
@@ -383,6 +388,8 @@ pub(crate) async fn fetch(
                 kind: r.punishment_type,
                 starts_at: timestamp("starts_at", r.starts_us)?,
                 ends_at: r.ends_us.map(|us| timestamp("ends_at", us)).transpose()?,
+                affect_ip: r.is_ip_address_affected,
+                affect_hardware: r.is_hardware_affected,
             })
         })
         .collect::<Result<Vec<_>, DbError>>()?;
@@ -407,7 +414,8 @@ pub(crate) async fn machine_bans(
     let rows = sqlx::query!(
         r#"SELECT DISTINCT p.character_punishment_id, p.punishment_type,
                   (extract(epoch FROM p.starts_at) * 1000000)::bigint AS "starts_us!",
-                  (extract(epoch FROM p.ends_at) * 1000000)::bigint AS "ends_us?"
+                  (extract(epoch FROM p.ends_at) * 1000000)::bigint AS "ends_us?",
+                  p.is_ip_address_affected
            FROM game.account_hardware mine
            JOIN game.account_hardware theirs
              ON theirs.hardware_hash = mine.hardware_hash AND theirs.account_id <> mine.account_id
@@ -434,6 +442,8 @@ pub(crate) async fn machine_bans(
                 kind: r.punishment_type,
                 starts_at: timestamp("starts_at", r.starts_us)?,
                 ends_at: r.ends_us.map(|us| timestamp("ends_at", us)).transpose()?,
+                affect_ip: r.is_ip_address_affected,
+                affect_hardware: true,
             })
         })
         .collect()
@@ -475,7 +485,8 @@ impl PgModeration {
         let mut tx = self.pool.begin().await?;
         let changed = change_in(&mut tx, change).await?;
         if changed.is_ok() {
-            tx.commit().await?;
+            // A commit whose answer was lost is told apart (`DbError::CommitUnknown`, P9-446).
+            tx.commit().await.map_err(DbError::commit)?;
         }
         Ok(changed)
     }

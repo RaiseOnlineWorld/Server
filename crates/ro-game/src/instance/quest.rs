@@ -29,6 +29,7 @@ use jiff::Timestamp;
 use ro_content::Quest;
 use ro_content::quest::TaskIndex;
 use ro_net_ue::NetGuid;
+use ro_protocol::enums::QuestLogEvent;
 use ro_protocol::ue::ObjectRef;
 use ro_util::{Gold, ItemId, QuestId};
 
@@ -391,7 +392,7 @@ impl Instance {
         let row = player.quests.accepted_row(quest, now, expires_at);
         match plan_accept(player, quest, actions, row, &content.items, &terms) {
             Ok(None) => {}
-            Ok(Some(txn)) => return self.start_delivery(id, quest, txn, actions),
+            Ok(Some(txn)) => return self.start_delivery(id, quest, place.npc, txn, actions),
             Err(refusal) => {
                 refused(&refusal);
                 return self.tell_delivery_refused(id, refusal);
@@ -400,14 +401,15 @@ impl Instance {
         if let Err(refusal) = player.quests.accept(quest, now, expires_at) {
             return refused(&AcceptRefusal::Log(refusal));
         }
-        self.quest_taken(id, quest, actions);
+        self.quest_taken(id, quest, Some(place.npc), actions);
     }
 
-    /// Starts the Exchange `txn` that accepts `quest` and moves its items.
+    /// Starts the Exchange `txn` that accepts `quest`, given by `npc`, and moves its items.
     fn start_delivery(
         &mut self,
         id: PlayerId,
         quest: &Quest,
+        npc: ro_util::NpcId,
         txn: ItemTxn,
         actions: &[QuestAction],
     ) {
@@ -435,6 +437,7 @@ impl Instance {
             cap,
             actions: actions.to_vec(),
             is_experience_off: false,
+            npc: Some(npc),
         };
         self.start_noticed_txn(id, txn, TxnNotice::Quest(Box::new(notice)));
     }
@@ -462,9 +465,15 @@ impl Instance {
         self.quest_say(id, NOT_ACCEPTED_TEXT);
     }
 
-    /// The accepted `quest` is in the log of player `id`: carries out what its script asked for besides
-    /// items and tells the client.
-    pub(super) fn quest_taken(&mut self, id: PlayerId, quest: &Quest, actions: &[QuestAction]) {
+    /// The accepted `quest`, given by `npc`, is in the log of player `id`: carries out what its script asked for
+    /// besides items, tells the client and writes the accept into the quest history (K388).
+    pub(super) fn quest_taken(
+        &mut self,
+        id: PlayerId,
+        quest: &Quest,
+        npc: Option<ro_util::NpcId>,
+        actions: &[QuestAction],
+    ) {
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };
@@ -478,6 +487,7 @@ impl Instance {
             }
         }
         tracing::info!(character_id, quest_id = quest.id.0, key = %quest.key, "quest accepted");
+        self.note_quest_history(id, quest.id, QuestLogEvent::Accepted, npc);
         self.learn_quests(id);
         let record = self.zone.as_deref().and_then(|zone| {
             let player = &self.players.get(id)?.player;
@@ -506,6 +516,7 @@ impl Instance {
                 tracing::info!(character_id, quest_id = quest.0, "quest given up");
                 let record = placed.player.quest_given_up(index);
                 self.quest_call(id, QuestCall::GivenUp(record));
+                self.note_quest_history(id, quest, QuestLogEvent::Abandoned, None);
                 self.tell_quests(id);
             }
             Err(refusal) => {

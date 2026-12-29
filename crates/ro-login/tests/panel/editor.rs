@@ -543,3 +543,6 @@ async fn the_pages_run_nothing_and_escape_everything() {
 
 #[path = "editor_tickets.rs"]
 mod tickets;
+
+#[path = "editor_kicks.rs"]
+mod kicks;

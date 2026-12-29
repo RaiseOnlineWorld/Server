@@ -593,7 +593,7 @@ function Get-AffectedPlan {
         $all = $false
         $note = ''      # why a manifest change maps the way it does
         if ($path -match '^tools/ro-uexport/') { $wide += 'uexport' } # .NET tool, not a cargo package
-        elseif ($path -match '^tools/(gathering-stats|capture-content)/') { $wide += 'codegen' } # Python generators (audit C-4)
+        elseif ($path -match '^tools/(gathering-stats|capture-content|monster-calibration)/') { $wide += 'codegen' } # Python generators (audit C-4, K400)
         elseif ($path -match '^(crates|tools)/([^/]+)/') {
             $dir = "$($Matches[1])/$($Matches[2])"
             $name = $null
@@ -705,6 +705,9 @@ function Invoke-CodegenChecks {
     Invoke-Step 'gathering-stats check' { python tools/gathering-stats/generate.py --check }
     Invoke-Step 'capture-content tests' { python -m unittest discover -s tools/capture-content }
     Invoke-Step 'capture-content check' { python tools/capture-content/generate.py --check }
+    # K400: the monster calibration's tests, and that its tracked outputs are what a run would write.
+    Invoke-Step 'monster-calibration tests' { python -m unittest discover -s tools/monster-calibration }
+    Invoke-Step 'monster-calibration check' { python tools/monster-calibration/calibrate.py --check }
 }
 # The goldens of the recordings of client build 2026-12-04 (K272 (2), docs/tools/switch-build.md section 5): the
 # protocol code is generated for 2026-12-04, the category runs (with `full` also its ignored tests), and the

@@ -316,7 +316,7 @@ impl crate::bits::BitCodec for Login {
         Ok(())
     }
 }
-/// `NMT_Failure` (index 6). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:179; never captured, engine source only (guessed).
+/// `NMT_Failure` (index 6). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:179; never captured, engine source only Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Not sent by the official server in the clean recording of 2026-12-22, which holds only Hello, Welcome, Challenge, Netspeed, Login, Join and CloseReason (docs/phase-9/re-nmt-closereason.md); when it fires needs a recording of an error, kick or edge case (P9-509). UE 5.8 source (P9-509): the server sends it right after NMT_CloseReason and before the close whenever it refuses a connection: a PreLogin failure, a join failure, a missing encryption token (World.cpp 7425-7910, NetDriver.cpp, NetConnection.cpp). This server sends it at a refused login (zone/udp_login.rs tell_refusal, after the close reason PreLoginFailure; its text is ours, guessed); the client shows it as a network failure. (guessed).
 /// catalog: nmt `Failure`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Failure {
@@ -609,7 +609,7 @@ impl crate::bits::BitCodec for DebugText {
         Ok(())
     }
 }
-/// `NMT_NetGUIDAssign` (index 18). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:187; never captured, engine source only (guessed).
+/// `NMT_NetGUIDAssign` (index 18). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:187; never captured, engine source only Owning phase 8 (K403 (1): never_sent, no server-side trigger; moved back from phase 9). Not sent by the official server in the clean recording of 2026-12-22, which holds only Hello, Welcome, Challenge, Netspeed, Login, Join and CloseReason (docs/phase-9/re-nmt-closereason.md); when it fires needs a recording of an error, kick or edge case (P9-509). UE 5.8 source (P9-509): no server code sends it; the client only receives it (World.cpp 7318, PendingNetGame.cpp 409) and the server discards it (DataChannel.cpp 2089). This server assigns NetGUIDs in the bunches themselves, as the engine does; never_sent by K403 (1). (guessed).
 /// catalog: nmt `NetGUIDAssign`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NetGuidAssign {
@@ -654,11 +654,11 @@ impl crate::bits::BitCodec for NetGuidAssign {
         Ok(())
     }
 }
-/// `NMT_SecurityViolation` (index 19). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:188; never captured, engine source only (guessed).
+/// `NMT_SecurityViolation` (index 19). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:188; never captured, engine source only Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Not sent by the official server in the clean recording of 2026-12-22, which holds only Hello, Welcome, Challenge, Netspeed, Login, Join and CloseReason (docs/phase-9/re-nmt-closereason.md); when it fires needs a recording of an error, kick or edge case (P9-509). UE 5.8 source (P9-509): no server code sends it; the only use is the receiver in UControlChannel::ReceivedBunch (DataChannel.cpp 1932), which logs it and stops reading the bunch. A stock server never sends it. K403 (3) (2026-12-28): a link the server closes for a violation (a client fault of the connection, a false GM claim with gm_claim_disconnect) first gets it with a short reason (crates/ro-game/src/zone/udp_join/close.rs say_security_violation; text guessed); the client logs it and closes. (guessed).
 /// catalog: nmt `SecurityViolation`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SecurityViolation {
-    /// `Reason`
+    /// why the server closes the connection for a violation, as a text the client logs
     pub reason: crate::FString,
 }
 impl SecurityViolation {
@@ -689,7 +689,7 @@ impl crate::bits::BitCodec for SecurityViolation {
         Ok(())
     }
 }
-/// `NMT_GameSpecific` (index 20). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:189; never captured, engine source only (guessed).
+/// `NMT_GameSpecific` (index 20). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:189; never captured, engine source only Owning phase 8 (K403 (1): never_sent, no server-side trigger; moved back from phase 9). Not sent by the official server in the clean recording of 2026-12-22, which holds only Hello, Welcome, Challenge, Netspeed, Login, Join and CloseReason (docs/phase-9/re-nmt-closereason.md); when it fires needs a recording of an error, kick or edge case (P9-509). UE 5.8 source (P9-509): the engine never sends it; a game may (GameModeBase::GameWelcomePlayer, GameInstance::HandleGameNetControlMessage, DataChannel.cpp 1905). K403 (1): no server-side trigger, never_sent. (guessed).
 /// catalog: nmt `GameSpecific`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameSpecific {
@@ -760,7 +760,7 @@ impl crate::bits::BitCodec for EncryptionAck {
         Ok(())
     }
 }
-/// `NMT_CloseReason` (index 23). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:192; nmt-corpus.jsonl: 5 captured bodies decode with this layout to the last byte Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Phase 2 only logs the client's close reason; whether the official server sends one on a kick is not captured (R-14: GM disconnect closes the connection).; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 200 bits, first at 21:07:55 (verified).
+/// `NMT_CloseReason` (index 23). Source: nmt-wire-formats.md: UE 5.8 DataChannel.h:192; nmt-corpus.jsonl: 5 captured bodies decode with this layout to the last byte Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): Phase 2 only logs the client's close reason; whether the official server sends one on a kick is not captured (R-14: GM disconnect closes the connection).; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 200 bits, first at 21:07:55 Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). The official server sends it s2c once at each zone session's end, at a zone or channel change and a logout, just before the close (docs/phase-9/re-nmt-closereason.md); this server also at a kick (P9-509). (verified).
 /// catalog: nmt `CloseReason`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CloseReason {

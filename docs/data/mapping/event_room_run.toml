@@ -90,7 +90,7 @@ ty = "text"
 nullable = true
 status = "guessed"
 basis = "server: new (K226 (4))"
-note = "'completed', 'stopped' (admin), 'cancelled' (too few players), 'empty' (nobody inside), 'server_stop' (at the next boot) or 'instance_failed' (the room broke down); set together with ended_at"
+note = "'completed', 'stopped' (admin), 'cancelled' (too few players), 'empty' (nobody inside), 'server_stop' (at the next boot) 'instance_failed' (the room broke down) or 'unpaid' (the database refused its paid end for good, P9-484); set together with ended_at"
 
 [[column]]
 target = "winner"

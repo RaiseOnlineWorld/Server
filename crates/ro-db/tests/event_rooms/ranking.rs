@@ -2,7 +2,10 @@
 //! brings the points back.
 
 use jiff::Timestamp;
-use ro_db::{CharacterRepo, PgCharacterRepo, RankingRepo, SeasonPlace};
+use ro_db::{
+    CharacterRepo, PgCharacterRepo, RankingRepo, RewardContent, RewardLineRow, SeasonPlace,
+    SeasonPrize,
+};
 use ro_util::CharacterId;
 
 use crate::rewards::{character_row, save};
@@ -78,7 +81,7 @@ async fn a_season_ends_once_and_a_late_save_does_not_bring_its_points_back() {
     }];
     let end: Option<Timestamp> = Some(at(1_000));
     let next = seasons
-        .close_season(open, &places, at(500), end)
+        .close_season(open, &places, &[], at(500), end)
         .await
         .unwrap()
         .unwrap();
@@ -88,7 +91,7 @@ async fn a_season_ends_once_and_a_late_save_does_not_bring_its_points_back() {
     // A second end of the same season changes nothing.
     assert_eq!(
         seasons
-            .close_season(open, &places, at(501), end)
+            .close_season(open, &places, &[], at(501), end)
             .await
             .unwrap(),
         None
@@ -123,7 +126,7 @@ async fn points_of_a_late_save_do_not_go_on_into_the_next_season() {
     let open = seasons.open_season(at(0), None).await.unwrap().id;
     let hero = w.character("Hero", 0).await;
     let next = seasons
-        .close_season(open, &[], at(500), None)
+        .close_season(open, &[], &[], at(500), None)
         .await
         .unwrap()
         .unwrap()
@@ -135,4 +138,67 @@ async fn points_of_a_late_save_do_not_go_on_into_the_next_season() {
     assert_eq!(character_row(&w, hero).await.loyalty, 60);
     let scores = seasons.scores(next).await.unwrap();
     assert_eq!((scores[0].overall, scores[0].season), (60, 10));
+}
+
+// Row P9-480.
+/// The rank rewards of a season are parked with its end, once: a second end of the same season pays nothing.
+#[tokio::test]
+async fn rank_reward_is_paid_once() {
+    let w = world().await;
+    let seasons = repo(&w);
+    let open = seasons.open_season(at(0), None).await.unwrap().id;
+    let hero = w.character("Hero", 0).await;
+    let places = [SeasonPlace {
+        nation: KARUS,
+        place: 1,
+        character: hero,
+        points: 40,
+    }];
+    let prizes = [SeasonPrize {
+        character: hero,
+        lines: vec![
+            RewardLineRow {
+                number: 1,
+                content: RewardContent::Gold(500),
+            },
+            RewardLineRow {
+                number: 2,
+                content: RewardContent::ActionPoints(3),
+            },
+        ],
+    }];
+    let parked = |w: &World| {
+        let pool = w.db.pool().clone();
+        async move {
+            // runtime: test support (K81)
+            let rows: Vec<(i64, i16, Option<i64>, Option<i64>)> = sqlx::query_as(
+                "SELECT source_id, line_number, gold, action_points FROM game.pending_reward
+                 WHERE character_id = $1 AND source_kind = 'ranking' ORDER BY line_number",
+            )
+            .bind(hero.0)
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+            rows
+        }
+    };
+    assert!(
+        parked(&w).await.is_empty(),
+        "vacuum guard: nothing waits before the end"
+    );
+    seasons
+        .close_season(open, &places, &prizes, at(500), None)
+        .await
+        .unwrap()
+        .unwrap();
+    let once = [(open, 1, Some(500), None), (open, 2, None, Some(3))];
+    assert_eq!(parked(&w).await, once);
+    assert_eq!(
+        seasons
+            .close_season(open, &places, &prizes, at(501), None)
+            .await
+            .unwrap(),
+        None
+    );
+    assert_eq!(parked(&w).await, once, "the second end pays nothing");
 }

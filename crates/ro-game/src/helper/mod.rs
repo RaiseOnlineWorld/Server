@@ -20,8 +20,9 @@
 //! **The official rules** ([`rules`], P9-185): no crafting while it runs, a stop below half the health on
 //! a PvP map and on damage of the other nation in Death Valley, and 10 s between two starts or stops.
 //!
-//! **A party leader's target** (`SetParytTargetServer`): the official body (`0x1456B6B80`) sends it to the
-//! members of a leader's party as s2c 0x08/0x07. There are no parties yet (Phase 6), so nothing is sent.
+//! **A party leader's target** (`SetParytTargetServer`): the official body (`0x1456B6B80`) sends a living target
+//! of a party leader to the members of its party as s2c 0x08/0x07 (writer `0x1457C4AE0`, which returns for a
+//! sender that does not lead); Phase 9 (K383) builds it in `instance::party` (`helper_party_target`).
 
 pub mod item;
 pub mod pace;
@@ -68,10 +69,17 @@ pub enum HelperRpc {
     Start(bool),
     /// `ServerGetStatus(IsShow)`: `IsShow` was true in every capture and changes nothing here.
     Status,
-    /// `SetParytTargetServer(Rowtaget)` (module documentation).
-    PartyTarget,
+    /// `SetParytTargetServer(Rowtaget)` (module documentation): the NetGUID of the object the client named, 0
+    /// for none. Never trusted: the instance looks it up among the monsters the sender sees.
+    PartyTarget {
+        /// `Rowtaget`'s NetGUID.
+        net_guid: u64,
+    },
     /// `ServerPlayerHelperUpdate(itemslot)`: the item of the inventory slot adds time.
     UseItem(u8),
+    /// `TownForce()`: the assistant's forced return to town (K385 section F), served as the town return of
+    /// c2s 0x05/0x01 with its checks and refusals (controller ruling, `guessed`).
+    TownForce,
 }
 
 /// Why the helper does not run.

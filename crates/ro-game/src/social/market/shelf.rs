@@ -10,8 +10,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use ro_content::ItemTable;
 use ro_db::market::{
-    ClaimContent, ClaimId, ClaimRow, ListingId, ListingKind, ListingRow, MarketRows, PlaceRow,
-    StallRow,
+    ClaimContent, ClaimId, ClaimReason, ClaimRow, ListingId, ListingKind, ListingRow, MarketRows,
+    PlaceRow, StallRow,
 };
 use ro_db::{MARKET_CLAIM_CONTAINER, MARKET_ESCROW_CONTAINER};
 use ro_util::{CharacterId, ItemId};
@@ -92,12 +92,22 @@ impl Shelf {
     }
 
     /// Whether one more entry fits when `pieces` of the buy order `row` arrive as a stack of their own: it
-    /// may take a slot the order booked for them.
+    /// may take a slot the order booked for them. The first stack of the order always takes one of its own
+    /// booked slots, also when the pieces left still book as many (P9-431).
     pub fn has_room_to_fill(&self, items: &ItemTable, row: &ListingRow, pieces: i32) -> bool {
         let before = slots_for(items, ItemId(row.item_id), row.amount_left);
         let left = row.amount_left.saturating_sub(pieces);
         let after = slots_for(items, ItemId(row.item_id), left);
+        let has_goods = self
+            .claims
+            .values()
+            .any(|claim| claim.reason == ClaimReason::Bought && claim.listing == Some(row.id));
         let freed = before.saturating_sub(after);
+        let freed = if has_goods || before == 0 {
+            freed
+        } else {
+            freed.max(1)
+        };
         self.box_room(items).saturating_add(freed) >= 1
     }
 

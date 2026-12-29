@@ -12,10 +12,11 @@ def days(changes):
 def header(changes):
     dates, builds = days(changes)
     chances = changes["chances"]
-    values = [c for c in changes["values"] if c[0]["confidence"] not in ("rule", "decision", "family")]
+    values = [c for c in changes["values"] if c[0]["confidence"] not in ("rule", "decision", "family", "calibrated")]
     decided = [c for c in changes["values"] if c[0]["confidence"] == "decision"]
     family = [c for c in changes["values"] if c[0]["confidence"] == "family"]
-    ruled = len(changes["values"]) - len(values) - len(decided) - len(family)
+    calibrated = [c for c in changes["values"] if c[0]["confidence"] == "calibrated"]
+    ruled = len(changes["values"]) - len(values) - len(decided) - len(family) - len(calibrated)
     measured = [r for r, _ in chances if r["status"] in ("observed", "guessed") and r.get("times_dropped")]
     out = ["Official values from recordings (K238), all WITHOUT premium.",
            "Recorded: %s; client build: %s." % (", ".join(dates) or "nothing new", ", ".join(builds) or "none"),
@@ -31,6 +32,9 @@ def header(changes):
     if family:
         out.append("%d HP, attack and defence value(s) of %d monster(s) nobody measured follow the family estimates of K355 "
                    "(family-estimates.csv, tools/monster-family), guessed." % (len(family), len({r["npc_id"] for r, _ in family})))
+    if calibrated:
+        out.append("%d value(s) of %d monster(s) nobody measured follow the calibration of K400 (calibrated-values.csv, "
+                   "tools/monster-calibration), guessed." % (len(calibrated), len({r["npc_id"] for r, _ in calibrated})))
     if changes["first"]:
         out.append("The first of its kind: every slot at the K172 placeholder that is not named here goes to 0.")
     out += ["A row counts only while it holds the value the repository wrote before; any other value is an operator's",
@@ -82,7 +86,7 @@ def page(changes, name):
     out += ["## Monster values", "", "### Changed in this run", ""]
     out += table(("Monster", "Value", "Before", "After", "Status", "Interval", "Observations"), [
         (r["npc_id"], r["column_name"], old, r["value"], r["status"], "" if str(r["low"]) == str(r["high"]) else "%s to %s" % (r["low"], r["high"]),
-         r["observations"]) for r, old in changes["values"] if r["confidence"] not in ("rule", "family")])
+         r["observations"]) for r, old in changes["values"] if r["confidence"] not in ("rule", "family", "calibrated")])
     ruled = {}
     for r, old in changes["values"]:
         if r["confidence"] == "rule":
@@ -93,6 +97,9 @@ def page(changes, name):
     out += ["### Never measured: HP, attack and defence by the family estimates of K355", ""]
     out += table(("Monster", "Value", "Before", "After", "Basis"), [
         (r["npc_id"], r["column_name"], old, r["value"], r["basis"]) for r, old in changes["values"] if r["confidence"] == "family"])
+    out += ["### Never measured: values by the calibration of K400", ""]
+    out += table(("Monster", "Value", "Before", "After", "Basis"), [
+        (r["npc_id"], r["column_name"], old, r["value"], r["basis"]) for r, old in changes["values"] if r["confidence"] == "calibrated"])
     out += ["### Seen too rarely: the rule stands, but this is what was seen", ""]
     out += table(("Monster", "Value", "By the rule", "Seen", "Interval", "Observations", "The rule"), [
         (r["npc_id"], r["column_name"], r["value"], r["seen"]["value"], "%s to %s" % (r["seen"]["low"], r["seen"]["high"]), r["seen"]["observations"],

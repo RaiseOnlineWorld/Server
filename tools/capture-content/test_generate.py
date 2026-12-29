@@ -334,6 +334,45 @@ ON b.code = c.code;
         self.run_it(monsters=[stat(npc=1, column="maximum_health", value="777")])
         self.assertIn("(1, 'maximum_health', 900, 777, 'observed',", self.migration(9002))
 
+    def test_a_calibrated_value_stands_in_front_of_the_family_estimate_and_a_measurement_in_front_of_it(self):
+        # K400: tools/monster-calibration writes calibrated-values.csv; its rows carry the day of the newest measurement
+        self.put(generate.MIGRATIONS + "/0036_more.sql", """INSERT INTO content.npc_stat (npc_id, level, maximum_health, damage, defense) VALUES
+    (1, 20, 500, 24, 105), (3, 20, 500, 24, 105);
+INSERT INTO content.npc_stat_value_status (npc_id, column_name, value_status, value_basis, recorded_at)
+SELECT r.npc_id, c.column_name, b.value_status, b.value_basis, TIMESTAMPTZ '2026-12-15 00:00:00+00'
+FROM (VALUES (1, ARRAY['a', 'h', 'b', 'c']), (3, ARRAY['a', 'o', 'b', 'c'])) AS r (npc_id, codes)
+CROSS JOIN LATERAL unnest(ARRAY['level', 'maximum_health', 'damage', 'defense'], r.codes) AS c (column_name, code)
+JOIN (VALUES ('a', 'guessed', 'level'), ('h', 'guessed', 'K161 guessed, rule r2 (x)'), ('o', 'observed', 'seen'),
+      ('b', 'guessed', 'K161 guessed, rule r4 (x)'), ('c', 'guessed', 'K161 guessed, rule r5 (x)')) AS b (code, value_status, value_basis)
+ON b.code = c.code;
+""")
+        self.put(generate.FOLDER + "/" + rules.ESTIMATES, "npc_id,column_name,value,level,basis\n"
+                 "1,maximum_health,900,20,K355 family Orc (26) x0.5 over 5 measured\n"
+                 "1,damage,150,20,K355 family Orc (26) x0.8 over 2 measured\n")
+        self.put(generate.FOLDER + "/" + rules.CALIBRATED, "npc_id,column_name,value,level,day,basis\n"
+                 "1,maximum_health,1100,20,2026-12-27,K400 fit to 2026-12-27: HP\n"
+                 "3,maximum_health,1100,20,2026-12-27,K400 fit to 2026-12-27: HP\n")
+        self.run_it()
+        rows = {(r["npc_id"], r["column_name"]): (r["value"], r["status"], r["confidence"]) for r in self.rows("monster-values.csv")}
+        self.assertEqual(rows["1", "maximum_health"], ("1100", "guessed", "calibrated"))
+        self.assertEqual(rows["1", "damage"], ("150", "guessed", "family"))  # no calibration: the family estimate
+        self.assertNotIn(("3", "maximum_health"), rows)  # observed: the calibration never touches it
+        migration = self.migration()
+        self.assertIn("(1, 'maximum_health', 500, 1100, 'guessed', 'K400 fit to 2026-12-27: HP')", migration)
+        self.assertIn("TIMESTAMPTZ '2026-12-27 00:00:00+00'", migration)
+        self.assertEqual(self.run_it(), [])
+        self.run_it(monsters=[stat(npc=1, column="maximum_health", value="777")])
+        self.assertIn("(1, 'maximum_health', 1100, 777, 'observed',", self.migration(9002))
+
+    def test_a_calibrated_migration_is_no_hand_written_row(self):
+        before = base.monster_stats(self.root / generate.MIGRATIONS)
+        update = "UPDATE content.npc_stat AS s SET damage = v.new_value FROM official_value AS v WHERE v.npc_id = s.npc_id;\n"
+        self.put(generate.MIGRATIONS + "/9003_monster_calibration.sql", base.CALIBRATED + "; not edited by hand.\n" + update)
+        self.assertEqual(base.monster_stats(self.root / generate.MIGRATIONS), before)
+        self.put(generate.MIGRATIONS + "/9003_monster_calibration.sql", "-- written by hand\n" + update)
+        with self.assertRaises(InputError):  # the same statement in a hand-written file is refused
+            base.monster_stats(self.root / generate.MIGRATIONS)
+
     def test_a_seen_value_that_disagrees_with_the_rule_stays_visible(self):
         self.put(generate.MIGRATIONS + "/0036_more.sql", """INSERT INTO content.npc_stat (npc_id, level, damage) VALUES (1, 20, 24), (2, 20, 24);
 INSERT INTO content.npc_stat_value_status (npc_id, column_name, value_status, value_basis, recorded_at)

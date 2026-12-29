@@ -611,8 +611,16 @@ fn professions(b: ContentBuilder) -> ContentBuilder {
         bait: Some(BAIT),
         maximum_players: 10,
         line: vec![HOME, HOME + Vec3::X * 500.0],
+        volume: None,
         rods: vec![TEST_ROD.to_owned()],
-        fish: [vec![(HERRING.to_owned(), 1)], vec![], vec![], vec![]],
+        fish: [
+            vec![(HERRING.to_owned(), 1)],
+            vec![],
+            vec![],
+            vec![],
+            vec![],
+            vec![],
+        ],
     };
     b.professions(ProfessionRows {
         kinds: vec![

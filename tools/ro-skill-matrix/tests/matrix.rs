@@ -28,7 +28,7 @@ use ro_skill_matrix::settings::Settings;
 use ro_skill_matrix::source::Source;
 use ro_util::ClientBuild;
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-23";
 
 /// Set to `write`, the test writes the pages before it compares them.
 const MODE: &str = "RO_SKILL_MATRIX";
@@ -140,9 +140,10 @@ async fn the_committed_matrix_is_current() {
 #[tokio::test]
 async fn the_matrix_holds_every_skill_and_shows_the_known_gaps() {
     let (content, settings, matrix, source) = built().await;
-    assert_eq!(matrix.rows.len(), 1_891);
+    // Build 2026-12-23 (P9-460): 1894 skills, the three `Provoke` rows 30318808 to 30318810 new.
+    assert_eq!(matrix.rows.len(), 1_894);
     let ids: BTreeSet<i32> = matrix.rows.iter().map(|r| r.id).collect();
-    assert_eq!(ids.len(), 1_891, "one row per skill");
+    assert_eq!(ids.len(), 1_894, "one row per skill");
     let count = |group: Group| matrix.rows.iter().filter(|r| r.group == group).count();
     // 1289 skills stand on class pages; the procs of the sets among them belong to the sets.
     assert!(

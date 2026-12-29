@@ -196,11 +196,14 @@ async fn the_group_tables_are_created_empty(pool: &PgPool) {
             "zone_spawn_group" => 1 + 1 + 1,
             // the two event NPCs of 0240 (Ayaz Ata has no point of 0542, K308 (3))
             "spawn_point" | "spawn_point_entry" => 2,
-            // Phase 7's events written by migrations: the five bonus events of 0360, the seven of the New Year (0542)
-            // and the weekly hunting race (0544); the Death Match's row of 0542 waits for the seed's event
-            "event_definition" => 5 + 7 + 1,
-            // the two Santa hours of 0542 and the hunting race's week of 0544
-            "event_schedule" => 2 + 1,
+            // Phase 7's events written by migrations: the five bonus events of 0360, the seven of the New Year (0542),
+            // the weekly hunting race (0544), the first Collection Race Plus, -104 `dorion_collection_race` (0910), and
+            // the Five Clan crystal, -105 `five_clan_crystal` (0912, K394); the Death Match's row of 0542 waits for the
+            // seed's event
+            "event_definition" => 5 + 7 + 1 + 1 + 1,
+            // the two Santa hours of 0542, the hunting race's week of 0544, the collection race's week of 0910 and the
+            // Five Clan crystal's Sunday of 0912 (switched off)
+            "event_schedule" => 2 + 1 + 1 + 1,
             // the New Year's group of 0542 and Narungard's 23:00 group of 0552
             "event_spawn" => 1 + 1,
             _ => 0,

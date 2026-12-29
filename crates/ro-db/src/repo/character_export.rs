@@ -557,7 +557,9 @@ impl PgCharacterExport {
     /// Its owner takes `character` back; the code is worth nothing from then on.
     ///
     /// # Errors
-    /// [`ExportError`]; [`ExportRefusal::NoSuchCode`] when it is not on its way.
+    /// [`ExportError`]; [`ExportRefusal::NoSuchCode`] when it is not on its way;
+    /// [`ExportRefusal::NotYours`] when the owner's account is closed or banned (P9-586: a panel session
+    /// may outlive a ban).
     pub async fn take_back(
         &self,
         account: AccountId,
@@ -565,6 +567,14 @@ impl PgCharacterExport {
         at: Timestamp,
     ) -> Result<(), ExportError> {
         let mut tx = self.pool.begin().await?;
+        sqlx::query_scalar!(
+            "SELECT account_id FROM game.account
+             WHERE account_id = $1 AND status = 'active' FOR NO KEY UPDATE",
+            account.0,
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(ExportRefusal::NotYours)?;
         let taken = sqlx::query!(
             "UPDATE game.character_export
              SET cancelled_at = TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'

@@ -200,6 +200,12 @@ For build 2026-12-04 the numbers change only `AnimType` of the gathering nodes a
 
 **Export v8 (written 2026-12-22 as v7, not run; Phase 7 Task 2; renumbered after K297's v7).** Two selections grow: the assets export also takes `SpinBoard/SpinGroupInfo/` (3 packages) and `CollectionRace/CRAssets/` (1 package), and the levels export maps `MountRace_StartPoint_C` and `MountRace_EndPoint_C`. Expected: `pak_data_assets.jsonl` 1953 → 1957 packages; in `level-actors.jsonl` two more actors in L_MountRace with their components, and their class-default lines. Every other file stays byte-identical to v7. Anything else is a finding. Until it runs, the values stand in `docs/phase-7/client-event-assets.md`.
 
+**Export v9 (2026-12-27, K390 (3), RE G5E-Q1).** The levels export also maps `BP_CastleDefenseWarCrystal_C`, `BP_CastleDefenseWarInteractableDoor_C` and `BP_SevenfoldMonument_C`, the attackable placed pawns of the castle war and of Sevenfold. Only `data/levels/level-actors.jsonl` of build 2026-12-23 changes (219 to 222 lines, sha256 `1dad0b69…`): three class-default lines, and the crystal and four doors of L_CastleDefenceWar and the monument of L_IsleOfConquest_Revize with their components; nothing was removed or changed, and no level has an actor without its root or a missing native default. `ro-import level-spawner` reads the three classes into `spawn_point` (one entry each). The snapshot of build 2026-12-23 takes it from the export root `2026-12-23-v9` (`manifest.toml` `source_root.uexport`); its manifest entry is the file's plain sha256 and line count. A worktree whose snapshot files are not hard links of the main checkout copies the v9 file itself.
+
+**Export v10 (2026-12-28, K390 (3)).** The levels export also maps `ATeam_Kristal_C`: the five crystals of Titan's Arena (L_ClanBoss_5v5) that the bases' `PlayerTown_C.FiveClanCrystal` name (`ATeam_Kristal_C_1`, `_2`, `_3`, `_5`, `_7`; placed hidden, `SSid` = `SpawnSSid` = 4317, `ActorRespawnTime` 30 s, `KillPoint` 25). Only `data/levels/level-actors.jsonl` of build 2026-12-23 changes (222 to 223 lines, sha256 `1a87bab3…`): one class-default line and 45 exports of L_ClanBoss_5v5 (the five crystals and their components); no export of v9 was removed or changed, and `DefaultGame.ini` is byte-identical. `ro-import level-spawner` reads the crystals into `spawn_point`; their NPC has a server template (content 0915). The snapshot takes it from the export root `2026-12-23-v10` (`manifest.toml` `source_root.uexport`; the entry is the file's plain sha256 and line count), and a copy stands in `.superpowers/release/trial-17/snapshot-v10`.
+
+**Export v11 (2026-12-28, K390 (3)).** The levels export also maps `GiftBox_C` (the 12 check points of L_MountRace: a 247.09 cm sphere and the class default `GiveItems`, eight race skill items) and `FiveClansTownArena_C` (the five base areas of L_ClanBoss_5v5, placed, each with its box (`Volume`) extent and rotation and its `PlayerTown` base; RE-TA-6 read it as spawned at run time), and writes the class defaults and component templates of `FiveClansTownArena` and `BP_FiveClansGameMode` (`LevelClasses.RuntimeClassAssets`). The report gains `placedClassesPerLevel`: every placed actor class of each level with its cells, mapped or not. Only `data/levels/level-actors.jsonl` of build 2026-12-23 changes (223 to 226 lines, sha256 `3dd46f26…`): three class-default lines and the new exports of L_MountRace (36) and L_ClanBoss_5v5 (15); nothing of v10 was removed or changed, and `DefaultGame.ini` is byte-identical. The snapshot takes it from the export root `2026-12-23-v11`; a copy stands in `.superpowers/release/trial-17/snapshot-v11`.
+
 **Selection change (2026-12-25, Z1, RE 4290f1cee; not exported yet).** The levels export also selects `Bdv_MapV001.umap` wherever the pak stores it (`PackageExport.Levels`): the level of zone 15000 "Land of Despair" (`DT_DungeonInfoDB`), which no package under `Maps/` holds, so no export up to v7 has it. The next export of build 2026-12-17 brings its actors; until then zone 15000 keeps its definition row with no spawns or ground (open list, Phase 9). The ground grids (`heightmap`, section 10) still take the levels under `Maps/` only: once the package's path is known from that export, extend `HeightmapExporter.LevelRoot` handling to it, or the zone stays without ground.
 
 ## 10. Ground heights (`heightmap`, Phase 4 Task 4a, K178, K182)
@@ -403,3 +409,22 @@ Example: `ro-uexport kismet --build 2026-12-17 --match "Blueprints/(Clan|UserInt
 ### 12c. Tests
 
 `tests/RoUexport.Tests/KismetTests.cs` (scope `uexport`, no client): the selection and its order, invalid patterns and `--on-error` values, the key order of a bytecode line, the report keys, the file list text. The bytecode itself is CUE4Parse's: it is checked by running the command on the client (the clan socket events of `docs/phase-9/re-u8-u12-u14-clan-party-socketio.md` must come out of `ClanSubSystem`).
+
+## 13. The client's game text: `locres` (P9-459)
+
+`ro-uexport locres --build <name> [--out <dir>] [--only <path text>]` writes every `.locres` file of the client into
+`<repo>/tmp/locres/<build>/locres.json` (not tracked): `{file: {namespace: {key: text}}}`, sorted at every level, so two
+runs give the same bytes. `--only` keeps the files whose path holds the text, for example `GamePlayLocalization` (the
+game's own lines, English and Turkish). The provider, the pak key and the usmap come from the configuration of
+sections 2 and 2a, as for every command; the key is never on the command line or in the repository. A file that does
+not read stops the run.
+
+The game text carries no player data. The server cites its lines (the macro captcha, the exchange errors) in the RE
+documents; this command lets our own tools read them again for a new build.
+
+### 13a. Tests
+
+`tests/RoUexport.FullTests/LocresFullTests.cs` (run with the other ro-uexport full tests by `ci.ps1 -Scope full`): the `GamePlayLocalization` files of a client of
+build 2026-12-23 hold the lines of the macro captcha, more than 14,000 strings, and two runs write the same file. It needs
+the client configuration and fails without it.
+

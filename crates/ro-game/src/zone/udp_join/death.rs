@@ -13,6 +13,7 @@ use crate::death::DeathCall;
 use crate::death::revive::{ReviveRpc, ReviveRpcName};
 use crate::npc::replicated::RPC_NET_CACHE_CLASS;
 use crate::unit::UnitRef;
+use crate::zone::dynamic_actors::DynamicActor;
 use ro_net_ue::Bits;
 use ro_protocol::DecodeError;
 use ro_protocol::rep::Rpc;
@@ -69,12 +70,16 @@ impl UdpSession {
             DeathCall::RemoteDeath(player, p) => {
                 self.write_call_on(ActorKey::Remote(player), &p, PAWN_CLASS, zone)
             }
-            DeathCall::NpcDeath(npc, p) => self.write_call_on(
-                ActorKey::Dynamic(UnitRef::Npc(npc)),
-                &p,
-                RPC_NET_CACHE_CLASS,
-                zone,
-            ),
+            DeathCall::NpcDeath(npc, p) => {
+                let unit = UnitRef::Npc(npc);
+                // A castle gate's channel carries the records with the door's cache size (CW-DOOR).
+                let class = zone
+                    .dynamic
+                    .get(unit)
+                    .and_then(DynamicActor::npc_rpc_class)
+                    .unwrap_or(RPC_NET_CACHE_CLASS);
+                self.write_call_on(ActorKey::Dynamic(unit), &p, class, zone)
+            }
             DeathCall::Respawn => self.write_call_on(
                 ActorKey::Pawn,
                 &pawn::RespawnClientParams {},

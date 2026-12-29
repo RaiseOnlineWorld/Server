@@ -158,8 +158,13 @@ def other_tcp(path, zone_udp, zone_ports):
     return [{**r, "first": clock(r["first"])} for _, r in sorted(out.items())]
 
 
-def handle_tables(catalog, build):
-    """Per class the net cache size and {handle: (name, type, bits)}."""
+def handle_tables(catalog, build, without_handle=None):
+    """Per class the net cache size and {handle: (name, type, bits)}.
+
+    A layer entry without a handle (`absent = true`: the build has no such property, as the 2026-12-04
+    layer for six NPC_C fields and NativeObjectBaseActor_C.TurnItemMaxCount) is left out of the table and
+    counted per class in `without_handle`; a property tape that sends such a handle is then not read and
+    lands in `udp_unread` instead of ending the tally."""
     types = collections.defaultdict(dict)
     for path in sorted((catalog / "udp/classes").glob("*.toml")):
         for c in read(path)["class"]:
@@ -168,9 +173,13 @@ def handle_tables(catalog, build):
     out = {}
     for c in read(catalog / "builds" / build / "udp/classes.toml")["class"]:
         own = types[c["name"]]
+        fields = c.get("fields", [])
+        missing = sum(1 for f in fields if f.get("handle") is None)
+        if missing and without_handle is not None:
+            without_handle[c["name"]] = without_handle.get(c["name"], 0) + missing
         out[c["name"]] = (c.get("net_field_count"), {
             f["handle"]: (f["name"], *(own.get(f["name"]) or types[None].get(f["name"], ("unresolved:no type", None))))
-            for f in c.get("fields", [])})
+            for f in fields if f.get("handle") is not None})
     return out
 
 
@@ -239,7 +248,8 @@ def control_messages(session_class, tally, zone_udp, messages):
 
 def udp(path, zone_udp, layouts_module, catalog, build, enums):
     layouts = layouts_module.Layouts()
-    tables = handle_tables(catalog, build)
+    without_handle = {}
+    tables = handle_tables(catalog, build, without_handle)
     calls, control, opens, props, unread, odd = (Tally() for _ in range(6))
     index = collections.defaultdict(dict)
     for r in read(catalog / "builds" / build / "udp/rpcs.toml")["rpc"]:
@@ -309,6 +319,7 @@ def udp(path, zone_udp, layouts_module, catalog, build, enums):
         "udp_opens": opens.out(("name", "class")),
         "udp_properties": props.out(("class", "name")),
         "udp_unread": unread.out(("class", "why")),
+        "udp_layer_fields_without_handle": [{"class": c, "count": n} for c, n in sorted(without_handle.items())],
     }
 
 
@@ -322,7 +333,8 @@ def main():
     a = p.parse_args()
     need(a.readers / "zone_tcp.py", "the recording readers; name their folder with --readers")
     need(a.catalog / "builds" / a.build / "udp/rpcs.toml", "the build layer of the recorded client; name a catalog with it with --catalog")
-    need(a.recording, "the recording")
+    for recording in a.recording:
+        need(recording, "a file of the recording")
     sys.path.insert(0, str(a.readers.resolve()))
     import layouts
     import recordings

@@ -114,7 +114,7 @@ impl Instance {
             // `ExchangeAgreeTradeClinetSend` empties both grids and unchecks both buttons.
             calls.extend(
                 self.pawn_of(trade.player(side ^ 1))
-                    .and_then(|pawn| me.trade_opened(&partner.player, pawn).ok()),
+                    .and_then(|pawn| me.trade_opened(&partner.player, pawn, trade.kind).ok()),
             );
             for (index, slot) in own.slots().iter().enumerate() {
                 for (from, _) in &slot.sources {
@@ -140,12 +140,12 @@ impl Instance {
             }
         }
         if unshown.window {
-            for (confirmed, whose) in [
-                (trade.confirmed[side], SIDE_OWN),
-                (trade.confirmed[side ^ 1], SIDE_PARTNER),
+            for (confirmed, own) in [
+                (trade.confirmed[side], true),
+                (trade.confirmed[side ^ 1], false),
             ] {
                 if confirmed {
-                    calls.push(me.trade_decided(whose));
+                    calls.push(me.trade_confirmed(own, trade.kind));
                 }
             }
         }

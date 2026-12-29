@@ -33,6 +33,9 @@ pub struct ClanBosses {
     pub desk: DungeonDesk,
     /// The rooms it has open for clans.
     pub rooms: watch::Receiver<ClanRooms>,
+    /// The action points a clan needs for the boss of the highest level: the mechanic setting
+    /// `ClanBossTopLevelActionPoints` (`guessed`, K386).
+    pub top_level_points: i64,
 }
 
 const fn shown(state: Option<ClanRoomState>) -> BossRoom {
@@ -77,7 +80,11 @@ impl ClanBosses {
                 let plays = |who: CharacterId| players.iter().any(|p| p.character == who);
                 let online = clan.members.iter().filter(|m| plays(m.character)).count();
                 ClanStep::Open {
-                    difficulty: boss_difficulty(clan.clan.grade, clan.clan.balances.action_points),
+                    difficulty: boss_difficulty(
+                        clan.clan.grade,
+                        clan.clan.balances.action_points,
+                        self.top_level_points,
+                    ),
                     online: u32::try_from(online).unwrap_or(u32::MAX),
                 }
             }

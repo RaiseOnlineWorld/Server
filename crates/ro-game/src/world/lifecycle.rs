@@ -163,6 +163,8 @@ impl<C: CharacterRepo + 'static> World<C> {
         if let Some(count) = leave.upgrades {
             self.sessions.record_upgrades(leave.character, count);
         }
+        // An open captcha goes with the character to its next entry (G-P8-60).
+        self.sessions.record_captcha(leave.character, leave.captcha);
         // Before the barrier opens: the next admission of the account takes it along.
         if let Some(ledger) = leave.ledger {
             let now = self.clock.now();

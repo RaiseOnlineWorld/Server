@@ -54,3 +54,53 @@ async fn a_refused_control_message_is_counted_and_changes_nothing() {
         "the connection goes on"
     );
 }
+
+/// The close reasons the client received.
+fn close_reasons(h: &Harness) -> Vec<String> {
+    h.client
+        .control_messages()
+        .into_iter()
+        .filter_map(|message| match message {
+            NmtMessage::CloseReason(close) => Some(close.reason.to_text().unwrap()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// P9-509 (`docs/phase-9/re-nmt-closereason.md`): when the server ends a session on purpose (a logout, a zone or
+/// channel change, a kick), the client reads why before its link closes (`NMT_CloseReason`, the engine's name of
+/// the close), as the official server does at each session's end; a client already gone gets none. Every leave
+/// closes the link once.
+// covers: nmt:CloseReason
+#[tokio::test]
+async fn a_session_the_server_ends_sends_its_close_reason_before_the_link_closes() {
+    use ro_game::instance::{InstanceInput, LeaveReason};
+    use ro_game::zone::udp_join::CLOSE_REASON;
+
+    let cases = [
+        (LeaveReason::Disconnected, false),
+        (LeaveReason::Logout, true),
+        (LeaveReason::Transfer, true),
+        (LeaveReason::Kicked, true),
+    ];
+    let mut told_count = 0;
+    for (reason, told) in cases {
+        let (mut h, _metrics) = groups::beside_an_npc().await;
+        assert!(close_reasons(&h).is_empty(), "{reason:?}: none before");
+        let (character, admission) = (h.character, h.admission);
+        h.input(InstanceInput::PlayerLeave {
+            character,
+            admission,
+            reason,
+        });
+        assert_eq!(h.instance.player_id(character), None, "{reason:?}: left");
+        assert_eq!(h.closed, [remote::LINK], "{reason:?}: the link closes once");
+        if told {
+            assert_eq!(close_reasons(&h), [CLOSE_REASON.to_owned()], "{reason:?}");
+            told_count += 1;
+        } else {
+            assert!(close_reasons(&h).is_empty(), "{reason:?}: no reason");
+        }
+    }
+    assert_eq!(told_count, 3, "vacuum guard");
+}

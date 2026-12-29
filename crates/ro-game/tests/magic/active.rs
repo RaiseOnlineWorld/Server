@@ -215,3 +215,78 @@ fn a_release_needs_the_active_skill() {
     assert_eq!(c.count(ARROW_ITEM), 10, "nothing paid");
     assert_eq!(c.monster_hp(), 1_000_000);
 }
+
+/// K390 (3): a skill of an event level's fixed bar (`content.event_default_skill`, the mount race's Blink) has no
+/// class and no item, so it is no player's anywhere else; the riders of a room of that event cast it.
+#[test]
+fn an_event_levels_bar_skill_is_cast_inside_its_room_only() {
+    use ro_content::event::definition::EventDefinitionRow;
+    use ro_content::event::{EventRows, EventSkillRow};
+    use ro_content::{MagicId, ValueStatus};
+    use ro_game::world::{HomePlace, RoomKey, RoomPlace, RoomSeat};
+    use ro_util::{EventId, ZoneId};
+    const RACE: EventId = EventId(-8);
+    let (mut base, effects) = skill(1125, 0, 0);
+    // A page of no class and no item: what a race skill is.
+    base.skill_page_id = 7;
+    base.class = None;
+    base.category = None;
+    let event = EventDefinitionRow {
+        event: RACE,
+        code: "race".to_owned(),
+        name: "Race".to_owned(),
+        module: "seasonal".to_owned(),
+        room_type: None,
+        zone: Some(crate::common::dorion().zone_id),
+        run_mode: "attach".to_owned(),
+        minimum_level: None,
+        maximum_level: None,
+        minimum_battle_point: None,
+        duration_minutes: None,
+        preparation_minutes: None,
+        pause_minutes: None,
+        winning_score: None,
+        priority: 0,
+        exclusive_group: None,
+        rule_override: "{}".to_owned(),
+        configuration: "{}".to_owned(),
+        configuration_version: 1,
+        is_enabled: true,
+        row_status: ValueStatus::Guessed,
+    };
+    let bar = EventSkillRow {
+        level_name: "L_Dorion".to_owned(),
+        position: 0,
+        magic: MagicId(ID),
+    };
+    let mut c = Cast::with_content(vec![(base, effects)], 20_000, |builder| {
+        builder.events(EventRows {
+            definitions: vec![event],
+            default_skills: vec![bar],
+            ..EventRows::default()
+        })
+    });
+    c.player_mut().skill_bar.clear();
+    assert_eq!(
+        verdict(&mut c),
+        (REFUSED, true),
+        "no player's outside the room"
+    );
+    let zone = ZoneId(crate::common::DORION);
+    c.player_mut().room = Some(RoomSeat {
+        run: ro_db::EventRoomRunId(1),
+        key: RoomKey { zone, room: 1 },
+        event: RACE,
+        room_type: None,
+        team: None,
+        home: HomePlace {
+            zone,
+            channel: None,
+            place: RoomPlace {
+                position: glam::Vec3::ZERO,
+                rotation_yaw: 0.0,
+            },
+        },
+    });
+    assert_eq!(verdict(&mut c), (LANDS, false), "a rider casts it");
+}

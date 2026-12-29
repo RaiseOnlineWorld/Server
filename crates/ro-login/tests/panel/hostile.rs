@@ -591,6 +591,7 @@ async fn the_panel_listener_survives_hostile_requests() {
         bind: "127.0.0.1:0".parse().unwrap(),
         tls: None,
         limits: LoginLimits::default().for_panel(1_024),
+        trusted_proxy: None,
     };
     let listener = PanelListener::bind(&config).await.unwrap();
     let addr = listener.local_addr().unwrap();
@@ -654,6 +655,92 @@ async fn the_panel_listener_survives_hostile_requests() {
     // (the listener drops a request whose client closed its side before the answer, `answer_to`).
     let page = asked(addr, "/panel/login").await;
     assert!(page.starts_with("HTTP/1.1 200"), "{page}");
+    let _ = stop.send(());
+    serving.await.unwrap();
+}
+
+/// The status of `GET path` sent with `X-Forwarded-For: forwarded`, as a browser behind a proxy asks.
+async fn status_forwarded(addr: SocketAddr, path: &str, forwarded: &str) -> String {
+    let mut browser = TcpStream::connect(addr).await.unwrap();
+    browser
+        .write_all(
+            format!(
+                "GET {path} HTTP/1.1\r\nHost: {HOST}\r\nX-Forwarded-For: {forwarded}\r\nConnection: close\r\n\r\n"
+            )
+            .as_bytes(),
+        )
+        .await
+        .unwrap();
+    let mut answer = Vec::new();
+    tokio::time::timeout(WAIT, browser.read_to_end(&mut answer))
+        .await
+        .expect("the listener closes after its answer")
+        .unwrap();
+    String::from_utf8_lossy(&answer)
+        .get(9..12)
+        .unwrap_or_default()
+        .to_owned()
+}
+
+/// P9-618: behind a trusted proxy on this machine each visitor has the request share of its own address,
+/// read from the proxy's header; without the setting (the default) the header is not read, and the
+/// connections from this machine are not limited by address at all.
+#[tokio::test]
+async fn behind_a_trusted_proxy_each_visitor_has_its_own_share() {
+    const SHARE: u32 = 3;
+    let f = fixture().await;
+    let limits = LoginLimits {
+        requests: SHARE,
+        ..LoginLimits::default()
+    }
+    .for_panel(1_024);
+    let serve = async |trusted_proxy: Option<ro_login::TrustedProxy>| {
+        let config = PanelConfig {
+            bind: "127.0.0.1:0".parse().unwrap(),
+            tls: None,
+            limits: limits.clone(),
+            trusted_proxy,
+        };
+        let listener = PanelListener::bind(&config).await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (stop, stopping) = tokio::sync::oneshot::channel::<()>();
+        let serving = tokio::spawn(listener.serve(Arc::clone(&f.panel), async move {
+            let _ = stopping.await;
+        }));
+        (addr, stop, serving)
+    };
+    let (first, second) = ("203.0.113.7", "203.0.113.101, 203.0.113.8");
+    // Behind the proxy.
+    let proxy = ro_login::TrustedProxy {
+        addresses: vec!["127.0.0.1".parse().unwrap()],
+        header: ro_login::ForwardedHeader::XForwardedFor,
+    };
+    let (addr, stop, serving) = serve(Some(proxy)).await;
+    for n in 0..SHARE {
+        assert_eq!(
+            status_forwarded(addr, "/panel/login", first).await,
+            "200",
+            "{n}"
+        );
+    }
+    assert_eq!(
+        status_forwarded(addr, "/panel/login", first).await,
+        "503",
+        "the first visitor's share is over"
+    );
+    // Another visitor: the entry its client invented in front does not count, the proxy's last one does.
+    assert_eq!(status_forwarded(addr, "/panel/login", second).await, "200");
+    let _ = stop.send(());
+    serving.await.unwrap();
+    // Without the setting: the header is not read, and this machine is never limited by address.
+    let (addr, stop, serving) = serve(None).await;
+    for n in 0..=SHARE {
+        assert_eq!(
+            status_forwarded(addr, "/panel/login", first).await,
+            "200",
+            "{n}"
+        );
+    }
     let _ = stop.send(());
     serving.await.unwrap();
 }

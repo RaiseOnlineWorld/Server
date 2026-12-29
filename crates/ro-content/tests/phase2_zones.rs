@@ -401,8 +401,10 @@ async fn gate_lookup_by_level_and_guid() {
             .gate(LUNASKAR, &LUNASKAR_CASTLE_GATE.to_lowercase())
             .is_none()
     );
-    // Gates per level of the four zones (vacuum guard and the map_gate.md parity of 56).
-    for (level, count) in [(DORION, 4), (LUNASKAR, 6), (PROTEAN, 6), (DEATH_VALLEY, 2)] {
+    // Gates per level of the four zones (vacuum guard and the map_gate.md parity of 56). A level's gates include
+    // its floor gates: Death Valley's two gate actors and its two floor gates of client 17.0.1 (Gate3_0, Gate3_1;
+    // content 0914, P9-539), which the count of 56 leaves out (`GateTable::gate_count`).
+    for (level, count) in [(DORION, 4), (LUNASKAR, 6), (PROTEAN, 6), (DEATH_VALLEY, 4)] {
         assert_eq!(c.gates.gates_of_level(level).count(), count, "{level}");
     }
     assert_eq!(c.counts().gates, 56);
@@ -490,16 +492,17 @@ async fn duplicate_gate_guid_resolves_per_level() {
         new.position_cm,
         Vec3::new(172_329.47, -53_417.773, 3017.7988)
     );
-    // The 18 GUIDs of the four Phase 2 levels are distinct.
+    // The 20 GUIDs of the four Phase 2 levels are distinct: the 18 of their gate actors and the two of Death
+    // Valley's floor gates of client 17.0.1 (content 0914, P9-539).
     let mut guids: Vec<&str> = [DORION, LUNASKAR, PROTEAN, DEATH_VALLEY]
         .into_iter()
         .flat_map(|level| c.gates.gates_of_level(level))
         .map(|g| g.gate_guid.as_str())
         .collect();
-    assert_eq!(guids.len(), 18);
+    assert_eq!(guids.len(), 20);
     guids.sort_unstable();
     guids.dedup();
-    assert_eq!(guids.len(), 18);
+    assert_eq!(guids.len(), 20);
 }
 
 /// The zones other than Dorion that Phase 2 serves (K113 Q6).

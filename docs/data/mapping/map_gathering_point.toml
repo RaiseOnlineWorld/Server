@@ -2,7 +2,7 @@ target = "content.map_gathering_point"
 kind = "imported"
 status = "verified"
 basis = "4,593 ObjetRandomPoint_C actors in 13 levels; Blueprint properties ObjeType, MaxObjeSpawn, ObjeList, ObjeSpawnType (defined in the Blueprint, so they decode)"
-key = ["level_path", "actor_name"]
+key = ["level_path", "actor_name", "package_path"]
 
 [[source]]
 file = "data/levels/level-actors.jsonl"
@@ -59,3 +59,9 @@ target = "maximum_object_spawn"
 source = "MaxObjeSpawn"
 ty = "integer"
 note = "objects at the point at most (1..20)"
+
+[[column]]
+target = "package_path"
+source = "Package"
+ty = "text"
+note = "the package the point is stored in: level_path itself, or one of its World Partition cells <level_path>/_Generated_/<cell> (level export v7, K297); an export before v7 names no package and is in the level. Part of the key: build 2026-12-23 stores two different points of one name in two cells (P9-460)"

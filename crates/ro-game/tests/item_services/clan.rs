@@ -116,7 +116,6 @@ async fn every_clan_request_asks_the_owner_once() {
     let invited = s.h.instance.player(mate).unwrap().player.character;
     let invited_name = s.h.instance.player(mate).unwrap().player.name.clone();
     let invited_id = i32::try_from(invited.0).unwrap();
-    let level = s.player().level;
     let mut asked = Vec::new();
     for message in [
         TcpMessage::ClanCreate(tcp::ClanCreate {
@@ -219,7 +218,6 @@ async fn every_clan_request_asks_the_owner_once() {
                 description: "hi".to_owned(),
                 ..Recruitment::default()
             },
-            level,
         }),
         ClanCommand::Disband,
         ClanCommand::Leave,
@@ -241,12 +239,37 @@ async fn every_clan_request_asks_the_owner_once() {
         },
         ClanCommand::AcceptInvite(CharacterId(20)),
         ClanCommand::DeclineInvite(CharacterId(21)),
-        ClanCommand::Kick(MemberRef::Id(CharacterId(22))),
+        // `Server_ClanMemberRemoved(22)` asks nothing: a clan PvP roster removal (R20), never a kick.
         ClanCommand::Members,
         ClanCommand::Notice("hello".to_owned()),
-        ClanCommand::Rename("Foxes".to_owned()),
+        ClanCommand::RenameWithItem("Foxes".to_owned()),
     ];
     assert_eq!(others, expected);
+}
+
+/// R20: `Server_ClanMemberRemoved` comes only from the clan PvP window (a roster row's checkbox) and drops that
+/// player from the window's roster. It never asks the clans' owner to expel anyone: the member stays in the
+/// clan. The clan socket's `kick` stays the way to expel.
+// covers: rpc:ModularPlayerCharacter_C.Server_ClanMemberRemoved
+#[tokio::test]
+async fn a_clan_pvp_roster_removal_expels_nobody() {
+    let (mut s, owner) = with_an_owner().await;
+    // Vacuum guard: a clan request does reach the owner.
+    s.social_rpc(&social::ServerGetGuildMemberInfoParams {});
+    assert_eq!(owner.asked(), [ClanCommand::Members]);
+    s.rest();
+    s.pawn_rpc(&pawn::ServerClanMemberRemovedParams {
+        removed_player_id: Some(22),
+    });
+    s.rest();
+    let asked = owner.asked();
+    assert!(
+        !asked
+            .iter()
+            .any(|command| matches!(command, ClanCommand::Kick(_))),
+        "a member stays in the clan: {asked:?}"
+    );
+    assert!(asked.is_empty(), "nothing goes to the owner: {asked:?}");
 }
 
 /// What the clans' owner tells the player reaches its client as the call its window reads.
@@ -294,6 +317,153 @@ async fn the_word_of_the_clans_reaches_the_client() {
         [social::ClientClanNameChangeInfoParams {
             new_clan_name: Some(FString::new("Foxes")),
         }]
+    );
+}
+
+/// Matrix-86 #71: a notice the clans' owner refused with the client's code reaches the client as
+/// `Client_UpdateClanNoticeError`, on the social component.
+// covers: rpc:SocialSystemComponent_C.Client_UpdateClanNoticeError
+#[tokio::test]
+async fn a_refused_notice_reaches_the_client_with_its_code() {
+    let (mut s, _) = with_an_owner().await;
+    let mark = s.mark();
+    for code in [1, 2, 3] {
+        tell(&mut s, ClanEvent::NoticeRefused(code));
+    }
+    s.h.ack();
+    let codes: Vec<_> = s
+        .controller_calls::<social::ClientUpdateClanNoticeErrorParams>(mark)
+        .into_iter()
+        .map(|call| call.err_code)
+        .collect();
+    assert_eq!(codes, [Some(1), Some(2), Some(3)]);
+}
+
+/// Matrix-86 #65: a rename the clans' owner refused reaches the client as `Client_ClanNameChangeResult` with
+/// the client's code, an empty name and no item slot (-1, `guessed`), on the social component.
+#[tokio::test]
+async fn a_refused_rename_reaches_the_client_with_its_code() {
+    let (mut s, _) = with_an_owner().await;
+    let mark = s.mark();
+    for code in [1, 2, 3, 4] {
+        tell(&mut s, ClanEvent::RenameRefused(code));
+    }
+    s.h.ack();
+    let told: Vec<_> = s
+        .controller_calls::<social::ClientClanNameChangeResultParams>(mark)
+        .into_iter()
+        .map(|call| (call.i_result_code, call.used_coupon_slot))
+        .collect();
+    assert_eq!(told, [1, 2, 3, 4].map(|code| (Some(code), Some(-1))));
+}
+
+/// Matrix-86 row 65 (RE 110952233): a clan rename paid with the rename item is answered to its requester with
+/// `Client_ClanNameChangeResult` after the payment's commit: code 0, the new name and the slot the item left.
+/// Before the commit nothing is said; a refused commit says nothing of it either (its refusals 1 to 4 wait for
+/// their texts).
+// covers: rpc:SocialSystemComponent_C.Client_ClanNameChangeResult
+#[tokio::test]
+async fn a_rename_paid_with_the_item_tells_its_requester_the_result() {
+    use ro_db::clan::{Balances, ClanChange};
+    use ro_game::item::{Counterpart, EconomyReason};
+    use ro_game::social::{CharacterSide, Handing, SocialChange, SocialPayment, Ticket};
+    use ro_protocol::enums::EItemDeleteOperationType;
+    use ro_util::ItemSerial;
+
+    let (mut s, _) = with_an_owner().await;
+    let at = crate::SlotRef::new(crate::Container::Inventory, 3).unwrap();
+    s.set_items(&[(
+        at,
+        crate::ItemInstance::plain(ItemSerial(77), crate::COUPON, 2, 0),
+    )]);
+    let pay = |s: &mut Services, to: &str| {
+        let (ticket, end) = Ticket::alone();
+        let change = SocialChange::Clan(ClanChange::Rename {
+            clan: ClanId(1),
+            from: "Bears".to_owned(),
+            to: to.to_owned(),
+            by: s.player().character,
+            price: Balances::default(),
+            shows_at: s.now(),
+        });
+        let side = CharacterSide {
+            gold_delta: 0,
+            give: Handing::UsedUp {
+                item: crate::COUPON,
+                count: 1,
+            },
+            receive: Vec::new(),
+            reason: EconomyReason::ItemRemoval(
+                EItemDeleteOperationType::DeleteOperationItemExchange,
+            ),
+            counterpart: Counterpart::Clan(Some(ClanId(1))),
+        };
+        let payment = SocialPayment {
+            side,
+            change,
+            ticket,
+        };
+        give(s, SocialInput::Pay(Box::new(payment)));
+        end
+    };
+    let social_job = |s: &mut Services| loop {
+        match s.jobs.try_recv() {
+            Ok(crate::PersistJob::Social(job)) => return job,
+            Ok(_) => {}
+            Err(error) => panic!("expected a social job: {error}"),
+        }
+    };
+    let mark = s.mark();
+    let _end = pay(&mut s, "Foxes");
+    s.h.ack();
+    assert!(
+        s.controller_calls::<social::ClientClanNameChangeResultParams>(mark)
+            .is_empty(),
+        "nothing before the commit"
+    );
+    social_job(&mut s).done.send(Ok(())).unwrap();
+    s.h.tick();
+    s.h.ack();
+    // A parameter at its default value is not on the wire, so the client reads code 0 as an absent field (as
+    // `Client_ExchangeItemRunResult`'s code 0 in `fortune_teller.rs`).
+    let results: Vec<_> = s
+        .controller_calls::<social::ClientClanNameChangeResultParams>(mark)
+        .into_iter()
+        .map(|r| {
+            (
+                r.i_result_code.unwrap_or(0),
+                r.new_clan_name,
+                r.used_coupon_slot,
+            )
+        })
+        .collect();
+    assert_eq!(
+        results,
+        [(
+            ro_game::item::notice::CLAN_RENAMED,
+            Some(FString::new("Foxes")),
+            Some(3)
+        )]
+    );
+    assert_eq!(
+        s.item(at).map(|held| held.amount),
+        Some(1),
+        "one piece used"
+    );
+
+    // A refused commit: no result.
+    s.rest();
+    let mark = s.mark();
+    let _end = pay(&mut s, "Wolves");
+    social_job(&mut s)
+        .done
+        .send(Err(crate::ItemTxnFailure::Stale))
+        .unwrap();
+    s.h.tick();
+    s.h.ack();
+    assert!(
+        s.controller_calls::<social::ClientClanNameChangeResultParams>(mark)
+            .is_empty()
     );
 }
 
@@ -375,4 +545,27 @@ async fn a_new_clan_is_shown_with_its_cape_and_its_grade() {
         s.pawn_calls::<pawn::ClientClanGradeUpdateParams>(mark)
             .is_empty()
     );
+}
+
+/// Built and never sent (RE `docs/phase-9/re-g10-clan-rpcs.md`): `ClinetClanInvite` names the inviting leader and
+/// the clan, no ids; the popup the server sends is `Client_ClanInvite`. It reads back as the client reads it.
+// covers: rpc:MMOPlayerState_C.ClinetClanInvite
+#[test]
+fn the_invitation_record_by_names_reads_back() {
+    let record = ro_game::social::clan::wire::invite_by_names("Bea", "Wolves");
+    assert_eq!(
+        record.name_leader.as_ref().unwrap().to_text().unwrap(),
+        "Bea"
+    );
+    assert_eq!(
+        record.name_clan.as_ref().unwrap().to_text().unwrap(),
+        "Wolves"
+    );
+    let mut w = ro_bitstream::BitWriter::new();
+    record
+        .write_params(&mut w, &mut crate::ue_client::AnyRefs)
+        .unwrap();
+    let bits = ro_net_ue::Bits::from_writer(w);
+    let read: ps::ClinetClanInviteParams = crate::ue_client::decode(&bits);
+    assert_eq!(read, record);
 }

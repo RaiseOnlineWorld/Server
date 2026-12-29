@@ -24,6 +24,8 @@ async fn a_ban_during_the_load_refuses_the_entry() {
     });
     at_least(&f.loads.reads, 1).await;
     f.characters.punish(PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner: PunishmentOwner::Account(id),
         kind: i16::from(u8::from(Kind::LoginPunishment)),

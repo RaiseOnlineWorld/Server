@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.market_claim m\n           SET gold = m.gold + $3, tax = m.tax + $4, sold_amount = m.sold_amount + $7,\n               partner_name = c.name,\n               created_at = TIMESTAMPTZ 'epoch' + $6::int8 * INTERVAL '1 microsecond'\n           FROM game.character c\n           WHERE c.character_id = $8\n             AND m.market_claim_id = (\n                 SELECT market_claim_id FROM game.market_claim\n                 WHERE character_id = $1 AND reason = $2 AND market_listing_id = $5\n                   AND item_serial IS NULL AND sold_item_id IS NOT NULL\n                 ORDER BY market_claim_id\n                 LIMIT 1\n                 FOR UPDATE)\n           RETURNING m.market_claim_id, m.partner_name AS \"partner_name!\" ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "market_claim_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "market_claim_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "partner_name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "partner_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "c8ccd7eb98ae680b1cc3d8442e2f1a80f50af35cbcfefc515d5abeebb3563b7d"
+}

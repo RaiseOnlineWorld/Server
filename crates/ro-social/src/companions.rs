@@ -242,6 +242,10 @@ pub(crate) fn room(character: i64) -> String {
     format!("character:{character}")
 }
 
+/// The room of every clan socket whose `handshake_login` verified it, whoever's: what is told to every player
+/// goes there, never to a socket that proved no session (P9-500).
+pub(crate) const VERIFIED_ROOM: &str = "verified";
+
 /// What a clan socket is for this module: whose it is, and how fast it asks.
 pub(crate) struct Seat {
     character: OnceLock<i64>,
@@ -262,7 +266,7 @@ impl Seat {
     /// The socket belongs to `character` from now on: before the client hears of it, as it asks at once.
     pub(crate) fn verified(&self, socket: &SocketRef, character: i64) {
         if self.character.set(character).is_ok() {
-            socket.join(room(character));
+            socket.join([room(character), VERIFIED_ROOM.to_owned()]);
         }
     }
 
@@ -282,14 +286,9 @@ impl Seat {
         event == FriendsRequest::EVENT || event == PartySeek::EVENT
     }
 
-    /// Carries out the event and answers it.
-    pub(crate) async fn on_event(
-        &self,
-        tap: &SioTap,
-        socket: &SocketRef,
-        event: &str,
-        payload: Value,
-    ) {
+    /// Whether the socket's next request comes within [`RATE`]; a flood is recorded. Asked before anything else
+    /// of the request, the clan socket's session check too (P9-603).
+    pub(crate) fn in_time(&self, socket: &SocketRef) -> bool {
         let is_in_time = self
             .pace
             .lock()
@@ -297,8 +296,18 @@ impl Seat {
             .take(&RATE, Instant::now());
         if !is_in_time {
             SocialViolation::Flood.record(SERVICE, &socket.id, "friends and board requests");
-            return;
         }
+        is_in_time
+    }
+
+    /// Carries out the event and answers it, once [`Self::in_time`] let it in.
+    pub(crate) async fn on_event(
+        &self,
+        tap: &SioTap,
+        socket: &SocketRef,
+        event: &str,
+        payload: Value,
+    ) {
         let (Some(&character), Some(desk)) = (self.character.get(), self.slot.0.get()) else {
             tracing::debug!(service = SERVICE, sid = %socket.id, "no verified character or no desk");
             return;

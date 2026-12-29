@@ -422,6 +422,7 @@ fn snapshot(id: CharacterId, version: i32) -> CharacterSnapshot {
         rotation_yaw: 0.0,
         level: 1,
         experience: SECRET_EXPERIENCE,
+        writes_level_and_experience: true,
         health: 41,
         mana: 21,
         appearance: appearance(),
@@ -932,6 +933,49 @@ fn try_enqueue_on_full_queue_returns_full_without_waiting() {
     assert_eq!(refused.len(), 2, "{logs}");
     assert!(refused[0].contains("job=snapshot") && refused[1].contains("job=final_save"));
     assert!(!logs.contains(&SECRET_EXPERIENCE.to_string()), "{logs}");
+}
+
+/// G-P8-27 (P9-526): `queue_capacity` bounds the writer's own queues too, not only the channel. While the
+/// database is down the writer waits between its attempts and takes what arrives, but no more than
+/// `queue_capacity` jobs; the rest stay in the channel, which fills, and the next offer is refused. Final
+/// saves are used because nothing coalesces them.
+#[tokio::test(start_paused = true)]
+async fn the_writer_takes_no_more_than_queue_capacity_jobs_into_its_own_queues() {
+    let capacity = 4;
+    let f = fixture(1, config(capacity, DRAIN_DEADLINE_S)).await;
+    let id = f.characters[0];
+    f.repo.set_down(true);
+    let mut dones = Vec::new();
+    let mut refused = None;
+    for version in 1..=100 {
+        let (job, done) = final_save(id, version);
+        match f.handle.try_enqueue(job) {
+            Ok(()) => dones.push(done),
+            Err(full) => {
+                refused = Some(full);
+                break;
+            }
+        }
+        // The writer takes what it may while it waits for its retry.
+        settle().await;
+    }
+    let refused = refused.expect("a database that is down fills the queue");
+    assert!(refused.is_full(), "{refused:?}");
+    assert!(
+        f.repo.attempts_of(id) > 0,
+        "vacuum guard: the writer took the first job and tried it"
+    );
+    assert_eq!(
+        dones.len(),
+        2 * capacity,
+        "the channel and the writer's queues hold `queue_capacity` jobs each"
+    );
+    // Nothing of what was taken is lost: once the database is back, every save is written.
+    f.repo.set_down(false);
+    assert_eq!(f.handle.drain().await, Ok(0));
+    for done in dones {
+        assert_eq!(done.await.unwrap(), SaveCommitted::Saved);
+    }
 }
 
 #[tokio::test(start_paused = true)]

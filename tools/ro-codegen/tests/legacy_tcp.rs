@@ -606,6 +606,9 @@ fn full_counts() {
         "EPlayerEquipmentInfoReason",
         "EClanBankaLogOpType",
     ];
+    // The server's own kinds of an account's violations (catalog/enums/server/moderation.toml, Phase 8) and the
+    // events of the quest log (catalog/enums/server/quest_log.toml, P9-356, K388).
+    let moderation_enums = ["AccountViolationKind", "QuestLogEvent"];
     assert_eq!(
         c.enums.len(),
         2677 + packet_enums.len()
@@ -616,6 +619,7 @@ fn full_counts() {
             + rune_enums.len()
             + social_enums.len()
             + client_17_enums.len()
+            + moderation_enums.len()
     );
     for name in packet_enums
         .into_iter()
@@ -626,6 +630,7 @@ fn full_counts() {
         .chain(rune_enums)
         .chain(social_enums)
         .chain(client_17_enums)
+        .chain(moderation_enums)
     {
         assert!(c.enums.iter().any(|e| e.name == name), "{name}");
     }

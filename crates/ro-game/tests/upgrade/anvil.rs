@@ -374,6 +374,49 @@ async fn the_paid_chance_is_computed_from_the_price_not_from_the_percentage_sent
     }
 }
 
+/// P9-481 (G-P4-61, plan Phase 7 Task 7): the paid chance takes battle points with the attempt, in its one
+/// transaction and not in gold; a player without them is refused before anything is taken. 75,000 points
+/// buy the most, 10 % of the 75 %, as the most gold does.
+#[tokio::test]
+async fn paid_chance_takes_points_with_the_attempt() {
+    use ro_db::RewardWrite;
+    let mut s = smith().await;
+    s.set_items(&bracers_6());
+    s.player_mut().gold = Gold(200_000_000);
+    s.player_mut().loyalty = 74_999;
+    let mut request = anvil(1, 0, &[1]);
+    request.price_type = Some(SpinBoardPriceType::PriceBattlePoint);
+    request.price_value = Some(75_000);
+    let before = s.state();
+    let mark = s.mark();
+    s.send(&request);
+    s.no_job();
+    assert_eq!(s.state(), before);
+    let error: pawn::ClinetUprageErrorParams = s.one(mark);
+    assert_eq!(
+        error.error_code,
+        Some(u8::from(Code::UpgradeBoosterNotUseable)),
+        "one point short"
+    );
+    s.player_mut().loyalty = 80_000;
+    let job = s.attempt(&request, 8_250);
+    assert_eq!(s.player().loyalty, 5_000, "held with the attempt");
+    let record = s.answer(job, Ok(()));
+    assert_eq!(
+        record.gold.unwrap().delta.get(),
+        -8_000,
+        "only the fee is gold"
+    );
+    match record.reward.as_deref() {
+        Some(RewardWrite::Points { price, spin: None }) => {
+            assert_eq!((price.battle_points, price.experience), (75_000, 0));
+        }
+        other => panic!("no price in points: {other:?}"),
+    }
+    assert!(is_7(&s), "the bought chance holds the roll of 8,250");
+    assert_eq!(s.player().loyalty, 5_000, "paid once");
+}
+
 /// P9-327 (audit B-4): the paid chance is computed exactly, `base × maximum_bonus × price / (maximum_price ×
 /// 100)` truncated. 4,400,000 of 100,000,000 buys exactly 33 ten-thousandths of the 75 % (7500 × 10 ×
 /// 4,400,000 / 10,000,000,000); computed in floats it came out 32. The boundary of the first

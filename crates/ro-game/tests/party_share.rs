@@ -8,11 +8,14 @@
 )]
 
 use ro_content::DropLevelLimit;
+#[cfg(feature = "party-gold-outcome")]
+use ro_game::party::share::GoldRates;
 use ro_game::party::share::{
-    GoldMode, GoldRates, GoldSplit, PARTY_ITEM_KIND, Receiver, ShareMember, Standing, can_own_box,
-    experience, gold, members_here, receiver, split_gold,
+    GoldMode, PARTY_ITEM_KIND, Receiver, ShareMember, Standing, can_own_box, experience, gold,
+    members_here, receiver, split_gold,
 };
 use ro_game::party::{PartyId, PartyMember, PartyView, PartyVitals};
+#[cfg(feature = "party-gold-outcome")]
 use ro_protocol::enums::ELootErrorCodes;
 use ro_util::CharacterId;
 
@@ -87,13 +90,11 @@ fn remainder_is_dropped() {
     );
     // Fewer pieces than members: nobody gets one, and there is no share of 0 to pay.
     assert!(gold(2, GoldMode::Even, &party).is_empty());
-    assert_eq!(
-        split_gold(A, 2, GoldMode::Even, &party),
-        GoldSplit {
-            outcome: ELootErrorCodes::LootPartyCoinDistribution,
-            shares: vec![],
-        }
-    );
+    let split = split_gold(A, 2, GoldMode::Even, &party);
+    assert!(split.shares.is_empty());
+    // K357 (8), P9-410: the outcome code is kept behind its build flag, off by default.
+    #[cfg(feature = "party-gold-outcome")]
+    assert_eq!(split.outcome, ELootErrorCodes::LootPartyCoinDistribution);
     // A share of 0 beside a share: 1 of 81 levels of 80 pieces is 0.98.
     assert_eq!(
         gold(80, GoldMode::ByLevel, &[member(A, 80), member(B, 1)]),
@@ -204,25 +205,36 @@ fn an_absent_member_gets_no_share() {
 
 #[test]
 fn one_sharer_takes_the_gold_alone() {
-    let solo = |character, pool| GoldSplit {
-        outcome: ELootErrorCodes::LootSoloCoin,
-        shares: vec![(character, pool)],
-    };
+    let solo = |character, pool| vec![(character, pool)];
     // Without a party.
-    assert_eq!(split_gold(A, 77, GoldMode::ByLevel, &[]), solo(A, 77));
+    let alone = split_gold(A, 77, GoldMode::ByLevel, &[]);
+    assert_eq!(alone.shares, solo(A, 77));
+    #[cfg(feature = "party-gold-outcome")]
+    assert_eq!(alone.outcome, ELootErrorCodes::LootSoloCoin);
     // The only one of the party near the victim.
     let party = [member(A, 40), dead(member(B, 80))];
-    assert_eq!(split_gold(A, 77, GoldMode::ByLevel, &party), solo(A, 77));
+    assert_eq!(
+        split_gold(A, 77, GoldMode::ByLevel, &party).shares,
+        solo(A, 77)
+    );
     // Nobody of the party is near it: the gold is not lost.
     let far = [at(member(A, 40), 90.0), dead(member(B, 80))];
-    assert_eq!(split_gold(A, 77, GoldMode::ByLevel, &far), solo(A, 77));
+    assert_eq!(
+        split_gold(A, 77, GoldMode::ByLevel, &far).shares,
+        solo(A, 77)
+    );
     // The taker is far, one other member is near: the gold is that member's.
     let other = [at(member(A, 40), 90.0), member(B, 80)];
-    assert_eq!(split_gold(A, 77, GoldMode::ByLevel, &other), solo(B, 77));
+    assert_eq!(
+        split_gold(A, 77, GoldMode::ByLevel, &other).shares,
+        solo(B, 77)
+    );
     // An entry of no pieces pays nobody.
     assert!(split_gold(A, 0, GoldMode::ByLevel, &[]).shares.is_empty());
 }
 
+/// The list of gold bonuses (K357 (8): kept behind its build flag, off by default; P9-410).
+#[cfg(feature = "party-gold-outcome")]
 #[test]
 fn premium_of_one_member_changes_only_that_share() {
     let party = [member(A, 40), member(B, 40)];

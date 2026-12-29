@@ -72,6 +72,16 @@ pub struct SevenfoldStatus {
     pub owner: Option<Owner>,
 }
 
+/// What every client is told of the occurrence (`Client_SevenFoldStatusUpdate`, K390 (3)): its status and the name
+/// of the clan that owns the zone, empty for none.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SevenfoldView {
+    /// The status.
+    pub status: SevenfoldStatus,
+    /// The name of the owner's clan.
+    pub owner_clan_name: String,
+}
+
 /// One occurrence.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Sevenfold {

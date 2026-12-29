@@ -56,6 +56,8 @@ mod bags;
 mod bank;
 #[path = "anti_dupe/chests.rs"]
 mod chests;
+#[path = "anti_dupe/clan.rs"]
+mod clan;
 mod common;
 #[path = "anti_dupe/crash.rs"]
 mod crash;

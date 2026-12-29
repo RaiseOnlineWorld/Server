@@ -20,6 +20,21 @@ impl UdpSession {
     pub(super) fn write_npc_skill_calls(&mut self, zone: &ZoneNet) -> Result<(), SessionError> {
         let on = |npc: NpcKey| ActorKey::Dynamic(UnitRef::Npc(npc));
         for call in std::mem::take(&mut self.npc_skill_calls) {
+            // A castle gate (CW-DOOR) has no skill: its class owns none of BP_NPC_Base_C's multicasts.
+            let npc = match &call {
+                NpcSkillCall::Area(npc, _)
+                | NpcSkillCall::Montage(npc, _)
+                | NpcSkillCall::Throw(npc, _)
+                | NpcSkillCall::Emitter(npc, _)
+                | NpcSkillCall::Niagara(npc, _) => *npc,
+            };
+            if zone
+                .dynamic
+                .get(UnitRef::Npc(npc))
+                .is_some_and(|actor| actor.is_placed)
+            {
+                continue;
+            }
             match call {
                 NpcSkillCall::Area(npc, p) => {
                     self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
@@ -28,6 +43,12 @@ impl UdpSession {
                     self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
                 }
                 NpcSkillCall::Throw(npc, p) => {
+                    self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
+                }
+                NpcSkillCall::Emitter(npc, p) => {
+                    self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
+                }
+                NpcSkillCall::Niagara(npc, p) => {
                     self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
                 }
             }

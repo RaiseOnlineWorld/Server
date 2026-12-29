@@ -276,10 +276,15 @@ fn secrets_rotate_after_15_to_20_seconds_and_cookies_survive_one_rotation() {
 
 /// A connection packet (two termination bits) as a client writes it.
 fn connection_packet(session_id: u8) -> Vec<u8> {
+    connection_packet_of(session_id, CLIENT_ID)
+}
+
+/// [`connection_packet`] of the client id `client_id`.
+fn connection_packet_of(session_id: u8, client_id: u8) -> Vec<u8> {
     let mut w = BitWriter::new();
     StatelessHeader {
         session_id,
-        client_id: CLIENT_ID,
+        client_id,
         is_handshake: false,
     }
     .encode(&mut w)
@@ -553,4 +558,37 @@ fn restart_replies_are_rate_limited() {
         hs.on_packet(from, &connection_packet(0)),
         HandshakeOutcome::Reply(_)
     ));
+}
+
+/// P9-597: spoofed connection packets of many addresses use up the common RestartHandshake budget; a packet with
+/// a client id the caller awaits (a connection whose address went quiet) is still answered from a budget of its
+/// own, and one with any other id is not.
+#[test]
+fn an_awaited_client_is_answered_when_spoofed_restarts_used_up_the_budget() {
+    use ro_protocol::packet::HANDSHAKE_RESTART_MESSAGES_PER_PERIOD;
+    let (mut hs, _clock) = handler(17);
+    let awaited_id = CLIENT_ID.wrapping_add(1);
+    let awaits = move |id: u8| id == awaited_id;
+    let limit = usize::try_from(HANDSHAKE_RESTART_MESSAGES_PER_PERIOD).unwrap();
+    let spoofed = (0..limit + 10)
+        .filter(|n| {
+            let from = addr(&format!("203.0.113.{}:{}", n % 250 + 1, 40_000 + n / 250));
+            matches!(
+                hs.on_packet_awaiting(from, &connection_packet(0), awaits),
+                HandshakeOutcome::Reply(_)
+            )
+        })
+        .count();
+    // Vacuum guard: the common budget is used up.
+    assert_eq!(spoofed, limit - 1);
+    let other = addr("203.0.113.251:61000");
+    assert!(matches!(
+        hs.on_packet_awaiting(other, &connection_packet(0), awaits),
+        HandshakeOutcome::Ignore
+    ));
+    let moved = addr("203.0.113.252:61000");
+    let outcome = hs.on_packet_awaiting(moved, &connection_packet_of(0, awaited_id), awaits);
+    let (header, packet) = decode_reply(&outcome);
+    assert_eq!(packet.packet_type, EHandshakePacketType::RestartHandshake);
+    assert_eq!(header.client_id, awaited_id);
 }

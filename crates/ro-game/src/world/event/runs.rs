@@ -9,9 +9,9 @@ use jiff::Timestamp;
 use ro_db::{
     BonusPlace, BonusRateRepo, CastleState, DbError, EndReason, EventBanRepo, EventRunId,
     EventRunRepo, EventStateKey, EventStateRepo, LatestStart, LeaveChange, LeavesOf, NewEventRun,
-    OpenEventRun, OpenRunError, PgPool, RunMemory,
+    OpenEventRun, OpenRunError, OwnerChange, PgPool, RunMemory, TaxDeposit,
 };
-use ro_util::{CharacterId, EventId, ZoneId};
+use ro_util::{CharacterId, EventId, Gold, ZoneId};
 
 /// The answer of a [`RunLedger`].
 pub type RunFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -98,6 +98,26 @@ pub trait RunLedger: Send + Sync {
 
     /// The owner of a castle; `None` = no row ([`EventStateRepo::castle`]).
     fn castle(&self, key: EventStateKey) -> RunFuture<'_, Result<Option<CastleState>, DbError>>;
+
+    /// Gives the castle another owner at the end of its war, its row made first in the state `finished`
+    /// ([`EventStateRepo::create_missing`], [`EventStateRepo::change_owner`]); whether this call did it.
+    fn change_owner<'a>(
+        &'a self,
+        key: EventStateKey,
+        finished: i16,
+        change: &'a OwnerChange,
+        at: Timestamp,
+    ) -> RunFuture<'a, Result<bool, DbError>>;
+
+    /// Adds the owner's share of the tax to the castle's balance, up to its cap; the new balance, `None` = the
+    /// castle has another owner or no row (Phase 7 Task 23b, P9-491; [`EventStateRepo::collect_tax`]). Never
+    /// called again with the same deposit: with [`DbError::CommitUnknown`] the gold may be in the balance.
+    fn collect_tax<'a>(
+        &'a self,
+        key: EventStateKey,
+        deposit: &'a TaxDeposit,
+        at: Timestamp,
+    ) -> RunFuture<'a, Result<Option<Gold>, DbError>>;
 }
 
 /// The records in Postgres.
@@ -213,5 +233,27 @@ impl RunLedger for PgRunLedger {
 
     fn castle(&self, key: EventStateKey) -> RunFuture<'_, Result<Option<CastleState>, DbError>> {
         Box::pin(self.states.castle(key))
+    }
+
+    fn change_owner<'a>(
+        &'a self,
+        key: EventStateKey,
+        finished: i16,
+        change: &'a OwnerChange,
+        at: Timestamp,
+    ) -> RunFuture<'a, Result<bool, DbError>> {
+        Box::pin(async move {
+            self.states.create_missing(key, finished, at).await?;
+            self.states.change_owner(key, change, at).await
+        })
+    }
+
+    fn collect_tax<'a>(
+        &'a self,
+        key: EventStateKey,
+        deposit: &'a TaxDeposit,
+        at: Timestamp,
+    ) -> RunFuture<'a, Result<Option<Gold>, DbError>> {
+        Box::pin(self.states.collect_tax(key, deposit, at))
     }
 }

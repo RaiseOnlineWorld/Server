@@ -13,11 +13,13 @@
 //!   every page, and the rank is locked while an edit is written; a changed password ends the session.
 //! - *Nothing is written without a look*: the page before shows the changes and has the button.
 //!
-//! Beside the content, the GMs answer the players' support tickets here ([`tickets`], K301 (3), K308 (6)),
-//! under the same locks: a full GM checked at every request, a form's origin and token.
+//! Beside the content, the GMs answer the players' support tickets here ([`tickets`], K301 (3), K308 (6)), and
+//! read the kicks of the rules and clear those that were our fault ([`kicks`], G-P8-53), under the same locks: a
+//! full GM checked at every request, a form's origin and token.
 
 mod gateway;
 mod handlers;
+mod kicks;
 mod pages;
 mod tickets;
 
@@ -58,6 +60,8 @@ mod paths {
     pub(super) const TICKET: &str = "/editor/ticket";
     pub(super) const TICKET_ANSWER: &str = "/editor/ticket/answer";
     pub(super) const TICKET_CLOSE: &str = "/editor/ticket/close";
+    pub(super) const KICKS: &str = "/editor/kicks";
+    pub(super) const KICKS_CLEAR: &str = "/editor/kicks/clear";
 }
 
 /// How long a request may take: a preview loads the whole content, and one that breaks a rule loads it a few
@@ -90,6 +94,8 @@ pub struct EditorState {
     calls: Arc<CallLimit>,
     /// The support tickets the GMs answer here (K308 (6)); `None`: the pages say they are off.
     tickets: Option<Arc<dyn crate::support::TicketStore>>,
+    /// The kicks of the rules and how they are reviewed (G-P8-53); `None`: the page says it is off.
+    kicks: Option<(Arc<dyn crate::kicks::KickStore>, crate::kicks::KickReview)>,
 }
 
 impl std::fmt::Debug for EditorState {
@@ -113,6 +119,7 @@ impl EditorState {
             sessions: Mutex::default(),
             calls: Arc::default(),
             tickets: None,
+            kicks: None,
         }
     }
 
@@ -120,6 +127,17 @@ impl EditorState {
     #[must_use]
     pub fn with_tickets(mut self, store: Arc<dyn crate::support::TicketStore>) -> Self {
         self.tickets = Some(store);
+        self
+    }
+
+    /// The editor that also serves the GMs' list of kicks, on `store`, read as `review` says (G-P8-53).
+    #[must_use]
+    pub fn with_kicks(
+        mut self,
+        store: Arc<dyn crate::kicks::KickStore>,
+        review: crate::kicks::KickReview,
+    ) -> Self {
+        self.kicks = Some((store, review));
         self
     }
 
@@ -158,6 +176,8 @@ pub fn router(state: Arc<EditorState>) -> Router {
         .route(paths::TICKET, get(tickets::show))
         .route(paths::TICKET_ANSWER, post(tickets::answer))
         .route(paths::TICKET_CLOSE, post(tickets::close))
+        .route(paths::KICKS, get(kicks::list))
+        .route(paths::KICKS_CLEAR, post(kicks::clear))
         .fallback(handlers::not_found)
         .method_not_allowed_fallback(handlers::not_found)
         .layer(axum::extract::DefaultBodyLimit::max(BODY_LIMIT_BYTES))

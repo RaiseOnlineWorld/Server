@@ -104,7 +104,9 @@ impl Player {
             auction_socket_url: ascii(&social.auction_url, "auction_socket_url")?,
             clans_social_url: ascii(&social.clan_url, "clans_social_url")?,
             is_death_match_mode_active: events.death_match,
-            death_match_preset_event_id: DEATH_MATCH_PRESET_EVENT_ID,
+            death_match_preset_event_id: events
+                .death_match_preset
+                .unwrap_or(DEATH_MATCH_PRESET_EVENT_ID),
             is_global_server: events.global_server,
             is_castle_defense_war_active: events.castle_war,
             death_match_class_restriction: DEATH_MATCH_CLASS_RESTRICTION,

@@ -23,6 +23,8 @@ mod common;
 mod remote;
 #[path = "common/ue_client.rs"]
 mod ue_client;
+#[path = "common/never_sent.rs"]
+mod unsent;
 #[path = "common/zone_join.rs"]
 mod zone_join;
 

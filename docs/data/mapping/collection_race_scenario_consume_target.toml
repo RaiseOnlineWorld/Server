@@ -1,0 +1,68 @@
+target = "content.collection_race_scenario_consume_target"
+kind = "server_owned"
+status = "guessed"
+basis = "K391 (1): approved as proposed in docs/data/tables/collection_race_scenario_rules.md; operator-written rows, every value guessed"
+origin = "SDK CollectionRacePlusConsumeRule.Targets"
+
+[[column]]
+target = "scenario_id"
+ty = "integer"
+original = "CollectionRacePlusScenario.ID"
+note = "the scenario (content.collection_race_scenario)"
+
+[[column]]
+target = "kill_id"
+ty = "integer"
+original = "KillId"
+note = "the rule number of the scenario"
+
+[[column]]
+target = "target_number"
+ty = "smallint"
+note = "place of the target in its rule, from 1 (the client has none: array position)"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+original = "Num"
+note = "the item used up (content.item)"
+
+[[column]]
+target = "solo_count"
+ty = "integer"
+original = "Solo"
+
+[[column]]
+target = "party2_count"
+ty = "integer"
+original = "Party2"
+
+[[column]]
+target = "party3_count"
+ty = "integer"
+original = "Party3"
+
+[[column]]
+target = "party4_count"
+ty = "integer"
+original = "Party4"
+
+[[column]]
+target = "party5_count"
+ty = "integer"
+original = "Party5"
+
+[[column]]
+target = "party6_count"
+ty = "integer"
+original = "Party6"
+
+[[column]]
+target = "party7_count"
+ty = "integer"
+original = "Party7"
+
+[[column]]
+target = "party8_count"
+ty = "integer"
+original = "Party8"

@@ -367,3 +367,84 @@ async fn a_player_enters_with_the_servers_local_time() {
         assert_eq!(hand.instance.player(id).unwrap().player.server_zone, zone);
     }
 }
+
+/// P9-466 (K372 (4)): a player that arrives from another zone at a spot beside the level's navmesh (a
+/// gate's arrival drawn without this level's mesh) enters on the mesh; the burst and the player carry
+/// the moved spot. A spot the mesh accepts (within the agent's 35 cm), a fresh login and a level without
+/// a mesh keep the stored one.
+#[tokio::test]
+async fn an_arrival_beside_the_navmesh_enters_on_it() {
+    use ro_content::navmesh::sketch::squares;
+    // Four squares in a row: the mesh ends at y = 100.
+    let mesh = Arc::new(squares(&["...."]).unwrap());
+    let half = ro_content::ground::PLAYER_HALF_HEIGHT_CM;
+    let enter = |nav: Arc<dyn ro_game::nav::NavValidator>, stored: Vec3, fresh: bool| async move {
+        let zone = ro_game::server_zone::ServerZone::default();
+        let mut hand = hand_ticked_over(common::content(), zone, nav).await;
+        let (mut join, _writer, _client) = hand.join("Arriving").await;
+        let character = join.admission.character;
+        join.admission.is_fresh_entry = fresh;
+        join.admission.row.position = stored.as_ivec3();
+        hand.tx
+            .try_send(InstanceInput::PlayerJoin(Box::new(join)))
+            .unwrap();
+        hand.tick();
+        let id = hand
+            .instance
+            .player_id(character)
+            .expect("the player is in");
+        hand.instance.player(id).unwrap().player.unit.position
+    };
+    let on_mesh = || -> Arc<dyn ro_game::nav::NavValidator> {
+        Arc::new(ro_game::nav::NavMeshValidator::new(Some(Arc::clone(&mesh))))
+    };
+    // 50 cm beside the mesh: moved onto its edge, the height kept (the content has no ground grid).
+    let beside = Vec3::new(200.0, 150.0, half);
+    assert_eq!(
+        enter(on_mesh(), beside, false).await,
+        Vec3::new(200.0, 100.0, half)
+    );
+    // 20 cm beside it: the mesh accepts it.
+    let near = Vec3::new(200.0, 120.0, half);
+    assert_eq!(enter(on_mesh(), near, false).await, near);
+    // Vacuum guards: a login from the character list, and a level without a mesh.
+    assert_eq!(enter(on_mesh(), beside, true).await, beside);
+    assert_eq!(enter(Arc::new(AlwaysWalkable), beside, false).await, beside);
+}
+
+/// K406 (official play), P9-532: a login from the character list continues where the player left, also on a level
+/// whose `IsResetPosition` is true (the column chooses no login place; its meaning is open), and an arrival from another
+/// zone keeps its place too.
+#[tokio::test]
+async fn a_login_continues_where_the_player_left_whatever_the_reset_column_says() {
+    let stored = Vec3::new(123.0, 456.0, 300.0);
+    let content = || {
+        common::content_builder(common::dorion())
+            .level_resetting_position("L_Dorion")
+            .build()
+            .unwrap()
+    };
+    assert!(
+        content().level_rules.resets_position(common::DORION_LEVEL),
+        "vacuum guard: the level's column is true"
+    );
+    let enter = |fresh: bool| async move {
+        let zone = ro_game::server_zone::ServerZone::default();
+        let mut hand = hand_ticked_over(content(), zone, Arc::new(AlwaysWalkable)).await;
+        let (mut join, _writer, _client) = hand.join("Resetting").await;
+        let character = join.admission.character;
+        join.admission.is_fresh_entry = fresh;
+        join.admission.row.position = stored.as_ivec3();
+        hand.tx
+            .try_send(InstanceInput::PlayerJoin(Box::new(join)))
+            .unwrap();
+        hand.tick();
+        let id = hand
+            .instance
+            .player_id(character)
+            .expect("the player is in");
+        hand.instance.player(id).unwrap().player.unit.position
+    };
+    assert_eq!(enter(true).await, stored, "a fresh login keeps its place");
+    assert_eq!(enter(false).await, stored, "an arrival keeps its place");
+}

@@ -72,6 +72,13 @@ enum Use {
     /// character, which must be a GM's (guessed: the usage names a player, the panel's mode is the only
     /// hiding the client knows).
     Hide(bool),
+    /// `/ReLoadMagic <1 or 2>`: the server reads its skill tables again from the content database and tells
+    /// the clients `ReloadMagicClinet` (K371). The server wiring carries it out ([`reload_magic_asked`]); which of
+    /// the two the argument picks is guessed: both read again.
+    ReloadMagic,
+    /// `/spy <name>` ("Detect if player using macro"): the named player's macro watch is armed for the GM, or
+    /// ended when it runs (K368, P9-452: the client's `ClientSpyMod` toggles).
+    Spy,
     /// `/NpcKill NpcTarget`: the nearest living monster of that number in the GM's instance dies (guessed:
     /// the argument is the monster's number, the target of the GM's client does not come along).
     NpcKill,
@@ -137,13 +144,7 @@ const COMMANDS: [(&str, Use); 37] = [
     ("RobItem", Use::RobItem),
     ("RaceChange", Use::Race),
     ("MapCount", Use::MapCount),
-    (
-        "ReLoadMagic",
-        Use::No(
-            Args::ServerOrClient,
-            "whether it casts the saved buffs again or loads the magic table again is not known",
-        ),
-    ),
+    ("ReLoadMagic", Use::ReloadMagic),
     ("ChangePlayerClass", Use::Class),
     ("AllSkillPointChange", Use::ResetSkills),
     ("AllPointChange", Use::ResetStats),
@@ -178,13 +179,7 @@ const COMMANDS: [(&str, Use); 37] = [
     ("NpcKill", Use::NpcKill),
     ("whisper", Use::Whisper),
     ("where", Use::Where),
-    (
-        "spy",
-        Use::No(
-            Args::Name,
-            "what the client of the watched player does, and for whom, is not known",
-        ),
-    ),
+    ("spy", Use::Spy),
     (
         "zblock",
         Use::No(
@@ -299,6 +294,10 @@ pub enum Typed {
     /// The player of this name leaves the game (a leave with its final save).
     Disconnect(String),
     /// The character of this name is hidden (`hide`) or shown again.
+    /// The macro watch of the player of this name is armed for the GM, or ended (K368, P9-452).
+    Spy(String),
+    /// The skill tables are read again (K371); the server wiring carries it out.
+    ReloadMagic,
     Hide {
         /// The character's name.
         player: String,
@@ -382,6 +381,19 @@ fn read_args(args: Args, message: &str) -> Result<(), GmError> {
     Ok(())
 }
 
+/// Whether `call` asks the server to read its skill tables again (K371): the panel's
+/// `Server_SocialCommand_ReloadMagic` or a typed `/ReLoadMagic` that reads. The server wiring carries it out,
+/// for a full GM, checked at each call.
+pub fn reload_magic_asked(gm: CharacterId, call: &super::GmCall) -> bool {
+    match call {
+        super::GmCall::NotOffered(super::NotOffered::ReloadMagic) => true,
+        super::GmCall::Command { name, message } => {
+            matches!(read(gm, name, message), Ok(Typed::ReloadMagic))
+        }
+        _ => false,
+    }
+}
+
 /// Reads the arguments of a command of an event room.
 fn event_order(what: EventUse, message: &str) -> Result<EventOrder, GmError> {
     let mut words = Words(message.split_whitespace());
@@ -439,6 +451,11 @@ pub fn read(gm: CharacterId, name: &str, message: &str) -> Result<Typed, GmError
         }
         Use::Hide(hide) => {
             return player(message).map(|player| Typed::Hide { player, hide });
+        }
+        Use::Spy => return player(message).map(Typed::Spy),
+        Use::ReloadMagic => {
+            read_args(Args::ServerOrClient, message)?;
+            return Ok(Typed::ReloadMagic);
         }
         Use::Whisper => {
             // The name is the first word; the message behind it is not looked at.
@@ -598,9 +615,10 @@ mod tests {
                 );
             }
         }
-        // K291: 32 served (the five of an event room since the join of Phase 7), 4 have an effect nobody knows
-        // (G-P8-56), and where `/zcpvp` leads is open (P8-G3-1).
-        assert_eq!(refused, 5);
+        // K291: 34 served (the five of an event room since the join of Phase 7, `/spy` since K368 and
+        // `/ReLoadMagic` since K371), `/ch` and `/zblock` have an effect nobody knows (G-P8-56), and where `/zcpvp`
+        // leads is open (P8-G3-1).
+        assert_eq!(refused, 3);
         assert_eq!(known("CUTOFF"), Some("Cutoff"));
         assert_eq!(
             read(GM, "cutoff", " Ali "),

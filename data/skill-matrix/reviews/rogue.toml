@@ -783,6 +783,10 @@ ids = [
 ]
 date = "2026-12-23"
 record = "Phase 4 plan, Task 38d: played on 2026-12-23 (17.0.0, build 8c8741d4a), rogue: Rapid Arrow, Quick Shot, Triple Shot and Penta Shot hit; Frost Arrow slows; Explosive Bolt hits; Camouflage works; mount with Dash works"
+# Play list row 9 of the same session (the assistant casts an open skill that is not on the bar) passed too, but
+# neither the record nor the server log names the skill it cast, so no id carries that play. Stunning Bolt failed
+# that session (it landed at the caster); its fix is tested (`a_stunning_bolt_falls_at_its_point_and_stuns_within_its_own_radius`)
+# but not played again, so it has no mark.
 
 [[fixed]]
 ids = [30159561, 30160161, 30324841, 30325825]
@@ -800,3 +804,256 @@ evidence = "migration content/0186; ro-content phase3_npc_magic_real::the_beginn
 ids = [30161350, 30326630]
 date = "2026-12-25"
 evidence = "buff::kinds row of kind 215; ro-game magic_types confuse::confuse_lands_on_an_enemy_player_for_two_seconds"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #1 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30154407, 30159136]
+finding = "text-against-data"
+what = "this nation's copies hold sAddDamageKurians 100 against monsters, the other nation's 125 (build 2026-12-23): Lunaskar beginners hit monsters a fifth weaker; text 125%, row 100 = 70% (in the master rows text = 0.7 x column); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #3 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30154410, 30159138, 30311882, 30324802]
+finding = "text-against-data"
+what = "text promises + 20 damage; AddDamage of these copies is 0 (build 2026-12-23); the flat AddDamage is now added, so the engine follows the row's 0"
+where = "crates/ro-game/src/magic/type1.rs:96; test the_additional_damage_is_flat"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #4 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30154412, 30159140]
+finding = "text-against-data"
+what = "this nation's copies hold sAddDamageKurians 100 against monsters, the other nation's 125 (build 2026-12-23): Lunaskar beginners hit monsters a fifth weaker; text 100%, row 100 = 70% (in the master rows text = 0.7 x column); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #11 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30159655, 30325319]
+finding = "text-against-data"
+what = "text 160%, row 145 = 102% (in the master rows text = 0.7 x column; build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #13 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30159667, 30325331]
+finding = "text-against-data"
+what = "text 150%, row 248 = 174% (in the master rows text = 0.7 x column; build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #14 (wrong, 2026-12-22)
+[[check]]
+ids = [30159880, 30160992, 30325672, 30326656]
+finding = "text-against-data"
+what = "the detection now ends at the row's Radius 25 m; text \"sharpens your party members' eyes\", but the row's Moral 1 is self, so only the caster detects (Sharp Eye is not among the party skills of K281 (2)); the engine follows the row"
+where = "crates/ro-game/src/magic/type9.rs:133; crates/ro-game/src/unit.rs:204; crates/ro-game/src/magic/types.rs:53; test a_detection_ends_at_its_radius"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #18 (wrong, 2026-12-22)
+[[check]]
+ids = [30159965, 30161077, 30325757, 30326741]
+finding = "correct"
+what = "drains 10 % of the target's HP to the caster; a boss (rank BossMonster or DisablePercentDamage) is refused before any charge"
+where = "crates/ro-game/src/magic/type3.rs:196; crates/ro-game/src/magic/gates.rs:722; test bloodlust_drains_a_tenth_and_spares_a_boss"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #23 (wrong, 2026-12-22)
+[[check]]
+ids = [30160043, 30161027, 30325707, 30326307]
+finding = "wrong"
+what = "BuffType 45 (SpecialAmount 10) still lowers the dagger AND the bow defence amount by 10 (HDKO's reading); the text says \"decreases %10 anti dagger def\" only. Against a monster it changes nothing, which follows the client's GetACDamage (no percent for a non-player target)"
+where = "crates/ro-game/src/buff/kinds.rs:465; crates/ro-game/src/buff/fields.rs:197-198; crates/ro-game/src/combat/mitigation.rs:79"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #24 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30160044, 30325708]
+finding = "text-against-data"
+what = "text 250%, row Hit 200 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:232"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #26 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30160070, 30325350]
+finding = "text-against-data"
+what = "both parts are built; the element damage (FirstDamage -900, TimeDamage -500 over 10 s) is scaled by HDKO's F9 (guessed, never observed); the text resets the opponent's charges, but these copies have no trigger row (Etc 0, no MAGIC_TRIGGER base; the master copies 30161118 and 30326398 have Etc 101)"
+where = "crates/ro-game/src/magic/type3.rs:434; crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #27 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30160075, 30325355]
+finding = "text-against-data"
+what = "text 250%, row 206 = 144% (in the master rows text = 0.7 x column; build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #31 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30160119, 30325271]
+finding = "text-against-data"
+what = "text 320%, row 275 = 192% (in the master rows text = 0.7 x column; build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #32 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30160122, 30325274]
+finding = "text-against-data"
+what = "text 240%, row 434 = 304% (in the master rows text = 0.7 x column; build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #35 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30160188, 30325852]
+finding = "text-against-data"
+what = "text 100%, row 110 = 77% (in the master rows text = 0.7 x column; build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #42 (wrong, 2026-12-22)
+[[check]]
+ids = [30160988, 30326780]
+finding = "correct"
+what = "rushes the row's Range 10 m along the facing or toward the point without an enemy, toward an enemy and never onto it (the stand-off of 1 m guessed); the end lies on the ground"
+where = "crates/ro-game/src/magic/type18.rs:98; test slide_rushes_forward_with_or_without_a_target; test the_real_slide_rushes_at_no_unit_and_is_refused_at_an_enemy_25_m_away"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #44 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30161028, 30326308]
+finding = "text-against-data"
+what = "text 250%, row Hit 400 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:232"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #45 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30161048, 30326328]
+finding = "text-against-data"
+what = "text 150%, row Hit 200 (build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:232"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #46 (wrong, 2026-12-22)
+[[check]]
+ids = [30161071, 30326735]
+finding = "correct"
+what = "a thrown weapon (NeedArrow 0) reaches its Range 30 + 10 m = 40 m (the +10 guessed)"
+where = "crates/ro-game/src/magic/reach.rs:117; test a_thrown_weapon_reaches_its_range_and_ten_metres; test the_real_shuriken_reaches_exactly_forty_metres"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #49 (wrong, 2026-12-22)
+[[check]]
+ids = [30161089, 30326369]
+finding = "text-against-data"
+what = "only the charge trigger of 30161090 / 30326370 executes it now; a direct cast is refused. The text (400%, then + 300% after 6 hits) against row 410 = 287% (in the master rows text = 0.7 x column) stays; the engine follows the row"
+where = "crates/ro-game/src/magic/active.rs:95; test a_skill_only_a_trigger_executes_is_no_players"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #52 (wrong, 2026-12-22)
+[[check]]
+ids = [30161095, 30326375]
+finding = "text-against-data"
+what = "the landing announces phase 3 at the chosen point and stuns only within the stun row's own 5 m; the text promises a stun, but the row's SuccessRate 10 is read as a 10 % chance per victim (guessed); text CD 90 s, row 120 s (the engine follows the row)"
+where = "crates/ro-game/src/magic/landing.rs:166; crates/ro-game/src/magic/riders.rs:136; test a_stunning_bolt_falls_at_its_point_and_stuns_within_its_own_radius; test a_stunning_bolt_lands_at_the_point_its_open_aimed_at"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #54 (wrong, 2026-12-22)
+[[check]]
+ids = [30161101, 30326381]
+finding = "correct"
+what = "the slow lands with SuccessRate 10 as its chance, against players and monsters alike, as the text's chance says"
+where = "crates/ro-game/src/magic/riders.rs:136; crates/ro-game/src/magic/debuff.rs:51; crates/ro-game/src/ai/chase.rs:77; test a_slow_and_a_stun_land_as_often_as_the_rate_of_their_skill_says"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #65 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30311879, 30324800]
+finding = "text-against-data"
+what = "text 125%, row 125 = 88% (in the master rows text = 0.7 x column; build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #66 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30311884, 30324804]
+finding = "text-against-data"
+what = "text 100%, row 125 = 88% (in the master rows text = 0.7 x column; build 2026-12-23); the engine follows the row"
+where = "crates/ro-game/src/combat/skill_damage.rs:196"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #67 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30325682]
+finding = "text-against-data"
+what = "text +75%, row Speed 200 = +100% (build 2026-12-23; the other nation's copy has +75%); the engine follows the row. Open: refused while a Dash or another speed buff runs (gate 8, guessed from HDKO; RE question 1)"
+where = "crates/ro-game/src/buff/kinds.rs:264; crates/ro-game/src/magic/gates.rs:258"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# P9-575 (2026-12-28): RE fcd31dc66 settles Toxic Dagger's BuffType 45 as the dagger defence only; the bow part is gone.
+[[check]]
+ids = [30160043, 30161027, 30325707, 30326307]
+finding = "correct"
+what = "BuffType 45 lowers the dagger defence by its one SpecialAmount 10 for its Duration 10 s, as the tooltip says (RE fcd31dc66); the bow defence is untouched; against a monster it changes nothing, as the client's GetACDamage"
+where = "crates/ro-game/src/buff/fields.rs (write_player_fields); test the_dagger_defence_debuff_leaves_the_bow_defence_alone"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-575 fix"

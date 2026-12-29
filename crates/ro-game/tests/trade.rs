@@ -21,6 +21,8 @@ mod answers;
 mod common;
 #[path = "trade/ends.rs"]
 mod ends;
+#[path = "trade/event_windows.rs"]
+mod event_windows;
 #[path = "trade/flood.rs"]
 mod flood;
 #[path = "trade/flow.rs"]
@@ -105,7 +107,12 @@ fn item(id: ItemId, countable: i32, weight: i32, duration: i32) -> Item {
 }
 
 fn content() -> Content {
-    let mut builder = common::content_builder(common::dorion());
+    content_in(common::dorion())
+}
+
+/// The test content with the harness's zone defined as `zone`.
+fn content_in(zone: ro_content::ZoneDefinition) -> Content {
+    let mut builder = common::content_builder(zone);
     for (id, countable, weight, duration) in [(POTION, 1, 2, 0), (SWORD, 0, 30, 100)] {
         builder = builder
             .item(item(id, countable, weight, duration))

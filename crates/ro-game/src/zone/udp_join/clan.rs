@@ -1,7 +1,6 @@
 //! The clan requests and calls of a player's UDP session (Phase 6 Task 10, [`crate::social::clan::wire`]).
 
 use super::{SessionError, Stage, UdpSession, ZoneNet, params, pawn};
-use crate::social::clan::MemberRef;
 use crate::social::clan::bank_desk::BankRequest;
 use crate::social::clan::wire::{ClanCall, ClanRequest};
 use ro_net_ue::Bits;
@@ -9,7 +8,6 @@ use ro_protocol::enums::EBankaServer;
 use ro_protocol::rpcs::mmo_player_state_c as ps;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::{DecodeError, FString};
-use ro_util::CharacterId;
 
 /// A parameter the engine leaves out is 0: nobody has that id.
 const NOBODY: i32 = 0;
@@ -55,8 +53,7 @@ pub(super) fn decode_clan_rpc(
         }
         (pawn::ServerClanMemberRemovedParams::CLASS, pawn::ServerClanMemberRemovedParams::NAME) => {
             let p = params::<pawn::ServerClanMemberRemovedParams>(payload)?;
-            let who = p.removed_player_id.unwrap_or(NOBODY);
-            ClanRequest::Kick(MemberRef::Id(CharacterId(i64::from(who))))
+            ClanRequest::PvpRosterRemove(p.removed_player_id.unwrap_or(NOBODY))
         }
         (
             social::ServerGetGuildMemberInfoParams::CLASS,
@@ -127,6 +124,8 @@ impl UdpSession {
                 ClanCall::Answered(p) => self.write_pawn_call(&p, zone)?,
                 ClanCall::Donated(p) => self.write_pawn_call(&p, zone)?,
                 ClanCall::Notice(p) => self.write_social_call(&p, zone)?,
+                ClanCall::NoticeError(p) => self.write_social_call(&p, zone)?,
+                ClanCall::RenameRefused(p) => self.write_social_call(&p, zone)?,
                 ClanCall::Renamed(p) => self.write_social_call(&p, zone)?,
                 ClanCall::Cape(p) => self.write_pawn_call(&p, zone)?,
                 ClanCall::Grade(p) => self.write_pawn_call(&p, zone)?,
@@ -180,8 +179,8 @@ mod tests {
         let kick = pawn::ServerClanMemberRemovedParams {
             removed_player_id: Some(10),
         };
-        let who = MemberRef::Id(CharacterId(10));
-        assert_eq!(read(&kick), Some(ClanRequest::Kick(who)));
+        // R20: a removal from the clan PvP roster, no clan kick.
+        assert_eq!(read(&kick), Some(ClanRequest::PvpRosterRemove(10)));
         let notice = social::ServerUpdateClanNoticeParams {
             new_notice: Some(FString::new("hello")),
         };

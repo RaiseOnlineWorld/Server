@@ -30,7 +30,7 @@ use ro_import::registry::RegistrySteps;
 use ro_util::{AccountId, ClientBuild};
 use sqlx::AssertSqlSafe;
 
-const BUILD: &str = "2026-12-17";
+const BUILD: &str = "2026-12-23";
 
 /// The start-template tables of migration content 0013.
 const TABLES: [&str; 3] = [

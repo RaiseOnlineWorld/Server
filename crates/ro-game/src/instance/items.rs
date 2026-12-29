@@ -61,12 +61,14 @@ use crate::effect::Effect;
 use crate::item::bank::balance_after;
 use crate::item::service::SealDesk;
 use crate::item::{
-    Consumed, ItemOp, ItemTxn, ItemTxnFailure, PendingTxn, SerialSource, TxnClass, TxnId,
+    Consumed, ItemOp, ItemTxn, ItemTxnFailure, PendingTxn, SerialSource, Settled, TxnClass, TxnId,
     TxnLimits, TxnNotice,
 };
 use crate::persist::{ItemTxnJob, PersistConfig, PersistJob};
+use crate::player::points::PriceKind;
 use crate::unit::PlayerId;
 use jiff::Timestamp;
+use ro_protocol::enums::EExpChangeProcessTye;
 use ro_util::Gold;
 use std::time::{Duration, Instant};
 use tokio::sync::oneshot;
@@ -162,6 +164,24 @@ pub(super) struct Leaving {
 
 /// Whether `record` changes the stored action points itself. What the player owes goes there first: the price must
 /// be covered, and a reward that arrives before the save that starts a new month would end with the old one.
+/// The price in battle points and experience an item transaction takes (P9-481), if any.
+fn point_price(record: &ro_db::ItemTxnRecord) -> Option<ro_db::PricePoints> {
+    match record.reward.as_deref() {
+        Some(ro_db::RewardWrite::Points { price, .. }) => Some(*price),
+        _ => None,
+    }
+}
+
+/// The reason an experience price is logged with: a spin of the wheel, else none of the client's (guessed).
+fn experience_reason(record: &ro_db::ItemTxnRecord) -> EExpChangeProcessTye {
+    match record.reward.as_deref() {
+        Some(ro_db::RewardWrite::Points { spin: Some(_), .. }) => {
+            EExpChangeProcessTye::SpinBoardEvent
+        }
+        _ => EExpChangeProcessTye::None,
+    }
+}
+
 fn writes_action_points(record: &ro_db::ItemTxnRecord) -> bool {
     let awakens = record
         .awake
@@ -333,8 +353,12 @@ impl Instance {
         if placed.leaving.is_some() {
             return Err(ItemTxnFailure::Unavailable);
         }
+        // A Consume's used-up items, read before it is carried out (the Collection Race Plus, K391 (1)).
+        let used = self.race_consumed(player, &txn);
         if placed.player.is_detached() {
-            return self.carry_out_detached(player, txn);
+            let change = self.carry_out_detached(player, txn)?;
+            self.race_did_all(player, used);
+            return Ok(change);
         }
         let period = self.point_period();
         self.assign_serials(player, &mut txn)?;
@@ -411,6 +435,23 @@ impl Instance {
             return Err(ItemTxnFailure::Unavailable);
         }
         let mut record = txn.to_record(inventory, items, Some(cap), occurred_at)?;
+        // A price in points (P9-481): only an Exchange takes one, only what the player has, and battle points only
+        // inside a month of points.
+        let price = point_price(&record);
+        if let Some(price) = &price
+            && (!exchange || !placed.player.covers_price(price))
+        {
+            return Err(ItemTxnFailure::Stale);
+        }
+        if price.is_some_and(|price| price.battle_points > 0) && period.is_none() {
+            return Err(ItemTxnFailure::Unavailable);
+        }
+        // Before a price the stored values are the ones memory checked: the experience (it is taken from the
+        // stored number), and the battle points of rewards, whose lines a save marks (Phase 7 Task 7).
+        let saves_first = price.is_some_and(|price| {
+            price.experience > 0
+                || (price.battle_points > 0 && placed.player.rewards.has_battle_points())
+        });
         // An awakening writes the experience counter as a number, which holds the experience of rewards
         // given in memory: their lines are settled with it, or a crash before the next save would give them
         // a second time (Phase 7 Task 7).
@@ -420,7 +461,7 @@ impl Instance {
                 rows: given.to_vec(),
             }));
         }
-        if writes_action_points(&record) && placed.player.owes_action_points() {
+        if saves_first || (writes_action_points(&record) && placed.player.owes_action_points()) {
             // Whatever the player owes goes to the stored value first, also without a connection.
             placed.save_due = false;
             let joined_at = placed.conn.as_ref().map(|conn| conn.joined_at);
@@ -447,9 +488,29 @@ impl Instance {
                 .map_err(|_| ItemTxnFailure::Stale)?;
             let carried = placed.player.consumed_mut().take_touched(&txn.touched());
             record.carried = carried.iter().map(Consumed::record).collect();
+            // The price is held now: the battle points leave memory with what was earned since the last write,
+            // which travels with them; the experience waits for the commit (P9-481).
+            if let Some(mut held) = price {
+                if let (true, Some(period)) = (held.battle_points > 0, period) {
+                    let paid = ro_db::PointChange {
+                        loyalty: held.battle_points.saturating_neg(),
+                        ..ro_db::PointChange::default()
+                    };
+                    held.carried =
+                        Some(placed.player.hold_points(id, paid, period, PriceKind::Item));
+                }
+                let reason = experience_reason(&record);
+                placed.player.hold_experience(id, held.experience, reason);
+                if let Some(ro_db::RewardWrite::Points { price, .. }) = record.reward.as_deref_mut()
+                {
+                    *price = held;
+                }
+            }
             if self.persist.try_enqueue(job(record, done)).is_err() {
                 placed.player.inventory.unlock(&txn, weight_in);
                 placed.player.consumed_mut().give_back(carried);
+                let _ = placed.player.settle_points(id, Settled::NotWritten);
+                let _ = placed.player.settle_experience(id, Settled::NotWritten);
                 return Err(ItemTxnFailure::Unavailable);
             }
             placed.player.consumed_mut().carry(id, carried);
@@ -487,6 +548,7 @@ impl Instance {
         placed.player.hold_durations(id, durations_set_by(&txn));
         let effect = outcome.carry_out(&mut placed.player, player);
         self.note_holders(player, &txn);
+        self.race_did_all(player, used);
         Ok(Some(effect))
     }
 
@@ -502,6 +564,7 @@ impl Instance {
         player: PlayerId,
         txn: &ItemTxn,
     ) -> Result<Option<Effect>, ItemTxnFailure> {
+        let used = self.race_consumed(player, txn);
         let items = &self.session.content.items;
         let Some(placed) = self.players.get_mut(player) else {
             return Err(ItemTxnFailure::Stale);
@@ -546,6 +609,7 @@ impl Instance {
             }
         }
         self.note_holders(player, txn);
+        self.race_did_all(player, used);
         Ok(Some(effect))
     }
 

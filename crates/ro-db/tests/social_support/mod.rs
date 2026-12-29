@@ -104,7 +104,7 @@ async fn seed(pool: &PgPool) {
     }
 }
 
-fn new_character(account: AccountId, name: &str, nation: i32) -> NewCharacter {
+pub fn new_character(account: AccountId, name: &str, nation: i32) -> NewCharacter {
     let (race, class) = if nation == KARUS {
         (RACE, CLASS)
     } else {

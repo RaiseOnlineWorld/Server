@@ -110,7 +110,7 @@ fn agree(
         maximum_trigger_count: 100,
         spawns: Vec::new(),
         animation: Some(montage.into()),
-        marked: false,
+        mark: ro_content::GroundMark::default(),
         numbers,
     }
 }

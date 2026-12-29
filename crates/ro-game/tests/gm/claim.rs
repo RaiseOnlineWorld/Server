@@ -95,14 +95,25 @@ async fn the_claim_of_a_real_gm_is_no_violation() {
 }
 
 /// With the setting on, the server does what the official one does: the client is told to close itself,
-/// and the player leaves whether or not it does.
-// covers: rpc:MMOPlayerController_C.B9C2B9E
+/// and the player leaves whether or not it does. The link is closed for a violation, so the client also gets
+/// the engine's `NMT_SecurityViolation` with a short reason first (K403 (3)).
+// covers: rpc:MMOPlayerController_C.B9C2B9E nmt:SecurityViolation
 #[tokio::test]
 async fn a_false_gm_claim_ends_the_session_when_that_is_switched_on() {
+    use ro_protocol::nmt::NmtMessage;
     let (mut h, _) = gm_harness(Authority::AuthorityPlayer).await;
     h.instance.set_policy(policy(Step::Correct, true));
+    let before = h.client.control_messages().len();
     claim(&mut h, true);
     assert_eq!(quits(&h), 1);
+    let told: Vec<String> = h.client.control_messages()[before..]
+        .iter()
+        .filter_map(|msg| match msg {
+            NmtMessage::SecurityViolation(v) => Some(v.reason.to_text().unwrap()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(told, [ro_game::zone::udp_join::SECURITY_VIOLATION_TEXT]);
     assert!(is_in(&h), "the message needs a moment to arrive");
     pass(&mut h, Duration::from_millis(999));
     assert!(is_in(&h));
@@ -167,6 +178,79 @@ async fn a_report_of_an_older_connection_counts_for_nobody() {
         }
         assert_eq!(is_in(&h), stays, "older: {is_older}");
     }
+}
+
+/// P9-449: the violation of a datagram that closes the UDP session goes to the rules like every other one (since
+/// P9-593 only a datagram that passed the window and then broke the protocol closes it; one that does not parse is
+/// dropped and counted, without a violation). It is
+/// `malformed_packet` of level `medium`, so a rule may warn at most (a datagram carries no proof of its sender,
+/// `docs/phase-8/violation-policy.md`): a rule that warns at the first malformed packet warns the player over TCP
+/// when the server may warn, and holds the warning back when it may only correct. The player stays in both.
+#[tokio::test]
+async fn a_datagram_that_closes_the_session_is_judged_by_the_rules() {
+    use ro_game::violation_policy::RuleSetting;
+    let mut warned_cases = 0;
+    for (highest, is_warned) in [(Step::Correct, false), (Step::Warn, true)] {
+        let (mut h, metrics) = gm_harness(Authority::AuthorityPlayer).await;
+        let settings = PolicySettings {
+            highest_step: highest,
+            rules: vec![RuleSetting {
+                kind: ViolationKind::MalformedPacket.as_str().to_owned(),
+                severity: Severity::Medium.as_str().to_owned(),
+                count: 1,
+                window_s: 60,
+                action: Step::Warn,
+            }],
+            ..PolicySettings::default()
+        };
+        h.instance.set_policy(PolicyDeps {
+            rules: Arc::new(settings.rules().unwrap()),
+            crowd: CrowdSettings::INSTANCE,
+            gm_claim_disconnect: false,
+            kicks: None,
+            world: None,
+        });
+        drain(&mut h.tcp).await;
+        // P9-593: an empty datagram does not parse, so the connection drops and counts it as a bad packet; its
+        // sender is not proven, so it is no violation and the link stays open.
+        h.input(InstanceInput::Udp {
+            character: h.character,
+            link: remote::LINK,
+            client_id: remote::CLIENT_ID,
+            datagram: bytes::Bytes::new(),
+        });
+        assert_eq!(
+            violations(&metrics, "malformed_packet"),
+            0.0,
+            "{highest:?}: a dropped bad packet is no violation"
+        );
+        // A bunch on a channel index out of range inside a packet that passed the window still closes the link
+        // (`ConnError::BadChannelIndex`, P9-593's "still closing" case): a client fault.
+        let far = ro_net_ue::WireBunch::new(ue_client::header(40_000), Bits::new()).unwrap();
+        h.send(&[far]);
+        assert_eq!(
+            violations(&metrics, "malformed_packet"),
+            1.0,
+            "{highest:?}: the datagram is a violation"
+        );
+        // A noted violation is judged at the start of the next tick's apply phase.
+        pass(&mut h, Duration::from_secs(1));
+        pass(&mut h, Duration::from_secs(1));
+        let lines = drain(&mut h.tcp)
+            .await
+            .iter()
+            .filter(|message| matches!(message, TcpMessage::WriteLogFromServer(_)))
+            .count();
+        assert_eq!(lines, usize::from(is_warned), "{highest:?}");
+        if is_warned {
+            warned_cases += 1;
+        }
+        assert!(
+            is_in(&h),
+            "{highest:?}: a datagram never takes the player out"
+        );
+    }
+    assert_eq!(warned_cases, 1, "vacuum guard");
 }
 
 fn refused_move(h: &Harness) -> Violation {

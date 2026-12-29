@@ -278,11 +278,74 @@ pub enum MechanicKey {
     /// The time between two of the single areas a monster throws around itself (Phase 4 Task 38c;
     /// `guessed`: the developers' note says they fall for 15 to 20 seconds, the row holds 7).
     MonsterRandomAreaIntervalMs,
+    /// Which official price list the clan buildings follow, by its stored number (1 Aarvad, 2 Galantis; K227 (3), K351; `guessed`).
+    ClanBuildingCostVersion,
+    /// The Rise Cash one Clan Premium takes out of the clan's balance (PN 17.0.0, F 31205, K351).
+    ClanPremiumCash,
+    /// How long one purchase of Clan Premium lasts, in hours (F 31205, K351).
+    ClanPremiumHours,
+    /// The experience bonus of Clan Premium, percent (F 31205, K351).
+    ClanPremiumExperiencePercent,
+    /// The gold bonus of Clan Premium, percent (F 31205, K351).
+    ClanPremiumGoldPercent,
+    /// The battle points of Clan Premium for a rewarded kill (F 31205, K351).
+    ClanPremiumBattlePoints,
+    /// The percent of its donations a removed member gets back (K227 (1), K351; `guessed`).
+    ClanRefundPercent,
+    /// The lowest clan grade that may put items into the Clan Bank (K227 (2), K351; `guessed`).
+    ClanBankGrade,
+    /// The slots of the Clan Bank (PN 17.0.0, K351), never more than its container holds.
+    ClanBankSlots,
+    /// The tax of a sale in the marketplace, percent (PN 9.5.0, K351).
+    MarketTaxPercent,
+    /// The tax of a sale at a hired merchant, percent (recording 2026-12-22, K351).
+    MarketMerchantTaxPercent,
+    /// The most gold the open orders of one kind of a character ask for together (client text C9, K351).
+    MarketTotalMax,
+    /// The level from which a player may offer goods in the marketplace (PN 3.1.1, K351).
+    MarketSellerLevelMin,
+    /// How long an order of the marketplace stands, hours (PN 4.3.0, K351).
+    MarketOrderHours,
+    /// How long an order stands with the Craft premium or a Complete one, hours (shop text, K351).
+    MarketOrderLongHours,
+    /// The zone where the marketplace buys and sells (Dorion; F 31075, K351).
+    MarketZone,
+    /// The channel of the marketplace's zone without a marketplace, 0 none (F 31075, K351).
+    MarketClosedChannel,
+    /// Open sales without a premium (`guessed`, K351).
+    MarketSalesLimitNone,
+    /// Open sales with Elite (F 31075, K351).
+    MarketSalesLimitElite,
+    /// Open sales with Royal (`guessed`, K351).
+    MarketSalesLimitRoyal,
+    /// Open sales with Farm, XP or Battle (F 31075, K351).
+    MarketSalesLimitFarm,
+    /// Open sales with Craft (F 31075, K351).
+    MarketSalesLimitCraft,
+    /// Open sales with a Complete premium (shop text, K351).
+    MarketSalesLimitComplete,
+    /// Open buy orders without a premium (`guessed`, K351).
+    MarketBuyLimitNone,
+    /// Open buy orders with Elite (F 31075, K351).
+    MarketBuyLimitElite,
+    /// Open buy orders with Royal (`guessed`, K351).
+    MarketBuyLimitRoyal,
+    /// Open buy orders with Farm, XP or Battle (F 31075, K351).
+    MarketBuyLimitFarm,
+    /// Open buy orders with Craft (F 31075, K351).
+    MarketBuyLimitCraft,
+    /// Open buy orders with a Complete premium (`guessed`, K351).
+    MarketBuyLimitComplete,
+    /// The day of the month a month of the action points starts on, at the daily reset (PN 11.0.3; P9-442).
+    SeasonResetDayOfMonth,
+    /// The action points a clan needs for the clan boss of the highest level (`guessed`; PN 11.0.3 and 14.0.0;
+    /// K386).
+    ClanBossTopLevelActionPoints,
 }
 
 impl MechanicKey {
     /// Every key, in declaration order: the set the table must hold.
-    pub const ALL: [Self; 115] = [
+    pub const ALL: [Self; 146] = [
         Self::CombatRecentDamageWindowMs,
         Self::ChannelChangeCombatWindowMs,
         Self::GoldCarryCap,
@@ -398,6 +461,37 @@ impl MechanicKey {
         Self::MonsterThrowDelayMs,
         Self::MonsterTurnWaitPercent,
         Self::MonsterRandomAreaIntervalMs,
+        Self::ClanBuildingCostVersion,
+        Self::ClanPremiumCash,
+        Self::ClanPremiumHours,
+        Self::ClanPremiumExperiencePercent,
+        Self::ClanPremiumGoldPercent,
+        Self::ClanPremiumBattlePoints,
+        Self::ClanRefundPercent,
+        Self::ClanBankGrade,
+        Self::ClanBankSlots,
+        Self::MarketTaxPercent,
+        Self::MarketMerchantTaxPercent,
+        Self::MarketTotalMax,
+        Self::MarketSellerLevelMin,
+        Self::MarketOrderHours,
+        Self::MarketOrderLongHours,
+        Self::MarketZone,
+        Self::MarketClosedChannel,
+        Self::MarketSalesLimitNone,
+        Self::MarketSalesLimitElite,
+        Self::MarketSalesLimitRoyal,
+        Self::MarketSalesLimitFarm,
+        Self::MarketSalesLimitCraft,
+        Self::MarketSalesLimitComplete,
+        Self::MarketBuyLimitNone,
+        Self::MarketBuyLimitElite,
+        Self::MarketBuyLimitRoyal,
+        Self::MarketBuyLimitFarm,
+        Self::MarketBuyLimitCraft,
+        Self::MarketBuyLimitComplete,
+        Self::SeasonResetDayOfMonth,
+        Self::ClanBossTopLevelActionPoints,
     ];
 
     /// The `setting_key` text of the key.
@@ -518,6 +612,37 @@ impl MechanicKey {
             Self::MonsterThrowDelayMs => "MonsterThrowDelayMs",
             Self::MonsterTurnWaitPercent => "MonsterTurnWaitPercent",
             Self::MonsterRandomAreaIntervalMs => "MonsterRandomAreaIntervalMs",
+            Self::ClanBuildingCostVersion => "ClanBuildingCostVersion",
+            Self::ClanPremiumCash => "ClanPremiumCash",
+            Self::ClanPremiumHours => "ClanPremiumHours",
+            Self::ClanPremiumExperiencePercent => "ClanPremiumExperiencePercent",
+            Self::ClanPremiumGoldPercent => "ClanPremiumGoldPercent",
+            Self::ClanPremiumBattlePoints => "ClanPremiumBattlePoints",
+            Self::ClanRefundPercent => "ClanRefundPercent",
+            Self::ClanBankGrade => "ClanBankGrade",
+            Self::ClanBankSlots => "ClanBankSlots",
+            Self::MarketTaxPercent => "MarketTaxPercent",
+            Self::MarketMerchantTaxPercent => "MarketMerchantTaxPercent",
+            Self::MarketTotalMax => "MarketTotalMax",
+            Self::MarketSellerLevelMin => "MarketSellerLevelMin",
+            Self::MarketOrderHours => "MarketOrderHours",
+            Self::MarketOrderLongHours => "MarketOrderLongHours",
+            Self::MarketZone => "MarketZone",
+            Self::MarketClosedChannel => "MarketClosedChannel",
+            Self::MarketSalesLimitNone => "MarketSalesLimitNone",
+            Self::MarketSalesLimitElite => "MarketSalesLimitElite",
+            Self::MarketSalesLimitRoyal => "MarketSalesLimitRoyal",
+            Self::MarketSalesLimitFarm => "MarketSalesLimitFarm",
+            Self::MarketSalesLimitCraft => "MarketSalesLimitCraft",
+            Self::MarketSalesLimitComplete => "MarketSalesLimitComplete",
+            Self::MarketBuyLimitNone => "MarketBuyLimitNone",
+            Self::MarketBuyLimitElite => "MarketBuyLimitElite",
+            Self::MarketBuyLimitRoyal => "MarketBuyLimitRoyal",
+            Self::MarketBuyLimitFarm => "MarketBuyLimitFarm",
+            Self::MarketBuyLimitCraft => "MarketBuyLimitCraft",
+            Self::MarketBuyLimitComplete => "MarketBuyLimitComplete",
+            Self::SeasonResetDayOfMonth => "SeasonResetDayOfMonth",
+            Self::ClanBossTopLevelActionPoints => "ClanBossTopLevelActionPoints",
         }
     }
 

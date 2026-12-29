@@ -34,6 +34,8 @@ None.
 | `maximum_tickets_per_player` | `max_unique_user` | smallint | most tickets of one player, free ones included | — | — | no | guessed | clan socket record: 10 to 40; tickets a player (guessed; the SDK has `PerPlayerMaxTicket` for it) |
 | `duration_minutes` | — | smallint | how long tickets are sold | minutes | — | no | guessed | server: new |
 | `is_enabled` | — | boolean | may be opened | — | — | no | guessed | server: new |
+| `row_status` | — | text | status of the row's values: `verified`, `observed` or `guessed`; guessed in all four rows (10 tickets, 60 minutes, 10 s; the bounds of the other hours copied from 21:00) | — | — | no | verified | P9-490, content/0564 |
+| `row_basis` | — | text | source of the row's values, and which of them are guessed | — | — | no | verified | P9-490, content/0564 |
 
 ### 2a. Guessed columns
 
@@ -62,6 +64,7 @@ none
 | Check | `lucky_draw_maximum_participants_check` | `maximum_participants >= minimum_participants` | |
 | Check | `lucky_draw_maximum_tickets_per_player_check` | `maximum_tickets_per_player > 0` | |
 | Check | `lucky_draw_duration_minutes_check` | `duration_minutes > 0` | |
+| Check | `lucky_draw_row_status_check` | `row_status` verified, observed or guessed, and `row_basis` not empty | no value without a source (R-PROTO-10, P9-490) |
 
 ## 4. Decisions
 

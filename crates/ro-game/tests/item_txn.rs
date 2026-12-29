@@ -59,6 +59,8 @@ mod packs;
 mod planner;
 #[path = "item_txn/planner_records.rs"]
 mod planner_records;
+#[path = "item_txn/race.rs"]
+mod race;
 #[path = "item_txn/recovery.rs"]
 mod recovery;
 #[path = "item_txn/registry.rs"]

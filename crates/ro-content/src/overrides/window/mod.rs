@@ -19,7 +19,7 @@ pub mod rows;
 use ro_protocol::FString;
 use ro_protocol::structs::{
     Itemtable, MagicTable, MagicTrigger, MagicType1, MagicType2, MagicType3, MagicType4,
-    MagicType5, MagicType7, MagicType8, MagicType9, MagicType18, SetItems,
+    MagicType5, MagicType6, MagicType7, MagicType8, MagicType9, MagicType18, SetItems,
 };
 use serde_json::{Map, Value};
 
@@ -220,6 +220,8 @@ window_rows! {
     Type4(MagicType4, MagicType4, i_num),
     /// Its cure page.
     Type5(MagicType5, MagicType5, i_num),
+    /// Its transformation page (P9-464).
+    Type6(MagicType6, MagicType6, i_num),
     /// Its control page.
     Type7(MagicType7, MagicType7, n_index),
     /// Its warp page.

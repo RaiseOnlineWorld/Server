@@ -70,17 +70,21 @@ pub fn load_not_ordered(path: &Path) -> Result<BTreeSet<ItemId>, NotOrderedError
     read_items(&std::fs::read_to_string(path)?)
 }
 
-/// The setting at boot: a file that cannot be used is reported, and every item may be ordered.
-pub(crate) fn not_ordered(path: &Path) -> BTreeSet<ItemId> {
+/// The setting at boot. A configured file that cannot be used stops the boot (P9-438): falling back to no
+/// list would let a typo lift the official one silently.
+///
+/// # Errors
+/// [`NotOrderedError`], logged here with the path.
+pub(crate) fn not_ordered(path: &Path) -> Result<BTreeSet<ItemId>, NotOrderedError> {
     match load_not_ordered(path) {
         Ok(items) => {
             tracing::info!(target: subsystem::SOCIAL, items = items.len(), "items nobody may order");
-            items
+            Ok(items)
         }
         Err(error) => {
-            let path = path.display();
-            tracing::error!(target: subsystem::SOCIAL, %path, %error, "every item may be ordered");
-            BTreeSet::new()
+            let shown = path.display();
+            tracing::error!(target: subsystem::SOCIAL, path = %shown, %error, "market_not_ordered_file cannot be used");
+            Err(error)
         }
     }
 }
@@ -243,6 +247,17 @@ mod tests {
         assert!(items.contains(&ItemId(156_212_041)));
         assert!(load_not_ordered(Path::new("")).unwrap().is_empty());
         assert!(load_not_ordered(Path::new("no/such/file")).is_err());
+    }
+
+    /// P9-438: a configured file that cannot be used stops the boot, so a typo never lifts the official
+    /// list; an empty setting means no list.
+    #[test]
+    fn a_broken_file_is_no_list_of_nothing() {
+        assert!(not_ordered(Path::new("no/such/file")).is_err());
+        assert!(matches!(
+            not_ordered(Path::new("")).map(|items| items.len()),
+            Ok(0)
+        ));
     }
 
     #[test]

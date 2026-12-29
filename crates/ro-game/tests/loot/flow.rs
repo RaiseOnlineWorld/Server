@@ -323,13 +323,10 @@ async fn full_inventory_keeps_the_item_in_the_box_and_answers_loot_no_room() {
     assert_eq!(LootRefusal::NoRoom.code(), ELootErrorCodes::LootNoRoom);
 }
 
-/// P9-162 (`docs/phase-9/re-p9-162-loottext-ftext-netform.md`): the official server never calls
-/// `LootError` (0 calls in the recordings), so a refused loot is answered with nothing on the wire,
-/// as there. Pinned: a pick-up refused for a full inventory delivers no `LootError` on the pawn's
-/// channel. (The `FText` net form of its `Failed` parameter, and which history type a server would
-/// write, stay open: the RE names the engine serializer but not this build's bytes.)
+/// K404 (2), P9-504 (replaces the P9-162 pin that no `LootError` is sent): a pick-up refused for a full inventory
+/// is answered with `LootError` and our "no room" text, once, on the pawn's channel.
 #[tokio::test]
-async fn a_refused_loot_is_answered_with_no_loot_error_call() {
+async fn a_refused_loot_is_answered_with_a_loot_error_call() {
     let (mut h, npc, mut jobs) = harness(content(|b| b)).await;
     kill(&mut h, npc);
     {
@@ -367,9 +364,19 @@ async fn a_refused_loot_is_answered_with_no_loot_error_call() {
         names.contains(&"OpenLootContainer"),
         "the opening is delivered: {names:?}"
     );
-    assert!(
-        !names.contains(&"LootError"),
-        "no LootError answers the refusal: {names:?}"
+    assert_eq!(
+        names.iter().filter(|name| **name == "LootError").count(),
+        1,
+        "one LootError answers the refusal: {names:?}"
+    );
+    assert_eq!(
+        calls::<pawn::LootErrorParams>(&h, mark),
+        [pawn::LootErrorParams {
+            failed: Some(ro_protocol::ue::SourceText::literal(
+                "LootNoRoom",
+                "There is no room for this item."
+            )),
+        }]
     );
 }
 
@@ -739,4 +746,32 @@ async fn the_looters_gear_raises_the_drop_chance() {
             .count();
         assert_eq!(swords, expected, "set {set}, rune {rune}");
     }
+}
+
+/// K404 (2), P9-504: a refused pick-up is told with `LootError` in our own short text (a source text, guessed): the
+/// second `LootItem` of the same entry, while the first pick-up holds it, is refused as taken. A pick-up that
+/// goes on gets none.
+// covers: rpc:ModularPlayerCharacter_C.LootError
+#[tokio::test]
+async fn a_refused_pick_up_is_told_with_its_text() {
+    use ro_protocol::ue::SourceText;
+    let (mut h, npc, _jobs) = harness(content(|b| b)).await;
+    kill(&mut h, npc);
+    open(&mut h);
+    let mark = h.client.delivered.len();
+    take(&mut h, 1);
+    assert!(
+        calls::<pawn::LootErrorParams>(&h, mark).is_empty(),
+        "vacuum guard: the first pick-up goes on"
+    );
+    take(&mut h, 1);
+    assert_eq!(
+        calls::<pawn::LootErrorParams>(&h, mark),
+        [pawn::LootErrorParams {
+            failed: Some(SourceText::literal(
+                "LootTaken",
+                "This item was taken already."
+            )),
+        }]
+    );
 }

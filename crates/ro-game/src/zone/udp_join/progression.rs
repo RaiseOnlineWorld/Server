@@ -136,7 +136,11 @@ impl UdpSession {
             );
             return;
         }
+        let is_experience = matches!(call, ProgressionCall::ChangeExp(_));
         self.progression_calls.push(call);
+        if is_experience {
+            self.note_localized_message();
+        }
     }
 
     /// Writes the queued progression RPCs in order.
@@ -170,6 +174,10 @@ impl UdpSession {
                     self.write_progression_on(PawnTarget::Own, &p, zone)
                 }
                 ProgressionCall::SkillPresetResult(p) => {
+                    self.write_progression_on(PawnTarget::Own, &p, zone)
+                }
+                ProgressionCall::MyInfo(p) => self.write_progression_on(PawnTarget::Own, &p, zone),
+                ProgressionCall::SkillPoints(p) => {
                     self.write_progression_on(PawnTarget::Own, &p, zone)
                 }
             }?;

@@ -251,6 +251,9 @@ pub async fn boot_retrying(
 }
 
 /// The full configuration (the addresses are rows, [`network_rows`]).
+/// The admin token of a production test server (a fixture, not a credential).
+pub const ADMIN_TOKEN: &str = "test-admin-token";
+
 pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Certs) -> Config {
     let tls = ro_login::TlsConfig {
         cert_path: certs.cert.clone(),
@@ -284,12 +287,16 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
         db: DbConfig {
             url: Secret::new(db.url()),
             economy_log_keep_days: 30,
+            quest_log_keep_days: 90,
         },
         admin: AdminConfig {
             bind: "127.0.0.1:0".parse().unwrap(),
-            token: None,
+            // K397 (4): production needs the token, from loopback too; a development test reaches the API
+            // from loopback without one. The token is a fixture, not a credential.
+            token: (mode == Mode::Production).then(|| Secret::new(ADMIN_TOKEN.to_owned())),
             allowed_cidrs: vec!["127.0.0.0/8".to_owned()],
             debug_calls: false,
+            loopback_without_token: mode == Mode::Development,
         },
         metrics: MetricsConfig {
             bind: "127.0.0.1:0".parse().unwrap(),
@@ -322,6 +329,7 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
         editor: None,
         social: SocialSection {
             max_connections: 16,
+            clan_rename_delay_s: 900,
         },
         social_tls: ro_social::TlsConfig {
             cert_path: certs.cert.clone(),
@@ -369,6 +377,7 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
             helper_every_channel: false,
             announce_rare_drops: true,
             upgrade_captcha_every: 50,
+            macro_captchas_off: false,
         },
         zone_endpoint_limits: None,
         channel_capacity: None,

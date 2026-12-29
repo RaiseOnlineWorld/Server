@@ -151,7 +151,7 @@ fn a_clock_step_back_opens_nothing() {
 fn flags(held: Option<AccountSignIn>, hours: i64) -> (i32, i64, Vec<u8>) {
     let content = content(4);
     let event = content.sign_ins.running(0).unwrap();
-    let info = details(event, held.as_ref(), at(hours))
+    let info = details(event, held.as_ref(), at(hours), ServerZone::default())
         .sequential_reward_info
         .unwrap();
     let flags = info.reward_details.iter().map(|d| u8::from(d.status_flag));
@@ -164,7 +164,7 @@ fn flags(held: Option<AccountSignIn>, hours: i64) -> (i32, i64, Vec<u8>) {
 
 #[test]
 fn index_counts_received_gifts() {
-    let claimed_at = ticks(at(0));
+    let claimed_at = ticks(at(0), ServerZone::default());
     assert_eq!(flags(None, 0), (0, 0, vec![1, 0, 0, 0]));
     assert_eq!(
         flags(Some(held(2, 0)), 23),
@@ -253,4 +253,23 @@ fn the_server_sends_the_list_of_a_fresh_entry_once_if_nobody_asked() {
     assert!(!pace.is_due(at(0), true));
     assert!(pace.may_show(at(1_000)));
     assert!(!pace.is_due(at(5_000), true));
+}
+
+/// P9-275 (forum F 19233: "Obtained last : 02/02/2024 - 04:14:41 [UTC +3]"): the last claim travels as the
+/// server's wall clock, three hours ahead of UTC on the official server.
+#[test]
+fn the_last_claim_is_told_in_the_servers_zone() {
+    let utc = ServerZone::from_hours(0).unwrap();
+    let three_hours_ticks = 3 * 3_600 * 1_000 * facts::UDP_DATE_TIME_TICKS_PER_MS;
+    assert_eq!(
+        ticks(at(5), ServerZone::default()) - ticks(at(5), utc),
+        three_hours_ticks
+    );
+    let content = content(4);
+    let event = content.sign_ins.running(0).unwrap();
+    let told = details(event, Some(&held(2, 0)), at(1), ServerZone::default())
+        .sequential_reward_info
+        .unwrap()
+        .last_daily_reward_time;
+    assert_eq!(told, ticks(at(0), utc) + three_hours_ticks);
 }

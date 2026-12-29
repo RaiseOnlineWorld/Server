@@ -28,6 +28,8 @@ impl Trade {
     fn punishments(&self, kind: Kind) -> Arc<Punishments> {
         let now = self.wall();
         Arc::new(Punishments::from_rows(&[PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
             id: 1,
             owner: PunishmentOwner::Character(CharacterId(1)),
             kind: i16::from(u8::from(kind)),
@@ -300,6 +302,8 @@ async fn a_later_ban_starts_by_itself() {
     let partner = t.partner;
     let start = t.wall() + Duration::from_secs(30);
     let ban = Punishments::from_rows(&[PunishmentRow {
+        affect_ip: false,
+        affect_hardware: false,
         id: 1,
         owner: PunishmentOwner::Character(CharacterId(1)),
         kind: i16::from(u8::from(Kind::LoginPunishment)),

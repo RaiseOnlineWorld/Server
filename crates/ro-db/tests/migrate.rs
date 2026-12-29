@@ -7,7 +7,7 @@
 
 use ro_db::test_support::TestDb;
 use ro_db::{
-    BASELINE_VERSION, PoolSettings, SchemaStatus, apply_archived_chain,
+    BASELINE_VERSION, PoolSettings, SchemaStatus, apply_all_but, apply_archived_chain,
     apply_archived_chain_partly, connect_with, migrate_all, schema_versions_match,
 };
 use sqlx::PgPool;
@@ -468,6 +468,129 @@ async fn a_database_on_part_of_the_archived_chain_is_finished_and_gets_the_basel
     assert_eq!(
         versions(db.pool(), "content._sqlx_migrations").await,
         expected_versions("content")
+    );
+    assert_eq!(
+        schema_versions_match(db.pool()).await.unwrap(),
+        SchemaStatus::UpToDate
+    );
+    assert_eq!(schema_shape(db.pool()).await, built);
+}
+
+// ---------------------------------------------------------------- the order at a join (P9-343)
+
+/// The migrations Phase 5 brought into Phase 8 at their join (K317, merge 8afd0ded4), numbered below the Phase 8
+/// set (game 0440 to 0460, content 0400 and 0401) and later ones: a database that ran the other branch first gets
+/// them after the higher versions.
+const JOINED_LATE: [(&str, i64); 32] = [
+    ("content", 110),
+    ("content", 111),
+    ("content", 175),
+    ("content", 176),
+    ("content", 177),
+    ("content", 182),
+    ("content", 200),
+    ("content", 201),
+    ("content", 230),
+    ("content", 240),
+    ("content", 250),
+    ("content", 280),
+    ("content", 290),
+    ("content", 291),
+    ("content", 300),
+    ("content", 301),
+    ("content", 302),
+    ("content", 303),
+    ("content", 304),
+    ("content", 310),
+    ("content", 311),
+    ("content", 312),
+    ("content", 319),
+    ("content", 330),
+    ("content", 331),
+    ("content", 332),
+    ("content", 9005),
+    ("content", 9006),
+    ("content", 9007),
+    ("content", 9008),
+    ("game", 220),
+    ("game", 221),
+];
+
+/// The migrations of the Phase 8 branch when Phase 5 joined it (the first parent of merge 8afd0ded4): the database
+/// of that branch. Every later migration (the Phase 6 and 7 joins, Phase 9) may build on the joined-late ones
+/// (content 0550 and 0553 read `zone_map.landing_level_number` of 0300), so it comes after them, as on a server.
+const PHASE_EIGHT_AT_THE_JOIN: [(&str, &[i64]); 2] = [
+    (
+        "content",
+        &[
+            0, 13, 14, 15, 16, 18, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36,
+            37, 38, 39, 41, 42, 43, 44, 45, 46, 50, 51, 54, 55, 56, 57, 80, 90, 91, 95, 96, 100,
+            101, 102, 103, 104, 105, 106, 130, 131, 132, 133, 134, 140, 150, 160, 161, 170, 172,
+            173, 174, 178, 179, 180, 181, 183, 184, 400, 401, 9001, 9002, 9003,
+        ],
+    ),
+    (
+        "game",
+        &[
+            0, 11, 12, 17, 19, 21, 45, 47, 48, 49, 51, 52, 70, 80, 90, 91, 92, 93, 94, 440, 441,
+            442, 443, 444, 451, 452, 453, 454, 455, 456, 457, 458, 459,
+        ],
+    ),
+];
+
+/// P9-343, the drill of the migration order at a join: a database that ran the Phase 8 branch's migrations, and
+/// then gets the branch joined late below its higher versions (and every migration after the join), ends with the
+/// versions, the schema and the seed rows of a fresh database built in version order.
+#[tokio::test]
+async fn a_branch_joined_late_gives_the_database_of_a_fresh_build() {
+    let built = baseline_shape().await;
+    let db = TestDb::pooled_empty().await;
+    let mut held_back: Vec<(&str, i64)> = Vec::new();
+    for (schema, at_join) in PHASE_EIGHT_AT_THE_JOIN {
+        held_back.extend(
+            expected_versions(schema)
+                .into_iter()
+                .filter(|v| !at_join.contains(v))
+                .map(|v| (schema, v)),
+        );
+    }
+    // vacuum guard: the joined-late branch is held back with the migrations after the join
+    assert!(JOINED_LATE.iter().all(|m| held_back.contains(m)));
+    apply_all_but(db.pool(), &held_back).await.unwrap();
+    for schema in ["content", "game"] {
+        let tracking = if schema == "content" {
+            "content._sqlx_migrations"
+        } else {
+            "game._sqlx_migrations"
+        };
+        let applied = versions(db.pool(), tracking).await;
+        let late: Vec<i64> = JOINED_LATE
+            .iter()
+            .filter(|(of, _)| *of == schema)
+            .map(|(_, version)| *version)
+            .collect();
+        // vacuum guard: every held-back migration exists, none was applied, and a higher one was.
+        let all = expected_versions(schema);
+        assert!(late.iter().all(|v| all.contains(v)), "{schema}: {late:?}");
+        assert!(late.iter().all(|v| !applied.contains(v)), "{schema}");
+        let lowest = late.iter().min().copied().unwrap();
+        assert!(
+            applied.iter().any(|v| *v > lowest),
+            "{schema}: nothing above the late branch was applied first"
+        );
+    }
+    assert_eq!(
+        schema_versions_match(db.pool()).await.unwrap(),
+        SchemaStatus::Behind
+    );
+    migrate_all(db.pool()).await.unwrap();
+    assert_eq!(
+        versions(db.pool(), "content._sqlx_migrations").await,
+        expected_versions("content")
+    );
+    assert_eq!(
+        versions(db.pool(), "game._sqlx_migrations").await,
+        expected_versions("game")
     );
     assert_eq!(
         schema_versions_match(db.pool()).await.unwrap(),

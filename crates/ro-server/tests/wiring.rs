@@ -511,9 +511,20 @@ async fn the_login_gateway_and_the_clan_directory_reach_world() {
         .expect("the session selected a character");
     assert_eq!((clan.id, clan.user_id), (character.0, account.id.0));
     assert_eq!(clan.name, "Kaan_hero");
+    // P9-594: the auction socket's check asks the session alone.
+    let plays = directory
+        .session_plays(&ro_social::SessionKey::new(key.as_str().to_owned()), None)
+        .await;
+    assert_eq!(plays, Some(character.0));
     // After logout neither knows the key.
     gateway.logout(&key).await.unwrap();
     assert!(gateway.session(&key).await.is_err());
+    assert_eq!(
+        directory
+            .session_plays(&ro_social::SessionKey::new(key.as_str().to_owned()), None)
+            .await,
+        None
+    );
     assert!(
         directory
             .session_character(&ro_social::SessionKey::new(key.as_str().to_owned()))

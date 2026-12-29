@@ -259,6 +259,8 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("http.refusal.punished", Rule::Name),
         ("http.refusal.select_too_soon", Rule::Name),
         ("http.refusal.login_wait", Rule::Name),
+        // K391 (2), K392: logins pause while the account's clan changes its nation.
+        ("http.refusal.login_paused", Rule::Name),
         // K123: the official claim values and the size of the stored world route
         ("http.token.is_login", Rule::Bool),
         ("http.token.mobile_login", is(0)),
@@ -287,6 +289,8 @@ fn rules() -> Vec<(&'static str, Rule)> {
             Rule::Int(1..=600_000),
         ),
         ("udp.net_update_hz", Rule::Int(1..=100)),
+        // every official ClientReceiveLocalizedMessage carries Switch 4 (P9-509)
+        ("udp.localized_message.switch", is(4)),
         ("udp.server_tick_hz", Rule::Int(1..=120)),
         ("udp.packet.magic_header_bits", is(0)),
         ("udp.packet.internal_ack", is(false)),
@@ -342,6 +346,12 @@ fn rules() -> Vec<(&'static str, Rule)> {
         (
             "tcp.write_log.buff_active_text",
             is("The skill is already in the active."),
+        ),
+        // The refusal line of an item outside its levels (the client's own locres text; that the server sends it
+        // is guessed).
+        (
+            "tcp.write_log.item_level_text",
+            is("Your level= %d must be Minimum =%d  Maximum= %d !!"),
         ),
         // The town return's re-use window (observed, session-3 proxy capture 2026-12-10 22:05).
         ("tcp.teleport.town_return_window_ms", is(3000)),
@@ -462,7 +472,8 @@ fn rules() -> Vec<(&'static str, Rule)> {
             "udp.relevancy.bp_npc_base_c.only_relevant_to_owner",
             is(false),
         ),
-        // The loot box (Phase 3 Task 30): the AActor defaults until a live read (G-P3-37).
+        // The loot box (Phase 3 Task 30): read live from Default__DropBox_C on 17.0.0, equal to the
+        // AActor defaults (RE-live-results A2, G-P3-37, P9-118).
         (
             "udp.relevancy.drop_box_c.net_cull_distance_sq",
             is(225000000),
@@ -485,6 +496,40 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ),
         (
             "udp.relevancy.native_object_base_actor_c.only_relevant_to_owner",
+            is(false),
+        ),
+        // The bases of Titan's Arena (RE-TA-1, RE-TA-6): the AActor defaults until a live read.
+        (
+            "udp.relevancy.five_clans_town_arena_c.net_cull_distance_sq",
+            is(225000000),
+        ),
+        (
+            "udp.relevancy.five_clans_town_arena_c.net_update_frequency",
+            is(100.0),
+        ),
+        (
+            "udp.relevancy.five_clans_town_arena_c.always_relevant",
+            is(false),
+        ),
+        (
+            "udp.relevancy.five_clans_town_arena_c.only_relevant_to_owner",
+            is(false),
+        ),
+        // The castle war's doors (CW-DOOR): BP_NPC_Base_C's values, their sibling's, until a live read.
+        (
+            "udp.relevancy.bp_castle_defense_war_interactable_door_c.net_cull_distance_sq",
+            is(64000000),
+        ),
+        (
+            "udp.relevancy.bp_castle_defense_war_interactable_door_c.net_update_frequency",
+            is(5.0),
+        ),
+        (
+            "udp.relevancy.bp_castle_defense_war_interactable_door_c.always_relevant",
+            is(false),
+        ),
+        (
+            "udp.relevancy.bp_castle_defense_war_interactable_door_c.only_relevant_to_owner",
             is(false),
         ),
         // The pet (Phase 4 Task 13): its super class's values until a live read.
@@ -720,6 +765,12 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("udp.trade.side.refused", is(0)),
         ("udp.trade.side.own", is(1)),
         ("udp.trade.side.partner", is(2)),
+        // The event trade windows' states of ReadyDecideClinetSend (K398 (4), RE-C7-1, RE-C7-2).
+        ("udp.trade.ready.own_ok", is(1)),
+        ("udp.trade.ready.partner_ok", is(2)),
+        ("udp.trade.ready.own_ready", is(3)),
+        ("udp.trade.ready.partner_ready", is(4)),
+        ("udp.trade.ready.ready_phase", is(5)),
         ("udp.trade.cancel.own", is(1)),
         ("udp.trade.cancel.partner", is(2)),
         ("udp.trade.cancel.request", is(3)),
@@ -759,6 +810,9 @@ fn rules() -> Vec<(&'static str, Rule)> {
         // Side services decided in Phase 1 Task 5 (G-P1-10, K93, K94 P11).
         ("socketio.subevent.port", is(8435)),
         ("socketio.subevent.host", Rule::Name),
+        // The client's own salt of the auction socket's registration hash (a constant of the client's Blueprint,
+        // P9-592): only its form is checked here, the value stays in the catalog alone.
+        ("socketio.auction.registration_hash_salt", Rule::Name),
         ("socketio.subevent.tls", Rule::Bool),
         (
             "socketio.subevent.transport",
@@ -824,15 +878,29 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("socketio.auction.host", is("auction.riseonlineworld.com")),
         ("socketio.clan.host", is("clan.riseonlineworld.com")),
         ("socketio.subevent.http_root", Rule::Name),
-        ("socketio.subevent.session_id_prefix", Rule::Name),
         ("socketio.clan_http.http_root", Rule::Name),
         ("socketio.clan_http.clan_list", Rule::Name),
         ("socketio.clan_http.unknown_clan_name", Rule::Name),
         ("socketio.clan.handshake_login.seek_open", is(0)),
         ("socketio.clan_http.list_route", Rule::Name),
         ("socketio.clan_http.clan_route_prefix", Rule::Name),
+        // the dungeon window's entry flag: 0 asks the price of an entry, 1 has it (P9-502)
+        ("socketio.clan.dungeon.guild_boss", Rule::Int(0..=1)),
+        // guessed prices (K384 (5)): a count of scrolls, an amount of donated Rise Cash
+        (
+            "socketio.clan.name_change.price",
+            Rule::Int(1..=i64::from(i32::MAX)),
+        ),
+        (
+            "socketio.clan.nation_change.price",
+            Rule::Int(1..=i64::from(i32::MAX)),
+        ),
         ("pawn.movement.max_walk_speed_cm_per_s", is(450)),
         ("pawn.movement.max_player_walk_speed_cm_per_s", is(150)),
+        // The player pawn's vertical movement, read live (RE8-9; the interim vertical bound of K397 (2)).
+        ("pawn.movement.max_step_height_cm", is(45)),
+        ("pawn.movement.jump_z_velocity_cm_per_s", is(210)),
+        ("pawn.movement.gravity_cm_per_s2", is(980)),
         ("pawn.movement.run_base", Rule::OneOf(PAWN_SPEED_FIELDS)),
         ("pawn.movement.walk_base", Rule::OneOf(PAWN_SPEED_FIELDS)),
     ]
@@ -959,7 +1027,7 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
     // that later phases own (K112 implementation matrix, Task 39b) keep theirs. A later phase adds
     // the kind of a message it sends: guessed when no capture holds it, observed from a later
     // capture otherwise (ADDED_LATER).
-    const ADDED_LATER: [&str; 36] = [
+    const ADDED_LATER: [&str; 41] = [
         // Phase 2 gate level text: s2c 0x27/0x15 write_log_from_server, captured (observed: cipher).
         "TCP_FRAME_TYPE_WRITE_LOG_FROM_SERVER",
         // Phase 2 Task 25: s2c 0x38 town_teleport_reject, never captured (guessed: cipher).
@@ -1035,6 +1103,15 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
         "TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL",
         // Phase 6 Task 7: s2c 0x27/0x31 party_target_set (never captured, guessed: plain).
         "TCP_FRAME_TYPE_PARTY_TARGET_SET",
+        // Phase 9 (K383, G7): s2c 0x25/0x03 magic_type3_stun_time_damage_actor and 0x81/0x01
+        // magic_trigger_update_base (never captured, guessed: cipher).
+        "TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_TIME_DAMAGE_ACTOR",
+        "TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_BASE",
+        // Phase 9 (K383, G8, 4034ff599): s2c 0x08 party_member_equip_duration,
+        // party_member_weapon_durations and character_helper_set_target (never captured, guessed).
+        "TCP_FRAME_TYPE_PARTY_MEMBER_EQUIP_DURATION",
+        "TCP_FRAME_TYPE_PARTY_MEMBER_WEAPON_DURATIONS",
+        "TCP_FRAME_TYPE_CHARACTER_HELPER_SET_TARGET",
     ];
     // Phase 3 Task 16 renamed two of them with their records (skill_damage_hit,
     // skill_use_actor_flag).
@@ -1149,4 +1226,55 @@ fn the_generated_frame_type_table_covers_every_s2c_message_with_a_frame_kind() {
         "{code}"
     );
     assert_eq!(arm_set, expected);
+}
+
+/// R-PROTO-7: the server writes an s2c TCP record only with its frame kind (`tcp_out::framing`; a
+/// record without one is dropped without a word). So every s2c record the server may send, `impl`
+/// implemented or stub and not marked never_sent, has its `TCP_FRAME_TYPE_<NAME>` text constant in
+/// every build layer (`catalog/builds/<build>/tcp/frame_types.toml`).
+#[test]
+fn every_sendable_s2c_tcp_record_has_a_frame_kind_in_every_build() {
+    use ro_codegen::model::{Dir, ImplState};
+    let builds: Vec<String> =
+        std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog/builds"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+    // Vacuum guard: the three client builds of the catalog.
+    assert!(builds.len() >= 3, "{builds:?}");
+    let mut checked = 0;
+    let mut missing = Vec::new();
+    for build in &builds {
+        let c = load(
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog"),
+            &b(build),
+        )
+        .unwrap();
+        let kinds: BTreeSet<&str> = c
+            .constants
+            .iter()
+            .filter(|k| {
+                k.module.is_none() && matches!(k.value, Some(ro_codegen::model::ConstValue::Str(_)))
+            })
+            .map(|k| k.name.as_str())
+            .collect();
+        for opcode in &c.tcp {
+            for m in &opcode.sub_opcodes {
+                let sendable = m.direction == Dir::S2C
+                    && matches!(m.impl_state, Some(ImplState::Implemented | ImplState::Stub))
+                    && m.never_sent.is_none();
+                if !sendable {
+                    continue;
+                }
+                let name = format!("TCP_FRAME_TYPE_{}", m.name.to_uppercase());
+                if !kinds.contains(name.as_str()) {
+                    missing.push(format!("{build}: 0x{:02x} {}", opcode.id, m.name));
+                }
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(missing, [] as [&str; 0], "s2c records without a frame kind");
+    // Vacuum guard: at least fifty sendable records in each build (60 at the time of writing).
+    assert!(checked >= 50 * builds.len(), "{checked}");
 }

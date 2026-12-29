@@ -89,6 +89,8 @@ pub(super) fn decode_phase3(name: &str, payload: &Bits) -> Result<Option<GmCall>
             let p = params::<ssc::ServerGmChangeNationParams>(payload)?;
             GmCall::ChangeNation {
                 name: player(p.str_player_name.as_ref())?,
+                // An absent nation is the engine's default, 0 = `Nation::ALL`, which no character can
+                // belong to: refused, not read as a nation.
                 nation: p.new_nation.ok_or(GmDecodeError::Value("NewNation"))?,
             }
         }

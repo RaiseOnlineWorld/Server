@@ -443,3 +443,66 @@ evidence = "f241270b9: Shocking Footsteps lays a trail with its row's radius, wh
 ids = [30154858, 30320522]
 date = "2026-12-25"
 evidence = "Phase 6, K290 (3): the placed actor (SK-1) takes the members of the owner's party (commit a59eed31c; tests crates/ro-game/tests/magic_types/skill_actors.rs)"
+
+# P9-314 (2026-12-28): each `wrong` and `text-against-data` check of Task 38b judged again against the code of
+# phase-9-ahead and the rows of build 2026-12-23 (client 17.0.1). The newer check replaces the older one in the matrix.
+
+# re-judges check #17 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30154825, 30154866, 30162033, 30319505, 30320530, 30320617]
+finding = "text-against-data"
+what = "the text promises damage over time; the row (FirstDamage -350) has none, and the server follows the row; note: the magic part lands also when the staff misses (only a refused first effect stops the second); damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/landing.rs:9"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #21 (wrong, 2026-12-22)
+[[check]]
+ids = [30154857, 30320521]
+finding = "wrong"
+what = "the area is a circle of the row's Radius 12 m around the clicked point, while the text sprays the waves from the caster to a specified direction (a cone or triangle); note: stun of 3 s with SuccessRate 15 (guessed; officially the chance may follow lightning damage and resistance); damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/row_effects.rs:83; crates/ro-game/src/magic/area.rs:86"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #31 (wrong, 2026-12-22)
+[[check]]
+ids = [30154877, 30162021, 30319493, 30320541]
+finding = "correct"
+what = "the drain returns HP to the caster from players only, as the text says; note: the caster gets the computed damage, not the HP really lost; stun of 3 s with SuccessRate 5 (guessed); damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/type3.rs:296; test fire_release_drains_hp_from_players_only"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #32 (text-against-data, 2026-12-22)
+[[check]]
+ids = [30154913, 30161993, 30319593, 30320577]
+finding = "text-against-data"
+what = "text: lightning resistance -10 %; the rows hold damage (FirstDamage -143, TimeDamage -236 over 20 s) and a stun row (BuffType 47, 3 s), no resistance column; the server follows the rows; stun chance SuccessRate 5 (guessed); damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/type3.rs:359; crates/ro-game/src/magic/riders.rs:117"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #33 (wrong, 2026-12-22)
+[[check]]
+ids = [30154922, 30162002, 30319602, 30320586]
+finding = "correct"
+what = "a skill with damage over time alone now hits its victims by it, so its stun row (BuffType 47, 3 s) lands with SuccessRate 5 (guessed); damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/riders.rs:117; test seal_of_magic_stuns_by_its_damage_over_time"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"
+
+# re-judges check #36 (wrong, 2026-12-22)
+[[check]]
+ids = [30162008]
+finding = "text-against-data"
+what = "the endless stun is fixed: the server's own chance of 5 % (as its other copies, K244 (2), guessed) stands in for SuccessRate 100; the text names no stun while the data hold a stun row (BuffType 47, 3 s), and the server follows the data"
+where = "migrations/content/0134_magic_effect_row_copy.sql:59; test a_chance_of_the_server_stands_in_for_the_imported_one"
+client = "17.0.1"
+date = "2026-12-28"
+by = "P9-314 re-judgement"

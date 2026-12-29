@@ -14,8 +14,12 @@ use std::sync::Arc;
 use ro_protocol::enums::{ERuinFlagType, ERuinLimitedSlotType, ERuinType};
 use ro_protocol::structs::{InventorySlotInfo, ItemRuinSlot, RuinSlotDetails};
 use ro_social::{MarketGood, MarketList, MarketSeller, MarketService};
+use ro_util::source_limit::Sources;
 use serde_json::{Value, json};
-use support::{KNOWN_CHARACTER, KNOWN_SESSION, Running, SioClient, start, wait_for_log};
+use support::{
+    ADDRESSED_SESSION, KNOWN_CHARACTER, KNOWN_SESSION, Running, SioClient, character_loads,
+    end_session, start, start_with, test_config, wait_for_log,
+};
 
 const AUCTION: &str = "auction.riseonlineworld.com";
 const CLAN: &str = "clan.riseonlineworld.com";
@@ -76,8 +80,21 @@ async fn a_window(server: &Running) -> SioClient {
     SioClient::connect(server.chat_auction, AUCTION, Some(&server.cert), "").await
 }
 
+/// The `Host` of a client sent to the server by address: chat and the marketplace's window both come to one
+/// `address:port`, so the host names neither (live report 2026-12-28: the window's events were ignored as chat).
+const BY_ADDRESS: &str = "203.0.113.7:8443";
+
+/// A socket whose `Host` is [`BY_ADDRESS`]; the TLS name stays the auction host, as only the header matters.
+async fn by_address(server: &Running) -> SioClient {
+    server.market.open(Arc::new(Fair));
+    let host = [("host", BY_ADDRESS)];
+    SioClient::connect_with_headers(server.chat_auction, AUCTION, Some(&server.cert), "", &host)
+        .await
+}
+
 fn session(character: i64, key: &str) -> Value {
-    json!({"character_id": character.to_string(), "session_key": key, "hash": "h"})
+    let hash = ro_social::registration_hash(character, key);
+    json!({"character_id": character.to_string(), "session_key": key, "hash": hash})
 }
 
 fn list(number: i32) -> Value {
@@ -151,6 +168,95 @@ async fn an_unbound_socket_gets_no_list() {
     window.expect_quiet().await;
 }
 
+/// P9-592: a `pazarItems` whose hash is not the one its character id and session key make binds nothing, though
+/// the session plays the character; the client's own hash then binds it.
+#[tokio::test]
+async fn a_claim_with_a_wrong_hash_binds_nothing() {
+    let server = start().await;
+    let mut window = a_window(&server).await;
+    window.emit("pazarMessage", list(3)).await;
+    let mut wrong = session(KNOWN_CHARACTER, KNOWN_SESSION);
+    wrong["hash"] = json!("0123456789abcdef0123456789abcdef");
+    window.emit("pazarItems", wrong).await;
+    window.expect_quiet().await;
+    wait_for_log(&["service=\"auction\"", "kind=\"binding_mismatch\""]).await;
+    // Vacuum guard: the right hash binds, and the waiting request is answered.
+    window
+        .emit("pazarItems", session(KNOWN_CHARACTER, KNOWN_SESSION))
+        .await;
+    assert_eq!(reply(&mut window).await, (json!(3), vec![78]));
+}
+
+/// P9-439: a socket whose session has ended gets no list, though it was bound while the session played.
+#[tokio::test]
+async fn a_socket_of_an_ended_session_gets_no_list() {
+    let server = start().await;
+    let mut window = a_window(&server).await;
+    let key = format!("{KNOWN_SESSION}-auction-ends");
+    window
+        .emit("pazarItems", session(KNOWN_CHARACTER, &key))
+        .await;
+    window.emit("pazarMessage", list(3)).await;
+    assert_eq!(reply(&mut window).await, (json!(3), vec![78]));
+    end_session(&key);
+    window.emit("pazarMessage", list(3)).await;
+    window.expect_quiet().await;
+}
+
+/// P9-594: the binding looks the session up with the client's address, as the clan socket does: a GM's session
+/// answers only at the address of the GM's login (K309 (6); the test directory knows [`ADDRESSED_SESSION`] only
+/// so).
+#[tokio::test]
+async fn the_binding_looks_the_session_up_with_the_clients_address() {
+    let server = start().await;
+    let mut window = a_window(&server).await;
+    window
+        .emit("pazarItems", session(KNOWN_CHARACTER, ADDRESSED_SESSION))
+        .await;
+    window.emit("pazarMessage", list(2)).await;
+    assert_eq!(reply(&mut window).await, (json!(2), vec![77]));
+}
+
+/// P9-594: one address has as many session lookups as the clan socket allows it, however many bindings its
+/// sockets send: the lookup goes through World's queue, which every login shares.
+#[tokio::test]
+async fn one_source_cannot_have_auction_sessions_looked_up_without_end() {
+    let mut cfg = test_config();
+    cfg.players_per_address = 1;
+    cfg.sources = Sources::counting_loopback();
+    let server = start_with(cfg).await;
+    let mut window = a_window(&server).await;
+    let allowed = ro_social::CONNECTIONS_PER_PLAYER * 2;
+    for _ in 0..allowed {
+        window
+            .emit("pazarItems", session(KNOWN_CHARACTER, "NoSession"))
+            .await;
+    }
+    window
+        .emit("pazarItems", session(KNOWN_CHARACTER, KNOWN_SESSION))
+        .await;
+    window.emit("pazarMessage", list(2)).await;
+    window.expect_quiet().await;
+    wait_for_log(&["service=\"auction\"", "too many session lookups"]).await;
+}
+
+/// P9-594: the check of each request that the session still plays the character asks the session alone; the
+/// whole character (a database read in the server) is looked up once, at the binding.
+#[tokio::test]
+async fn a_request_does_not_look_the_character_up_again() {
+    let server = start().await;
+    let mut window = a_window(&server).await;
+    let key = format!("{KNOWN_SESSION}-auction-loads");
+    window
+        .emit("pazarItems", session(KNOWN_CHARACTER, &key))
+        .await;
+    for number in [1, 2, 3, 2] {
+        window.emit("pazarMessage", list(number)).await;
+        reply(&mut window).await;
+    }
+    assert_eq!(character_loads(&key), 1);
+}
+
 /// The recorded shape: the numbers as text.
 // covers: socketio:clan.c2s.buy_market_blacklist socketio:clan.s2c.buy_market_blacklist_reply
 #[tokio::test]
@@ -173,4 +279,35 @@ async fn the_items_nobody_may_order_are_named() {
     server.market.open(Arc::new(Fair));
     let items = json!([{"item_id": "156212041"}, {"item_id": "41"}]);
     assert_eq!(ask(&server).await, told(items));
+}
+
+/// Live report 2026-12-28 ("could not sell in the market"): the window's socket came with an address for its
+/// `Host`, was taken for chat and got no list. A socket whose host names no service and whose first event is the
+/// window's is an auction socket.
+#[tokio::test]
+async fn a_window_whose_host_is_an_address_is_served() {
+    let server = start().await;
+    let mut window = by_address(&server).await;
+    window
+        .emit("pazarItems", session(KNOWN_CHARACTER, KNOWN_SESSION))
+        .await;
+    window.emit("pazarMessage", list(1)).await;
+    assert_eq!(reply(&mut window).await, (json!(1), vec![79]));
+    window.emit("pazarMessage", list(2)).await;
+    assert_eq!(reply(&mut window).await, (json!(2), vec![77]));
+    window.emit("pazarMessage", json!({"MessageType": 0})).await;
+    window.expect_quiet().await;
+}
+
+/// The same host whose first event is chat's stays a chat socket: the window's events on it list nothing.
+#[tokio::test]
+async fn a_socket_of_an_address_that_opened_with_chat_lists_nothing() {
+    let server = start().await;
+    let mut chat = by_address(&server).await;
+    let registration = json!({"clanID": "-1", "zoneID": "7000"});
+    chat.emit("ClientRegistration", registration).await;
+    chat.emit("pazarItems", session(KNOWN_CHARACTER, KNOWN_SESSION))
+        .await;
+    chat.emit("pazarMessage", list(1)).await;
+    chat.expect_quiet().await;
 }

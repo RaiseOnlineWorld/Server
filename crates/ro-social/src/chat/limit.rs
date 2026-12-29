@@ -92,6 +92,9 @@ pub(crate) enum TextProblem {
     Empty,
     /// More characters than [`ChatLimits::max_text_chars`].
     TooLong,
+    /// A control character or a line or paragraph separator (P9-602): the client's chat box is one line and
+    /// sends none, and in other players' windows they could start a line that looks like the server's.
+    ControlCharacter,
 }
 
 impl TextProblem {
@@ -99,17 +102,28 @@ impl TextProblem {
         match self {
             Self::Empty => "empty text",
             Self::TooLong => "text too long",
+            Self::ControlCharacter => "control character in the text",
         }
     }
 }
 
-/// Checks the length of a chat text.
+/// The line separator U+2028, not a control character to [`char::is_control`] but a line break to a text box.
+const LINE_SEPARATOR: char = '\u{2028}';
+/// The paragraph separator U+2029, likewise.
+const PARAGRAPH_SEPARATOR: char = '\u{2029}';
+
+/// Checks the length of a chat text and that it is one line without control characters (P9-602).
 pub(crate) fn check_text(text: &str, limits: &ChatLimits) -> Result<(), TextProblem> {
     if text.is_empty() {
         return Err(TextProblem::Empty);
     }
     if text.chars().count() > limits.max_text_chars {
         return Err(TextProblem::TooLong);
+    }
+    let breaks_the_line =
+        |c: char| c.is_control() || c == LINE_SEPARATOR || c == PARAGRAPH_SEPARATOR;
+    if text.chars().any(breaks_the_line) {
+        return Err(TextProblem::ControlCharacter);
     }
     Ok(())
 }
@@ -144,5 +158,30 @@ mod tests {
         assert_eq!(check_text("", &LIMITS), Err(TextProblem::Empty));
         assert_eq!(check_text("çğıöş", &LIMITS), Ok(()));
         assert_eq!(check_text("çğıöşü", &LIMITS), Err(TextProblem::TooLong));
+    }
+
+    /// P9-602: a line that breaks into another one, or carries a control character, is refused; the letters,
+    /// marks and symbols of a typed line pass.
+    #[test]
+    fn a_text_with_a_line_break_or_a_control_character_is_refused() {
+        for bad in [
+            "a\nb",
+            "a\rb",
+            "\tab",
+            "a\u{0}",
+            "a\u{7f}",
+            "a\u{85}",
+            "a\u{2028}",
+            "a\u{2029}",
+        ] {
+            assert_eq!(
+                check_text(bad, &LIMITS),
+                Err(TextProblem::ControlCharacter),
+                "{bad:?}"
+            );
+        }
+        for good in ["İyi:)", "a-b_c", "€ ½", "ş ğ"] {
+            assert_eq!(check_text(good, &LIMITS), Ok(()), "{good:?}");
+        }
     }
 }

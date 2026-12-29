@@ -40,7 +40,7 @@ None.
 | `started_at` | `EventStartDT` | timestamptz | Start of the room | — | — | yes | verified | SDK MMOEventRoom |
 | `ends_at` | `EventEndDT` | timestamptz | Planned end | — | — | yes | verified | SDK MMOEventRoom |
 | `ended_at` | — | timestamptz | Real end; NULL = open | — | — | yes | guessed | server: new |
-| `end_reason` | — | text | 'completed', 'stopped' (admin), 'cancelled' (too few players), 'empty' (nobody inside), 'server_stop' (at the next boot) or 'instance_failed' (the room broke down); set together with ended_at | — | — | yes | guessed | server: new |
+| `end_reason` | — | text | 'completed', 'stopped' (admin), 'cancelled' (too few players), 'empty' (nobody inside), 'server_stop' (at the next boot) 'instance_failed' (the room broke down) or 'unpaid' (the database refused its paid end for good, P9-484); set together with ended_at | — | — | yes | guessed | server: new |
 | `winner` | — | smallint | Winner; NULL while open and for rooms without teams | — | EEventRoomWinnerType | yes | guessed | server: new |
 | `team_a_score` | `TeamAScore` | integer | Score of team A at the end | — | — | yes | verified | SDK MMOEventRoom |
 | `team_b_score` | `TeamBScore` | integer | Score of team B at the end | — | — | yes | verified | SDK MMOEventRoom |

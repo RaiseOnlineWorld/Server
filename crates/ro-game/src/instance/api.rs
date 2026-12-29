@@ -54,9 +54,12 @@ impl Instance {
             gm_forward: None,
             jail: super::jail::JailState::default(),
             gm_audit: None,
+            gm_audit_waiting: std::collections::VecDeque::new(),
             gm_notices: None,
             announce_rare_drops: false,
             upgrade_captcha_every: crate::upgrade::tally::DEFAULT_EVERY,
+            random_captcha_every: None,
+            macro_captchas_off: false,
             inbound,
             effects: Vec::new(),
             pending_casts: Vec::new(),
@@ -130,6 +133,7 @@ impl Instance {
             moderation: super::punished::Moderation::default(),
             leaves_in_tick: super::tick::LeavesInTick::default(),
             steering: crate::nav::steer::Steering::default(),
+            quest_history: None,
         }
         .with_world_drop_limits()
     }
@@ -362,6 +366,25 @@ impl Instance {
         }
     }
 
+    /// Takes back the last record queued for `id` since the outbox was last written that `matches`; `true`
+    /// if there was one. Two records of one landing become one this way (s2c 0x25/0x03).
+    pub(crate) fn unqueue_tcp(
+        &mut self,
+        id: PlayerId,
+        matches: impl Fn(&TcpMessage) -> bool,
+    ) -> bool {
+        let Some(conn) = self.players.get_mut(id).and_then(|p| p.conn.as_mut()) else {
+            return false;
+        };
+        match conn.outbox.iter().rposition(matches) {
+            Some(at) => {
+                conn.outbox.remove(at);
+                true
+            }
+            None => false,
+        }
+    }
+
     /// The players that see `subject` now (interest management's observer index; none while it is
     /// off).
     pub(crate) fn observers_of(&self, subject: UnitRef) -> Vec<PlayerId> {
@@ -439,6 +462,36 @@ impl Instance {
 
     /// Mutable access to a player entity between ticks, outside apply. Test support only (state a
     /// golden test takes from a capture); production changes state in the apply phase only.
+    /// Puts player `id` in the state of a leave that waits for its exchanges (the tests of P9-408).
+    #[doc(hidden)]
+    pub fn hold_leaving(&mut self, id: PlayerId) {
+        let since = self.tick_at;
+        if let Some(placed) = self.players.get_mut(id) {
+            placed.leaving = Some(super::items::Leaving {
+                reason: LeaveReason::Disconnected,
+                since,
+            });
+        }
+    }
+
+    /// Puts player `id` in the state of a zone transfer to `zone` that World has not answered yet (the tests
+    /// of P9-408).
+    #[doc(hidden)]
+    pub fn hold_in_transfer(&mut self, id: PlayerId, zone: ro_util::ZoneId) {
+        let requested_at = self.tick_at;
+        if let Some(placed) = self.players.get_mut(id) {
+            placed.transfer = Some(super::player_record::PendingTransfer {
+                zone,
+                kind: crate::world::TransferKind::Zone,
+                arrival: None,
+                requested_at,
+                issued: None,
+                cost: ro_util::Gold(0),
+                is_gm_order: false,
+            });
+        }
+    }
+
     #[doc(hidden)]
     pub fn player_mut(&mut self, id: PlayerId) -> Option<&mut Player> {
         self.players.get_mut(id).map(|p| &mut p.player)
@@ -534,6 +587,8 @@ impl Instance {
         self.party_player_left(&removed.player, reason);
         self.drop_recovery_claims(character);
         self.events.note_leave(character, reason);
+        self.left_the_war(character, removed.player.clan.as_ref().map(|tag| tag.id));
+        self.left_five_clan(character, removed.player.clan.as_ref().map(|tag| tag.id));
         self.by_character.remove(&character);
         self.metrics.set_players(self.players.len());
         // It disappears for every observer in this tick (Task 14).
@@ -553,7 +608,33 @@ impl Instance {
             // phase closes the zone links (`world::session_end`).
             conn.leave.kicked();
         }
-        if let Some(session) = conn.udp.take() {
+        // An open captcha goes with the player to its next entry and is not noted as failed (G-P8-60).
+        let owed = self.take_open_captcha(id).or(removed.captcha_owed);
+        conn.leave.captcha_owed(owed);
+        if let Some(mut session) = conn.udp.take() {
+            // A session the server ends on purpose tells the client why before the link closes, as the
+            // official server does at a zone or channel change and a logout (P9-509); not to a client already
+            // gone.
+            if matches!(
+                reason,
+                LeaveReason::Logout
+                    | LeaveReason::Transfer
+                    | LeaveReason::Kicked
+                    | LeaveReason::InstanceShutdown
+            ) {
+                // A GM's or the admin API's kick says why first (K393), in the close reason's flush.
+                if let (LeaveReason::Kicked, Some(notice), Some(zone)) =
+                    (reason, removed.kick_notice, self.zone.as_deref())
+                {
+                    session.say_kicked(notice, zone);
+                }
+                // A shutdown sends the client back to its main menu first (K403 (1), guessed).
+                if let (LeaveReason::InstanceShutdown, Some(zone)) = (reason, self.zone.as_deref())
+                {
+                    session.say_shutting_down(zone);
+                }
+                session.say_close_reason(crate::zone::udp_join::CLOSE_REASON, self.tick_at);
+            }
             // Every leave ends the UDP side: the endpoint forgets the link, the cache the actors.
             self.end_session(&session, true);
         }

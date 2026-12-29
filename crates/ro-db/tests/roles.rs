@@ -297,7 +297,8 @@ async fn every_game_table_has_a_decided_grant() {
             | "game.account_event"
             | "game.cash_shop_order_item"
             | "game.content_edit"
-            | "game.support_ticket_message" => &["SELECT", "INSERT"],
+            | "game.support_ticket_message"
+            | "game.quest_log" => &["SELECT", "INSERT"],
             "content.imported_value_override" => &["SELECT", "INSERT", "UPDATE"],
             // the operator's drop tables a GM edits, adds to and removes from (P9-289); their UPDATE is
             // granted on columns only (scripts/db/grants.sql)
@@ -358,6 +359,8 @@ async fn append_only_tables_refuse_update_and_delete() {
         "DELETE FROM game.content_edit",
         "DELETE FROM game.support_ticket_message",
         "UPDATE game.support_ticket_message SET body = body",
+        "DELETE FROM game.quest_log",
+        "UPDATE game.quest_log SET event = 1",
     ] {
         assert_eq!(
             as_role(db.pool(), &names.server, sql).await,

@@ -1,14 +1,11 @@
 //! Who was paid for which event (`game.character_event_reward`, `docs/data/tables/character_event_reward.md`;
 //! Phase 7 Task 7).
 //!
-//! **One key, two ways to pay.** The row of a character and a room, or of a character and an occurrence, is
-//! the claim, and it exists once. Whoever writes it pays, in the same transaction:
-//! - the server's own write, for the end of a room and for people who are not online or have no room in the
-//!   bag: the lines go to `game.pending_reward` ([`EventRewardRepo`]);
-//! - the item transaction of an online player ([`super::item::RewardWrite::Claim`]): the lines go into the
-//!   bag, what does not fit to `game.pending_reward`.
-//!
-//! The second writer finds the row and changes nothing, whichever way the first one took.
+//! **One key, one write.** The row of a character and a room, or of a character and an occurrence, is the
+//! claim, and it exists once. The server's own write pays with it, in the same transaction: the lines go to
+//! `game.pending_reward` ([`EventRewardRepo`]), and the player's instance delivers them from there. A second
+//! write of the same key finds the row and changes nothing. (An online player's own claim in its item
+//! transaction was planned too and never used; it was removed, P9-485.)
 //!
 //! **The end of a room is one transaction** ([`EventRewardRepo::finish_room`]): the end, the claims with
 //! their lines, and the room records. A crash before its commit pays nobody and the boot closes the room; a

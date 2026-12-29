@@ -57,6 +57,20 @@ const MAXIMUM_HP: &str = "maximum HP";
 const PROBE_ATTACK: i32 = 1_000;
 /// The speed of the probe's monster, cm/s.
 const PROBE_SPEED: u32 = 1_000;
+/// Each resistance and weapon-kind defence of the probe's holder: a percent of them (`BuffType` 181,
+/// `Fragility` on a monster) moves only what the holder has, so a probe of none would call them inert.
+const PROBE_DEFENCE: i32 = 100;
+
+/// The fields of the probe's holder before a buff: `attack` and the defences a percent scales.
+fn probe_fields(attack: i32) -> CombatFields {
+    let mut fields = CombatFields {
+        total_hit: attack,
+        resistances: [PROBE_DEFENCE; 6],
+        ..CombatFields::default()
+    };
+    fields.weapon_defence.rows.fill([PROBE_DEFENCE; 7]);
+    fields
+}
 /// A neutral percent column.
 const PERCENT_NEUTRAL: i32 = 100;
 
@@ -199,7 +213,7 @@ fn single_amounts(a: &AppliedAmounts) -> Vec<(&'static str, i32, AppliedAmounts)
         ("armour defence %", armour_defence_percent, |a| {
             &mut a.armour_defence_percent
         }),
-        ("dagger and bow defence %", weapon_kind_percent, |a| {
+        ("dagger defence %", weapon_kind_percent, |a| {
             &mut a.weapon_kind_percent
         }),
         ("strength", strength, |a| &mut a.stats.strength),
@@ -303,7 +317,8 @@ fn reaches(alone: &AppliedAmounts, holder: BuffHolder) -> bool {
             let neutral = CombatInputs::new(RecalcTerms::neutral(false, u8::MAX));
             let mut inputs = neutral;
             write(alone, &mut inputs);
-            let mut fields = CombatFields::default();
+            let probe = probe_fields(0);
+            let mut fields = probe.clone();
             write_player_fields(&field_inputs(alone), &mut fields);
             // The gains of a kill and of a profession's turn are read beside the recalc ([`crate::buff::gains`],
             // [`crate::buff::profession`]).
@@ -311,13 +326,10 @@ fn reaches(alone: &AppliedAmounts, holder: BuffHolder) -> bool {
                 || alone.battle_points != 0
                 || alone.gold_percent != 0
                 || alone.profession_percent != 0;
-            inputs.recalc != neutral.recalc || fields != CombatFields::default() || gains
+            inputs.recalc != neutral.recalc || fields != probe || gains
         }
         BuffHolder::Monster => {
-            let probe = CombatFields {
-                total_hit: PROBE_ATTACK,
-                ..CombatFields::default()
-            };
+            let probe = probe_fields(PROBE_ATTACK);
             let mut fields = probe.clone();
             write_monster_fields(&field_inputs(alone), &mut fields);
             // A monster's maximum HP is moved by the apply itself (`Instance::buff_stats`).

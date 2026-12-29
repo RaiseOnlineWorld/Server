@@ -89,8 +89,9 @@ pub(super) struct Sessions {
     ttl: Duration,
     /// Each session's account and the moment its lifetime counts from.
     by_key: HashMap<SessionKey, (SessionAccount, Instant)>,
-    /// The address a GM's session was opened from (P9-288): its key is refused from any other. Only GMs'
-    /// sessions have one; a player's key works from wherever the player is.
+    /// The address each session was opened from, when the login API knew it and it is not the server's own
+    /// machine. A GM's key is refused from any other address at every door (P9-288, [`Self::is_elsewhere`]); a
+    /// player's only at the web shop (K407 (3), [`Self::is_away`]).
     homes: HashMap<SessionKey, IpAddr>,
     by_account: HashMap<AccountId, SessionKey>,
     /// The last channel change of each character of an account with a session (review M-2: per
@@ -106,9 +107,24 @@ pub(super) struct Sessions {
     /// [`crate::upgrade::tally`]). Kept past the session like the job changes, so a new login does not
     /// clear an owed captcha; lost at a restart (K328). A character at 0 has no entry.
     upgrades: HashMap<CharacterId, u32>,
+    /// The captcha each character owes: open when its last stay ended (G-P8-60). Kept past the session like the
+    /// upgrades, so neither a channel change nor a new login forgets it; lost at a restart. A character that owes
+    /// none has no entry.
+    captchas: HashMap<CharacterId, ro_protocol::enums::ECaptchaType>,
 }
 
 impl Sessions {
+    /// The account and the authority of every GM's session (full or limited), as it began (P9-620): the
+    /// server compares them with the stored ones, so a change written straight into the database ends the
+    /// session.
+    pub(super) fn gm_accounts(&self) -> Vec<(AccountId, i32)> {
+        self.by_key
+            .values()
+            .filter(|(account, _)| account.is_gm())
+            .map(|(account, _)| (account.id, account.authority))
+            .collect()
+    }
+
     pub fn new(ttl: Duration) -> Self {
         Self {
             ttl,
@@ -119,6 +135,7 @@ impl Sessions {
             premium_switches: HashMap::new(),
             job_changes: HashMap::new(),
             upgrades: HashMap::new(),
+            captchas: HashMap::new(),
         }
     }
 
@@ -138,8 +155,8 @@ impl Sessions {
     }
 
     /// Opens a session for the account at `now`, logged in from `from` when the login API knows it;
-    /// returns the key of the session it replaces, if any. A GM's session is bound to `from`
-    /// ([`Self::is_elsewhere`]).
+    /// returns the key of the session it replaces, if any. The session is bound to `from`: a GM's at every
+    /// door ([`Self::is_elsewhere`]), a player's at the web shop ([`Self::is_away`], K407 (3)).
     pub fn open(
         &mut self,
         account: SessionAccount,
@@ -152,8 +169,7 @@ impl Sessions {
             self.by_key.remove(old);
             self.homes.remove(old);
         }
-        if account.is_gm()
-            && let Some(from) = from.map(|from| from.to_canonical())
+        if let Some(from) = from.map(|from| from.to_canonical())
             && !from.is_loopback()
         {
             self.homes.insert(key.clone(), from);
@@ -183,6 +199,18 @@ impl Sessions {
     /// machine is never elsewhere: a client on it may reach the login API over loopback and the zone over
     /// the LAN address, or the other way round (development), and whoever sends from there is in already.
     pub fn is_elsewhere(&self, key: &SessionKey, from: IpAddr) -> bool {
+        let is_gm = self
+            .by_key
+            .get(key)
+            .is_some_and(|(account, _)| account.is_gm());
+        is_gm && self.is_away(key, from)
+    }
+
+    /// Whether `from` is not the address the session `key` was opened from, whoever holds it (K407 (3): a
+    /// player's web shop session answers only at its login's address). The same rules as
+    /// [`Self::is_elsewhere`]: an IPv4 address written as IPv6 is the same, the server's own machine is never
+    /// away, and a session opened without a known address is never away.
+    pub fn is_away(&self, key: &SessionKey, from: IpAddr) -> bool {
         let from = from.to_canonical();
         !from.is_loopback() && self.homes.get(key).is_some_and(|home| *home != from)
     }
@@ -302,6 +330,27 @@ impl Sessions {
             self.upgrades.insert(character, count);
         }
     }
+
+    /// The captcha `character` owes from its last stay (G-P8-60).
+    pub fn captcha_owed(&self, character: CharacterId) -> Option<ro_protocol::enums::ECaptchaType> {
+        self.captchas.get(&character).copied()
+    }
+
+    /// `character` owes `kind` as its stay ends, or nothing.
+    pub fn record_captcha(
+        &mut self,
+        character: CharacterId,
+        kind: Option<ro_protocol::enums::ECaptchaType>,
+    ) {
+        match kind {
+            Some(kind) => {
+                self.captchas.insert(character, kind);
+            }
+            None => {
+                self.captchas.remove(&character);
+            }
+        }
+    }
 }
 
 /// A character of an account that has been admitted to an instance and whose leave World has not
@@ -343,6 +392,111 @@ mod tests {
         assert_eq!(sessions.upgrades_counted(one), 0);
         assert_eq!(
             sessions.upgrades.len(),
+            1,
+            "vacuum guard: only the other one is kept"
+        );
+    }
+
+    fn account(id: i64, authority: AuthorityTypes) -> SessionAccount {
+        SessionAccount {
+            id: AccountId(id),
+            login_name: format!("account{id}"),
+            authority: i32::from(u8::from(authority)),
+        }
+    }
+
+    /// K407 (3): every session keeps its login's address. A player's session is away from any other (the web
+    /// shop refuses it there), but not elsewhere (no other door does); a GM's is both. A session opened from the
+    /// server's own machine, or without an address, is never away, and an IPv4 address written as IPv6 is the
+    /// same address.
+    #[test]
+    fn every_session_is_bound_to_its_login_address_and_only_a_gms_everywhere() {
+        let mut sessions = Sessions::new(Duration::from_secs(60));
+        let now = Instant::now();
+        let home: IpAddr = IpAddr::from([198, 51, 100, 7]);
+        let mapped = IpAddr::V6(std::net::Ipv4Addr::new(198, 51, 100, 7).to_ipv6_mapped());
+        let elsewhere: IpAddr = IpAddr::from([203, 0, 113, 9]);
+        let loopback: IpAddr = IpAddr::from([127, 0, 0, 1]);
+        let (player, gm, local, unknown) = (
+            SessionKey::new("player".to_owned()),
+            SessionKey::new("gm".to_owned()),
+            SessionKey::new("local".to_owned()),
+            SessionKey::new("unknown".to_owned()),
+        );
+        sessions.open(
+            account(1, AuthorityTypes::AuthorityPlayer),
+            player.clone(),
+            Some(home),
+            now,
+        );
+        sessions.open(
+            account(2, AuthorityTypes::AuthorityGameMaster),
+            gm.clone(),
+            Some(home),
+            now,
+        );
+        sessions.open(
+            account(3, AuthorityTypes::AuthorityPlayer),
+            local.clone(),
+            Some(loopback),
+            now,
+        );
+        sessions.open(
+            account(4, AuthorityTypes::AuthorityPlayer),
+            unknown.clone(),
+            None,
+            now,
+        );
+        // vacuum guard: at home nobody is away
+        for key in [&player, &gm] {
+            assert!(!sessions.is_away(key, home) && !sessions.is_away(key, mapped));
+        }
+        assert!(sessions.is_away(&player, elsewhere));
+        assert!(!sessions.is_elsewhere(&player, elsewhere));
+        assert!(sessions.is_away(&gm, elsewhere) && sessions.is_elsewhere(&gm, elsewhere));
+        assert!(
+            !sessions.is_away(&player, loopback),
+            "the server's own machine"
+        );
+        for key in [&local, &unknown] {
+            assert!(!sessions.is_away(key, elsewhere));
+        }
+        // A new login from the new address replaces the session and binds the new one there.
+        let moved = SessionKey::new("moved".to_owned());
+        sessions.open(
+            account(1, AuthorityTypes::AuthorityPlayer),
+            moved.clone(),
+            Some(elsewhere),
+            now,
+        );
+        assert!(!sessions.is_away(&moved, elsewhere) && sessions.is_away(&moved, home));
+        assert!(
+            !sessions.is_away(&player, elsewhere),
+            "the old key keeps no address"
+        );
+    }
+
+    /// G-P8-60: an open captcha is kept per character past its stay and its session; a stay that ends owing none
+    /// clears it.
+    #[test]
+    fn an_owed_captcha_is_kept_per_character_until_a_stay_ends_without_it() {
+        use ro_protocol::enums::ECaptchaType;
+        let mut sessions = Sessions::new(Duration::from_secs(60));
+        let (one, two) = (CharacterId(1), CharacterId(2));
+        assert_eq!(sessions.captcha_owed(one), None);
+        sessions.record_captcha(one, Some(ECaptchaType::UpgradeCount));
+        sessions.record_captcha(two, Some(ECaptchaType::MacroReporting));
+        assert_eq!(
+            (sessions.captcha_owed(one), sessions.captcha_owed(two)),
+            (
+                Some(ECaptchaType::UpgradeCount),
+                Some(ECaptchaType::MacroReporting)
+            )
+        );
+        sessions.record_captcha(one, None);
+        assert_eq!(sessions.captcha_owed(one), None);
+        assert_eq!(
+            sessions.captchas.len(),
             1,
             "vacuum guard: only the other one is kept"
         );

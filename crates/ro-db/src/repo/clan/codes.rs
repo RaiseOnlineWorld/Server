@@ -183,11 +183,15 @@ pub enum ClanLogEvent {
     CoinsWithdrawn,
     /// A speed-up shortened a construction.
     SpedUp,
+    /// The clan moved to the other nation with its members' accounts (K391 (2)).
+    NationChanged,
+    /// The name bought earlier shows now (K392).
+    NameShown,
 }
 
 impl ClanLogEvent {
     /// Every event, in the order of its codes from 1.
-    pub const ALL: [Self; 26] = [
+    pub const ALL: [Self; 28] = [
         Self::Founded,
         Self::Joined,
         Self::Left,
@@ -214,6 +218,8 @@ impl ClanLogEvent {
         Self::CoinsDeposited,
         Self::CoinsWithdrawn,
         Self::SpedUp,
+        Self::NationChanged,
+        Self::NameShown,
     ];
 
     /// The stored code.
@@ -245,6 +251,8 @@ impl ClanLogEvent {
             Self::CoinsDeposited => 24,
             Self::CoinsWithdrawn => 25,
             Self::SpedUp => 26,
+            Self::NationChanged => 27,
+            Self::NameShown => 28,
         }
     }
 

@@ -220,3 +220,32 @@ async fn the_channel_rules_request_gets_no_answer() {
     assert_eq!(h.client.delivered.len(), mark, "no answer");
     assert!(h.tcp.drain().await.is_empty());
 }
+
+/// P9-561, K398 (1): `playerAt` has no caller in the client, so only a changed client sends it. It is refused
+/// as `high`, answered by nothing, and changes nothing.
+// covers: rpc:ModularPlayerCharacter_C.playerAt
+#[tokio::test]
+async fn a_player_at_call_is_refused_and_changes_nothing() {
+    let (mut h, metrics) = beside_an_npc().await;
+    let before = state(&h);
+    let mark = h.client.delivered.len();
+    assert_eq!(
+        violations(&metrics),
+        0.0,
+        "vacuum guard: nothing refused yet"
+    );
+    client_call(&mut h, &pawn::PlayerAtParams {});
+    h.update();
+    assert_eq!(violations(&metrics), 1.0);
+    assert!(
+        refused_rpc(
+            pawn::PlayerAtParams::INFO.class,
+            pawn::PlayerAtParams::INFO.name
+        )
+        .is_some_and(|r| r.is_silent()),
+        "a refused record that nothing answers"
+    );
+    assert_eq!(state(&h), before);
+    assert_eq!(h.client.delivered.len(), mark, "no answer");
+    assert!(h.tcp.drain().await.is_empty());
+}

@@ -466,6 +466,7 @@ fn admin_config(cfg: &Config) -> Result<AdminConfig, BootError> {
         bind: cfg.admin.bind,
         token: cfg.admin.token.as_ref().map(|t| t.expose().to_owned()),
         allowed_cidrs,
+        loopback_without_token: cfg.admin.loopback_without_token,
     })
 }
 

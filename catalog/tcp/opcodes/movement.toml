@@ -145,8 +145,8 @@ meaning = "angular velocity X (deg/s), uncompressed f32"
 unit = "deg/s"
 range = "any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660)"
 value_source = "client root primitive angular velocity * <n>"
-status = "guessed"
-note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Still guessed: the wire form depends on the pawn's SmoothSync settings syncAngularVelocity (SyncMode, +0x324) and isAngularVelocityCompressed (+0x32A, half floats when set; SmoothSync_SerializeStateToSendBuffer 0x145755660), whose values no source shows; this layout assumes all three axes uncompressed like the captured position. Evidence (captured values removed): FUN_14575A350 FUN_14314C2F0*<n>; FUN_145753CB0 -> SmoothSync+0x760."
+status = "verified"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Wire form verified (P9-115, G-P2-19): the live read of the pawn's SmoothSync component on client 17.0.0 (docs/phase-4/RE-live-results.md A3) gives syncAngularVelocity (+0x324) = SyncMode::XYZ and isAngularVelocityCompressed (+0x32A) = false, so SmoothSync_SerializeStateToSendBuffer (0x145755660) writes all three axes as uncompressed f32. Evidence (captured values removed): FUN_14575A350 FUN_14314C2F0*<n>; FUN_145753CB0 -> SmoothSync+0x760."
 
 [[opcode.sub_opcodes.fields.fields]]
 name = "angular_velocity_y"
@@ -156,8 +156,8 @@ meaning = "angular velocity Y (deg/s)"
 unit = "deg/s"
 range = "any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660)"
 value_source = "client root primitive angular velocity"
-status = "guessed"
-note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Still guessed: the wire form depends on the pawn's SmoothSync settings syncAngularVelocity (SyncMode, +0x324) and isAngularVelocityCompressed (+0x32A, half floats when set; SmoothSync_SerializeStateToSendBuffer 0x145755660), whose values no source shows; this layout assumes all three axes uncompressed like the captured position. Evidence (captured values removed): -> SmoothSync+0x768."
+status = "verified"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Wire form verified (P9-115, G-P2-19): the live read of the pawn's SmoothSync component on client 17.0.0 (docs/phase-4/RE-live-results.md A3) gives syncAngularVelocity (+0x324) = SyncMode::XYZ and isAngularVelocityCompressed (+0x32A) = false, so SmoothSync_SerializeStateToSendBuffer (0x145755660) writes all three axes as uncompressed f32. Evidence (captured values removed): -> SmoothSync+0x768."
 
 [[opcode.sub_opcodes.fields.fields]]
 name = "angular_velocity_z"
@@ -167,8 +167,8 @@ meaning = "angular velocity Z (deg/s)"
 unit = "deg/s"
 range = "any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660)"
 value_source = "client root primitive angular velocity"
-status = "guessed"
-note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Still guessed: the wire form depends on the pawn's SmoothSync settings syncAngularVelocity (SyncMode, +0x324) and isAngularVelocityCompressed (+0x32A, half floats when set; SmoothSync_SerializeStateToSendBuffer 0x145755660), whose values no source shows; this layout assumes all three axes uncompressed like the captured position. Evidence (captured values removed): -> SmoothSync+0x770."
+status = "verified"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Wire form verified (P9-115, G-P2-19): the live read of the pawn's SmoothSync component on client 17.0.0 (docs/phase-4/RE-live-results.md A3) gives syncAngularVelocity (+0x324) = SyncMode::XYZ and isAngularVelocityCompressed (+0x32A) = false, so SmoothSync_SerializeStateToSendBuffer (0x145755660) writes all three axes as uncompressed f32. Evidence (captured values removed): -> SmoothSync+0x770."
 
 [[opcode.sub_opcodes]]
 sub_id = 0x01
@@ -356,8 +356,8 @@ meaning = "angular velocity X (deg/s)"
 unit = "deg/s"
 range = "any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660)"
 value_source = "actor angular velocity"
-status = "guessed"
-note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Still guessed: the wire form depends on the pawn's SmoothSync settings syncAngularVelocity (SyncMode, +0x324) and isAngularVelocityCompressed (+0x32A, half floats when set; SmoothSync_SerializeStateToSendBuffer 0x145755660), whose values no source shows; this layout assumes all three axes uncompressed like the captured position. Evidence (captured values removed): -> +0x760."
+status = "verified"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Wire form verified (P9-115, G-P2-19): the live read of the pawn's SmoothSync component on client 17.0.0 (docs/phase-4/RE-live-results.md A3) gives syncAngularVelocity (+0x324) = SyncMode::XYZ and isAngularVelocityCompressed (+0x32A) = false, so SmoothSync_SerializeStateToSendBuffer (0x145755660) writes all three axes as uncompressed f32. Evidence (captured values removed): -> +0x760."
 
 [[opcode.sub_opcodes.fields.fields]]
 name = "angular_velocity_y"
@@ -367,8 +367,8 @@ meaning = "angular velocity Y (deg/s)"
 unit = "deg/s"
 range = "any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660)"
 value_source = "actor angular velocity"
-status = "guessed"
-note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Still guessed: the wire form depends on the pawn's SmoothSync settings syncAngularVelocity (SyncMode, +0x324) and isAngularVelocityCompressed (+0x32A, half floats when set; SmoothSync_SerializeStateToSendBuffer 0x145755660), whose values no source shows; this layout assumes all three axes uncompressed like the captured position. Evidence (captured values removed): -> +0x768."
+status = "verified"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Wire form verified (P9-115, G-P2-19): the live read of the pawn's SmoothSync component on client 17.0.0 (docs/phase-4/RE-live-results.md A3) gives syncAngularVelocity (+0x324) = SyncMode::XYZ and isAngularVelocityCompressed (+0x32A) = false, so SmoothSync_SerializeStateToSendBuffer (0x145755660) writes all three axes as uncompressed f32. Evidence (captured values removed): -> +0x768."
 
 [[opcode.sub_opcodes.fields.fields]]
 name = "angular_velocity_z"
@@ -378,8 +378,8 @@ meaning = "angular velocity Z (deg/s)"
 unit = "deg/s"
 range = "any finite f32; the sender converts rad/s × 57.2957763671875 and does not clamp (0x14575A350, 0x145755660)"
 value_source = "actor angular velocity"
-status = "guessed"
-note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Still guessed: the wire form depends on the pawn's SmoothSync settings syncAngularVelocity (SyncMode, +0x324) and isAngularVelocityCompressed (+0x32A, half floats when set; SmoothSync_SerializeStateToSendBuffer 0x145755660), whose values no source shows; this layout assumes all three axes uncompressed like the captured position. Evidence (captured values removed): -> +0x770."
+status = "verified"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set). Unit verified: SmoothSync_FillStateFromActor (0x14575A350) stores the physics angular velocity × 57.2957763671875 (rad/s to deg/s). Wire form verified (P9-115, G-P2-19): the live read of the pawn's SmoothSync component on client 17.0.0 (docs/phase-4/RE-live-results.md A3) gives syncAngularVelocity (+0x324) = SyncMode::XYZ and isAngularVelocityCompressed (+0x32A) = false, so SmoothSync_SerializeStateToSendBuffer (0x145755660) writes all three axes as uncompressed f32. Evidence (captured values removed): -> +0x770."
 
 [[opcode]]
 id = 0x05

@@ -86,6 +86,39 @@ async fn a_refused_gift_pays_the_giver_once() {
     assert_eq!(events[0].kind, AccountEventKind::GiftRefused);
 }
 
+/// P9-586: a closed or banned recipient refuses nothing (its panel session may outlive the ban): the giver
+/// is not paid back and the gift still waits.
+#[tokio::test]
+async fn a_closed_recipient_refuses_nothing() {
+    let (db, _, _, c) = pg().await;
+    let pool = db.pool().clone();
+    let shop = PgCashShop::new(pool.clone());
+    let (giver, recipient) = (c.first.account, c.stranger.account);
+    let order = given(&pool, &c).await;
+    sqlx::query("UPDATE game.account SET status = 'closed' WHERE account_id = $1")
+        .bind(recipient.0)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let refused = shop.refuse_gift(&refusal(recipient, order)).await;
+    assert!(
+        matches!(refused, Err(CashShopError::AccountClosed)),
+        "{refused:?}"
+    );
+    assert_eq!(shop.cash(giver).await.unwrap(), Some(0));
+    sqlx::query("UPDATE game.account SET status = 'active' WHERE account_id = $1")
+        .bind(recipient.0)
+        .execute(&pool)
+        .await
+        .unwrap();
+    shop.refuse_gift(&refusal(recipient, order)).await.unwrap();
+    assert_eq!(
+        shop.cash(giver).await.unwrap(),
+        Some(PRICE),
+        "vacuum guard: the open recipient refuses"
+    );
+}
+
 #[tokio::test]
 async fn an_own_order_cannot_be_refused_for_cash() {
     let (db, _, _, c) = pg().await;

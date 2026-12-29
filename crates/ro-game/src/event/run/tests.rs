@@ -18,6 +18,7 @@ pub fn setup(key: RunKey) -> RunSetup {
     RunSetup {
         key,
         occurrence: None,
+        schedule: None,
         event: EventId(-6),
         code: "blood_valley".to_owned(),
         name: "Blood Valley".to_owned(),
@@ -445,4 +446,20 @@ fn the_start_carries_the_room_type_of_the_zone() {
         panic!("a start")
     };
     assert_eq!(start.room_type, Some(RoomType::Event));
+}
+
+/// K390 (3), official guide F 16917: the riders of a mount race wait 30 s at the gate; that wait is its
+/// preparation, and no other event has one.
+#[test]
+fn the_mount_race_waits_at_its_gate() {
+    use ro_content::event::config::MountRaceConfig;
+    let race = EventConfig::MountRace(MountRaceConfig {
+        gate_wait_s: std::num::NonZeroU16::new(30),
+        ..MountRaceConfig::default()
+    });
+    assert_eq!(super::gate_wait(&race), Some(Duration::from_secs(30)));
+    let without = EventConfig::MountRace(MountRaceConfig::default());
+    assert_eq!(super::gate_wait(&without), None);
+    let war = EventConfig::TeamWar(TeamWarConfig::default());
+    assert_eq!(super::gate_wait(&war), None);
 }

@@ -137,6 +137,8 @@ impl Fixture {
     fn punish(&self, character: CharacterId, kind: Kind, seconds: Option<u64>) {
         let now = self.now();
         self.characters.punish(PunishmentRow {
+            affect_ip: false,
+            affect_hardware: false,
             id: 1,
             owner: PunishmentOwner::Character(character),
             kind: i16::from(u8::from(kind)),
@@ -191,9 +193,11 @@ async fn a_muted_player_writes_no_text_of_a_clan() {
         clock: f.clock.clone(),
     };
     let desk = ClanDesk::new(clans, repo, f.world.clone(), f.characters.clone(), look);
+    // A founder needs no level since K401 (2), so the free player's foundation is refused for its name instead
+    // (two letters, under the clans' `name_min`): the clans answer either way.
     let create = || {
         ClanAct::Create(ClanForm {
-            name: "Wolves".to_owned(),
+            name: "Wo".to_owned(),
             symbol: 1,
             description: "hello".to_owned(),
             application_type: 0,
@@ -210,8 +214,7 @@ async fn a_muted_player_writes_no_text_of_a_clan() {
         })
     };
     for (act, by_the_clans) in [
-        // The free one is of level 1, too low for a clan.
-        (create as fn() -> ClanAct, None),
+        (create as fn() -> ClanAct, Some(SocialRefusal::BadName)),
         (describe as fn() -> ClanAct, Some(SocialRefusal::NoClan)),
     ] {
         assert!(!desk.act(muted.1.0, act()).await);

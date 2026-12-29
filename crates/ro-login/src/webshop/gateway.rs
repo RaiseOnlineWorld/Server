@@ -14,6 +14,9 @@ use ro_util::{AccountId, CharacterId, ItemId};
 
 use super::cart::CartLine;
 
+/// The answer when the prices charged no longer add up to the total the player confirmed (P9-583).
+pub const TOTAL_CHANGED_TEXT: &str = "The total changed. Look at your cart again.";
+
 /// A boxed future of the gateway.
 pub type ShopFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
@@ -173,11 +176,14 @@ pub trait ShopGateway: Send + Sync + 'static {
         product: CashShopProductId,
     ) -> ShopFuture<'a, Result<(), ShopFailure>>;
 
-    /// Buys `lines` of the cart with Rise Cash, all or nothing: one order per piece.
+    /// Buys `lines` of the cart with Rise Cash, all or nothing: one order per piece. `confirmed` is the
+    /// total the player confirmed: when the prices charged add up to another (a GM's price edit in
+    /// between), nothing is paid and the answer is [`TOTAL_CHANGED_TEXT`] (P9-583).
     fn buy_cart<'a>(
         &'a self,
         session: &'a ShopSession,
         lines: &'a [CartLine],
+        confirmed: i64,
     ) -> ShopFuture<'a, Result<(), ShopFailure>>;
 
     /// Buys `product` with the session's Rise Cash as a gift for the character `recipient`: the

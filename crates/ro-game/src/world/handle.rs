@@ -138,9 +138,15 @@ pub(super) enum Request {
     Logout {
         key: SessionKey,
     },
-    /// The account's password was changed (Phase 8 Task 12).
+    /// The account and authority of every GM's session (P9-620).
+    GmSessions {
+        reply: Reply<Vec<(AccountId, i32)>>,
+    },
+    /// The account's password was changed (Phase 8 Task 12), or its clan moved to the other nation (K391 (2)).
     EndAccount {
         account: AccountId,
+        /// Why, for the log.
+        cause: &'static str,
         reply: Reply<()>,
     },
     /// The account's newer login asks for the end of its stay in the game (K365).
@@ -1092,6 +1098,7 @@ impl WorldHandle {
                 premium_switch: None,
                 job_change: None,
                 upgrades: None,
+                captcha: None,
                 ledger: None,
             }))
             .map_err(|_| WorldError::Closed)
@@ -1158,8 +1165,30 @@ impl WorldHandle {
     /// its final save. Answered once no session of before is good any more; the player may still be
     /// saving then.
     pub async fn end_account(&self, account: AccountId) -> Result<(), WorldError> {
-        self.ask(|reply| Request::EndAccount { account, reply })
+        self.end_account_because(account, "its password was changed")
             .await
+    }
+
+    /// The account and the authority every GM's session (full or limited) began with (P9-620): a server task
+    /// compares them with the stored ones now and then and ends a session whose authority was changed in
+    /// the database.
+    pub async fn gm_sessions(&self) -> Result<Vec<(AccountId, i32)>, WorldError> {
+        self.ask(|reply| Request::GmSessions { reply }).await
+    }
+
+    /// [`Self::end_account`] for another reason, which `cause` names for the log: the clan of the account's
+    /// character moved to the other nation (K391 (2)), so its next entry loads the new identity.
+    pub async fn end_account_because(
+        &self,
+        account: AccountId,
+        cause: &'static str,
+    ) -> Result<(), WorldError> {
+        self.ask(|reply| Request::EndAccount {
+            account,
+            cause,
+            reply,
+        })
+        .await
     }
 
     /// Ends the stay of `account`'s character in the game (K365: one account, one character in the game; the

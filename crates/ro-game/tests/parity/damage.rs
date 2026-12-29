@@ -2,15 +2,14 @@
 //! groups `support/recorded.rs` names (the unbuffed P-DMG group by the controller's ruling, §8.2
 //! note). Acceptance only (`parity` category): both wait for their registered samples.
 
-use ro_content::{Content, MagicId, PlayerClass};
+use ro_content::{Content, PlayerClass};
 use ro_game::combat::CombatFields;
-use ro_game::magic::costs::{ReleaseInputs, release_costs};
 use ro_game::random_stream::FRandomStream;
 use ro_game::regen::{self, RegenInputs, RegenSettings};
 use ro_game::unit::Unit;
 use ro_pcap::{Fixture, assert_non_vacuous};
-use ro_protocol::{Dir, TcpMessage, decode_tcp};
 
+use crate::dealt::{check_bookkeeping, check_mp_cost};
 use crate::model::{self, KindNeeds, Lcg};
 use crate::ports::{self, Kind};
 use crate::profiles::{self, MOUNTAIN_HARPIE};
@@ -50,90 +49,14 @@ fn m1_at(content: &Content, d: i32, r: i32) -> CombatFields {
     t
 }
 
-/// §8.3 check 1, the HP bookkeeping: within a fight, the target's HP after a hit is its HP after
-/// the previous one, raised by the whole regeneration ticks of the port that fell between them
-/// (K160: `trunc(5 % × max HP)` up to the maximum, `regen::monster_tick`; they reach observers on
-/// UDP only), minus the hit.
-fn check_bookkeeping(content: &Content, hits: &[Hit]) -> usize {
-    let row = profiles::monster(content, MOUNTAIN_HARPIE);
-    let settings = RegenSettings::new(&content.mechanics, false);
-    let mut unit = crate::common::player(&crate::common::warrior_row(), 1).unit;
-    unit.max_health = row.max_hp;
-    let max = i64::from(row.max_hp);
-    let mut compared = 0;
-    let mut sorted: Vec<&Hit> = hits.iter().collect();
-    sorted.sort_by_key(|h| h.frame);
-    for pair in sorted.windows(2) {
-        let (a, b) = (pair[0], pair[1]);
-        if a.kill != b.kill || a.is_lethal() {
-            continue;
-        }
-        let mut before = a.hp_after;
-        loop {
-            if before - b.value == b.hp_after {
-                break;
-            }
-            unit.health = i32::try_from(before).unwrap();
-            let tick = i64::from(regen::monster_tick(&unit, &settings).unwrap());
-            assert!(
-                tick > 0 && before < max,
-                "frame {}: no number of regeneration ticks from {} gives {} + {}",
-                b.frame,
-                a.hp_after,
-                b.hp_after,
-                b.value
-            );
-            before = (before + tick).min(max);
-        }
-        compared += 1;
-    }
-    compared
-}
-
-/// §8.3 check 1, the MP cost: each `Superior Impact` cast's own MP record is the MP record before it
-/// less the port's cost of the release (`FlySkillConsume`, `magic::costs::release_costs`).
-fn check_mp_cost(content: &Content, fx: &Fixture) -> usize {
-    let id = MagicId(crate::rows::SUPERIOR_IMPACT);
-    let def = content.magic.get(id).expect("Superior Impact's rows");
-    let inputs = ReleaseInputs {
-        cooldown_stamp_on: false,
-        instant_cast: false,
-    };
-    let cost = release_costs(&def.base, content.magic.type2_row_of(id), inputs).mana;
-    let mut compared = 0;
-    for (kill, records) in samples::combat_kills(fx) {
-        let mut before: Option<u32> = None;
-        let mut cast = false;
-        for (dir, frame, bytes) in &records {
-            match decode_tcp(*dir, bytes) {
-                Ok(TcpMessage::SkillCastPhaseBroadcast(c)) if *dir == Dir::S2C => {
-                    cast = c.skill_id == u32::try_from(id.0).unwrap();
-                }
-                Ok(TcpMessage::PartyMemberMpUpdate(m)) => {
-                    if cast {
-                        let was = before.unwrap_or_else(|| {
-                            panic!("{kill}: no MP record before the cast of frame {frame}")
-                        });
-                        assert_eq!(
-                            i64::from(was) - i64::from(m.mp),
-                            i64::from(cost),
-                            "{kill}: the MP drop of the cast of frame {frame}"
-                        );
-                        compared += 1;
-                        cast = false;
-                    }
-                    before = Some(m.mp);
-                }
-                _ => {}
-            }
-        }
-    }
-    compared
-}
-
-/// §8.3: check 1 (the profile, the MP cost, the HP bookkeeping), check 2 (Θ not empty, R and S1 sharing it, its
-/// middle the stored row), check 3 (Pearson X² of the first N1 R and N2 S1 hits in k = 13 runs per
+/// §8.3: check 1 (the profile, the MP cost, the HP bookkeeping), check 2 (Θ not empty, R and S1 sharing it,
+/// the stored row inside it), check 3 (Pearson X² of the first N1 R and N2 S1 hits in k = 13 runs per
 /// kind at the stored θ, 13 − 1 − 2 = 10 degrees of freedom, p ≥ 0.01).
+///
+/// The stored row is K267's (defence 377, poison resistance 147): the middle of Θ over all six
+/// recorded groups on Mountain Harpie (`npc_spawn_real::the_middle_of_m1_theta_is_the_stored_row`),
+/// which replaced K161's middle of this group alone (343, 233). This group's Θ holds the six groups'
+/// Θ, so check 2 asks that it holds the stored row, not that its own middle is the row (P9-149).
 ///
 /// Waits for N1 = 100 R and N2 = 30 S1 hits of the tested group (2026-12-12: 3 and 26): protocol
 /// `#a2`/`#a3` with the level-82 priest on Mountain Harpie, no buff.
@@ -164,6 +87,7 @@ async fn p_dmg_damage_dealt_passes_the_registered_test() {
         ]
     });
     let stored = profiles::monster(&content, MOUNTAIN_HARPIE);
+    let stored_theta = (stored.total_ac, stored.resistances[POISON]);
     let middle = model::middle_of(&theta).expect("check 2: Θ is not empty");
     let defences = (theta.first().map(|p| p.0), theta.last().map(|p| p.0));
     println!(
@@ -174,12 +98,11 @@ async fn p_dmg_damage_dealt_passes_the_registered_test() {
         stored.total_ac,
         stored.resistances[POISON]
     );
-    assert_eq!(
-        middle,
-        (stored.total_ac, stored.resistances[POISON]),
-        "the stored θ is Θ's middle (K161)"
+    assert!(
+        theta.contains(&stored_theta),
+        "check 2: the stored θ {stored_theta:?} (K267) is inside this group's Θ"
     );
-    let t = m1_at(&content, middle.0, middle.1);
+    let t = m1_at(&content, stored_theta.0, stored_theta.1);
     for kind in [Kind::Basic, Kind::SuperiorImpact] {
         let miss = ports::miss_share(&lcg, &content, &settings, kind, &a, &t);
         println!("P-DMG {kind:?}: the model's miss share {miss:.4} (§8.2: reported)");
@@ -277,7 +200,9 @@ fn check_priest_bookkeeping(content: &Content, priest: &Unit, fx: &Fixture) -> u
 /// §8.4: as P-DMG with M1's hits on the priest: the deterministic checks (the priest's defence under
 /// `Shelter` from the production buff path and the recalc equals the recorded 0x13/0x02, 641; the
 /// HP bookkeeping), then no client body (HDKO F7, `guessed`), M1's attack term fitted (the stored
-/// row, Task 35, the middle of the fitting terms), k = 6 runs, 6 − 1 − 1 = 4 degrees of freedom.
+/// row inside the fitting terms), k = 6 runs, 6 − 1 − 1 = 4 degrees of freedom. The stored term is no
+/// longer Task 35's middle (1806): content migration 9001 (K238) solved it again from the recorded
+/// hits (1812), so check 2 asks that it lies among the fitting terms (P9-149).
 ///
 /// Waits for the 118 hits taken of the tested group (2026-12-12, defence 641) as a session-A
 /// fixture: their attribution to M1 needs the montage record (s2c 0x26), which `ro-pcap
@@ -340,7 +265,10 @@ async fn p_hit_damage_taken_passes_the_registered_test() {
         "P-HIT: {} hits, attack terms {first} … {last}, middle {middle}, stored {stored}",
         hits.len()
     );
-    assert_eq!(middle, stored, "the stored attack term is the middle");
+    assert!(
+        (first..=last).contains(&stored),
+        "check 2: the stored attack term {stored} lies among the fitting terms {first} … {last}"
+    );
     assert_non_vacuous(fx.records.len(), &fx);
     assert!(
         hits.len() >= N3,

@@ -19,6 +19,9 @@ pub(crate) const NO_STEP: &str = "the record is no step of the market";
 pub(crate) const NO_LISTING: &str = "no such listing";
 /// The conflict of a listing with another price or too few pieces.
 pub(crate) const LISTING_CHANGED: &str = "the listing has another price or too few pieces";
+/// The conflict of a locked listing whose pieces the write did not find: the check above it passed, so a second
+/// guard caught what the lock should have kept out (P9-548: its own text tells the two guards apart).
+pub(crate) const PIECES_MOVED: &str = "the locked listing does not hold the pieces the check saw";
 /// The conflict of a listing or goods whose time has passed.
 pub(crate) const ENDED: &str = "the time of the listing or of its goods has passed";
 /// The conflict of a trade with one's own listing.
@@ -31,6 +34,8 @@ pub(crate) const LISTED: &str = "the listing exists already";
 pub(crate) const STALL_STANDS: &str = "the character has a hired merchant already";
 /// The conflict of a merchant that is not there.
 pub(crate) const NO_STALL: &str = "no such hired merchant";
+/// P9-437: a merchant's goods go into the bag and a marketplace listing's into the box, never the other way.
+pub(crate) const WRONG_PLACE: &str = "the goods go elsewhere";
 /// The conflict of a line of a stall for whose goods no slot was given.
 pub(crate) const NO_SLOT: &str = "no slot for the goods of a line";
 /// The conflict of goods whose time has not passed.
@@ -75,6 +80,8 @@ pub(super) struct Locked {
     pub(super) expires_at: Option<Timestamp>,
     /// The goods of a sale and their own end.
     pub(super) goods: Option<(Stack, Option<Timestamp>)>,
+    /// Sold by a hired merchant (P9-437).
+    pub(super) in_stall: bool,
 }
 
 impl Locked {
@@ -107,7 +114,8 @@ pub(super) async fn lock_listing(
 ) -> Result<Locked, MarketError> {
     let row = sqlx::query!(
         r#"SELECT character_id, kind, item_id, unit_price, amount_left, escrow_gold, item_serial,
-                  (extract(epoch FROM expires_at) * 1000000)::bigint AS expires_us
+                  (extract(epoch FROM expires_at) * 1000000)::bigint AS expires_us,
+                  stall_character_id IS NOT NULL AS "in_stall!"
            FROM game.market_listing WHERE market_listing_id = $1
            FOR UPDATE"#,
         listing.0
@@ -138,6 +146,7 @@ pub(super) async fn lock_listing(
             .map(|us| timestamp("expires_at", us))
             .transpose()?,
         goods,
+        in_stall: row.in_stall,
     })
 }
 
@@ -205,7 +214,7 @@ pub(super) async fn lower(
         .execute(tx)
         .await?
     };
-    one_row(&done, LISTING_CHANGED)
+    one_row(&done, PIECES_MOVED)
 }
 
 /// A new entry of gold in the box of `owner`. Also the clan's refund (`super::super::clan`).
@@ -244,8 +253,11 @@ pub(super) struct SoldTo {
     pub(super) partner: CharacterId,
 }
 
-/// A new entry of `gold` for `owner` out of the sale `sold`, and the name of its other side, which is
-/// kept as it is now: the character may be renamed or deleted before the entry is taken.
+/// The entry of `gold` for `owner` out of the sale `sold`, and the name of its other side, which is kept as
+/// it is now: the character may be renamed or deleted before the entry is taken. The gold of one listing
+/// collects in one open entry, as goods do (K357 (6), P9-428): a later sale adds its gold, tax and pieces to
+/// it and puts its buyer's name and time there (the newest, `guessed`). One listing never asks more gold than
+/// its total, so the sum stays within what one entry holds.
 pub(super) async fn insert_sold(
     tx: &mut sqlx::PgConnection,
     owner: CharacterId,
@@ -254,6 +266,35 @@ pub(super) async fn insert_sold(
     sold: SoldTo,
     at: Timestamp,
 ) -> Result<(ClaimId, String), MarketError> {
+    let joined = sqlx::query!(
+        r#"UPDATE game.market_claim m
+           SET gold = m.gold + $3, tax = m.tax + $4, sold_amount = m.sold_amount + $7,
+               partner_name = c.name,
+               created_at = TIMESTAMPTZ 'epoch' + $6::int8 * INTERVAL '1 microsecond'
+           FROM game.character c
+           WHERE c.character_id = $8
+             AND m.market_claim_id = (
+                 SELECT market_claim_id FROM game.market_claim
+                 WHERE character_id = $1 AND reason = $2 AND market_listing_id = $5
+                   AND item_serial IS NULL AND sold_item_id IS NOT NULL
+                 ORDER BY market_claim_id
+                 LIMIT 1
+                 FOR UPDATE)
+           RETURNING m.market_claim_id, m.partner_name AS "partner_name!" "#,
+        owner.0,
+        ClaimReason::Sold.code(),
+        gold,
+        tax,
+        listing.0,
+        at.as_microsecond(),
+        sold.amount,
+        sold.partner.0,
+    )
+    .fetch_optional(&mut *tx)
+    .await?;
+    if let Some(joined) = joined {
+        return Ok((ClaimId(joined.market_claim_id), joined.partner_name));
+    }
     let entry = sqlx::query!(
         r#"INSERT INTO game.market_claim
                (character_id, reason, item_serial, gold, tax, market_listing_id, created_at,

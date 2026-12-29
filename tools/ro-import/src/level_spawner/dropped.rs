@@ -90,6 +90,47 @@ const TOWER_RESPAWN: Drop = Drop {
     members: &["RespawnTime", "MaxRTime", "OnDeathDisappearTime", "ReSpawn"],
     reason: "respawn settings of the character Blueprint: a tower entry has no times (spawn_point.md section 7) and the respawn of placed towers is open (spawn_point.md 5 q3)",
 };
+const PAWN_RESPAWN: Drop = Drop {
+    members: &[
+        "MaxRTime",
+        "ReSpawn",
+        "ActorDisappearTime",
+        "DeadEventSucces",
+    ],
+    reason: "respawn switches of the character Blueprint: the placed pawn's times are read from ActorRespawnTime, RespawnTime and OnDeathDisappearTime (K390 (3))",
+};
+const PAWN_PARTS: Drop = Drop {
+    members: &[
+        "Box",
+        "Sphere",
+        "Orta_Crystal_FX",
+        "MeshDoorLeft",
+        "MeshDoorRight",
+        "Lever",
+        "Open",
+        "Close",
+        "PawnBoundSize",
+        "Tags",
+        "UpdateCallbackIntervalSeconds",
+        "thUpdateTimer",
+    ],
+    reason: "components, effects, open and close sequences, the paired lever, the attackable tag and the update timer of the placed pawn (RE G5E-Q1: the tag is PawnAtack, the lever is a local cosmetic)",
+};
+const FIVE_CLAN_CRYSTAL: Drop = Drop {
+    members: &[
+        "Box1",
+        "Lunaskar_Crystal_FX",
+        "MapName",
+        "RoomActor",
+        "SpawnSSid_Mage",
+        "bHidden",
+    ],
+    reason: "the Five Clan crystal's second box and effect, its empty map name and room, its mage copy of the NPC (the same 4317 in every crystal of v10) and its hidden state in the level (the mode shows it; K390 (3))",
+};
+const DOOR_STATE: Drop = Drop {
+    members: &["DoorStatus", "DoorControl"],
+    reason: "the door's open state, which the server sets during the war (RE G5E-Q1); both false in the level",
+};
 const TOWER_CHARACTER: Drop = Drop {
     members: &[
         "AIControllerClass",
@@ -195,6 +236,24 @@ pub fn actor_drops(class: SpawnerClass) -> &'static [Drop] {
             TOWER_COMPONENTS,
             TOWER_RESPAWN,
             TOWER_CHARACTER,
+        ],
+        C::FiveClanCrystal => &[
+            ENGINE,
+            TOWER_SETTINGS,
+            TOWER_COMPONENTS,
+            PAWN_RESPAWN,
+            TOWER_CHARACTER,
+            PAWN_PARTS,
+            FIVE_CLAN_CRYSTAL,
+        ],
+        C::CastleWarCrystal | C::CastleWarDoor | C::SevenfoldMonument => &[
+            ENGINE,
+            TOWER_SETTINGS,
+            TOWER_COMPONENTS,
+            PAWN_RESPAWN,
+            TOWER_CHARACTER,
+            PAWN_PARTS,
+            DOOR_STATE,
         ],
     }
 }

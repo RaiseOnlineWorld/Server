@@ -452,6 +452,15 @@ async fn hand_ticked_in(
     content: ro_content::Content,
     zone: ro_game::server_zone::ServerZone,
 ) -> Hand {
+    hand_ticked_over(content, zone, Arc::new(AlwaysWalkable)).await
+}
+
+/// [`hand_ticked_in`] over the navigation `nav` of the instance's level (P9-466).
+async fn hand_ticked_over(
+    content: ro_content::Content,
+    zone: ro_game::server_zone::ServerZone,
+    nav: Arc<dyn ro_game::nav::NavValidator>,
+) -> Hand {
     let clock = Arc::new(ManualClock::new(1_765_000_000_000));
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
@@ -461,6 +470,7 @@ async fn hand_ticked_in(
         let persist = writer(&accounts, &clock);
         let mut deps = instance_deps_with(clock.clone() as Arc<dyn Clock>, persist, content);
         deps.session.server_zone = zone;
+        deps.nav = nav;
         let instance = Instance::new(InstanceId(1), instance_def(), deps, rx);
         (accounts, instance)
     });

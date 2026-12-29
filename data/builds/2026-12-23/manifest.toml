@@ -7,7 +7,7 @@ generated_by = "ro-import snapshot --from gamedb=<gamedb> --from ramtables=<ramt
 [source_root]
 gamedb = "2026-12-23"
 ramtables = "gamedb-2026-12-23"
-uexport = "2026-12-23"
+uexport = "2026-12-23-v11"
 
 [[file]]
 path = "data/assets/pak_data_assets.jsonl"
@@ -35,8 +35,8 @@ sha256 = "3d0ea6a2b541e7b684cf10aebc00ca37e8e1c1b134b10cd962d5b2a56e7a212b"
 [[file]]
 path = "data/levels/level-actors.jsonl"
 origin = "uexport"
-sha256 = "4a8264e3a730c5c77f04d1446bdaaf7b8296b25f1cc8e57aecf936a709724b0e"
-rows = 219
+sha256 = "3dd46f26062b6c04e311918c98a5efe4ef54b05148b7cfa4bcc987a1813cac50"
+rows = 226
 
 [[file]]
 path = "data/quests/pak_quest_assets.jsonl"

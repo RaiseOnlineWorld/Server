@@ -72,6 +72,7 @@ impl Affected {
                 | EditTable::MagicType3
                 | EditTable::MagicType4
                 | EditTable::MagicType5
+                | EditTable::MagicType6
                 | EditTable::MagicType7
                 | EditTable::MagicType8
                 | EditTable::MagicType9

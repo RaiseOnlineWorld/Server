@@ -173,6 +173,46 @@ fn a_ledge_and_another_floor_block_the_walk() {
     );
 }
 
+/// P9-461: the two proptest seeds of `a_walk_agrees_with_the_squares_it_crosses` (runs b1701-test2f,
+/// seed af478528, and b1701-test2g, seed fdad1879), kept as plain cases besides the regression file.
+/// Both lines leave their first square within the share slack of its north-east corner: across the
+/// north edge first, then the east one. Before 9239682f7 the walk went on over the east edge, whose
+/// neighbour does not hold the line beyond the corner, and came out `Blocked` on an open field. A
+/// line from inside the hole has no answer.
+#[test]
+fn a_walk_past_a_corner_goes_on_through_the_edge_it_crosses_first() {
+    let open = squares(&["........"; 8]).unwrap();
+    let mut holed = vec!["........"; 8];
+    holed[0] = "#.......";
+    let holed = squares(&holed).unwrap();
+    let seeds = [
+        (
+            (88.8887444695831, 95.41229943321176),
+            (573.0968956811487, 295.527321609928),
+        ),
+        (
+            (9.188608256018318, 152.30512402325192),
+            (736.376698185442, 771.7249963562627),
+        ),
+    ];
+    for (from, to) in seeds {
+        let (a, b) = (at(from.0, from.1, 0.0), at(to.0, to.1, 0.0));
+        assert_eq!(open.straight_line(a, b), Line::Clear, "{a} to {b}");
+        assert_eq!(open.straight_line(b, a), Line::Clear, "{b} to {a}");
+    }
+    // The first seed starts inside the hole of square (0, 0); the second one passes beside it.
+    let ((x, y), (to_x, to_y)) = seeds[0];
+    assert_eq!(
+        holed.straight_line(at(x, y, 0.0), at(to_x, to_y, 0.0)),
+        Line::OffMesh
+    );
+    let ((x, y), (to_x, to_y)) = seeds[1];
+    assert_eq!(
+        holed.straight_line(at(x, y, 0.0), at(to_x, to_y, 0.0)),
+        Line::Clear
+    );
+}
+
 #[test]
 fn a_line_over_too_many_polygons_gets_no_answer() {
     let row = ".".repeat(300);

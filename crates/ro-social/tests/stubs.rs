@@ -10,9 +10,7 @@ use std::sync::Arc;
 
 use ro_protocol::facts;
 use ro_protocol::socketio::{BuffsReply, MembersReply, PazarMessageReply, ServerInfo};
-use ro_protocol::wire_dump::{
-    Body, Flow, Outcome, WireDump, WireEvent, WireReceiver, format_event,
-};
+use ro_protocol::wire_dump::{Body, WireDump, WireEvent, WireReceiver, format_event};
 use ro_social::{NoActors, NoChatDirectory, SocialConfig, SocialError, SocialServer, TlsError};
 use serde_json::{Value, json};
 use support::{
@@ -149,7 +147,7 @@ fn session() -> Value {
     json!({
         "character_id": KNOWN_CHARACTER.to_string(),
         "session_key": KNOWN_SESSION,
-        "hash": "h",
+        "hash": ro_social::registration_hash(KNOWN_CHARACTER, KNOWN_SESSION),
     })
 }
 
@@ -240,20 +238,15 @@ async fn unknown_event_is_logged_not_fatal() {
     .await;
 }
 
-/// K376 (3): the clan socket's `nation-change` is refused at level `low` without an answer, also on a verified
-/// socket: nothing answers it, it reaches no handler and no report, its line names the record and the level, and
-/// the socket goes on serving.
-// covers: socketio:clan.c2s.nation_change
+/// K384 (5) replaces K376 (3): the clan socket's `nation-change` is no decided refusal any more; on a socket
+/// whose server has no clans' owner it reaches its window, which has nobody to ask and answers nothing, and the
+/// socket goes on serving.
 #[tokio::test]
-async fn the_clan_nation_change_is_refused_without_an_answer() {
-    use ro_protocol::refusal::{Answer, RefusalLevel, refused_socketio};
+async fn the_clan_nation_change_is_no_refusal_any_more() {
+    use ro_protocol::refusal::refused_socketio;
     use ro_protocol::socketio::Service;
-    let refusal = refused_socketio(Service::Clan, "nation-change").expect("a decided refusal");
-    assert_eq!(
-        (refusal.level, refusal.answer, refusal.decision),
-        (RefusalLevel::Low, Answer::None, "K376")
-    );
-    let mut server = start().await;
+    assert_eq!(refused_socketio(Service::Clan, "nation-change"), None);
+    let server = start().await;
     let query = clan_query(KNOWN_CHARACTER, KNOWN_SESSION);
     let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), &query).await;
     let (event, data) = client.next_event().await;
@@ -266,14 +259,6 @@ async fn the_clan_nation_change_is_refused_without_an_answer() {
         .emit("nation-change", json!({"action": "price"}))
         .await;
     client.expect_quiet().await;
-    wait_for_log(&[
-        "client request refused",
-        "record=\"socketio:clan.c2s.nation_change\"",
-        "level=\"low\"",
-        "decision=\"K376\"",
-    ])
-    .await;
-    assert!(server.reports.try_recv().is_err(), "no report to the rules");
     // The socket still serves the next event.
     client.emit("get-server", json!({})).await;
     let (event, data) = client.next_event().await;
@@ -309,8 +294,6 @@ async fn the_item_recovery_claim_is_a_known_event() {
     assert_eq!(ignored, 0, "served, not ignored");
 }
 
-// covers: socketio:subevent.s2c.sub_event_auth_result socketio:subevent.s2c.sub_event_list
-// covers: socketio:subevent.c2s.lucky_draw_close socketio:subevent.s2c.lucky_draw_close_reply
 #[tokio::test]
 async fn malformed_payload_does_not_disconnect_the_service() {
     let server = start().await;
@@ -350,9 +333,8 @@ async fn malformed_payload_does_not_disconnect_the_service() {
         ("pazarMessage", &json!(2))
     );
 
+    // P9-499: the subevent socket hears nothing before its sign-in; a malformed sign-in is dropped.
     let mut subevent = SioClient::connect(server.subevent, SUBEVENT, Some(&server.cert), "").await;
-    assert_eq!(subevent.next_event().await.0, "Client_SubEventAuthResult");
-    assert_eq!(subevent.next_event().await.0, "Client_SubEventList");
     subevent
         .emit("Server_SubEventAuth", json!({"sessionKey": 5}))
         .await;
@@ -362,7 +344,7 @@ async fn malformed_payload_does_not_disconnect_the_service() {
         subevent.next_event().await,
         (
             "Client_LuckyDrawRollingResult".to_owned(),
-            json!({"ended": true})
+            json!({"ended": false})
         )
     );
 
@@ -376,39 +358,6 @@ async fn malformed_payload_does_not_disconnect_the_service() {
     assert_eq!(again.next_event().await.0, "pazarMessage");
 }
 
-/// The stub of the draw's session: the session request is answered with success, no reward and its own keys; the
-/// clean request with `cleaned` (Node `luckydraw-socket-server.js:103-108`).
-// covers: socketio:subevent.c2s.lucky_draw_session socketio:subevent.s2c.lucky_draw_session_reply
-// covers: socketio:subevent.c2s.lucky_draw_clean_session socketio:subevent.s2c.lucky_draw_clean_reply
-#[tokio::test]
-async fn the_draw_session_and_its_clean_are_answered() {
-    let server = start().await;
-    let mut subevent = SioClient::connect(server.subevent, SUBEVENT, Some(&server.cert), "").await;
-    assert_eq!(subevent.next_event().await.0, "Client_SubEventAuthResult");
-    assert_eq!(subevent.next_event().await.0, "Client_SubEventList");
-    subevent
-        .emit("Server_LuckyDrawSession", json!({"drawId": 3}))
-        .await;
-    assert_eq!(
-        subevent.next_event().await,
-        (
-            "Client_LuckyDrawResult".to_owned(),
-            json!({"success": true, "rewards": [], "drawId": 3})
-        )
-    );
-    subevent
-        .emit("Server_LuckyDrawCleanSession", json!({}))
-        .await;
-    assert_eq!(
-        subevent.next_event().await,
-        (
-            "Client_LuckyDrawResult".to_owned(),
-            json!({"cleaned": true})
-        )
-    );
-}
-
-// covers: socketio:subevent.c2s.sub_event_auth socketio:subevent.s2c.sub_event_auth_result
 // covers: socketio:chat_auction.c2s.pazar_items
 #[tokio::test]
 async fn session_key_is_not_logged() {
@@ -450,9 +399,8 @@ async fn session_key_is_not_logged() {
         )
         .await;
 
+    // A key that names no session: refused (P9-499), and the key is not logged.
     let mut subevent = SioClient::connect(server.subevent, SUBEVENT, Some(&server.cert), "").await;
-    subevent.next_event().await;
-    subevent.next_event().await;
     subevent
         .emit(
             "Server_SubEventAuth",
@@ -463,7 +411,7 @@ async fn session_key_is_not_logged() {
         subevent.next_event().await,
         (
             "Client_SubEventAuthResult".to_owned(),
-            json!({"success": true})
+            json!({"success": false})
         )
     );
 
@@ -654,58 +602,73 @@ fn line_of(seen: &[WireEvent], record: &str) -> String {
     format_event(seen.iter().find(|e| e.record_id() == record).unwrap())
 }
 
+/// The wire log of the side services (Task 41): an event whose record is not implemented is written with its JSON
+/// text, and an implemented one is not. Every clan and subevent record but `character-shortcuts` (and the s2c
+/// `shout-monsterinfo`) is implemented by now, so a request of that record stands for the unserved ones, and the
+/// shard name (`get-server`, implemented) for the served ones.
 #[tokio::test]
-async fn stub_events_and_rejected_payloads_are_written_to_the_wire_log() {
+async fn unserved_events_are_written_to_the_wire_log_and_served_ones_are_not() {
     let (wire, rx) = WireDump::channel(256);
     let server = start_wired(wire).await;
     let mut seen = Vec::new();
 
-    // A clan request and its stub reply, known by its payload type (every clan reply is `message`).
+    // A clan request the server knows and does not serve: written with its JSON text, outcome ignored.
     let mut clan = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
-    clan.emit("get-server", json!({})).await;
-    assert_eq!(clan.next_event().await.0, "message");
-    wire_until(&rx, &mut seen, "socketio:clan.s2c.server_info").await;
-    let reply = line_of(&seen, "socketio:clan.s2c.server_info");
-    assert!(
-        reply.contains(" outcome=sent service=clan event=message "),
-        "{reply}"
+    let record = "socketio:clan.c2s.character_shortcuts";
+    assert_eq!(
+        ro_protocol::matrix::record(record).map(|r| r.impl_state),
+        Some(ro_protocol::matrix::Impl::None),
+        "the test needs a clan request no handler serves"
     );
-    assert!(
-        reply.contains(&format!("\"server\":\"{SHARD}\"")),
-        "{reply}"
-    );
-    assert!(
-        reply.starts_with("[SIO-OUT rec=socketio:clan.s2c.server_info impl=stub phase=6"),
-        "{reply}"
-    );
-    let request = line_of(&seen, "socketio:clan.c2s.get_server");
-    assert!(request.contains(" outcome=handled "), "{request}");
-
-    const SECRET: &str = "WireSecretKey77";
-    let mut subevent = SioClient::connect(server.subevent, SUBEVENT, Some(&server.cert), "").await;
-    assert_eq!(subevent.next_event().await.0, "Client_SubEventAuthResult");
-    assert_eq!(subevent.next_event().await.0, "Client_SubEventList");
-    // A rejected stub payload: its JSON text, outcome refused.
-    subevent.emit("Server_LuckyDrawSession", json!([5])).await;
-    let record = "socketio:subevent.c2s.lucky_draw_session";
+    clan.emit("character-shortcuts", json!({})).await;
     wire_until(&rx, &mut seen, record).await;
     let line = line_of(&seen, record);
-    let start = format!("[SIO-IN rec={record} impl=stub phase=7 peer=sid:");
-    assert!(line.starts_with(&start), "{line}");
-    let end = " outcome=refused service=subevent event=Server_LuckyDrawSession len=3 json=[5]]";
-    assert!(line.ends_with(end), "{line}");
+    assert!(
+        line.starts_with(&format!(
+            "[SIO-IN rec={record} impl=none phase=11 peer=sid:"
+        )),
+        "{line}"
+    );
+    assert!(
+        line.contains(" outcome=ignored service=clan event=character-shortcuts "),
+        "{line}"
+    );
 
+    // A served request and its reply are not written.
+    clan.emit("get-server", json!({})).await;
+    assert_eq!(clan.next_event().await.0, "message");
+    while let Some(event) = rx.try_recv() {
+        seen.push(event);
+    }
+    for served in [
+        "socketio:clan.c2s.get_server",
+        "socketio:clan.s2c.server_info",
+    ] {
+        assert!(
+            !seen.iter().any(|e| e.record_id() == served),
+            "an implemented record is not written: {served}"
+        );
+    }
+
+    // The subevent sign-in is implemented since P9-499: neither it nor its secret is written.
+    const SECRET: &str = "WireSecretKey77";
+    let mut subevent = SioClient::connect(server.subevent, SUBEVENT, Some(&server.cert), "").await;
     subevent
         .emit(
             "Server_SubEventAuth",
             json!({"sessionKey": SECRET, "zoneId": 21}),
         )
         .await;
-    wire_until(&rx, &mut seen, "socketio:subevent.c2s.sub_event_auth").await;
-    let auth = line_of(&seen, "socketio:subevent.c2s.sub_event_auth");
-    // K120: the JSON is written, the value of the secret key is not.
-    assert!(auth.contains("json="), "{auth}");
-    assert!(auth.contains(r#""sessionKey":"<redacted:"#), "{auth}");
+    assert_eq!(subevent.next_event().await.0, "Client_SubEventAuthResult");
+    while let Some(event) = rx.try_recv() {
+        seen.push(event);
+    }
+    assert!(
+        !seen
+            .iter()
+            .any(|e| e.record_id() == "socketio:subevent.c2s.sub_event_auth"),
+        "an implemented record is not written"
+    );
     for event in &seen {
         assert!(
             !format_event(event).contains(SECRET),
@@ -722,47 +685,6 @@ async fn stub_events_and_rejected_payloads_are_written_to_the_wire_log() {
         };
         assert!(!entry.is_implemented(), "{}", entry.id);
     }
-    assert!(
-        seen.iter()
-            .any(|e| e.flow == Flow::Out && e.outcome == Outcome::Sent)
-    );
-}
-
-/// Fix round 1, I1: the lucky draw open request is kept as any object and echoed in its reply; a
-/// session key in it (also nested) never reaches the IN or the OUT line.
-// covers: socketio:subevent.c2s.lucky_draw_open socketio:subevent.s2c.lucky_draw_open_reply
-#[tokio::test]
-async fn an_echoed_session_key_never_reaches_the_wire_log() {
-    const SECRET: &str = "EchoSecret42";
-    let (wire, rx) = WireDump::channel(256);
-    let server = start_wired(wire).await;
-    let mut seen = Vec::new();
-    let mut subevent = SioClient::connect(server.subevent, SUBEVENT, Some(&server.cert), "").await;
-    assert_eq!(subevent.next_event().await.0, "Client_SubEventAuthResult");
-    assert_eq!(subevent.next_event().await.0, "Client_SubEventList");
-    subevent
-        .emit(
-            "Server_LuckyDrawOpen",
-            json!({"sessionKey": SECRET, "inner": {"session_key": SECRET}, "drawId": 3}),
-        )
-        .await;
-    subevent.next_event().await;
-    wire_until(&rx, &mut seen, "socketio:subevent.c2s.lucky_draw_open").await;
-    wire_until(
-        &rx,
-        &mut seen,
-        "socketio:subevent.s2c.lucky_draw_open_reply",
-    )
-    .await;
-    for event in &seen {
-        let line = format_event(event);
-        assert!(!line.contains(SECRET), "{line}");
-    }
-    let request = line_of(&seen, "socketio:subevent.c2s.lucky_draw_open");
-    assert!(
-        request.contains(r#""drawId":3"#),
-        "the other keys stay: {request}"
-    );
 }
 
 /// Waits (bounded) until the wire log has the opening-request line of a socket of `service` whose

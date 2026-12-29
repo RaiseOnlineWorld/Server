@@ -97,43 +97,43 @@ fn a_skill_hit_replays_its_draws_once() {
 
 /// A first effect of a type-3 direct type that is not built (201, `Explosive Bolt`'s explosion) is refused
 /// at gate 0 with its MP untouched: no charge for a missing leg (re-review n-2; the sacrifices 113 and
-/// 115 are built since Task 25b, the percent area damage 51 since K323, `areas.rs`).
+/// 115 are built since Task 25b, the percent area damage 51 since K323, `areas.rs`, the mushroom's poison 26
+/// since W4's 3b5547c12).
 #[test]
 fn an_unbuilt_direct_type_is_refused_with_its_mp_untouched() {
-    for (direct, mana) in [(201, 320), (26, 185)] {
-        let id = 30_900_008;
-        let base = rows::base(
-            id,
-            1125,
-            1,
-            mana,
-            0,
-            0.0,
-            0.0,
-            25.0,
-            SkillMoral::MoralSelf,
-            (3, 0),
-            100,
-            9,
-        );
-        let mut c = Cast::new(
-            vec![(base, vec![rows::vital(id, direct, 500, 0, 0, 0, 0)])],
-            20_000,
-        );
-        let request = on_self(CASTING, id);
-        let effects = c.judge(&request);
-        assert_eq!(
-            result_of(&effects),
-            Some(Some(SkillFailedType::UnknowFailed)),
-            "direct type {direct}"
-        );
-        assert!(
-            !effects.iter().any(|e| matches!(e, Effect::CastLanding(_))),
-            "refused before the landing: direct type {direct}"
-        );
-        c.send(request);
-        assert_eq!(c.unit().mana, 3336, "no MP: direct type {direct}");
-    }
+    let (direct, mana) = (201, 320);
+    let id = 30_900_008;
+    let base = rows::base(
+        id,
+        1125,
+        1,
+        mana,
+        0,
+        0.0,
+        0.0,
+        25.0,
+        SkillMoral::MoralSelf,
+        (3, 0),
+        100,
+        9,
+    );
+    let mut c = Cast::new(
+        vec![(base, vec![rows::vital(id, direct, 500, 0, 0, 0, 0)])],
+        20_000,
+    );
+    let request = on_self(CASTING, id);
+    let effects = c.judge(&request);
+    assert_eq!(
+        result_of(&effects),
+        Some(Some(SkillFailedType::UnknowFailed)),
+        "direct type {direct}"
+    );
+    assert!(
+        !effects.iter().any(|e| matches!(e, Effect::CastLanding(_))),
+        "refused before the landing: direct type {direct}"
+    );
+    c.send(request);
+    assert_eq!(c.unit().mana, 3336, "no MP: direct type {direct}");
 }
 
 /// An MP row whose only part is the MP over time (the food magics, `Squid` 30029258: direct type 2,

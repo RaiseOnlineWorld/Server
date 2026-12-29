@@ -16,9 +16,7 @@ use crate::social::market::{
     Merchant, MerchantKey, MerchantKind, MerchantLine, NewLines, NewOrders,
 };
 use crate::social::{Asker, MarketCommand, SocialRefusal};
-use crate::stall::marketplace::{
-    MarketDeal, SELLER_LEVEL_MIN, order_terms, own_orders, stack_to_give, trades_here,
-};
+use crate::stall::marketplace::{MarketDeal, own_orders, stack_to_give};
 use crate::stall::wire::{StallCall, buy_failed};
 use crate::stall::{Line, StallRefusal, orders_of};
 use crate::unit::PlayerId;
@@ -38,10 +36,11 @@ impl Instance {
         if has_open(ListingKind::Sale) || has_open(ListingKind::BuyOrder) {
             return Err(SocialRefusal::HasOrders.text());
         }
-        if kind == ListingKind::Sale && placed.player.level < SELLER_LEVEL_MIN {
+        let rules = self.market_rules();
+        if kind == ListingKind::Sale && placed.player.level < rules.seller_level_min {
             return Err(SocialRefusal::LevelTooLow.text());
         }
-        let terms = order_terms(&placed.player.premiums, kind, self.unix_s());
+        let terms = rules.order_terms(&placed.player.premiums, kind, self.unix_s());
         let seen = placed.social.market_version();
         let lines = match kind {
             ListingKind::Sale => NewLines::Sells(self.goods_of(id, goods)?),
@@ -128,7 +127,10 @@ impl Instance {
 
     /// `AuctionHouse_Buy_Items` and `AuctionHouse_Give_Items`.
     pub(in crate::instance) fn deal(&mut self, id: PlayerId, deal: MarketDeal) {
-        if !trades_here(self.def.zone, self.def.channel) {
+        if !self
+            .market_rules()
+            .trades_here(self.def.zone, self.def.channel)
+        {
             self.service_line(id, SocialRefusal::NotInDorion.text(), false);
             self.stall_call(id, buy_failed(Code::UpdatePazar));
             return;

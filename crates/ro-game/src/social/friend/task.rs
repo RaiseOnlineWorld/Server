@@ -359,7 +359,9 @@ impl<R: FriendRepo + 'static> Friends<R> {
         } else {
             match self.lists.get_mut(&by) {
                 None => FriendRefusal::NotPlaying,
-                Some(held) if held.rows.is_some() => {
+                // A list read again after a change waits for that read: the other side of an accepted invitation
+                // asks for its list right after the answer and must see the friend (e2e_social restart, batch17).
+                Some(held) if held.rows.is_some() && !held.is_reading => {
                     self.run_command(by, command, reply);
                     return;
                 }
@@ -460,12 +462,13 @@ impl<R: FriendRepo + 'static> Friends<R> {
         Ok(Invited::Shown)
     }
 
-    /// The one who asked, whether it still plays or not.
+    /// The one who asked, whether it still plays or not. The invitation stays until the change starts
+    /// (`change` ends it), so a refusal here or a busy pair keeps it (P9-432).
     fn accept(&mut self, by: CharacterId, hash: &str) -> Result<CharacterId, FriendRefusal> {
         let now = self.clock.now();
         let open = self
             .requests
-            .take(hash, by, now)
+            .find(hash, by, now)
             .ok_or(FriendRefusal::NoInvitation)?;
         let list = self.lists.get(&by).ok_or(FriendRefusal::NotPlaying)?;
         if !list.has(open.from) && list.len() >= self.rules.list_limit {

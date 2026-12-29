@@ -83,6 +83,23 @@ impl UdpSession {
                 ctx,
                 w,
             )?;
+            // `ReplicateStreamingStatus` follows the voice (K385 section F, P9-345).
+            rpc_block(
+                &wire,
+                &rpc_out::levels_streaming_status(),
+                &target,
+                pc_class,
+                ctx,
+                w,
+            )?;
+            rpc_block(
+                &wire,
+                &rpc_out::flush_level_streaming(),
+                &target,
+                pc_class,
+                ctx,
+                w,
+            )?;
             rpc_block(
                 &wire,
                 &rpc_out::cap_bandwidth(net_speed),
@@ -323,6 +340,31 @@ impl UdpSession {
             },
             Reply::NftMintRefused => self.write_social_call(&rpc_out::nft_mint_refused(), zone),
             Reply::DebugCall(call) => self.write_debug_call(call, zone),
+            Reply::MacroReport { reporter, by_gm } => self.write_controller_call(
+                &ro_protocol::rpcs::mmo_player_controller_c::ClientReceiveMacroReportingParams {
+                    reporter_id: Some(reporter),
+                    is_gm_reporter: by_gm,
+                },
+                zone,
+            ),
+            Reply::RandomCheck => self.write_pawn_call(
+                &ro_protocol::rpcs::modular_player_character_c::ClientRandomMacroCaptchaParams {},
+                zone,
+            ),
+            Reply::ZBlock => self.write_pawn_call(
+                &ro_protocol::rpcs::modular_player_character_c::ClientZblockParams {},
+                zone,
+            ),
+            Reply::ReloadMagic => self.write_social_call(
+                &ro_protocol::rpcs::social_system_component_c::ReloadMagicClinetParams {},
+                zone,
+            ),
+            Reply::Spy(gmid) => self.write_pawn_call(
+                &ro_protocol::rpcs::modular_player_character_c::ClientSpyModParams {
+                    gmid: Some(gmid),
+                },
+                zone,
+            ),
             Reply::QuitGame => self.write_calls(ActorKey::Controller, true, zone, |ctx, w| {
                 rpc_block(&wire, &rpc_out::quit_game(), &target, pc_class, ctx, w)
             }),
@@ -357,7 +399,28 @@ impl UdpSession {
                 let map = crate::event::notice::status_map(&zone.event_status, zone.zone, now);
                 self.write_calls(ActorKey::State, true, zone, |ctx, w| {
                     rpc_block(&wire, &map, &target, ps_class, ctx, w)
-                })
+                })?;
+                // With the events, the status of Sevenfold, which a player that entered late has not heard (K390 (3)).
+                if let Some(view) = &zone.sevenfold {
+                    let status = view
+                        .status
+                        .to_rpc(&view.owner_clan_name, player.server_zone);
+                    self.write_calls(ActorKey::Controller, true, zone, |ctx, w| {
+                        rpc_block(&wire, &status, &target, pc_class, ctx, w)
+                    })?;
+                }
+                // And the castle war's (K390 (3)).
+                match &zone.castle_war {
+                    Some(view) => {
+                        let status = view
+                            .status
+                            .to_rpc(&view.owner_clan_name, player.server_zone);
+                        self.write_calls(ActorKey::Controller, true, zone, |ctx, w| {
+                            rpc_block(&wire, &status, &target, pc_class, ctx, w)
+                        })
+                    }
+                    None => Ok(()),
+                }
             }
             Reply::QuestState => {
                 let (quests, animals, craft, skills) = player.quest_state(&zone.quest_assets);

@@ -1,3 +1,4 @@
+use ro_protocol::socketio::LuckyJoinedList;
 use serde_json::json;
 
 use super::*;
@@ -143,6 +144,7 @@ fn malformed_requests_are_refused() {
     }
 }
 
+// covers: socketio:clan.s2c.lucky_list socketio:clan.s2c.lucky_detail
 #[test]
 fn list_and_detail_match_the_record() {
     let list = LuckyReply::List {
@@ -167,6 +169,7 @@ fn list_and_detail_match_the_record() {
 }
 
 /// The names are made up; the keys are the recorded ones and nothing else, so no account data.
+// covers: socketio:clan.s2c.lucky_participants
 #[test]
 fn participants_match_the_record_and_hold_no_account_data() {
     let players = vec![participant(7, 1), participant(9, 5), participant(8, 5)];
@@ -221,4 +224,72 @@ fn a_draw_past_its_end_has_no_time_left() {
         maximum_tickets: 1,
     };
     assert_eq!(DrawEntry::active(facts, 100, 160).remaining_time, 0);
+}
+
+/// P9-495: every answer is its catalog record; the joined list holds the draws of the player.
+// covers: socketio:clan.s2c.lucky_joined_list
+#[test]
+fn the_answers_are_their_catalog_records() {
+    let joined = LuckyReply::Joined {
+        results: vec![entry()],
+        event: REQUEST_EVENT,
+    };
+    assert_eq!(
+        joined.to_payload(),
+        LuckyPayload::Joined(LuckyJoinedList::new(vec![entry_json()]))
+    );
+    assert_eq!(
+        serde_json::to_value(&joined).unwrap(),
+        json!({ "action": "joined", "event": "lucky", "results": [entry_json()] })
+    );
+    let winners = LuckyReply::Winners {
+        winners: vec![WinnerEntry {
+            name: "Player7".to_owned(),
+            deposit: 3,
+            rewards: vec![PrizeItem::new(385_166_000, 1, 0)],
+        }],
+        event: REQUEST_EVENT,
+    };
+    assert!(matches!(winners.to_payload(), LuckyPayload::Winners(_)));
+    assert_eq!(
+        serde_json::to_value(&winners).unwrap()["winnersData"][0]["deposit"],
+        json!(3)
+    );
+    assert_eq!(
+        serde_json::to_value(LuckyPayload::line(false, "Over.")).unwrap(),
+        json!({ "type": "error", "message": "Over." })
+    );
+    assert_eq!(
+        serde_json::to_value(LuckyPayload::line(true, "Done.")).unwrap(),
+        json!({ "type": "success", "message": "Done." })
+    );
+}
+
+/// P9-495: a key of the wrong type refuses the request; the items of a `join` may have any form.
+#[test]
+fn keys_of_the_wrong_type_are_refused() {
+    for (payload, refused) in [
+        (
+            json!({ "action": "list", "status": 7 }),
+            LuckyRequestError::UnknownAction,
+        ),
+        (
+            json!({ "action": "joined", "id": [4] }),
+            LuckyRequestError::UnknownAction,
+        ),
+        (
+            json!({ "action": "detail", "id": true }),
+            LuckyRequestError::NoDraw,
+        ),
+    ] {
+        assert_eq!(LuckyRequest::read(&payload), Err(refused), "{payload}");
+    }
+    for items in [json!(null), json!("x"), json!(5), json!({ "a": 1 })] {
+        let payload = json!({ "action": "join", "id": 479, "items": items });
+        assert_eq!(
+            LuckyRequest::read(&payload),
+            Ok(LuckyRequest::Join { id: 479 }),
+            "{payload}"
+        );
+    }
 }

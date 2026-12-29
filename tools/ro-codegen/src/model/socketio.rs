@@ -124,7 +124,7 @@ pub struct SioEvent {
     pub event: String,
     /// What the event does.
     pub meaning: String,
-    /// The phase that owns the record in the implementation matrix (K112, 1..=9). Mandatory when
+    /// The phase that owns the record in the implementation matrix (K112, 1..=11). Mandatory when
     /// the catalog has an implementation matrix (`implementation-matrix.toml`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phase: Option<u8>,

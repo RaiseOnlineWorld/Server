@@ -221,6 +221,19 @@ pub(super) enum Reply {
     ServerTimes,
     /// The client opens its captcha window (Phase 8 Task 20).
     Captcha(ro_protocol::enums::ECaptchaType),
+    /// `ClientReceiveMacroReporting(ReporterId, IsGMReporter)` on the controller (P9-450).
+    MacroReport {
+        reporter: i32,
+        by_gm: bool,
+    },
+    /// `ClientRandomMacroCaptcha()` on the pawn: the window of the check of the keys (K403 (1)).
+    RandomCheck,
+    /// `ClientZblock()` on the pawn (K363, P9-450).
+    ZBlock,
+    /// `ClientSpyMod(GMID)` on the pawn (K368, P9-452).
+    Spy(i32),
+    /// `ReloadMagicClinet()` on the social component (K371).
+    ReloadMagic,
     /// `ClinetPing`, the answer to `ServerPing` (Phase 8 Task 24).
     Ping,
 }

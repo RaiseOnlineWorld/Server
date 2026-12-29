@@ -10,6 +10,8 @@
 
 #[path = "../common/mod.rs"]
 mod common;
+#[path = "../common/log_lines.rs"]
+mod log_lines;
 #[path = "../common/remote.rs"]
 mod remote;
 #[path = "../common/ue_client.rs"]
@@ -19,6 +21,8 @@ mod zone_join;
 
 mod channels;
 mod entry;
+mod gate;
+mod helper_target;
 mod life;
 mod meter;
 mod movement;

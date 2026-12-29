@@ -217,6 +217,53 @@ pub async fn apply_archived_chain_partly(
     Ok(())
 }
 
+/// Applies the embedded migrations of both folders except `held_back`, given as `(schema, version)` with the
+/// schema `"content"` or `"game"`: a database of a branch that has not joined another one yet, whose migrations
+/// are numbered below its own (P9-343, the drill of the migration order at a join). [`migrate_all`] applies the
+/// held-back ones afterwards. Test support only.
+#[cfg(feature = "test-support")]
+pub async fn apply_all_but(pool: &PgPool, held_back: &[(&str, i64)]) -> Result<(), DbError> {
+    let mut conn = pool.acquire().await?.detach();
+    let result = async {
+        // runtime: DDL and a session setting (K81)
+        sqlx::query("CREATE SCHEMA IF NOT EXISTS content")
+            .execute(&mut conn)
+            .await?;
+        sqlx::query("CREATE SCHEMA IF NOT EXISTS game")
+            .execute(&mut conn)
+            .await?;
+        for schema in &SCHEMAS {
+            sqlx::query(schema.set_search_path)
+                .execute(&mut conn)
+                .await?;
+            let label = schema_label(schema.name);
+            let all = schema.migrator;
+            // `Migrator`'s fields are public but doc-hidden; sqlx is pinned exactly (see run_all).
+            let part = Migrator {
+                migrations: std::borrow::Cow::Owned(
+                    all.migrations
+                        .iter()
+                        .filter(|m| !held_back.contains(&(label, m.version)))
+                        .cloned()
+                        .collect(),
+                ),
+                ignore_missing: all.ignore_missing,
+                locking: all.locking,
+                no_tx: all.no_tx,
+                table_name: all.table_name.clone(),
+                create_schemas: all.create_schemas.clone(),
+            };
+            part.run_direct(None, &mut conn, false).await?;
+        }
+        Ok::<(), DbError>(())
+    }
+    .await;
+    let closed = conn.close().await;
+    result?;
+    closed?;
+    Ok(())
+}
+
 /// Replaces the archived tracking rows of a database that applied the whole archived chain by one
 /// row for the baseline (K100), keeping the rows of later migrations of the folder. A database on
 /// part of the chain first gets the rest of it. Runs under the migration lock, with the schema's

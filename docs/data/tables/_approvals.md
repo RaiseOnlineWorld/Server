@@ -597,6 +597,7 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 | Table | Kind | Approved | User's choices |
 |---|---|---|---|
 | `content.npc_swing_skill` | server_owned (new table) | 2026-12-22 (K243 (1); user, via AskUserQuestion) | 46 rows: 3 on (the harpies of the official session, and Lizardman's `Seer`, approved by K241 (3)), 43 proposals stay off until there is evidence ([`npc_swing_skill.md`](npc_swing_skill.md) section 4). Migration content/0131 |
+| `content.npc_turn_wait` | server_owned (new table) | 2026-12-29 (K407 (4); user) | the Snowman 62002's two turns wait their measured medians (3548 and 4216 ms) instead of their 10 to 20 s columns, `guessed` until a boss recording; `MonsterTurnWaitPercent` stays 100 ([`npc_turn_wait.md`](npc_turn_wait.md)). Migration content/0925 |
 | `content.mechanic_setting` five rows | server-owned rows | 2026-12-22 (K243 (1); user, via AskUserQuestion) | `MonsterAreaHitDelayMs` 1000 and `MonsterThrowDelayMs` 450 (observed), `MonsterAreaWarningMs` 3000, `MonsterRandomAreaIntervalMs` 2500 and `MonsterTurnWaitPercent` 100 (guessed). Migration content/0130 |
 | `content.npc_agree_mode` three columns | imported (additive) | 2026-12-22 (K243 (1); user, via AskUserQuestion) | `trigger_animation_path`, `trigger_effect_path`, `trigger_niagara_path`: client assets that were dropped so far; the content must be imported once more. Migration content/0132 |
 
@@ -651,3 +652,29 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 | `content.map_floor_gate` | server-owned seed from the level file (new table) | 2026-12-25 (K326; user, via AskUserQuestion) | approved as documented ([`map_floor_gate.md`](map_floor_gate.md)) |
 | `content.map_floor_gate_destination` | server-owned seed from the level file (new table) | 2026-12-25 (K326; user, via AskUserQuestion) | approved as documented ([`map_floor_gate_destination.md`](map_floor_gate_destination.md)) |
 | `content.map_sublevel` | server-owned seed from the level file (new table) | 2026-12-25 (K326; user, via AskUserQuestion) | approved as documented ([`map_sublevel.md`](map_sublevel.md)) |
+
+## Phase 9, Collection Race Plus scenario rules (K391)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `content.collection_race_scenario_profession` | server_owned (new table) | 2026-12-27 (K391 (1); user, via AskUserQuestion) | approved as proposed ([`collection_race_scenario_rules.md`](collection_race_scenario_rules.md)): the profession is the craft type, chances out of 10 000, rental times in hours, the consume counter keyed like the other three, a guessed first scenario seeded. Migrations content 0910, game 0910 |
+| `content.collection_race_scenario_kill_target` | server_owned (new table) | 2026-12-27 (K391 (1); user, via AskUserQuestion) | approved as proposed ([`collection_race_scenario_rules.md`](collection_race_scenario_rules.md)): the profession is the craft type, chances out of 10 000, rental times in hours, the consume counter keyed like the other three, a guessed first scenario seeded. Migrations content 0910, game 0910 |
+| `content.collection_race_scenario_consume_target` | server_owned (new table) | 2026-12-27 (K391 (1); user, via AskUserQuestion) | approved as proposed ([`collection_race_scenario_rules.md`](collection_race_scenario_rules.md)): the profession is the craft type, chances out of 10 000, rental times in hours, the consume counter keyed like the other three, a guessed first scenario seeded. Migrations content 0910, game 0910 |
+| `content.collection_race_scenario_gather_target` | server_owned (new table) | 2026-12-27 (K391 (1); user, via AskUserQuestion) | approved as proposed ([`collection_race_scenario_rules.md`](collection_race_scenario_rules.md)): the profession is the craft type, chances out of 10 000, rental times in hours, the consume counter keyed like the other three, a guessed first scenario seeded. Migrations content 0910, game 0910 |
+| `content.collection_race_scenario_fish_rule` | server_owned (new table) | 2026-12-27 (K391 (1); user, via AskUserQuestion) | approved as proposed ([`collection_race_scenario_rules.md`](collection_race_scenario_rules.md)): the profession is the craft type, chances out of 10 000, rental times in hours, the consume counter keyed like the other three, a guessed first scenario seeded. Migrations content 0910, game 0910 |
+| `content.collection_race_scenario_reward` | server_owned (new table) | 2026-12-27 (K391 (1); user, via AskUserQuestion) | approved as proposed ([`collection_race_scenario_rules.md`](collection_race_scenario_rules.md)): the profession is the craft type, chances out of 10 000, rental times in hours, the consume counter keyed like the other three, a guessed first scenario seeded. Migrations content 0910, game 0910 |
+| `game.character_collection_race_consume_counter` | dynamic (new table) | 2026-12-27 (K391 (1); user, via AskUserQuestion) | approved as proposed ([`collection_race_scenario_rules.md`](collection_race_scenario_rules.md)): the profession is the craft type, chances out of 10 000, rental times in hours, the consume counter keyed like the other three, a guessed first scenario seeded. Migrations content 0910, game 0910 |
+
+## Phase 9 (the clan waits, K392)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `game.account` | dynamic (new column) | 2026-12-27 (K392; user) | `login_paused_until`: the 10-minute stop of the logins of a clan nation change survives a restart ([`account.md`](account.md)). Migration game 0920 |
+| `game.clan` | dynamic (new columns) | 2026-12-27 (K392; user) | `pending_name`, `pending_name_at`: the 15 to 20 minute wait of a bought clan name survives a restart ([`clan.md`](clan.md) section 8). Migration game 0920 |
+
+## Phase 9, the floor gates of client 17.0.1 (K397 (7), P9-539)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `content.map_floor_gate` | server-owned seed from the level file (new column, new rows) | 2026-12-28 (K397 (7); user) | the four 17.0.1 floor gates are added, the floored-level rules (fall catch, landing clip) stay on Narun Tower alone by the new column `is_floor_level` ([`map_floor_gate.md`](map_floor_gate.md) sections 2 and 6); Blood Valley's two come with the Five Clan event. Migration content/0914 |
+| `content.map_floor_gate_destination` | server-owned seed from the level file (new rows) | 2026-12-28 (K397 (7); user) | the menus of the added gates ([`map_floor_gate_destination.md`](map_floor_gate_destination.md)). Migration content/0914 |

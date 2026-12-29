@@ -21,9 +21,14 @@ use crate::player::tcp_out::MOUNT_NONE;
 use crate::random_stream::FRandomStream;
 use crate::violation::{Severity, ViolationKind};
 
-/// How far from an area's spline a player may take a slot, cm (`guessed`): the official server asks the
-/// overlap with the area's mesh, whose size is not known; the client offers fishing only inside it.
+/// How far from an area's spline a player may take a slot when the area has no volume (a spline of fewer than
+/// two points; no level has one), cm (`guessed`).
 pub const REACH_CM: f32 = 1_000.0;
+
+/// How far outside an area's volume the middle of a player may stand and still take a slot, cm (`guessed`):
+/// the official server asks the overlap of the player's body with the area's mesh (P9-087), which begins
+/// before the middle of the body is inside; the player's capsule is not read.
+pub const BODY_MARGIN_CM: f32 = 50.0;
 
 /// How far a fishing player may stray before it stops, cm (`guessed`: the client's own stance ends with a
 /// step).
@@ -277,10 +282,14 @@ pub fn admitted<'c>(
     if !has_bait(player, area.bait) {
         return Err(FishingStop::NoBait);
     }
-    if area
-        .distance(player.unit.position)
-        .is_none_or(|distance| distance > REACH_CM)
-    {
+    let at = player.unit.position;
+    let is_inside = match &area.volume {
+        Some(volume) => volume.reaches(at, BODY_MARGIN_CM),
+        None => area
+            .distance(at)
+            .is_some_and(|distance| distance <= REACH_CM),
+    };
+    if !is_inside {
         return Err(FishingStop::TooFar);
     }
     Ok(rod)

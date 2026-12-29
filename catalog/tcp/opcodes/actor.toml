@@ -2205,9 +2205,10 @@ status = "guessed"
 sub_id = 0x00
 direction = "s2c"
 name = "actor_hp_update"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: ACTOR_HP_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_HP_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 8 (K386: never_sent; the client reads 0x84 only with p.SocketReplication on)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2220,12 +2221,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): FUN_14565FE00: bucket=(id&0xFF)*0x50, then FUN_141785430 lookup."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "max_hp"
@@ -2249,9 +2248,10 @@ note = "Evidence (captured values removed): Second u32 goes to +0x1054. The post
 sub_id = 0x01
 direction = "s2c"
 name = "actor_hp_update_alt"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: ACTOR_HP_UPDATE_ALT (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_HP_UPDATE_ALT (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 8 (K386: never_sent; the client reads 0x84 only with p.SocketReplication on)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2264,12 +2264,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): As in subOp 0."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "max_hp"
@@ -2293,9 +2291,10 @@ note = "Evidence (captured values removed): As in subOp 0."
 sub_id = 0x02
 direction = "s2c"
 name = "actor_res_hp_type_update"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: ACTOR_RES_HP_TYPE_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 29, docs/phase-3/row-triage.md): moved pending evidence: the official sit of 2026-12-12 was answered by s2c 0x18 flag 2 alone (docs/phase-3/official-session-mining.md section 7), observers receive other players' sits as s2c 0x18 flag 2 (docs/phase-3/observation-offline.md section 2), and no s2c 0x84 was sent at a sit, a stand-up by a town return or a death in any of the 16 official sessions (section 9 there); a capture that shows the official server sending it moves it to the phase then in progress (final review, K171 (5)). Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_RES_HP_TYPE_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 29, docs/phase-3/row-triage.md): moved pending evidence: the official sit of 2026-12-12 was answered by s2c 0x18 flag 2 alone (docs/phase-3/official-session-mining.md section 7), observers receive other players' sits as s2c 0x18 flag 2 (docs/phase-3/observation-offline.md section 2), and no s2c 0x84 was sent at a sit, a stand-up by a town return or a death in any of the 16 official sessions (section 9 there); a capture that shows the official server sending it moves it to the phase then in progress (final review, K171 (5)). Owning phase 8 (K386: never_sent; the client reads 0x84 only with p.SocketReplication on)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2308,12 +2307,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): Dispatcher case 0x83."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "res_hp_type"
@@ -2327,9 +2324,10 @@ note = "Evidence (captured values removed): Case 2: u8 goes to param_1+0x1DE*8 =
 sub_id = 0x03
 direction = "s2c"
 name = "actor_mp_update"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: ACTOR_MP_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_MP_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 8 (K386: never_sent; the client reads 0x84 only with p.SocketReplication on)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2342,12 +2340,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): Dispatcher case 0x83."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "max_mana"
@@ -2371,9 +2367,10 @@ note = "Evidence (captured values removed): Second u32 goes to param_1+0x20C*8 =
 sub_id = 0x04
 direction = "s2c"
 name = "actor_mp_update_alt"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: ACTOR_MP_UPDATE_ALT (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_MP_UPDATE_ALT (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured: the official server carries a monster's HP to its observers by the UDP `hp` property (375 updates after hits and regeneration ticks, no s2c 0x84 in the official session 2026-12-12; G-P3-47), and no player, pet or party case shows a use. Take-back: a capture of this s2c 0x84 sub-opcode for any actor (a pet or a party member, for example) moves it to the phase then in progress. Owning phase 8 (K386: never_sent; the client reads 0x84 only with p.SocketReplication on)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2386,12 +2383,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): Dispatcher case 0x83."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "max_mana"
@@ -2415,9 +2410,10 @@ note = "Evidence (captured values removed): As in subOp 3."
 sub_id = 0x05
 direction = "s2c"
 name = "actor_invisibility_update"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: ACTOR_INVISIBILITY_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: never captured (0x84 is absent from the 15 official sessions), the values of invisibility_type are open (R3-07; enum-review 1a), and the abnormal state PlayerAbnormalType 0 INVISIBLE is a value of the s2c 0x09 state tag that carries the captured blink state, a second carrier candidate; Task 31 built the stealth server-side only (G-P3-132); R3-07 or a capture that shows the official server sending it for a stealth skill (MAGIC_TYPE9) moves it to the phase then in progress (final review, K171 (5)). Phase 4 Task 23 settled the carrier: it is not this record. The official writer 0x1457B2B00 returns at once unless the server setting 0x14C48F1EA is on, and the same setting off makes 0x14578A260 replicate the same fields (hp, m_bResHpType, m_bInvisibilityType and others) as UDP properties; the captures hold those properties and no s2c 0x84. A stealth is the s2c 0x09 actor_state_delta with state_tag 7 and the UDP property (docs/phase-4/re-combat.md, RE-22 addendum). Stays phase 8, not sent. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_INVISIBILITY_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): moved pending evidence: never captured (0x84 is absent from the 15 official sessions), the values of invisibility_type are open (R3-07; enum-review 1a), and the abnormal state PlayerAbnormalType 0 INVISIBLE is a value of the s2c 0x09 state tag that carries the captured blink state, a second carrier candidate; Task 31 built the stealth server-side only (G-P3-132); R3-07 or a capture that shows the official server sending it for a stealth skill (MAGIC_TYPE9) moves it to the phase then in progress (final review, K171 (5)). Phase 4 Task 23 settled the carrier: it is not this record. The official writer 0x1457B2B00 returns at once unless the server setting 0x14C48F1EA is on, and the same setting off makes 0x14578A260 replicate the same fields (hp, m_bResHpType, m_bInvisibilityType and others) as UDP properties; the captures hold those properties and no s2c 0x84. A stealth is the s2c 0x09 actor_state_delta with state_tag 7 and the UDP property (docs/phase-4/re-combat.md, RE-22 addendum). Stays phase 8, not sent. Owning phase 8 (K386: never_sent; the client reads 0x84 only with p.SocketReplication on)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2428,12 +2424,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): Dispatcher case 0x83."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "invisibility_type"
@@ -2448,7 +2442,8 @@ direction = "s2c"
 name = "actor_merchant_state_update"
 phase = 6
 impl = "implemented"
-source = "tcp-field-matrix.json: ACTOR_MERCHANT_STATE_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 6 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the merchant state of a player's stall belongs to the player market (Phase 6); Phase 3 has no merchant state (enum-review 1a: MerchantState, 0 in Phase 3); never captured."
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_MERCHANT_STATE_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 6 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the merchant state of a player's stall belongs to the player market (Phase 6); Phase 3 has no merchant state (enum-review 1a: MerchantState, 0 in Phase 3); never captured. Owning phase 6 (K386: never_sent; the stall's state rides the pawn's m_bMerchantState)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2459,12 +2454,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): Dispatcher case 0x83."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "merchant_state"
@@ -2478,9 +2471,10 @@ note = "Evidence (captured values removed): Case 6: inline u8 read to param_1+0x
 sub_id = 0x07
 direction = "s2c"
 name = "actor_player_helper_flag_update"
-phase = 9
-impl = "none"
-source = "tcp-field-matrix.json: ACTOR_PLAYER_HELPER_FLAG_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): not sent by the official server: its one writer 0x1457B2B00, which ChangePlayerHelper calls (0x14577C730), returns at once unless the server setting 0x14C48F1EA is on (Phase 4 Task 23); observers get the UDP ChangePlayerHelper and IsPlayerHelper. Moved by Phase 4 Task 33. Owning phase 9 (K363, K366: not never_sent; to be researched and built)."
+phase = 8
+impl = "implemented"
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_PLAYER_HELPER_FLAG_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): not sent by the official server: its one writer 0x1457B2B00, which ChangePlayerHelper calls (0x14577C730), returns at once unless the server setting 0x14C48F1EA is on (Phase 4 Task 23); observers get the UDP ChangePlayerHelper and IsPlayerHelper. Moved by Phase 4 Task 33. Owning phase 8 (K386: never_sent; the client reads 0x84 only with p.SocketReplication on)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2491,12 +2485,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): Dispatcher case 0x83."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "is_player_helper"
@@ -2510,8 +2502,9 @@ sub_id = 0x08
 direction = "s2c"
 name = "actor_team_id_update"
 phase = 7
-impl = "none"
-source = "tcp-field-matrix.json: ACTOR_TEAM_ID_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the team id is for arena teams (Phase 7 events; enum-review 1a: 0 in Phase 3); never captured."
+impl = "implemented"
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_TEAM_ID_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the team id is for arena teams (Phase 7 events; enum-review 1a: 0 in Phase 3); never captured. Owning phase 7 (K386: never_sent; the client reads 0x84 only with p.SocketReplication on)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2522,12 +2515,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): Dispatcher case 0x83."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "team_id"
@@ -2541,8 +2532,9 @@ sub_id = 0x09
 direction = "s2c"
 name = "actor_ai_hp_turn_update"
 phase = 7
-impl = "none"
-source = "tcp-field-matrix.json: ACTOR_AI_HP_TURN_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the scripted boss turns (npc_agree_mode) are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); ai_hp_turn reads as the turn a monster is in (the link is guessed; its meaning is open, enum-review 1a, R3-05; 0 in every captured monster entry, offline section 3); never captured; the task that implements the scripted turns takes it."
+impl = "implemented"
+never_sent = { decision = "K386", reason = "K386: the client reads 0x84 only while its console setting p.SocketReplication is on (off by default); the official server sends the same fields as UDP properties, as ours does (docs/phase-9/re-k368-0x84-gate-and-writer-native.md); a sign that the setting is on reopens it" }
+source = "tcp-field-matrix.json: ACTOR_AI_HP_TURN_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 7 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the scripted boss turns (npc_agree_mode) are inert in Phase 3 and go with the boss and event work of Phase 7 (K140 U-1; controller ruling 2026-12-12); ai_hp_turn reads as the turn a monster is in (the link is guessed; its meaning is open, enum-review 1a, R3-05; 0 in every captured monster entry, offline section 3); never captured; the task that implements the scripted turns takes it. Owning phase 7 (K386: never_sent; the client reads 0x84 only with p.SocketReplication on)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -2553,12 +2545,10 @@ value_source = "server actor id"
 note = "Evidence (captured values removed): Dispatcher case 0x83."
 
 [[opcode.sub_opcodes.fields]]
-name = "replication_type"
-type = "u8"
-enum = "ReplicationType"
-meaning = "MMORelplicationComponet.RepType of the target actor = which client actor registry holds it: enum ReplicationType 0 PlayerRep (players, mgr+0x80, lock +0xF0E8), 1 AIRep (monsters/NPC AI, mgr+0x5088, lock +0xF110), 2 OtherRep (other replicated objects, mgr+0xA090, lock +0xF138); 3 DisableRep actors are never registered so cannot be addressed"
-value_source = "server: RepType of the target actor (player 0 / AI 1 / other 2)"
-note = "Evidence (captured values removed): MMOClient_ResolveActorByRegistry 0x14565FE00 switch 0/1/2 -> mgr+0x80/+0x5088/+0xA090. Registration FUN_14565C4D0(mgr, kind, comp) inserts comp into the same three tables keyed by *(comp+0xC8); its only caller 0x1456E6C10 passes kind = *(u8*)(comp+0xC0) and returns early when it is 3. SDK: MMORelplicationComponet: ActorComponent { ReplicationType RepType @0xC0; int64 IRep @0xC8 }; enum ReplicationType (live) PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3. 0x24 passes 0 (players); 0x08 sub 7 passes 1 (AI target)."
+name = "is_npc"
+type = "bool8"
+meaning = "Whether the actor is no player: the server's writer writes m_unitType != 0 (K368, docs/phase-9/re-k368-0x84-gate-and-writer-native.md); the client reads the byte as the registry that holds the actor, 0 the players and 1 the AI (ReplicationType PlayerRep and AIRep, resolver 0x14565FE00). The writer sends only for an actor of replication type 3, the authority's, which is a gate and not this byte."
+value_source = "server: false for a player, true for a monster or an NPC"
 
 [[opcode.sub_opcodes.fields]]
 name = "ai_hp_turn"

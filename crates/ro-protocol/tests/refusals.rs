@@ -79,23 +79,18 @@ fn a_known_refusal_has_its_level_decision_and_no_answer() {
     assert_eq!(refused_tcp(0x33, None), Some(refusal));
 }
 
-/// K376: the clan socket's `nation-change` and the engine's rename `ServerChangeName` are refused at level
-/// `low` without an answer.
+/// K376: the engine's rename `ServerChangeName` is refused at level `low` without an answer; the clan socket's
+/// `nation-change`, which K376 (3) refused too, is built by K384 (5) and refused no more.
 #[test]
 fn the_k376_requests_are_refused_low_without_an_answer() {
-    let nation = refused_socketio(Service::Clan, "nation-change").unwrap();
-    assert_eq!(nation.record, "socketio:clan.c2s.nation_change");
     let rename = refused_rpc("MMOPlayerController_C", "ServerChangeName").unwrap();
     assert_eq!(rename.record, "rpc:MMOPlayerController_C.ServerChangeName");
-    for refusal in [nation, rename] {
-        assert_eq!(
-            (refusal.level, refusal.answer, refusal.decision),
-            (RefusalLevel::Low, Answer::None, "K376"),
-            "{}",
-            refusal.record
-        );
-        assert!(refusal.is_silent());
-    }
+    assert_eq!(
+        (rename.level, rename.answer, rename.decision),
+        (RefusalLevel::Low, Answer::None, "K376"),
+    );
+    assert!(rename.is_silent());
+    assert_eq!(refused_socketio(Service::Clan, "nation-change"), None);
     // The same event of another service and a served clan event are not refused.
     assert_eq!(refused_socketio(Service::Subevent, "nation-change"), None);
     assert_eq!(refused_socketio(Service::Clan, "get-server"), None);

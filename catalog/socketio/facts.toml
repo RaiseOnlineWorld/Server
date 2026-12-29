@@ -26,6 +26,14 @@ value = 8443
 source = "0x35 of the same 4 sessions"
 status = "observed"
 
+# The salt of the auction socket's registration hash (pazarItems.hash): a constant compiled identically into every
+# client (K47: a protocol constant, not a secret).
+[[fact]]
+key = "socketio.auction.registration_hash_salt"
+value = "<RO_CHAT_SALT (in .env, K417)>"
+source = "FText SourceString of the Text.Format in MMOPlayerController_C 'Socket Connected Auction_contller' (build 2026-12-23; docs/phase-9/re-p9-592-chat-socket-identity-token.md, peer 34e599ac0)"
+status = "verified"
+
 [[fact]]
 key = "socketio.clan.port"
 value = 2096
@@ -80,6 +88,32 @@ value = 0
 source = "captured handshake_login (prototype docs/auxiliary-sockets.md 6.2: 0); Node social-model.js:212 ('not in store -> default 0'); the real client accepted 0 in the Socket.IO spike; meaning unresolved, sent as captured by user decision (Task 27 review I-4)"
 status = "guessed"
 
+# The `guild_boss` key of the dungeon window's get-clan answer (catalog socketio_event clan_dungeon_reply,
+# param clan). 0 makes the leader's window ask the store for the price of an entry, which is not known; 1 says
+# the clan has its entry (P9-502, docs/phase-8/guessed-values.md).
+[[fact]]
+key = "socketio.clan.dungeon.guild_boss"
+value = 1
+source = "no source: the client's window reads 0 as \"no entry, ask the price\" (docs/phase-7/re-dungeons.md, The clan boss); every clan of this server has its free entry of the day and nothing is sold, because the price of an entry is not known (P9-502, K383)"
+status = "guessed"
+
+# The `price` of the clan name change window's price answer (catalog socketio_event clan_name_change_price): the
+# clan's donated Rise Cash a new name costs without the scroll (K391 (3), K392; docs/phase-8/guessed-values.md).
+[[fact]]
+key = "socketio.clan.name_change.price"
+value = 2750
+source = "official forum guide of the clan nation change (read for K391 (3)): a new clan name costs 2,750 Rise Cash from the clan's donations, no scroll needed, done from the clan tab; K392"
+status = "observed"
+
+# The `price` of the clan nation change window's price answer (catalog socketio_event nation_change_price): the
+# clan's donated Rise Cash the change needs. The official forum names no number and the client data holds none
+# (K384.2); ours is ten Faction Change Scrolls of a character (2,400 Rise Cash each), guessed (K384 (5)).
+[[fact]]
+key = "socketio.clan.nation_change.price"
+value = 24000
+source = "no source: the official forum says only \"a sufficient amount of Rise Cash as a Clan Donation\" (docs/phase-9/re-k384-2-clan-nation-name-change.md); ten character Faction Change Scrolls (2,400 Rise Cash each, official forum), guessed (K384 (5))"
+status = "guessed"
+
 # ---------------------------------------------------------------------------------------------
 # Side services (G-P1-10, Phase 1 Task 5). Sources: peer research (Ghidra static, binary strings)
 # and the Node prototype C:/riseonlinepoc; no recording was made (K93). Details and evidence:
@@ -130,59 +164,54 @@ value = "Client_SubEventAuthResult,Client_SubEventList,Client_LuckyDrawInterplay
 source = "client binary strings @ 0x149eefc70+ (peer research Item 5A; docs/auxiliary-sockets.md 3.4)"
 status = "verified"
 
-# Priming ACK on connect (and on Server_SubEventAuth). Payload shapes follow the Node prototype.
+# The answers of the service (P9-499, plan Phase 7 Task 30b). Payload shapes follow the Node prototype; the Node
+# priming on connect and its echo of the request are not carried over.
 [[fact]]
 key = "socketio.subevent.on_connect_emit"
-value = "Client_SubEventAuthResult,Client_SubEventList"
-source = "Node server/components/luckydraw-socket-server.js:58-59 and 86-93; peer research Item 5A"
+value = "none"
+source = "P9-499: nothing is sent before the client's Server_SubEventAuth (RE 7-24, docs/phase-7/re-daily.md: the client authenticates first); Node server/components/luckydraw-socket-server.js:58-59 primed a success on connect, which told every unauthenticated socket it was accepted"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.payload.Client_SubEventAuthResult"
-value = "{\"success\":true}"
-source = "Node luckydraw-socket-server.js:58; JSON shape not captured"
+value = "{\"success\":true} for a live session, {\"success\":false} for every other key"
+source = "Node luckydraw-socket-server.js:58 (the shape); P9-499 (the session is looked up); JSON shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.payload.Client_SubEventList"
-value = "{\"events\":[]}"
-source = "Node luckydraw-socket-server.js:59; JSON shape not captured"
+value = "{\"events\":[]} after a successful auth only"
+source = "Node luckydraw-socket-server.js:59 (the shape); P9-499 (no list for a refused session); JSON shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.reply.Server_LuckyDrawOpen"
-value = "Client_LuckyDrawInterplayResult {success:true, sessionId:<generated>}"
-source = "Node luckydraw-socket-server.js:94-98; shape not captured"
+value = "Client_LuckyDrawInterplayResult {success:false, sessionId:\"\"} (refused, K219 (7))"
+source = "Node luckydraw-socket-server.js:94-98 (the shape); P9-499 and plan Phase 7 Task 30b (refused, no echo); shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.reply.Server_LuckyDrawClose"
-value = "Client_LuckyDrawRollingResult {ended:true}"
-source = "Node luckydraw-socket-server.js:99-102; shape not captured"
+value = "Client_LuckyDrawRollingResult {ended:false} (refused, K219 (7))"
+source = "Node luckydraw-socket-server.js:99-102 (the shape); P9-499 and plan Phase 7 Task 30b (refused); shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.reply.Server_LuckyDrawSession"
-value = "Client_LuckyDrawResult {success:true, rewards:[]}"
-source = "Node luckydraw-socket-server.js:103-105; shape not captured"
+value = "Client_LuckyDrawResult {success:false, rewards:[]} (refused, K219 (7))"
+source = "Node luckydraw-socket-server.js:103-105 (the shape); P9-499 and plan Phase 7 Task 30b (refused, no echo); shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.reply.Server_LuckyDrawCleanSession"
-value = "Client_LuckyDrawResult {cleaned:true}"
-source = "Node luckydraw-socket-server.js:106-108; shape not captured"
+value = "Client_LuckyDrawResult {cleaned:false} (refused, K219 (7))"
+source = "Node luckydraw-socket-server.js:106-108 (the shape); P9-499 and plan Phase 7 Task 30b (refused); shape not captured"
 status = "guessed"
 
 [[fact]]
 key = "socketio.subevent.http_root"
 value = "{\"server\":\"RiseOnline SubEvent (LuckyDraw)\",\"status\":\"online\"}"
 source = "Node server/index.js:230 (GET / of the subevent listener); not captured"
-status = "guessed"
-
-[[fact]]
-key = "socketio.subevent.session_id_prefix"
-value = "lucky-"
-source = "Node luckydraw-socket-server.js:96 (sessionId `lucky-${Date.now()}`); ro-social appends a per-process counter instead of the clock (R-ARCH-8); not captured"
 status = "guessed"
 
 # --- 3492 game events ---

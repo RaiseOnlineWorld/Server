@@ -27,13 +27,15 @@ An unknown key, a wrong type or a missing required key stops the boot. `configur
 
 | Module | Keys |
 |---|---|
-| `mount_race` | `completion_reward_count`, `leave_ban` |
-| `deathmatch` | `level_path` (**required**: zone 18000 has two levels and no default), `completion_reward_count`, `maximum_players`, `character_level`, `schedule_levels` (list of `{schedule_number, character_level}`), `expelled_after_leaves`, `pool_minimum_kills` (the kills a player needs for the draw of the pool) |
+| `mount_race` | `completion_reward_count`, `leave_ban`, `finish` (`{center_cm, half_extent_cm}`, the finish box), `maximum_players` (riders of one race), `gate_wait_s` (the wait at the gate, the run's preparation), `gift_boxes` (list of `{center_cm, radius_cm}`, the check points), `gift_items` (the items a check point gives one of) |
+| `deathmatch` | `level_path` (**required**: zone 18000 has two levels and no default), `completion_reward_count`, `maximum_players`, `character_level`, `schedule_levels` (list of `{schedule_number, character_level}`: the round of that schedule offers that level's set), `snow_war` (the Snowball War: the snowball set 3 and the zone's snow war mode in s2c 0x35, content 0923), `expelled_after_leaves`, `pool_minimum_kills` (the kills a player needs for the draw of the pool) |
 | `sevenfold` | all required: `monument_minutes`, `owner_clan_minutes`, `owner_nation_minutes`, `nation_excess_percent` |
 | `dungeon` | all required: `entry` = `{"daily": n}` or `{"key": {"item_id", "price_gold"}}`, `minimum_players`. A key without `item_id` keeps players out |
 | `castle_war` | all required: `hold_minutes`, `maximum_clans`, `clan_seats`, `maximum_players`, `tax_share_percent`; optional `maximum_tax_balance` (gold, no limit without it) |
 | `bonus` | both required: `bonus_type` (`GMBonusEventTypes`: 1 experience, 2 gold, 3 battle points, 4 gathering experience, 5 crafting experience), `bonus_rate` (percent on top, 1 to 1000; 100 = double, guessed). The event needs `duration_minutes`. Its zone is the event's or the schedule's; none = the whole server |
 | `hunting_race` | all required: `minimum_level` (the lowest level that takes part), `levels_below` (how many levels a monster may be below the player), `minimum_kills` (for a place). Our own event, all guessed. The event needs `duration_minutes`. Its prizes are the placement rows of `content.event_completion_reward`; the number of places is their highest place |
+| `collection_race` | required: `scenario_id` (a row of `content.collection_race_scenario`). The scenario carries the gates, the rules and the rewards (K391 (1), `data/tables/collection_race_scenario_rules.md`). The event needs `duration_minutes`; the first one is -104 `dorion_collection_race` (content 0910), all guessed |
+| `five_clan` | all required: `maximum_clans` (the first clans of the ranking, one base each), `clan_seats`, `crystal_losses` (the losses that put a clan out), `out_hours` (how long a clan or character stays out), `crystal_npc_id` (the crystals' NPC), `death_rights` (deaths before a character is out), `boss_npc_id` (the arena's boss), `closed_below_percent` and `last_clan_below_percent` (the two shares of the boss's health, the second not above the first), `dead_out_seconds` (a dead player put out after it), `bases` (the bases in order, base 1 first: `arena` the placed `FiveClansTownArena_C`, `town` its `PlayerTown_C`, `center_cm`, `half_extent_cm` and `yaw_deg` of its `Volume` box; at most `maximum_clans`, every half extent positive). The first one is -105 `five_clan_crystal`, Titan's Arena (contents 0912, 0913 and 0920), its schedule off |
 | `seasonal` | `basic_attack_only`: list of monsters that only a basic attack hurts while the event runs; `basic_attack_damage` (optional): what every basic hit takes from them, whoever strikes; `gathering_nodes` (optional): classes of gathering nodes that stand only while the event runs (the class must be one of `ro_game::gathering::node::SEASONAL`) |
 | `boss_time`, `boss_hour_window`, `lucky_draw` | none; only `{}` |
 
@@ -49,6 +51,8 @@ An unknown key, a wrong type or a missing required key stops the boot. `configur
 | Inferno Temple | gear score 3000; Farm, XP, Battle or Craft; 2 of each class, 1 priest and 1 mage at least; doors every 10 minutes | F 18698 |
 | Crystal Fortress, Inferno | surrender allowed | `bIsSurrenderableRoom` of both rooms, PN 14.0.0 |
 | Crystal Fortress, Blood Valley, Inferno, Mount Race | leaving twice in 7 days bars from 3 events | PN 4.2.0 |
+| Mount Race | the finish box: `MountRace_EndPoint`, half extent 32 cm on each axis | the level export (content 0911, RE g1-mr) |
+| | 20 riders, 30 s at the gate | the GM guide F 16917 (2023; content 0917) |
 | Deathmatch | 50 players, 1 minute of preparation | PN 9.3.0 |
 | | the random reward (the pool) only from 10 kills | PN 12.0.0 (25 Dec 2025) |
 | | room characters of level 85, at 17:00 of level 65 | PN 15.0.0, PN 9.3.1; `deathmatch_character_data` holds 31 rows of level 85 and 17 of level 65 |
@@ -63,6 +67,10 @@ An unknown key, a wrong type or a missing required key stops the boot. `configur
 | Svaland, level `L_SoloDungeon` | 1 entry a day | **guessed**, our own default |
 | Castle Defence War | held 30 minutes, 15 clans, 500 players, share 3 % | PN 12.0.1, PN 10.0.0, K34, K229 (3) |
 | | 30 seats per clan | **guessed** |
+| Titan's Arena (Five Clan) | 5 clans, 3 crystal losses or 5 deaths put out for 5 hours, nobody enters below 50 % of the boss, below 20 % one clan stays, dead over 2 minutes put out, the boss's drops as the reward | official patch notes 10.0.0 item 32 and 10.0.4 (fetched 2026-12-28) |
+| | 5 seats per clan; the boss Balrog 21005; the crystals NPC 4317 | `DungeonsInfoDT` row of Titan's Arena (clan players 5); the level's one boss point (content 0311); the five placed `ATeam_Kristal_C` (level export v10) |
+| | every two weeks, Saturday 21:30 (schedule off) | observed (the official events page, read 2026-12-22); the same Saturdays as the Castle Defence War are guessed |
+| | 60 minutes and 10 of preparation, the tie at the last stage | **guessed** |
 
 Entries count per account (K229 (1)) and renew at 12:00 (K226 (1)); both hold for every dungeon and are not settings of one.
 

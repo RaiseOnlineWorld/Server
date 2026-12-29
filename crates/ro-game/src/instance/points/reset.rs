@@ -94,6 +94,7 @@ impl Instance {
         if is_changed {
             self.save_progression(id);
         }
+        self.tell_points(id, super::PointsShown::Stats);
         Ok(())
     }
 
@@ -134,6 +135,9 @@ impl Instance {
                 self.push_progression_stats(id, change);
             }
             self.save_progression(id);
+        }
+        if outcome.is_ok() {
+            self.tell_points(id, super::PointsShown::Skills);
         }
         outcome.map(|_| ())
     }
@@ -192,10 +196,11 @@ impl Instance {
         Ok(SkillResetCode::Done)
     }
 
-    /// Whether a death match or a snow war runs on this server (`ServerEvents`, s2c 0x35): the
-    /// point bodies' `g_bDeathMatchModeActive` / `g_bSnowWarModeActive` gates.
+    /// Whether a death match or a snow war runs on this server or in this instance's room (`ServerEvents`, s2c
+    /// 0x35, as the player was told it): the point bodies' `g_bDeathMatchModeActive` / `g_bSnowWarModeActive` gates.
     pub(super) fn special_mode(&self) -> bool {
-        self.session.events.death_match || self.session.events.snow_war
+        let events = self.session.events.with_room(self.room_mode());
+        events.death_match || events.snow_war
     }
 
     /// Pays a reset's `cost` (`0x1457CCC30`): one [`RESET_ITEM`] when the inventory holds one, else

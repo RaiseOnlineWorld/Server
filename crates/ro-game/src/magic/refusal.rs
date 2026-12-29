@@ -227,4 +227,23 @@ impl Player {
             log_window_type_group: u8::from(ELogWindowTypeGroup::Status),
         }
     }
+
+    /// s2c 0x27/0x15 of a use of an item whose levels, `minimum` (`ReqLevel`) to `maximum`
+    /// (`ReqLevelMax`), do not admit this player's level: the client's own text
+    /// `CheckSkillPrerequisites_Log01` rendered from `tcp.write_log.item_level_text` with the level and
+    /// the two bounds, sent before the failed s2c 0x20 in the form of the other refusal lines (guessed:
+    /// no such refusal was recorded; the catalog fact names the evidence).
+    pub fn item_level_line(&self, minimum: i32, maximum: i32) -> WriteLogFromServer {
+        let text = crate::teleport::render_decimals(
+            facts::TCP_WRITE_LOG_ITEM_LEVEL_TEXT,
+            &[self.level, minimum, maximum],
+        );
+        WriteLogFromServer {
+            message_type: EPlayerStateMessageType::ErrorMsg,
+            log_text: text.as_str().into(),
+            system_message_type: u8::from(ENativeSystemMessageType::Error),
+            reset_pvp: false,
+            log_window_type_group: u8::from(ELogWindowTypeGroup::Status),
+        }
+    }
 }

@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 pub mod combat_records;
 pub mod tcp_capture;
+pub mod walk_report;
 
 /// Every identity-bearing value of the synthetic inputs. Variant `b` has the same lengths,
 /// character classes and equality pattern as `a` but different content.

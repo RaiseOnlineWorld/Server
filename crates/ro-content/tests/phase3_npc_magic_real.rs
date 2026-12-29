@@ -29,10 +29,11 @@ use ro_import::{ImportOptions, run_import};
 use ro_util::{ClientBuild, NpcId};
 use sqlx::AssertSqlSafe;
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-23";
 const DORION: &str = "/Game/Maps/Dorion/L_Dorion";
 const LUNASKAR: &str = "/Game/Maps/LunaskarKingdom/L_LunaskarKingdom";
-const LUNASKAR_NEW: &str = "/Game/Maps/LunaskarKingdomNew/L_LunaskarKingdomNew";
+// Under REMAKE since build 2026-12-17 (the level export of 2026-12-23 holds it there).
+const LUNASKAR_NEW: &str = "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew";
 const DEATH_VALLEY: &str = "/Game/Maps/DeathValley/L_IsleOfConquest_Revize";
 const CASTLE_DEFENCE_WAR: &str = "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar";
 
@@ -147,7 +148,12 @@ async fn the_snapshot_template_is_built() {
 async fn dorion_and_lunaskar_spawn_points_load_with_entries() {
     let (_db, c) = content().await;
     // Vacuum guard: the seed counts of `level_spawner` (spawn_point.md, spawn_point_entry.md,
-    // spawn_point_location.md rows) and the two event NPCs (content 0240).
+    // spawn_point_location.md rows) and the two event NPCs (content 0240). Build 2026-12-23 (P9-460): the level
+    // export holds 2669 spawners (175 more than build 2026-12-04: the 30 New Year slots `Manki111_*` of Dorion, 14
+    // more field slots of the remade Lunaskar, now under `REMAKE/`, the remade Haddar's 131 field slots and 2
+    // portals, 2 fewer field slots of the remade Hagard), 3636 entries and 2390 locations. Export v9 (K390 (3))
+    // adds six placed pawns with one entry each: the castle war's crystal and four doors, the Sevenfold monument;
+    // export v10 the five Five Clan crystals of Titan's Arena.
     let counts = c.counts();
     assert_eq!(
         (
@@ -155,7 +161,7 @@ async fn dorion_and_lunaskar_spawn_points_load_with_entries() {
             counts.spawn_entries,
             counts.spawn_locations
         ),
-        (2494 + 2, 3461 + 2, 2368)
+        (2669 + 6 + 5 + 2, 3636 + 6 + 5 + 2, 2390)
     );
     let class_count = |level: &str, class: SpawnerClass| {
         c.spawns
@@ -165,11 +171,14 @@ async fn dorion_and_lunaskar_spawn_points_load_with_entries() {
             .count()
     };
     // event-spawn-model.md Case 1: Dorion has 325 spawners (323 field slots and Ent and Wraith), and the two
-    // server points of its event NPCs (content 0240, switched off).
+    // server points of its event NPCs (content 0240, switched off). Build 2026-12-23 adds the 30 New Year slots
+    // `Manki111_*` (15 Snowmen 62002, 15 Chestmunch 62006, one Manki 52009 beside them), which the seed puts into the
+    // group `L_Dorion/christmas` (content 0542): 353 field slots. The remade Lunaskar holds 190 field slots (176 in
+    // build 2026-12-04).
     for (level, slots, bosses, server) in [
-        (DORION, 323, 2, 2),
+        (DORION, 353, 2, 2),
         (LUNASKAR, 190, 2, 0),
-        (LUNASKAR_NEW, 176, 2, 0),
+        (LUNASKAR_NEW, 190, 2, 0),
     ] {
         assert_eq!(
             class_count(level, SpawnerClass::FieldSlot),
@@ -275,8 +284,9 @@ async fn the_beginner_dash_takes_the_row_of_its_later_copies() {
 #[tokio::test]
 async fn every_magic_type_loads() {
     let (_db, c) = content().await;
-    // magic.md: 1891 skills; 4.3: the rows per type and the skills without their row.
-    assert_eq!(c.counts().magic, 1891);
+    // magic.md: 1891 skills; 4.3: the rows per type and the skills without their row. Build 2026-12-23 (P9-460)
+    // adds the three `Provoke` rows 30318808 to 30318810 (MAGIC 1894 rows; type 18 with their MAGIC_TYPE18 rows).
+    assert_eq!(c.counts().magic, 1894);
     // 740 rows of the build and 17 copies (`content.magic_effect_row_copy`; 2 of content/0180, SK-1; 2 of
     // content/0186, K318).
     assert_eq!(c.magic.type4_row_count(), 757);
@@ -302,7 +312,7 @@ async fn every_magic_type_loads() {
             (7, 18),
             (8, 33),
             (9, 15),
-            (18, 219)
+            (18, 222)
         ])
     );
     assert_eq!(second, BTreeMap::from([(3, 46), (4, 105), (9, 2)]));
@@ -444,20 +454,22 @@ async fn the_skill_trees_of_the_two_nations_are_compared_by_content() {
 async fn ai_profiles_of_the_real_snapshot_load() {
     let (_db, c) = content().await;
     let counts = c.ai.counts();
-    // npcst §1.3 and §2 (computed from monster-info.jsonl, 1104 rows).
-    assert_eq!(counts.profiles, 1104);
+    // npcst §1.3 and §2 (computed from monster-info.jsonl, 1104 rows). Build 2026-12-23 (P9-460): 1105 rows, the new
+    // Hexcaller 70037 (no aggro, attacks when hit, a Family group, switches to ranged); and the Idle configuration of
+    // 77 rows (40001 to 40061, 70001 to 70036) has no within-distance trigger any more, so 735 - 77 = 658 aggro.
+    assert_eq!(counts.profiles, 1105);
     assert_eq!(
-        counts.aggressive, 735,
-        "§2 row 1: 735 rows aggro to AttackMelee"
+        counts.aggressive, 658,
+        "§2 row 1: 658 rows aggro to AttackMelee"
     );
-    assert_eq!(counts.attack_on_damage, 955, "§2 row 8");
+    assert_eq!(counts.attack_on_damage, 956, "§2 row 8");
     assert_eq!(counts.flee_on_damage, 25, "§1.3, §2 row 8");
     assert_eq!(
         counts.no_reaction, 124,
         "§2 row 8: 11 to Idle, 113 without a Damage trigger"
     );
-    assert_eq!(counts.family, 10, "§2 row 13");
-    assert_eq!(counts.ranged_switch, 26, "§1.3");
+    assert_eq!(counts.family, 11, "§2 row 13");
+    assert_eq!(counts.ranged_switch, 27, "§1.3");
     // Cyclops 11020, Dread Cyclops 11023, Flame Rock 11027: aggro 10000 > give-up 5000.
     assert_eq!(counts.aggro_beyond_give_up, 3);
     // 72 rows without an AttackMelee beyond-distance trigger, and Cunning Harpie 11026, whose only
@@ -504,7 +516,7 @@ async fn ai_profiles_of_the_real_snapshot_load() {
     );
     let turns = || c.ai.iter().flat_map(|p| p.turns.iter());
     assert_eq!(turns().filter(|t| t.animation.is_some()).count(), 428);
-    assert_eq!(turns().filter(|t| t.marked).count(), 66);
+    assert_eq!(turns().filter(|t| t.mark.is_some()).count(), 66);
     // The two rows the official recording of 2026-12-22 shows: the Snowman's.
     let snowman = c.ai.get(NpcId(62_002)).unwrap();
     let montage = |at: usize| snowman.animation_of(&snowman.casts[at]).unwrap();
@@ -519,6 +531,35 @@ async fn ai_profiles_of_the_real_snapshot_load() {
         .map(|cast| cast.magic.0)
         .collect();
     assert_eq!(first, [29_951_138, 29_951_137, 29_951_136]);
+    // K407 (4), P9-258 (content 0925, guessed): the Snowman's two turns wait their measured medians of the
+    // recording of 2026-12-25 instead of their 10 to 20 s columns, which stay as imported; no other turn has a
+    // measured wait.
+    let waits: Vec<(i32, u128, u128)> = snowman
+        .casts
+        .iter()
+        .map(|cast| {
+            (
+                cast.magic.0,
+                cast.wait_min.as_millis(),
+                cast.wait_max.as_millis(),
+            )
+        })
+        .collect();
+    assert_eq!(waits, [(29_951_060, 3548, 3548), (29_951_061, 4216, 4216)]);
+    assert!(
+        snowman
+            .turns
+            .iter()
+            .all(|t| t.numbers.health_waits_s == (10.0, 20.0)),
+        "the Snowman's columns stay as imported"
+    );
+    assert_eq!(
+        turns()
+            .filter(|t| t.numbers.measured_waits.is_some())
+            .count(),
+        2,
+        "only the Snowman's two turns"
+    );
     let mut leash: BTreeMap<Option<u32>, usize> = BTreeMap::new();
     let mut wander: BTreeMap<u8, usize> = BTreeMap::new();
     for p in c.ai.iter() {
@@ -529,12 +570,13 @@ async fn ai_profiles_of_the_real_snapshot_load() {
     assert_eq!(leash[&Some(7000)], 860);
     assert_eq!(leash[&Some(5000)], 172);
     assert_eq!(leash[&Some(20_000)], 24);
-    // npc_ai_setting.md: RandomLocation in 1018 rows, Stationary in 86.
-    assert_eq!(wander[&u8::from(EnumIdleType::RandomLocation)], 1018);
+    // npc_ai_setting.md: RandomLocation in 1018 rows, Stationary in 86; the Hexcaller of build 2026-12-23 wanders.
+    assert_eq!(wander[&u8::from(EnumIdleType::RandomLocation)], 1019);
     assert_eq!(wander[&u8::from(EnumIdleType::Stationary)], 86);
     // §1.3: the observed monsters.
     let beast = c.ai.get(NpcId(40021)).unwrap();
-    assert_eq!(beast.aggro.as_ref().unwrap().distance_cm, 500.0);
+    // Its aggro of 500 is one of the 77 within-distance triggers build 2026-12-23 no longer holds.
+    assert_eq!(beast.aggro, None);
     assert_eq!(beast.on_damage, DamageReaction::Attack);
     assert_eq!(beast.melee_distance_cm, 500.0);
     let give_up = beast.give_up.unwrap();
@@ -610,8 +652,8 @@ async fn melee_montage_counts_of_the_real_snapshot_are_the_peer_table() {
         );
         compared += 1;
     }
-    // vacuum guard: every MonsterInfoDb row, and every profile
-    assert_eq!(compared, 1104);
+    // vacuum guard: every MonsterInfoDb row, and every profile (the Hexcaller 70037 of build 2026-12-23 included)
+    assert_eq!(compared, 1105);
     assert_eq!(c.ai.len(), compared);
 }
 
@@ -683,7 +725,7 @@ async fn served_levels_report_their_boss_points() {
         ]
     );
     // Every point of the three levels spawns; no dungeon slot stands in them.
-    for (level, points) in [(DORION, 325), (LUNASKAR, 192), (LUNASKAR_NEW, 178)] {
+    for (level, points) in [(DORION, 325), (LUNASKAR, 192), (LUNASKAR_NEW, 192)] {
         let level_report = report.level(level).unwrap();
         assert_eq!(level_report.spawnable.len(), points, "{level}");
         assert!(
@@ -699,7 +741,8 @@ async fn served_levels_report_their_boss_points() {
     for (level, monsters, flee, turns, family, ranged) in [
         (DORION, 28, 0, 0, 0, 1),
         (LUNASKAR, 70, 3, 3, 2, 5),
-        (LUNASKAR_NEW, 69, 2, 2, 2, 5),
+        // The remade Lunaskar of build 2026-12-23: 190 field slots, one more monster with its flee and its turns.
+        (LUNASKAR_NEW, 70, 3, 3, 2, 5),
     ] {
         let m = &report.level(level).unwrap().monsters;
         assert_eq!(m.monsters.len(), monsters, "{level}");
@@ -716,7 +759,7 @@ async fn served_levels_report_their_boss_points() {
     // whose level group content 0037 stored disabled (K161) and content 0111 switched on (K219 (1)).
     let (_db, bare) = content().await;
     let bare = bare.spawnable_report();
-    for (level, points) in [(DORION, 325), (LUNASKAR, 192), (LUNASKAR_NEW, 178)] {
+    for (level, points) in [(DORION, 325), (LUNASKAR, 192), (LUNASKAR_NEW, 192)] {
         assert_eq!(
             bare.level(level).unwrap().spawnable.len(),
             points,

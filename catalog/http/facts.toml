@@ -271,6 +271,14 @@ value = "Too many attempts. Please wait a few minutes and try again."
 source = "our text: the limits of failed logins and new accounts are ours (Phase 8 Task 3, ro-login throttle.rs); no official refusal was recorded"
 status = "guessed"
 
+# Refusal of /login while a clan nation change pauses the account's logins (10 minutes, official forum guide; K391 (2),
+# K392: game.account.login_paused_until).
+[[fact]]
+key = "http.refusal.login_paused"
+value = "Your clan is changing its nation. Please try again in a few minutes."
+source = "our text: the official forum guide says logins are blocked for 10 minutes during a clan nation change; no official refusal was recorded"
+status = "guessed"
+
 # Claim `is_login` of the session token and the character ticket.
 [[fact]]
 key = "http.token.is_login"

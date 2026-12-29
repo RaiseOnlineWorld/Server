@@ -10,7 +10,7 @@ Mapping: [`../mapping/map_fishing_area_fish.toml`](../mapping/map_fishing_area_f
 | Table status | guessed |
 | Approval | approved 2026-12-07 (K70; `_approvals.md`) |
 | Extractor | `level_actor` (part = fishing_area_fish); contract: [profession-sources.md](../profession-sources.md) |
-| Rows | 2,361 elements (+ empty slots) -> 2,361 |
+| Rows | 2,361 elements (+ empty slots) -> 2,361 (build 2026-12-23, 17.0.1: 3,139, `fishing_17_0_1`, P9-471) |
 
 ## 1. Sources
 

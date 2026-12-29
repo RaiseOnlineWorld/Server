@@ -9,6 +9,7 @@ use std::time::Instant;
 use glam::Vec3;
 use jiff::Timestamp;
 use ro_protocol::TcpMessage;
+use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::ue::ObjectRef;
 use ro_util::ItemId;
 
@@ -52,6 +53,8 @@ impl Instance {
             }
             return;
         }
+        // K404 (2): a refused pick-up is told with `LootError`.
+        let is_pick_up = matches!(rpc, LootRpc::LootItem(_) | LootRpc::MagicLoot(_));
         let result = match rpc {
             LootRpc::TryToLootBox(target) => self.open_loot_box(id, &target),
             LootRpc::LootItem(slot) => self.take_loot(id, slot),
@@ -65,13 +68,20 @@ impl Instance {
         };
         if let Err(refusal) = result {
             let character = self.players.get(id).map(|p| p.player.character.0);
-            // `LotStatus` never travels and `LootError`'s text is open (G-P3-35, G-P3-38).
+            // `LotStatus` never travels (G-P3-35, G-P3-38); the text of `LootError` is ours (K404 (2)).
             tracing::debug!(
                 character_id = character,
                 %refusal,
                 code = ?refusal.code(),
                 "loot request refused"
             );
+            if is_pick_up {
+                let (key, text) = refusal.text();
+                let call = pawn::LootErrorParams {
+                    failed: Some(ro_protocol::ue::SourceText::literal(key, text)),
+                };
+                self.queue_item_call(id, ItemCall::LootError(call));
+            }
         }
     }
 

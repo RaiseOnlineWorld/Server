@@ -54,6 +54,7 @@ pub struct GmForward {
 ///   the GM sees are its own instance's (nothing here).
 ///
 /// - Phase 5 Task 17: `Server_GmQuestOperation` becomes [`GmCommand::Quests`].
+/// - Phase 9 (K383): `Server_GmSummonParty` is the typed `/PartyTeleport` (`summon_party`).
 ///
 /// # Errors
 /// As [`execute`]; [`GmError::UnknownName`] when no player of that name plays.
@@ -153,6 +154,11 @@ pub async fn carry_out(
             item: ro_util::ItemId(item),
             character: named(ctx, name, target).await?,
         },
+        // The panel's call is the typed `/PartyTeleport` (K383): one path, one answer.
+        GmCall::SummonParty { name } => {
+            let member = named(ctx, name, target).await?;
+            return summon_party(ctx, forward.gm, member).await;
+        }
         GmCall::QuestOperation { name, operation } => GmCommand::Quests {
             order: super::QuestOrder::of(operation)?,
             character: named(ctx, name, target).await?,
@@ -249,6 +255,16 @@ pub async fn carry_out(
                 },
                 Typed::Disconnect(player) => GmCommand::Disconnect {
                     character: named(ctx, player, target).await?,
+                },
+                // The server wiring reads the tables again before the call reaches here (K371).
+                Typed::ReloadMagic => {
+                    return Err(GmError::NotServed(
+                        "the skill tables are read again by the server",
+                    ));
+                }
+                Typed::Spy(player) => GmCommand::Spy {
+                    character: named(ctx, player, target).await?,
+                    gm: forward.gm,
                 },
                 Typed::Hide { player, hide } => GmCommand::Hide {
                     character: named(ctx, player, target).await?,

@@ -83,6 +83,9 @@ pub struct RunSetup {
     pub key: RunKey,
     /// The occurrence a room belongs to; the run itself for an attached event.
     pub occurrence: Option<EventRunId>,
+    /// The schedule (`event_schedule.schedule_number`) that started the occurrence of a room; `None` = an operator,
+    /// a script, or no room. The round of a schedule may have other room characters (`schedule_levels`).
+    pub schedule: Option<i16>,
     /// The event.
     pub event: EventId,
     /// Its short name: what the logs and the scripts use.
@@ -135,6 +138,8 @@ pub struct RunSetup {
 pub struct RoomFacts {
     /// The occurrence it belongs to; `None` for a dungeon a party opened.
     pub occurrence: Option<EventRunId>,
+    /// The schedule that started the occurrence; `None` = an operator, a script, or no occurrence.
+    pub schedule: Option<i16>,
     /// The players that will come.
     pub expected: u32,
     /// The difficulty.
@@ -186,6 +191,7 @@ impl RunSetup {
     ) -> Option<Self> {
         let mut setup = Self::base(content, event, RunKey::Room(run))?;
         setup.occurrence = facts.occurrence;
+        setup.schedule = facts.schedule;
         setup.expected = facts.expected;
         setup.difficulty = facts.difficulty;
         setup.team_names = facts.team_names;
@@ -199,6 +205,7 @@ impl RunSetup {
         Some(Self {
             key,
             occurrence: None,
+            schedule: None,
             event,
             code: definition.code.clone(),
             name: definition.name.clone(),
@@ -210,9 +217,11 @@ impl RunSetup {
                 .map_or(RoomType::None, |zone| zone.room_type),
             difficulty: None,
             expected: 0,
-            preparation: definition
-                .preparation_minutes
-                .map_or(Duration::ZERO, minutes),
+            preparation: gate_wait(&definition.config).unwrap_or_else(|| {
+                definition
+                    .preparation_minutes
+                    .map_or(Duration::ZERO, minutes)
+            }),
             duration: definition.duration_minutes.map(minutes),
             pause_limit: definition.pause_minutes.filter(|m| *m > 0).map(minutes),
             winning_score: definition.winning_score,
@@ -917,6 +926,17 @@ pub enum PausePress {
     Paused,
     /// The countdown to go on runs.
     Resuming,
+}
+
+/// The wait at the gate of a mount race (K390 (3), official guide F 16917: 30 s), which replaces the event's
+/// preparation minutes; `None` for every other event.
+fn gate_wait(config: &EventConfig) -> Option<Duration> {
+    match config {
+        EventConfig::MountRace(race) => race
+            .gate_wait_s
+            .map(|seconds| Duration::from_secs(u64::from(seconds.get()))),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

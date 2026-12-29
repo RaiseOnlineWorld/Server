@@ -76,7 +76,9 @@ pub(super) async fn check_at(
         .map_err(|throttled| {
             tracing::info!(reason = throttled.as_str(), "panel password check refused");
             match throttled {
-                Throttled::NameWaits | Throttled::SourceWaits => AuthFailure::Wait,
+                Throttled::NameWaits | Throttled::SourceWaits | Throttled::SlowedName => {
+                    AuthFailure::Wait
+                }
                 Throttled::AtOnce => AuthFailure::Busy,
             }
         })?;

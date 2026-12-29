@@ -76,7 +76,6 @@ impl Fixture {
                 name: "Bears".to_owned(),
                 symbol: 1,
                 recruitment: Recruitment::default(),
-                level: 1,
             }),
         );
         let (by, payment) = self.payment().await;
@@ -97,25 +96,18 @@ fn line(kind: LineKind, name: &str) -> ClanEvent {
     }
 }
 
-/// `create_takes_the_gold_once` is `a_founder_pays_once_and_sees_the_clan`.
+/// `create_takes_the_gold_once` is `a_founder_pays_once_and_sees_the_clan`. K401 (2), P9-267: a founder needs
+/// no level (the client, the official clan guide F 16730 and the guide copy name none), only the price: the
+/// founding goes straight to the gold.
 #[tokio::test(start_paused = true)]
-async fn a_founder_needs_the_level() {
-    let mut f = Fixture::with(|rules| ClanRules {
-        create_level: 30,
-        ..rules
-    })
-    .await;
-    let draft = |level| {
-        ClanCommand::Create(ClanDraft {
-            name: "Bears".to_owned(),
-            symbol: 1,
-            recruitment: Recruitment::default(),
-            level,
-        })
-    };
-    let reason = f.refused(f.stranger, draft(29)).await;
-    assert_eq!(reason, SocialRefusal::BelowRequirements);
-    let _asked = f.ask(f.stranger, draft(30));
+async fn a_founder_needs_no_level() {
+    let mut f = Fixture::new().await;
+    let draft = ClanCommand::Create(ClanDraft {
+        name: "Bears".to_owned(),
+        symbol: 1,
+        recruitment: Recruitment::default(),
+    });
+    let _asked = f.ask(f.stranger, draft);
     assert_eq!(f.payment().await.0, f.stranger, "the gold is asked for");
 }
 
@@ -129,7 +121,6 @@ async fn two_founders_of_one_name_make_one_clan() {
             name: name.to_owned(),
             symbol: 1,
             recruitment: Recruitment::default(),
-            level: 1,
         })
     };
     let first = f.ask(f.stranger, draft("Bears"));
@@ -716,12 +707,20 @@ async fn a_donation_beside_a_kick_or_a_disband_lands_on_one_side() {
     }
 }
 
-/// Another name costs an item, which is asked for with the change; nobody can do it while the item is not
-/// known.
+/// Another name costs an item, which is asked for with the change; nobody can do it without one. The usual item
+/// is the Clan Name Change Scroll (P9-041, K384 (5)).
 #[tokio::test(start_paused = true)]
 async fn another_name_is_paid_with_its_item() {
-    let f = Fixture::new().await;
-    let rename = |name: &str| ClanCommand::Rename(name.to_owned());
+    assert_eq!(
+        ClanRules::default().rename_item,
+        Some(ro_game::social::clan::CLAN_NAME_SCROLL)
+    );
+    let f = Fixture::with(|rules| ClanRules {
+        rename_item: None,
+        ..rules
+    })
+    .await;
+    let rename = |name: &str| ClanCommand::RenameWithItem(name.to_owned());
     assert_eq!(
         f.refused(f.leader, rename("Foxes")).await,
         SocialRefusal::NotYet
@@ -839,4 +838,152 @@ async fn the_clan_window_hears_its_members_and_who_plays() {
 
     let refused = f.refused(f.stranger, ClanCommand::Members).await;
     assert_eq!(refused, SocialRefusal::NoClan);
+}
+
+/// K357 (7), P9-426: a full list of applications drops its oldest one for the newest applicant; the clan is
+/// not reported full while it has places. The memory and the repository agree.
+#[tokio::test(start_paused = true)]
+async fn a_full_application_list_drops_its_oldest() {
+    let f = Fixture::with(|rules| ClanRules {
+        application_limit: 1,
+        ..rules
+    })
+    .await;
+    let late = character(&f.accounts, &f.characters, "late").await;
+    let apply = |who: CharacterId, name: &str| ClanCommand::Apply {
+        clan: f.clan,
+        applicant: Box::new(newcomer(who, name)),
+    };
+    let first = apply(f.stranger, "stranger");
+    f.done(f.stranger, first).await;
+    f.clock.advance(Duration::from_secs(1));
+    let second = apply(late, "late");
+    f.done(late, second).await;
+    let Ok(ClanAnswer::Applications(open)) =
+        f.handle.ask(f.leader, ClanCommand::Applications).await
+    else {
+        panic!("no applications");
+    };
+    let who: Vec<_> = open.iter().map(|entry| entry.character).collect();
+    assert_eq!(who, [late]);
+    let stored = f.clans.read(f.clan).await.unwrap().unwrap();
+    let stored: Vec<_> = stored.applications.iter().map(|a| a.character).collect();
+    assert_eq!(stored, [late]);
+}
+
+/// P9-417: the members hear once, on the owner's clock, that Clan Premium has ended.
+#[tokio::test(start_paused = true)]
+async fn the_members_hear_once_that_clan_premium_ended() {
+    let mut f = Fixture::with(|rules| ClanRules {
+        premium: ro_game::social::clan::PremiumRules {
+            cash: 0,
+            ..rules.premium
+        },
+        ..rules
+    })
+    .await;
+    f.done(f.leader, ClanCommand::BuyPremium).await;
+    let _ = f.events();
+    let server = CharacterId(0);
+    f.done(server, ClanCommand::EndPremiums).await;
+    assert!(f.events().is_empty(), "it runs");
+    f.clock.advance(Duration::from_secs(30 * 86_400));
+    f.done(server, ClanCommand::EndPremiums).await;
+    let ended = ClanEvent::Word("The Clan Premium of your clan has ended.");
+    let mut told: Vec<_> = f
+        .events()
+        .into_iter()
+        .filter(|(_, event)| *event == ended)
+        .map(|(to, _)| to)
+        .collect();
+    told.sort();
+    let mut members = vec![f.leader, f.member, f.scout];
+    members.sort();
+    assert_eq!(told, members);
+    f.done(server, ClanCommand::EndPremiums).await;
+    assert!(f.events().is_empty(), "once");
+}
+
+/// Matrix-86 #71 (`docs/phase-9/re-matrix86-g-ssc-leftovers.md` Q4): a notice the player's client sent is refused
+/// with the code the client's `OnUpdateClanNoticeError` logs: 2 for a member who may not change it, 3 for the
+/// notice in force, 1 for a text with a control character. The leader's notice is carried out first.
+#[tokio::test(start_paused = true)]
+async fn a_refused_notice_is_told_with_the_clients_code() {
+    let mut f = Fixture::new().await;
+    f.done(f.leader, ClanCommand::Notice("hello".to_owned()))
+        .await;
+    let cases = [
+        (f.member, "mine", 2),
+        (f.leader, "hello", 3),
+        (f.leader, "bad\u{7}", 1),
+    ];
+    for (by, text, code) in cases {
+        let asker = Asker {
+            character: by,
+            admission: AdmissionId::new(1),
+        };
+        assert!(f.handle.send(asker, ClanCommand::Notice(text.to_owned())));
+        let got = loop {
+            let sent = f.wire.recv().await.unwrap();
+            match sent.input {
+                SocialInput::Event(SocialEvent::Clan(ClanEvent::NoticeRefused(got)))
+                    if sent.to == by =>
+                {
+                    break got;
+                }
+                SocialInput::Refused(reason) if sent.to == by => {
+                    panic!("{text}: refused with a line: {reason:?}")
+                }
+                other => other.absent(),
+            }
+        };
+        assert_eq!(got, code, "{text}");
+    }
+    // Nothing changed: the notice in force is the leader's.
+    assert_eq!(f.look().await.unwrap().clan.notice, "hello");
+}
+
+/// Matrix-86 #65 (`docs/phase-9/re-matrix86-g-ssc-leftovers.md` Q4): a rename with the rename item that the
+/// player's client sent is refused with the code of the client's `OnClanNameChangeResult` switch: 1 for a name
+/// of a wrong length, 2 for a player without a clan, 3 for a taken name, 4 for any other refusal (the binding of
+/// 1 to 4 is read from the jump order, `guessed`). Nothing changes.
+#[tokio::test(start_paused = true)]
+async fn a_refused_rename_is_told_with_the_clients_code() {
+    let mut f = Fixture::with(|rules| ClanRules {
+        rename_item: Some(POTION),
+        ..rules
+    })
+    .await;
+    let bears = f.second_clan().await;
+    assert_ne!(bears, f.clan);
+    let cases = [
+        (f.leader, "Fo", 1),
+        (f.stranger, "Foxes", 2),
+        (f.leader, "bears", 3),
+        (f.member, "Foxes", 4),
+    ];
+    for (by, name, code) in cases {
+        let asker = Asker {
+            character: by,
+            admission: AdmissionId::new(1),
+        };
+        let rename = ClanCommand::RenameWithItem(name.to_owned());
+        assert!(f.handle.send(asker, rename));
+        let got = loop {
+            let sent = f.wire.recv().await.unwrap();
+            match sent.input {
+                SocialInput::Event(SocialEvent::Clan(ClanEvent::RenameRefused(got)))
+                    if sent.to == by =>
+                {
+                    break got;
+                }
+                SocialInput::Refused(reason) if sent.to == by => {
+                    panic!("{name}: refused with a line: {reason:?}")
+                }
+                other => other.absent(),
+            }
+        };
+        assert_eq!(got, code, "{name}");
+    }
+    assert_eq!(f.look().await.unwrap().clan.name, "Wolves");
 }

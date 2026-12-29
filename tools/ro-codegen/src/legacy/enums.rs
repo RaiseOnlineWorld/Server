@@ -8,6 +8,10 @@
 //!   keeps the original.
 //! - **Value names** that the dumper truncated (it drops `FName::Number`) are restored from the UHT
 //!   tables of the client image; blueprint values (`NewEnumeratorN`) get their display names.
+//! - **Values of a later build** (`later_build`): the catalog base follows the served client (K341), whose
+//!   object dump added values to an enum that the imported dump of 2026-12-04 lacks (P9-534). They are
+//!   appended, `_MAX` moves past them, and the note joins the `source`; the build layers of the older
+//!   builds take them away again.
 //! - A value name that would be a Rust keyword (`Self`) gets the suffix `Value`; `client_name`
 //!   keeps it.
 //!
@@ -47,6 +51,8 @@ struct Fixes {
     restored: Vec<Restored>,
     #[serde(default)]
     blueprint: Vec<Blueprint>,
+    #[serde(default)]
+    later_build: Vec<LaterBuild>,
     rise_topics: BTreeMap<String, String>,
 }
 
@@ -79,6 +85,26 @@ struct Blueprint {
 struct BlueprintValue {
     value: i64,
     client_name: String,
+    name: String,
+}
+
+/// Values a later client build added to an enum of the dump (P9-534).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LaterBuild {
+    path: String,
+    /// Where the values come from; appended to the enum's `source`.
+    note: String,
+    /// The added values, without their scope, in their order.
+    values: Vec<LaterValue>,
+    /// The new value of the enum's `_MAX` entry.
+    max: i64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LaterValue {
+    value: i64,
     name: String,
 }
 
@@ -169,6 +195,11 @@ pub fn convert_enums(dump: &str, file: &str) -> Result<EnumImport, LegacyError> 
         .iter()
         .map(|b| (b.path.as_str(), b))
         .collect();
+    let later_build: HashMap<&str, &LaterBuild> = fixes
+        .later_build
+        .iter()
+        .map(|l| (l.path.as_str(), l))
+        .collect();
 
     let mut files: BTreeMap<String, Vec<EnumDef>> = BTreeMap::new();
     let mut warnings = Vec::new();
@@ -240,6 +271,12 @@ pub fn convert_enums(dump: &str, file: &str) -> Result<EnumImport, LegacyError> 
                 fix.assets.join(", ")
             ));
         }
+        if let Some(fix) = later_build.get(r.path.as_str()) {
+            used_paths.push(fix.path.as_str());
+            apply_later_build(fix, &mut values).map_err(|m| convert_error(file, r, &m))?;
+            meta_source.push_str("; ");
+            meta_source.push_str(&fix.note);
+        }
         rename_keywords(&mut values);
         files.entry(relative).or_default().push(EnumDef {
             name,
@@ -259,6 +296,7 @@ pub fn convert_enums(dump: &str, file: &str) -> Result<EnumImport, LegacyError> 
     let stale: Vec<&str> = restored
         .keys()
         .chain(blueprint.keys())
+        .chain(later_build.keys())
         .filter(|p| !used_paths.contains(p))
         .copied()
         .collect();
@@ -302,6 +340,40 @@ fn apply_restored(fix: &Restored, values: &mut [EnumValue]) -> Result<(), String
         let (scope, _) = split_scope(&value.name);
         value.name = format!("{scope}{}", wanted.name);
     }
+    Ok(())
+}
+
+/// Appends the values of a later build and moves `_MAX` past them. A value the dump already has means
+/// the dump is of that build, so the fix is stale and the import stops.
+fn apply_later_build(fix: &LaterBuild, values: &mut Vec<EnumValue>) -> Result<(), String> {
+    let max_at = values
+        .iter()
+        .position(|v| split_scope(&v.name).1.ends_with("_MAX"))
+        .ok_or_else(|| "no _MAX value to move past the later build's values".to_owned())?;
+    let mut max = values.remove(max_at);
+    let (scope, _) = split_scope(&max.name);
+    let scope = scope.to_owned();
+    for wanted in &fix.values {
+        if values.iter().any(|v| v.value == wanted.value) {
+            return Err(format!(
+                "value {} is already in the dump; the later-build fix is stale",
+                wanted.value
+            ));
+        }
+        values.push(EnumValue {
+            name: format!("{scope}{}", wanted.name),
+            client_name: None,
+            value: wanted.value,
+        });
+    }
+    if max.value >= fix.max {
+        return Err(format!(
+            "_MAX is {} in the dump, not below the later build's {}; the fix is stale",
+            max.value, fix.max
+        ));
+    }
+    max.value = fix.max;
+    values.push(max);
     Ok(())
 }
 

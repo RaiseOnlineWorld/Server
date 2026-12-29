@@ -110,7 +110,7 @@ pub use overview::{
 pub use presence::{Presence, PresenceUpdate};
 pub use room::{
     HomePlace, RoomEntrant, RoomKey, RoomLimits, RoomNotice, RoomOpen, RoomOrder, RoomPlace,
-    RoomRefusal, RoomRoll, RoomSeat, RoomStep, RoomView,
+    RoomRefusal, RoomRoll, RoomSeat, RoomStep, RoomView, TEAM_A, TEAM_B, side_of_team,
 };
 pub use routing::{EndpointId, Selection};
 pub use session::{ClaimedIdentity, SessionAccount};

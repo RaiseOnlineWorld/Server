@@ -155,7 +155,8 @@ Authority: Rise client data (authoritative-source-map); where values of the same
 | 13000 | PartyArena | Pvp_BigArena_Party | L_8v8Arena (only) | guessed | level |
 | 5500 | Exile Island | Jail_Island | L_JailIsland (only) | guessed | level ZoneInfo; prepared and closed (Phase 5 T5b, migration 0303) |
 | 16000 | MonsterStone3 | Bdv_Zone3 | none since K316 (its L_SoloDungeon went to 15000, content 0550) | guessed | level |
-| 18000 | DeathMatch | DeathMatch | L_DeathMatch, L_SnowBall (event) | guessed | levels; DeathMatch MapPort 18000 (14h) |
+| 18000 | DeathMatch | DeathMatch | L_DeathMatch (only; L_SnowBall moved to 18501, content 0553) | guessed | levels; DeathMatch MapPort 18000 (14h) |
+| 18501 | SnowWar | SnowWar | L_SnowBall (only) | guessed (its number is observed) | K349, content 0553: the official Snowball War room is zone 18501 "SnowWar" on channel 6 (wire 2026-12-25: `TeleportUserSucces` and `SetZoneName` "SnowWar-18501", `docs/phase-9/re-p9-snowball-event.md`); the other values are zone 18000's copy |
 | 15000 | Land of Despair | Bdv_MapV001 | L_SoloDungeon (only), guessed (K316, content 0550) | guessed | DungeonsInfoDT; the level is the best-guess shipped one (P9-340) |
 | 15500 | Dragon's Lair | Dungeon_Final | L_ClanDungeon (only), guessed and flagged (K316, content 0550) | guessed | DungeonsInfoDT 15500; the values of the provisional zone -5; the level until the RE peer names the shared group host (P9-340) |
 | -1 | Blood Valley | blood_Valley_Rain_2 | L_BloodValley (only) | guessed | level says 8000 = Clan Boss |

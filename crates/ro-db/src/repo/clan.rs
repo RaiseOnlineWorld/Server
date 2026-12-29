@@ -25,6 +25,7 @@ mod codes;
 mod commit;
 mod ending;
 mod item_bank;
+mod nation;
 mod read;
 mod record;
 
@@ -37,13 +38,17 @@ use sqlx::PgPool;
 pub use codes::{Balances, ClanAuthority, ClanCurrency, ClanLogEvent};
 pub(super) use commit::{drop_applications, leave};
 pub use item_bank::{BankGate, BankItem};
-pub use record::{ClanChange, ClanRecord, Founding, PointSide, Recruitment, RefundRule};
+pub use record::{
+    ClanChange, ClanNation, ClanRecord, Founding, PointSide, Recruitment, RefundRule,
+};
 
 use super::character::CharacterItem;
 use super::social::SocialRepoError;
 use crate::DbError;
 
-pub use refusal::CANNOT_JOIN;
+pub use refusal::{
+    CANNOT_JOIN, NATION_NO_COUNTERPART, NATION_OTHER_CLAN, NATION_QUESTS, NATION_WORN,
+};
 
 /// Why a clan record was refused.
 pub type ClanError = SocialRepoError;
@@ -85,6 +90,10 @@ pub struct ClanRow {
     pub created_at: Timestamp,
     /// When its name was changed last.
     pub name_changed_at: Option<Timestamp>,
+    /// The bought name that does not show yet (K392).
+    pub pending_name: Option<String>,
+    /// When [`Self::pending_name`] becomes the name (K392).
+    pub pending_name_at: Option<Timestamp>,
 }
 
 /// A row of `game.clan_member` with what the roster shows of an absent member.
@@ -132,6 +141,9 @@ pub struct ClanBuildingRow {
     pub upgrade_ends_at: Option<Timestamp>,
     /// Seconds the speed-ups took off the running construction.
     pub sped_up_seconds: i32,
+    /// The whole time of the running construction as it started (P9-423); `None` without one, and for one
+    /// started before the column was kept.
+    pub upgrade_total_seconds: Option<i32>,
     /// How often its bonus was activated since the last repair.
     pub bonus_uses: i32,
     /// When the bonus that was activated last ends.
@@ -311,6 +323,18 @@ pub(super) mod refusal {
     pub(in crate::repo) const STALE: &str = "the clan's state is another by now";
     /// A Clan Bank that is not open to a deposit, or that is not empty at the end of the clan.
     pub(in crate::repo) const BANK: &str = "the Clan Bank is closed or not empty";
+    /// A clan whose treasury holds gold is not disbanded: no gold is lost with a clan (K273 (4), P9-418).
+    pub(in crate::repo) const TREASURY: &str = "the clan's treasury holds gold";
     /// Materials the Warehouse does not hold, or a kind it has no place for.
     pub(in crate::repo) const MATERIALS: &str = "the Warehouse lacks the materials or the place";
+    /// A clan nation change: a character of a member account wears an item (official forum guide).
+    pub const NATION_WORN: &str = "a character of a member account wears an item";
+    /// A clan nation change: a character of a member account is in another clan (official forum guide).
+    pub const NATION_OTHER_CLAN: &str = "a character of a member account is in another clan";
+    /// A clan nation change: a character of a member account has an accepted quest (guessed, as the character's
+    /// own nation change).
+    pub const NATION_QUESTS: &str = "a character of a member account has an accepted quest";
+    /// A clan nation change: a character of a member account has no counterpart in the other nation.
+    pub const NATION_NO_COUNTERPART: &str =
+        "a character of a member account has no counterpart in the other nation";
 }

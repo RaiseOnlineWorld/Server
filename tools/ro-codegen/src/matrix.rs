@@ -363,8 +363,8 @@ fn rep_ty_redacted(c: &Catalog, ty: &crate::model::RepTy, depth: usize) -> bool 
     }
 }
 
-/// The validation findings of the matrix keys: a `phase` outside 1..=9 ([`MATRIX_PHASES`]) always;
-/// with matrix settings also a missing `phase` or `impl`, a `closed_phase` above 9 and two records
+/// The validation findings of the matrix keys: a `phase` outside 1..=11 ([`MATRIX_PHASES`]) always;
+/// with matrix settings also a missing `phase` or `impl`, a `closed_phase` above 11 and two records
 /// with one record id.
 pub(crate) fn findings(c: &Catalog) -> Vec<ValidationError> {
     let mut out = Vec::new();

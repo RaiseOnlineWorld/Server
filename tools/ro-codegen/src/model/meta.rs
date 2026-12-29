@@ -107,8 +107,10 @@ impl ImplState {
 }
 
 /// The phases of the implementation matrix (spec §17): a message record's `phase` is one of them.
-/// Phase 9 owns the server records K363 carried there to be researched and built (K366 (5)).
-pub const MATRIX_PHASES: std::ops::RangeInclusive<u8> = 1..=9;
+/// Phase 9 owned the server records K363 carried there to be researched and built (K366 (5)). Phase 10 is the
+/// Linux port and owns no record; phase 11 takes every row of phase 9 that was not implemented and tested at
+/// its close, done as each RE answer and each official recording arrives (K408).
+pub const MATRIX_PHASES: std::ops::RangeInclusive<u8> = 1..=11;
 
 /// Direction of a message. TOML: `"s2c"` or `"c2s"`.
 #[derive(

@@ -13,14 +13,13 @@
 //! `RewindableEquipment` (100, the relics and Nyra) is a kind of item, not a grade above unique, and is
 //! not announced; nor are the plain qualities below unique (0 to 5).
 //!
-//! **The carrier.** The official server's own card of a drop, the clan socket's `shout-iteminfo`
-//! (`ShoutItemInfoClanSocket`, `EShoutItemInfoType` 1 to 3), has known keys but was never captured
-//! with values (`docs/phase-2/official-session.md` S3, `docs/phase-6/re-clan.md`): several of its keys
-//! have no resolved meaning, so it is not sent (R-PROTO-1). The announcement is the `notice-message`
-//! banner every verified clan socket gets, the carrier of the GM's global notice
-//! ([`GmNoticeScope::Everyone`], official session 3 S3.2). Its text is ours (guessed): Turkish and
-//! English in one line, Turkish first, as the outage notices (K300 (1): the game tells the server no
-//! language of the player).
+//! **The carrier.** The official server's own card, the clan socket's `shout-iteminfo`
+//! (`ShoutItemInfoClanSocket`), whose keys the recorded cards settle (RE K384.1,
+//! `docs/phase-9/re-k384-1-chat-itemshare-clan-shout-iteminfo.md`): `shout_type` is the client's
+//! `EShoutItemInfoType`. K384 (6) moves the announcement there: the instance puts the card
+//! ([`crate::gm::ItemShout`]) into the notice, and the side services send the card instead of the
+//! `notice-message` banner. The banner's text below stays the notice's text for the logs and a server
+//! without the card (guessed: Turkish and English in one line, K300 (1)).
 //!
 //! **When.** After the commit of the pick-up that put the item into the player's inventory
 //! (`instance::loot::announce`): never at the roll, never for a refused pick-up, and never with a
@@ -69,6 +68,7 @@ pub fn drop_notice(character: &str, item: &ItemDef) -> Option<GmNotice> {
         to: GmNoticeScope::Everyone,
         text: drop_text(character, &item.item.name),
         top: AT_TOP,
+        shout: None,
     })
 }
 
@@ -135,6 +135,7 @@ mod tests {
                        Dark Mamba (+1)"
                     .to_owned(),
                 top: true,
+                shout: None,
             })
         );
         assert_eq!(
@@ -145,6 +146,7 @@ mod tests {
                        Mythic Sickle (+1)"
                     .to_owned(),
                 top: true,
+                shout: None,
             })
         );
         assert_eq!(drop_notice("Aras", &def("Relic (+1)", 100)), None);
