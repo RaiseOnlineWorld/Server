@@ -15492,7 +15492,7 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.ServerRecvObjeTrigger`
     #[derive(Debug, Clone, Default, PartialEq)]
     pub struct ServerRecvObjeTriggerParams {
-        /// the world object the player used Client name: `TriggerActor`, type `object`. Unit: object reference. Range: never trusted; no open level has one the server knows, so every use is refused. Value source: the actor the client touched. Status: verified.
+        /// the world object the player used Client name: `TriggerActor`, type `object`. Unit: object reference. Range: never trusted; taken only for an actor the open level holds that the server knows: a device of the Dragon's Lair room (none placed yet, P11-109) or the placed door of a castle gate, whose lever the holder presses (P11-100, RE 2e2d35b8d: the lever's F names the door); every other use is refused. Value source: the actor the client touched. Status: verified.
         pub trigger_actor: Option<crate::ue::ObjectRef>,
     }
     impl ServerRecvObjeTriggerParams {

@@ -167,7 +167,14 @@ pub(crate) async fn start_game(
         tracing::warn!(target: subsystem::SOCIAL, "RO_CHAT_IDENTITY_KEY is ignored: the chat handshake carries no identity token (K418 (2)); leave it empty");
     }
     tracing::info!(target: subsystem::SOCIAL, "chat sockets are bound by address; a clan-verified chat socket keeps its character while it is connected (K128, K418 (2))");
-    let chat = PeerChatDirectory::new(world.clone(), None);
+    // P11-100 (RE 195fdbf56): the lines of the castle war's room go without a name.
+    let (nameless_tx, nameless_rx) = tokio::sync::watch::channel(std::collections::BTreeSet::new());
+    drop(crate::nameless_chat::spawn_nameless_watch(
+        world.clone(),
+        crate::nameless_chat::war_zones(&snapshot),
+        nameless_tx,
+    ));
+    let chat = PeerChatDirectory::new(world.clone(), None).with_nameless(nameless_rx);
     let chat = Arc::new(chat.with_groups(services.groups.clone()));
     let social = SocialServer::bind_with_wire(
         &network.social,

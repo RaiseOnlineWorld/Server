@@ -44,6 +44,7 @@ use crate::npc::{AttachMode, Leave, NpcKey, SpawnOwner};
 use crate::unit::PlayerId;
 use crate::zone_ranking::RankingRpc;
 
+mod castle_lever;
 mod collection_race;
 mod death_valley;
 mod deathmatch;

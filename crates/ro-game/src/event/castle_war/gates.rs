@@ -7,11 +7,15 @@
 //! | the crystal falls | the destroyed gates come back, and every gate is closed for the new holder (`guessed`: the closing) |
 //! | the holder's clan toggles one | it opens or closes ([`may_toggle`]) |
 //!
-//! The holder's toggle has no known request yet: neither the door nor its lever carries an RPC (RE G5E-Q1), and the
-//! door's `ObjecTringerServer` (from EventActionInterface_C) is a BlueprintImplementableEvent, not a replicated function
-//! (FunctionFlags 0x0C020000, RE b39e08be5), so its transport is native and unknown. [`may_toggle`] is the seam the
-//! request will call (`ro_game::instance::Instance::toggle_castle_gate`).
+//! The holder's toggle is the lever's F (P11-100, RE 2e2d35b8d): the controller sends the generic world-object trigger
+//! `MMOPlayerController_C.ServerRecvObjeTrigger(TriggerActor = the door)`, the same path as Dragon's Lair's gate; the
+//! door's own `ObjecTringerServer` is a BlueprintImplementableEvent, not a replicated function (RE b39e08be5). The
+//! instance takes the press when the trigger names a gate of the castle (`instance/event/castle_lever.rs`), checks the
+//! user ([`within_reach`], alive and not leaving) and then [`may_toggle`] through
+//! `ro_game::instance::Instance::toggle_castle_gate`. Every other trigger stays refused.
 
+use glam::Vec3;
+use ro_protocol::enums::EObjectErrorMessageType;
 use ro_util::{ClanId, ZoneId};
 
 use super::war::CastleWarView;
@@ -31,6 +35,42 @@ pub enum GateRefusal {
     /// The gate is destroyed; it comes back when the crystal falls.
     #[error("the gate is destroyed")]
     Destroyed,
+}
+
+/// How far from its door the lever is pressed, cm (`guessed`: the lever's `DoorLever_Box` stands at its door, whose
+/// `PawnBoundSize` is 1,000; the box's extent is not read, and the door's body stands for the lever, which the trigger
+/// does not name).
+pub const LEVER_REACH_CM: f32 = 2_000.0;
+
+/// Why a press of a castle lever is refused (P11-100). Nothing changed then.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum LeverRefusal {
+    /// The gate's own rule.
+    #[error(transparent)]
+    Gate(#[from] GateRefusal),
+    /// The player stands farther than [`LEVER_REACH_CM`] from the door.
+    #[error("too far from the lever")]
+    TooFar,
+    /// The player is dead, leaving or moving to another zone.
+    #[error("busy or dead")]
+    BusyOrDead,
+}
+
+impl LeverRefusal {
+    /// `Client_ObjectEventLogMessage.errType` (`guessed`: no official refusal of a lever is recorded): the distance
+    /// error, the busy-or-dead error, else "object destroyed" as every refused world object.
+    pub const fn code(self) -> EObjectErrorMessageType {
+        match self {
+            Self::TooFar => EObjectErrorMessageType::PossesDistanceError,
+            Self::BusyOrDead => EObjectErrorMessageType::BusyOrDead,
+            Self::Gate(_) => EObjectErrorMessageType::ObjectHasBeenDestoreyed,
+        }
+    }
+}
+
+/// Whether a player at `user` may press the lever of the door at `door` ([`LEVER_REACH_CM`]).
+pub fn within_reach(user: Vec3, door: Vec3) -> bool {
+    user.distance_squared(door) <= LEVER_REACH_CM * LEVER_REACH_CM
 }
 
 /// Whether a player of `clan` in an instance of zone `here` on level `level_path` may open or close a gate of the war
@@ -113,6 +153,32 @@ mod tests {
         assert_eq!(
             may_toggle(None, here, Some(ClanId(7))),
             Err(GateRefusal::NoWar)
+        );
+    }
+
+    /// P11-100: the lever is pressed within its reach of the door, and not beyond.
+    #[test]
+    fn a_lever_is_pressed_within_its_reach() {
+        let door = Vec3::new(100.0, 200.0, 0.0);
+        assert!(within_reach(door, door));
+        assert!(within_reach(door + Vec3::X * LEVER_REACH_CM, door));
+        assert!(!within_reach(door + Vec3::X * (LEVER_REACH_CM + 1.0), door));
+    }
+
+    /// Each refusal of a lever has its answer.
+    #[test]
+    fn each_lever_refusal_has_its_answer() {
+        assert_eq!(
+            LeverRefusal::TooFar.code(),
+            EObjectErrorMessageType::PossesDistanceError
+        );
+        assert_eq!(
+            LeverRefusal::BusyOrDead.code(),
+            EObjectErrorMessageType::BusyOrDead
+        );
+        assert_eq!(
+            LeverRefusal::Gate(GateRefusal::NotTheHolder).code(),
+            EObjectErrorMessageType::ObjectHasBeenDestoreyed
         );
     }
 }

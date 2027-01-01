@@ -10,7 +10,9 @@ use ro_game::event::castle_war::war::{CastleWarView, WarStatus};
 use ro_game::event::message::EventInput;
 use ro_game::instance::InstanceInput;
 use ro_protocol::enums::ECastleDefenseWarStatement;
+use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::udp::BpCastleDefenseWarInteractableDoorCRep;
+use ro_protocol::ue::ObjectRef;
 use ro_util::ClanId;
 
 use super::*;
@@ -120,6 +122,19 @@ fn war(w: &mut Wire, holder: Option<ClanId>) {
         holder_alliance: None,
     };
     w.h.input(InstanceInput::Event(EventInput::CastleWar(Some(view))));
+}
+
+/// The viewer presses F at the lever of the door `guid`: the controller's `ServerRecvObjeTrigger(TriggerActor = door)`
+/// (P11-100, RE 2e2d35b8d), then an acknowledged tick.
+fn press(w: &mut Wire, guid: NetGuid) {
+    let rpc = pc::ServerRecvObjeTriggerParams {
+        trigger_actor: Some(ObjectRef::new(guid.0)),
+    };
+    let channel = w.h.pc_channel();
+    let call = ue_client::call(&rpc, &udp::MMO_PLAYER_CONTROLLER_C);
+    let bunch = w.h.client.actor_calls(channel, true, &[call]);
+    w.h.send(&[bunch]);
+    w.h.ack();
 }
 
 /// The gate's body has the placed door's static NetGUID, named as the level places it, and its open carries no spawn
@@ -306,4 +321,77 @@ async fn a_five_clan_crystal_point_spawns_its_body() {
             assert!(npc.net.net_guid.is_dynamic(), "a spawned actor");
         }
     }
+}
+
+/// P11-100 (RE 2e2d35b8d): the lever's F arrives as `ServerRecvObjeTrigger` naming the door; a member of the holder's
+/// clan within reach opens the gate, and the door tells the client. Vacuum guard: no update before the press.
+#[tokio::test]
+async fn the_holders_lever_press_opens_the_gate() {
+    let mut w = Wire::new_from(castle(), 0).await;
+    war(&mut w, Some(WOLVES));
+    w.update();
+    let (_, gate) = body(&w, GATE);
+    let open = open_of(&w, gate.net.net_guid);
+    let channel = w.h.client.delivered[open].channel;
+    assert_eq!(
+        door_updates(&w, channel, open),
+        Vec::<Option<bool>>::new(),
+        "vacuum guard"
+    );
+    press(&mut w, gate.net.net_guid);
+    w.update();
+    assert_eq!(door_updates(&w, channel, open), [Some(true)]);
+}
+
+/// Every other press is refused and changes nothing: another clan's at the gate, and the holder's at the crystal.
+#[tokio::test]
+async fn a_press_of_another_clan_or_at_another_actor_changes_nothing() {
+    for (holder, target) in [(ClanId(42), GATE), (WOLVES, CRYSTAL)] {
+        let mut w = Wire::new_from(castle(), 0).await;
+        war(&mut w, Some(holder));
+        w.update();
+        let (key, gate) = body(&w, GATE);
+        let open = open_of(&w, gate.net.net_guid);
+        let channel = w.h.client.delivered[open].channel;
+        let guid = body(&w, target).1.net.net_guid;
+        press(&mut w, guid);
+        w.update();
+        assert_eq!(
+            door_updates(&w, channel, open),
+            Vec::<Option<bool>>::new(),
+            "{target}"
+        );
+        let is_open =
+            w.h.instance
+                .npcs()
+                .get(key)
+                .unwrap()
+                .net
+                .gate
+                .as_ref()
+                .unwrap()
+                .is_open;
+        assert!(!is_open, "{target}");
+    }
+}
+
+/// Without a running war the press is refused too.
+#[tokio::test]
+async fn a_lever_press_without_a_war_changes_nothing() {
+    let mut w = Wire::new_from(castle(), 0).await;
+    w.update();
+    let (key, gate) = body(&w, GATE);
+    press(&mut w, gate.net.net_guid);
+    w.update();
+    let is_open =
+        w.h.instance
+            .npcs()
+            .get(key)
+            .unwrap()
+            .net
+            .gate
+            .as_ref()
+            .unwrap()
+            .is_open;
+    assert!(!is_open);
 }

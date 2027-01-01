@@ -116,7 +116,10 @@ impl ChatTask {
         };
         match route(sender, message, &online, hearers) {
             Route::Deliver(targets) => {
-                let out = outgoing(identity, message_type, &message.message);
+                // P11-100: in the castle war's room the lines of the place go without a name.
+                let nameless = hides_the_name(message_type)
+                    && self.settings.directory.is_nameless(sender.instance);
+                let out = outgoing(identity, message_type, &message.message, nameless);
                 // Say, Whisper and Party keep their recipient ids in the log; the others reach many
                 // sockets and log counts only (rate-safe), and nothing is collected unless debug
                 // logging is on. A Say line's ids are bounded by the players in range of the
@@ -216,9 +219,25 @@ impl ChatTask {
     }
 }
 
+/// Whether a line of `message_type` from a nameless place goes out without the sender's name (P11-100): the lines of
+/// the place, Say and Yell (`guessed`: RE 195fdbf56 says the server blanks the name in the castle war, not of which
+/// channels; a party, clan, alliance or global line and a whisper keep it).
+pub(super) fn hides_the_name(message_type: i32) -> bool {
+    matches!(
+        message_type,
+        ChatMessage::MESSAGE_TYPE_SAY | ChatMessage::MESSAGE_TYPE_YELL
+    )
+}
+
 /// The s2c `chatMessage` of a line of `sender` (identity from World, R-08; `address` 127.0.0.1,
-/// K121 U-3).
-pub(super) fn outgoing(sender: &ChatIdentity, message_type: i32, text: &str) -> ChatMessageOut {
+/// K121 U-3). A `nameless` line carries an empty `PlayerName`, which the client shows as it is (P11-100, RE 195fdbf56:
+/// the chat widget has no name suppression of its own); its id and everything else stay (`guessed`).
+pub(super) fn outgoing(
+    sender: &ChatIdentity,
+    message_type: i32,
+    text: &str,
+    nameless: bool,
+) -> ChatMessageOut {
     let channel_id = if message_type == ChatMessage::MESSAGE_TYPE_GUILD {
         sender.clan_id.to_string()
     } else {
@@ -229,9 +248,14 @@ pub(super) fn outgoing(sender: &ChatIdentity, message_type: i32, text: &str) -> 
     } else {
         ChatMessageOut::IS_GM_PLAYER
     };
+    let name = if nameless {
+        String::new()
+    } else {
+        sender.name.clone()
+    };
     ChatMessageOut::new(
         sender.character.to_string(),
-        sender.name.clone(),
+        name,
         sender.nation,
         channel_id,
         is_gm,

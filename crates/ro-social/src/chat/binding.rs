@@ -183,6 +183,12 @@ pub trait ChatDirectory: Send + Sync + 'static {
 
     /// The key of the client's identity token; `None`: the sockets are told apart by address (K128).
     fn identity_key(&self) -> Option<&IdentityKey>;
+
+    /// Whether the lines of the place spoken in the instance `instance` go out without the speaker's name (P11-100:
+    /// the castle war's room, RE 195fdbf56). Never waits; `false` unless the game says so.
+    fn is_nameless(&self, _instance: u32) -> bool {
+        false
+    }
 }
 
 /// A directory that finds nobody: no chat socket is ever bound.

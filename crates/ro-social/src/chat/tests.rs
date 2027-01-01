@@ -1,6 +1,6 @@
 //! The chat task's own tests (P9-411: moved from `chat/mod.rs`).
 
-use super::lines::outgoing;
+use super::lines::{hides_the_name, outgoing};
 use super::registrations::lookup_candidates;
 use super::sockets::{admits, deliver, offer};
 use super::*;
@@ -166,7 +166,7 @@ fn the_outgoing_line_takes_the_senders_identity() {
         clan_id: 9,
         transfer_to: None,
     };
-    let out = outgoing(&sender, ChatMessage::MESSAGE_TYPE_SAY, "hello");
+    let out = outgoing(&sender, ChatMessage::MESSAGE_TYPE_SAY, "hello", false);
     assert_eq!(
         (
             out.player_id.as_str(),
@@ -181,7 +181,52 @@ fn the_outgoing_line_takes_the_senders_identity() {
         ("42", "Dabrin", 2, "0", 1, 1, "hello", "127.0.0.1")
     );
     assert_eq!(
-        outgoing(&sender, ChatMessage::MESSAGE_TYPE_GUILD, "x").channel_id,
+        outgoing(&sender, ChatMessage::MESSAGE_TYPE_GUILD, "x", false).channel_id,
         "9"
     );
+}
+
+/// P11-100 (RE 195fdbf56): a nameless line keeps everything of its sender but the name, which the client shows as
+/// it is.
+#[test]
+fn a_nameless_line_goes_out_without_the_senders_name() {
+    let sender = ChatIdentity {
+        account: 5,
+        character: 42,
+        name: "Dabrin".to_owned(),
+        nation: 2,
+        is_gm: false,
+        zone_number: 5000,
+        instance: 3,
+        clan_id: 9,
+        transfer_to: None,
+    };
+    let out = outgoing(&sender, ChatMessage::MESSAGE_TYPE_YELL, "hello", true);
+    assert_eq!(out.player_name, "");
+    assert_eq!(
+        (out.player_id.as_str(), out.message.as_str()),
+        ("42", "hello")
+    );
+    assert_eq!(
+        outgoing(&sender, ChatMessage::MESSAGE_TYPE_YELL, "hello", false).player_name,
+        "Dabrin",
+        "vacuum guard"
+    );
+}
+
+/// P11-100: in the castle war only the lines of the place go nameless, Say and Yell (`guessed`: the RE names no
+/// channel); party, clan, alliance, global lines and whispers keep the name.
+#[test]
+fn only_the_lines_of_the_place_go_nameless() {
+    for (kind, hidden) in [
+        (ChatMessage::MESSAGE_TYPE_SAY, true),
+        (ChatMessage::MESSAGE_TYPE_YELL, true),
+        (ChatMessage::MESSAGE_TYPE_PARTY, false),
+        (ChatMessage::MESSAGE_TYPE_GUILD, false),
+        (ChatMessage::MESSAGE_TYPE_ALLIANCE, false),
+        (ChatMessage::MESSAGE_TYPE_GLOBAL, false),
+        (ChatMessage::MESSAGE_TYPE_WHISPER, false),
+    ] {
+        assert_eq!(hides_the_name(kind), hidden, "{kind}");
+    }
 }

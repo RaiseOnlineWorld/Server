@@ -37,6 +37,7 @@ pub mod maintenance;
 pub mod marketplace;
 pub mod moderation;
 pub mod monitor;
+pub mod nameless_chat;
 pub mod network;
 pub mod operations;
 pub mod outage;

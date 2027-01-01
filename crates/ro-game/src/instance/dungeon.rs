@@ -295,8 +295,8 @@ impl Instance {
         }
     }
 
-    /// A world object used (`ServerRecvObjeTrigger`): a device of Dragon's Lair when the room has one of that actor,
-    /// else refused.
+    /// A world object used (`ServerRecvObjeTrigger`): a device of Dragon's Lair when the room has one of that actor, the
+    /// lever of a castle gate when the actor is a gate's placed door (P11-100), else refused.
     fn use_object(&mut self, id: PlayerId, character: CharacterId, net_guid: u64) {
         let is_device = self
             .dungeons
@@ -306,6 +306,9 @@ impl Instance {
             .is_some_and(|lair| lair.device_of(net_guid).is_some());
         if is_device {
             self.use_lair_device(id, character, net_guid);
+        } else if let Some(gate) = self.castle_gate_of(net_guid) {
+            // The holder's lever of a castle gate (P11-100, `instance/event/castle_lever.rs`).
+            self.press_castle_lever(id, character, gate);
         } else {
             self.refuse_object(id, character, net_guid);
         }
@@ -428,7 +431,11 @@ impl Instance {
     }
 
     /// `Client_ObjectEventLogMessage` with `code`; without one nothing is shown.
-    fn object_error(&mut self, id: PlayerId, code: Option<EObjectErrorMessageType>) {
+    pub(in crate::instance) fn object_error(
+        &mut self,
+        id: PlayerId,
+        code: Option<EObjectErrorMessageType>,
+    ) {
         let Some(code) = code else {
             return;
         };

@@ -2435,7 +2435,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TriggerActor |  | object |  | object reference | never trusted; no open level has one the server knows, so every use is refused | the world object the player used | the actor the client touched | verified | base |
+| TriggerActor |  | object |  | object reference | never trusted; taken only for an actor the open level holds that the server knows: a device of the Dragon's Lair room (none placed yet, P11-109) or the placed door of a castle gate, whose lever the holder presses (P11-100, RE 2e2d35b8d: the lever's F names the door); every other use is refused | the world object the player used | the actor the client touched | verified | base |
 
 ## MMOPlayerController\_C.ServerReportingPlayer
 

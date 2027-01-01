@@ -7,7 +7,7 @@ Phase 12 is **not started**. This page collects everything left open when Phase 
 | Branch | Head | State |
 |---|---|---|
 | `phase-11-ahead` | see `git log` (BATCH24 merged, a17b0ec13 or later) | Green (CI affected + heavy). The working code. |
-| `phase-11/batch25` | castle lever via `ServerRecvObjeTrigger`, nameless Say/Yell in the castle war room | In the test queue at the handover. Merge when green. Its job script lacked `--build` for `ro-codegen generate`; run `cargo run -p ro-codegen -- generate --build <build>` before the codegen check. |
+| `phase-11/batch25` | castle lever via `ServerRecvObjeTrigger`, nameless Say/Yell in the castle war room | **Merged** into `phase-11-ahead` (4e637f0e9) after 7946 tests and the codegen checks passed. |
 | `phase-11/b26-game-events` | review fixes (items-1 test-shop pool, event-1/2/3, r2-lifecycle-1/2/5, r2-client-input-2, r2-tick-2/3/4) | Written, **not compiled or tested** (low RAM). Hand-written `.sqlx` file for `end_detached_stay`. |
 | `phase-11/b26-game-world` | review fixes (world-1/2, instance-1, game-rest-1/2, r2-persistence-1/3, r2-tick-1) | Written, not compiled or tested. |
 | `phase-11/b26-db-moderation` (8b177edbf) | db-3, auth-web-3, r2-persistence-4/5, r2-lifecycle-3, r2-events-time-2, K423 (3) (ban counts only registration events), K423 (5) note | Written, not compiled or tested. Hand-written `.sqlx` files (run `cargo sqlx prepare` if the codegen check differs). |
@@ -35,7 +35,7 @@ Phase 12 step 1: join batch25, then the five b26 branches into one batch, run ge
 ### Protocol lens results (partial, stopped at the handover)
 - **proto-1 (medium)**: `crates/ro-social/src/skill_bar.rs` sends each saved skill-bar profile entry's `data` as a JSON array, but the client reads it with `GetObjectField("data")` (RE batch17b Q1, RE-3.1 part 2): a loaded profile rebuilds nothing, and the 10-minute load wait is used up. Fix: send an object.
 - **proto-2 (low)**: the item-recovery list's `type` carries our own values "1"/"2"/"3" (guessed); the RE gives only its JSON type. Needs a user decision or a recording.
-- **Open RE question**: does the client's skill-bar save send one emit per bar (`FuncSaveShorcutsEmit`)? If so, each emit replaces the whole stored profile and only the last bar survives.
+- **proto-1 confirmed by RE (2027-01-01)**: each `results[i].data` of the load reply must be a JSON object (`GetObjectField`); an array faults. The save emit most likely carries the whole slot in one `data` array, so replacing the stored slot per emit is right; if a capture shows several `saveskillbar` emits with the same `index` in one save, switch to accumulating.
 - Not yet reviewed by this lens: kingdom window `options`/`buffs`/`manage`, lucky draw join `items`, party board `seek_open`, clan `application_type` values, the `magic_trigger_execute` writer, the event-notify writer (seconds and -1), `catalog/http/*` and `catalog/socketio/facts.toml` changes, the portal/monument writers, the new clan-bank enums and economy reasons.
 
 ### Tests lens results (partial, stopped at the handover)

@@ -6,6 +6,8 @@
 //! **Without [`PeerChatDirectory::with_groups`]** no clans' owner runs: nobody is in a group, and every
 //! player counts as without a clan.
 
+use std::collections::BTreeSet;
+
 use futures::future::BoxFuture;
 use ro_game::instance::{InstanceInput, ObserversOf};
 use ro_game::moderation::punishment::Forbidden;
@@ -14,7 +16,7 @@ use ro_game::world::{PeerCharacter, WorldHandle};
 use ro_protocol::facts;
 use ro_social::{ChatDirectory, ChatGroup, ChatHandshake, ChatIdentity, ChatScope, IdentityKey};
 use ro_util::{CharacterId, ClanId};
-use tokio::sync::oneshot;
+use tokio::sync::{oneshot, watch};
 
 use crate::logging::subsystem;
 
@@ -24,6 +26,9 @@ pub struct PeerChatDirectory {
     world: WorldHandle,
     groups: Option<Groups>,
     identity_key: Option<IdentityKey>,
+    /// The instances whose lines of the place go without a name (P11-100: the castle war's room,
+    /// [`crate::nameless_chat`]).
+    nameless: watch::Receiver<BTreeSet<u32>>,
 }
 
 impl PeerChatDirectory {
@@ -34,7 +39,15 @@ impl PeerChatDirectory {
             world,
             groups: None,
             identity_key,
+            // Nobody sends: no instance is nameless.
+            nameless: watch::channel(BTreeSet::new()).1,
         }
+    }
+
+    /// The same with the nameless instances `nameless` keeps (P11-100, [`crate::nameless_chat`]).
+    #[must_use]
+    pub fn with_nameless(self, nameless: watch::Receiver<BTreeSet<u32>>) -> Self {
+        Self { nameless, ..self }
     }
 
     /// The same with the parties, clans and alliances.
@@ -183,6 +196,10 @@ impl ChatDirectory for PeerChatDirectory {
 
     fn identity_key(&self) -> Option<&IdentityKey> {
         self.identity_key.as_ref()
+    }
+
+    fn is_nameless(&self, instance: u32) -> bool {
+        self.nameless.borrow().contains(&instance)
     }
 }
 
